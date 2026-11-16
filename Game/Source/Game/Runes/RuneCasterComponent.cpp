@@ -117,6 +117,13 @@ bool URuneCasterComponent::CastAtCursor()
     if (bRoomDispatch || RoomReservationId) { return false; }
     if (!Loadout)
     {
+        // The owner may register its loadout after this component begins play
+        // (runtime-added components, deferred spawn). Re-resolve instead of
+        // hard-failing on a stale cache.
+        Loadout = GetOwner() ? GetOwner()->FindComponentByClass<URuneLoadoutComponent>() : nullptr;
+    }
+    if (!Loadout)
+    {
         UE_LOG(LogRuneCastPresentation, Warning, TEXT("RuneCaster: no URuneLoadoutComponent on owner"));
         return false;
     }

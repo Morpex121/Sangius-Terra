@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Configuration xmlns="https://www.unrealengine.com/BuildConfiguration">
+  <!--
+    2026-11-16: UBT defaults to adaptive non-unity build driven by `git status`.
+    After the repository was created here, every uncommitted .cpp is pulled out
+    of its unity blob and compiled standalone. Ten Game module files had never
+    been compiled outside unity and do not carry their own transitive includes,
+    so they fail with C2872/C2084/C2011 redefinitions that are NOT source bugs.
+
+    bUseAdaptiveUnityBuild=false keeps the unity grouping deterministic.
+    File: Game/Saved/UnrealBuildTool/BuildConfiguration.xml
+  -->
+  <BuildConfiguration>
+    <bUseAdaptiveUnityBuild>false</bUseAdaptiveUnityBuild>
+  </BuildConfiguration>
+</Configuration>
