@@ -18,17 +18,17 @@
     {
       "gate": "CR2",
       "test": "Game.Creature.DropChance",
-      "result": "blocked",
-      "log": "C:/Temp/ue-runs/build-20261116-154145.log",
-      "reason": "The exact mandated invocation reached the GameEditor link step but failed before test execution on pre-existing unresolved URuneCasterComponent symbols in unrelated Runes and other module sources."
+      "result": "foreign_compile_error",
+      "log": "C:/Temp/ue-runs/build-20261116-223919.log",
+      "reason": "RESULT=1 BUILD_FAILED exit=6 before test execution. Foreign Runes/RuneRoom sources fail with C2872/C2838, including RuneRoomStaticSupport.Test.cpp line 14 and RuneRoomSourceIntegration.Test.cpp lines 135-136. No report was produced and the test was not run."
     },
     {
       "gate": "CR2",
       "test": "Game.Creature.DropBlockedByConstraint",
-      "result": "blocked",
-      "log": "C:/Temp/ue-runs/build-20261116-154202.log",
-      "reason": "The exact mandated invocation reached the GameEditor link step but failed before test execution on pre-existing unresolved URuneCasterComponent symbols in unrelated Runes and other module sources."
+      "result": "foreign_compile_error",
+      "log": "C:/Temp/ue-runs/build-20261116-223919.log",
+      "reason": "RESULT=1 BUILD_FAILED exit=6 before test execution. Foreign Runes/RuneRoom sources fail with C2872/C2838, including RuneRoomStaticSupport.Test.cpp line 14 and RuneRoomSourceIntegration.Test.cpp lines 135-136. No report was produced and the test was not run."
     }
   ],
-  "reason": "CR2 implementation is present, including OnDeath binding, per-drop chance rolls, material spawning, and single raw-unit fallback for blocked processing constraints. Verification remains blocked by unrelated existing GameEditor linker errors; no files outside Source/Game/Creature were modified."
+  "reason": "CR2 remains open. CreatureDropTests.cpp adds both required tests using real OnDeath dispatch, fresh actors, and ACreatureMaterialDrop inspection. The baseline GameEditor build passed with RESULT=0 in C:/Temp/ue-runs/build-20261116-223459.log, but the post-change build stopped on foreign_compile_error in Runes/RuneRoom sources with RESULT=1. Per ownership rules no foreign files were changed and no retry was attempted."
 }
