@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Engine/DataTable.h"
 #include "RuneTypes.h"
 #include "RuneCastSpeed.h"
 #include "ResonanceComponent.h"
@@ -18,6 +19,26 @@ class UResonanceComponent;
 class ARunePhysicsTestRoom;
 class ARunePhysicsTestItem;
 struct FRuneCastContext;
+
+/**
+ * One row of the rune presentation table: which icon and gesture
+ * belong to a rune. Owned here because the table is a caster-side
+ * cosmetic concern and nothing else reads it.
+ */
+USTRUCT(BlueprintType)
+struct FRunePresentationRow : public FTableRowBase
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rune")
+    ERuneId Rune = ERuneId::Fehu;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rune")
+    TSoftObjectPtr<UTexture2D> Icon;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Rune")
+    TSoftObjectPtr<UAnimSequence> Gesture;
+};
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FRunePresentationReady);
 DECLARE_DELEGATE_RetVal_OneParam(TArray<FRune>, FRuneCastChainProvider, const FVector&);
@@ -112,6 +133,7 @@ private:
     bool PayRoomReservation(uint64 Id);
     bool PrepareRoomPayment(uint64 Id);
     void CommitRoomPaymentNoNotify();
+    bool NotifyPayer_Internal(uint64 Id, UResonanceComponent::FRoomNotification& Out) const;
     UResonanceComponent::FRoomPreparedDebit PreparedRoomDebit;
     bool bRoomDebitPrepared=false;
     void CancelRoomReservation(uint64 Id);

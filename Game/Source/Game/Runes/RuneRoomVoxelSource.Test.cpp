@@ -882,13 +882,13 @@ bool FRuneRoomSourceBvhContracts::RunTest(const FString&)
             for (int32 Kind=0; Kind<3; ++Kind)
             {
                 const uint64 Baseline=Budget->Used(EPool::Voxel);
-                FResult Start = Kind==0 ? Job.BeginAabbQuery(Box) : (Kind==1 ? Job.BeginRayQuery(RayOrigin,RayDirection) : Job.BeginNodePairQuery());
+                RuneRoomVoxelSource::FResult Start = Kind==0 ? Job.BeginAabbQuery(Box) : (Kind==1 ? Job.BeginRayQuery(RayOrigin,RayDirection) : Job.BeginNodePairQuery());
                 TestTrue(TEXT("query begins"),Start.Error==EError::None);
                 int64 Work=0;
                 for (int32 Guard=0; !Job.IsQueryDone() && Guard<64000001; ++Guard)
                 {
                     FQueryCandidate C; bool Has=false; int32 Used=0;
-                    const FResult Result=Job.PumpQuery(Size,Used,C,Has); Work+=Used;
+                    const RuneRoomVoxelSource::FResult Result=Job.PumpQuery(Size,Used,C,Has); Work+=Used;
                     TestTrue(TEXT("node visit/primitive candidate <= requested query work"),Used<=Size && Result.Error==EError::None);
                     if (Result.Error!=EError::None) { return false; }
                     if (Has)
@@ -1047,14 +1047,14 @@ bool FRuneRoomSourceBvhMonotoneGates::RunTest(const FString&)
         for (int32 I=0; I<Order.Num(); ++I) { TestEqual(TEXT("equal centroid canonical index order"),Order[I],I); }
         for (int32 Kind=0; Kind<3; ++Kind)
         {
-            const FResult R=Kind==0 ? J.BeginAabbQuery(FBox3f(FVector3f(-2),FVector3f(2))) :
+            const RuneRoomVoxelSource::FResult R=Kind==0 ? J.BeginAabbQuery(FBox3f(FVector3f(-2),FVector3f(2))) :
                 Kind==1 ? J.BeginRayQuery(FVector3d(-5,.1,.1),FVector3d(1,0,0)) : J.BeginNodePairQuery();
             TestEqual(TEXT("inversion query begins"),R.Error,EError::None);
             TArray<uint64> Actual; int64 Work=0;
             for (int32 G=0; !J.IsQueryDone() && G<200000; ++G)
             {
                 FQueryCandidate C; bool Has=false; int32 Used=0;
-                const FResult Q=J.PumpQuery(Size,Used,C,Has); Work+=Used;
+                const RuneRoomVoxelSource::FResult Q=J.PumpQuery(Size,Used,C,Has); Work+=Used;
                 TestTrue(TEXT("inversion query pump bound"),Used<=Size && Q.Error==EError::None);
                 if (Has) { Actual.Add((uint64(uint32(C.Triangle))<<32)|uint32(C.OtherTriangle)); }
             }
@@ -1229,7 +1229,7 @@ bool FRuneRoomSourceIntersectionScreen::RunTest(const FString&)
         for (int32 Guard=0; !Job.IsIntersectionCertified() && !Job.IsFailed() && Guard<64000001; ++Guard)
         {
             TestFalse(TEXT("never geometry certified during screen"),Job.Topology().bGeometryIntersectionVerified);
-            const FResult R = Job.Pump(Size);
+            const RuneRoomVoxelSource::FResult R = Job.Pump(Size);
             TestTrue(TEXT("partial result inspected"),R.Error == EError::None);
             TestTrue(TEXT("screen pump bounded"),Job.Counters().PumpUnits <= Size);
         }
@@ -1275,7 +1275,7 @@ bool FRuneRoomSourceIntersectionScreen::RunTest(const FString&)
         const FMeshInput Input = TetraFixture();
         if (!Prepare(Job,Budget,Input)) { return false; }
         if (Mode == 0) { Budget->FailReservationAfter(0); }
-        const FResult Begin = Job.BeginIntersectionCertification(Mode == 1 ? 1 : MaxTriangleTests,Mode == 2 ? 1 : MaxTriangleTests);
+        const RuneRoomVoxelSource::FResult Begin = Job.BeginIntersectionCertification(Mode == 1 ? 1 : MaxTriangleTests,Mode == 2 ? 1 : MaxTriangleTests);
         if (Mode == 0) { TestTrue(TEXT("screen reservation fault inspected"),Begin.Error == EError::Budget); }
         else
         {
@@ -1381,7 +1381,7 @@ bool FRuneRoomSourceExactContact::RunTest(const FString&)
             TestEqual(TEXT("exact certification begin"),Job.BeginIntersectionCertification().Error,EError::None);
             for (int32 Guard=0; !Job.IsIntersectionCertified() && !Job.IsFailed() && Guard<64000001; ++Guard)
             {
-                const FResult R=Job.Pump(Size); TestEqual(TEXT("bounded exact closed pump inspected"),R.Error,EError::None);
+                const RuneRoomVoxelSource::FResult R=Job.Pump(Size); TestEqual(TEXT("bounded exact closed pump inspected"),R.Error,EError::None);
                 TestTrue(TEXT("exact closed pump ceiling"),Job.Counters().PumpUnits<=Size);
                 TestTrue(TEXT("exact total ceiling"),Job.Counters().IntersectionWork<=MaxTriangleTests);
             }
@@ -1507,7 +1507,7 @@ bool FRuneRoomSourceExactMicrocursor::RunTest(const FString&)
             Current=Current == 0 ? 1 : 0;
         }
         Cursor.Start(EExactOp::Multiply,Current == 0 ? 1 : 0,Current,Current);
-        FResult R;
+        RuneRoomVoxelSource::FResult R;
         for (int32 Guard=0; Cursor.State() != EExactPhase::Failed && !Cursor.IsComplete() && Guard<10; ++Guard) { R=Cursor.Pump(8192,Used); }
         TestEqual(TEXT("1536 bit arithmetic overflow fail closed"),R.Error,EError::NonFinite);
         TestEqual(TEXT("overflow releases arena"),Budget->Used(EPool::Voxel),uint64(0));
@@ -1540,7 +1540,7 @@ bool FRuneRoomSourcePartialArithmeticGate::RunTest(const FString&)
             for (int32 Guard=0; !Job.IsBvhReady() && !Job.IsFailed() && Guard<100000; ++Guard) { Job.Pump(8192); }
             if (!TestTrue(TEXT("partial gate BVH prepared"),Job.IsBvhReady())) { return false; }
             if (Mode == 1) { Budget->FailReservationAfter(2); }
-            const FResult Begin=Job.BeginIntersectionCertification(Mode == 3 ? 100 : MaxTriangleTests);
+            const RuneRoomVoxelSource::FResult Begin=Job.BeginIntersectionCertification(Mode == 3 ? 100 : MaxTriangleTests);
             if (Mode == 1) { TestEqual(TEXT("cursor and arena succeed then query allocation fails"),Begin.Error,EError::Budget); }
             else
             {
@@ -1753,7 +1753,7 @@ namespace RuneRoomVoxelSource
 {
 struct FContactSchedulerTestAccess
 {
-    static FResult BeginPair(FSourceJob& J, const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
+    static RuneRoomVoxelSource::FResult BeginPair(FSourceJob& J, const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
         const TArray<FVector3f>& V, const FSourceTriangle& A, const FSourceTriangle& C, bool Same)
     {
         J.Cancel(); J.Failure={}; J.CountersValue={}; J.TopologyValue={};
@@ -1769,7 +1769,7 @@ struct FContactSchedulerTestAccess
         if (!J.ReserveArray(sizeof(FExactCursor),J.IntersectionCharge) || !J.ReserveArray(sizeof(FSourceJob::FQueryState),J.QueryCharge))
         { return J.Fail(EError::Budget,TEXT("pair test cursor")); }
         J.IntersectionCursor=MakeUnique<FExactCursor>();
-        const FResult R=J.IntersectionCursor->Begin(B,660);
+        const RuneRoomVoxelSource::FResult R=J.IntersectionCursor->Begin(B,660);
         if (R.Error!=EError::None) { return J.Fail(R.Error,TEXT("pair test arena")); }
         J.Query=MakeUnique<FSourceJob::FQueryState>(); J.Query->Kind=FSourceJob::FQueryState::EKind::Pairs;
         J.Query->Limit=MaxTriangleTests;
@@ -1781,7 +1781,7 @@ struct FContactSchedulerTestAccess
         J.Stage=EStage::CertifyingIntersections; return {};
     }
     // Direct production SAT seam only; NO fabricated containment certificate.
-    static FResult BeginSurfaceCell(FSourceJob& J,const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
+    static RuneRoomVoxelSource::FResult BeginSurfaceCell(FSourceJob& J,const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
         const TArray<FVector3f>& V,const FIntVector& C)
     {
         J.Cancel(); J.Budget=B; J.OwnerThread=FPlatformTLS::GetCurrentThreadId();
@@ -1789,7 +1789,7 @@ struct FContactSchedulerTestAccess
             !J.ReserveArray(sizeof(FExactCursor)+sizeof(FSurfaceReference),J.SurfaceCharge))
         { return J.SurfaceFail(EError::Budget,TEXT("surface test seam reservation")); }
         J.WorldVertices=V; J.WorkTriangles={{0,1,2,7}}; J.TriangleShell={0}; J.SurfaceRefs.Reserve(1);
-        J.SurfaceCursor=MakeUnique<FExactCursor>(); const FResult R=J.SurfaceCursor->Begin(B,107);
+        J.SurfaceCursor=MakeUnique<FExactCursor>(); const RuneRoomVoxelSource::FResult R=J.SurfaceCursor->Begin(B,107);
         if (R.Error!=EError::None) { return J.SurfaceFail(R.Error,TEXT("surface test seam arena")); }
         J.Voxel.Origin=FVector3f(-8); J.Voxel.CellSize=FVector3f(.25f); J.Voxel.Dimensions=FIntVector(64);
         J.SurfaceLow=J.SurfaceHigh=J.SurfaceAt=C; J.SurfaceTriangle=0;
@@ -1820,9 +1820,9 @@ struct FContactSchedulerTestAccess
     static bool Filtering(const FSourceJob& J) { return J.ContactState==FSourceJob::EContactState::Filtering; }
     static bool PairComplete(const FSourceJob& J)
     { return !J.bIntersectionCandidatePending && J.ContactState==FSourceJob::EContactState::Completed; }
-    static FResult PumpPair(FSourceJob& J, int32 Size)
+    static RuneRoomVoxelSource::FResult PumpPair(FSourceJob& J, int32 Size)
     {
-        return PairComplete(J) ? FResult{} : J.Pump(Size);
+        return PairComplete(J) ? RuneRoomVoxelSource::FResult{} : J.Pump(Size);
     }
     static void QueryCeilingNow(FSourceJob& J) { J.Query->Limit=J.Query->Work; }
     static void TotalCeilingNow(FSourceJob& J) { J.IntersectionLimit=J.CountersValue.IntersectionWork; }
@@ -1972,7 +1972,7 @@ bool FRuneRoomSourceContactRollbackMatrix::RunTest(const FString&)
             if (Mode==2) { J.InjectIntersectionFaultAfter(0); }
             else if (Mode==3) { if (Stop==2) { J.CancelQuery(); } else { FContactSchedulerTestAccess::QueryCeilingNow(J); } }
             else { FContactSchedulerTestAccess::TotalCeilingNow(J); }
-            FResult R;
+            RuneRoomVoxelSource::FResult R;
             for (int32 G=0; !J.IsFailed() && !J.IsIntersectionCertified() && G<64000001; ++G) { R=J.Pump(17); }
             TestEqual(TEXT("checkpoint failure inspected"),R.Error,Mode==2 ? EError::Fault : Mode==3 && Stop==2 ? EError::InvalidState : EError::WorkLimit);
             TestTrue(TEXT("failure preserves exact prior output"),J.Snapshot()==Prior);
@@ -2239,7 +2239,7 @@ bool FRuneRoomSourceUnorderedPairExactR7::RunTest(const FString&)
             {
                 FQueryCandidate C; bool Has=false; int32 Used=0;
                 const int32 Request=int32(FMath::Min<int64>(Size,QueryLimit-Work));
-                const FResult R=J.PumpQuery(Request,Used,C,Has); Work+=Used;
+                const RuneRoomVoxelSource::FResult R=J.PumpQuery(Request,Used,C,Has); Work+=Used;
                 TestEqual(TEXT("query honest result"),R.Error,EError::None);
                 TestTrue(TEXT("bounded query records"),Used>=0 && Used<=Size);
                 if (R.Error!=EError::None || Used<0 || Used>Request || (Used==0 && !J.IsQueryDone()))
@@ -2304,7 +2304,7 @@ bool FRuneRoomSourceUnorderedPairExactR7::RunTest(const FString&)
                 for (int64 G=0; !J.IsQueryDone() && G<QueryLimit && TreeWork<QueryLimit; ++G)
                 {
                     const int32 Request=int32(FMath::Min<int64>(Size,QueryLimit-TreeWork));
-                    const FResult R=J.PumpQuery(Request,Used,C,Has); TreeWork+=Used;
+                    const RuneRoomVoxelSource::FResult R=J.PumpQuery(Request,Used,C,Has); TreeWork+=Used;
                     TestEqual(TEXT("shared stack query result"),R.Error,EError::None);
                     if (R.Error!=EError::None || Used<0 || Used>Request || (Used==0 && !J.IsQueryDone()))
                     { AddError(TEXT("single tree query error, stall or work bound exceeded")); J.Cancel(); return false; }
@@ -2920,7 +2920,7 @@ namespace RuneRoomVoxelSource
 {
 struct FMembershipBvhTestAccess
 {
-    static FResult Setup(FSourceJob& J, const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
+    static RuneRoomVoxelSource::FResult Setup(FSourceJob& J, const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
         const TArray<FVector3f>& V, const TArray<FSourceTriangle>& T, const FVector3f& Origin, const FVector3f& H)
     {
         J.Budget=B; J.OwnerThread=FPlatformTLS::GetCurrentThreadId();
@@ -2941,7 +2941,7 @@ struct FMembershipBvhTestAccess
         J.RootNode=0; J.Stage=EStage::SurfaceMarked;
         return J.BeginCellMembership();
     }
-    static FResult SetupLattice(FSourceJob& J, const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
+    static RuneRoomVoxelSource::FResult SetupLattice(FSourceJob& J, const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
         const TArray<FVector3f>& V, const TArray<FSourceTriangle>& T, const FVoxelSettings& Settings)
     {
         J.Budget=B; J.OwnerThread=FPlatformTLS::GetCurrentThreadId(); J.Voxel=Settings;
@@ -3012,7 +3012,7 @@ struct FMembershipBvhTestAccess
         J.Nodes[0].Left=J.Nodes[0].Right=INDEX_NONE;
     }
     static void InvalidChildren(FSourceJob& J) { J.Nodes[0].Right=J.Nodes[0].Left; }
-    static FResult Balanced(FSourceJob& J, const TSharedRef<RuneRoomSparseVoxel::FBudget>& B)
+    static RuneRoomVoxelSource::FResult Balanced(FSourceJob& J, const TSharedRef<RuneRoomSparseVoxel::FBudget>& B)
     {
         J.Budget=B; J.OwnerThread=FPlatformTLS::GetCurrentThreadId();
         J.Voxel.Origin=FVector3f::ZeroVector; J.Voxel.CellSize=FVector3f(1); J.Voxel.Dimensions=FIntVector(1,1,1);
@@ -3289,7 +3289,7 @@ namespace RuneRoomVoxelSource
 {
 struct FFloodTestAccess
 {
-    static FResult Setup(FSourceJob& J,const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
+    static RuneRoomVoxelSource::FResult Setup(FSourceJob& J,const TSharedRef<RuneRoomSparseVoxel::FBudget>& B,
         FIntVector D,const TArray<ECenterRegion>& Regions,const TArray<uint8>& Contacts)
     {
         J.ReleaseWorkspace(); J.Budget=B; J.Voxel.Dimensions=D;
@@ -3392,7 +3392,7 @@ bool FRuneRoomEmptyFloodR3b2::RunTest(const FString&)
         TArray<ECenterRegion> R; R.Init(ECenterRegion::Exterior,Count); TArray<uint8> C; C.Init(0,Count);
         FFloodTestAccess::Setup(J,B,D,R,C); const auto Identity=J.Identity(); const uint64 Baseline=B->Used(EPool::Voxel);
         if (Fault==0) { B->FailReservationAfter(0); }
-        const FResult Start=J.BeginEmptyComponentFlood(Fault==1?5:MaxTriangleTests);
+        const RuneRoomVoxelSource::FResult Start=J.BeginEmptyComponentFlood(Fault==1?5:MaxTriangleTests);
         if (Fault==2) { J.InjectFloodFaultAfter(7); }
         if (Fault==3) { J.Pump(17); J.Cancel(); }
         if (Fault==4) { FFloodTestAccess::Contradict(J,Index(2,2,2)); }
@@ -3597,7 +3597,7 @@ bool FRuneRoomSourceMemoryM1::RunTest(const FString&)
         TestTrue(TEXT("cancel preserves committed snapshot"),J.Snapshot()==Prior);
         FSourceJob* Owner=nullptr;
         if (Failure<8) { B->FailReservationAfter(Failure); }
-        const FResult R=J.Begin(B,M,S,0,Owner);
+        const RuneRoomVoxelSource::FResult R=J.Begin(B,M,S,0,Owner);
         if (Failure<8) { TestEqual(TEXT("allocation failure diagnosed"),R.Error,EError::Budget); }
         else if (Failure==8) { J.Pump(17); J.Cancel(); }
         else { J.Pump(0); TestTrue(TEXT("invalid pump diagnosed"),J.IsFailed()); }
