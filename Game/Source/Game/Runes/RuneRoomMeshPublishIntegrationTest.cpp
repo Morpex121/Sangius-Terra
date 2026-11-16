@@ -24,11 +24,11 @@ public:
 RuneRoomMeshJobs::FOutput IntegrationMesh(const TSharedRef<FBudget>& B,const TSharedRef<RuneRoomMeshJobs::FRevisionToken>& Token)
 {
  FInitialBuilder Builder; FSource S;
- if(Builder.Begin(B,FIntVector(1,1,1),999)!=EResult::Ok) return {};
+ if(Builder.Begin(B,FIntVector(1,1,1),999)!=RuneRoomSparseVoxel::EResult::Ok) return {};
  FCell V; V.bOccupied=true; V.Material=3; V.InteriorFaces=1;
  bool Accepted=false; int32 U=0;
- while(!Accepted) if(Builder.PumpCell(FIntVector::ZeroValue,V,4096,U,Accepted)!=EResult::Ok) return {};
- if(Builder.Commit(S)!=EResult::Ok) return {};
+ while(!Accepted) if(Builder.PumpCell(FIntVector::ZeroValue,V,4096,U,Accepted)!=RuneRoomSparseVoxel::EResult::Ok) return {};
+ if(Builder.Commit(S)!=RuneRoomSparseVoxel::EResult::Ok) return {};
  auto Mapping=MakeShared<RuneRoomMeshJobs::FMapping>(); Mapping->OriginalRoot=S; Mapping->Sections[3]={true,77};
  RuneRoomMeshJobs::FInput I; I.Snapshot=S; I.Mapping=Mapping; I.Token=Token; I.Generation=Token->Generation; I.Revision=S->Revision();
  I.OriginM=FVector(-.02,.03,.04); I.CellSizeM=FVector(.02,.03,.04);

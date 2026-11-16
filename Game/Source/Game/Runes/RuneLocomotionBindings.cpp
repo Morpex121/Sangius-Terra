@@ -12,6 +12,10 @@
 
 namespace
 {
+// Unity builds merge every file's anonymous namespace into one translation unit,
+// so helpers here are named to avoid colliding with RuneInputRuntimeBindings.cpp.
+namespace LocomotionBindingsDetail
+{
 	// The three parent-approved locomotion actions, by disk path (they
 	// exist as assets; we only LOAD them, never modify — REMAINING.md
 	// audit). ValueType scan of the uassets: IA_Move = Axis2D,
@@ -40,7 +44,7 @@ namespace
 	constexpr int32 NumLocomotionPairs =
 		sizeof(LocomotionPairs) / sizeof(LocomotionPairs[0]);
 
-	UEnhancedInputLocalPlayerSubsystem* GetEim(const APlayerController* PC)
+	UEnhancedInputLocalPlayerSubsystem* LocomotionGetEim(const APlayerController* PC)
 	{
 		if (!PC)
 		{
@@ -130,6 +134,8 @@ namespace
 		}
 		return false;
 	}
+} // namespace LocomotionBindingsDetail
+using namespace LocomotionBindingsDetail;
 }
 
 bool URuneLocomotionBindingsSubsystem::ShouldCreateSubsystem(UObject* Outer) const
@@ -188,7 +194,7 @@ void URuneLocomotionBindingsSubsystem::ReconcileBoundPlayers()
 	for (int32 Index = BoundControllers.Num() - 1; Index >= 0; --Index)
 	{
 		APlayerController* PC = BoundControllers[Index].Get();
-		UEnhancedInputLocalPlayerSubsystem* Eim = GetEim(PC);
+		UEnhancedInputLocalPlayerSubsystem* Eim = LocomotionGetEim(PC);
 		if (!Eim || !Eim->HasMappingContext(RuntimeContext))
 		{
 			// Controller gone (or the context was already removed from its
@@ -287,7 +293,7 @@ void URuneLocomotionBindingsSubsystem::BindAllPlayers()
 		for (FConstPlayerControllerIterator It =
 			World->GetPlayerControllerIterator(); It; ++It)
 		{
-			if (AlreadyHasLocomotionBindings(GetEim(It->Get())))
+			if (AlreadyHasLocomotionBindings(LocomotionGetEim(It->Get())))
 			{
 				bDuplicate = true;
 				break;
@@ -397,7 +403,7 @@ bool URuneLocomotionBindingsSubsystem::BindPlayer(APlayerController* PC)
 		}
 	}
 
-	UEnhancedInputLocalPlayerSubsystem* Eim = GetEim(PC);
+	UEnhancedInputLocalPlayerSubsystem* Eim = LocomotionGetEim(PC);
 	if (!Eim)
 	{
 		return false;

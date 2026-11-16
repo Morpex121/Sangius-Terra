@@ -7,13 +7,13 @@ using namespace RuneRoomMeshJobs;
 FSource Source(const TSharedRef<FBudget>& B,int32 Shape)
 {
     FInitialBuilder Builder; FSource S;
-    if(Builder.Begin(B,FIntVector(17,3,2),101)!=EResult::Ok) return S;
+    if(Builder.Begin(B,FIntVector(17,3,2),101)!=RuneRoomSparseVoxel::EResult::Ok) return S;
     for(int32 Z=0; Z<2; ++Z) for(int32 Y=0; Y<3; ++Y) for(int32 X=0; X<17; ++X)
     {
         FCell V; V.bOccupied=Shape==0 || (X+Y+Z)%2==0;
         V.Material=uint8(Y%2); V.InteriorFaces=uint8(X==0 ? 1 : 0);
         bool Accepted=false; int32 Used=0;
-        while(!Accepted) if(Builder.PumpCell(FIntVector(X,Y,Z),V,4096,Used,Accepted)!=EResult::Ok) return S;
+        while(!Accepted) if(Builder.PumpCell(FIntVector(X,Y,Z),V,4096,Used,Accepted)!=RuneRoomSparseVoxel::EResult::Ok) return S;
     }
     Builder.Commit(S); return S;
 }
@@ -59,12 +59,12 @@ void Drain(FJob& J,FAutomationTestBase& T)
 FSource Checker(const TSharedRef<FBudget>& B)
 {
     FInitialBuilder Builder; FSource S;
-    if(Builder.Begin(B,FIntVector(16,16,16),303)!=EResult::Ok) return S;
+    if(Builder.Begin(B,FIntVector(16,16,16),303)!=RuneRoomSparseVoxel::EResult::Ok) return S;
     for(int32 Z=0; Z<16; ++Z) for(int32 Y=0; Y<16; ++Y) for(int32 X=0; X<16; ++X)
     {
         FCell V; V.bOccupied=((X+Y+Z)%2)==0;
         bool Accepted=false; int32 U=0;
-        while(!Accepted) if(Builder.PumpCell(FIntVector(X,Y,Z),V,4096,U,Accepted)!=EResult::Ok) return S;
+        while(!Accepted) if(Builder.PumpCell(FIntVector(X,Y,Z),V,4096,U,Accepted)!=RuneRoomSparseVoxel::EResult::Ok) return S;
     }
     Builder.Commit(S); return S;
 }
@@ -150,7 +150,7 @@ bool FChunkMeshOracle::RunTest(const FString&)
             for(int32 Depth=0; Depth<2; ++Depth)
             {
                 FEdit Edit; FSource Child; FCell Empty;
-                if(Edit.Begin(Current.Snapshot)!=EResult::Ok || Edit.Set(FIntVector(15-Depth,1,0),Empty)!=EResult::Ok || Edit.Commit(Child)!=EResult::Ok) return false;
+                if(Edit.Begin(Current.Snapshot)!=RuneRoomSparseVoxel::EResult::Ok || Edit.Set(FIntVector(15-Depth,1,0),Empty)!=RuneRoomSparseVoxel::EResult::Ok || Edit.Commit(Child)!=RuneRoomSparseVoxel::EResult::Ok) return false;
                 Current.Snapshot=Child; Current.Revision=Child->Revision();
                 auto Changed=Run(B,Current,17,*this); Oracle(Current,Changed,*this);
             }
@@ -181,7 +181,7 @@ bool FMeshBudget::RunTest(const FString&)
         FJob J(B); B->FailReservationAfter(Fault); const bool Begun=J.Begin(I,Prior);
         if(Begun) { J.Dirty(FIntVector::ZeroValue); while(J.Status()==EStatus::Running) { int32 U,C; J.Pump(4096,U,C); } }
         B->FailReservationAfter(INDEX_NONE); Drain(J,*this); J.ReleaseRetired();
-        TestTrue(TEXT("named staging/result/chunk reserve failure"),J.Status()==EStatus::Failed && J.Failure()==EFailure::Budget);
+        TestTrue(TEXT("named staging/result/chunk reserve failure"),J.Status()==EStatus::Failed && J.Failure()==RuneRoomMeshJobs::EFailure::Budget);
         TestTrue(TEXT("reservation failure retains prior publication"),J.Output()==Prior);
         TestEqual(TEXT("reservation rollback"),B->Used(EPool::Render),Baseline);
     }
@@ -204,7 +204,7 @@ bool FMeshBudget::RunTest(const FString&)
         TestTrue(TEXT("revision failure retains prior"),J.Output()==Prior);
     }
     {
-        FSource Large; if(FSnapshot::Create(B,FIntVector(64,64,128),202,Large)!=EResult::Ok) return false;
+        FSource Large; if(FSnapshot::Create(B,FIntVector(64,64,128),202,Large)!=RuneRoomSparseVoxel::EResult::Ok) return false;
         auto LI=Input(Large,Token); FJob J(B); if(!J.Begin(LI)) return false;
         for(int32 Z=0; Z<8; ++Z) for(int32 Y=0; Y<4; ++Y) for(int32 X=0; X<4; ++X)
         {
@@ -215,15 +215,15 @@ bool FMeshBudget::RunTest(const FString&)
         J.Cancel(); TestTrue(TEXT("full FIFO retired staging charged"),J.HasRetired()); Drain(J,*this); J.ReleaseRetired();
         TestEqual(TEXT("full FIFO retirement rollback"),B->Used(EPool::Render),Baseline);
         FJob Empty(B); TestTrue(TEXT("coverage admission"),Empty.Begin(LI)); int32 U,C; Empty.Pump(4096,U,C);
-        TestTrue(TEXT("missing full source dirty coverage rejects"),Empty.Status()==EStatus::Failed && Empty.Failure()==EFailure::Input);
+        TestTrue(TEXT("missing full source dirty coverage rejects"),Empty.Status()==EStatus::Failed && Empty.Failure()==RuneRoomMeshJobs::EFailure::Input);
         Drain(Empty,*this); Empty.ReleaseRetired();
         FJob Wrong(B); TestFalse(TEXT("prior dimensions mismatch rejects"),Wrong.Begin(LI,Prior));
     }
     {
         FEdit Edit; FSource Child; FCell V,Empty;
         I.Snapshot->Read(FIntVector(14,1,0),V); V.InteriorFaces|=2;
-        if(Edit.Begin(I.Snapshot)!=EResult::Ok || Edit.Set(FIntVector(14,1,0),V)!=EResult::Ok ||
-            Edit.Set(FIntVector(15,1,0),Empty)!=EResult::Ok || Edit.Commit(Child)!=EResult::Ok) return false;
+        if(Edit.Begin(I.Snapshot)!=RuneRoomSparseVoxel::EResult::Ok || Edit.Set(FIntVector(14,1,0),V)!=RuneRoomSparseVoxel::EResult::Ok ||
+            Edit.Set(FIntVector(15,1,0),Empty)!=RuneRoomSparseVoxel::EResult::Ok || Edit.Commit(Child)!=RuneRoomSparseVoxel::EResult::Ok) return false;
         auto Changed=I; Changed.Snapshot=Child; Changed.Revision=Child->Revision();
         auto O=Run(B,Changed,17,*this); Oracle(Changed,O,*this);
         bool Found=false;
@@ -305,12 +305,12 @@ bool FMeshRetirement::RunTest(const FString&)
     const uint64 Baseline=B->Used(EPool::Render);
     FReservation Hold;
     const uint64 Free=RenderBudgetBytes-Baseline;
-    const uint64 Admission=FJob::StagingBytes()+sizeof(FResult)+AllocationAllowance;
-    if(Free<=Admission || B->Reserve(EPool::Render,Free-Admission,Hold)!=EResult::Ok) return false;
+    const uint64 Admission=FJob::StagingBytes()+sizeof(RuneRoomMeshJobs::FResult)+AllocationAllowance;
+    if(Free<=Admission || B->Reserve(EPool::Render,Free-Admission,Hold)!=RuneRoomSparseVoxel::EResult::Ok) return false;
     {
         FJob J(B); if(!J.Begin(I,O) || !J.Dirty(FIntVector::ZeroValue,false)) return false;
         while(J.Status()==EStatus::Running) { int32 U,C; J.Pump(4096,U,C); }
-        TestTrue(TEXT("checker retained actual chunk capacity refusal"),J.Status()==EStatus::Failed && J.Failure()==EFailure::Budget);
+        TestTrue(TEXT("checker retained actual chunk capacity refusal"),J.Status()==EStatus::Failed && J.Failure()==RuneRoomMeshJobs::EFailure::Budget);
         TestTrue(TEXT("capacity refusal keeps immutable publication"),J.Output()==O);
         TestTrue(TEXT("capacity refusal retains charges before drain"),B->Used(EPool::Render)>Baseline+Hold.GetBytes());
         Drain(J,*this);
@@ -321,7 +321,7 @@ bool FMeshRetirement::RunTest(const FString&)
     Hold.Reset(); O.Reset();
     TestEqual(TEXT("checker released all render owners"),B->Used(EPool::Render),uint64(0));
     {
-        FSource Large; if(FSnapshot::Create(B,FIntVector(64,64,128),404,Large)!=EResult::Ok) return false;
+        FSource Large; if(FSnapshot::Create(B,FIntVector(64,64,128),404,Large)!=RuneRoomSparseVoxel::EResult::Ok) return false;
         auto LI=Input(Large,Token); FJob J(B); if(!J.Begin(LI)) return false;
         for(int32 Z=0; Z<8; ++Z) for(int32 Y=0; Y<4; ++Y) for(int32 X=0; X<4; ++X)
             if(!J.Dirty(FIntVector(X,Y,Z),false)) return false;
@@ -333,11 +333,11 @@ bool FMeshRetirement::RunTest(const FString&)
             TestTrue(TEXT("four completion global cap"),C>=0 && C<=PumpCompletions && PumpCompletions==4);
             TestTrue(TEXT("full FIFO positive bounded candidate work"),U>0 && U<=4096);
         }
-        const int32 Capacity=int32((RenderBudgetBytes-FJob::StagingBytes()-sizeof(FResult)-AllocationAllowance)/FChunkMesh::ChargeBytes());
+        const int32 Capacity=int32((RenderBudgetBytes-FJob::StagingBytes()-sizeof(RuneRoomMeshJobs::FResult)-AllocationAllowance)/FChunkMesh::ChargeBytes());
         TestTrue(TEXT("full FIFO nonempty progress before capacity refusal"),Total>0);
         TestEqual(TEXT("full FIFO exact capacity prefix completions"),Total,Capacity);
         TestEqual(TEXT("full FIFO no skipped tail"),J.PendingChunks(),128-Total);
-        TestTrue(TEXT("full FIFO finite refusal not starvation"),J.Status()==EStatus::Failed && J.Failure()==EFailure::Budget);
+        TestTrue(TEXT("full FIFO finite refusal not starvation"),J.Status()==EStatus::Failed && J.Failure()==RuneRoomMeshJobs::EFailure::Budget);
         Drain(J,*this);
         TestEqual(TEXT("full FIFO mutable arrays charges genuinely released"),B->Used(EPool::Render),FJob::StagingBytes());
         J.ReleaseRetired(); TestEqual(TEXT("full FIFO lifecycle release"),B->Used(EPool::Render),uint64(0));

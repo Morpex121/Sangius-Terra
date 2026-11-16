@@ -34,7 +34,7 @@ bool FJob::Begin(const FInput& In,const FOutput& Prior)
     if(Prior && (Prior->Input.Snapshot->Dimensions()!=In.Snapshot->Dimensions() || Prior->Input.Mapping!=In.Mapping || Prior->Input.CellSizeM!=In.CellSizeM ||
         Prior->Input.OriginM!=In.OriginM || Prior->Input.Rotation!=In.Rotation || !In.Snapshot->HasRoot(Prior->Input.Mapping->OriginalRoot)))
     { State=EStatus::Failed; Reason=EFailure::Input; return false; }
-    if(Budget->Reserve(EPool::Render,StagingBytes(),Staging)!=EResult::Ok)
+    if(Budget->Reserve(EPool::Render,StagingBytes(),Staging)!=RuneRoomSparseVoxel::EResult::Ok)
     { State=EStatus::Failed; Reason=EFailure::Budget; return false; }
     Mask.Reset(new FMask[256]); Queue.Reset(new FCoord[MaxChunks]);
     Input=In; Published=Prior; State=EStatus::Running; return true;
@@ -131,7 +131,7 @@ bool FJob::Unit(int32& Completed)
             if(Tail!=((D.X+15)/16)*((D.Y+15)/16)*((D.Z+15)/16)) return Fail(EFailure::Input);
         }
         FReservation Charge;
-        if(Budget->Reserve(EPool::Render,sizeof(FResult)+AllocationAllowance,Charge)!=EResult::Ok) return Fail(EFailure::Budget);
+        if(Budget->Reserve(EPool::Render,sizeof(FResult)+AllocationAllowance,Charge)!=RuneRoomSparseVoxel::EResult::Ok) return Fail(EFailure::Budget);
         Pending=MakeShared<FResult>(); Pending->Charge=MoveTemp(Charge); Pending->Input=Input; return true;
     }
     if(!bPriorCopied)
@@ -147,7 +147,7 @@ bool FJob::Unit(int32& Completed)
             RetiredOutput=MoveTemp(Published); Published=Pending; Pending.Reset(); State=EStatus::Ready; ReleasePending(); return true;
         }
         FReservation Charge;
-        if(Budget->Reserve(EPool::Render,FChunkMesh::ChargeBytes(),Charge)!=EResult::Ok) return Fail(EFailure::Budget);
+        if(Budget->Reserve(EPool::Render,FChunkMesh::ChargeBytes(),Charge)!=RuneRoomSparseVoxel::EResult::Ok) return Fail(EFailure::Budget);
         Building=MakeShared<FChunkMesh>(); Building->Charge=MoveTemp(Charge); Building->Chunk=Queue[Head];
         Building->Quads.Reset(new FQuad[MaxQuads]); Building->Vertices.Reset(new FVertex[MaxQuads*4]);
         Building->Indices.Reset(new uint32[MaxQuads*6]);

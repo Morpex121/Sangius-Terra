@@ -255,7 +255,7 @@ bool FRuneInputVariantADiskRowsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("P10: disk IA_CastRune row has no modifiers"),
 		CastRow && CastRow->Modifiers.Num() == 0);
 
-	static const TCHAR* SlotActionPaths[5] =
+	static const TCHAR* DiskSlotActionPaths[5] =
 	{
 		TEXT("/Game/SangiusTerra/Input/IA_RuneSlot1"),
 		TEXT("/Game/SangiusTerra/Input/IA_RuneSlot2"),
@@ -263,22 +263,22 @@ bool FRuneInputVariantADiskRowsTest::RunTest(const FString& Parameters)
 		TEXT("/Game/SangiusTerra/Input/IA_RuneSlot4"),
 		TEXT("/Game/SangiusTerra/Input/IA_RuneSlot5"),
 	};
-	static const FKey SlotKeys[5] =
+	static const FKey DiskSlotKeys[5] =
 	{
 		EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five,
 	};
 	for (int32 Index = 0; Index < 5; ++Index)
 	{
 		UInputAction* SlotAction = LoadObject<UInputAction>(nullptr,
-			SlotActionPaths[Index]);
+			DiskSlotActionPaths[Index]);
 		const FEnhancedActionKeyMapping* Row = SlotAction
-			? FindMapping(DefaultRows, SlotAction, SlotKeys[Index])
+			? FindMapping(DefaultRows, SlotAction, DiskSlotKeys[Index])
 			: nullptr;
 		TestTrue(FString::Printf(TEXT("P10: disk %s <- %s present"),
-			SlotActionPaths[Index], *SlotKeys[Index].GetDisplayName().ToString()),
+			DiskSlotActionPaths[Index], *DiskSlotKeys[Index].GetDisplayName().ToString()),
 			Row != nullptr);
 		TestTrue(FString::Printf(TEXT("P10: disk %s row has no modifiers"),
-			SlotActionPaths[Index]),
+			DiskSlotActionPaths[Index]),
 			Row && Row->Modifiers.Num() == 0);
 	}
 

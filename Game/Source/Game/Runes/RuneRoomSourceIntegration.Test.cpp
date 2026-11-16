@@ -41,7 +41,7 @@ bool Certify(RuneRoomVoxelSource::FSourceJob& J, int32 Pump)
     int64 Guard=8*MaxTriangleTests;
     while (Guard-->0 && !J.IsDone() && !J.IsFailed())
     {
-        FResult R;
+        RuneRoomVoxelSource::FResult R;
         switch (J.State())
         {
         case EStage::TopologyReady: R=J.BeginGeometryPreparation(MaxTriangleTests,23); break;
@@ -297,7 +297,7 @@ bool AescSurface(RuneRoomVoxelSource::FSourceJob& J)
     using namespace RuneRoomVoxelSource;
     for (int64 Guard=0; Guard<8*MaxTriangleTests && !J.IsFailed(); ++Guard)
     {
-        FResult R;
+        RuneRoomVoxelSource::FResult R;
         switch (J.State())
         {
         case EStage::TopologyReady: R=J.BeginGeometryPreparation(MaxTriangleTests,23); break;
@@ -368,7 +368,7 @@ bool FRoomAescMembershipB2::RunTest(const FString&)
         if (!TestTrue(TEXT("rollback prerequisite chain"),AescSurface(J))) { continue; }
         const uint64 Baseline=B->Used(EPool::Voxel); const FSourceIdentity Identity=J.Identity();
         if (Mode==0) { B->FailReservationAfter(0); }
-        const FResult Admission=J.BeginCellMembership();
+        const RuneRoomVoxelSource::FResult Admission=J.BeginCellMembership();
         if (Mode==0) { TestEqual(TEXT("injected reservation failure"),Admission.Error,EError::Budget); }
         else
         {

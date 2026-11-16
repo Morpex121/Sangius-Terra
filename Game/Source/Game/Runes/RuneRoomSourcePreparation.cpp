@@ -374,7 +374,7 @@ bool FPreparation::StartCertification(const RuneRoomVoxelSource::FMeshInput& Inp
 bool FPreparation::AdvanceCertificate(FString& Error)
 {
     using namespace RuneRoomVoxelSource;
-    FResult R;
+    RuneRoomVoxelSource::FResult R;
     switch (Job->State())
     {
     case EStage::TopologyReady:

@@ -271,23 +271,23 @@ bool FRuneSparseFractureTest::RunTest(const FString&)
             TestTrue(TEXT("113 vs114 nontrivial-energy canonical geometry differs"),GeometryChanged);
         }
         const uint64 Retained=B->Used(EPool::Voxel);
-        auto CheckReject=[&](FInput Bad,EFailure Why)
+        auto CheckReject=[&](FInput Bad,RuneRoomSparseFracture::EFailure Why)
         {
             FJob J(Q); if(J.Begin(Bad)) { int32 U; while(J.Status()==EStatus::Running || J.Status()==EStatus::Cleaning) J.Pump(4096,U); }
             TestTrue(TEXT("rejected transaction unpublished"),!J.Output()); TestTrue(TEXT("failure reason"),J.Failure()==Why);
             Q->ReleaseRetiredSources();
             TestEqual(TEXT("prior output reservation rollback after owner retirement"),B->Used(EPool::Voxel),Retained);
         };
-        auto Bad=I; Bad.bWater=true; CheckReject(Bad,RuneRoomSparseVoxel::EFailure::Protected);
-        Bad=I; Bad.bProtectedShell=true; CheckReject(Bad,RuneRoomSparseVoxel::EFailure::Protected);
-        Bad=I; Bad.WorkLimit=17; CheckReject(Bad,RuneRoomSparseVoxel::EFailure::WorkCap);
-        if(Shape==2) { Bad=I; Bad.FragmentCap=1; CheckReject(Bad,RuneRoomSparseVoxel::EFailure::FragmentCap); }
+        auto Bad=I; Bad.bWater=true; CheckReject(Bad,RuneRoomSparseFracture::EFailure::Protected);
+        Bad=I; Bad.bProtectedShell=true; CheckReject(Bad,RuneRoomSparseFracture::EFailure::Protected);
+        Bad=I; Bad.WorkLimit=17; CheckReject(Bad,RuneRoomSparseFracture::EFailure::WorkCap);
+        if(Shape==2) { Bad=I; Bad.FragmentCap=1; CheckReject(Bad,RuneRoomSparseFracture::EFailure::FragmentCap); }
         { FJob J(Q); TestTrue(TEXT("cancel admission"),J.Begin(I)); int32 U; J.Pump(17,U); J.Cancel(); while(J.Status()==EStatus::Cleaning) J.Pump(1,U); TestTrue(TEXT("cancel no publication"),!J.Output()); }
         Q->ReleaseRetiredSources();
         TestEqual(TEXT("cancel releases scratch after owner retirement"),B->Used(EPool::Voxel),Retained);
-        B->FailReservationAfter(0); CheckReject(I,RuneRoomSparseVoxel::EFailure::Budget); B->FailReservationAfter(INDEX_NONE);
-        B->FailReservationAfter(1); CheckReject(I,RuneRoomSparseVoxel::EFailure::Budget); B->FailReservationAfter(INDEX_NONE);
-        B->FailReservationAfter(4); CheckReject(I,RuneRoomSparseVoxel::EFailure::Budget); B->FailReservationAfter(INDEX_NONE);
+        B->FailReservationAfter(0); CheckReject(I,RuneRoomSparseFracture::EFailure::Budget); B->FailReservationAfter(INDEX_NONE);
+        B->FailReservationAfter(1); CheckReject(I,RuneRoomSparseFracture::EFailure::Budget); B->FailReservationAfter(INDEX_NONE);
+        B->FailReservationAfter(4); CheckReject(I,RuneRoomSparseFracture::EFailure::Budget); B->FailReservationAfter(INDEX_NONE);
         I.ProposedEnergyJ=D.Profile.FractureJ*0.000024*125*64;
         auto Removal=Run(Q,I,4096,*this); Oracle(I,Removal,*this);
         TestTrue(TEXT("explicit high-energy removal debit"),Removal && Removal->RemovedCount>0);
@@ -336,7 +336,7 @@ bool FRuneSparseFractureTest::RunTest(const FString&)
     auto Over=Request(Source4100,EMaterialType::Stone); Over.Max=FIntVector(40,49,1);
     const uint64 Before4100=B->Used(EPool::Voxel); const int32 JobsBefore=Q->Jobs();
     { FJob J(Q); TestFalse(TEXT("4100 region rejected"),J.Begin(Over));
-      TestTrue(TEXT("4100 candidate cap"),J.Failure()==RuneRoomSparseVoxel::EFailure::CandidateCap); }
+      TestTrue(TEXT("4100 candidate cap"),J.Failure()==RuneRoomSparseFracture::EFailure::CandidateCap); }
     TestEqual(TEXT("4100 no scratch reservation"),B->Used(EPool::Voxel),Before4100);
     TestEqual(TEXT("4100 no job admission"),Q->Jobs(),JobsBefore);
     // 4913 cell affected region rejected before scratch allocation.
@@ -345,7 +345,7 @@ bool FRuneSparseFractureTest::RunTest(const FString&)
     while(!Accepted) Builder.PumpCell(FIntVector::ZeroValue,V,4096,U,Accepted);
     Builder.Commit(Large); auto Bad=Request(Large,EMaterialType::Stone); Bad.Max=FIntVector(16,16,16);
     FJob Reject(Q); TestFalse(TEXT("4913 candidate admission rejected"),Reject.Begin(Bad));
-    TestTrue(TEXT("candidate cap reason"),Reject.Failure()==RuneRoomSparseVoxel::EFailure::CandidateCap);
+    TestTrue(TEXT("candidate cap reason"),Reject.Failure()==RuneRoomSparseFracture::EFailure::CandidateCap);
     return true;
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneFractureWorkR2F1,
@@ -380,7 +380,7 @@ bool FRuneFractureWorkR2F1::RunTest(const FString&)
     {
         FJob J(Q); I.WorkLimit=Limit;
         TestFalse(TEXT("below cleanup envelope rejected before admission"),J.Begin(I));
-        TestTrue(TEXT("small total cap exact Failed"),J.Status()==EStatus::Failed && J.Failure()==RuneRoomSparseVoxel::EFailure::WorkCap);
+        TestTrue(TEXT("small total cap exact Failed"),J.Status()==EStatus::Failed && J.Failure()==RuneRoomSparseFracture::EFailure::WorkCap);
         TestEqual(TEXT("small total allowance never increased"),J.EffectiveWorkLimit(),Limit);
         TestEqual(TEXT("small cap no work or cleanup needed"),J.TotalWork(),uint64(0));
         TestEqual(TEXT("small cap no queue admission"),Q->Jobs(),0);
@@ -391,7 +391,7 @@ bool FRuneFractureWorkR2F1::RunTest(const FString&)
         FJob J(Q); I.WorkLimit=Limit;
         TestTrue(TEXT("lower ceiling admitted"),J.Begin(I));
         while(J.Status()==EStatus::Running || J.Status()==EStatus::Cleaning) { int32 Used=0; J.Pump(4096,Used); }
-        TestTrue(TEXT("exact work ceiling rejection"),J.Failure()==RuneRoomSparseVoxel::EFailure::WorkCap);
+        TestTrue(TEXT("exact work ceiling rejection"),J.Failure()==RuneRoomSparseFracture::EFailure::WorkCap);
         TestEqual(TEXT("no ceiling overshoot"),J.ElementaryWork(),Limit-CleanupReserve);
         TestFalse(TEXT("ceiling failure unpublished"),J.Output().IsValid());
         TestEqual(TEXT("work reservation released"),Q->ReservedWork(),uint64(0));
@@ -559,7 +559,7 @@ bool FRuneFractureMemoryR2F2::RunTest(const FString&)
         FInitialBuilder RootBuilder; FSource PS;
         TestTrue(TEXT("pressure root begin"),RootBuilder.Begin(PB,FIntVector(64,64,128),91)==EResult::Ok);
         FCell V; V.bOccupied=true;
-        for(int32 Cell=0;Cell<MaxCells;++Cell)
+        for(int32 Cell=0;Cell<RuneRoomSparseVoxel::MaxCells;++Cell)
         {
             bool Accepted=false; int32 Used=0;
             while(!Accepted) if(RootBuilder.PumpCell(FIntVector(Cell%64,(Cell/64)%64,Cell/4096),V,4096,Used,Accepted)!=EResult::Ok) return false;
@@ -568,9 +568,9 @@ bool FRuneFractureMemoryR2F2::RunTest(const FString&)
         auto PressureInput=Request(PS,EMaterialType::Stone); const uint64 Prior=PB->Used(EPool::Voxel);
         FJob J(PQ); TestTrue(TEXT("pressure job admitted"),J.Begin(PressureInput)); FMemoryCleanupFixture::BuildPressure(J);
         int32 Guard=0;
-        while(J.Status()==EStatus::Running && Guard++<32*MaxCells)
+        while(J.Status()==EStatus::Running && Guard++<32*RuneRoomSparseVoxel::MaxCells)
         { FMemoryCleanupFixture::BuildUnit(J); TestTrue(TEXT("real allocation never crosses 8MiB"),J.OwnedBytes()<=JobBytes); }
-        TestTrue(TEXT("actual allocations refused by job byte cap"),J.Status()==EStatus::Cleaning && J.Failure()==RuneRoomSparseVoxel::EFailure::Budget);
+        TestTrue(TEXT("actual allocations refused by job byte cap"),J.Status()==EStatus::Cleaning && J.Failure()==RuneRoomSparseFracture::EFailure::Budget);
         TestTrue(TEXT("global pool still has headroom"),PB->Used(EPool::Voxel)+FSnapshot::ChunkChargeBytes()<VoxelBudgetBytes);
         TestFalse(TEXT("pressure cannot partially publish"),J.Output().IsValid());
         const uint64 PressureCleanupStart=J.CleanupWork();
@@ -618,7 +618,7 @@ bool FRuneFractureReconcileR2G::RunTest(const FString&)
         }
         if(!TestTrue(TEXT("named fault finite exact Failed"),J.Status()==EStatus::Failed)) return false;
         TestTrue(TEXT("named fault credit bound"),J.CleanupWork()-Start<=CleanupBound);
-        TestTrue(TEXT("named fault Budget reason"),J.Failure()==RuneRoomSparseVoxel::EFailure::Budget);
+        TestTrue(TEXT("named fault Budget reason"),J.Failure()==RuneRoomSparseFracture::EFailure::Budget);
         TestEqual(TEXT("named fault live jobs released"),Q->Jobs(),0);
         TestEqual(TEXT("named fault live work released"),Q->ReservedWork(),uint64(0));
         TestEqual(TEXT("named fault job bytes released"),J.OwnedBytes(),uint64(0));
@@ -633,7 +633,7 @@ bool FRuneFractureReconcileR2G::RunTest(const FString&)
     {
         FJob J(Q); B->FailReservationAfter(0); const bool Begun=J.Begin(I); B->FailReservationAfter(INDEX_NONE);
         TestFalse(TEXT("named admission scratch refusal"),Begun);
-        TestTrue(TEXT("scratch refusal exact Failed Budget"),J.Status()==EStatus::Failed && J.Failure()==RuneRoomSparseVoxel::EFailure::Budget);
+        TestTrue(TEXT("scratch refusal exact Failed Budget"),J.Status()==EStatus::Failed && J.Failure()==RuneRoomSparseFracture::EFailure::Budget);
         TestEqual(TEXT("scratch refusal no admission"),Q->Jobs(),0);
         TestEqual(TEXT("scratch refusal no retirement"),Q->Retirements(),0);
         TestEqual(TEXT("scratch refusal global baseline"),B->Used(EPool::Voxel),Baseline);

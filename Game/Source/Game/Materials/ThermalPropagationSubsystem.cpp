@@ -7,11 +7,14 @@
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
 
+// Unity builds merge every file's anonymous namespace into one translation unit,
+// and MaterialContactReactions.cpp already defines its own FindPrimitive. These
+// helpers carry a file-scoped prefix so the merge stays unambiguous.
 namespace
 {
-    constexpr float TickSeconds = 0.25f;
-    constexpr float ContactRadius = 200.0f;
-    constexpr int32 MaxNeighbours = 64;
+    constexpr float ThermalTickSeconds = 0.25f;
+    constexpr float ThermalContactRadius = 200.0f;
+    constexpr int32 ThermalMaxNeighbours = 64;
 
     float BoundsVolume(const FBoxSphereBounds& Bounds)
     {
@@ -31,19 +34,19 @@ namespace
         return FMath::Max(FacesCm2 * 1.0e-4f, SMALL_NUMBER);
     }
 
-    UPrimitiveComponent* FindPrimitive(UMaterialStateComponent* Component)
+    UPrimitiveComponent* ThermalFindPrimitive(UMaterialStateComponent* Component)
     {
         return Component && Component->GetOwner()
             ? Component->GetOwner()->FindComponentByClass<UPrimitiveComponent>()
             : nullptr;
     }
-}
+} // namespace
 
 void UThermalPropagationSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
     Super::OnWorldBeginPlay(InWorld);
     InWorld.GetTimerManager().SetTimer(TickHandle, this, &UThermalPropagationSubsystem::PropagateHeat,
-        TickSeconds, true, TickSeconds);
+        ThermalTickSeconds, true, ThermalTickSeconds);
 }
 
 void UThermalPropagationSubsystem::Deinitialize()
@@ -73,14 +76,14 @@ void UThermalPropagationSubsystem::PropagateHeat()
     NeighbourCounts.Init(0, Components.Num());
     for (int32 AIndex = 0; AIndex < Components.Num(); ++AIndex)
     {
-        UPrimitiveComponent* PrimitiveA = FindPrimitive(Components[AIndex]);
-        if (!PrimitiveA || NeighbourCounts[AIndex] >= MaxNeighbours) continue;
+        UPrimitiveComponent* PrimitiveA = ThermalFindPrimitive(Components[AIndex]);
+        if (!PrimitiveA || NeighbourCounts[AIndex] >= ThermalMaxNeighbours) continue;
         for (int32 BIndex = AIndex + 1; BIndex < Components.Num(); ++BIndex)
         {
-            if (NeighbourCounts[AIndex] >= MaxNeighbours || NeighbourCounts[BIndex] >= MaxNeighbours) continue;
-            UPrimitiveComponent* PrimitiveB = FindPrimitive(Components[BIndex]);
-            if (!PrimitiveB || FVector::DistSquared(PrimitiveA->Bounds.Origin, PrimitiveB->Bounds.Origin) > FMath::Square(ContactRadius)) continue;
-            ApplyPair(Components[AIndex], Components[BIndex], TickSeconds);
+            if (NeighbourCounts[AIndex] >= ThermalMaxNeighbours || NeighbourCounts[BIndex] >= ThermalMaxNeighbours) continue;
+            UPrimitiveComponent* PrimitiveB = ThermalFindPrimitive(Components[BIndex]);
+            if (!PrimitiveB || FVector::DistSquared(PrimitiveA->Bounds.Origin, PrimitiveB->Bounds.Origin) > FMath::Square(ThermalContactRadius)) continue;
+            ApplyPair(Components[AIndex], Components[BIndex], ThermalTickSeconds);
             ++NeighbourCounts[AIndex];
             ++NeighbourCounts[BIndex];
         }
@@ -89,8 +92,8 @@ void UThermalPropagationSubsystem::PropagateHeat()
 
 void UThermalPropagationSubsystem::ApplyPair(UMaterialStateComponent* A, UMaterialStateComponent* B, float DeltaSeconds)
 {
-    UPrimitiveComponent* PrimitiveA = FindPrimitive(A);
-    UPrimitiveComponent* PrimitiveB = FindPrimitive(B);
+    UPrimitiveComponent* PrimitiveA = ThermalFindPrimitive(A);
+    UPrimitiveComponent* PrimitiveB = ThermalFindPrimitive(B);
     if (!PrimitiveA || !PrimitiveB) return;
 
     const float Difference = A->Profile.Temperature_K - B->Profile.Temperature_K;

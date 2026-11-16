@@ -10,13 +10,13 @@ bool FRuneFractureSharedSchedulerF2c1::RunTest(const FString&)
     using namespace RuneRoomSparseFracture;
     auto Budget=MakeShared<FBudget>(); auto Queue=MakeShared<FQueue>(Budget);
     FInitialBuilder Builder; FSource Source;
-    if(!TestTrue(TEXT("scheduler fixture builder"),Builder.Begin(Budget,FIntVector(2,2,2),91)==EResult::Ok)) return false;
+    if(!TestTrue(TEXT("scheduler fixture builder"),Builder.Begin(Budget,FIntVector(2,2,2),91)==RuneRoomSparseVoxel::EResult::Ok)) return false;
     for(int32 I=0;I<8;++I)
     {
         FCell Cell; Cell.bOccupied=true; Cell.Material=0; bool Accepted=false; int32 Used=0;
-        while(!Accepted) if(Builder.PumpCell(FIntVector(I%2,(I/2)%2,I/4),Cell,4096,Used,Accepted)!=EResult::Ok) return false;
+        while(!Accepted) if(Builder.PumpCell(FIntVector(I%2,(I/2)%2,I/4),Cell,4096,Used,Accepted)!=RuneRoomSparseVoxel::EResult::Ok) return false;
     }
-    if(Builder.Commit(Source)!=EResult::Ok) return false;
+    if(Builder.Commit(Source)!=RuneRoomSparseVoxel::EResult::Ok) return false;
     FInput Input; Input.Snapshot=Source; Input.Max=FIntVector(1,1,1);
     Input.bUncertifiedFixtureForTest=true; FString Error;
     if(!Input.Materials.Begin(TEXT("Synthetic/F2cScheduler"),EMaterialType::Wood,Error) ||
