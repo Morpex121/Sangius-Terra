@@ -1,5 +1,13 @@
 # HANDOFF-KIMI — переезд в Kimi Code
 
+## Актуальное состояние координатора — 2026-11-16 23:45 +05:00
+
+- SYNC-0 завершён: пять точечных unity-исправлений RuneRoom, CR2 DispatchBeginPlay и fixture-изменения CastSpeedTests перенесены из CS2-work без wholesale copy. RuneCasterComponent не изменён.
+- CR1 и CR2: pass. В основном репозитории Game.Creature.DropChance и Game.Creature.DropBlockedByConstraint прошли с RESULT=0 TESTS_OK total=2. Build log: C:/Temp/ue-runs/build-20261116-234500.log. Test log: C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261116-234500.log. Report: C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261116-234500/index.json.
+- CS1: pass. CS2: in_progress. CasterRejectsLong проходит в CS2-work; CasterRitualZeroes и CasterVoidScales падают из-за trace miss с CamLoc=(0,0,0). SetViewTarget и SetControlRotation не помогли. Игровую трассировку не менять.
+- Следующие независимые задачи: A1 — явная UCameraComponent только в Magic/CastSpeedTests.cpp; B1 — CR3 EcologicalEffectSubsystem только в Creature/*. Сборки выполняются последовательно.
+- Ниже сохранён исторический журнал на 21:10. При противоречии новее этот блок и gate-JSON.
+
 Состояние на 2026-11-16 21:10 +05:00. Проект: Sangius Terra, Unreal Engine 5.8, C++.
 Корень git: `C:\Users\Hasee\Desktop\projekt\Game`. UE-проект: `...\Game\Game`.
 
