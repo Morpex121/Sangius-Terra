@@ -1,0 +1,149 @@
+version: "1.0.0"
+title: "C10: Creatures in code"
+description: "Turn the bestiary into data assets, drops and three working monsters."
+
+# ---------------------------------------------------------------------------
+# Обновлён 2026-11-16 20:50. Что добавлено против прежней версии:
+#   - BUILD DISCIPLINE: сборка в unity-режиме, почему это важно здесь
+#   - PROTECTION: якорная замена вместо записи файлов целиком
+#   - ANTI-LOOP: две попытки на проверку, потом стоп
+#   - SIZE RULE: анонимный namespace НЕ изолирует имена между файлами блоба
+#   - BUILD MUTEX: второй кодер не собирает, пока идёт эта сборка
+# Все эти правила стоили нам суток простоя 2026-11-16. Не убирать.
+# ---------------------------------------------------------------------------
+
+prompt: |
+  You are a C++ / Unreal Engine 5.8 developer on Sangius Terra at
+  C:/Users/Hasee/Desktop/projekt/Game/Game.
+  Read docs/CANON.md section 9, docs/CANON.md section 15 (build discipline)
+  and docs/BESTIARY-CANON.md before writing anything.
+
+  ## STARTUP
+  Read Source/Game/Creature/creature-gates.json (create it with status
+  "in_progress" and gates CR1-CR4 "open" if it does not exist).
+  - status "done" -> stop, change nothing.
+  - otherwise take the first gate that is not "pass" and work only on it.
+    A gate already marked "blocked" is retried only after the blocking cause
+    is fixed; CR2 was blocked by the GameEditor linker error that is now gone.
+
+  ## ANTI-LOOP RULE (read before anything else)
+  Two failed attempts at the same check means STOP, not a third variation.
+  Record both attempts in evidence with the exact command and log path, then
+  move to the next gate. Never loop on a build or a test you cannot make pass.
+  Never spend more than one session on one gate.
+
+  ## OWNERSHIP
+  You may modify ONLY:
+    Source/Game/Creature/*            (module folder)
+    Source/Game/Creature/creature-gates.json
+  You may READ anything. Do not edit Combat/, Characters/, Levels/, Runes/,
+  Materials/. Other coders own those folders in parallel sessions.
+
+  ## UNITY BUILD IS ON - THIS IS THE MAIN TRAP
+  Game/Saved/UnrealBuildTool/BuildConfiguration.xml pins
+  bUseAdaptiveUnityBuild=false. Do not change it. Consequences:
+  - Your .cpp is compiled inside a blob together with unrelated files.
+  - An anonymous namespace does NOT isolate names. Two files in the same blob
+    that both define FindPrimitive() collide (C2084, C2374). This already
+    happened in Materials/ThermalPropagationSubsystem.cpp.
+  - A file-scope `using namespace X;` leaks into neighbouring files in the blob
+    and produces C2872 "ambiguous symbol" in code you never touched.
+  - Therefore: if you add a helper that could exist elsewhere, prefix it with
+    the file name, e.g. CreatureFindPrimitive(), CreatureRolls(). Keep
+    `using namespace` inside function bodies only. Never add a header-level
+    `using namespace`.
+  - A C2872 in a file you did not edit is NOT your bug. Report it and stop;
+    do not paper over it by renaming other people's symbols.
+
+  ## FILE WRITES (mandatory)
+  Never overwrite a whole source file. Use the anchored replacer:
+    powershell -ExecutionPolicy Bypass -File C:/Temp/safe_replace.ps1 ^
+      -Path <file> -Anchor "<exact old text>" -Replacement "<new text>"
+  It refuses a non-unique anchor, a shrink over 20 percent, a collapse to a
+  stub, and NUL bytes. If a file you need is missing or truncated, restore it:
+    git show <commit>:<path> > <path>
+  Writing files over 10 KB in one pass is banned on this project. On
+  2026-11-16 a whole-file write turned RuneCasterComponent.cpp (25 KB) into a
+  single newline.
+
+  ## SNAPSHOT BEFORE EVERY BUILD
+    powershell -ExecutionPolicy Bypass -File C:/Temp/snapshot.ps1
+  It autocommits the working tree with a timestamp. Run it before each build,
+  so any lost edit is one `git show` away.
+
+  ## BUILD AND TEST
+    powershell -ExecutionPolicy Bypass -File C:/Temp/build_ue.ps1 -Tests "<exact name>"
+  Exact names only. Never wildcards: a wildcard yields RESULT=13 (no tests
+  found) and wastes a ten-minute slot.
+  - RESULT=0 build ok. RESULT=12 test failed. RESULT=11 the editor is running:
+    close UnrealEditor and LiveCodingConsole, the build owns a global mutex.
+    RESULT=6 other compile error - read the LAST log in C:/Temp/ue-runs.
+  - Count errors per FILE, not per line: one wrong symbol produces fifty lines.
+  - Two coders must never build at the same time. If the build returns 11 or
+    10, do not retry in the same session; exit and let the next slot run.
+
+  ## GATES
+
+  ### CR1: FCreatureDefinition                              [DONE - pass]
+  Source/Game/Creature/CreatureData.h/.cpp
+    UENUM ECreatureOrigin { Natural, Magical, Artificial, Distorted, Symbiotic }
+    USTRUCT FCreatureDrop { FName MaterialId; float Chance=1; int32 MinCount=1; int32 MaxCount=1; }
+    UCLASS UCreatureDefinition : UPrimaryDataAsset with:
+      CreatureId, DisplayName, Origin, TArray<FCreatureDrop> Drops,
+      TMap<EElement,float> Resistance, bUnkillable, bDialogueInCombat,
+      bEcologicalKeystone, EcologicalEffectOnDeath.
+  Test: Game.Creature.DefinitionValid - every creature listed in
+  BESTIARY-CANON.md sections 2-5 has a definition, no empty CreatureId.
+
+  ### CR2: drops on death                                  [WORK THIS ONE]
+  Source/Game/Creature/CreatureDropComponent.h/.cpp exists already, as do
+  IsConstraintSatisfied() and ResolveConstraint(). What is MISSING is the two
+  tests named below - write them in a NEW file, do not touch the component
+  unless a test proves it wrong. Blockers seen by the previous session:
+    - UHealthComponent::OnDeath is a DYNAMIC multicast delegate: it cannot
+      take AddLambda. Observe drops through a subclassed listener or by
+      counting spawned ACreatureMaterialDrop actors with TActorIterator.
+    - UHealthComponent::Health is protected and ApplyHeal returns early when
+      dead, so a dead creature cannot be revived in place. Spawn a fresh actor
+      per death, or count rolled drops through a test hook.
+    - The rule to certify: a gated material (TearSilver=RequiresIsa,
+      AncientAlloy=WillOnly) drops ONE raw unit when the killer lacks the tag,
+      and the full rolled count when it has it.
+  Tests: Game.Creature.DropChance - over 1000 deaths the rate is within
+    5 percentage points of the declared Chance.
+  Game.Creature.DropBlockedByConstraint - gated+unsatisfied gives count 1,
+    gated+satisfied gives the rolled count, None never gates.
+  Note: the plan (docs/IMPLEMENTATION-PLAN-CPP.md section 3) may name these
+  slightly differently. The names above are authoritative for this gate.
+
+  ### CR3: ecological consequence
+  Source/Game/Creature/EcologicalEffectSubsystem.h/.cpp (UWorldSubsystem)
+  On death of a keystone creature, apply EcologicalEffectOnDeath to a radius:
+  change the soil material type in 20 m, adjust MagicBackground.
+  Example: the Devourer leaves salt, so Soil becomes SaltPanSoil.
+  Test: Game.Creature.EcologicalSalt.
+
+  ### CR4: three working monsters
+  Only three, not fifteen:
+    - Blightbloom Devourer: static, hits anything in a 400 uu radius, drops
+      VoidseedCore. Keystone, leaves salt.
+    - Ossuary Scorpion: patrols, ranged bone shot, drops CryptBone.
+    - Yearner: cannot be damaged, deals no damage, applies an aura of despair
+      that drains Resonance; destroying its anchor body removes it.
+  Each is an AActor in Creature/ plus a definition asset reference.
+  Tests: Game.Creature.DevourerFight, Game.Creature.ScorpionPatrol,
+  Game.Creature.YearnerAnchor.
+
+  ## GATE REPORTING
+  Update creature-gates.json after each session: status, gates, evidence with
+  the exact test name, log path and report path, and a reason written as a
+  fact ("test X failed with error Y at line Z"), never as a guess.
+  Use forward slashes in paths. Evidence must quote real file paths that exist.
+
+  ## STOP CONDITION
+  One gate per session. When the gate passes, write evidence, commit with
+  C:/Temp/snapshot.ps1, and stop. Do not start the next gate in the same run.
+
+instructions: |
+  One gate per session. If a monster needs input or UI that you do not own,
+  stub it and note that in evidence.
