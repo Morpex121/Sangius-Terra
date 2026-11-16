@@ -10,6 +10,7 @@ using namespace RuneRoomStaticSupport;
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneStaticSupportLoads, "Game.Runes.Physics.FullRoom.StaticSupport.Loads", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRuneStaticSupportLoads::RunTest(const FString&)
 {
+    using RuneRoomStaticSupport::EFailure;
     const FVector3d Square[4] = { FVector3d(-1,-1,0), FVector3d(1,-1,0), FVector3d(1,1,0), FVector3d(-1,1,0) };
     FLoadSet Result; EFailure Failure;
     TestTrue(TEXT("centered center-of-pressure has feasible positive loads"), SolveNormalLoads(Square, 4, FVector3d::ZeroVector, 10, Result, Failure));
@@ -40,6 +41,7 @@ bool FRuneStaticSupportLoads::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneStaticSupportRoomPlanes, "Game.Runes.Physics.FullRoom.StaticSupport.RoomPlanes", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRuneStaticSupportRoomPlanes::RunTest(const FString&)
 {
+    using RuneRoomStaticSupport::EFailure;
     RuneRoomContact::FPlane Canonical[6] = {
         { FVector3d(1,0,0), -1.0 }, { FVector3d(-1,0,0), -1.0 },
         { FVector3d(0,1,0), -1.0 }, { FVector3d(0,-1,0), -1.0 },
@@ -78,6 +80,7 @@ bool FRuneStaticSupportRoomPlanes::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneStaticSupportUnsupportedRegime, "Game.Runes.Physics.FullRoom.StaticSupport.Domain", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRuneStaticSupportUnsupportedRegime::RunTest(const FString&)
 {
+    using RuneRoomStaticSupport::EFailure;
     const FVector3d Centered[1] = { FVector3d::ZeroVector };
     FLoadSet Out; Out.Count = 23; EFailure Failure;
     TestFalse(TEXT("zero support load rejects"), SolveNormalLoads(Centered, 1, FVector3d::ZeroVector, 0, Out, Failure));

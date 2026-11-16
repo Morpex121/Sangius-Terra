@@ -159,12 +159,17 @@ static bool MakeFixture(FAutomationTestBase& Test, FFixture& Out, float Resonanc
     Out.Target = Out.World->SpawnActor<ADummyTarget>(ADummyTarget::StaticClass(), PawnBase + FVector(500.f, 0.f, 0.f), FRotator::ZeroRotator, Params);
     Out.Target->SetActorScale3D(FVector(4.f, 4.f, 4.f));
     if (UStaticMeshComponent* Mesh = Out.Target->FindComponentByClass<UStaticMeshComponent>()) Mesh->SetCollisionProfileName(TEXT("BlockAll"));
-    Out.World->BeginPlay();
+    Out.World->BeginPlay(); Out.PC->SetControlRotation(FRotator::ZeroRotator); Out.PC->SetViewTarget(Out.Pawn);
     return Test.TestNotNull(TEXT("fixture target"), Out.Target);
 }
 static TArray<FRune> Chain(int32 Count)
 {
-    TArray<FRune> Result; Result.SetNum(Count); return Result;
+    TArray<FRune> Result; Result.SetNum(Count);
+    for (int32 Index = 0; Index < Count; ++Index)
+    {
+        Result[Index].Id = Index % 2 == 0 ? ERuneId::Fehu : ERuneId::Isa;
+    }
+    return Result;
 }
 }
 

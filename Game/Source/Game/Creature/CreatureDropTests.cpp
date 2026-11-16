@@ -52,6 +52,10 @@ namespace CreatureDropTests
         DropComponent->SetKiller(Killer);
         OutCreature->AddInstanceComponent(DropComponent);
         DropComponent->RegisterComponent();
+        if (!OutCreature->HasActorBegunPlay())
+        {
+            OutCreature->DispatchBeginPlay();
+        }
 
         Health->ApplyDamage(Health->MaxHealth);
 

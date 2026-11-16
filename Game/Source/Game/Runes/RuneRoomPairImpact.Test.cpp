@@ -25,15 +25,16 @@ bool SameState(const FState& A, const FState& B)
 		&& A.VelocityMs == B.VelocityMs && A.AngularMomentumWorld == B.AngularMomentumWorld;
 }
 
-bool SameResult(const FResult& A, const FResult& B)
+bool SameResult(const RuneRoomPairImpact::FResult& A, const RuneRoomPairImpact::FResult& B)
 {
 	return SameState(A.StateA, B.StateA) && SameState(A.StateB, B.StateB)
 		&& A.NormalImpulseNs == B.NormalImpulseNs && A.TangentImpulseNs == B.TangentImpulseNs
 		&& A.DissipationJ == B.DissipationJ;
 }
 
-bool EnergyAccounted(const FBody& A, const FBody& B, const FResult& Result)
+bool EnergyAccounted(const FBody& A, const FBody& B, const RuneRoomPairImpact::FResult& Result)
 {
+	using RuneRoomRigidBody::EFailure;
 	FEnergy BeforeA, BeforeB, AfterA, AfterB;
 	EFailure Failure;
 	if (!Energy(A.Mass, A.State, FVector3d::ZeroVector, BeforeA, Failure)
@@ -48,7 +49,7 @@ bool EnergyAccounted(const FBody& A, const FBody& B, const FResult& Result)
 	return After <= Before + 1.e-10 && FMath::Abs(Before - After - Result.DissipationJ) < 1.e-10;
 }
 
-bool PairConserved(const FBody& A, const FBody& B, const FVector3d& Point, const FResult& Result)
+bool PairConserved(const FBody& A, const FBody& B, const FVector3d& Point, const RuneRoomPairImpact::FResult& Result)
 {
 	const FVector3d DPA = (Result.StateA.VelocityMs - A.State.VelocityMs) * A.Mass.MassKg;
 	const FVector3d DPB = (Result.StateB.VelocityMs - B.State.VelocityMs) * B.Mass.MassKg;
@@ -65,6 +66,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunePairElastic, "Game.Runes.Physics.PairImpac
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRunePairElastic::RunTest(const FString&)
 {
+	using RuneRoomPairImpact::FResult;
+	using RuneRoomRigidBody::EFailure;
 	const FBody A = PairBody(FVector3d(-1, 0, 0), FVector3d(1, 0, 0));
 	const FBody B = PairBody(FVector3d(1, 0, 0), FVector3d(-1, 0, 0));
 	FResult Result;
@@ -88,6 +91,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunePairInelastic, "Game.Runes.Physics.PairImp
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRunePairInelastic::RunTest(const FString&)
 {
+	using RuneRoomPairImpact::FResult;
+	using RuneRoomRigidBody::EFailure;
 	const FBody A = PairBody(FVector3d(-1, 0, 0), FVector3d(1, 0, 0));
 	const FBody B = PairBody(FVector3d(1, 0, 0), FVector3d(-1, 0, 0));
 	FResult Result;
@@ -108,6 +113,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunePairSeparating, "Game.Runes.Physics.PairIm
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRunePairSeparating::RunTest(const FString&)
 {
+	using RuneRoomPairImpact::FResult;
+	using RuneRoomRigidBody::EFailure;
 	FBody A = PairBody(FVector3d(-1, 0, 0), FVector3d(-1, 2, 0));
 	const FBody B = PairBody(FVector3d(1, 0, 0), FVector3d(1, 0, 0));
 	FResult Result;
@@ -135,6 +142,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunePairOffCenter, "Game.Runes.Physics.PairImp
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRunePairOffCenter::RunTest(const FString&)
 {
+	using RuneRoomPairImpact::FResult;
+	using RuneRoomRigidBody::EFailure;
 	FBody A = PairBody(FVector3d(-1, 0, 0), FVector3d(1, 0, 0));
 	FBody B = PairBody(FVector3d(1, 0, 0), FVector3d(-1, 0, 0));
 	A.Mass.BodyInertia = {2, 3, 4, 0.2, 0.3, 0.4};
@@ -172,6 +181,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunePairFriction, "Game.Runes.Physics.PairImpa
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRunePairFriction::RunTest(const FString&)
 {
+	using RuneRoomPairImpact::FResult;
+	using RuneRoomRigidBody::EFailure;
 	const FBody A = PairBody(FVector3d::ZeroVector, FVector3d(1, 1, 0));
 	const FBody B = PairBody(FVector3d::ZeroVector, FVector3d(-1, -1, 0));
 	EFailure Failure;
@@ -199,6 +210,8 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRunePairInvalid, "Game.Runes.Physics.PairImpac
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FRunePairInvalid::RunTest(const FString&)
 {
+	using RuneRoomPairImpact::FResult;
+	using RuneRoomRigidBody::EFailure;
 	const FBody OriginalA = PairBody(FVector3d(-1, 0, 0), FVector3d(1, 0, 0));
 	const FBody B = PairBody(FVector3d(1, 0, 0), FVector3d(-1, 0, 0));
 	FResult Sentinel;

@@ -120,6 +120,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRoomCacheF1c,"Game.Runes.Physics.FullRoom.Sour
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRoomCacheF1c::RunTest(const FString&)
 {
+    using RuneRoomSourceCache::EState;
     using namespace RuneRoomSourceCache;
     auto B=MakeShared<RuneRoomSparseVoxel::FBudget>();
     const auto M=Cube();

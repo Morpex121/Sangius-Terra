@@ -8,13 +8,14 @@ namespace
 {
  using namespace RuneRoomRigidBody;
  bool Cube(FMassProperties& Out,double Density=1,const FVector3d& Center=FVector3d::ZeroVector,const FVector3d& Size=FVector3d(1,1,1))
- { FMoments M;EFailure F;return AccumulateCell(Center,Size,Density,M,F)&&FinalizeMass(M,Out,F); }
+ { FMoments M;RuneRoomRigidBody::EFailure F;return AccumulateCell(Center,Size,Density,M,F)&&FinalizeMass(M,Out,F); }
  bool Same(const FState& A,const FState& B)
  { return A.COMWorldM==B.COMWorldM&&A.VelocityMs==B.VelocityMs&&A.AngularMomentumWorld==B.AngularMomentumWorld&&A.QBodyToWorld.X==B.QBodyToWorld.X&&A.QBodyToWorld.Y==B.QBodyToWorld.Y&&A.QBodyToWorld.Z==B.QBodyToWorld.Z&&A.QBodyToWorld.W==B.QBodyToWorld.W; }
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneRigidMassInertia,"Game.Runes.Physics.FullRoom.MassInertia",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRuneRigidMassInertia::RunTest(const FString&)
 {
+ using RuneRoomRigidBody::EFailure;
  using namespace RuneRoomRigidBody; EFailure F;FMassProperties P;
  if(!TestTrue(TEXT("analytic cuboid"),Cube(P,2,FVector3d(10,20,30),FVector3d(2,3,4)))) return false;
  TestEqual(TEXT("density times volume"),P.MassKg,48.0);TestTrue(TEXT("COM"),P.COMLocalM==FVector3d(10,20,30));
@@ -33,8 +34,8 @@ bool FRuneRigidMassInertia::RunTest(const FString&)
  TestFalse(TEXT("singular rejects"),SolveSPD({1,1,0,0,0,0},X,Out,F));TestTrue(TEXT("singular output unchanged"),Out==Sentinel);
  TestFalse(TEXT("indefinite offdiagonal rejects"),SolveSPD({1,1,1,2,0,0},X,Out,F));TestTrue(TEXT("indefinite output unchanged"),Out==Sentinel);
  TestFalse(TEXT("ill-conditioned rejects"),SolveSPD({1,1,1.e-12,0,0,0},X,Out,F));TestTrue(TEXT("conditioning failure"),F==EFailure::Conditioning);
- const FMassProperties Old=P;M.Cells=MaxCells;
- TestFalse(TEXT("cell capacity rejects"),AccumulateCell(FVector3d(9,9,9),FVector3d(1,1,1),1,M,F));TestEqual(TEXT("count unchanged"),M.Cells,MaxCells);
+ const FMassProperties Old=P;M.Cells=RuneRoomRigidBody::MaxCells;
+ TestFalse(TEXT("cell capacity rejects"),AccumulateCell(FVector3d(9,9,9),FVector3d(1,1,1),1,M,F));TestEqual(TEXT("count unchanged"),M.Cells,RuneRoomRigidBody::MaxCells);
  TestFalse(TEXT("negative density rejects"),Cube(P,-1));TestEqual(TEXT("mass output unchanged"),P.MassKg,Old.MassKg);
  FMoments Bad;TestFalse(TEXT("overflow rejects"),AccumulateCell(FVector3d::ZeroVector,FVector3d(1.e200,1.e200,1.e200),1,Bad,F));TestEqual(TEXT("overflow unchanged"),Bad.Cells,0);
  TestFalse(TEXT("NaN rejects"),AccumulateCell(FVector3d::ZeroVector,FVector3d(1,1,1),std::numeric_limits<double>::quiet_NaN(),Bad,F));
@@ -51,6 +52,7 @@ bool FRuneRigidMassInertia::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneRigidAngularFreeMotion,"Game.Runes.Physics.FullRoom.AngularFreeMotion",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRuneRigidAngularFreeMotion::RunTest(const FString&)
 {
+ using RuneRoomRigidBody::EFailure;
  using namespace RuneRoomRigidBody;EFailure F;FMassProperties M;if(!TestTrue(TEXT("cube prerequisite"),Cube(M,6))) return false;
  FState S;S.COMWorldM=FVector3d(1,2,3);S.VelocityMs=FVector3d(2,0,0);S.AngularMomentumWorld=FVector3d(0,0,2);
  FState A;const FVector3d G(0,0,-9.81);
@@ -83,6 +85,7 @@ bool FRuneRigidAngularFreeMotion::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneRigidImpulseChannels,"Game.Runes.Physics.FullRoom.EnergyChannels",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRuneRigidImpulseChannels::RunTest(const FString&)
 {
+ using RuneRoomRigidBody::EFailure;
  using namespace RuneRoomRigidBody;EFailure F;FMassProperties M;if(!TestTrue(TEXT("cube prerequisite"),Cube(M,6))) return false;
  FState S,A;double Work=-123;
  if(!TestTrue(TEXT("point impulse"),ApplyImpulse(M,S,FVector3d(1,0,0),FVector3d(0,2,0),A,Work,F))) return false;
@@ -101,6 +104,7 @@ bool FRuneRigidImpulseChannels::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneRigidTransfer,"Game.Runes.Physics.FullRoom.RigidTransferContracts",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRuneRigidTransfer::RunTest(const FString&)
 {
+ using RuneRoomRigidBody::EFailure;
  using namespace RuneRoomRigidBody;EFailure F;FBody Parent,Children[2];FMoments Moments;
  if(!AccumulateCell(FVector3d(-1,-1,0),FVector3d(1,1,1),1,Moments,F)||!AccumulateCell(FVector3d(1,1,0),FVector3d(1,1,1),3,Moments,F)||!FinalizeMass(Moments,Parent.Mass,F)) return false;
  Parent.State.COMWorldM=FVector3d(3,4,5);Parent.State.QBodyToWorld=FQuat4d(FVector3d(0,0,1),0.7);Parent.State.VelocityMs=FVector3d(1,-2,3);
@@ -134,6 +138,7 @@ bool FRuneRigidTransfer::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneRigidRepairRegression,"Game.Runes.Physics.FullRoom.RepairRegression",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRuneRigidRepairRegression::RunTest(const FString&)
 {
+ using RuneRoomRigidBody::EFailure;
  using namespace RuneRoomRigidBody;EFailure F=EFailure::None;
  FMassProperties M;M.MassKg=1;M.VolumeM3=1;M.BodyInertia={1,2,10,0,0,0};
  if(!TestTrue(TEXT("diagonal inertia prerequisite"),ValidateMass(M,F))) return false;
@@ -193,6 +198,7 @@ bool FRuneRigidRepairRegression::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FRuneRigidSignedChannels,"Game.Runes.Physics.FullRoom.SignedChannelPermutations",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FRuneRigidSignedChannels::RunTest(const FString&)
 {
+ using RuneRoomRigidBody::EFailure;
  using namespace RuneRoomRigidBody;EFailure F=EFailure::None;FBody Parent;
  if(!TestTrue(TEXT("signed channel mass prerequisite"),Cube(Parent.Mass))) return false;
  const int32 Permutations[6][3]={{0,1,2},{0,2,1},{1,0,2},{1,2,0},{2,0,1},{2,1,0}};

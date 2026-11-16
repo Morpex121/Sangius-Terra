@@ -2,6 +2,7 @@
 
 namespace RuneRoomPairImpact
 {
+using RuneRoomRigidBody::EFailure;
 namespace
 {
 using namespace RuneRoomRigidBody;
