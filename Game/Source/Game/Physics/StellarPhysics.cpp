@@ -110,3 +110,5 @@ bool StellarCapture::CaptureWithinRadius(FStellarState& BlackHole, FBody& Body, 
     Body.bCaptured = true;
     return true;
 }
+
+#undef STELLAR_STANDALONE_TEST
