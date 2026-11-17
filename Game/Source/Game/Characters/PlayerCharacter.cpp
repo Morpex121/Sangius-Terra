@@ -3,17 +3,22 @@
 #include "Runes/RuneLoadoutComponent.h"
 #include "Runes/RuneCasterComponent.h"
 #include "Runes/HealthComponent.h"
+#include "UI/ChainBuilderWidget.h"
 
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/InputComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputAction.h"
 #include "InputMappingContext.h"
+#include "InputCoreTypes.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/SkeletalMesh.h"
+#include "Blueprint/UserWidget.h"
 #include "Runes/RuneLoadoutComponent.h"
 #include "Runes/RuneCasterComponent.h"
 
@@ -60,6 +65,30 @@ void APlayerCharacter::BeginPlay()
     Super::BeginPlay();
 }
 
+void APlayerCharacter::PossessedBy(AController* NewController)
+{
+    Super::PossessedBy(NewController);
+
+    APlayerController* PlayerController = Cast<APlayerController>(NewController);
+    if (!PlayerController)
+    {
+        return;
+    }
+
+    if (!ChainBuilderWidget)
+    {
+        ChainBuilderWidget = CreateWidget<UChainBuilderWidget>(PlayerController);
+        if (ChainBuilderWidget)
+        {
+            ChainBuilderWidget->AddToViewport();
+        }
+    }
+    if (ChainBuilderWidget)
+    {
+        ChainBuilderWidget->BindComponents(Loadout, Resonance);
+    }
+}
+
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
     Super::SetupPlayerInputComponent(PlayerInputComponent);
@@ -79,6 +108,12 @@ void APlayerCharacter::BindRuneAndLocomotionActions(UInputComponent* PlayerInput
     {
         return;
     }
+
+    // Tab opens/closes the chain builder menu through the legacy key binding
+    // path: no extra input assets, and a collapsed menu would never see the
+    // key itself (NativeOnKeyDown only fires while the widget is visible).
+    PlayerInputComponent->BindKey(EKeys::Tab, EInputEvent::IE_Pressed, this,
+        &APlayerCharacter::ToggleChainBuilderMenu);
 
     UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(PlayerInputComponent);
     if (!EnhancedInput)
@@ -141,9 +176,21 @@ void APlayerCharacter::HandleSlot5() { if (Loadout) { Loadout->AddSlotToChain(4)
 
 void APlayerCharacter::HandleCastInput()
 {
+    if (ChainBuilderWidget && ChainBuilderWidget->IsAimBlocked())
+    {
+        return;
+    }
     if (Caster)
     {
         Caster->CastAtCursor();
+    }
+}
+
+void APlayerCharacter::ToggleChainBuilderMenu()
+{
+    if (ChainBuilderWidget)
+    {
+        ChainBuilderWidget->ToggleMenu();
     }
 }
 

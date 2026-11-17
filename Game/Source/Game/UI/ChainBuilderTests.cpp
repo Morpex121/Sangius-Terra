@@ -3,6 +3,11 @@
 #include "UI/ChainBuilderWidget.h"
 #include "Runes/RuneCastSpeed.h"
 #include "Runes/RuneLoadoutComponent.h"
+#include "Runes/ResonanceComponent.h"
+#include "Characters/PlayerCharacter.h"
+#include "Levels/TestRoomGameMode.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChainBuilderLockedBelow200, "Game.UI.ChainBuilder.LockedBelow200", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FChainBuilderLockedBelow200::RunTest(const FString&)
@@ -50,8 +55,49 @@ bool FChainBuilderPreviewMatchesApply::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FChainBuilderBlocksAim, "Game.UI.ChainBuilder.BlocksAim", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FChainBuilderBlocksAim::RunTest(const FString&)
 {
-    UChainBuilderWidget* Widget = NewObject<UChainBuilderWidget>();
-    TestFalse(TEXT("widget refuses to open without unlocked resonance"), Widget->ToggleMenu());
-    TestFalse(TEXT("closed menu does not claim to block aim"), Widget->IsAimBlocked());
+    const UWorld::InitializationValues Initialization = UWorld::InitializationValues()
+        .AllowAudioPlayback(false)
+        .CreatePhysicsScene(true)
+        .CreateNavigation(false)
+        .CreateAISystem(false)
+        .ShouldSimulatePhysics(false);
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false, NAME_None,
+        GetTransientPackage(), true, ERHIFeatureLevel::Num, &Initialization);
+    if (!TestNotNull(TEXT("chain builder world created"), World))
+    {
+        return false;
+    }
+
+    ATestRoomPlayerCharacter* Player = World->SpawnActor<ATestRoomPlayerCharacter>(
+        FVector(13000.0f, 8000.0f, 300.0f), FRotator::ZeroRotator);
+    APlayerController* PlayerController = World->SpawnActor<APlayerController>();
+    if (!TestNotNull(TEXT("player spawned"), Player)
+        || !TestNotNull(TEXT("player controller spawned"), PlayerController))
+    {
+        World->DestroyWorld(false);
+        return false;
+    }
+
+    World->InitializeActorsForPlay(FURL());
+    World->BeginPlay();
+    PlayerController->DispatchBeginPlay();
+    PlayerController->Possess(Player);
+    if (!Player->HasActorBegunPlay()) Player->DispatchBeginPlay();
+
+    UChainBuilderWidget* Widget = Player->GetChainBuilderWidget();
+    if (TestNotNull(TEXT("possession creates the chain builder widget"), Widget))
+    {
+        TestFalse(TEXT("widget refuses to open without unlocked resonance"), Widget->ToggleMenu());
+        TestFalse(TEXT("closed menu does not claim to block aim"), Widget->IsAimBlocked());
+
+        Player->FindComponentByClass<UResonanceComponent>()->DebugSetStateForTesting(250.f, 0.f);
+        TestTrue(TEXT("menu opens at debug resonance >= 200"), Widget->ToggleMenu());
+        TestTrue(TEXT("open menu reports itself open"), Widget->IsMenuOpen());
+        TestTrue(TEXT("open menu blocks aim"), Widget->IsAimBlocked());
+        Widget->ToggleMenu();
+        TestFalse(TEXT("closed menu releases aim"), Widget->IsAimBlocked());
+    }
+
+    World->DestroyWorld(false);
     return true;
 }

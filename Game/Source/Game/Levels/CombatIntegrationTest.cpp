@@ -47,12 +47,13 @@ bool FLevelsCombatIntegrationTest::RunTest(const FString& Parameters)
 
     UHealthComponent* PlayerHealth = Player->FindComponentByClass<UHealthComponent>();
     UHealthComponent* EnemyHealth = Enemy->FindComponentByClass<UHealthComponent>();
-    UEnemyComponent* EnemyAI = NewObject<UEnemyComponent>(Enemy);
-    Enemy->AddInstanceComponent(EnemyAI);
-    EnemyAI->DetectionRadius = 1000.0f;
-    EnemyAI->AttackRange = 150.0f;
-    EnemyAI->AttackDamage = 20.0f;
-    EnemyAI->RegisterComponent();
+    UEnemyComponent* EnemyAI = Enemy->FindComponentByClass<UEnemyComponent>();
+    if (EnemyAI)
+    {
+        EnemyAI->DetectionRadius = 1000.0f;
+        EnemyAI->AttackRange = 150.0f;
+        EnemyAI->AttackDamage = 20.0f;
+    }
     Enemy->GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     Enemy->GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
     USwordComponent* Sword = NewObject<USwordComponent>(Player);

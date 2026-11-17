@@ -8,6 +8,7 @@
 #include "EnemyCharacter.generated.h"
 
 class UHealthComponent;
+class UEnemyComponent;
 UCLASS(Abstract)
 class GAME_API AEnemyCharacter : public ACharacter
 {
@@ -21,4 +22,7 @@ protected:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
     TObjectPtr<UHealthComponent> Health;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+    TObjectPtr<UEnemyComponent> EnemyAI;
 };

@@ -15,6 +15,8 @@ class URuneCasterComponent;
 class UHealthComponent;
 class UCameraComponent;
 class USpringArmComponent;
+class UChainBuilderWidget;
+class AController;
 
 UCLASS(Abstract)
 class GAME_API APlayerCharacter : public ACharacter
@@ -24,9 +26,13 @@ class GAME_API APlayerCharacter : public ACharacter
 public:
     APlayerCharacter();
 
+    /** Chain builder menu created for this character on possession (null before it). */
+    UChainBuilderWidget* GetChainBuilderWidget() const { return ChainBuilderWidget; }
+
 protected:
     virtual void BeginPlay() override;
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+    virtual void PossessedBy(AController* NewController) override;
 
     // --- Components ---
 
@@ -73,8 +79,16 @@ protected:
     /** Cast the pending chain (bound to IA_CastRune). */
     void HandleCastInput();
 
+    /** Toggles the chain builder menu (bound to Tab). */
+    void ToggleChainBuilderMenu();
+
 private:
     /** Loads the input actions this character listens for and binds them to
      *  the Enhanced Input component. Safe to call once per pawn. */
     void BindRuneAndLocomotionActions(UInputComponent* PlayerInputComponent);
+
+    /** Chain builder menu: created with the possessing PC, added to the
+     *  viewport collapsed and bound to this pawn's Loadout/Resonance. */
+    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "UI")
+    TObjectPtr<UChainBuilderWidget> ChainBuilderWidget;
 };

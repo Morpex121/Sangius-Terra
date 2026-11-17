@@ -1,4 +1,5 @@
 #include "EnemyCharacter.h"
+#include "Combat/EnemyComponent.h"
 #include "Runes/HealthComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "Engine/SkeletalMesh.h"
@@ -8,6 +9,7 @@ AEnemyCharacter::AEnemyCharacter()
     PrimaryActorTick.bCanEverTick = true;
 
     Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
+    EnemyAI = CreateDefaultSubobject<UEnemyComponent>(TEXT("EnemyAI"));
 
     // P2: the native enemy character had NO skeletal mesh assigned, so it
     // rendered as an invisible capsule. Assign the project mannequin mesh so
