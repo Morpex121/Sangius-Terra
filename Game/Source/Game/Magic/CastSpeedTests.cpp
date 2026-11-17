@@ -12,6 +12,7 @@
 #include "Engine/StaticMesh.h"
 #include "Components/StaticMeshComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -163,6 +164,27 @@ static bool MakeFixture(FAutomationTestBase& Test, FFixture& Out, float Resonanc
     Out.Target->SetActorScale3D(FVector(4.f, 4.f, 4.f));
     if (UStaticMeshComponent* Mesh = Out.Target->FindComponentByClass<UStaticMeshComponent>()) Mesh->SetCollisionProfileName(TEXT("BlockAll"));
     Out.World->BeginPlay(); Out.PC->SetControlRotation(FRotator::ZeroRotator); Out.PC->SetViewTarget(Out.Pawn); Out.PC->ChangeState(FName(TEXT("Playing")));
+    // GetPlayerViewPoint serves the camera-manager cache whenever its timestamp
+    // is > 0; the manager cached a POV before the pawn became the view target.
+    // Point it at the pawn and force one update so the cache is rebuilt.
+    if (Out.PC->PlayerCameraManager)
+    {
+        Out.PC->PlayerCameraManager->SetViewTarget(Out.Pawn);
+        Out.PC->PlayerCameraManager->UpdateCamera(0.f);
+    }
+    FVector DiagLoc; FRotator DiagRot; Out.PC->GetPlayerViewPoint(DiagLoc, DiagRot);
+    const AActor* DiagViewTarget = Out.PC->GetViewTarget();
+    UE_LOG(LogTemp, Warning, TEXT("CS2DIAG State=%s PawnLoc=%s ViewTarget=%s ViewTargetLoc=%s CamLoc=%s CamRot=%s CacheTime=%.3f"),
+        *Out.PC->StateName.ToString(), *Out.Pawn->GetActorLocation().ToString(),
+        DiagViewTarget ? *DiagViewTarget->GetName() : TEXT("NULL"),
+        DiagViewTarget ? *DiagViewTarget->GetActorLocation().ToString() : TEXT("(none)"),
+        *DiagLoc.ToString(), *DiagRot.ToString(),
+        Out.PC->PlayerCameraManager ? Out.PC->PlayerCameraManager->GetCameraCacheTime() : -1.f);
+    FCollisionQueryParams DiagParams; DiagParams.AddIgnoredActor(Out.Pawn);
+    FHitResult DiagHit;
+    const FVector DiagEnd = DiagLoc + DiagRot.Vector() * 5000.f;
+    const bool bDiagHit = Out.World->LineTraceSingleByChannel(DiagHit, DiagLoc, DiagEnd, ECC_Visibility, DiagParams);
+    UE_LOG(LogTemp, Warning, TEXT("CS2DIAG Trace bHit=%d HitActor=%s"), bDiagHit, DiagHit.GetActor() ? *DiagHit.GetActor()->GetName() : TEXT("NULL"));
     return Test.TestNotNull(TEXT("fixture target"), Out.Target);
 }
 static TArray<FRune> Chain(int32 Count)
