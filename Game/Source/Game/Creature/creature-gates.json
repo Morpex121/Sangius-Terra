@@ -30,7 +30,16 @@
       "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261116-234500.log",
       "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261116-234500/index.json",
       "reason": "RESULT=0 TESTS_OK total=2. Success with errors=0 warnings=14. Both raw fallback and full authorized drop paths passed without weakening assertions. Warnings are world-context cleanup messages."
+    },
+    {
+      "gate": "CR3",
+      "test": "Game.Creature.EcologicalSalt",
+      "result": "failed",
+      "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261117-092029.log",
+      "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261117-092029/index.json",
+      "build_log": "C:/Temp/ue-runs/build-20261117-092029.log",
+      "reason": "First attempt RESULT=1 before tests on foreign StellarPhysics unity macro leakage (C:/Temp/ue-runs/build-20261117-091649.log). After BUILD-FIX-1 restored the leaked macros, GameEditor build succeeded, but the exact test returned RESULT=12 TEST_FAILED errors=1: Soil outside 20 m is untouched expected Soil, actual SaltPanSoil. CR3 remains open; no third attempt under ANTI-LOOP."
     }
   ],
-  "reason": "CR2 is closed by an actual main-repository run: build_ue.ps1 -Tests Game.Creature.DropChance+Game.Creature.DropBlockedByConstraint returned RESULT=0 TESTS_OK total=2 (build log C:/Temp/ue-runs/build-20261116-234500.log). The previous foreign_compile_error in Runes/RuneRoom sources was resolved by porting the confirmed function-scope using qualifications from isolated CS2-work. CR3 and CR4 remain open."
+  "reason": "CR2 is closed by an actual main-repository run: build_ue.ps1 -Tests Game.Creature.DropChance+Game.Creature.DropBlockedByConstraint returned RESULT=0 TESTS_OK total=2 (build log C:/Temp/ue-runs/build-20261116-234500.log). The previous foreign_compile_error in Runes/RuneRoom sources was resolved by porting the confirmed function-scope using qualifications from isolated CS2-work. CR3 remains open after RESULT=12: the 092029 report fails the outside-radius assertion because Soil at 3000 uu became SaltPanSoil. CR4 remains open and blocked by CR3. CR2 pass evidence is unchanged."
 }
