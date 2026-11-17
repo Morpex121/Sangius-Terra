@@ -89,6 +89,6 @@ private:
 
     /** Chain builder menu: created with the possessing PC, added to the
      *  viewport collapsed and bound to this pawn's Loadout/Resonance. */
-    UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category = "UI")
+    UPROPERTY(VisibleInstanceOnly, Category = "UI")
     TObjectPtr<UChainBuilderWidget> ChainBuilderWidget;
 };
