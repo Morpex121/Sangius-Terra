@@ -1,9 +1,9 @@
 {
-  "status": "done",
+  "status": "in_progress",
   "gates": {
     "L1": "pass",
     "L2": "pass",
-    "L3": "pass",
+    "L3": "in_progress",
     "L4": "pass",
     "P1": "pass",
     "P2": "pass",
@@ -14,7 +14,7 @@
   "evidence": {
     "L1": "Build OK. Game.Levels.TestRoom RESULT=0 Success errors=0 warnings=2 (Tests-20261111-140445.log). Coordinator fixed duplicate ATestRoomEnemyCharacter definition.",
     "L2": "Build OK. Game.Levels.FractureIntegration RESULT=0 TESTS_OK (Tests-20261111-141850.log).",
-    "L3": "Build OK. Game.Levels.CombatIntegration RESULT=0 TESTS_OK (Tests-20261111-142841.log).",
+    "L3": "Historical pass: Game.Levels.CombatIntegration RESULT=0 TESTS_OK (Tests-20261111-142841.log). INT-AI now creates the existing UEnemyComponent in AEnemyCharacter and the test obtains it from the production enemy instead of NewObject. Current verification failed twice: run 120430 RESULT=12 with non-local widget and DT_RunePresentation errors; after adding a local-player UI guard, run 120741 RESULT=12 with only the remaining LogDataTable error. No combat assertion failed in 120741, but the test is Fail and L3 is not accepted. Build logs C:/Temp/ue-runs/build-20261117-120430.log and C:/Temp/ue-runs/build-20261117-120741.log; test log Game/Saved/Logs/Tests-20261117-120741.log line 2506; report Game/Saved/Automation/run-20261117-120741/index.json. External dependency: URuneCasterComponent::CacheRunePresentation calls GetAllRows<FRunePresentationRow> at RuneCasterComponent.cpp:438-439 on incompatible /Game/Presentation/Runes/DT_RunePresentation. ANTI-LOOP exhausted; production caster/data not changed.",
     "L4": "Build OK. Game.Levels.NPCStub RESULT=0 TESTS_OK (Tests-20261111-150010.log).",
     "P1": {
       "status": "pass",
@@ -55,7 +55,7 @@
       "build": "Content-only map change; no C++ build required."
     }
   },
-  "reason": "P3 closed on automation evidence after twelve failed PIE attempts caused by the Monolith duplicate-call guard. Remaining work: P4 skylight, P5 duplicate actors.",
+  "reason": "L3 reopened for current INT-AI verification. The production enemy now owns UEnemyComponent and all combat assertions ran without assertion failures, but Game.Levels.CombatIntegration returned RESULT=12 in both 120430 and 120741 because automation treats log errors as test failure. The UI non-local error was fixed by a local-player guard; incompatible DT_RunePresentation remains an external dependency. No live room smoke was run after these failures.",
   "notes": [
     "CastPipeline is test-only. Do not treat it as a production input path.",
     "Never write Windows paths into this file without escaping backslashes, or use forward slashes. A previous version was unparseable because of that.",
