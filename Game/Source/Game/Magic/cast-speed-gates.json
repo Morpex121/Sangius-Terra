@@ -1,0 +1,42 @@
+{
+  "status": "in_progress",
+  "gates": {
+    "CS1": "pass",
+    "CS2": "in_progress",
+    "CS3": "open",
+    "CS4": "in_progress"
+  },
+  "evidence": {
+    "CS1": {
+      "title": "Cast limits from resonance, chain cap no longer hardcoded to 5",
+      "files": [
+        "Source/Game/Runes/RuneCastSpeed.h (new)",
+        "Source/Game/Runes/ResonanceComponent.h/.cpp (GetCastLimits)",
+        "Source/Game/Runes/RuneLoadoutComponent.h/.cpp (GetMaxChainLength)",
+        "Source/Game/Magic/CastSpeedTests.cpp (new, 5 tests)"
+      ],
+      "tests": "Game.Magic.CastLimits.BelowThreshold, AtCastThreshold, AtRitualThreshold, LongChain, CostTable",
+      "verified_by": "RESULT=0 TESTS_OK total=5, errors=0 warnings=0 (Tests-20261116-131832.log)"
+    },
+    "CS2": {
+      "title": "Caster resolves speed and applies its cost",
+      "todo": "Add integration tests for caster rejection, ritual zeroing, and speed-scaled Void cost.",
+      "reason": "foreign_compile_error: mandated build failed in out-of-ownership Source/Game/Creature/CreatureDropComponent.cpp; RuneCasterComponent.cpp is also currently a self-include and cannot provide the caster implementation.",
+      "evidence": "Game.Magic.CastLimits.CasterRejectsLong+Game.Magic.CastLimits.CasterRitualZeroes+Game.Magic.CastLimits.CasterVoidScales; build log C:\\Temp\\ue-runs\\build-20261116-154158.log; RESULT=1 BUILD_FAILED exit=6; 14 unresolved URuneCasterComponent symbols because owned Source/Game/Runes/RuneCasterComponent.cpp does not define the declared methods", 
+      "coordinator_note_20261116": "CastSpeedTests.cpp already contains the three requested CS2 test names and a possessed-controller/dummy-target fixture. The required build could not reach test execution.",
+      "build_log": "C:/Temp/ue-runs/build-20261116-152302.log"
+    },
+    "CS3": {
+      "title": "Per-speed presentation",
+      "todo": "Impulse: no animation, immediate. Cast: short anim, interruptible at the start. Ritual: long channel, cancel on damage, refund 50 percent and add Void.",
+      "status": "open"
+    },
+    "CS4": {
+      "title": "Chain builder menu (5x3) at 200+ resonance",
+      "todo": "Resolve the read-only RuneCasterComponent.cpp link errors, then rerun the exact ChainBuilder test names and complete end-to-end aim-blocking coverage.",
+      "status": "in_progress",
+      "evidence": "Implemented the permitted ChainBuilder widget paths: generated 5x3 cells now append known runes, Apply validates resolved speed and invokes CastAtCursor, and the live preview remains driven by PreviewFieldState and PreviewThermalShock. The mandated exact test command was rerun: Game.UI.ChainBuilder.LockedBelow200, Game.UI.ChainBuilder.FifteenSlots, Game.UI.ChainBuilder.TruncatesEmpty, Game.UI.ChainBuilder.PreviewMatchesApply, Game.UI.ChainBuilder.BlocksAim. Build failed at link with 14 unresolved URuneCasterComponent symbols, including CastAtCursor, from the pre-existing read-only Source/Game/Runes/RuneCasterComponent.cpp omission; log C:/Temp/ue-runs/build-20261116-154312.log."
+    }
+  },
+  "reason": "CS2 remains in progress because the exact mandated build fails at link with unresolved methods in the owned RuneCasterComponent.cpp. No foreign files were modified."
+}

@@ -1,0 +1,509 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "FieldState.h"
+#include "RunePhysicsTypes.generated.h"
+
+class UPrimitiveComponent;
+
+/** Calibration-only body geometry contract. Volume is SI m^3; mass is kg. */
+USTRUCT(BlueprintType)
+struct GAME_API FRuneBodyGeometry
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Calibration") float VolumeM3Override = 0.0f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Calibration") FVector CollisionExtentCm = FVector::ZeroVector;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Calibration") float VolumeM3 = 0.0f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Calibration") float MassKg = 0.0f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Calibration") bool bUsedVolumeOverride = false;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Calibration") bool bUsedSafeFallback = false;
+	bool IsFiniteNonNegative() const;
+	static FRuneBodyGeometry Resolve(const FVector& CollisionExtentCm, float DensityKgPerM3, float VolumeM3Override = 0.0f);
+};
+/** Named, unit-documented tunables for the Step 3B rune physics runtime.
+ * Distances/velocities/accelerations inside this runtime are metric; multiply by
+ * UECmPerMeter once at the UE boundary. */
+namespace RunePhysicsTuning
+{
+	/** Calibration assumptions: SI is authoritative internally; UE uses cm at the boundary. */
+	constexpr float UECmPerMeter = 100.0f;
+	constexpr float UEMetersPerCentimeter = 0.01f;
+	constexpr float JoulesPerKilojoule = 1000.0f;
+
+	/** Boundary-only unit helpers; existing gameplay formulas are unchanged in F1. */
+	constexpr float MetersToUECm(float Meters) { return Meters * UECmPerMeter; }
+	constexpr float UECmToMeters(float Centimeters) { return Centimeters * UEMetersPerCentimeter; }
+	constexpr float MetersPerSecondToUECmPerSecond(float Value) { return MetersToUECm(Value); }
+	constexpr float MetersPerSecondSquaredToUECmPerSecondSquared(float Value) { return MetersToUECm(Value); }
+	constexpr float UEImpulseToSI(float KgCentimetersPerSecond) { return KgCentimetersPerSecond * UEMetersPerCentimeter; }
+	inline FVector MetersToUECmVector(const FVector& Value) { return Value * UECmPerMeter; }
+	inline FVector UECmToMetersVector(const FVector& Value) { return Value * UEMetersPerCentimeter; }
+	inline bool IsFiniteNonNegative(float Value) { return FMath::IsFinite(Value) && Value >= 0.0f; }
+
+	/** Fixed logic step for status/DoT/exchange updates, seconds. */
+	constexpr float FixedStepSeconds = 1.0f / 60.0f;
+	/** Bounded catch-up: at most this many fixed steps per game tick. */
+	constexpr int32 MaxStepsPerTick = 8;
+	/** Backlog cap, seconds; time beyond this is dropped && counted in diagnostics. */
+	constexpr float MaxBacklogSeconds = 0.25f;
+
+	/** Cap for a single cast's oriented velocity delta, m/s. */
+	constexpr float MaxVelocityDeltaMs = 30.0f;
+	/** Cap for a single cast's gravity acceleration delta, m/s^2. */
+	constexpr float MaxGravityDeltaMs2 = 30.0f;
+	/** Duration of a granted gravity-delta status, seconds. */
+	constexpr float GravityStatusSeconds = 3.0f;
+	/** Maximum grantable temporary resistance. */
+	constexpr float ResistanceMax = 0.8f;
+	/** Duration of a granted resistance status, seconds. */
+	constexpr float ResistanceDurationSeconds = 5.0f;
+
+	/** Stored temperature clamp, kelvin. */
+	constexpr float TemperatureMinK = 0.0f;
+	constexpr float TemperatureMaxK = 3000.0f;
+	/** Stored charge clamp, gameplay charge units. */
+	constexpr float ChargeMax = 1000.0f;
+	/** Effective heat capacity floor. */
+	constexpr float HeatCapacityFloor = 0.1f;
+
+	/** Thermal relaxation towards ambient: dT/dt = -(T - Ambient)/tau. */
+	constexpr float ThermalRelaxTauSeconds = 10.0f;
+	/** Passive charge decay: dQ/dt = -Q/tau. */
+	constexpr float ChargeDecayTauSeconds = 5.0f;
+	/** Contact charge leak time constant per unit of contact conductivity, seconds. */
+	constexpr float ContactChargeTauSeconds = 1.0f;
+
+	/** Heat damage rate per kelvin outside the comfort band, HP/s per K. */
+	constexpr float HeatDamagePerKelvin = 0.02f;
+	/** Heat damage hot threshold, kelvin. */
+	constexpr float HeatHotThresholdK = 333.15f;
+	/** Heat damage cold threshold, kelvin. */
+	constexpr float HeatColdThresholdK = 273.15f;
+	/** Heat damage rate cap, HP/s. */
+	constexpr float HeatDamageCapHPs = 20.0f;
+	/** Current damage per unit of charge that leaves through contacts, HP. */
+	constexpr float ContactChargeDamagePerUnit = 0.1f;
+
+	/** Pair heat exchange coupling: k = this * min(conductivityA, conductivityB), 1/s. */
+	constexpr float HeatExchangeCoupling = 0.1f;
+	/** Two opt-in components whose collision bounds are within this distance are in contact, cm. */
+	constexpr float ContactProximityCm = 10.0f;
+	/** Broadphase (contact cache) refresh period, seconds. */
+	constexpr float BroadphasePeriodSeconds = 0.1f;
+	/** Maximum cached contact pairs; excess pairs are dropped && counted. */
+	constexpr int32 MaxCachedPairs = 1000;
+
+	/** Default ambient temperature, kelvin. */
+	constexpr float DefaultAmbientTemperatureK = 293.15f;
+	/** Sleep tolerances: component at ambient/no charge with no statuses is asleep. */
+	constexpr float SleepTemperatureToleranceK = 0.01f;
+	constexpr float SleepChargeTolerance = 0.01f;
+	/** Residual snap threshold: relaxation/decay values below this jump straight to rest
+	 * so the component can fall asleep in finite time. */
+	constexpr float SleepSnapTolerance = 0.5f;
+
+	/** Shared with the legacy Step 3A heal path: 1 point of positive LifeForce gain heals this much HP. */
+	constexpr float HealPerLifeForce = 100.0f;
+
+	/** Mechanic 5 (MagicBackground): fraction of the medium's excitation states that one
+	 * unit of normalized background magic permanently occupies. Grounded in the project's
+	 * existing heat-capacity model (the only energy-storage physics in the runtime):
+	 * a cast's thermal/charge energy divides by the effective heat capacity, && states
+	 * already occupied by the background no longer absorb cast energy, so the capacity
+	 * that resists a cast shrinks by the occupied fraction:
+	 *
+	 *   C_eff(MB) = C_eff(0) * (1 - ExcitationOccupancy * MB),  ExcitationOccupancy = 0.5
+	 *   W_MB      = C_eff(0) / C_eff(MB) = 1 / (1 - 0.5 * MB)
+	 *
+	 * Assumptions (documented per user decision):
+	 *  - MagicBackground in [0,1] is a normalized excited-state population (Boltzmann-
+	 *    style pre-excitation of the medium), not a new force; it touches only the two
+	 *    ambient-energy storage channels the field already ties it to (temperature
+	 *    deviation && stored charge - see FEnvironmentState::MagicBackground).
+	 *  - ExcitationOccupancy = 0.5: one unit of background magic occupies half of the
+	 *    absorbing states (linear density-of-states occupancy); keeps W_MB bounded in
+	 *    [1, 2] for MB in [0, 1] so a saturated background at most doubles a cast.
+	 *  - Neutral by construction: W_MB(0) = 1 exactly, so default environments are
+	 *    bit-identical to the pre-Mechanic-5 solver.
+	 * Thermal shock, heal, kinetics && gravity are force/life channels, not ambient
+	 * energy storage, && are NOT scaled by the background. */
+	constexpr float MagicBackgroundExcitationOccupancy = 0.5f;
+
+	/** Mechanic 5: multiplicative weight applied to TemperatureDelta/ChargeDelta,
+	 * 1 / (1 - ExcitationOccupancy * MB); 1.0 when MagicBackground = 0. */
+	static float MagicBackgroundWeight(float MagicBackground)
+	{
+		const float MB = FMath::Clamp(MagicBackground, 0.0f, 1.0f);
+		return 1.0f / FMath::Max(1.0f - MagicBackgroundExcitationOccupancy * MB, 0.25f);
+	}
+}
+
+/** Explicit material profile for an opt-in URunePhysicsComponent target.
+ * Coefficients are dimensionless gameplay values derived from FEnvironmentState material
+ * defaults; humidity in [0,1] raises effective heat capacity && conductivity.
+ * For material types without dedicated fracture tuning the FEnvironmentState fallback applies. */
+USTRUCT(BlueprintType)
+struct GAME_API FRunePhysicsProfile
+{
+	GENERATED_BODY()
+
+	/** Builds a profile from the canonical FEnvironmentState coefficients of a material. */
+	static FRunePhysicsProfile FromMaterial(EMaterialType Material, float Humidity);
+
+	/** Effective heat capacity: max(0.1, HeatCapacity * (1 + Humidity)). */
+	float GetEffectiveHeatCapacity() const;
+
+	/** Effective conductivity: max(0, Conductivity * (1 + Humidity)). */
+	float GetEffectiveConductivity() const;
+
+	/** Restores the FEnvironmentState this profile was derived from (for ApplyChain). */
+	FEnvironmentState ToEnvironmentState() const;
+
+	/** Dominant material; coefficients above are its canonical gameplay values. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Profile")
+	EMaterialType Material = EMaterialType::Stone;
+
+	/** Relative heat capacity (dimensionless gameplay coefficient). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Profile",
+		meta = (ClampMin = "0.05", ClampMax = "10.0"))
+	float HeatCapacity = 1.0f;
+
+	/** Relative thermal conductivity (dimensionless gameplay coefficient). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Profile",
+		meta = (ClampMin = "0.0", ClampMax = "5.0"))
+	float Conductivity = 0.1f;
+
+	/** Scales the chain-wide thermal shock (from FEnvironmentState). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Profile",
+		meta = (ClampMin = "0.0", ClampMax = "2.0"))
+	float MaterialBrittleness = 0.8f;
+
+	/** Thermal shock at which the profile fractures. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Profile",
+		meta = (ClampMin = "0.0"))
+	float FractureThreshold = 50.0f;
+
+	/** Humidity in [0,1]. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Profile",
+		meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float Humidity = 0.0f;
+
+	/** Calibration assumptions (SI; not gameplay canon): material physical properties. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Calibration", meta = (ClampMin = "0.0"))
+	float DensityKgPerM3 = 1000.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Calibration", meta = (ClampMin = "0.0"))
+	float SpecificHeatJPerKgK = 1000.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Calibration", meta = (ClampMin = "0.0"))
+	float ConductivityWPerMK = 1.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Calibration", meta = (ClampMin = "0.0"))
+	float FractureEnergyJ = 0.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Calibration", meta = (ClampMin = "0.0"))
+	float FrictionCoefficient = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Calibration", meta = (ClampMin = "0.0"))
+	float RestitutionCoefficient = 0.2f;
+
+	float GetVolumetricHeatCapacityJPerM3K() const { return DensityKgPerM3 * SpecificHeatJPerKgK; }
+};
+
+/** Closed-world energy accounting contract (F1 calibration layer; gameplay does not consume it yet). */
+USTRUCT(BlueprintType)
+struct GAME_API FEnergyLedger
+{
+	GENERATED_BODY()
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Energy") float EMagicInputJ = 0.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Energy") float DeltaEThermalJ = 0.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Energy") float EKineticJ = 0.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Energy") float EFractureJ = 0.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Energy") float EChargeEquivalentJ = 0.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics|Energy") float ELossJ = 0.0f;
+
+	float SumOutputsJ() const { return DeltaEThermalJ + EKineticJ + EFractureJ + EChargeEquivalentJ + ELossJ; }
+	float ConservationResidualJ() const { return EMagicInputJ - SumOutputsJ(); }
+	bool IsFiniteNonNegative() const
+	{
+		return RunePhysicsTuning::IsFiniteNonNegative(EMagicInputJ) && RunePhysicsTuning::IsFiniteNonNegative(DeltaEThermalJ) && RunePhysicsTuning::IsFiniteNonNegative(EKineticJ) && RunePhysicsTuning::IsFiniteNonNegative(EFractureJ) && RunePhysicsTuning::IsFiniteNonNegative(EChargeEquivalentJ) && RunePhysicsTuning::IsFiniteNonNegative(ELossJ);
+	}
+	bool IsConserved(float ToleranceJ = 1.e-3f) const { return IsFiniteNonNegative() && FMath::IsNearlyZero(ConservationResidualJ(), ToleranceJ); }
+};
+
+/** Diagnostic-only observation. Joule channels remain zero/unknown until a mapping is approved.
+ * Signed state deltas/residuals are NOT energies and may be negative. */
+struct GAME_API FRuneCastEnergyDiagnostics
+{
+	FEnergyLedger Ledger;
+	bool bJouleMappingKnown = false;
+	bool bFiniteObservation = true;
+	float PreTemperatureK = 0.0f;
+	float PostTemperatureK = 0.0f;
+	float PreCharge = 0.0f;
+	float PostCharge = 0.0f;
+	float RequestedTemperatureDeltaK = 0.0f;
+	float RequestedChargeDelta = 0.0f;
+	float UnappliedTemperatureDeltaK = 0.0f;
+	float UnappliedChargeDelta = 0.0f;
+
+	void Begin(float TemperatureK, float Charge, float DeltaTemperatureK, float DeltaCharge);
+	void Complete(float TemperatureK, float Charge);
+};
+
+/** Existing contact exchange uses dimensionless gameplay capacities, NOT Joules.
+ * Record its signed transfer separately so no fake conversion enters FEnergyLedger. */
+struct GAME_API FRuneContactHeatDiagnostics
+{
+	bool bFiniteObservation = true;
+	float TransferGameplayEnergy = 0.0f;
+	float DeltaGameplayEnergyA = 0.0f;
+	float DeltaGameplayEnergyB = 0.0f;
+	float ResidualGameplayEnergy() const { return DeltaGameplayEnergyA + DeltaGameplayEnergyB; }
+	static FRuneContactHeatDiagnostics Observe(float Transfer);
+};
+
+/** F5 diagnostic ownership only. Channels use different units and are never summed as Joules. */
+enum class ERuneSourceSinkOwner : uint8 { Environment, Solver, WorldSubsystem, ChargeFlow };
+enum class ERuneSourceSinkChannel : uint8 { EnvironmentSourceEstimateJ, CastTemperatureDeltaK, CastChargeDelta, ContactHeatGameplay, ContactChargeSink, PassiveChargeSink };
+
+struct GAME_API FRuneSourceSinkObservation
+{
+	ERuneSourceSinkChannel Channel = ERuneSourceSinkChannel::EnvironmentSourceEstimateJ;
+	ERuneSourceSinkOwner Owner = ERuneSourceSinkOwner::Environment;
+	bool bKnown = false;
+	bool bInvalidDiagnostic = false;
+	float Amount = 0.0f;
+	static ERuneSourceSinkOwner ExpectedOwner(ERuneSourceSinkChannel Channel);
+	/** Magnitudes must be finite/nonnegative; signed physical deltas belong in pair diagnostics. */
+	static FRuneSourceSinkObservation Observe(ERuneSourceSinkChannel Channel, ERuneSourceSinkOwner Owner, float Magnitude, bool bAvailable = true);
+};
+
+/** One ledger per event/step. Wrong ownership or repeated channels are rejected, never accumulated. */
+struct GAME_API FRuneSourceSinkLedger
+{
+	TArray<FRuneSourceSinkObservation> Observations;
+	bool bDuplicateDiagnostic = false;
+	bool bOwnershipDiagnostic = false;
+	bool Record(const FRuneSourceSinkObservation& Observation);
+	bool AreAllKnown() const;
+};
+
+struct GAME_API FRuneContactPairObservation
+{
+	bool bKnown = false;
+	bool bInvalidDiagnostic = false;
+	float DeltaGameplayEnergyA = 0.0f;
+	float DeltaGameplayEnergyB = 0.0f;
+	static FRuneContactPairObservation Observe(float SignedTransfer, bool bAvailable = true);
+};
+
+struct GAME_API FRuneChargeSinkObservation
+{
+	FRuneSourceSinkObservation Contact;
+	FRuneSourceSinkObservation Passive;
+	bool bKnown = false;
+	bool bInvalidDiagnostic = false;
+	/** Takes magnitudes of observed outflow/share, not charge-to-Joule conversion. */
+	static FRuneChargeSinkObservation Observe(float TotalOutflowMagnitude, float ContactShareMagnitude, bool bAvailable = true);
+};
+
+/** F4 report-only fracture accounting. No field changes scatter or enforces a threshold. */
+struct GAME_API FRuneFractureSnapshot
+{
+	bool bFiniteObservation = true;
+	bool bMassKnown = false;
+	bool bCellMassKnown = false;
+	bool bRequiredEnergyKnown = false;
+	bool bAvailableEnergyKnown = false;
+	bool bAllocatedEnergyKnown = false;
+	bool bAggregateMomentumUnknown = true;
+	bool bAngularMomentumNotImplemented = true;
+	/** Prototype geometry has 30 cm cells on a 33 cm pitch; debris mass is not asserted to conserve intact mass. */
+	bool bMassConservationUnknown = true;
+	bool bCellCoverageGap = true;
+	int32 CellCount = 0;
+	float CellEdgeCm = 0.0f;
+	/** Per-cell volume and mass, never aggregate values. */
+	float CellVolumeM3 = 0.0f;
+	float CellMassKg = 0.0f;
+	float TotalCellMassKg = 0.0f;
+	/** Intact source body volume and mass derived from SourceExtentCm (half-extents). */
+	float AggregateVolumeM3 = 0.0f;
+	float AggregateMassKg = 0.0f;
+	float RequiredFractureEnergyJ = 0.0f;
+	float AvailableFractureEnergyJ = 0.0f;
+	float AllocatedFractureEnergyJ = 0.0f;
+	float FractureEnergyLossJ = 0.0f;
+
+	static FRuneFractureSnapshot Build(const FRunePhysicsProfile& Profile,
+		const FVector& SourceExtentCm, int32 InCellCount, float InCellEdgeCm,
+		float RequiredEnergyJ = -1.0f, float AvailableEnergyJ = -1.0f,
+		float CellVolumeOverrideM3 = 0.0f);
+	bool IsFiniteNonNegative() const;
+};
+
+/** F3 momentum observability. SI values are authoritative; unknown mass is never invented. */
+struct GAME_API FRuneMomentumDiagnostics
+{
+	bool bFiniteObservation = true;
+	bool bMassKnown = false;
+	bool bAppliedDeltaKnown = false;
+	bool bAngularNotImplemented = true;
+	float MassKg = 0.0f;
+	FVector VelocityMs = FVector::ZeroVector;
+	FVector RequestedDeltaVms = FVector::ZeroVector;
+	FVector AppliedDeltaVms = FVector::ZeroVector;
+	FVector DeltaMomentumKgMs = FVector::ZeroVector;
+	FVector LinearMomentumKgMs = FVector::ZeroVector;
+	FVector GravityImpulseKgMs = FVector::ZeroVector;
+
+	static FRuneMomentumDiagnostics UnknownKinematic(const FVector& RequestedDeltaVms);
+	/** Records an unsupported/unknown-mass gravity request without inventing an impulse. */
+	static FRuneMomentumDiagnostics UnknownGravity(const FVector& GravityDeltaMs2);
+	/** Records a known mass and requested delta; applied delta remains unknown until observed. */
+	static FRuneMomentumDiagnostics RequestedSimulatedMass(float MassKg, const FVector& RequestedDeltaVms);
+	/** Records an observed delta-v and its resulting delta-momentum; absolute p needs velocity. */
+	static FRuneMomentumDiagnostics FromSimulatedMass(float MassKg, const FVector& RequestedDeltaVms, const FVector& AppliedDeltaVms);
+	/** Computes absolute linear momentum p=m*v from an observed SI velocity. */
+	static FRuneMomentumDiagnostics FromMassAndVelocity(float MassKg, const FVector& VelocityMs);
+	static FRuneMomentumDiagnostics Gravity(float MassKg, const FVector& GravityDeltaMs2, float DeltaSeconds);
+	bool IsFiniteNonNegative() const;
+};
+
+/** Pure effect package computed from one cast. All values are post-protection, world-space and
+ * metric (m/s, m/s^2, K, charge units); the executor applies them exactly once. */
+USTRUCT(BlueprintType)
+struct GAME_API FRuneEffectPackage
+{
+	GENERATED_BODY()
+
+	/** False when validation rejected the cast before any side effects. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	bool bValid = false;
+
+	/** Human-readable rejection reason when bValid is false. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	FString RejectionReason;
+
+	/** Incoming thermal shock after resistance (damage && fracture signal). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	float ThermalShock = 0.0f;
+
+	/** Positive LifeForce gain * HealPerLifeForce; never attenuated by resistance. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	float HealAmount = 0.0f;
+
+	/** Oriented velocity delta, m/s, already capped at MaxVelocityDeltaMs. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	FVector VelocityDelta = FVector::ZeroVector;
+
+	/** Extra gravity acceleration delta, m/s^2, already capped at MaxGravityDeltaMs2. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	FVector GravityDelta = FVector::ZeroVector;
+
+	/** Temperature delta, kelvin (divided by effective heat capacity, resistance applied). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	float TemperatureDelta = 0.0f;
+
+	/** Stored charge delta in gameplay units, resistance applied. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	float ChargeDelta = 0.0f;
+
+	/** Requested temporary resistance grant, clamped to [0, ResistanceMax]. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	float ResistanceGain = 0.0f;
+
+	/** True when the attenuated thermal shock exceeds the profile's fracture threshold. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	bool bFractured = false;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	bool bHasThermalShock = false;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	bool bHasHeal = false;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	bool bHasKinetics = false;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	bool bHasGravity = false;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	bool bHasHeat = false;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	bool bHasCharge = false;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Package")
+	bool bHasResistance = false;
+};
+
+/** Structured result of one cast: which channels were really applied or unsupported. */
+USTRUCT(BlueprintType)
+struct GAME_API FRuneCastOutcome
+{
+	GENERATED_BODY()
+
+	/** True when the cast took the legacy Step 3A path (no URunePhysicsComponent). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Outcome")
+	bool bLegacyPath = false;
+
+	/** True when validation rejected the cast before any side effects. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Outcome")
+	bool bRejected = false;
+
+	/** Thermal shock damage applied (or fracture hide without Health). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Outcome")
+	bool bDamageApplied = false;
+
+	/** LifeForce healing really applied. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Outcome")
+	bool bHealApplied = false;
+
+	/** Kinetic impulse or character launch applied. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Outcome")
+	bool bImpulseApplied = false;
+
+	/** Gravity-delta status granted/replaced. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Outcome")
+	bool bGravityApplied = false;
+
+	/** Physical state changed (temperature, charge, resistance, fracture hide). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Outcome")
+	bool bStateChangeApplied = false;
+
+	/** Cast requested kinetics but the target body cannot carry them (non-simulating). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Outcome")
+	bool bUnsupportedKinetics = false;
+
+	/** Cast requested extra gravity but the target cannot carry it (character). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Runes|Physics|Outcome")
+	bool bUnsupportedGravity = false;
+
+	bool AnyEffect() const
+	{
+		return bDamageApplied || bHealApplied || bImpulseApplied || bGravityApplied || bStateChangeApplied;
+	}
+};
+
+/** Cast context supplied by the caster: hit primitive/bone/position && view direction.
+ * Holds only a weak primitive reference, never long-lived raw pointers. */
+USTRUCT(BlueprintType)
+struct GAME_API FRuneCastContext
+{
+	GENERATED_BODY()
+
+	/** World-space cast direction (camera forward). Defaults to +X. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics")
+	FVector CastDirection = FVector(1.0f, 0.0f, 0.0f);
+
+	/** World-space hit position. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics")
+	FVector HitPosition = FVector::ZeroVector;
+
+	/** Hit bone name, NAME_None for body. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics")
+	FName HitBone = NAME_None;
+
+	/** Weak hit primitive reference. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics")
+	TWeakObjectPtr<UPrimitiveComponent> HitComponent;
+};
+

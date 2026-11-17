@@ -1,0 +1,18 @@
+{
+  "status": "blocked",
+  "gates": {
+    "G1": {
+      "status": "pass",
+      "evidence": "ValidateCaptureLinks skips solver queries when solver is null or endpoints are unregistered, then adds Entry.Key to Links. SnapshotCaptureLinks now rejects an empty link list."
+    },
+    "G2": {
+      "status": "blocked",
+      "evidence": "C:\\Temp\\build_ue.ps1 exited with code 6. UBT compile fails because Intermediate/Build/Win64/x64/UnrealGame/Development/Game/Inc/Game/UHT/FieldState.gen.cpp is missing; successful build not confirmed."
+    },
+    "G3": {
+      "status": "blocked",
+      "evidence": "Automation was not run because the build gate failed. LinkOwnerRegistry test now returns false immediately when SnapshotCaptureLinks fails, preventing the array-index crash."
+    }
+  },
+  "blocker": "UnrealBuildTool does not generate or retain FieldState.gen.cpp, so Module.Game.cpp cannot compile."
+}

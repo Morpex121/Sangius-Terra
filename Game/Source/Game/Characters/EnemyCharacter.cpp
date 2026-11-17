@@ -1,0 +1,28 @@
+#include "EnemyCharacter.h"
+#include "Runes/HealthComponent.h"
+#include "UObject/ConstructorHelpers.h"
+#include "Engine/SkeletalMesh.h"
+
+AEnemyCharacter::AEnemyCharacter()
+{
+    PrimaryActorTick.bCanEverTick = true;
+
+    Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
+
+    // P2: the native enemy character had NO skeletal mesh assigned, so it
+    // rendered as an invisible capsule. Assign the project mannequin mesh so
+    // every native subclass (ATestRoomEnemyCharacter) is visible.
+    static ConstructorHelpers::FObjectFinder<USkeletalMesh> MannequinMesh(
+        TEXT("/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple.SKM_Manny_Simple"));
+    if (MannequinMesh.Succeeded())
+    {
+        GetMesh()->SetSkeletalMesh(MannequinMesh.Object);
+        GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -88.0f));
+        GetMesh()->SetRelativeRotation(FRotator(0.0f, 90.0f, 0.0f));
+    }
+}
+
+void AEnemyCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+}

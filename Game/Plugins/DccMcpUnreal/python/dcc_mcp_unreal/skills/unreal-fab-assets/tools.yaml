@@ -1,0 +1,188 @@
+tools:
+  - name: inspect_fab_session
+    description: Check whether Unreal's official Fab plugin is loaded and authenticated without exposing tokens.
+    source_file: scripts/inspect_fab_session.py
+    execution: sync
+    affinity: main
+    enforce_thread_affinity: true
+    timeout_hint_secs: 10
+    read_only: true
+    destructive: false
+    idempotent: true
+    input_schema:
+      type: object
+      additionalProperties: false
+    output_schema:
+      type: object
+      properties:
+        plugin_available: {type: boolean}
+        authenticated: {type: boolean}
+        engine_version: {type: string}
+        plugin_version: {type: string}
+        next_tool: {type: string}
+    next-tools:
+      on-success: [unreal_fab_assets__open_fab_listing, unreal_fab_assets__request_fab_login]
+
+  - name: request_fab_login
+    description: Open Epic's official interactive Fab account portal when the current Unreal session is not authenticated.
+    source_file: scripts/request_fab_login.py
+    execution: sync
+    affinity: main
+    enforce_thread_affinity: true
+    timeout_hint_secs: 10
+    read_only: false
+    destructive: false
+    idempotent: false
+    input_schema:
+      type: object
+      additionalProperties: false
+    output_schema:
+      type: object
+      properties:
+        requires_user_action: {type: boolean}
+        next_tool: {type: string}
+    next-tools:
+      on-success: [unreal_fab_assets__inspect_fab_session]
+
+  - name: open_fab_listing
+    description: Open an official Fab listing for browsing only; no price, license evidence or acquisition approval required. Never logs in, acquires, downloads or imports.
+    source_file: scripts/open_fab_listing.py
+    execution: sync
+    affinity: main
+    enforce_thread_affinity: true
+    timeout_hint_secs: 15
+    read_only: false
+    destructive: false
+    idempotent: false
+    input_schema:
+      type: object
+      required: [listing_id]
+      additionalProperties: false
+      properties:
+        source_url:
+          type: string
+          description: Optional exact HTTPS Fab listing URL matching listing_id (fab.com/listings, www.fab.com/listings or fab.com/plugins/ue5/listings); no query, fragment or credentials.
+        listing_id:
+          type: string
+          minLength: 36
+          maxLength: 36
+          description: UUID from a fab.com/listings URL.
+    output_schema:
+      type: object
+      properties:
+        browse_only: {type: boolean}
+        acquisition_performed: {type: boolean}
+        required_ui_action: {type: string}
+        listing_id: {type: string}
+        listing_url: {type: string}
+        authenticated: {type: boolean}
+        next_tool: {type: string}
+    call_examples:
+      - arguments:
+          listing_id: a4882b5e-cfad-4830-a3dd-46a6c31a79b2
+        note: Browse this official listing only; this is not acquisition approval or price/license verification.
+    next-tools:
+      on-success: [ui_control__snapshot]
+
+  - name: prepare_free_asset_acquisition
+    description: Prepare only - strict public-free or explicitly owned/no-new-payment official Fab verification; never acquires, downloads or imports.
+    source_file: scripts/prepare_free_asset_acquisition.py
+    execution: sync
+    affinity: any
+    enforce_thread_affinity: true
+    timeout_hint_secs: 10
+    read_only: true
+    destructive: false
+    idempotent: true
+    input_schema:
+      type: object
+      required: [query, listing, approval, intended_use]
+      additionalProperties: false
+      properties:
+        listing:
+          type: object
+          description: Official evidence; public_free requires verified public zero price and zero license fee. owned_no_new_payment requires ownership_verified, ownership_evidence, ownership_source_url (exact source_url), no_new_payment_verified true, license_full_text_evidence, no_new_payment_basis (zero_amount default or nonmonetary_entitlement), and no_new_payment_evidence keyed to exactly the actions. zero_amount requires finite numeric zero no_new_payment_amount and known no_new_payment_currency. nonmonetary_entitlement requires each action evidence object to contain official_evidence (nonempty official reference), no_charge true, no_checkout true; amount/currency omitted when absent from official nonmonetary UI. Any supplied amount must be finite zero; any supplied currency uses the existing allowlist (USD/EUR/GBP/JPY/CNY/KRW/CAD/AUD). Both require listing_id/source_url/title/publisher/verified_at/license_evidence/license_verified/license_name/license_url/intended_use/intended_use_permitted/supported_engine_versions. See SKILL.md; flags are caller attestations, not independent verification.
+        approval:
+          type: object
+          description: Exact listing_id/license_name/license_url/intended_use/approved true/user_approval_evidence. public_free also requires price_amount string 0. Owned mode also requires exact source_url/acquisition_mode/actions (same ordered list). zero_amount retains no_new_payment_amount string 0; nonmonetary_entitlement requires exact no_new_payment_basis and no invented price/currency. Any supplied approval amount must be finite zero; explicit approval basis must match listing basis.
+        acquisition_mode:
+          type: string
+          enum: [public_free, owned_no_new_payment]
+          default: public_free
+          description: Owned mode must be explicit; never treats current public price as zero.
+        actions:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [download, add_to_project, import]
+          description: Required in owned mode; exact ordered list must match approval and evidence keys. Does not authorize purchase or add_to_library.
+        intended_use:
+          type: string
+          minLength: 1
+        query:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Art-directed Fab search phrase, such as dark gothic ruins.
+        engine_version:
+          type: string
+          default: "5.8"
+          description: Running Unreal Engine major.minor version.
+        destination_path:
+          type: string
+          default: /Game/Fab
+          description: Expected Content Browser folder for verification after Add to Project.
+        required_traits:
+          type: array
+          maxItems: 12
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: Visual or production traits every accepted listing must satisfy.
+        rejected_traits:
+          type: array
+          maxItems: 12
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: Traits that disqualify a listing even when it is free and engine-compatible.
+    output_schema:
+      type: object
+      properties:
+        query: {type: string}
+        engine_version: {type: string}
+        destination_path: {type: string}
+        free_only_gate: {type: object}
+        owned_no_new_payment_gate: {type: object}
+        acquisition_performed: {type: boolean}
+        filters: {type: object}
+        required_listing_fields:
+          type: array
+          items: {type: string}
+        next_tool: {type: string}
+        verification_tools:
+          type: array
+          items: {type: string}
+        visual_gate:
+          type: object
+          properties:
+            required_traits:
+              type: array
+              items: {type: string}
+            rejected_traits:
+              type: array
+              items: {type: string}
+    call_examples:
+      - arguments:
+          query: dark gothic ruins realistic monster
+          engine_version: "5.8"
+          destination_path: /Game/Fab/Dreadland
+          required_traits: [realistic PBR, dark gothic medieval, rigged, combat animations]
+          rejected_traits: [cartoon, stylized, low-poly, modern vehicles, bright fantasy palette]
+        note: Incomplete search-only example; fails closed until listing, approval and intended_use evidence are supplied.
+    next-tools:
+      on-success: [ui_control__snapshot]

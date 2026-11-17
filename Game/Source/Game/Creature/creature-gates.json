@@ -1,0 +1,34 @@
+{
+  "status": "in_progress",
+  "gates": {
+    "CR1": "pass",
+    "CR2": "open",
+    "CR3": "open",
+    "CR4": "open"
+  },
+  "evidence": [
+    {
+      "gate": "CR1",
+      "test": "Game.Creature.DefinitionValid",
+      "result": "pass",
+      "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261116-151157.log",
+      "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261116-151157/index.json",
+      "reason": "GameEditor build succeeded and the exact test passed with errors=0 and warnings=0. Canonical definitions contain all eleven section 2-5 creature IDs with no empty CreatureId."
+    },
+    {
+      "gate": "CR2",
+      "test": "Game.Creature.DropChance",
+      "result": "blocked",
+      "log": "C:/Temp/ue-runs/build-20261116-154145.log",
+      "reason": "The exact mandated invocation reached the GameEditor link step but failed before test execution on pre-existing unresolved URuneCasterComponent symbols in unrelated Runes and other module sources."
+    },
+    {
+      "gate": "CR2",
+      "test": "Game.Creature.DropBlockedByConstraint",
+      "result": "blocked",
+      "log": "C:/Temp/ue-runs/build-20261116-154202.log",
+      "reason": "The exact mandated invocation reached the GameEditor link step but failed before test execution on pre-existing unresolved URuneCasterComponent symbols in unrelated Runes and other module sources."
+    }
+  ],
+  "reason": "CR2 implementation is present, including OnDeath binding, per-drop chance rolls, material spawning, and single raw-unit fallback for blocked processing constraints. Verification remains blocked by unrelated existing GameEditor linker errors; no files outside Source/Game/Creature were modified."
+}

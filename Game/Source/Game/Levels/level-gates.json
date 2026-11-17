@@ -1,0 +1,64 @@
+{
+  "status": "done",
+  "gates": {
+    "L1": "pass",
+    "L2": "pass",
+    "L3": "pass",
+    "L4": "pass",
+    "P1": "pass",
+    "P2": "pass",
+    "P3": "pass",
+    "P4": "pass",
+    "P5": "pass"
+  },
+  "evidence": {
+    "L1": "Build OK. Game.Levels.TestRoom RESULT=0 Success errors=0 warnings=2 (Tests-20261111-140445.log). Coordinator fixed duplicate ATestRoomEnemyCharacter definition.",
+    "L2": "Build OK. Game.Levels.FractureIntegration RESULT=0 TESTS_OK (Tests-20261111-141850.log).",
+    "L3": "Build OK. Game.Levels.CombatIntegration RESULT=0 TESTS_OK (Tests-20261111-142841.log).",
+    "L4": "Build OK. Game.Levels.NPCStub RESULT=0 TESTS_OK (Tests-20261111-150010.log).",
+    "P1": {
+      "status": "pass",
+      "title": "L_TestRoom geometry is visible",
+      "correction": "The original diagnosis (visible=False) was WRONG. Live inspection: visible=True, hidden=False, override materials assigned, collision QUERY_AND_PHYSICS / BlockAll. PIE capture confirmed floor, walls and blocks render. The black upper half is a missing skylight, tracked as P4.",
+      "verified_by": "Live editor inspection + PIE capture 2026-11-12 11:23"
+    },
+    "P2": {
+      "status": "pass",
+      "title": "Characters have a skeletal mesh",
+      "fix": "APlayerCharacter and AEnemyCharacter constructors assign /Game/Characters/Mannequins/Meshes/SKM_Manny_Simple via ConstructorHelpers::FObjectFinder, offset (0,0,-88), rotation (0,0,90). Both Blueprints also carry the mesh on CharacterMesh0.",
+      "why_cpp": "The test room spawns native subclasses ATestRoomPlayerCharacter and ATestRoomEnemyCharacter; editing only the Blueprints would not have made them visible.",
+      "verified_by": "Build Succeeded 2026-11-16 10:18:22; UnrealEditor-Game.dll 5276160 bytes."
+    },
+    "P3": {
+      "status": "pass",
+      "title": "Rune slot keys reach the loadout exactly once",
+      "corrected_diagnosis": "CastPipeline::BindSlotInputs does raw BindKey for One..Five, Q and MiddleMouseButton, but UCastPipeline is instantiated only in FractureIntegrationTest.cpp, never in production, so those bindings are dead in game. The real gap was an empty SetupPlayerInputComponent.",
+      "fix": "APlayerCharacter::SetupPlayerInputComponent calls BindRuneAndLocomotionActions: IA_RuneSlot1..5 to HandleSlot1..5 (Loadout->AddSlotToChain), IA_CastRune to HandleCastInput (Caster->CastAtCursor), plus IA_Move, IA_Look, IA_Jump.",
+      "gate_source": "Automation test Game.Levels.RuneInputSingleBinding passed twice (2026-11-16 10:35:46 and 11:27:09), RESULT=0 TESTS_OK, 0 errors, 0 warnings. The test inspects UEnhancedInputComponent::GetActionEventBindings() and asserts exactly one handler per IA_RuneSlot1..5. This is the authoritative evidence.",
+      "pie_note": "PIE observation was abandoned after repeated failures: the Monolith duplicate-call guard rejected editor calls and no matching pawn resolved in the PIE world. Not a code defect; an editor-tooling limitation. Do not retry PIE for this gate.",
+      "verified_by": "Tests-20261116-112709.log"
+    },
+    "P4": {
+      "status": "pass",
+      "title": "The room is dark above the horizon",
+      "diagnosis": "The map had a captured-scene skylight, but the PIE view remained black above the horizon without an atmosphere actor.",
+      "fix": "Added SkyAtmosphere_0 (label SkyAtmosphere_P4) through Monolith editor Python and saved L_TestRoom. The existing SkyLight_0 remains configured as SLS_CapturedScene.",
+      "verify": "PASS. PIE capture shows a blue lit sky, distinct floor, walls, blocks, and player; no pure-black upper half. Capture: Saved/Screenshots/Monolith/P4_L_TestRoom_Final/frame_001.png. Session pie_smoke_4_123801 completed with captured_ok=true, 0 runtime errors, 0 warnings.",
+      "build": "No C++ build required; content-only map lighting change."
+    },
+    "P5": {
+      "status": "pass",
+      "title": "Duplicate PlayerStarts and overlapping blocks",
+      "diagnosis": "PlayerStart_0 at (-500,-500,100) and PlayerStart_1 at (0,0,100); PlayerStart_1 shared its location with StaticMeshActor_1. RuneVoxelBlock_2/_3 sat exactly on top of _0/_1.",
+      "fix": "Removed PlayerStart_1 and RuneVoxelBlock_2/_3. Kept PlayerStart_0 at (-500,-500,100), clear of geometry and facing the blocks. Added nothing else.",
+      "verify": "PASS. Live level contains exactly one PlayerStart and RuneVoxelBlock_0/_1 only. PIE smoke session pie_smoke_1_144409 completed for 5 seconds with the TestRoomPlayerCharacter spawned and 0 runtime errors, 0 warnings.",
+      "build": "Content-only map change; no C++ build required."
+    }
+  },
+  "reason": "P3 closed on automation evidence after twelve failed PIE attempts caused by the Monolith duplicate-call guard. Remaining work: P4 skylight, P5 duplicate actors.",
+  "notes": [
+    "CastPipeline is test-only. Do not treat it as a production input path.",
+    "Never write Windows paths into this file without escaping backslashes, or use forward slashes. A previous version was unparseable because of that.",
+    "Do not burn sessions retrying PIE when the automation test already proves the gate. Two attempts maximum, then record and move on."
+  ]
+}
