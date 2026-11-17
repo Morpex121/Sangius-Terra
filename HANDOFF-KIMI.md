@@ -1,6 +1,14 @@
 # HANDOFF-KIMI — переезд в Kimi Code
 
-## Актуальное состояние координатора — 2026-11-16 23:45 +05:00
+## Актуальное состояние координатора — 2026-11-17 09:24 +05:00
+
+- SYNC-0 закрыт и подтверждён: CR1/CR2 pass. Оба CR2 теста в main вернули RESULT=0 TESTS_OK total=2; report Game/Saved/Automation/run-20261116-234500/index.json.
+- A1 реализован только в Magic/CastSpeedTests.cpp: активная зарегистрированная UCameraComponent на root pawn, направление +X, контроллер переведён из Spectating в Playing. Production trace и assertions не изменены. Две проверки завершились до запуска тестов: RESULT=1 в C:/Temp/ue-runs/build-20261117-090341.log (неверный include, исправлен) и RESULT=1 в C:/Temp/ue-runs/build-20261117-090536.log (чужая утечка макросов StellarPhysics). CS2 остаётся in_progress; после последующей зелёной сборки тесты A1 не перезапускались из-за ANTI-LOOP.
+- B1 реализован в Creature/*: UEcologicalEffectSubsystem, OnDeath-listener, canonical Devourer effect и Game.Creature.EcologicalSalt. Первая проверка RESULT=1 (build-20261117-091649.log, внешний unity-блокер). Вторая собрала GameEditor, но тест вернул RESULT=12: Soil outside 20 m expected Soil, actual SaltPanSoil. Test log Game/Saved/Logs/Tests-20261117-092029.log; report Game/Saved/Automation/run-20261117-092029/index.json. CR3 open, CR4 заблокирован зависимостью.
+- BUILD-FIX-1 изменил только Physics/StellarPhysics.cpp: push/pop для UENUM, USTRUCT, GENERATED_BODY, UPROPERTY, GAME_API и undef маркера. Общая сборка C:/Temp/ue-runs/build-20261117-092029.log завершилась Result: Succeeded.
+- Обе линии A1/B1 остановлены после двух неудачных проверок. Для следующей сессии: сначала найти причину преобразования Soil на 3000 uu и исправить CR3 без ослабления assertions; CS2 требует отдельной новой проверки после остановки ANTI-LOOP. CS3/CS4 ждут CS2, CR4 ждёт CR3. Независимые FI1/PA1 не начаты.
+
+## История SYNC-0 — 2026-11-16 23:45 +05:00
 
 - SYNC-0 завершён: пять точечных unity-исправлений RuneRoom, CR2 DispatchBeginPlay и fixture-изменения CastSpeedTests перенесены из CS2-work без wholesale copy. RuneCasterComponent не изменён.
 - CR1 и CR2: pass. В основном репозитории Game.Creature.DropChance и Game.Creature.DropBlockedByConstraint прошли с RESULT=0 TESTS_OK total=2. Build log: C:/Temp/ue-runs/build-20261116-234500.log. Test log: C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261116-234500.log. Report: C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261116-234500/index.json.
