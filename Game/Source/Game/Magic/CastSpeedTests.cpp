@@ -11,7 +11,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Engine/StaticMesh.h"
 #include "Components/StaticMeshComponent.h"
-#include "Components/CameraComponent.h"
+#include "Camera/CameraComponent.h"
 
 
 #if WITH_DEV_AUTOMATION_TESTS
