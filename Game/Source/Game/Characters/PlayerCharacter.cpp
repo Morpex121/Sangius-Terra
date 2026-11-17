@@ -70,7 +70,7 @@ void APlayerCharacter::PossessedBy(AController* NewController)
     Super::PossessedBy(NewController);
 
     APlayerController* PlayerController = Cast<APlayerController>(NewController);
-    if (!PlayerController)
+    if (!PlayerController || !PlayerController->IsLocalPlayerController())
     {
         return;
     }
