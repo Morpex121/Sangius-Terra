@@ -164,9 +164,6 @@ static bool MakeFixture(FAutomationTestBase& Test, FFixture& Out, float Resonanc
     Out.Target->SetActorScale3D(FVector(4.f, 4.f, 4.f));
     if (UStaticMeshComponent* Mesh = Out.Target->FindComponentByClass<UStaticMeshComponent>()) Mesh->SetCollisionProfileName(TEXT("BlockAll"));
     Out.World->BeginPlay(); Out.PC->SetControlRotation(FRotator::ZeroRotator); Out.PC->SetViewTarget(Out.Pawn); Out.PC->ChangeState(FName(TEXT("Playing")));
-    // GetPlayerViewPoint serves the camera-manager cache whenever its timestamp
-    // is > 0; the manager cached a POV before the pawn became the view target.
-    // Point it at the pawn and force one update so the cache is rebuilt.
     if (Out.PC->PlayerCameraManager)
     {
         Out.PC->PlayerCameraManager->SetViewTarget(Out.Pawn);
