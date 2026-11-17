@@ -11,6 +11,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Engine/StaticMesh.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/CameraComponent.h"
 
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -134,6 +135,7 @@ struct FFixture
     URuneLoadoutComponent* Loadout = nullptr;
     UResonanceComponent* Resonance = nullptr;
     URuneCasterComponent* Caster = nullptr;
+    UCameraComponent* Camera = nullptr;
     AActor* Target = nullptr;
 };
 
@@ -155,11 +157,12 @@ static bool MakeFixture(FAutomationTestBase& Test, FFixture& Out, float Resonanc
     Out.Loadout = NewObject<URuneLoadoutComponent>(Out.Pawn, TEXT("Loadout")); Out.Pawn->AddInstanceComponent(Out.Loadout); Out.Loadout->RegisterComponent();
     Out.Resonance = NewObject<UResonanceComponent>(Out.Pawn, TEXT("Resonance")); Out.Pawn->AddInstanceComponent(Out.Resonance); Out.Resonance->RegisterComponent(); Out.Resonance->DebugSetStateForTesting(ResonanceValue, 0.f);
     Out.Caster = NewObject<URuneCasterComponent>(Out.Pawn, TEXT("Caster")); Out.Pawn->AddInstanceComponent(Out.Caster); Out.Caster->RegisterComponent();
+    Out.Camera = NewObject<UCameraComponent>(Out.Pawn, TEXT("CastCamera")); Out.Camera->SetupAttachment(Out.Pawn->GetRootComponent()); Out.Pawn->AddInstanceComponent(Out.Camera); Out.Camera->RegisterComponent(); Out.Camera->SetActive(true); Out.Camera->SetRelativeLocation(FVector::ZeroVector); Out.Camera->SetRelativeRotation(FRotator::ZeroRotator);
     Out.PC = Out.World->SpawnActor<APlayerController>(APlayerController::StaticClass(), FTransform::Identity, Params); Out.PC->Possess(Out.Pawn);
     Out.Target = Out.World->SpawnActor<ADummyTarget>(ADummyTarget::StaticClass(), PawnBase + FVector(500.f, 0.f, 0.f), FRotator::ZeroRotator, Params);
     Out.Target->SetActorScale3D(FVector(4.f, 4.f, 4.f));
     if (UStaticMeshComponent* Mesh = Out.Target->FindComponentByClass<UStaticMeshComponent>()) Mesh->SetCollisionProfileName(TEXT("BlockAll"));
-    Out.World->BeginPlay(); Out.PC->SetControlRotation(FRotator::ZeroRotator); Out.PC->SetViewTarget(Out.Pawn);
+    Out.World->BeginPlay(); Out.PC->SetControlRotation(FRotator::ZeroRotator); Out.PC->SetViewTarget(Out.Pawn); Out.PC->ChangeState(FName(TEXT("Playing")));
     return Test.TestNotNull(TEXT("fixture target"), Out.Target);
 }
 static TArray<FRune> Chain(int32 Count)

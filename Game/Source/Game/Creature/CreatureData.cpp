@@ -23,6 +23,12 @@ const TArray<UCreatureDefinition*>& UCreatureDefinition::GetCanonicalDefinitions
         {
             UCreatureDefinition* Definition = NewObject<UCreatureDefinition>(GetTransientPackage());
             Definition->CreatureId = CreatureId;
+            if (CreatureId == FName(TEXT("BlightbloomDevourer")))
+            {
+                // Canon 9: killing the Devourer salts the earth (Soil -> SaltPanSoil).
+                Definition->bEcologicalKeystone = true;
+                Definition->EcologicalEffectOnDeath = FName(TEXT("SaltPanSoil"));
+            }
             Definitions.Add(Definition);
         }
     }
