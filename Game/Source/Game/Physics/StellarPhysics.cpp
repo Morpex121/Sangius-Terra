@@ -1,3 +1,8 @@
+#pragma push_macro("UENUM")
+#pragma push_macro("USTRUCT")
+#pragma push_macro("GENERATED_BODY")
+#pragma push_macro("UPROPERTY")
+#pragma push_macro("GAME_API")
 #define STELLAR_STANDALONE_TEST
 #include "StellarPhysics.h"
 
@@ -112,3 +117,8 @@ bool StellarCapture::CaptureWithinRadius(FStellarState& BlackHole, FBody& Body, 
 }
 
 #undef STELLAR_STANDALONE_TEST
+#pragma pop_macro("GAME_API")
+#pragma pop_macro("UPROPERTY")
+#pragma pop_macro("GENERATED_BODY")
+#pragma pop_macro("USTRUCT")
+#pragma pop_macro("UENUM")
