@@ -1,5 +1,12 @@
 # CHANGELOG — зеркало cloud-lab
 
+## 2026-12-29 — публикация
+
+- Ветка `cloud-lab` опубликована в Morpex121/Sangius-Terra (подтверждение
+  владельца получено). Коммит 6fec040, push обычный (не force).
+- Верификация: remote cloud-lab = 6fec040; remote master = aaddc11e
+  (не изменён); shallow single-branch clone = 5450 файлов / ~84 МБ.
+
 ## 2026-12-29 — CLOUD-LAB-SYNC-1, первый снимок
 
 - Создана независимая ветка `cloud-lab` (собственная компактная история, без
