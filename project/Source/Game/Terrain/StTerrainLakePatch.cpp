@@ -224,7 +224,7 @@ namespace StTerrain
         {
             return 0; // support-rest below threshold: not a wake source
         }
-        Subsystem.WakeOnBody(nullptr, PosCm, SpeedCmS);
+        Subsystem.WakeOnBody(Subsystem.GetWorld(), PosCm, SpeedCmS);
         if (Core.ParticleCount() > 0)
         {
             return 0; // patch already active: WakeOnBody refreshed it

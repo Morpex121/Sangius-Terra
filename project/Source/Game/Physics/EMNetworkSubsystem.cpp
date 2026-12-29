@@ -1,12 +1,19 @@
 #include "Physics/EMNetworkSubsystem.h"
+#include "World/TerraWorldFrame.h"
+#include "World/TerraSystemLinks.h"
 #include "WMS/WmsCopperBridge.h"
 
 #include "Materials/MaterialStateComponent.h"
 #include "Materials/ThermalPropagationSubsystem.h"
 #include "Physics/EMTuning.h"
+#include "Runes/RunePhysicsComponent.h"
+#include "Runes/RunePhysicsTypes.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "TimerManager.h"
+#include "Components/PrimitiveComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
 
 namespace EMNetwork
 {
@@ -77,7 +84,7 @@ namespace EMNetwork
 
 	float EffectiveSigma(const FMaterialProfile& Profile, float Humidity01)
 	{
-		const EMaterialType Type = ClassifyMaterial(Profile.MaterialName);
+		const EMaterialType Type = ClassOf(Profile);
 		return Profile.GetEffectiveConductivity() * PhaseFactor(Type, Profile.Phase) * HumidityFactor(Humidity01);
 	}
 
@@ -251,6 +258,8 @@ namespace EMNetwork
 void UEMNetworkSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+    // Shared worlds dispatch this subsystem from the fixed physics clock.
+    if(FTerraWorldFrame::Get(&InWorld)) return;
 	if (UWorld* World = GetWorld())
 	{
 		// Fixed 0.1 s step (test-fixture idiom: dt = 0.1, never 1.0).
@@ -264,12 +273,60 @@ void UEMNetworkSubsystem::Deinitialize()
 	{
 		World->GetTimerManager().ClearTimer(TickHandle);
 	}
+	RetiredNodes.Reset();
 	NodeCharge.Empty();
 	NodePotential.Empty();
 	Injections.Empty();
 	LastEdgeResults.Reset();
 	ResetJouleStatistics();
 	Super::Deinitialize();
+}
+
+FVector UEMNetworkSubsystem::SegmentTesla(const FVector& A,const FVector& B,const FVector& PointM,
+    double CurrentA,double AreaM2)
+{
+    if(CurrentA==0. || !FMath::IsFinite(CurrentA) || !(AreaM2>0.) || !FMath::IsFinite(AreaM2) ||
+        A.ContainsNaN() || B.ContainsNaN() || PointM.ContainsNaN()) return FVector::ZeroVector;
+    const FVector Wire=B-A;
+    const double Length=Wire.Size();
+    if(!(Length>UE_DOUBLE_SMALL_NUMBER)) return FVector::ZeroVector;
+    const FVector Axis=Wire/Length;
+    const FVector Offset=PointM-A;
+    const double Z=FVector::DotProduct(Offset,Axis);
+    const FVector Radial=Offset-Axis*Z;
+    // Finite straight-segment Biot-Savart integral with a smooth core.
+    // Core radius is the equivalent contact disk, not a material constant.
+    const double D2=Radial.SizeSquared()+AreaM2/UE_DOUBLE_PI;
+    const double Other=Length-Z;
+    const double Ends=Z/FMath::Sqrt(D2+Z*Z)+Other/FMath::Sqrt(D2+Other*Other);
+    return FVector::CrossProduct(Axis,Radial)*(1.e-7*CurrentA*Ends/D2);
+}
+
+FVector UEMNetworkSubsystem::SampleMagneticTesla(const FVector& PointCm,const AActor* Observer) const
+{
+    const FVector PointM=PointCm*.01;
+    FVector Total=FVector::ZeroVector;
+    for(const auto& Edge:LastEdgeResults)
+    {
+        if(Edge.CurrentA==0.f) continue;
+        const auto* A=Edge.A.Get();
+        const auto* B=Edge.B.Get();
+        if(!A || !B || !IsValid(A->GetOwner()) || !IsValid(B->GetOwner()) ||
+           A->GetOwner()==Observer || B->GetOwner()==Observer ||
+           A->GetOwner()->IsHidden() || B->GetOwner()->IsHidden()) continue;
+        Total+=SegmentTesla(Edge.StartM,Edge.EndM,PointM,Edge.CurrentA,Edge.AreaM2);
+    }
+    return Total.GetClampedToMaxSize(EMTuning::MagneticFieldClamp);
+}
+
+FString UEMNetworkSubsystem::RecentPulseText() const
+{
+    if(!GetWorld() || GetWorld()->GetTimeSeconds()>PulseUntilS) return {};
+    FString Line=FString::Printf(TEXT("Молния • макс. ток %.4g А • тепло сети %.4g Дж"),PulsePeakA,PulseJ);
+    if(bPulseFieldSampled)
+        Line+=FString::Printf(TEXT(" • поле у игрока %.4g мкТл"),PulseFieldT*1.e6);
+    if(PulsePeakA==0.f) Line+=TEXT(" • нет тока через контакты");
+    return Line;
 }
 
 void UEMNetworkSubsystem::TickNetwork()
@@ -287,23 +344,101 @@ void UEMNetworkSubsystem::SetAmbientHumidity(float Humidity01)
 	AmbientHumidity = FMath::Clamp(Humidity01, 0.f, 1.f);
 }
 
+bool UEMNetworkSubsystem::AcceptsCurrent(const AActor* Actor) const
+{
+    if(!IsValid(Actor) || Actor->GetWorld()!=GetWorld() || Actor->IsHidden()) return false;
+    auto* Node=FindMaterialComponent(Actor);
+    return IsValid(Node) && Node->IsRegistered() && !RetiredNodes.Contains(Node);
+}
+
+void UEMNetworkSubsystem::ArmContact(UMaterialStateComponent* Node,FEMNetworkInjection& Source)
+{
+    auto* W=GetWorld();
+    if(!W || !FTerraWorldFrame::Get(W) || !Node || !Node->GetOwner()) return;
+    auto* Root=Cast<UPrimitiveComponent>(Node->GetOwner()->GetRootComponent());
+    auto* Thermal=W->GetSubsystem<UThermalPropagationSubsystem>();
+    if(!Root || !Root->IsSimulatingPhysics() || !Thermal) return;
+    Root->WakeAllRigidBodies();
+    Source.AwaitStep=Thermal->GetContactFeedStats().Steps+1;
+    Source.ContactWaitS=.35f;
+}
+
+void UEMNetworkSubsystem::ReadInjection(const AActor* Actor,float& Amperes,float& Seconds,float* WaitS) const
+{
+    const auto* Pending=Injections.Find(FindMaterialComponent(Actor));
+    Amperes=Pending ? Pending->Amperes : 0.f;
+    Seconds=Pending ? Pending->RemainingS : 0.f;
+    if(WaitS)
+    {
+        *WaitS=0.f;
+        if(Pending && Pending->AwaitStep && GetWorld())
+            if(const auto* Thermal=GetWorld()->GetSubsystem<UThermalPropagationSubsystem>())
+                if(Pending->AwaitStep>Thermal->GetContactFeedStats().Steps) *WaitS=Pending->ContactWaitS;
+    }
+}
+
+bool UEMNetworkSubsystem::RestoreInjection(const AActor* Actor,float Amperes,float Seconds,float WaitS)
+{
+    check(IsInGameThread());
+    auto* Node=FindMaterialComponent(Actor);
+    if(!Node || RetiredNodes.Contains(Node) || !ValidInjection(Amperes,Seconds,WaitS)) return false;
+    if(Seconds==0.f) Injections.Remove(Node);
+    else
+    {
+        auto& Source=Injections.Add(Node,FEMNetworkInjection{Amperes,Seconds});
+        if(WaitS!=0.f)
+        {
+            ArmContact(Node,Source);
+            if(Source.AwaitStep && WaitS>0.f) Source.ContactWaitS=WaitS;
+        }
+    }
+    return true;
+}
+
 void UEMNetworkSubsystem::InjectCurrent(AActor* Actor, float Amperes, float Seconds)
 {
 	UMaterialStateComponent* Component = FindMaterialComponent(Actor);
-	if (!Component || Amperes == 0.f || Seconds <= 0.f)
+	if (!Component || RetiredNodes.Contains(Component) || !FMath::IsFinite(Amperes) || !FMath::IsFinite(Seconds) || Amperes == 0.f || Seconds <= 0.f)
 	{
 		return;
 	}
 	FEMNetworkInjection& Injection = Injections.FindOrAdd(Component);
-	Injection.Amperes += Amperes;
-	Injection.RemainingS = FMath::Max(Injection.RemainingS, Seconds);
+	if(!FMath::IsFinite(Injection.Amperes+Amperes)) return;
+    Injection.Amperes += Amperes;
+	if(Injection.RemainingS<=0.f) ArmContact(Component,Injection);
+    Injection.RemainingS = FMath::Max(Injection.RemainingS, Seconds);
+}
+
+void UEMNetworkSubsystem::RetireFracturedNode(const AActor* Source,const AActor* Carrier)
+{
+    check(IsInGameThread());
+    auto* Old=FindMaterialComponent(Source);
+    if(!Old || RetiredNodes.Contains(Old)) return;
+    if(Carrier)
+    {
+        auto* Next=FindMaterialComponent(Carrier);
+        if(!Next || Next==Old || RetiredNodes.Contains(Next) || Carrier->GetWorld()!=GetWorld()) return;
+        const float Charge=NodeCharge.FindRef(Old)+NodeCharge.FindRef(Next);
+        if(!FMath::IsFinite(Charge)) return;
+        Next->JouleCarryJ+=Old->JouleCarryJ;
+        Old->JouleCarryJ=0.;
+        RestoreNodeCharge(Carrier,Charge);
+    }
+    RetiredNodes.Add(Old);
+    NodeCharge.Remove(Old);
+    NodePotential.Remove(Old);
+    Injections.Remove(Old);
+    LastEdgeResults.RemoveAll([Old](const FEMNetworkEdgeResult& Edge)
+    {
+        return Edge.A.Get()==Old || Edge.B.Get()==Old;
+    });
 }
 
 void UEMNetworkSubsystem::RestoreNodeCharge(const AActor* Actor,float Coulombs)
 {
     check(IsInGameThread());
     auto* Node=FindMaterialComponent(Actor);
-    if(!Node || !FMath::IsFinite(Coulombs)) return;
+    if(!Node || RetiredNodes.Contains(Node) || !FMath::IsFinite(Coulombs)) return;
     if(Coulombs==0.f) NodeCharge.Remove(Node);
     else NodeCharge.Add(Node,Coulombs);
 }
@@ -357,7 +492,7 @@ void UEMNetworkSubsystem::ResetJouleStatistics()
 
 void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 {
-	if (DeltaSeconds <= 0.f)
+	if (!(DeltaSeconds>0.f) || !FMath::IsFinite(DeltaSeconds))
 	{
 		return;
 	}
@@ -367,7 +502,11 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 		return;
 	}
 
+    const auto* Frame=FTerraWorldFrame::Get(World);
+    if(Frame && !Frame->CanSimulate()) return;
 	// Prune destroyed bodies.
+    for(auto It=RetiredNodes.CreateIterator();It;++It)
+        if(!(*It).IsValid()) It.RemoveCurrent();
 	for (auto It = Injections.CreateIterator(); It; ++It)
 	{
 		if (!It.Key().IsValid()) It.RemoveCurrent();
@@ -385,16 +524,34 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 		if (!It.Key().IsValid()) It.RemoveCurrent();
 	}
 
-	const UThermalPropagationSubsystem* Thermal = World->GetSubsystem<UThermalPropagationSubsystem>();
+	auto* Thermal = World->GetSubsystem<UThermalPropagationSubsystem>();
+    bool ActivePulse=false;
+    if(!Injections.IsEmpty())
+    {
+        const uint64 Step=Thermal?Thermal->GetContactFeedStats().Steps:0;
+        for(auto& Pair:Injections)
+        {
+            auto& Pulse=Pair.Value;
+            if(Pulse.AwaitStep>Step)
+            {
+                Pulse.ContactWaitS-=DeltaSeconds;
+                if(Pulse.ContactWaitS>0.f) continue;
+            }
+            Pulse.ContactWaitS=0.f;
+            Pulse.AwaitStep=0;
+            ActivePulse=true;
+        }
+        if(Thermal && ActivePulse && Frame) Thermal->RefreshElectricalContacts();
+    }
 	const TArray<FMaterialContactEdgeView> ContactEdges = Thermal ? Thermal->GetContactEdges() : TArray<FMaterialContactEdgeView>();
 
 	// Nodes = contact endpoints + injection/charge owners (isolated bodies
 	// still store charge).
 	TArray<UMaterialStateComponent*> NodeComponents;
 	TMap<UMaterialStateComponent*, int32> NodeIndex;
-	auto AddNode = [&NodeComponents, &NodeIndex](UMaterialStateComponent* Component)
+	auto AddNode = [this, &NodeComponents, &NodeIndex](UMaterialStateComponent* Component)
 	{
-		if (Component && !NodeIndex.Contains(Component))
+		if (IsValid(Component) && !RetiredNodes.Contains(Component) && !NodeIndex.Contains(Component))
 		{
 			NodeIndex.Add(Component, NodeComponents.Num());
 			NodeComponents.Add(Component);
@@ -417,16 +574,29 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 	const int32 NodeCount = NodeComponents.Num();
 	TArray<EMNetwork::FEMNetworkNode> Nodes;
 	Nodes.SetNum(NodeCount);
+    TArray<float> Rates;
+    Rates.Init(1.f,NodeCount);
+    const auto* Links=Frame ? Frame->Links.Get() : nullptr;
 	for (int32 Index = 0; Index < NodeCount; ++Index)
 	{
 		const FMaterialProfile& Profile = NodeComponents[Index]->Profile;
-		const EMaterialType Type = EMNetwork::ClassifyMaterial(Profile.MaterialName);
+		const EMaterialType Type = EMNetwork::ClassOf(Profile);
 		EMNetwork::FEMNetworkNode& Node = Nodes[Index];
-		Node.SigmaEffSm = EMNetwork::EffectiveSigma(Profile, AmbientHumidity);
+		const auto* Body=NodeComponents[Index]->GetOwner();
+        if(Body)
+            if(const auto* Clock=Body->FindComponentByClass<URunePhysicsComponent>())
+                Rates[Index]=RunePhysicsTuning::TimeRateClamp(Clock->GetStellarField().TimeRate);
+        const float Humidity=Links && Body ? Links->LocalHumidity(Body->GetActorLocation(),
+            NodeComponents[Index]->AmbientTemperatureK,AmbientHumidity) : AmbientHumidity;
+        Node.SigmaEffSm = EMNetwork::EffectiveSigma(Profile, Humidity);
 		Node.EpsilonR = EMNetwork::RelativePermittivity(Type, Profile.Phase);
 		Node.bConductor = EMNetwork::IsConductorClass(Type);
-		// Ground: Soil/Water class nodes are sinks pinned to V = 0.
-		Node.bFixedPotential = (Type == EMaterialType::Soil || Type == EMaterialType::Water);
+		// Material class controls conductivity, not the presence of a return
+        // path. Preserve the legacy ground fixtures without grounding every
+        // soil sample, ice shard or water-class catalog entry.
+        const auto BoundaryType=EMNetwork::ClassifyMaterial(Profile.MaterialName);
+        Node.bFixedPotential = (BoundaryType == EMaterialType::Soil || BoundaryType == EMaterialType::Water ||
+            (Body && Body->ActorHasTag(TEXT("TerraGroundElectrode"))));
 		Node.FixedPotentialV = 0.f;
 	}
 
@@ -440,9 +610,10 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 		}
 		const int32* IndexA = NodeIndex.Find(View.A);
 		const int32* IndexB = NodeIndex.Find(View.B);
+		if (!IndexA || !IndexB) continue;
 		const AActor* OwnerA = View.A->GetOwner();
 		const AActor* OwnerB = View.B->GetOwner();
-		if (!IndexA || !IndexB || !OwnerA || !OwnerB)
+		if (!OwnerA || !OwnerB)
 		{
 			continue;
 		}
@@ -451,7 +622,11 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 		EMNetwork::FEMNetworkEdge Edge;
 		Edge.A = *IndexA;
 		Edge.B = *IndexB;
-		Edge.AreaM2 = View.AreaM2;
+        // Conductance is linear in area. Integrate the network in world
+        // seconds, using min(endpoint rates) for the shared contact clock.
+        const float Rate=RunePhysicsTuning::TimeRatePairClock(Rates[*IndexA],Rates[*IndexB]);
+        if(!(Rate>0.f)) continue;
+        Edge.AreaM2=View.AreaM2*Rate;
 		Edge.LengthM = FMath::Max(LengthM, EMNetwork::MinEdgeLengthM);
 		Edges.Add(Edge);
 		KeptViews.Add(View);
@@ -459,14 +634,23 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 
 	TArray<float> InjectionA;
 	InjectionA.Init(0.f, NodeCount);
+    TArray<float> OnLocalS,LocalA;
+    OnLocalS.Init(0.f,NodeCount);
+    LocalA.Init(0.f,NodeCount);
+    TArray<float,TInlineAllocator<8>> Ends;
 	for (const auto& Pair : Injections)
 	{
 		UMaterialStateComponent* Component = Pair.Key.Get();
-		if (Component && Pair.Value.RemainingS > 0.f)
+		if (Component && Pair.Value.AwaitStep==0 && Pair.Value.RemainingS > 0.f)
 		{
 			if (const int32* Index = NodeIndex.Find(Component))
 			{
-				InjectionA[*Index] += Pair.Value.Amperes;
+				const float Rate=Rates[*Index];
+                if(!(Rate>0.f)) continue;
+                LocalA[*Index]=Pair.Value.Amperes;
+                InjectionA[*Index]=Pair.Value.Amperes*Rate;
+                OnLocalS[*Index]=FMath::Min(Pair.Value.RemainingS,DeltaSeconds*Rate);
+                Ends.Add(FMath::Min(DeltaSeconds,Pair.Value.RemainingS/Rate));
 			}
 		}
 	}
@@ -486,8 +670,44 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 		Result.A = KeptViews[EdgeIndex].A;
 		Result.B = KeptViews[EdgeIndex].B;
 		Result.CurrentA = Solution.EdgeCurrentA[EdgeIndex];
+        // Missing edges already report zero. Keep field sampling sparse.
+        if(Result.CurrentA==0.f || !FMath::IsFinite(Result.CurrentA)) continue;
+        {
+            Result.AreaM2=KeptViews[EdgeIndex].AreaM2;
+            Result.StartM=KeptViews[EdgeIndex].A->GetOwner()->GetActorLocation()*.01;
+            Result.EndM=KeptViews[EdgeIndex].B->GetOwner()->GetActorLocation()*.01;
+        }
 		LastEdgeResults.Add(Result);
 	}
+
+    // Split at pulse expirations. Averaging the current over an entire
+    // tick would lose the quadratic term and interference between sources.
+    TArray<double> VoltageSquaredSeconds;
+    VoltageSquaredSeconds.Init(0.,Edges.Num());
+    if(!Edges.IsEmpty() && !Ends.IsEmpty())
+    {
+        Ends.Sort();
+        float Start=0.f;
+        EMNetwork::FEMNetworkSolution Later;
+        for(const float End:Ends)
+        {
+            if(!(End>Start)) continue;
+            if(Start>0.f)
+            {
+                for(int32 I=0;I<NodeCount;++I)
+                    if(Rates[I]<=0.f || OnLocalS[I]/Rates[I]<=Start) InjectionA[I]=0.f;
+                Later=EMNetwork::SolveNetwork(Nodes,Edges,InjectionA,EMNetwork::SolverIterations);
+            }
+            const auto& Voltages=Start==0.f?Solution.PotentialV:Later.PotentialV;
+            for(int32 I=0;I<Edges.Num();++I)
+            {
+                const auto& Edge=Edges[I];
+                const double DV=double(Voltages[Edge.A])-Voltages[Edge.B];
+                VoltageSquaredSeconds[I]+=DV*DV*(double(End)-Start);
+            }
+            Start=End;
+        }
+    }
 
 	// C3/EM2 Joule heating: per edge P = G*dV^2 (W), E = P*dt (J). The edge
 	// energy is split equally between the endpoint bodies via ApplyHeatEnergy
@@ -504,8 +724,7 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 		{
 			continue;
 		}
-		const float DeltaV = Solution.PotentialV[Edge.A] - Solution.PotentialV[Edge.B];
-		const float EnergyJ = Conductance * DeltaV * DeltaV * DeltaSeconds;
+		const float EnergyJ = float(Conductance*VoltageSquaredSeconds[EdgeIndex]);
 		if (EnergyJ <= 0.f)
 		{
 			continue;
@@ -513,13 +732,14 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
         if(!FMath::IsFinite(EnergyJ)) continue;
         FWmsWriteScope AdmitA(KeptViews[EdgeIndex].A->GetOwner()), AdmitB(KeptViews[EdgeIndex].B->GetOwner());
         if(!AdmitA.Allowed() || !AdmitB.Allowed()) continue;
-		LastTickJouleEnergyJ += EnergyJ;
-		TotalJouleEnergyJ += EnergyJ;
 		const float HalfEnergyJ = EnergyJ * 0.5f;
 		UMaterialStateComponent* BodyA = KeptViews[EdgeIndex].A;
 		UMaterialStateComponent* BodyB = KeptViews[EdgeIndex].B;
-		BodyA->ApplyHeatEnergy(HalfEnergyJ);
-		BodyB->ApplyHeatEnergy(HalfEnergyJ);
+        if(!BodyA->CanExchangeHeat(HalfEnergyJ) || !BodyB->CanExchangeHeat(HalfEnergyJ)) continue;
+		LastTickJouleEnergyJ += EnergyJ;
+		TotalJouleEnergyJ += EnergyJ;
+		BodyA->ExchangeHeatJ(HalfEnergyJ);
+		BodyB->ExchangeHeatJ(HalfEnergyJ);
 		BodyJouleEnergyJ.FindOrAdd(BodyA) += HalfEnergyJ;
 		BodyJouleEnergyJ.FindOrAdd(BodyB) += HalfEnergyJ;
 	}
@@ -529,7 +749,10 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 	for (int32 Index = 0; Index < NodeCount; ++Index)
 	{
 		UMaterialStateComponent* Component = NodeComponents[Index];
-		float Charge = EMNetwork::InjectAndRelaxCharge(NodeCharge.FindRef(Component), InjectionA[Index], Nodes[Index], DeltaSeconds);
+		const float LocalS=DeltaSeconds*Rates[Index];
+        float Charge=EMNetwork::InjectAndRelaxCharge(NodeCharge.FindRef(Component),LocalA[Index],Nodes[Index],OnLocalS[Index]);
+        if(LocalS>OnLocalS[Index])
+            Charge=EMNetwork::InjectAndRelaxCharge(Charge,0.f,Nodes[Index],LocalS-OnLocalS[Index]);
 		if (Charge != 0.f)
 		{
 			NodeCharge.Add(Component, Charge);
@@ -540,10 +763,27 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 		}
 	}
 
-	// Expire current sources.
+	// A 100 ms pulse often falls between two HUD samples. Capture values
+    // from this solve together, including zero for an open circuit.
+    if(ActivePulse)
+    {
+        PulsePeakA=0.f;
+        for(const auto& Edge:LastEdgeResults)
+            PulsePeakA=FMath::Max(PulsePeakA,FMath::Abs(Edge.CurrentA));
+        PulseJ=LastTickJouleEnergyJ;
+        PulseUntilS=World->GetTimeSeconds()+5.;
+        const auto* Player=World->GetFirstPlayerController();
+        const APawn* Pawn=Player?Player->GetPawn():nullptr;
+        bPulseFieldSampled=IsValid(Pawn);
+        PulseFieldT=bPulseFieldSampled ? SampleMagneticTesla(Pawn->GetActorLocation(),Pawn).Size() : 0.;
+    }
+    // Expire current sources.
 	for (auto It = Injections.CreateIterator(); It; ++It)
 	{
-		It.Value().RemainingS -= DeltaSeconds;
+		if(It.Value().AwaitStep!=0) continue;
+        const int32* Index=NodeIndex.Find(It.Key().Get());
+        if(!Index) continue;
+        It.Value().RemainingS-=OnLocalS[*Index];
 		if (It.Value().RemainingS <= 0.f)
 		{
 			It.RemoveCurrent();

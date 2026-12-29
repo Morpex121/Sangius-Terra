@@ -1,5 +1,7 @@
 #include "Terrain/StTerrainLakeVolume.h"
 #include "World/TerraSystemsSave.h"
+#include "Physics/EMNetworkSubsystem.h"
+#include "Runes/RunePhysicsTypes.h"
 #include "Levels/ZoneBodyPersistence.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
@@ -287,7 +289,37 @@ bool AStTerrainLakeVolume::FrameLake(UTerraSystemsSave& S,bool Loading)
 {
     auto* Bridge=URuneShallowWaterSubsystem::Get(GetWorld());
     auto* State=FindComponentByClass<UMaterialStateComponent>();
-    if(!Bridge || !State) return false;
+    auto* Clock=FindComponentByClass<URunePhysicsComponent>();
+    if(!Bridge || !State || !Clock) return false;
+    auto* Grid=GetWorld()->GetSubsystem<UEMNetworkSubsystem>();
+    auto& Electrical=S.LakeElectrical;
+    if(!Loading)
+    {
+        Clock->CaptureTierClock(Electrical);
+        Electrical.StoredCharge=Clock->GetStoredCharge();
+        Electrical.InjectionJBySource=Clock->GetMagicInjectionJBySource();
+        Electrical.JouleCarryJ=State->JouleCarryJ;
+        if(Grid)
+        {
+            Electrical.NetworkChargeC=Grid->GetNodeCharge(this);
+            Grid->ReadInjection(this,Electrical.InjectionA,Electrical.InjectionRemainingS,&Electrical.ContactWaitS);
+        }
+    }
+    if(!FMath::IsFinite(Electrical.StoredCharge) ||
+        FMath::Abs(Electrical.StoredCharge)>RunePhysicsTuning::ChargeMax ||
+        !FMath::IsFinite(Electrical.NetworkChargeC) || !FMath::IsFinite(Electrical.JouleCarryJ) ||
+        !URunePhysicsComponent::ValidTierClock(Electrical) ||
+        !UEMNetworkSubsystem::ValidInjection(Electrical.InjectionA,Electrical.InjectionRemainingS,Electrical.ContactWaitS)) return false;
+    if((Electrical.NetworkChargeC!=0.f || Electrical.InjectionRemainingS>0.f) &&
+        (!Grid || !Grid->AcceptsCurrent(this))) return false;
+    for(const auto& Pair:Electrical.InjectionJBySource)
+        if(!FMath::IsFinite(Pair.Value)) return false;
+    if(!Loading)
+    {
+        S.LakeProcessRate=Clock->GetStellarField().TimeRate;
+        S.LakeActorRate=CustomTimeDilation;
+    }
+    if(!URunePhysicsComponent::ValidClockRates(S.LakeProcessRate,S.LakeActorRate)) return false;
     auto& Core=Bridge->SphCore();
     auto Rest=Core.GetVolume();
     if(Loading && (Rest.bFrozen || !Core.IceCells().IsEmpty() || Core.ParticleCount()!=0)) return false;
@@ -332,22 +364,37 @@ bool AStTerrainLakeVolume::FrameLake(UTerraSystemsSave& S,bool Loading)
     double PendingKg=Bridge->PendingThawKg();
     if(!Loading)
     {
+        S.bHasImmersionSnapshot=true;
+        S.LakeInside=PendingImmersion;
+        for(const auto& Weak:StTerrainLakeInsideBodies)
+        {
+            const auto* Actor=Weak.Get();
+            if(!Actor || Actor->IsHidden()) continue;
+            const auto Id=ZoneBodyPersistence::ExchangeId(Actor);
+            if(Id.IsNone()) continue;
+            if(S.LakeInside.Contains(Id)) return false;
+            S.LakeInside.Add(Id);
+        }
         S.LakeContacts=PendingLakeContacts;
         for(const auto& P:LakeHeatContacts)
         {
             const auto* Actor=P.Key.Get();
             if(!IsValid(Actor) || Actor->IsHidden()) continue;
-            const auto Id=ZoneBodyPersistence::FindBodyId(Actor);
+            const auto Id=ZoneBodyPersistence::ExchangeId(Actor);
             if(Id.IsNone()) continue;
             if(S.LakeContacts.Contains(Id)) return false;
             S.LakeContacts.Add(Id,FVector2D(P.Value.Seconds,P.Value.FractionJ));
         }
     }
+    if(S.LakeInside.Contains(NAME_None) || (!S.bHasImmersionSnapshot && !S.LakeInside.IsEmpty())) return false;
     for(const auto& P:S.LakeContacts)
-        if(P.Key.IsNone() || !(P.Value.X>=0. && P.Value.Y>=0.) ||
+        // Y is the signed sub-ULP request. Older frames only have positive requests.
+        if(P.Key.IsNone() || !(P.Value.X>=0.) || !FMath::IsFinite(P.Value.Y) ||
            !FMath::IsFinite(P.Value.X+P.Value.Y)) return false;
     if(!Loading)
     {
+        S.LakeBedHeatJ=FMath::Min(BedHeatCreditJ,Core.BedDissipationJ());
+        S.LakeContactHeatJ=FMath::Min(ContactHeatCreditJ,Core.EntryDissipationJ());
         S.LiquidPatch.Reset();
         FMemoryWriter Writer(S.LiquidPatch,true);
         Writer<<PendingKg;
@@ -370,6 +417,8 @@ bool AStTerrainLakeVolume::FrameLake(UTerraSystemsSave& S,bool Loading)
             !FMath::IsFinite(WholeKg) || FMath::Abs(WholeKg-WaterKg-Kg)>1.e-6 ||
             FMath::Abs(WholeKg-Rest.MassKg)>FMath::Max(1.e-6,Rest.MassKg*1.e-12)) return false;
     }
+    if(!(S.LakeContactHeatJ>=0. && S.LakeContactHeatJ<=Candidate.EntryDissipationJ())) return false;
+    if(!(S.LakeBedHeatJ>=0. && S.LakeBedHeatJ<=Candidate.BedDissipationJ())) return false;
     if(LocalLakeCells.Num() || Rest.MassKg<Kg || S.LakePatchCenter.ContainsNaN()) return false;
     auto Profile=State->Profile;
     Profile.InternalEnergy_J=S.LakeEnergy;
@@ -387,6 +436,14 @@ bool AStTerrainLakeVolume::FrameLake(UTerraSystemsSave& S,bool Loading)
             return false;
         }
     }
+    if(!Clock->RestoreTierClock(Electrical) || !Clock->RestoreStoredCharge(Electrical.StoredCharge)) return false;
+    Clock->SetMagicInjectionJBySource(Electrical.InjectionJBySource);
+    State->JouleCarryJ=Electrical.JouleCarryJ;
+    if(Grid && Grid->AcceptsCurrent(this))
+    {
+        if(!Grid->RestoreInjection(this,Electrical.InjectionA,Electrical.InjectionRemainingS,Electrical.ContactWaitS)) return false;
+        Grid->RestoreNodeCharge(this,Electrical.NetworkChargeC);
+    }
     State->Profile.InternalEnergy_J=S.LakeEnergy;
     State->Profile.Temperature_K=S.LakeK;
     State->ApplyHeatEnergy(0.f);
@@ -396,11 +453,19 @@ bool AStTerrainLakeVolume::FrameLake(UTerraSystemsSave& S,bool Loading)
         Rest.TemperatureK=State->Profile.Temperature_K;
         Candidate.SetVolume(Rest);
     }
+    if(!Clock->RestoreClockRates(S.LakeProcessRate,S.LakeActorRate)) return false;
+    Bridge->ReservoirClock=Clock;
+    BedHeatCreditJ=S.LakeBedHeatJ;
+    ContactHeatCreditJ=S.LakeContactHeatJ;
     Core=MoveTemp(Candidate);
     LastPatchCm=S.LakePatchCenter;
     Bridge->RestoreThawKg(PendingKg);
     LakeHeatContacts.Reset();
     PendingLakeContacts=S.LakeContacts;
+    PendingImmersion=S.LakeInside;
+    bHasImmersionSnapshot=S.bHasImmersionSnapshot;
+    if(!bHasImmersionSnapshot)
+        for(const auto& Pair:PendingLakeContacts) PendingImmersion.Add(Pair.Key);
     StTerrainLakeInsideBodies.Reset();
     bLakeEntriesPrimed=false;
     LocalLakeCells=MoveTemp(Next);
@@ -498,7 +563,7 @@ bool AStTerrainLakeVolume::DepositLakeEnergy(int32 Index, const FVector& Center,
             Rest.TemperatureK = State->Profile.Temperature_K;
         }
     }
-    Core.SetVolume(Rest);
+    Core.SetLakeBulk(Rest);
     if (StellarJ > 0.f && bKeep && bHadIce == bBlock) return true;
     if (StTerrainLakeThermal::Spread() > 1.)
         UE_LOG(LogTemp, Display, TEXT("FORD source=%d xy=(%.2f,%.2f) support=%d cells=%d iceKg=%.3f"),

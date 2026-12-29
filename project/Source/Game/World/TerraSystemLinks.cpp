@@ -1,5 +1,7 @@
 #include "World/TerraSystemLinks.h"
 #include "World/TerraSteam.h"
+#include "Terrain/StTerrainForestSave.h"
+#include "Playable/PlayableYardSave.h"
 #include "WorldSimNative/WorldSimNativeEvents.h"
 #include "World/TerraSystemsSave.h"
 #include "World/ZoneStateSubsystem.h"
@@ -12,8 +14,11 @@
 #include "Levels/ZoneBodyRestore.h"
 #include "Runes/SliceRouter.h"
 #include "Physics/EMNetworkSubsystem.h"
+#include "Runes/RunePhysicsComponent.h"
 #include "Runes/CompoundGeometry.h"
 #include "Runes/RuneShallowWaterSubsystem.h"
+#include "Runes/RuneWaterSplashPresenter.h"
+#include "Terrain/StTerrainLakeVolume.h"
 #include "Runes/WaterSphCore.h"
 #include "Runes/RunePhysicsStepTime.h"
 #include "R3Contracts/Remediation2Contracts.h"
@@ -138,6 +143,25 @@ namespace TerraLinks
         return true;
     }
 
+    static bool CutMotion(const FTerraCutReceipt& C)
+    {
+        if(C.bImpact && (C.CutLimitJ!=0. || C.HasPickup || C.Chips!=0 ||
+            C.ChipKg!=0. || C.DustKg!=0. || C.DustJ!=0.)) return false;
+        if(C.CutLimitJ==-1.) return C.CutWorkJ==0. && C.UnresolvedMotionJ==0.;
+        if(!(C.CutLimitJ>=0. && C.CutWorkJ>=0. && C.CutWorkJ<=C.CutLimitJ &&
+             C.UnresolvedMotionJ>=0.) || !FMath::IsFinite(C.CutLimitJ) ||
+             (C.CutWorkJ>0. && C.UnresolvedMotionJ>0.)) return false;
+        CrossSystemCoupling::FLedgerOpening Opening;
+        Opening.EnergyJ=C.KineticBeforeJ;
+        CrossSystemCoupling::FEnergyLedger Motion(Opening);
+        if(Motion.AddFlow(CrossSystemCoupling::EFlowKind::FieldWork,
+            CrossSystemCoupling::EEnergyCategory::Mechanical,C.CutWorkJ,
+            "rune.cut","fragments","cut.work")!=CrossSystemCoupling::EStatus::Ok) return false;
+        // A reduction in resolved motion is not a measured heat input.
+        if(Motion.AddUnresolvedEnergy(-C.UnresolvedMotionJ,"cut.unresolved")!=CrossSystemCoupling::EStatus::Ok) return false;
+        return Motion.Closes(C.KineticAfterJ,1.e-9*FMath::Max(1.,C.KineticBeforeJ+C.CutLimitJ));
+    }
+
     static bool CheckCuts(const TArray<FTerraCutReceipt>& Cuts,const TArray<FZoneBodyRecord>& Rows,FString& Head)
     {
         if(Cuts.Num()>Rows.Num()) return false;
@@ -153,6 +177,8 @@ namespace TerraLinks
             const double Fractions[]={C.RetainedKg,C.ChipKg,C.DustKg};
             const double Accounted=AmNumerical::SumNeumaier(Fractions,3);
             if(!Removed.RemoveAndCopyValue(C.Stock,Mat) || Mat!=C.Material || C.Chips<0 ||
+                !(C.KineticBeforeJ>=0. && C.KineticAfterJ>=0.) ||
+                !FMath::IsFinite(C.KineticBeforeJ+C.KineticAfterJ) || !CutMotion(C) ||
                 !(C.InputKg>0 && C.RetainedKg>0 && C.ChipKg>=0 && C.DustKg>=0) ||
                 !FMath::IsFinite(C.InputKg+C.InputJ+C.OutputJ+C.DustJ+C.TemperatureK+C.RetainedKg+C.DustKg+C.ChipKg) ||
                 FMath::Abs(C.InputKg-Accounted)>C.InputKg*1.01e-6 ||
@@ -194,6 +220,17 @@ namespace TerraLinks
             P.Set("input_J",FWsJson::MakeDouble(C.InputJ));
             P.Set("output_J",FWsJson::MakeDouble(C.OutputJ));
             P.Set("dust_J",FWsJson::MakeDouble(C.DustJ));
+            if(C.CutLimitJ>=0.)
+            {
+                P.Set("cut_limit_J",FWsJson::MakeDouble(C.CutLimitJ));
+                P.Set("cut_work_J",FWsJson::MakeDouble(C.CutWorkJ));
+                P.Set("unresolved_motion_J",FWsJson::MakeDouble(C.UnresolvedMotionJ));
+            }
+            if(C.KineticBeforeJ!=0. || C.KineticAfterJ!=0.)
+            {
+                P.Set("kinetic_before_J",FWsJson::MakeDouble(C.KineticBeforeJ));
+                P.Set("kinetic_after_J",FWsJson::MakeDouble(C.KineticAfterJ));
+            }
             if(C.HasPickup)
             {
                 if(C.PickupCm.ContainsNaN() || C.PickupCm.GetAbsMax()>1.e10) return false;
@@ -202,7 +239,7 @@ namespace TerraLinks
                 P.Set("pickup_z_cm",FWsJson::MakeDouble(C.PickupCm.Z));
             }
             FWsAppendResult Result;
-            if(!Journal.Append(WsMakeEvent("craft.cut",P,C.TimeS,Key),Result) || Result.Status!="appended") return false;
+            if(!Journal.Append(WsMakeEvent(C.bImpact?"physics.fracture":"craft.cut",P,C.TimeS,Key),Result) || Result.Status!="appended") return false;
         }
         if(Journal.Verify().Error!=EWsEventError::None) return false;
         Head=UTF8_TO_TCHAR(Journal.GetHeadHash().c_str());
@@ -223,31 +260,76 @@ namespace TerraLinks
             Rows,Expected,S.Generation,S.Transaction,Digest,Why);
     }
 
-    static bool Ledger(const TArray<FZoneBodyRecord>& Rows,const UTerraSystemsSave& S,FString& Out)
+    static bool Ledger(const FTerraWorldFrame& Frame,const TArray<FZoneBodyRecord>& Rows,const UTerraSystemsSave& S,FString& Out)
     {
         CrossSystemRemediation2::FStateStore Store;
         const int64 Generation=S.Generation;
-        if(S.MaterialLedgerVersion<0 || S.MaterialLedgerVersion>1) return false;
+        if(S.MaterialLedgerVersion<0 || S.MaterialLedgerVersion>3) return false;
         TMap<FName,const FTerraCutReceipt*> Lots;
         TMap<FName,double> CastVolumes;
         for(const auto& Op:S.Blends)
         {
             if(!Op.CastBar) continue;
-            if(S.MaterialLedgerVersion!=1 || !S.Cuts.IsValidIndex(Op.First) ||
+            if(S.MaterialLedgerVersion<1 || !S.Cuts.IsValidIndex(Op.First) ||
                 !(Op.FillM3>0. && Op.FillM3<=.006)) return false;
             const auto Id=S.Cuts[Op.First].Stock;
             if(CastVolumes.Contains(Id)) return false;
             CastVolumes.Add(Id,Op.FillM3);
         }
-        if(S.MaterialLedgerVersion==1)
+        if(S.MaterialLedgerVersion>=1)
             for(const auto& C:S.Cuts)
             {
                 if(Lots.Contains(C.Stock)) return false;
                 if(C.DustKg>0.) Lots.Add(C.Stock,&C);
             }
         Store.Epoch=Generation;
-        for(const auto& R:Rows)
+        TArray<const FZoneBodyRecord*> Bodies;
+        if(S.MaterialLedgerVersion<3 && !S.WoodFines.IsEmpty()) return false;
+        Bodies.Reserve(Rows.Num()+S.Samples.Num()+S.LogPieces.Num()+S.WoodFines.Num()+2);
+        for(const auto& R:Rows) Bodies.Add(&R);
+        if(S.MaterialLedgerVersion>=2)
         {
+            for(const auto& R:S.Samples) Bodies.Add(&R);
+            for(const auto& R:S.LogPieces) Bodies.Add(&R);
+            for(const auto& R:S.WoodFines)
+            {
+                if(R.Role!=EZoneBodyRole::Dust || (R.ParentId!=TEXT("Log") && R.ParentId!=TEXT("Forest")) ||
+                   R.BodyId.ToString()!=R.ParentId.ToString()+TEXT(".fines.")+R.MaterialId.ToString() ||
+                   !(R.MassKg>0. && R.HomogeneousVolumeM3>0.) || !ZoneBodyRestore::Validate(R) ||
+                   !R.LinearVelocityCmS.IsZero() || !R.AngularMomentumKgM2S.IsZero()) return false;
+                Bodies.Add(&R);
+            }
+            if(!S.GroundPlate.BodyId.IsNone()) Bodies.Add(&S.GroundPlate);
+            if(!S.LabPool.BodyId.IsNone()) Bodies.Add(&S.LabPool);
+        }
+        if(S.MaterialLedgerVersion>=3)
+        {
+            // Derive the ledger from the exact serialized generation. Never mix live
+            // actors or the previous save into a transaction in progress.
+            const auto Section=[&Frame](FTerraWorldFrame::EPart Part)
+            {
+                return Frame.Writing()?Frame.ReadPending(Part):Frame.Read(Part);
+            };
+            const auto* Forest=Cast<UStTerrainForestSave>(Section(FTerraWorldFrame::Forest));
+            const auto* Yard=Cast<UPlayableYardSave>(Section(FTerraWorldFrame::Yard));
+            if(!Forest || Forest->Version!=1 || Forest->Bodies.Num()!=Forest->Origins.Num() ||
+               !Yard || Yard->Version!=1 || Yard->Parts.Num()!=3) return false;
+            for(const auto& Tree:Forest->Bodies)
+            {
+                if(!ZoneBodyRestore::ValidateForest(Tree)) return false;
+                Bodies.Add(&Tree);
+            }
+            for(int32 I=0;I<Yard->Parts.Num();++I)
+            {
+                const auto& Timber=Yard->Parts[I];
+                if(Timber.BodyId!=FName(*FString::Printf(TEXT("Timber%d"),I)) ||
+                   Timber.Role!=EZoneBodyRole::Side || !ZoneBodyRestore::Validate(Timber)) return false;
+                Bodies.Add(&Timber);
+            }
+        }
+        for(const auto* Record:Bodies)
+        {
+            const auto& R=*Record;
             if(R.Role==EZoneBodyRole::Tombstone || R.MassKg==0.) continue;
             CrossSystemRemediation2::FObject Item;
             Item.Id=TCHAR_TO_UTF8(*R.BodyId.ToString());
@@ -257,7 +339,18 @@ namespace TerraLinks
             Item.EnthalpyJ=R.InternalEnergyJ;
             const FVector P=R.LinearVelocityCmS*(R.MassKg*.01);
             Item.MomentumKgMps={P.X,P.Y,P.Z};
-            if(S.MaterialLedgerVersion==1)
+            if(S.MaterialLedgerVersion>=2)
+            {
+                if(!FMath::IsFinite(R.State.JouleCarryJ)) return false;
+                Item.EnthalpyJ+=R.State.JouleCarryJ;
+                const auto& L=R.AngularMomentumKgM2S;
+                if(L.ContainsNaN() || P.ContainsNaN() || !(R.HomogeneousVolumeM3>=0.) ||
+                    !FMath::IsFinite(R.HomogeneousVolumeM3)) return false;
+                Item.AngularMomentumKgM2ps={L.X,L.Y,L.Z};
+                if(R.Fields.IsEmpty() && (R.Role!=EZoneBodyRole::Dust || R.ParentId==TEXT("Log") || R.ParentId==TEXT("Forest")))
+                    Item.VolumeM3=R.HomogeneousVolumeM3;
+            }
+            if(S.MaterialLedgerVersion>=1)
             {
                 if(R.Role==EZoneBodyRole::Dust)
                 {
@@ -284,6 +377,87 @@ namespace TerraLinks
     }
 }
 
+bool FTerraSystemLinks::ValidateCutFamilies(const TArray<FZoneBodyRecord>& Rows,const TArray<FTerraCutReceipt>& Cuts)
+{
+    // One zone row per product, one event per retired body. The next cut's
+    // input reconstructs a retired product's mass without adding it to stock.
+    TMap<FName,int32> Events;
+    for(int32 I=0;I<Cuts.Num();++I)
+    {
+        const auto& Cut=Cuts[I];
+        if(Cut.Stock.IsNone() || Events.Contains(Cut.Stock) || Cut.Chips<0 || Cut.Chips>Rows.Num() ||
+            !(Cut.InputKg>0.) || !FMath::IsFinite(Cut.InputKg)) return false;
+        Events.Add(Cut.Stock,I);
+    }
+    struct FProducts
+    {
+        int32 Sides=0,Chips=0,Dust=0;
+        double SideKg=0.,ChipKg=0.;
+        bool Retired=false;
+    };
+    TArray<FProducts> Totals;
+    Totals.SetNum(Cuts.Num());
+    TSet<FName> Visited;
+    for(const auto& Row:Rows)
+    {
+        if(Row.BodyId.IsNone() || Visited.Contains(Row.BodyId) ||
+           !(Row.MassKg>=0.) || !FMath::IsFinite(Row.MassKg)) return false;
+        Visited.Add(Row.BodyId);
+        const auto* Next=Events.Find(Row.BodyId);
+        const bool Removed=Row.Role==EZoneBodyRole::Tombstone;
+        if(Removed!=(Next!=nullptr)) return false;
+        if(Removed)
+        {
+            if(Row.MassKg!=0. || Row.MaterialId!=Cuts[*Next].Material) return false;
+            Totals[*Next].Retired=true;
+        }
+        if(Row.ParentId.IsNone())
+        {
+            if(!Removed && Row.Role!=EZoneBodyRole::Source) return false;
+            continue;
+        }
+        const auto* At=Events.Find(Row.ParentId);
+        if(!At || (Next && *Next<=*At) || Row.CutOrdinal!=1) return false;
+        const auto& Parent=Cuts[*At];
+        if(Parent.Material!=Row.MaterialId) return false;
+        auto& Sum=Totals[*At];
+        FString Slot=Row.BodyId.ToString();
+        if(!Slot.RemoveFromStart(Row.ParentId.ToString()+TEXT(".c1."))) return false;
+        const double Kg=Removed?Cuts[*Next].InputKg:Row.MassKg;
+        if(Slot==TEXT("dust"))
+        {
+            if(Row.Role!=EZoneBodyRole::Dust || Row.MassKg!=Parent.DustKg) return false;
+            ++Sum.Dust;
+        }
+        else if(Slot==TEXT("s0") || Slot==TEXT("s1"))
+        {
+            if(!(Kg>0.) || (!Removed && Row.Role!=EZoneBodyRole::Side)) return false;
+            ++Sum.Sides;
+            Sum.SideKg+=Kg;
+        }
+        else
+        {
+            int32 Ordinal=0;
+            if(!(Kg>0.) || (!Removed && Row.Role!=EZoneBodyRole::Chip) ||
+               !Slot.RemoveFromStart(TEXT("k")) || !LexTryParseString(Ordinal,*Slot) ||
+               Ordinal<0 || Ordinal>=Parent.Chips || Slot!=FString::FromInt(Ordinal)) return false;
+            ++Sum.Chips;
+            Sum.ChipKg+=Kg;
+        }
+    }
+    for(int32 I=0;I<Cuts.Num();++I)
+    {
+        const auto& Cut=Cuts[I];
+        const auto& Sum=Totals[I];
+        const double Tolerance=Cut.InputKg*1.01e-6;
+        if(!Sum.Retired || Sum.Sides!=2 || Sum.Dust!=1 || Sum.Chips!=Cut.Chips ||
+           !(FMath::Abs(Sum.SideKg-Cut.RetainedKg)<=Tolerance) ||
+           !(FMath::Abs(Sum.ChipKg-Cut.ChipKg)<=Tolerance) ||
+           !(FMath::Abs(Sum.SideKg+Sum.ChipKg+Cut.DustKg-Cut.InputKg)<=Tolerance)) return false;
+    }
+    return true;
+}
+
 bool FTerraSystemLinks::Bind(UWorld* W)
 {
     auto* Frame=FTerraWorldFrame::Get(W);
@@ -292,7 +466,7 @@ bool FTerraSystemLinks::Bind(UWorld* W)
     const auto& Plan=WmsDry::PlayPlan();
     auto* Zones=W->GetSubsystem<UZoneStateSubsystem>();
     auto L=MakeShared<FTerraSystemLinks>();
-    if(!Zones || !WmsDry::CheckInputs(Plan,&L->Resources)) return false;
+    if(!Zones || !WmsDry::CheckInputs(Plan,&L->Resources,&L->LabRoute)) return false;
     L->Binding=UTF8_TO_TCHAR(WmsDry::Binding(Plan).c_str());
     FString Why;
     if(!L->Shadow.Initialize(ArsContracts::FSarCaps(),L->Binding,Why)) return false;
@@ -308,11 +482,23 @@ bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
     auto* F=FTerraWorldFrame::Get(W);
     if(!F || !F->Links || !F->Writing()) return false;
     auto* Z=W->GetSubsystem<UZoneStateSubsystem>();
-    const auto Rows=Z->GetBodyRecords(Z->ResolveZoneId());
+    TArray<FZoneBodyRecord> Rows;
+    if(!Z || !Z->TryGetBodyRecords(Z->ResolveZoneId(),Rows)) return false;
     Save.WgsResourceVersion=1;
+    if(!FMath::IsFinite(F->Links->LabHeatJ) || F->Links->LabHeatJ<0.) return false;
+    Save.bLabHeating=F->Links->bLabHeating;
+    Save.LabHeatJ=F->Links->LabHeatJ;
     
+    if(!ValidateCutFamilies(Rows,F->Links->Cuts)) return false;
     if(!TerraLinks::CheckCuts(F->Links->Cuts,Rows,Save.CraftHead) || !FMath::IsFinite(F->Links->GripWorkJ)) return false;
     if(!TerraWorkshop::Valid(F->Links->Workshop,F->Links->Cuts)) return false;
+    if(F->Links->bVaporFault || !TerraSteam::Valid(F->Links->BasinVapor) ||
+       !(F->Links->BasinElapsedS>=0. && F->Links->BasinElapsedS<=60.)) return false;
+    Save.BasinVapor=F->Links->BasinVapor;
+    if(!TerraSteam::ValidFields(F->Links->VaporFields)) return false;
+    Save.WoodFines=F->Links->WoodFines;
+    Save.VaporFields=F->Links->VaporFields;
+    Save.BasinElapsedS=F->Links->BasinElapsedS;
     Save.Workshop=F->Links->Workshop;
     if(!FMath::IsFinite(F->Links->LaunchWorkJ) || F->Links->LaunchImpulseNs.ContainsNaN()) return false;
     Save.LaunchWorkJ=F->Links->LaunchWorkJ;
@@ -327,6 +513,7 @@ bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
     if(!TerraLinks::ResourceSet(Rows,F->Links->Resources,Save,Save.WmsResourceDigest)) return false;
     Save.ClockSeconds=F->Links->Seconds;
     Save.Remainder=F->Links->Carry;
+    Save.bWorkshopIncludesRemainder=!F->Links->bLegacyWorkshopCarry;
     Save.PackedSeconds=F->Links->PackedSeconds;
     if(!TerraLinks::Production(Save,Save.ProductionHead)) return false;
     FString Error;
@@ -341,8 +528,15 @@ bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
         return false;
     }
     Save.WmsStoneVersion=1;
-    Save.MaterialLedgerVersion=1;
-    return TerraLinks::Ledger(Rows,Save,Save.MaterialLedger) && F->Put(FTerraWorldFrame::Systems,&Save);
+    Save.RunePassiveLoss=F->Links->RunePassiveLoss;
+    Save.RuneContactLoss=F->Links->RuneContactLoss;
+    Save.RuneSnapLoss=F->Links->RuneSnapLoss;
+    if(!FMath::IsFinite(Save.RunePassiveLoss+Save.RuneContactLoss+Save.RuneSnapLoss)) return false;
+    Save.PhysicsPhase=F->PhysicsPhase;
+    Save.PhysicsRemainderS=F->PhysicsRemainderS;
+    Save.ContactAgeS=F->ContactAgeS;
+    Save.MaterialLedgerVersion=3;
+    return TerraLinks::Ledger(*F,Rows,Save,Save.MaterialLedger) && F->Put(FTerraWorldFrame::Systems,&Save);
 }
 
 bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyRecord>& Rows)
@@ -350,7 +544,12 @@ bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyR
     auto* S=Cast<UTerraSystemsSave>(Frame.Read(FTerraWorldFrame::Systems));
     if(!Frame.Links || !S || S->Binding!=Frame.Links->Binding || S->Generation!=Frame.Revision() ||
         !FMath::IsFinite(S->ClockSeconds) || S->ClockSeconds<0 || !FMath::IsFinite(S->Remainder) ||
-        S->Remainder<0 || S->Remainder>=.5) return false;
+        S->Remainder<0 || S->Remainder>=.5 || !TerraSteam::Valid(S->BasinVapor) || !TerraSteam::ValidFields(S->VaporFields) ||
+        !(S->BasinElapsedS>=0. && S->BasinElapsedS<=60.)) return false;
+    if(!FMath::IsFinite(S->RunePassiveLoss+S->RuneContactLoss+S->RuneSnapLoss)) return false;
+    if(S->PhysicsPhase<0 || S->PhysicsPhase>=30 ||
+       !(S->PhysicsRemainderS>=0.f && S->PhysicsRemainderS<=RunePhysicsTuning::MaxBacklogSeconds) ||
+       !(S->ContactAgeS>=0.f && S->ContactAgeS<=RunePhysicsTuning::BroadphasePeriodSeconds)) return false;
     FString ResourceDigest;
     if(!TerraLinks::ResourceSet(Rows,Frame.Links->Resources,*S,ResourceDigest) ||
         ResourceDigest!=S->WmsResourceDigest) return false;
@@ -363,11 +562,12 @@ bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyR
     }
     else if(S->WmsStoneVersion!=0 || !S->WmsStoneDigest.IsEmpty()) return false;
     if(!UWmsCopperRuntimeSubsystem::ProjectFrame(Rows,S->Generation,S->Transaction,Raw,Why) ||
-        Raw!=S->WmsCopper || !TerraLinks::Ledger(Rows,*S,Ledger) || Ledger!=S->MaterialLedger) return false;
+        Raw!=S->WmsCopper || !TerraLinks::Ledger(Frame,Rows,*S,Ledger) || Ledger!=S->MaterialLedger) return false;
     FString Head;
+    if(S->MaterialLedgerVersion>=3 && !ValidateCutFamilies(Rows,S->Cuts)) return false;
     if(!TerraLinks::CheckCuts(S->Cuts,Rows,Head) || !FMath::IsFinite(S->GripWorkJ) ||
         ((!S->Cuts.IsEmpty() || !S->CraftHead.IsEmpty()) && Head!=S->CraftHead)) return false;
-    if(!TerraWorkshop::Valid(S->Workshop,S->Cuts)) return false;
+    if(!TerraWorkshop::Valid(S->Workshop,S->Cuts) || !FMath::IsFinite(S->LabHeatJ) || S->LabHeatJ<0.) return false;
     if(!FMath::IsFinite(S->GripCarrierWorkJ) || !FMath::IsFinite(S->LaunchWorkJ) || S->LaunchImpulseNs.ContainsNaN()) return false;
     if((!S->Blends.IsEmpty() || S->Workshop.CastIndex!=INDEX_NONE) && S->ProductionHead.IsEmpty()) return false;
     if(S->ProductionHead.IsEmpty())
@@ -381,7 +581,20 @@ bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyR
         if(!TerraLinks::Production(*S,ProductionHead) || ProductionHead!=S->ProductionHead) return false;
         Frame.Links->PackedSeconds=S->PackedSeconds;
     }
+    Frame.Links->RunePassiveLoss=S->RunePassiveLoss;
+    Frame.Links->RuneContactLoss=S->RuneContactLoss;
+    Frame.Links->RuneSnapLoss=S->RuneSnapLoss;
+    Frame.PhysicsPhase=S->PhysicsPhase;
+    Frame.PhysicsRemainderS=S->PhysicsRemainderS;
+    Frame.ContactAgeS=S->ContactAgeS;
+    Frame.Links->BasinVapor=S->BasinVapor;
+    Frame.Links->WoodFines=S->WoodFines;
+    Frame.Links->VaporFields=S->VaporFields;
+    Frame.Links->IndexVaporFields();
+    Frame.Links->BasinElapsedS=S->BasinElapsedS;
     Frame.Links->Workshop=S->Workshop;
+    Frame.Links->bLabHeating=S->bLabHeating;
+    Frame.Links->LabHeatJ=S->LabHeatJ;
     Frame.Links->LaunchWorkJ=S->LaunchWorkJ;
     Frame.Links->LaunchImpulseNs=S->LaunchImpulseNs;
     Frame.Links->GripWorkJ=S->GripWorkJ;
@@ -389,12 +602,15 @@ bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyR
     Frame.Links->Cuts=S->Cuts;
     Frame.Links->Seconds=S->ClockSeconds;
     Frame.Links->Carry=S->Remainder;
+    Frame.Links->bLegacyWorkshopCarry=!S->bWorkshopIncludesRemainder && S->Remainder>0.;
     return true;
 }
 
 void FTerraSystemLinks::Release()
 {
     SyncCarrier(nullptr);
+    if(auto* Mark=LabMark.Get()) Mark->DestroyComponent();
+    LabMark.Reset();
     RetireMeshes(true);
     Residency.Shutdown();
     SpatialActors.Reset();
@@ -409,7 +625,12 @@ void FTerraSystemLinks::RetireMeshes(bool All,bool Cull)
         auto* Owner=Root?Root->GetOwner():nullptr;
         auto* Render=I.Value().Render.Get();
         if(!All && (!Cull || Wanted.Contains(I.Key())) && Render && IsValid(Owner) && !Owner->IsHidden() && Owner->GetRootComponent()==Root &&
-            Render->GetAttachParent()==Root) continue;
+            Render->GetAttachParent()==Root && !Root->IsVisible() &&
+            SliceRouter::VisualRevision(Owner)==I.Value().SourceRevision)
+        {
+            auto* Original=Cast<UProceduralMeshComponent>(Root);
+            if(!Original || Original->GetNumSections()==Render->GetNumSections()) continue;
+        }
         if(Root) Root->SetVisibility(true,false);
         ProjectedBytes-=I.Value().PayloadBytes;
         I.Value().Backend->Shutdown();
@@ -440,17 +661,16 @@ void FTerraSystemLinks::Project(UWorld* W,double Elapsed)
     }
     if(Load>=2 || Meshes.Num()>=64) return;
     if(!Filter) SliceRouter::CollectVisualBodies(W,ProjectionCandidates);
+    const auto* VisualZones=W->GetSubsystem<UZoneStateSubsystem>();
+    const FName VisualZone=VisualZones?VisualZones->ResolveZoneId():NAME_None;
     const int32 Count=ProjectionCandidates.Num();
     for(int32 VisitedCount=0;VisitedCount<Count && Budget>0 && Meshes.Num()<64;++VisitedCount)
     {
         if(ProjectionCursor>=Count) ProjectionCursor=0;
         auto* Actor=ProjectionCandidates[ProjectionCursor++].Get();
         if(!Actor || Actor->IsHidden()) continue;
-        const FName Body=ZoneBodyPersistence::FindBodyId(Actor);
-        if(Body.IsNone()) continue;
-        const FString Id=Body.ToString();
-        if(!Id.StartsWith(TEXT("TT3_Granite")) && !Id.StartsWith(TEXT("TT4_Basalt")) &&
-            !Id.StartsWith(TEXT("TT5_Copper")) && !Id.StartsWith(TEXT("WGS_"))) continue;
+        const FString Id=ProjectionIdentity(Actor,VisualZones,VisualZone);
+        if(Id.IsEmpty()) continue;
         auto* Root=Cast<UPrimitiveComponent>(Actor->GetRootComponent());
         if(!Root || !Root->IsVisible() || Meshes.Contains(TWeakObjectPtr<UPrimitiveComponent>(Root))) continue;
         --Budget;
@@ -500,18 +720,194 @@ void FTerraSystemLinks::Project(UWorld* W,double Elapsed)
             if(auto* Material=Root->GetMaterial(Slot)) Entry->Component->SetMaterial(Slot,Material);
         Entry->Component->SetRenderCustomDepth(Root->bRenderCustomDepth);
         Entry->Component->SetCustomDepthStencilValue(Root->CustomDepthStencilValue);
-        Meshes.Add(TWeakObjectPtr<UPrimitiveComponent>(Root),FProjection{Visual,Entry->Component,Data.NumBytes});
+        Meshes.Add(TWeakObjectPtr<UPrimitiveComponent>(Root),FProjection{Visual,Entry->Component,Data.NumBytes,SliceRouter::VisualRevision(Actor)});
         ProjectedBytes+=Data.NumBytes;
         Root->SetVisibility(false,false);
     }
+}
+
+void FTerraSystemLinks::BindBasin(AActor* Owner)
+{
+    BasinOwner=Owner;
+}
+
+float FTerraSystemLinks::LocalHumidity(const FVector& AtCm,float AmbientK,float Background) const
+{
+    if(bVaporFault) return Background;
+    const double Pa=VaporPressurePa(AtCm);
+    // Constant-latent-heat Clausius-Clapeyron estimate in liquid-water range.
+    static const FMaterialProfile Water=MakeWaterProfile();
+    if(!(Pa>0. && AmbientK>=Water.MeltingPoint_K && AmbientK<=Water.BoilingPoint_K)) return Background;
+    const double L=Water.LatentHeatVaporization_JPerKg*.01801528;
+    const double Sat=101325.*FMath::Exp(L/MatterNative::MatterNativeGasConstant*
+        (1./Water.BoilingPoint_K-1./AmbientK));
+    return Sat>0. ? static_cast<float>(FMath::Clamp(double(Background)+Pa/Sat,0.,1.)) : Background;
+}
+
+namespace TerraSteam
+{
+    static FIntVector Bucket(const FVector& Point)
+    {
+        return FIntVector(FMath::FloorToInt(Point.X*.001),FMath::FloorToInt(Point.Y*.001),
+            FMath::FloorToInt(Point.Z*.001));
+    }
+}
+
+void FTerraSystemLinks::IndexVaporFields()
+{
+    VaporIndex.Reset();
+    if(VaporFields.IsEmpty()) return;
+    // Each 10 m control volume covers at most eight 10 m buckets.
+    // Register by stable identity so a reload preserves summation order.
+    VaporFields.KeySort([](FName A,FName B){return A.LexicalLess(B);});
+    for(const auto& Field:VaporFields)
+    {
+        const auto Register=[&](const FVector& Center)
+        {
+            const auto Low=TerraSteam::Bucket(Center-FVector(500.));
+            const auto High=TerraSteam::Bucket(Center+FVector(500.));
+            for(int32 X=Low.X;X<=High.X;++X)
+                for(int32 Y=Low.Y;Y<=High.Y;++Y)
+                    for(int32 Z=Low.Z;Z<=High.Z;++Z)
+                    {
+                        auto& Sources=VaporIndex.FindOrAdd(FIntVector(X,Y,Z));
+                        // Adjacent tiles share buckets. PressurePa already selects one cell.
+                        if(Sources.IsEmpty() || Sources.Last()!=Field.Key) Sources.Add(Field.Key);
+                    }
+        };
+        Register(Field.Value.CenterCm);
+        for(const auto& Tile:Field.Value.VaporTiles)
+            Register(Field.Value.CenterCm+FVector(Tile)*1000.);
+    }
+}
+
+double FTerraSystemLinks::VaporPressurePa(const FVector& Point) const
+{
+    double Pressure=BasinOwner.IsValid()?TerraSteam::PressurePa(BasinVapor,Point):0.;
+    if(VaporIndex.IsEmpty() || Point.ContainsNaN() || Point.GetAbsMax()>1.e10+1000.) return Pressure;
+    if(const auto* Nearby=VaporIndex.Find(TerraSteam::Bucket(Point)))
+        for(const auto Id:*Nearby) Pressure+=TerraSteam::PressurePa(VaporFields.FindChecked(Id),Point);
+    return Pressure;
+}
+
+void FTerraSystemLinks::AccumulateVaporTime(UWorld* W,double Dt)
+{
+    if(VaporFields.IsEmpty()) return;
+    if(VaporOwners.IsEmpty())
+    {
+        // Rebind after restoring the common frame. No actor pointer is serialized.
+        if(const auto* Registry=W->GetSubsystem<UMaterialContactReactions>())
+            for(const auto& Weak:Registry->Materials())
+            {
+                const auto* State=Weak.Get();
+                if(!State || State->Profile.MaterialName!=TEXT("Water")) continue;
+                auto* Owner=State->GetOwner();
+                if(!IsValid(Owner) || Owner==BasinOwner.Get()) continue;
+                const FName Id=ZoneBodyPersistence::ExchangeId(Owner);
+                if(VaporFields.Contains(Id)) VaporOwners.Add(Id,Owner);
+            }
+    }
+    for(auto& Pair:VaporFields)
+    {
+        auto* Owner=VaporOwners.FindRef(Pair.Key).Get();
+        if(!Owner || Owner->IsHidden()) continue;
+        const auto* Clock=Owner->FindComponentByClass<URunePhysicsComponent>();
+        Pair.Value.PendingLocalS+=Dt*(Clock?RunePhysicsTuning::TimeRateClamp(Clock->GetStellarField().TimeRate):1.);
+    }
+}
+
+bool FTerraSystemLinks::AdvanceVaporFields(UWorld* W,double WorldDt)
+{
+    const auto* Registry=W->GetSubsystem<UMaterialContactReactions>();
+    if(!Registry) return false;
+    auto Advance=[](FTerraBasinVapor& Field,const UMaterialStateComponent* State,double Dt)
+    {
+        if(!State || !IsValid(State->GetOwner()) || State->Profile.MaterialName!=TEXT("Water")) return false;
+        const double Mass=State->GetMassKg();
+        if(!(Mass>0.)) return false;
+        const double Fraction=State->Profile.VaporMassFraction(State->Profile.InternalEnergy_J/Mass);
+        if(!(Fraction>=0. && Fraction<=1.)) return false;
+        return TerraSteam::Advance(Field,State->GetOwner()->GetActorLocation(),
+            Mass*Fraction,State->Profile.Temperature_K,Dt);
+    };
+    // Only publish complete updates. The previous distribution supplies the
+    // retained fraction, never an additional source of water or energy.
+    auto* Basin=BasinOwner.Get();
+    FTerraBasinVapor Primary;
+    if(Basin && !Basin->IsHidden())
+    {
+        Primary=BasinVapor;
+        if(!Advance(Primary,Basin->FindComponentByClass<UMaterialStateComponent>(),BasinElapsedS)) return false;
+    }
+    TMap<FName,FTerraBasinVapor> Next;
+    TMap<FName,TWeakObjectPtr<AActor>> Owners;
+    for(const auto& Weak:Registry->Materials())
+    {
+        const auto* State=Weak.Get();
+        if(!State || State->Profile.MaterialName!=TEXT("Water") || !State->IsRegistered()) continue;
+        auto* Owner=State->GetOwner();
+        if(!IsValid(Owner) || Owner==Basin || Owner->IsHidden() || !Owner->ActorHasTag(TEXT("RuneCatalogBody")) ||
+            Owner->FindComponentByClass<UMaterialStateComponent>()!=State) continue;
+        const FName Id=ZoneBodyPersistence::ExchangeId(Owner);
+        if(Id.IsNone()) continue;
+        if(Next.Contains(Id)) return false;
+        const auto* Clock=Owner->FindComponentByClass<URunePhysicsComponent>();
+        const double Rate=Clock?RunePhysicsTuning::TimeRateClamp(Clock->GetStellarField().TimeRate):1.;
+        FTerraBasinVapor Field;
+        double Elapsed=WorldDt*Rate;
+        if(const auto* Previous=VaporFields.Find(Id))
+        {
+            Field=*Previous;
+            Elapsed=Field.PendingLocalS;
+        }
+        if(!Advance(Field,State,Elapsed)) return false;
+        if(Field.Moles.IsEmpty()) continue;
+        if(Next.Num()>=2048) return false;
+        Owners.Add(Id,Owner);
+        Next.Add(Id,MoveTemp(Field));
+    }
+    VaporOwners=MoveTemp(Owners);
+    VaporFields=MoveTemp(Next);
+    IndexVaporFields();
+    BasinVapor=MoveTemp(Primary);
+    return true;
+}
+
+void FTerraSystemLinks::StepMaterialFields(UWorld* W,double Dt,bool Publish)
+{
+    if(!W || !(Dt>0.) || !FMath::IsFinite(Dt)) return;
+    const auto* Basin=BasinOwner.Get();
+    const auto* ClockOwner=Basin?Basin->FindComponentByClass<URunePhysicsComponent>():nullptr;
+    const double Rate=ClockOwner?RunePhysicsTuning::TimeRateClamp(ClockOwner->GetStellarField().TimeRate):1.;
+    BasinElapsedS+=Dt*Rate;
+    AccumulateVaporTime(W,Dt);
+    if(!Publish) return;
+    bVaporFault=!AdvanceVaporFields(W,.5);
+    if(!bVaporFault) BasinElapsedS=0.;
 }
 
 void FTerraSystemLinks::Tick(UWorld* W,double Dt,bool Assembled,bool Remote)
 {
     if(!W || Dt<=0 || !FMath::IsFinite(Dt)) return;
     RetireMeshes(false);
+    if(bLabHeating) AdvanceLabHeat(W,Dt);
     const double Total=Carry+Dt;
-    if(Total<.5){Carry=Total;return;}
+    // Material clocks are accumulated by the world physics step.
+    // A field or worker may change between observer samples. Credit only
+    // this frame, plus any unprocessed tail from an older save, once.
+    const double WorkDt=bLegacyWorkshopCarry ? Total : Dt;
+    auto AdvanceLabor=[&]()
+    {
+        bWorkshopFault=!AdvanceWorkshop(WorkDt,Assembled,Remote,Total<.5);
+        // A rejected workshop operation must not stall the world's other clocks.
+        bLegacyWorkshopCarry=false;
+    };
+    if(Total<.5)
+    {
+        Carry=Total;
+        AdvanceLabor();
+        return;
+    }
     // Only the observer coalesces ticks. The physical clock is never retimed.
     const double Due=FMath::FloorToDouble(Total*2.)*.5;
     RunePhysicsStepTime::FLedger Split;
@@ -519,18 +915,19 @@ void FTerraSystemLinks::Tick(UWorld* W,double Dt,bool Assembled,bool Remote)
     RunePhysicsStepTime::FDuration Segment,Tail;
     const double Whole=FMath::Max(0.,Due-.5);
     if(!Split.Begin(Total-Whole,Why) || !Split.StageBoundary(.5,Segment,Why) || !Split.Remaining(Tail,Why)) return;
-    Carry=Tail.RoundedSeconds+Tail.ResidualSeconds;
     CrossSystemCoupling::FClockScheduler Clock;
     CrossSystemCoupling::FEnergyLedger Accounts;
     Clock.AddDomain("world",1.);
     Clock.LocalTimeS["world"]=Seconds;
     if(Clock.Step(Whole+Segment.RoundedSeconds+Segment.ResidualSeconds,Accounts)!=CrossSystemCoupling::EStatus::Ok) return;
     const double NewTime=Clock.LocalTimeS.at("world");
-    const double WorkshopDt=NewTime-Seconds;
+    const double PreviousSeconds=Seconds;
     Seconds=NewTime;
-    bWorkshopFault=!AdvanceWorkshop(WorkshopDt,Assembled,Remote);
+    Carry=Tail.RoundedSeconds+Tail.ResidualSeconds;
+    AdvanceLabor();
     ++Sequence;
-    Project(W,WorkshopDt);
+    SyncLabGuide();
+    Project(W,NewTime-PreviousSeconds);
     Sample(W);
 }
 
@@ -543,6 +940,7 @@ FString FTerraSystemLinks::NearbyResource(const AActor* Viewer) const
     const auto* Registry=W?W->GetSubsystem<UMaterialContactReactions>():nullptr;
     const auto* Zones=W?W->GetSubsystem<UZoneStateSubsystem>():nullptr;
     if(!Registry || !Zones) return {};
+    const FName SurveyZone=Zones->ResolveZoneId();
     const FVector Origin=Viewer->GetActorLocation();
     const UMaterialStateComponent* Closest=nullptr;
     FVector Delta=FVector::ZeroVector;
@@ -558,8 +956,7 @@ FString FTerraSystemLinks::NearbyResource(const AActor* Viewer) const
         const double D2=Offset.SizeSquared();
         if(!(D2<=Best)) continue;
         const FName Id=ZoneBodyPersistence::FindBodyId(Body);
-        if(!Zones->PlannedMinerals.Contains(Id) && Id!=TEXT("TT5_Copper") &&
-            Id!=TEXT("TT3_Granite") && Id!=TEXT("TT4_Basalt")) continue;
+        if(Body->ActorHasTag(TEXT("SliceKerfChip")) || !ZoneBodyPersistence::ZoneMineralId(Id,Zones,SurveyZone)) continue;
         if(D2==Best && Closest && !Id.LexicalLess(Key)) continue;
         Closest=State;
         Key=Id;
@@ -605,6 +1002,14 @@ void FTerraSystemLinks::Sample(UWorld* W)
     const auto* Network=W->GetSubsystem<UEMNetworkSubsystem>();
     double Mass=0.,Energy=0.;
     double SteamKg=0.,SteamM3=0.;
+    double RuneNet=0.,RuneAbs=0.;
+    auto ObserveRune=[&](float Value)
+    {
+        if(!FMath::IsFinite(Value)) return false;
+        RuneNet+=Value;
+        RuneAbs+=FMath::Abs(Value);
+        return true;
+    };
     TerraSteam::FLocalCloud Cloud;
     static const FName WaterName(TEXT("Water"));
     int32 Seen=0;
@@ -623,7 +1028,7 @@ void FTerraSystemLinks::Sample(UWorld* W)
         auto& Tile=Tiles.FindOrAdd(Key);
         MatterNative::FMatterFineVolume Body;
         Body.MassKg=State->GetMassKg();
-        Body.H_J=State->Profile.InternalEnergy_J;
+        Body.H_J=double(State->Profile.InternalEnergy_J)+State->JouleCarryJ;
         const double Rho=State->Profile.Density_kgm3;
         const double Cp=State->Profile.GetSpecificHeatForPhase(State->GetPhase());
         if(!(Body.MassKg>=0. && Rho>0. && Cp>0.) || !FMath::IsFinite(Body.MassKg+Body.H_J+Rho+Cp))
@@ -637,19 +1042,21 @@ void FTerraSystemLinks::Sample(UWorld* W)
             // Phase subset of this same body. Do not book the mass a second time.
             const double Kg=Body.MassKg*State->Profile.VaporMassFraction(Body.H_J/Body.MassKg);
             SteamKg+=Kg;
-            Cloud.Add(It->GetActorLocation()-ViewerCm,Kg,State->Profile.Temperature_K);
+            if(It!=BasinOwner.Get() && ZoneBodyPersistence::ExchangeId(It).IsNone()) Cloud.Add(It->GetActorLocation()-ViewerCm,Kg,State->Profile.Temperature_K);
             SteamM3+=MatterNative::GasVolumeM3(Kg/.01801528,State->Profile.Temperature_K,101325.);
         }
         Body.HeatCapacityJK=Body.MassKg*Cp;
         MatterNative::MatterNativeAccumulateVolume(Tile.Matter,Body);
         if(Network && !AddCharge(Tile,Network->GetNodeCharge(It))) Complete=false;
+        if(const auto* Rune=It->FindComponentByClass<URunePhysicsComponent>())
+            if(!ObserveRune(Rune->GetStoredCharge())) Complete=false;
     }
     // Dust has no independent actor. Query the authoritative record by id and
     // project exactly once, independent of how much has been screened or packed.
     auto* Zones=W->GetSubsystem<UZoneStateSubsystem>();
     const FName ZoneId=Zones?Zones->ResolveZoneId():NAME_None;
     const auto* Controller=W->GetFirstPlayerController();
-    const auto* Viewer=Controller?Controller->GetPawn():nullptr;
+    const APawn* Viewer=Controller?Controller->GetPawn():nullptr;
     for(int32 I=0;I<Cuts.Num();++I)
     {
         const auto& C=Cuts[I];
@@ -677,10 +1084,23 @@ void FTerraSystemLinks::Sample(UWorld* W)
         Tile.Matter.MassKg+=R->MassKg;
         const auto* Bar=BarOperations.Find(I);
         Tile.Matter.VolumeM3+=Bar?Blends[*Bar].FillM3:C.DustSolidM3;
-        Tile.Matter.H_J+=R->InternalEnergyJ;
+        Tile.Matter.H_J+=R->InternalEnergyJ+R->State.JouleCarryJ;
+        if(I==Workshop.CastIndex)
+        {
+            double Heat=0.;
+            float K=0.f;
+            const TCHAR* Stage=nullptr;
+            if(MoldState(Heat,K,Stage)) Tile.Matter.H_J+=Heat;
+            else Complete=false;
+        }
         if(!AddCharge(Tile,R->State.NetworkChargeC)) Complete=false;
+        if(!ObserveRune(R->State.StoredCharge)) Complete=false;
     }
     if(!Cloud.Forecast(SteamSurvey)) Complete=false;
+    if(bVaporFault) { Complete=false; SteamSurvey+=TEXT(" • ошибка обмена паром"); }
+    else if(!BasinVapor.Moles.IsEmpty() || !VaporFields.IsEmpty())
+        SteamSurvey+=FString::Printf(TEXT(" • источников пара %d • здесь %.4g Па"),
+            VaporFields.Num()+int32(!BasinVapor.Moles.IsEmpty()),VaporPressurePa(ViewerCm));
     CrossSystemCoupling::FFieldRegistry Fields(Sequence);
     double Charge=0.;
     for(const auto& P:Tiles)
@@ -706,7 +1126,7 @@ void FTerraSystemLinks::Sample(UWorld* W)
             else Energy+=Result.Value;
         }
     }
-    const bool Live=Water && FParse::Param(FCommandLine::Get(),TEXT("TerraLiveWater"));
+    const bool Live=Water && Water->IsWorldSimulationActive();
     FString Sph=TEXT("off");
     if(Live)
     {
@@ -715,13 +1135,21 @@ void FTerraSystemLinks::Sample(UWorld* W)
         // Recreate a cumulative projection from the sole persisted owner. No flows
         // are reapplied to particles on sampling or on restoration.
         CrossSystemCoupling::FEnergyLedger Exchange;
+        const auto* Reservoir=Water->ReservoirClock.Get();
+        const auto* LakeBody=Reservoir?Cast<AStTerrainLakeVolume>(Reservoir->GetOwner()):nullptr;
+        const double ContactHeat=LakeBody?FMath::Min(Core.EntryDissipationJ(),LakeBody->GetContactHeatCreditJ()):0.;
+        const double ReturnedBedJ=LakeBody?FMath::Min(Core.BedDissipationJ(),LakeBody->GetBedHeatCreditJ()):0.;
         const bool ValidFlows=Exchange.AddFlow(EFlowKind::FieldWork,EEnergyCategory::Mechanical,
             Core.FieldWorkJ(),"gravity","water","water.field")==CrossSystemCoupling::EStatus::Ok &&
             Exchange.AddFlow(EFlowKind::FieldWork,EEnergyCategory::Mechanical,Core.BodyWorkJ(),
                 "body","water","water.contact")==CrossSystemCoupling::EStatus::Ok &&
-            Exchange.AddFlow(EFlowKind::Sink,EEnergyCategory::Mechanical,-Core.EntryDissipationJ(),
+            Exchange.AddConversion(EEnergyCategory::Mechanical,EEnergyCategory::Thermal,ContactHeat,
+                "water","water.heat","water.contact.heat")==CrossSystemCoupling::EStatus::Ok &&
+            Exchange.AddFlow(EFlowKind::Sink,EEnergyCategory::Mechanical,ContactHeat-Core.EntryDissipationJ(),
                 "water","contact","water.contact.loss")==CrossSystemCoupling::EStatus::Ok &&
-            Exchange.AddFlow(EFlowKind::Sink,EEnergyCategory::Mechanical,-Core.BedDissipationJ(),
+            Exchange.AddConversion(EEnergyCategory::Mechanical,EEnergyCategory::Thermal,ReturnedBedJ,
+                "water","water.heat","water.shear.heat")==CrossSystemCoupling::EStatus::Ok &&
+            Exchange.AddFlow(EFlowKind::Sink,EEnergyCategory::Mechanical,ReturnedBedJ-Core.BedDissipationJ(),
                 "water","bed","water.shear")==CrossSystemCoupling::EStatus::Ok &&
             Exchange.AddFlow(EFlowKind::Sink,EEnergyCategory::Mechanical,-Core.ImpactDissipationJ(),
                 "water","basin","water.impact")==CrossSystemCoupling::EStatus::Ok &&
@@ -763,6 +1191,8 @@ void FTerraSystemLinks::Sample(UWorld* W)
     FString Reason;
     const auto Intake=Shadow.SubmitSample(S,Seconds,Reason);
     ObserveVisualLoad(S,Intake==ArsContracts::ESarSampleResult::Accepted);
+    if(Water && Intake==ArsContracts::ESarSampleResult::Accepted && S.bGpuAvailable)
+        Water->SetSplashPressure(VisualPressure);
     // SIM-LOAD alone sets physical caps. Replay the change as a shadow proposal.
     if(Gov && Load!=LastShadowLoad && Intake==ArsContracts::ESarSampleResult::Accepted)
     {
@@ -774,6 +1204,11 @@ void FTerraSystemLinks::Sample(UWorld* W)
     Status=FString::Printf(TEXT("WGS %s  |  ARS %d  |  SIM %d  |  SAR %lld (L%d V%d)  |  tiles %d%s @%.0fm  |  SPH %d %s  |  grip %.2g J • recoil %.2g J • launch %.2g J"),
         UTF8_TO_TCHAR(WmsDry::PlayPlan().Recipe),Meshes.Num(),Load,Shadow.GetStats().SamplesAccepted,LastShadowLoad,VisualPressure,Tiles.Num(),
         Complete?TEXT(""):TEXT("+"),Width,N,*Sph,GripWorkJ,GripCarrierWorkJ,LaunchWorkJ);
+    if(const auto* Spray=Water?Water->GetSplashPresenter():nullptr)
+        Status+=FString::Printf(TEXT(" | Niagara %d active / %d spawned / %d units"),
+            Spray->GetActiveEmitterCount(),Spray->GetPhysicalSpawnCount(),Spray->GetSpawnCount());
+    if(RuneAbs>0. || Charge!=0.)
+        Status+=FString::Printf(TEXT(" | grid %.5g C | rune %.5g (abs %.5g)"),Charge,RuneNet,RuneAbs);
     if(SteamKg>0.) Status+=FString::Printf(TEXT(" | steam %.3g kg (%.3g m3 @1atm)"),SteamKg,SteamM3);
     if(Sequence==1 || Sequence%20==0)
         UE_LOG(LogTemp,Display,TEXT("WORLD_LINK %s observedKg=%.9g observedJ=%.9g charge=%.9g pairEstimateMiB=%.4f observerMs=%.4f p95=%.3f SAR=%s"),

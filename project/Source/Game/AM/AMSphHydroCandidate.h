@@ -1,5 +1,5 @@
 // AM-NUMERICAL-CORE-NATIVE-1: local SPH hydrodynamic candidate (SI double).
-// The live water time-step limiter reuses only the Tait sound-speed helper.
+// Live water uses the Tait sound speed and the free-surface pressure policy.
 // Integration and pressure forces remain owned by WaterSph::FCore.
 // Provenance: AM-SPH-PHYSICAL-CANDIDATE-1 (de40b0c4, OPT-F1/C1/C2),
 // SPH-PRESSURE-FORM-1 (24ac777e), SPH-HYDRODYNAMIC-CORRECTION-RD-2 (53e45606, cubic
@@ -250,6 +250,10 @@ public:
     static double KernelW(const FParams& InP, double RM, double HSupportM);
     static FVec3 KernelGrad(const FParams& InP, const FVec3& Diff, double HSupportM);
     static double GasPressure(const FParams& InP, double Rho);
+    static double ApplyPressureBoundary(double GaugePa,bool bNoTension)
+    {
+        return bNoTension && GaugePa<0. ? 0. : GaugePa;
+    }
     static double Pressure(const FParams& InP, double Rho); // applies no-tension when enabled
     static double DpDrho(const FParams& InP, double Rho);
     static double SoundSpeed(const FParams& InP, double Rho);

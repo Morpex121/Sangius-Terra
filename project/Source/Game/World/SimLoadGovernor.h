@@ -1,7 +1,7 @@
 // SIM-LOAD-C (C2): budget governor (docs/SIM-LOAD-ADDENDUM.md, section C).
 // Overload SIMPLIFIES the representation, it never disables physics: water grain
 // caps are lowered through the facade's PUBLIC API (SphCore().Params + EnforceCaps,
-// which merges and keeps the ledger), VFX simplification is telemetry only.
+// which merges and keeps the ledger), new splash requests follow the level cap.
 // Ladder: 0 original caps -> 1 half caps -> 2 quarter caps + VfxCapScale 0.5 ->
 // 3 flag OverloadUnresolved + owner Warning once per 5 s.
 // Time is MODEL time: Tick feeds a real wall-clock delta (FPlatformTime::Seconds;
@@ -19,10 +19,7 @@
 // Census: one pass walks actors and examines at most MaxCensusComponentsPerCall
 // primitive components, resuming on the next call (a truncated call bumps the
 // truncation counter); the body count updates when a pass completes.
-// Owner question: the water facade's VfxCap is a constexpr (RuneShallowWaterSubsystem.h)
-// and cannot be changed from here, so level 2 only records VfxCapScale=0.5 in the
-// stats/telemetry. Writing VfxCapScale into the facade is a foreign-file edit and
-// left to the owner.
+// Previously granted effects drain normally. Overload uses the original pool size.
 // Unity discipline: SimLoad prefix, qualified types, no file-scope using.
 #pragma once
 
@@ -79,6 +76,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "SimLoad")
 	int32 GetCensusCount() const { return CensusBodies; }
+
+    // Only optional chips consume this allowance. The two sides are mandatory.
+    int32 AvailableCutChips() const;
 
 	UFUNCTION(BlueprintCallable, Category = "SimLoad")
 	int32 GetCensusTruncations() const { return CensusTruncations; }

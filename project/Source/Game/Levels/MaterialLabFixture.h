@@ -46,7 +46,8 @@ public:
 	// bSuppressFracture raises both fracture thresholds so metals melt, not shatter.
 	// bTrunkCarrier (LAB-NOHANG): authored high-poly mesh becomes a NoCollision visual
 	// child; collision/fracture live on a low-poly engine Cylinder trunk (LAB-PERF rule).
-	static AActor* AttachBody(AActor* Visible, FName MaterialId, bool bSuppressFracture = false, bool bTrunkCarrier = false, bool bPlayableBasin = false);
+	static AActor* AttachBody(AActor* Visible, FName MaterialId, bool bSuppressFracture = false, bool bTrunkCarrier = false, bool bPlayableBasin = false,
+        double FixedWaterM3=0., float FixedWaterK=0.f);
 
 	// COMPOUND-1: the trunk carrier becomes a compound body (trunk + crown + 2
 	// branches, <=5 convex parts). The crown gets a hidden collision proxy so a

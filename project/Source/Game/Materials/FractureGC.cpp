@@ -12,6 +12,7 @@
 #include "Components/SceneComponent.h"
 #include "GameFramework/Actor.h"
 #include "Engine/World.h"
+#include "Physics/EMNetworkSubsystem.h"
 #include "FractureEngineFracturing.h"
 #include "FractureEngineSelection.h"
 #include "FractureEngineClustering.h"
@@ -1099,6 +1100,8 @@ int32 FractureGC::FractureGCProductionFracture(AActor* Target, const FVector& Hi
 		FragMat->Profile = TargetMat->Profile;
 		Result.FragmentActor->AddInstanceComponent(FragMat);
 		FragMat->RegisterComponent();
+        if(auto* Grid=Result.FragmentActor->GetWorld()->GetSubsystem<UEMNetworkSubsystem>())
+            Grid->RetireFracturedNode(Target,Result.FragmentActor);
 	}
 
 	UMaterialStatePresentationComponent* FragPresentation = NewObject<UMaterialStatePresentationComponent>(Result.FragmentActor);

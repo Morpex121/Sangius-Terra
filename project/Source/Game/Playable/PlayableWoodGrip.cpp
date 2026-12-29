@@ -2,6 +2,7 @@
 #include "World/TerraWorldFrame.h"
 #include "World/TerraSystemLinks.h"
 #include "CharacterPhysics/CharacterPhysicsContact.h"
+#include "CharacterPhysics/MatterSeparationSoftMaterial.h"
 #include "Components/PrimitiveComponent.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "Engine/World.h"
@@ -135,7 +136,11 @@ void APlayableLabDirector::RotateWoodGrip()
 void APlayableLabDirector::UpdateWoodGrip(float DeltaSeconds)
 {
     auto* Body = HeldWood.Get();
-    if (!Body || DeltaSeconds <= 0.f) return;
+    if (!Body || DeltaSeconds <= 0.f)
+    {
+        GripSampleS=-1.;
+        return;
+    }
     auto* Pawn = BoundPawn.Get();
     auto* PC = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
     AActor* Wood = Body->GetOwner();
@@ -170,7 +175,13 @@ void APlayableLabDirector::UpdateWoodGrip(float DeltaSeconds)
         const FVector Slide = FVector::VectorPlaneProject(Goal - Pos, Wall.ImpactNormal);
         Target = Pos + Slide;
     }
-    const double Dt = FMath::Min(double(DeltaSeconds), .05);
+    const double WorldStep=FMath::Min(double(DeltaSeconds),.05);
+    const auto* ObjectClock=Body->GetOwner()->FindComponentByClass<URunePhysicsComponent>();
+    const auto* CarrierClock=Pawn->FindComponentByClass<URunePhysicsComponent>();
+    const double Dt=WorldStep*RunePhysicsTuning::TimeRatePairClock(
+        ObjectClock?ObjectClock->GetStellarField().TimeRate:1.f,
+        CarrierClock?CarrierClock->GetStellarField().TimeRate:1.f);
+    if(!(Dt>0.) || !FMath::IsFinite(Dt)) return;
     const double Gain = 1. - FMath::Exp(-16. * Dt);
     const FVector Desired = ((Target - Pos) * 6.).GetClampedToMaxSize(480.);
     const FVector Change = ((Desired - Body->GetPhysicsLinearVelocity()) * Gain).GetClampedToMaxSize(4800. * Dt);
@@ -202,9 +213,14 @@ void APlayableLabDirector::UpdateWoodGrip(float DeltaSeconds)
         DeltaV=Correction*(Reduced/Kg);
         if(Supported)
         {
-            const double Lift=Correction.Z-GetWorld()->GetGravityZ()*Dt;
+            const double Lift=Correction.Z-GetWorld()->GetGravityZ()*WorldStep;
             DeltaV.Z=Lift>=0.?Lift:Lift*(Reduced/Kg);
         }
+        // Use the last admissible constitutive state of the synthetic grip.
+        // Limit the single common impulse before computing either body's work.
+        static const double MaxGripN=MatterSeparationRd::GripForceN(.5);
+        if(!(MaxGripN>0.) || !FMath::IsFinite(MaxGripN) || !(Kg>0.)) return;
+        DeltaV=DeltaV.GetClampedToMaxSize(MaxGripN*Dt*100./Kg);
         // UE impulses are kg cm/s. The floor takes the downward support reaction.
         FVector Reaction=-Kg*DeltaV;
         if(Supported && Reaction.Z<0.) Reaction.Z=0.;
@@ -221,6 +237,13 @@ void APlayableLabDirector::UpdateWoodGrip(float DeltaSeconds)
         const double CarrierTotal=Frame->Links->GripCarrierWorkJ+RecoilJ;
         if(!Work.bFinite || !FMath::IsFinite(Total) || !FMath::IsFinite(CarrierTotal) ||
             Reaction.ContainsNaN() || DeltaV.ContainsNaN()) return;
+        const double Now=GetWorld()->GetTimeSeconds();
+        if(GripSampleS<0. || Now<GripSampleS || Now-GripSampleS>=.1)
+        {
+            GripSampleS=Now;
+            GripTensionN=Kg*DeltaV.Size()*.01/Dt;
+            GripExtension=MatterSeparationRd::GripStrain(GripTensionN);
+        }
         Move->AddImpulse(Reaction,false);
         Frame->Links->GripCarrierWorkJ=CarrierTotal;
         Frame->Links->GripWorkJ=Total;

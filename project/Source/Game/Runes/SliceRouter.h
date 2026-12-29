@@ -16,6 +16,7 @@ GAME_API void RegisterSliceable(AActor* Actor);
 // primitive; a cut divides only the crossed parts and spawns <=2 side actors.
 GAME_API void RegisterCompound(AActor* Actor, const CompoundGeometry::FCompound& PartsInRootFrame);
 GAME_API bool IsCompound(AActor* Actor);
+GAME_API uint64 VisualRevision(AActor* Actor);
 GAME_API void CollectVisualBodies(const UWorld* World, TArray<TWeakObjectPtr<AActor>>& Out);
 GAME_API bool GetRegisteredCompound(AActor* Actor, CompoundGeometry::FCompound& Out);
 
@@ -24,8 +25,13 @@ GAME_API bool GetRegisteredCompound(AActor* Actor, CompoundGeometry::FCompound& 
 // Optional OutLedger exposes the exact SLICE-3 mass/energy ledger.
 GAME_API bool IsProcedural(AActor* Actor);
 GAME_API bool TryImpact(AActor* Target, FVector Normal);
+struct FCutWork
+{
+    double LimitJ=0.;
+    bool bRejected=false;
+};
 GAME_API bool TrySlice(AActor* Target, FVector P, FVector N, float R,
-	MaterialLabSliceBody::FSliceCutLedger* OutLedger = nullptr, TArray<AActor*>* OutNewPieces = nullptr);
+	MaterialLabSliceBody::FSliceCutLedger* OutLedger = nullptr, TArray<AActor*>* OutNewPieces = nullptr, FCutWork* Work = nullptr);
 
 // Last successful cut ledger (diagnostics + wiring tests). False before any cut.
 GAME_API bool GetLastCutLedger(MaterialLabSliceBody::FSliceCutLedger& Out);

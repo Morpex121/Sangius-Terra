@@ -4,6 +4,23 @@
 #include "Serialization/Archive.h"
 #include <cmath>
 
+void WaterSph::FCore::CompactLiveReceipts()
+{
+    if(LedgerEntries.Num()<=2*HardParticleLimit) return;
+    const int32 Retire=LedgerEntries.Num()-HardParticleLimit;
+    for(int32 I=0;I<Retire;++I)
+        if(LedgerEntries[I].Event==TEXT("SleepToVolume")) ++ArchivedSleepReceipts;
+    LedgerEntries.RemoveAt(0,Retire,EAllowShrinking::No);
+}
+
+int32 WaterSph::FCore::SleepReceiptCount() const
+{
+    int64 Count=ArchivedSleepReceipts;
+    for(const auto& Entry:LedgerEntries)
+        if(Entry.Event==TEXT("SleepToVolume")) ++Count;
+    return int32(FMath::Min<int64>(Count,MAX_int32));
+}
+
 // A world frame supplies the immutable basin geometry. Decode only into a
 // staging core, and replace the live core after the lake has restored its ice.
 bool WaterSph::FCore::SerializeLiquid(FArchive& Ar,double& TotalKg)
@@ -38,6 +55,7 @@ bool WaterSph::FCore::SerializeLiquid(FArchive& Ar,double& TotalKg)
         FrozenCells.SetNum(Volume.bFrozen ? Count : 0);
         Search=FSearchState{};
         LedgerEntries.Reset();
+        ArchivedSleepReceipts=0;
     }
     TSet<uint64> Ids;
     TArray<double,TInlineAllocator<128>> Masses;

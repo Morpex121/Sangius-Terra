@@ -5,6 +5,7 @@
 #include "World/TerraSteam.h"
 #include "World/GameTimeSubsystem.h"
 #include "SMS/SmsYardResponse.h"
+#include "SMS/SmsSection3D.h"
 #include "WMS/WmsCopperRuntime.h"
 #include "Playable/PlayableLabDirector.h"
 #include "Playable/PlayableLabJournalSave.h"
@@ -16,6 +17,8 @@
 #include "Levels/MaterialLabSliceBody.h"
 #include "Materials/MaterialStateComponent.h"
 #include "Runes/SliceRouter.h"
+#include "Runes/RunePhysicsComponent.h"
+#include "Runes/RuneShallowWaterSubsystem.h"
 #include "Runes/GravityWellActor.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -26,6 +29,23 @@
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "CharacterPhysics/MatterSeparationSoftMaterial.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraGripMaterialTest,"Game.Central.GripMaterial",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraGripMaterialTest::RunTest(const FString&)
+{
+    constexpr double Stretch=1.1;
+    constexpr double Fiber=Stretch*Stretch-1.;
+    const double Nominal=790000.*(Stretch-1./(Stretch*Stretch))+
+        40000.*Stretch*Fiber*FMath::Exp(4.*Fiber*Fiber);
+    TestTrue(TEXT("analytic incompressible axial force"),
+        FMath::Abs(MatterSeparationRd::GripStrain(.003*Nominal)-.1)<1.e-6);
+    TestEqual(TEXT("relaxed at zero force"),MatterSeparationRd::GripStrain(0.),0.);
+    TestTrue(TEXT("reject compression"),MatterSeparationRd::GripStrain(-1.)<0.);
+    TestTrue(TEXT("no extrapolation past range"),MatterSeparationRd::GripStrain(1.e12)<0.);
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraWholeWorldTest,"Game.Central.WholeWorld",
     EAutomationTestFlags::ClientContext|EAutomationTestFlags::EngineFilter)
@@ -59,6 +79,33 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         if(!TestTrue(TEXT("WGS ore material restored"),Material &&
             Material->Profile.MaterialName==FName(*Resource.Material))) return false;
     }
+    const FString TreeKey=TEXT("TT0_Acacia");
+    const FString TreeOrigin=FTerraWorldFrame::LabTreeOrigin(TreeKey);
+    auto* LabTree=Find(FName(*TreeKey));
+    if(!TestTrue(TEXT("authored tree belongs to the forest generation"),
+        F->LabTreeOrigins.Contains(TreeOrigin) && LabTree &&
+        LabTree->ActorHasTag(TEXT("ForestBody")) && LabTree->ActorHasTag(FName(*TreeOrigin)))) return false;
+    auto* Fluid=URuneShallowWaterSubsystem::Get(W);
+    auto* LakeClock=Fluid?Fluid->ReservoirClock.Get():nullptr;
+    if(!TestNotNull(TEXT("reservoir process owner"),LakeClock)) return false;
+    if(!TestTrue(TEXT("common clock owns live liquid after restoration"),
+        F->CanSimulate() && F->SceneBatch.IsBound() && F->LakeBatch.IsBound() &&
+        Fluid->IsWorldSimulationActive())) return false;
+    if(Expected>0)
+    {
+        const auto* SavedSystems=Cast<UTerraSystemsSave>(F->Read(FTerraWorldFrame::Systems));
+        if(!TestTrue(TEXT("material ledger covers forest and yard"),
+            SavedSystems && SavedSystems->MaterialLedgerVersion==3 && !SavedSystems->MaterialLedger.IsEmpty())) return false;
+    }
+    if(Stage==1)
+    {
+        if(!LakeClock->RestoreClockRates(.5f,.75f)) return false;
+    }
+    else
+    {
+        TestEqual(TEXT("reservoir process rate restored"),LakeClock->GetStellarField().TimeRate,.5f);
+        TestEqual(TEXT("reservoir actor rate restored independently"),LakeClock->GetOwner()->CustomTimeDilation,.75f);
+    }
     AActor* Rock=Find(TEXT("TT3_Granite"));
     auto* Basalt=Find(TEXT("TT4_Basalt"));
     if(!TestTrue(TEXT("all source identities"),Basalt && Find(TEXT("TT5_Copper")) && (!!Rock==(Expected<2)))) return false;
@@ -70,7 +117,14 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         auto* Y=Cast<UPlayableYardSave>(F->Read(FTerraWorldFrame::Yard));
         auto* Trees=Cast<UStTerrainForestSave>(F->Read(FTerraWorldFrame::Forest));
         if(!TestTrue(TEXT("whole set"),J && J->CompletedSteps.Contains(9) && Y && Y->Parts.Num()==3 && Trees && Trees->Version==1)) return false;
+        const int32 TreeIndex=Trees->Origins.Find(TreeOrigin);
+        if(!TestTrue(TEXT("tree identity survives the same save as mineral resources"),
+            Trees->Removed.Contains(TreeOrigin) && Trees->Bodies.IsValidIndex(TreeIndex) &&
+            Trees->Bodies[TreeIndex].BodyId==FName(*TreeKey))) return false;
         auto* Regional=Cast<UTerraSystemsSave>(F->Read(FTerraWorldFrame::Systems));
+        if(!TestTrue(TEXT("ground electrode in same frame"),Regional &&
+            Regional->GroundPlate.BodyId==TEXT("StationGround") &&
+            Regional->GroundPlate.MaterialId==TEXT("Iron") && Regional->GroundPlate.MassKg>0.)) return false;
         if(!TestTrue(TEXT("saved terrain cells"),Regional && Regional->RegionVersion==1 &&
             Regional->Regions.IsValidIndex(Regional->ActiveRegion) && !Regional->WorkshopRegion.IsEmpty())) return false;
         bool Seen=false;
@@ -80,15 +134,15 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
                 M->Profile.Temperature_K>295.f;
         if(!TestTrue(TEXT("basalt mass and heat restored"),Seen)) return false;
     }
-    const FVector Origin(0.,0.,50000.);
-    if(Stage==1 && !TestNotNull(TEXT("create field"),AGravityWellActor::SpawnWell(W,Origin,100.f,20.f,300.f))) return false;
+    const FVector WellOrigin(0.,0.,50000.);
+    if(Stage==1 && !TestNotNull(TEXT("create field"),AGravityWellActor::SpawnWell(W,WellOrigin,100.f,20.f,300.f))) return false;
     if(Expected)
     {
         int32 Wells=0;
         for(TActorIterator<AGravityWellActor> It(W);It;++It)
         {
             FTerraWellSave Well;
-            if(It->CaptureWell(Well) && Well.CenterCm.Equals(Origin,1.) && Well.BaseMu==20.f && Well.LifeS<300.f) ++Wells;
+            if(It->CaptureWell(Well) && Well.CenterCm.Equals(WellOrigin,1.) && Well.BaseMu==20.f && Well.LifeS<300.f) ++Wells;
         }
         if(!TestEqual(TEXT("one restored field"),Wells,1)) return false;
     }
@@ -102,14 +156,62 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         auto* Grid=W->GetSubsystem<UEMNetworkSubsystem>();
         if(!TestNotNull(TEXT("charge owner"),Grid)) return false;
         Grid->RestoreNodeCharge(Rock,.125f);
+        auto* SourceState=Rock->FindComponentByClass<UMaterialStateComponent>();
+        if(!SourceState) return false;
+        SourceState->ExchangeHeatJ(1.e-6);
+        FZoneBodyRecord SourceMotion;
+        if(!ZoneBodyPersistence::SnapshotBody(Rock,TEXT("TT3_Granite"),SourceMotion)) return false;
+        auto* GraniteRune=Rock->FindComponentByClass<URunePhysicsComponent>();
+        if(!TestNotNull(TEXT("granite charge owner"),GraniteRune)) return false;
+        if(!TestTrue(TEXT("runes and fracture see the live granite material"),
+            &GraniteRune->GetMaterialProfile()==&SourceState->Profile &&
+            GraniteRune->GetTemperature()==SourceState->Profile.Temperature_K)) return false;
+        GraniteRune->MarkInteracted();
+        GraniteRune->ApplyContactChargeDelta(-1.1e-8f-GraniteRune->GetStoredCharge());
+        if(!TestTrue(TEXT("negative charge fixture"),GraniteRune->GetStoredCharge()==-1.1e-8f)) return false;
         MaterialLabSliceBody::FSliceCutLedger Ledger;
         TArray<AActor*> Parts;
-        if(!TestTrue(TEXT("granite cut"),SliceRouter::TrySlice(Rock,Rock->GetActorLocation(),FVector::UpVector,11.f,&Ledger,&Parts))) return false;
+        SliceRouter::FCutWork Work;
+        Work.LimitJ=1.;
+        if(!TestTrue(TEXT("granite cut"),SliceRouter::TrySlice(Rock,Rock->GetActorLocation(),FVector::UpVector,11.f,&Ledger,&Parts,&Work))) return false;
+        if(!TestTrue(TEXT("fragment motion respects paid work"),!Work.bRejected &&
+            Ledger.CutLimitJ==Work.LimitJ && Ledger.KineticAfterJ<=Ledger.KineticBeforeJ+Work.LimitJ+
+            1.e-9*(Ledger.KineticBeforeJ+Work.LimitJ))) return false;
         if(!TestTrue(TEXT("withdrawn"),Z->IsBodyDestroyed(Id,TEXT("TT3_Granite")) && Parts.Num()>=2)) return false;
         if(!TestTrue(TEXT("bounded physical chips and retained dust"),
             Ledger.ChipCount<=2 && Parts.Num()==2+Ledger.ChipCount && Ledger.MDustKg>0. &&
             FMath::Abs(Ledger.MSrcKg-Ledger.MPiecesKg-Ledger.MChipsKg-Ledger.MDustKg)<1.e-6*Ledger.MSrcKg))
             return false;
+        double RuneSum=0.;
+        for(auto* Piece:Parts)
+        {
+            auto* ChildRune=Piece->FindComponentByClass<URunePhysicsComponent>();
+            if(!TestNotNull(TEXT("child charge owner"),ChildRune)) return false;
+            const auto* ChildMaterial=Piece->FindComponentByClass<UMaterialStateComponent>();
+            if(!TestTrue(TEXT("each part owns one material and inherits interaction priority"),
+                ChildMaterial && &ChildRune->GetMaterialProfile()==&ChildMaterial->Profile &&
+                ChildRune->GetTemperature()==ChildMaterial->Profile.Temperature_K &&
+                ChildRune->GetSimLodImportanceRemaining()==GraniteRune->GetSimLodImportanceRemaining())) return false;
+            RuneSum+=ChildRune->GetStoredCharge();
+        }
+        for(const auto& Row:Z->GetBodyRecords(Id))
+            if(Row.Role==EZoneBodyRole::Dust && Row.ParentId==TEXT("TT3_Granite")) RuneSum+=Row.State.StoredCharge;
+        if(!TestTrue(TEXT("rune split including dust"),FMath::Abs(RuneSum+1.1e-8)<2.e-15)) return false;
+        FVector MomentumError=SourceMotion.LinearVelocityCmS*(.01*SourceMotion.MassKg);
+        FVector MomentError=SourceMotion.AngularMomentumKgM2S;
+        double TailError=SourceMotion.State.JouleCarryJ;
+        int32 Received=0;
+        for(const auto& Row:Z->GetBodyRecords(Id))
+        {
+            if(Row.ParentId!=SourceMotion.BodyId) continue;
+            MomentumError-=Row.LinearVelocityCmS*(.01*Row.MassKg);
+            MomentError-=Row.AngularMomentumKgM2S;
+            TailError-=Row.State.JouleCarryJ;
+            ++Received;
+        }
+        if(!TestTrue(TEXT("cut rows conserve motion and unrounded heat including fines"),
+            Received==Parts.Num()+1 && MomentumError.Size()<1.e-4 &&
+            MomentError.Size()<1.e-3 && FMath::Abs(TailError)<1.e-10)) return false;
         double Q=0.;
         for(auto* Piece:Parts) Q+=Grid->GetNodeCharge(Piece);
         for(const auto& R:Z->GetBodyRecords(Id))
@@ -121,9 +223,23 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         const double Trip=L.HaulRemainingS();
         if(!TestTrue(TEXT("cut has an inbound route"),Trip>0. && FMath::IsFinite(Trip))) return false;
         const double Part=FMath::Min(1.,Trip*.25);
+        const auto BeforeTrip=L.Workshop;
+        L.Workshop.Hunger=.8;
+        if(!TestTrue(TEXT("meal suspends trip"),L.AdvanceWorkshop(.25,true,true) &&
+            L.Workshop.CurrentAction==TEXT("eat") && L.Workshop.FoodKg==BeforeTrip.FoodKg-.5 &&
+            L.Workshop.HaulStage==0 && !L.Workshop.Working)) return false;
+        if(!TestTrue(TEXT("no repeated ration"),L.AdvanceWorkshop(.25,true,false) &&
+            L.Workshop.FoodKg==BeforeTrip.FoodKg-.5)) return false;
+        L.Workshop=BeforeTrip;
+        if(!TestTrue(TEXT("remote trip moves before next production batch"),
+            L.AdvanceWorkshop(Part,true,true) && L.Workshop.HaulStage==1 &&
+            L.Workshop.DeferredWorkS==0. && L.Workshop.ScreenedKg==0.)) return false;
+        const FVector RemoteStop=L.Workshop.WorkerCm;
+        L.Workshop=BeforeTrip;
         if(!TestTrue(TEXT("hauling cannot also feed the screen"),L.AdvanceWorkshop(Part,true,false) &&
             L.Workshop.HaulStage==1 && L.Workshop.ScreenedKg==0. && L.Workshop.PackedKg==0.)) return false;
         const FVector Stop=L.Workshop.WorkerCm;
+        TestTrue(TEXT("remote and local worker positions agree"),Stop.Equals(RemoteStop,.001));
         if(!TestTrue(TEXT("disassembly pauses agent"),L.AdvanceWorkshop(1.,false,false) &&
             L.Workshop.WorkerCm==Stop)) return false;
         for(int32 Leg=0;Leg<64 && L.HaulRemainingS()>0.;++Leg)
@@ -150,23 +266,62 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
     if(Stage<3)
     {
         if(!TestTrue(TEXT("single save"),Director->SaveJournalForPlayer() && F->Revision()==Expected+1)) return false;
+        const auto Lineage=Z->GetBodyLineage(Id);
+        if(!TestTrue(TEXT("saved mineral families"),Lineage.Num()>=3)) return false;
+        for(const auto& Header:Lineage)
+        {
+            const auto* Full=Z->FindBodyRecord(Id,Header.BodyId);
+            if(!TestTrue(TEXT("hydrate committed mineral geometry"),Full && Full->ParentId==Header.ParentId &&
+                Full->MaterialId==Header.MaterialId && Full->Role==Header.Role &&
+                !Full->Parts.IsEmpty() && Full->Fields.Num()==Full->Parts.Num())) return false;
+        }
         if(!F->Begin()) return false;
         TestFalse(TEXT("incomplete save rejected"),F->Commit());
         F->Cancel();
     }
     if(Stage==3)
     {
+        TestTrue(TEXT("motion budget restored"),F->Links && F->Links->Cuts.Num()==1 &&
+            !F->Links->Cuts[0].bImpact && F->Links->Cuts[0].CutLimitJ==1. &&
+            F->Links->Cuts[0].CutWorkJ>=0. && F->Links->Cuts[0].CutWorkJ<=1.);
         TestTrue(TEXT("craft receipt restored"),F->Links && F->Links->Cuts.Num()==1 &&
             F->Links->Cuts[0].Stock==TEXT("TT3_Granite") && F->Links->Cuts[0].RetainedKg>0.);
         if(!TestTrue(TEXT("suspended lot restored"),F->Links && F->Links->Workshop.Enabled &&
             F->Links->Workshop.PackedKg==1. && F->Links->Workshop.ScreenedKg==1. && !F->Links->bAssembled)) return false;
-        double SavedC=0.;
+        double SavedC=0.,SavedRune=0.;
         for(const auto& R:Z->GetBodyRecords(Id))
-            if(R.ParentId==TEXT("TT3_Granite")) SavedC+=R.State.NetworkChargeC;
+            if(R.ParentId==TEXT("TT3_Granite"))
+            {
+                SavedC+=R.State.NetworkChargeC;
+                SavedRune+=R.State.StoredCharge;
+            }
+        TestTrue(TEXT("saved rune charge including dust"),FMath::Abs(SavedRune+1.1e-8)<2.e-15);
         {
             const auto* SavedFrame=Cast<UTerraSystemsSave>(F->Read(FTerraWorldFrame::Systems));
             if(!SavedFrame || SavedFrame->WmsStoneVersion!=1) return false;
-            auto Records=Z->GetBodyRecords(Id);
+            TArray<FZoneBodyRecord> Records;
+            if(!TestTrue(TEXT("resolve world bodies"),Z->TryGetBodyRecords(Id,Records))) return false;
+            for(int32 I=1;I<Records.Num();++I)
+                if(!TestTrue(TEXT("stable body order"),Records[I-1].BodyId.LexicalLess(Records[I].BodyId))) return false;
+            TMap<FName,FName> ExpectedCatalog;
+            for(const auto& Resource:F->Links->Resources)
+                ExpectedCatalog.Add(FName(*Resource.Id),FName(*Resource.Material));
+            for(int32 I=0;I<Records.Num()/2;++I) Records.Swap(I,Records.Num()-1-I);
+            if(!TestTrue(TEXT("cut receipts reconcile in either row order"),
+                FTerraSystemLinks::ValidateCutFamilies(Records,SavedFrame->Cuts))) return false;
+            auto* Side=Records.FindByPredicate([](const FZoneBodyRecord& R)
+                { return R.ParentId==TEXT("TT3_Granite") && R.Role==EZoneBodyRole::Side; });
+            if(!TestNotNull(TEXT("saved granite product"),Side)) return false;
+            const double OriginalMass=Side->MassKg;
+            Side->MassKg+=SavedFrame->Cuts[0].InputKg*.01;
+            TestFalse(TEXT("duplicate product mass cannot enter the world"),
+                FTerraSystemLinks::ValidateCutFamilies(Records,SavedFrame->Cuts));
+            Side->MassKg=OriginalMass;
+            FString CatalogDigest,CatalogError;
+            if(!TestTrue(TEXT("reversed zone load preserves WGS families"),
+                UWmsCopperRuntimeSubsystem::ProjectCatalogFrame(Records,ExpectedCatalog,
+                    SavedFrame->Generation,SavedFrame->Transaction,CatalogDigest,CatalogError) &&
+                CatalogDigest==SavedFrame->WmsResourceDigest)) return false;
             FString Digest,Reason;
             if(!TestTrue(TEXT("stone projection after load"),UWmsCopperRuntimeSubsystem::ProjectStoneFrame(
                 Records,SavedFrame->Generation,SavedFrame->Transaction,Digest,Reason) &&
@@ -298,13 +453,23 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
             Reload.CastSelected(Site);
             if(!TestEqual(TEXT("reserve copper"),Reload.Workshop.CastIndex,1)) return false;
             Reload.WorkMold(.1,Site,nullptr);
+            double MoldJ=0.;
+            float MoldK=0.f;
+            const TCHAR* MoldStage=nullptr;
+            if(!TestTrue(TEXT("furnace transfers 10 kJ in 100 ms"),
+                Reload.MoldState(MoldJ,MoldK,MoldStage) && FMath::IsNearlyEqual(MoldJ,10000.,.001))) return false;
+            const float BeforeRestoreK=MoldK;
             Reload.SaveRegions(*MixSave);
             MixSave->Workshop=Reload.Workshop;
             if(!TestTrue(TEXT("restore unfinished casting"),Reload.RestoreRegions(*MixSave,*Terrain))) return false;
             Reload.TrackRegions(*Terrain,Site,Site,0.);
             Reload.Workshop=MixSave->Workshop;
+            if(!TestTrue(TEXT("restore heat without reheating"),
+                Reload.MoldState(MoldJ,MoldK,MoldStage) && MoldK==BeforeRestoreK &&
+                FMath::IsNearlyEqual(MoldJ,10000.,.001))) return false;
             for(int32 Step=0;Step<256 && Reload.Workshop.CastIndex!=INDEX_NONE;++Step)
                 Reload.WorkMold(1.,Site,nullptr);
+            TestFalse(TEXT("finished mold holds no transient heat"),Reload.MoldState(MoldJ,MoldK,MoldStage));
             MixSave->Workshop=Reload.Workshop;
             Reload.SaveRegions(*MixSave);
             if(!TestTrue(TEXT("cast separated metal"),MixSave->Blends.Num()==3 &&
@@ -315,6 +480,19 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
             if(!TestTrue(TEXT("restore bar in transit"),Reload.RestoreRegions(*MixSave,*Terrain))) return false;
             MixSave->Blends.Last().CycleJ+=1.;
             TestFalse(TEXT("reject edited furnace balance"),Reload.RestoreRegions(*MixSave,*Terrain));
+            SmsNative::FRectangularLoad SectionLoad;
+            SectionLoad.WidthM=SectionLoad.HeightM=1.;
+            SectionLoad.TwistNm=1.;
+            SmsNative::FSectionStress SectionStress;
+            if(!TestTrue(TEXT("square torsional section modulus near 0.208 m3"),
+                SmsNative::SmsSectionEnvelope(SectionLoad,SectionStress) &&
+                FMath::Abs(SectionStress.PeakPa-4.804)<.005)) return false;
+            SectionLoad.TwistNm=0.;
+            SectionLoad.AxialN=3.;
+            SectionLoad.TransverseN=4./3.;
+            if(!TestTrue(TEXT("axial tension and transverse shear principal stress"),
+                SmsNative::SmsSectionEnvelope(SectionLoad,SectionStress) &&
+                FMath::Abs(SectionStress.PeakPa-4.)<1.e-10)) return false;
             SmsNative::FSmsYardResponse Beam;
             if(!TestTrue(TEXT("Q4 deck response"),Beam.Resolve(2.,.1,.4,1.e10,.5))) return false;
             const double Flex=Beam.DisplacementPerN;
@@ -331,6 +509,64 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
             TestTrue(TEXT("out of range steam ignored"),Cloud.Forecast(ForecastText) && ForecastText.IsEmpty());
             Cloud.Add(FVector(200.,0.,0.),.01801528,400.);
             TestTrue(TEXT("local closed mole balance"),Cloud.Forecast(ForecastText) && !ForecastText.IsEmpty());
+            FTerraBasinVapor Plume;
+            const FVector Origin(300.,-300.,50.); // test basin center, cm
+            const FVector Adjacent=Origin+FVector(200.,0.,0.);
+            if(!TestTrue(TEXT("basin steam starts"),TerraSteam::Advance(Plume,Origin,.01801528,400.,.5))) return false;
+            const double FirstPa=TerraSteam::PressurePa(Plume,Origin);
+            TestTrue(TEXT("spatial spread"),FirstPa>0. && TerraSteam::PressurePa(Plume,Adjacent)>0. &&
+                TerraSteam::PressurePa(Plume,Origin+FVector(501.,0.,0.))==0.);
+            auto Trail=Plume;
+            const FVector FarSource=Origin+FVector(600.,0.,0.);
+            if(!TestTrue(TEXT("old steam stays behind, new steam crosses a grid boundary"),
+                TerraSteam::Advance(Trail,FarSource,.01801528,400.,0.) &&
+                FMath::IsNearlyEqual(TerraSteam::PressurePa(Trail,Origin),FirstPa,1.e-9) &&
+                TerraSteam::PressurePa(Trail,FarSource)==0. &&
+                TerraSteam::Advance(Trail,FarSource,.03603056,400.,.5) &&
+                Trail.VaporTiles.Num()==1 && TerraSteam::PressurePa(Trail,FarSource)>0.)) return false;
+            auto* GasFrame=NewObject<UTerraSystemsSave>();
+            GasFrame->VaporFields.Add(TEXT("SteamTrail"),Trail);
+            GasFrame->BasinVapor=Plume;
+            const FName SecondSource(TEXT("GasSource2"));
+            GasFrame->VaporFields.Add(SecondSource,Plume).PendingLocalS=.125;
+            TArray<uint8> GasBytes;
+            if(!UGameplayStatics::SaveGameToMemory(GasFrame,GasBytes)) return false;
+            auto* GasRead=Cast<UTerraSystemsSave>(UGameplayStatics::LoadGameFromMemory(GasBytes));
+            if(!TestTrue(TEXT("gas field reload"),GasRead && TerraSteam::Valid(GasRead->BasinVapor) &&
+                GasRead->BasinVapor.Moles==Plume.Moles)) return false;
+            const auto* SecondField=GasRead->VaporFields.Find(SecondSource);
+            if(!TestTrue(TEXT("separate vapor distribution and pending clock survive reload"),
+                TerraSteam::ValidFields(GasRead->VaporFields) && SecondField &&
+                SecondField->PendingLocalS==.125 && SecondField->Moles==Plume.Moles)) return false;
+            const auto* SavedTrail=GasRead->VaporFields.Find(TEXT("SteamTrail"));
+            if(!TestTrue(TEXT("all steam cells and offsets survive reload"),SavedTrail &&
+                SavedTrail->VaporTiles==Trail.VaporTiles && SavedTrail->Moles==Trail.Moles)) return false;
+            auto Suspended=*SecondField;
+            if(!TestTrue(TEXT("stopped clock leaves gas distribution intact"),
+                TerraSteam::Advance(Suspended,Origin,.01801528,400.,0.) &&
+                FMath::IsNearlyEqual(TerraSteam::PressurePa(Suspended,Origin),FirstPa,1.e-9))) return false;
+            auto& NextPlume=GasRead->BasinVapor;
+            if(!TerraSteam::Advance(NextPlume,Origin,.01801528,400.,.5)) return false;
+            TestTrue(TEXT("diffusion continues from saved distribution"),TerraSteam::PressurePa(NextPlume,Origin)<FirstPa);
+            auto CountMol=[](const FTerraBasinVapor& V)
+            {
+                double Mol=0.;
+                for(double N:V.Moles) Mol+=N;
+                return Mol;
+            };
+            auto BoundedTrail=*SavedTrail;
+            for(int32 I=3;I<=8;++I)
+            {
+                if(!TestTrue(TEXT("long vapor trail remains bounded and conservative"),
+                    TerraSteam::Advance(BoundedTrail,Origin+FVector(I*1000.,0.,0.),I*.01801528,400.,.5) &&
+                    BoundedTrail.Moles.Num()<=4*TerraSteam::FLocalCloud::Count &&
+                    FMath::Abs(CountMol(BoundedTrail)-I)<1.e-9)) return false;
+            }
+            TestTrue(TEXT("same phase inventory not injected twice"),FMath::Abs(CountMol(NextPlume)-1.)<1.e-9);
+            TestTrue(TEXT("condensation follows phase inventory"),TerraSteam::Advance(NextPlume,Origin,.00900764,380.,.5) &&
+                FMath::Abs(CountMol(NextPlume)-.5)<1.e-9);
+            TestTrue(TEXT("complete condensation clears grid"),TerraSteam::Advance(NextPlume,Origin,0.,290.,.5) &&
+                NextPlume.Moles.IsEmpty());
         }
         // A delivered lot changes custody, never the source receipt or total matter.
         const FName Stock=F->Links->Cuts[0].Stock;

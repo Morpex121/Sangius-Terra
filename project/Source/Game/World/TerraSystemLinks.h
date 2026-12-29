@@ -23,8 +23,9 @@ public:
     static bool Bind(UWorld* W);
     static bool Validate(struct FTerraWorldFrame& Frame,const TArray<FZoneBodyRecord>& Rows);
     static bool Seal(UWorld* W,UTerraSystemsSave& Save);
+    static bool ValidateCutFamilies(const TArray<FZoneBodyRecord>& Rows,const TArray<FTerraCutReceipt>& Cuts);
     void Tick(UWorld* W,double Dt,bool Assembled,bool Remote);
-    bool AdvanceWorkshop(double Dt,bool Assembled,bool Remote);
+    bool AdvanceWorkshop(double Dt,bool Assembled,bool Remote,bool BatchLocal=false);
     void ManualWorkshop(double Dt,bool Held,const AActor* OperatorActor=nullptr);
     double WorkshopRate(const AActor* OperatorActor) const;
     bool bManual=false;
@@ -36,10 +37,10 @@ public:
     bool bWorkshopFault=false;
     TWeakObjectPtr<AActor> WorkshopActor;
     FString MoldNotice;
-    double DeckLoadKg=0.;
+    double DeckLoadKg=0.,DeckLoadN=0.;
     double DeckUtilization=0.;
     TSharedPtr<SmsNative::FSmsYardResponse> DeckResponse;
-    double DeflectionMm=-1.,DeckTensionPa=0.;
+    double DeflectionMm=-1.,DeckTensionPa=0.,DeckTidePa=0.;
     void TrackRegions(class AStTerrainWorld* Terrain,const FVector& PlayerCm,const FVector& DeckCm,double Dt);
     bool RestoreRegions(const UTerraSystemsSave& S,const class AStTerrainWorld* Terrain);
     void SaveRegions(UTerraSystemsSave& S) const;
@@ -53,6 +54,8 @@ public:
     FString CastSelected(const FVector& PlayerCm,const AActor* OperatorActor=nullptr);
     FString WorkMold(double Dt,const FVector& PlayerCm,const AActor* OperatorActor,bool ByWorker=false);
     static double MoldSeconds(double M3,double HeatJ);
+    bool MoldState(double& ExcessJ,float& TemperatureK,const TCHAR*& Stage) const;
+    FString MoldStatus() const;
     static bool MoldCycle(const FTerraCutReceipt& C,double& FillM3,double& CycleJ);
     static FString ProcessingBlock(const FTerraCutReceipt& C,const AActor* OperatorActor,bool Hot);
     static int32 DensityOrder(const FTerraCutReceipt& A,const FTerraCutReceipt& B);
@@ -69,6 +72,16 @@ public:
     bool HasWorkshopSite() const { return !WorkshopRegion.IsEmpty(); }
     const FIntPoint* FindLot(FName Stock) const { return PackedAt.Find(Stock); }
 private:
+    TWeakObjectPtr<const AStTerrainWorld> RegionWorld;
+    struct FRegionalDepot
+    {
+        FIntPoint Coord;
+        FString Id,Name;
+        int64 Founded=0;
+    };
+    TArray<FRegionalDepot> Depots;
+    void BindDepots(const AStTerrainWorld* Terrain);
+    FString DepotText() const;
     int32 TerrainSeed=0;
     TArray<FTerraRegionMemory> Regions;
     TMap<FIntPoint,int32> Visited;
@@ -95,6 +108,19 @@ private:
     TWeakObjectPtr<UProceduralMeshComponent> CargoVisual;
     TWeakObjectPtr<UProceduralMeshComponent> StockVisual;
     void SyncStock(APawn* Pawn);
+    int32 NearbyStock(const FVector& Eye);
+    int32 SearchRegion=INDEX_NONE,SearchCursor=0,SearchBest=INDEX_NONE,NearbyLot=INDEX_NONE;
+    double NextSearchS=0.,BestRangeSq=0.;
+    FVector SearchOrigin=FVector::ZeroVector;
+    void SyncHaul(APawn* Pawn);
+    void SyncDepot(APawn* Pawn);
+    TWeakObjectPtr<UProceduralMeshComponent> DepotVisual;
+    double NextDepotS=0.;
+    TWeakObjectPtr<UProceduralMeshComponent> CartVisual,FreightVisual;
+    FName FreightStock;
+    double CartNextTraceS=0.;
+    FVector CartGround=FVector::ZeroVector,CartNormal=FVector::UpVector;
+    bool bCartSupported=false;
     FTerraCutReceipt CargoPayload(int32 I) const;
     int32 ShownLot=INDEX_NONE,ShownPartner=INDEX_NONE;
     double ShownBarM3=0.,StockRefreshS=0.;
@@ -107,15 +133,31 @@ private:
     int32 SurveyRegion=INDEX_NONE;
     FString SurveyText;
     FString SteamSurvey;
+    TWeakObjectPtr<AActor> BasinOwner;
+    FTerraBasinVapor BasinVapor;
+    double BasinElapsedS=0.;
+    bool bVaporFault=false;
+    TMap<FName,FTerraBasinVapor> VaporFields;
+    TMap<FName,TWeakObjectPtr<AActor>> VaporOwners;
+    void AccumulateVaporTime(UWorld* W,double Dt);
+    bool AdvanceVaporFields(UWorld* W,double WorldDt);
+    TMap<FIntVector,TArray<FName>> VaporIndex;
+    void IndexVaporFields();
+    double VaporPressurePa(const FVector& Point) const;
     FIntPoint WorkshopCoord=FIntPoint(MAX_int32,MAX_int32);
     FString WorkshopRegion;
     FVector DeckPositionCm=FVector::ZeroVector;
     bool HasDeckPosition=false;
 public:
     void Release();
+    void BindBasin(AActor* Owner);
+    void StepMaterialFields(UWorld* W,double Dt,bool Publish);
+    float LocalHumidity(const FVector& AtCm,float AmbientK,float Background) const;
     TArray<FTerraCutReceipt> Cuts;
+    TArray<FZoneBodyRecord> WoodFines;
     double LastPushNs=0.,LastPushLossJ=0.,LastPushS=-1.;
     double GripWorkJ=0.;
+    double RunePassiveLoss=0.,RuneContactLoss=0.,RuneSnapLoss=0.;
     double GripCarrierWorkJ=0.;
     double LaunchWorkJ=0.;
     FVector LaunchImpulseNs=FVector::ZeroVector;
@@ -123,6 +165,17 @@ public:
     FString Status;
     FString Binding;
     TArray<WmsDry::FResource> Resources;
+    WmsDry::FLabRoute LabRoute;
+    TWeakObjectPtr<AActor> LabWaterBody;
+    bool bLabHeating=false;
+    double LabHeatJ=0.;
+    bool SwitchLabHeat(const FVector& Hit,bool Enabled);
+    FString LabGuide() const;
+    void AdvanceLabHeat(UWorld* W,double Dt);
+    void SyncLabGuide();
+    static FString ProjectionIdentity(AActor* Actor,const class UZoneStateSubsystem* Zones,FName Zone);
+    TWeakObjectPtr<UProceduralMeshComponent> LabMark;
+    bool bLabMarkHot=false;
 private:
     void Project(UWorld* W,double Elapsed);
     bool SelectVisuals(UWorld* W,double Elapsed,int32 Load);
@@ -150,10 +203,12 @@ private:
         TSharedPtr<ArsMutable::FArsMutableVisualBackend> Backend;
         TWeakObjectPtr<UProceduralMeshComponent> Render;
         int32 PayloadBytes=0;
+        uint64 SourceRevision=0;
     };
     TMap<TWeakObjectPtr<UPrimitiveComponent>,FProjection> Meshes;
     int64 ProjectedBytes=0;
     double Seconds=0, Carry=0;
+    bool bLegacyWorkshopCarry=false;
     int64 Sequence=0;
     void RetireMeshes(bool All,bool Cull=false);
 };

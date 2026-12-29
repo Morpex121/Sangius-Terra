@@ -6,11 +6,6 @@
 
 namespace TerraRegions
 {
-    static FIntPoint Coord(const FVector& Cm)
-    {
-        return FIntPoint(FMath::FloorToInt(Cm.X/3200.),FMath::FloorToInt(Cm.Y/3200.));
-    }
-
     static FString Id(int32 Seed,FIntPoint P)
     {
         using namespace WorldSimNative;
@@ -27,10 +22,12 @@ void FTerraSystemLinks::TrackRegions(AStTerrainWorld* Terrain,const FVector& Pla
 {
     if(!Terrain || !FMath::IsFinite(Dt) || Dt<0 || PlayerCm.ContainsNaN() || DeckCm.ContainsNaN() ||
         PlayerCm.GetAbsMax()>1.e10 || DeckCm.GetAbsMax()>1.e10) return;
+    if(RegionWorld.Get()!=Terrain || TerrainSeed!=Terrain->Seed) BindDepots(Terrain);
     TerrainSeed=Terrain->Seed;
     ViewerCm=PlayerCm;
-    const auto Position=TerraRegions::Coord(PlayerCm);
-    const auto Site=TerraRegions::Coord(DeckCm);
+    RegionWorld=Terrain;
+    const auto Position=Terrain->RegionAt(PlayerCm);
+    const auto Site=Terrain->RegionAt(DeckCm);
     const auto& Rings=Terrain->GetChunkRings();
     if(Site!=WorkshopCoord || WorkshopRegion.IsEmpty())
     {
@@ -83,6 +80,9 @@ void FTerraSystemLinks::TrackRegions(AStTerrainWorld* Terrain,const FVector& Pla
                     Biome=="steppe"?TEXT("степь"):Biome=="grassland"?TEXT("луг"):
                     Biome=="forest"?TEXT("лес"):TEXT("высокогорье");
                 SurveyText=FString::Printf(TEXT(" • %s • центр %.1f м • индекс влаги %.2f"),Name,HeightM,Moisture);
+                const auto Resource=WorldSimNative::WsResourcesAt(TerrainSeed,Position.X,Position.Y);
+                SurveyText+=FString::Printf(TEXT("\nИндексы участка • плодородие %.2f • руда %.2f • древесина %.2f"),
+                    Resource.Fertility,Resource.Ore,Resource.Wood);
             }
         }
     }
@@ -92,7 +92,16 @@ void FTerraSystemLinks::SaveRegions(UTerraSystemsSave& S) const
 {
     S.TerrainSeed=TerrainSeed;
     S.Regions=Regions;
+    S.Regions.Sort([](const FTerraRegionMemory& A,const FTerraRegionMemory& B)
+    {
+        return A.Coord.X!=B.Coord.X ? A.Coord.X<B.Coord.X : A.Coord.Y<B.Coord.Y;
+    });
     S.ActiveRegion=ActiveRegion;
+    if(Regions.IsValidIndex(ActiveRegion))
+    {
+        const auto Current=Regions[ActiveRegion].Coord;
+        S.ActiveRegion=S.Regions.IndexOfByPredicate([Current](const auto& R){return R.Coord==Current;});
+    }
     S.WorkshopRegion=WorkshopRegion;
     S.WorkshopCell=WorkshopCoord;
     S.RegionVersion=1;
@@ -248,7 +257,7 @@ bool FTerraSystemLinks::RestoreRegions(const UTerraSystemsSave& S,const AStTerra
         const auto* Origin=Lots.Find(P.Key);
         const auto* Move=S.Transfers.Find(P.Key);
         if(!Origin || (Move && Move->InTransit) || P.Value.ContainsNaN() ||
-            P.Value.GetAbsMax()>1.e10 || TerraRegions::Coord(P.Value)!=(Move?Move->Warehouse:*Origin)) return false;
+            P.Value.GetAbsMax()>1.e10 || Terrain->RegionAt(P.Value)!=(Move?Move->Warehouse:*Origin)) return false;
     }
     if(S.Workshop.CastIndex!=INDEX_NONE)
     {
@@ -271,14 +280,77 @@ bool FTerraSystemLinks::RestoreRegions(const UTerraSystemsSave& S,const AStTerra
     CarriedIndex=InHand;
     SelectedLot=INDEX_NONE;
     TerrainSeed=Terrain->Seed;
+    RegionWorld=Terrain;
+    BindDepots(Terrain);
     Regions=S.Regions; Visited=MoveTemp(Index); ActiveRegion=S.ActiveRegion;
     WorkshopRegion=S.WorkshopRegion;
     WorkshopCoord=S.WorkshopCell;
     PackedAt=MoveTemp(Lots);
+    SearchRegion=INDEX_NONE;
+    ShownLot=INDEX_NONE;
+    StockRefreshS=0.;
     SteamSurvey.Reset();
     SurveyRegion=INDEX_NONE;
     SurveyText.Reset();
     return true;
+}
+
+void FTerraSystemLinks::BindDepots(const AStTerrainWorld* Terrain)
+{
+    using namespace WorldSimNative;
+    Depots.Reset();
+    for(const auto& Pair:Terrain->GetChunkRings())
+    {
+        const auto Cell=Pair.Key;
+        if(!WsSettlementCandidate(Terrain->Seed,Cell.X,Cell.Y)) continue;
+        FVector Center;
+        double Height=0.;
+        if(!Terrain->LandCenter(Cell,Center,Height)) continue;
+        const double Wet=WsWorldgenMoistureAtM((Cell.X+.5)*32.,(Cell.Y+.5)*32.,Terrain->Seed);
+        const auto Field=WsResourcesAt(Terrain->Seed,Cell.X,Cell.Y);
+        const auto Site=WsSettlementAt(Terrain->Seed,Cell.X,Cell.Y,Height,WsWorldgenBiome(Height,Wet),Field.Key);
+        if(Site.IsNull()) continue;
+        const auto* History=Site.Find("history");
+        const auto* Culture=Site.Find("culture");
+        const auto* Id=Site.Find("id");
+        if(!History || History->ArrayValue.empty() || !Culture || !Id) continue;
+        const auto* FirstYear=History->ArrayValue.front().Find("year");
+        if(!FirstYear) continue;
+        auto& Depot=Depots.AddDefaulted_GetRef();
+        Depot.Coord=Cell;
+        Depot.Id=UTF8_TO_TCHAR(Id->StringValue.c_str());
+        Depot.Founded=FirstYear->IntValue;
+        const auto& Group=Culture->StringValue;
+        const TCHAR* Label=Group=="riverfolk"?TEXT("Речники"):Group=="forest_wardens"?TEXT("Лесные стражи"):
+            Group=="steppe_clans"?TEXT("Степные кланы"):TEXT("Горцы");
+        Depot.Name=FString::Printf(TEXT("%s [%d,%d]"),Label,Cell.X,Cell.Y);
+    }
+    Depots.Sort([](const FRegionalDepot& A,const FRegionalDepot& B){return A.Id<B.Id;});
+}
+
+FString FTerraSystemLinks::DepotText() const
+{
+    const auto* Terrain=RegionWorld.Get();
+    if(!Terrain || !Regions.IsValidIndex(ActiveRegion)) return {};
+    const auto Current=Regions[ActiveRegion].Coord;
+    const auto Here=Terrain->TerrainMeters(ViewerCm);
+    const FRegionalDepot* Nearest=nullptr;
+    FVector2D Offset=FVector2D::ZeroVector;
+    for(const auto& Depot:Depots)
+    {
+        const auto Cell=Depot.Coord;
+        if(Cell==Current)
+            return FString::Printf(TEXT("\nСклад • %s • основан в %lld г. • H — груз"),*Depot.Name,Depot.Founded);
+        const auto Delta=FVector2D((Cell.X+.5)*32.,(Cell.Y+.5)*32.)-Here;
+        if(!Nearest || Delta.SizeSquared()<Offset.SizeSquared())
+        {
+            Nearest=&Depot;
+            Offset=Delta;
+        }
+    }
+    if(!Nearest) return {};
+    return FString::Printf(TEXT("\nБлижайший склад поселения • %s • %.0f м (X%+.0f Y%+.0f)"),
+        *Nearest->Name,Offset.Size(),Offset.X,Offset.Y);
 }
 
 FString FTerraSystemLinks::RegionText() const
@@ -466,11 +538,12 @@ FString FTerraSystemLinks::BrowseWarehouse(const AActor* OperatorActor)
 FString FTerraSystemLinks::TransferLot(const FVector& PlayerCm)
 {
     if(!Regions.IsValidIndex(ActiveRegion) || PlayerCm.ContainsNaN() || PlayerCm.GetAbsMax()>1.e10 ||
-        TerraRegions::Coord(PlayerCm)!=Regions[ActiveRegion].Coord)
+        !RegionWorld.IsValid() || RegionWorld->RegionAt(PlayerCm)!=Regions[ActiveRegion].Coord)
         return TEXT("Склад недоступен на границе участка");
     if(CarriedIndex==INDEX_NONE && SelectedLot!=INDEX_NONE && SelectedLot==Workshop.CastIndex)
         return TEXT("Металл в форме • ] отменить литьё");
-    if(CarriedIndex==INDEX_NONE && SelectedLot==INDEX_NONE && !Workshop.Enabled &&
+    const int32 Preferred=SelectedLot;
+    if(CarriedIndex==INDEX_NONE && Preferred==INDEX_NONE && !Workshop.Enabled &&
         Workshop.HaulStage==0 && Workshop.DeferredWorkS==0. && HasWorkshopSite() &&
         Cuts.IsValidIndex(Workshop.Cursor))
     {
@@ -500,17 +573,32 @@ FString FTerraSystemLinks::TransferLot(const FVector& PlayerCm)
         const FString Label=BarOperations.Contains(CarriedIndex)?FString(TEXT("слиток")):Partners.Contains(CarriedIndex)?FString(TEXT("смесь")):Cuts[CarriedIndex].Material.ToString();
         if(!MovePacked(CarriedIndex,Site,PlayerCm,false)) return TEXT("Невозможно сдать партию");
         CarriedIndex=INDEX_NONE;
+        for(const auto& Depot:Depots)
+            if(Depot.Coord==Site)
+                return FString::Printf(TEXT("Склад • %s • принято %s %.3f кг"),*Depot.Name,*Label,Kg);
         return FString::Printf(TEXT("Склад %d,%d принял %s %.3f кг"),Site.X,Site.Y,*Label,Kg);
     }
+    int32 Candidate=INDEX_NONE;
+    double BestSq=MAX_dbl;
     for(int32 I=0;I<Workshop.Cursor && Cuts.IsValidIndex(I);++I)
     {
         const auto& C=Cuts[I];
-        if(SelectedLot!=INDEX_NONE && SelectedLot!=I) continue;
+        if(Preferred!=INDEX_NONE && Preferred!=I) continue;
+        if(I==Workshop.CastIndex || (Partner(I)!=INDEX_NONE && Partner(I)<I)) continue;
         const auto* Where=WarehouseOf(C.Stock);
         if(!Where || *Where!=Site || !(C.DustKg>0.) || !FMath::IsFinite(C.DustKg)) continue;
         if(C.TimeS>TimeSeconds() || (PackedSeconds.IsValidIndex(I) && PackedSeconds[I]>TimeSeconds())) continue;
-        if(!MovePacked(I,Site,PlayerCm,true)) continue;
-        CarriedIndex=I;
+        const auto* At=WarehousePositions.Find(C.Stock);
+        const double D2=At?FVector::DistSquared(*At,PlayerCm):MAX_dbl;
+        if(Candidate==INDEX_NONE || D2<BestSq)
+        {
+            Candidate=I;
+            BestSq=D2;
+        }
+    }
+    if(Candidate!=INDEX_NONE && MovePacked(Candidate,Site,PlayerCm,true))
+    {
+        CarriedIndex=Candidate;
         SelectedLot=INDEX_NONE;
         return FString(TEXT("Партия получена"))+CargoText()+TEXT(" • H — сдать на текущем участке");
     }
@@ -531,7 +619,7 @@ FString FTerraSystemLinks::StockText() const
             else for(const auto& P:C.DustByMaterialKg) ByMaterial.FindOrAdd(P.Key)+=P.Value;
         }
     }
-    FString Text=RegionText()+SurveyText+SteamSurvey;
+    FString Text=RegionText()+SurveyText+DepotText()+LabGuide()+SteamSurvey;
     if(ByMaterial.IsEmpty()) return Text+TEXT(" • готовых партий нет");
     for(const auto& P:ByMaterial)
         Text+=FString::Printf(TEXT(" • %s %.3f кг"),*P.Key.ToString(),P.Value);

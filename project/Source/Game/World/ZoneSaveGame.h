@@ -75,6 +75,21 @@ struct FBodyStateContainer
 
     // Conduction network, independent of rune storage.
     UPROPERTY() float NetworkChargeC = 0.f;
+    UPROPERTY() double JouleCarryJ = 0.;
+    // Unspent source only. Contact geometry, currents and B are derived.
+    UPROPERTY() float InjectionA = 0.f;
+    UPROPERTY() float InjectionRemainingS = 0.f;
+    // Negative one marks legacy saves where the first contact was not recorded.
+    UPROPERTY() float ContactWaitS = -1.f;
+
+    // Kept distinct: a stellar field can affect interactions before the actor
+    // itself is dilated. Old saves have the ordinary clock on both channels.
+    UPROPERTY() uint8 SimulationTier = 0;
+    UPROPERTY() float MediumElapsedS = 0.f;
+    UPROPERTY() float ImportanceRemainingS = 0.f;
+    UPROPERTY() int32 FarHour = -1;
+    UPROPERTY() float ProcessRate = 1.f;
+    UPROPERTY() float ActorRate = 1.f;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "World|BodyState")
     float Humidity = 0.f;
@@ -147,6 +162,10 @@ struct FZoneBodyRecord
     UPROPERTY() FTransform WorldXf = FTransform::Identity;
     UPROPERTY() FVector LinearVelocityCmS = FVector::ZeroVector;
     UPROPERTY() FVector AngularVelocityRadS = FVector::ZeroVector;
+    // Derived SI snapshot for the common material ledger. Velocity remains
+    // the restore input, so reopening never applies an extra impulse.
+    UPROPERTY() FVector AngularMomentumKgM2S = FVector::ZeroVector;
+    UPROPERTY() double HomogeneousVolumeM3 = 0.;
     UPROPERTY() double MassKg = 0.0;
     UPROPERTY() double InternalEnergyJ = 0.0;
     UPROPERTY() float SolidFraction = 1.f;
@@ -155,6 +174,7 @@ struct FZoneBodyRecord
     UPROPERTY() float ContactReactionProgress = 0.f;
     UPROPERTY() float TransformProgressSeconds = 0.f;
     UPROPERTY() float MagnetizationLevel = 0.f;
+    UPROPERTY() float PlasticDeformation = 0.f;
     UPROPERTY() float ElectricalConductivity = 0.f;
     UPROPERTY() bool bIsBurning = false;
     UPROPERTY() float RemainingFuelSeconds = 0.f;

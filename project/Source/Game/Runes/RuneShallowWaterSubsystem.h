@@ -152,7 +152,13 @@ public:
 	// WATER-3a: VFX budget + counters. The splash pool has its OWN cap (the
 	// SimLod fluid particle budget): it is presentation, never an SPH grain cap,
 	// so exhausting it must not move ActiveCapLocal/Global or grain mass.
-	int32 GetVfxCap() const { return VfxCap; }
+	int32 GetVfxCap() const { return SplashLimit; }
+	void SetSplashPressure(int32 Pressure)
+	{
+		SplashPressure=FMath::Clamp(Pressure,0,2);
+		PressureRemainingS=2.f;
+	}
+	void SetSplashLimit(int32 Limit) { SplashLimit=FMath::Clamp(Limit,0,VfxCap); }
 	int32 GetVfxSplashDropped() const { return VfxSplashDropped; }
 	FRuneWaterVfxStats GetVfxStats() const;
 	FRuneWaterVfxStats ConsumeVfxEvents();
@@ -166,6 +172,10 @@ public:
 	// "Null presenter" ops/test hook: water keeps simulating and the splash
 	// budget keeps counting; only the Niagara feed is skipped (one Warning).
 	void SetSplashPresenterEnabled(bool bEnabled) { bSplashPresenterEnabled = bEnabled; }
+	bool IsWorldSimulationActive() const;
+	void PrepareLakeSplash();
+	void SplashAtSurface(const FVector& Pos,int32 Request);
+	int32 ReserveSplashBurst(const FVector& Pos,int32 Request);
 	bool IsSplashPresenterEnabled() const { return bSplashPresenterEnabled; }
 
 	UFUNCTION(BlueprintPure, Category = "Runes|Water")
@@ -183,6 +193,8 @@ public:
 
 	// One SPH core per facade (headless-testable; production may pool per basin).
 	WaterSph::FCore& SphCore() { return Sph; }
+    // Same owner as the singleton REST reservoir, never a nearby water sample.
+    TWeakObjectPtr<class URunePhysicsComponent> ReservoirClock;
     double PendingThawKg() const { return LastDrainedMassKg; }
     void RestoreThawKg(double Kg) { LastDrainedMassKg=Kg; }
 
@@ -242,6 +254,11 @@ private:
 	float FluidWakeRemaining = 0.f;
 	FVector FluidWakePosition = FVector::ZeroVector;
 	int32 ActiveFluidParticles = 0;
+	static constexpr int32 SplashBins=16;
+	int32 WakeGrants[SplashBins]={};
+	int32 WakeGrantTotal=0;
+	int32 WakeBin=0;
+	double WakeBinFraction=0.;
 
 	// WATER-2 SPH coupling state (pure math core owned by the facade).
 	WaterSph::FCore Sph;
@@ -252,6 +269,9 @@ private:
 
 	// WATER-3a VFX state: presentation counters, zero mass in the ledger.
 	static constexpr int32 VfxCap = WorldRules::SimLodFluidParticleBudget;
+	int32 SplashLimit=VfxCap;
+	int32 SplashPressure=0;
+	float PressureRemainingS=0.f;
 	int32 VfxSplashGranted = 0;     // splash particles granted by WakeOnBody
 	int32 VfxSplashDropped = 0;     // splash requests denied by the pool budget
 	FRuneWaterVfxStats VfxConsumed; // last consumed snapshot (delta source)

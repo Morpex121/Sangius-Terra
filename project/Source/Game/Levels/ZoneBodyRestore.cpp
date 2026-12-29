@@ -1,4 +1,6 @@
 #include "Levels/ZoneBodyRestore.h"
+#include "Levels/MaterialLabFixture.h"
+#include "Data/MaterialData.h"
 #include "Physics/EMNetworkSubsystem.h"
 #include "World/TerraWorldFrame.h"
 #include "Levels/ZoneBodyPersistence.h"
@@ -85,14 +87,20 @@ bool MaterialVolumeM3(const FZoneBodyRecord& R,double& VolumeM3)
 
 static bool ZoneValidateRecord(const FZoneBodyRecord& R, bool bForest)
 {
-    if(!(R.ContactReactionProgress>=0 && R.ContactReactionProgress<=1) ||
+    if(!(R.State.Humidity>=0.f && R.State.Humidity<=1.f) ||
+        !URunePhysicsComponent::ValidClockRates(R.State.ProcessRate,R.State.ActorRate) ||
+        !URunePhysicsComponent::ValidTierClock(R.State) ||
+        !(R.PlasticDeformation>=0.f) || !FMath::IsFinite(R.PlasticDeformation) ||
+        !(R.ContactReactionProgress>=0 && R.ContactReactionProgress<=1) ||
         !FMath::IsFinite(R.TransformProgressSeconds) || R.TransformProgressSeconds<0) return false;
     if (R.BodyId.IsNone() || R.MaterialId.IsNone() || !FMath::IsFinite(R.MassKg) || R.MassKg < 0 ||
+        !FMath::IsFinite(R.State.JouleCarryJ) || R.AngularMomentumKgM2S.ContainsNaN() ||
         !FMath::IsFinite(R.InternalEnergyJ) || R.InternalEnergyJ < 0 || !FMath::IsFinite(R.State.StoredCharge) || !FMath::IsFinite(R.State.NetworkChargeC) ||
+        !UEMNetworkSubsystem::ValidInjection(R.State.InjectionA,R.State.InjectionRemainingS,R.State.ContactWaitS) ||
         !R.WorldXf.IsValid() || R.LinearVelocityCmS.ContainsNaN() || R.AngularVelocityRadS.ContainsNaN())
         return false;
     if (R.Role == EZoneBodyRole::Tombstone || R.Role == EZoneBodyRole::Dust)
-        return R.Parts.IsEmpty() && R.Fields.IsEmpty();
+        return R.Parts.IsEmpty() && R.Fields.IsEmpty() && R.State.InjectionRemainingS==0.f;
     if (R.MassKg <= 0 || R.Parts.Num() != R.Fields.Num() || R.Parts.Num() > CompoundGeometry::MaxParts ||
         !FMath::IsFinite(R.State.TemperatureK) || !FMath::IsFinite(R.State.SurfaceTemperatureK) ||
         !FMath::IsFinite(R.State.CoreTemperatureK) || !FMath::IsFinite(R.SolidFraction)) return false;
@@ -127,12 +135,20 @@ static bool ZoneRestoreApplyState(AActor* Body, const FZoneBodyRecord& R, bool b
     auto* Root = Cast<UPrimitiveComponent>(Body->GetRootComponent());
     if (!State || !Rune || !Root || (!bStation && !Root->IsSimulatingPhysics()) || State->Profile.MaterialName != R.MaterialId)
         return false;
+    if(!Rune->RestoreClockRates(R.State.ProcessRate,R.State.ActorRate)) return false;
+    if(FTerraWorldFrame::Get(Body->GetWorld()))
+    {
+        if(!Rune->RestoreTierClock(R.State)) return false;
+        State->ExchangeBodyId=R.BodyId;
+    }
     Root->SetWorldLocationAndRotation(R.WorldXf.GetLocation(), R.WorldXf.GetRotation(), false, nullptr, ETeleportType::TeleportPhysics);
     State->Profile.Temperature_K = R.State.TemperatureK;
     // 3. mass (overwrite the bounds-derived AttachBody value)
     State->MassKg = static_cast<float>(R.MassKg);
     Root->SetMassOverrideInKg(NAME_None, static_cast<float>(R.MassKg), true);
     // 4. energy is the source of truth; re-derive T/Phase/SolidFraction (A7)
+    if(!FMath::IsFinite(R.State.JouleCarryJ)) return false;
+    State->JouleCarryJ=R.State.JouleCarryJ;
     State->Profile.InternalEnergy_J = static_cast<float>(R.InternalEnergyJ);
     if (!bForest || R.InternalEnergyJ > 0.) State->ApplyHeatEnergy(0.f);
     // 5. thermal nodes
@@ -145,14 +161,21 @@ static bool ZoneRestoreApplyState(AActor* Body, const FZoneBodyRecord& R, bool b
     State->Profile.ContactReactionProgress = R.ContactReactionProgress;
     State->Profile.TransformProgressSeconds = R.TransformProgressSeconds;
     State->Profile.MagnetizationLevel = R.MagnetizationLevel;
+    State->Profile.PlasticDeformation=R.PlasticDeformation;
     State->Profile.ElectricalConductivity = R.ElectricalConductivity;
     State->bIsBurning = R.bIsBurning;
     State->RemainingFuelSeconds = R.RemainingFuelSeconds;
     State->FuelTotalSeconds = R.FuelTotalSeconds;
-    Rune->ApplyContactChargeDelta(R.State.StoredCharge - Rune->GetStoredCharge());
+    auto RestoredProfile=Rune->GetProfile();
+    RestoredProfile.Humidity=R.State.Humidity;
+    Rune->SetProfile(RestoredProfile);
+    if (!Rune->RestoreStoredCharge(R.State.StoredCharge)) return false;
     if(FTerraWorldFrame::Get(Body->GetWorld()))
         if(auto* Network=Body->GetWorld()->GetSubsystem<UEMNetworkSubsystem>())
+        {
+            if(!Network->RestoreInjection(Body,R.State.InjectionA,R.State.InjectionRemainingS,R.State.ContactWaitS)) return false;
             Network->RestoreNodeCharge(Body,R.State.NetworkChargeC);
+        }
     Rune->SetMagicInjectionJBySource(R.State.InjectionJBySource);
     Rune->ApplyContactHeatDelta(State->Profile.Temperature_K - Rune->GetTemperature());
     if (R.Role == EZoneBodyRole::Chip) { Body->Tags.AddUnique(TEXT("SliceKerfChip")); Root->SetUseCCD(true); }
@@ -184,12 +207,22 @@ bool ValidateForest(const FZoneBodyRecord& R)
     if (R.Parts.IsEmpty() || R.Parts[0].MaterialId != R.MaterialId ||
         (R.Role != EZoneBodyRole::Side && R.Role != EZoneBodyRole::Source && R.Role != EZoneBodyRole::Chip))
         return false;
-    for (const auto& Part : R.Parts)
+    if(!ZoneValidateRecord(R,true)) return false;
+    // Use the same catalog as creation. Do not recalculate saved density or fill
+    // from a crown's visual label, which would change the mass on reload.
+    const auto IsWood=[](FName Id)
     {
-        if (Part.MaterialId != TEXT("Acacia") && Part.MaterialId != TEXT("Leafcrown") &&
-            Part.MaterialId != TEXT("Basaltpine")) return false;
+        const auto* Data=UMaterialLabFixture::FindDataById(Id);
+        return Data && Data->PhysicalType==EMaterialType::Wood;
+    };
+    for(int32 I=0;I<R.Parts.Num();++I)
+    {
+        const auto Id=R.Parts[I].MaterialId;
+        if(!IsWood(Id)) return false;
+        for(const auto& Entry:R.Fields[I].Entries)
+            if(Entry.CatalogId!=Id && !IsWood(Entry.CatalogId)) return false;
     }
-    return ZoneValidateRecord(R, true);
+    return true;
 }
 
 static AActor* SpawnLocalCompound(UWorld* World, const FZoneBodyRecord& R)
@@ -253,7 +286,8 @@ bool ApplySavedBodies(UWorld* World, FName ZoneId)
         for (AActor* A : Spawned) { A->Destroy(); }
         return false;
     };
-    const auto Records = Zones->GetBodyRecords(ZoneId);
+    TArray<FZoneBodyRecord> Records;
+    if(!Zones->TryGetBodyRecords(ZoneId,Records)) return Abort();
     for (const auto& R : Records)
     {
         if (R.Role == EZoneBodyRole::Dust || R.Role == EZoneBodyRole::Tombstone ||
@@ -265,7 +299,7 @@ bool ApplySavedBodies(UWorld* World, FName ZoneId)
         if (!A) return Abort();
         Spawned.Add(A);
         if (!ZoneRestoreApplyState(A,R)) return Abort();
-        A->Tags.AddUnique(FName(*(FString(TEXT("ZBID:"))+R.BodyId.ToString())));
+        ZoneBodyPersistence::TagBodyId(A,R.BodyId);
         UE_LOG(LogTemp, Display, TEXT("AM02 restored %s mass=%.9g E=%.9g solid=%.6f"), *R.BodyId.ToString(),R.MassKg,R.InternalEnergyJ,R.SolidFraction);
     }
     for (const auto& R : Records)

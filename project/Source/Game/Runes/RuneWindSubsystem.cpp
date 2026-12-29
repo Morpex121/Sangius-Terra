@@ -175,6 +175,15 @@ void URuneWindSubsystem::StepWindPhysics(float DeltaSeconds)
 	}
 }
 
+float URuneWindSubsystem::DownwindHeatK(const FVector& UnitWind,const FVector& Offset)
+{
+    if(Offset.SizeSquared()>FMath::Square(double(WorldRules::WindFireSpreadAssistRadiusUU))) return 0.f;
+    const double Alignment=FVector::DotProduct(UnitWind,Offset.GetSafeNormal());
+    if(!(Alignment>0.)) return 0.f;
+    if(FireSpreadAssistCount<MAX_int32) ++FireSpreadAssistCount;
+    return float(WorldRules::WindFireSpreadAssistHeatK*Alignment);
+}
+
 void URuneWindSubsystem::StepFireSpreadAssist(float DeltaSeconds)
 {
 	FireSpreadAccumulator += DeltaSeconds;
@@ -212,10 +221,8 @@ void URuneWindSubsystem::StepFireSpreadAssist(float DeltaSeconds)
 			if (!Dst.Material->Profile.bIsFlammable || Dst.Material->RemainingFuelSeconds <= 0.f) { continue; }
 			const FVector Offset = Dst.Location - Src.Location;
 			if (Offset.Size() > WorldRules::WindFireSpreadAssistRadiusUU) { continue; }
-			const float Alignment = FVector::DotProduct(WindDir, Offset.GetSafeNormal());
-			if (Alignment <= 0.f) { continue; } // upwind neighbours get no assist
-			Dst.Material->ApplyHeat(WorldRules::WindFireSpreadAssistHeatK * Alignment);
-			++FireSpreadAssistCount;
+            const float Heat=DownwindHeatK(WindDir,Offset);
+            if(Heat>0.f) Dst.Material->ApplyHeat(Heat);
 		}
 	}
 }

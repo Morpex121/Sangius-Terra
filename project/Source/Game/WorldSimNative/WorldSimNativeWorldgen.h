@@ -25,6 +25,15 @@ namespace WorldSimNative
 
     FWsWorldgenConfig WsWorldgenDefaultConfig();
 
+    struct FWsResourceField
+    {
+        double Fertility=0., Ore=0., Wood=0.;
+        uint64_t Key=0;
+    };
+    FWsResourceField WsResourcesAt(int32_t Seed,int32_t Ix,int32_t Iy);
+    bool WsSettlementCandidate(int32_t Seed,int32_t Ix,int32_t Iy);
+    FWsJson WsSettlementAt(int32_t Seed,int32_t Ix,int32_t Iy,double H,const std::string& Biome,uint64_t ResHash);
+
     double WsWorldgenHashRand01(const std::string& SaltPrefix);
     double WsWorldgenHeightAtM(double XM, double YM, int32_t Seed);
     double WsWorldgenMoistureAtM(double XM, double YM, int32_t Seed);

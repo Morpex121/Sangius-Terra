@@ -20,6 +20,7 @@
 #include "Materials/MaterialContactReactions.h"
 #include "Materials/FractureGC.h"
 #include "Engine/World.h"
+#include "Physics/EMNetworkSubsystem.h"
 #include "EngineUtils.h"
 #include "GameFramework/Actor.h"
 #include "Components/StaticMeshComponent.h"
@@ -77,9 +78,14 @@ bool FDebrisInheritsTargetStateTest::RunTest(const FString& Parameters)
     const float TargetTemp = TargetPhys->GetTemperature();
     const EMaterialType TargetMat = TargetPhys->GetProfile().Material;
     if (!TestTrue(TEXT("Fehu casts heat the target above 300 K"), TargetTemp > 300.f)) { return false; }
+    auto* Grid=World.Get()->GetSubsystem<UEMNetworkSubsystem>();
+    if (!TestNotNull(TEXT("voxel grid"),Grid)) return false;
+    Grid->RestoreNodeCharge(Target,-.25f);
 
     ARuneVoxelBlock* Debris = ARuneVoxelBlock::SpawnFractureDebris(Target, World.Get());
     if (!TestNotNull(TEXT("fracture debris spawned"), Debris)) { return false; }
+    TestEqual(TEXT("voxel source releases charge"),Grid->GetNodeCharge(Target),0.f);
+    TestEqual(TEXT("voxel carrier receives signed charge"),Grid->GetNodeCharge(Debris),-.25f);
 
     // B02-V regression guard: inheritance asserts alone were green before the
     // presentation wiring existed; pin the component's presence on the carrier.
@@ -201,11 +207,18 @@ bool FDebrisGcPresentationWiredTest::RunTest(const FString& Parameters)
     }
     if (!TestNotNull(TEXT("stone mesh prop present"), Target)) { return false; }
 
+    auto* Grid=World.Get()->GetSubsystem<UEMNetworkSubsystem>();
+    if (!TestNotNull(TEXT("GC grid"),Grid)) return false;
+    Grid->RestoreNodeCharge(Target,.375f);
     FractureGC::FRuneGcCutResult Cut;
     const int32 Spawned = FractureGC::FractureGCProductionFracture(
         Target, Target->GetActorLocation(), FVector(0, 1, 0), 4, &Cut);
     if (!TestTrue(TEXT("GC production fracture spawned"), Spawned > 0)) { return false; }
     if (!TestNotNull(TEXT("GC fragment actor"), Cut.FragmentActor)) { return false; }
+    TestEqual(TEXT("GC source releases charge"),Grid->GetNodeCharge(Target),0.f);
+    TestEqual(TEXT("GC cluster owns one charge"),Grid->GetNodeCharge(Cut.FragmentActor),.375f);
+    Grid->RetireFracturedNode(Target,Cut.FragmentActor);
+    TestEqual(TEXT("replay does not duplicate charge"),Grid->GetNodeCharge(Cut.FragmentActor),.375f);
     TestNotNull(TEXT("GC fragment carries material-state presentation"),
         Cut.FragmentActor->FindComponentByClass<UMaterialStatePresentationComponent>());
     return true;

@@ -141,6 +141,9 @@ public:
 	const TArray<StTerrain::FWaterBody>& GetWaterBodies() const;
 
 	const TMap<FIntPoint, StTerrain::ELodRing>& GetChunkRings() const;
+    FVector2D TerrainMeters(const FVector& WorldCm) const;
+    FIntPoint RegionAt(const FVector& WorldCm) const;
+    bool LandCenter(FIntPoint Coord,FVector& WorldCm,double& HeightM) const;
     bool SampleRegionHeightM(double XM,double YM,double& OutM) const;
 	UProceduralMeshComponent* GetChunkComponent(FIntPoint Coord) const;
 
@@ -180,6 +183,7 @@ public:
 	FIntPoint GetIsmChunkCoord(int32 Index) const;
 	int32 NumIsmFreeComponents() const;
 	bool SaveForest() const;
+    bool IsForestReady() const { return HasActorBegunPlay() && !bForestLoadFailed; }
 	bool ActivateTreeOnRay(const FVector& Start, const FVector& End, FHitResult& OutHit);
 
 	// ISM work of the last UpdateFocus call (reset at its start).

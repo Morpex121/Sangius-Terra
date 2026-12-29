@@ -1,5 +1,7 @@
 #include "Levels/SliceContinuation.h"
 #include "Levels/SliceHullCleanup.h"
+#include "Levels/ZoneBodyPersistence.h"
+#include "World/TerraWorldFrame.h"
 #include "Levels/MaterialLabSliceBody.h"
 #include "Materials/MaterialStateComponent.h"
 #include "Runes/RunePhysicsComponent.h"
@@ -72,9 +74,15 @@ bool CanCook(const CompoundGeometry::FCompound& Shape)
 
 void Transfer(AActor* Parent, AActor* Child)
 {
+    if (Parent->ActorHasTag(TEXT("PlayableSliceLog")) || Parent->ActorHasTag(TEXT("PlayableLogPiece")))
+    {
+        Child->Tags.AddUnique(TEXT("PlayableLogPiece"));
+        Child->Tags.AddUnique(TEXT("SliceConserveVolume"));
+    }
     if (Parent->ActorHasTag(TEXT("ForestBody")))
     {
         Child->Tags.AddUnique(TEXT("ForestBody"));
+        Child->Tags.AddUnique(TEXT("SliceConserveVolume"));
         for (const FName& Tag : Parent->Tags)
         {
             if (Tag.ToString().StartsWith(TEXT("tree1/"))) Child->Tags.AddUnique(Tag);
@@ -90,6 +98,7 @@ void Transfer(AActor* Parent, AActor* Child)
     auto* To = Child->FindComponentByClass<UMaterialStateComponent>();
     if (!From || !To || From->GetMassKg() <= 0.f) { return; }
     const float Share = To->GetMassKg() / From->GetMassKg();
+    To->JouleCarryJ=From->JouleCarryJ*double(To->GetMassKg())/From->GetMassKg();
     // Keep the part's own catalog profile. Only carry intensive state and
     // its allocated energy; copying the full source joules would multiply it.
     auto* Piece = Child->FindComponentByClass<USlicePieceComponent>();
@@ -113,6 +122,7 @@ void Transfer(AActor* Parent, AActor* Child)
         To->Profile.TransformProgressSeconds = From->Profile.TransformProgressSeconds;
         To->Profile.ElectricalConductivity = From->Profile.ElectricalConductivity;
         To->Profile.MagnetizationLevel = From->Profile.MagnetizationLevel;
+        To->Profile.PlasticDeformation=From->Profile.PlasticDeformation;
     }
     To->bThermalNodesInitialized = From->bThermalNodesInitialized;
     To->SurfaceTemperatureK = From->SurfaceTemperatureK;
@@ -126,15 +136,20 @@ void Transfer(AActor* Parent, AActor* Child)
     auto* Dst = Child->FindComponentByClass<URunePhysicsComponent>();
     if (Src && Dst)
     {
+        Dst->RestoreClockRates(Src->GetStellarField().TimeRate,Parent->CustomTimeDilation);
+        if(FTerraWorldFrame::Get(Parent->GetWorld())) Dst->InheritPriority(*Src);
+        auto ChildProfile=Dst->GetProfile();
+        ChildProfile.Humidity=Src->GetProfile().Humidity;
+        Dst->SetProfile(ChildProfile);
         Dst->ApplyContactHeatDelta(To->Profile.Temperature_K - Dst->GetTemperature());
-        Dst->ApplyContactChargeDelta(Share * Src->GetStoredCharge() - Dst->GetStoredCharge());
+        Dst->RestoreStoredCharge(Share * Src->GetStoredCharge());
     }
     auto* Root = Cast<UPrimitiveComponent>(Parent->GetRootComponent());
     auto* Body = Cast<UPrimitiveComponent>(Child->GetRootComponent());
     if (Root && Body && Root->IsSimulatingPhysics() && Body->IsSimulatingPhysics())
     {
         // Add to the kerf impulse, never overwrite it.
-        Body->SetPhysicsLinearVelocity(Root->GetPhysicsLinearVelocityAtPoint(Child->GetActorLocation()), true);
+        Body->SetPhysicsLinearVelocity(Root->GetPhysicsLinearVelocityAtPoint(Body->GetCenterOfMass()), true);
         Body->SetPhysicsAngularVelocityInRadians(Root->GetPhysicsAngularVelocityInRadians(), true);
     }
 }
@@ -212,6 +227,21 @@ bool BreakAtImpact(AActor* Parent, CompoundGeometry::FCompound Shape, FVector No
         Child->Tags.Remove(TEXT("MaterialLabSlicePiece"));
         Child->Tags.Add(TEXT("SliceImpactPiece"));
         Transfer(Parent, Child);
+    }
+    // Chaos has already applied the collision impulse. A crack supplies no extra work.
+    const bool Shared=FTerraWorldFrame::Get(World)!=nullptr;
+    MaterialLabSliceBody::FSliceCutLedger Impact;
+    Impact.MSrcKg=Original;
+    Impact.MSumKg=Impact.MPiecesKg=Mass[0]+Mass[1];
+    Impact.ESrcJ=Impact.EPiecesJ=State->Profile.InternalEnergy_J;
+    Impact.CutLimitJ=Shared?0.:-1.;
+    Impact.bImpact=true;
+    if(!BalanceMotion(Parent,MakeArrayView(Spawned),0.,&Impact.KineticBeforeJ,
+                      &Impact.KineticAfterJ,Impact.CutLimitJ) ||
+       (Shared && !ZoneBodyPersistence::CommitCut(Parent,{Spawned[0],Spawned[1]},Impact)))
+    {
+        for(auto* Child:Spawned) Child->Destroy();
+        return false;
     }
     UE_LOG(LogTemp, Display, TEXT("SLICE-IMPACT %s -> %s + %s mass=%.6f -> %.6f + %.6f kerf=0"),
         *Parent->GetName(), *Spawned[0]->GetName(), *Spawned[1]->GetName(), Original, Mass[0], Mass[1]);

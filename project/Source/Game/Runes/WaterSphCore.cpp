@@ -135,6 +135,20 @@ void FCore::SetActiveCenter(const FVector& Pos, float RadiusCm)
     ActiveRadiusCm = RadiusCm;
 }
 
+void FCore::SetLakeBulk(const FVolume& Vol)
+{
+    // Only the uniform part of this lake follows the bulk material owner.
+    // A real thermal front has an independent temperature and stays resolved.
+    const double OldK=Volume.TemperatureK;
+    SetVolume(Vol);
+    if(Volume.bFrozen || OldK==Volume.TemperatureK || Particles.IsEmpty()) return;
+    static const FMaterialProfile LiquidWater=MakeWaterProfile();
+    if(!(OldK>LiquidWater.MeltingPoint_K && OldK<LiquidWater.BoilingPoint_K &&
+         Volume.TemperatureK>LiquidWater.MeltingPoint_K && Volume.TemperatureK<LiquidWater.BoilingPoint_K)) return;
+    for(auto& Grain:Particles)
+        if(Grain.TemperatureK==OldK) Grain.TemperatureK=Volume.TemperatureK;
+}
+
 void FCore::SetVolume(const FVolume& Vol)
 {
     if (!FrozenCells.IsEmpty())
@@ -390,7 +404,12 @@ float FCore::PressureOf(float DensityKgM3) const
 {
     const float Rho = FMath::Max(DensityKgM3, KINDA_SMALL_NUMBER);
     const float R0 = Params.RestDensityKgM3;
-    return Params.StiffnessPa * (FMath::Pow(Rho / R0, Params.PolyGamma) - 1.f);
+    const float GaugePa=Params.StiffnessPa * (FMath::Pow(Rho / R0, Params.PolyGamma) - 1.f);
+    // RD2 open basin: a partial support kernel near air or the REST edge
+    // must not pull free liquid into a tensile clump. Keep the unbounded
+    // Tait law in isolated domains. Do not edit density, velocity or CFL.
+    const bool FreeSurface=bHasBoundary && Volume.Bounds.IsValid && !Volume.bFrozen;
+    return static_cast<float>(AmSph::FCandidateCore::ApplyPressureBoundary(GaugePa,FreeSurface));
 }
 
 void FCore::ComputeDensityPressure()
@@ -589,7 +608,7 @@ int32 FCore::MergePair(int32 A, int32 B)
     Pa.CooldownFrames = FMath::Max(Pa.CooldownFrames, Pb.CooldownFrames);
     GuardMassRadius(Pa.MassKg, Pa.RadiusCm, TEXT("MergePair")); // merged (m, r) must stay consistent with rho0
     Particles.RemoveAt(B);
-    return A;
+    return B<A?A-1:A;
 }
 
 int32 FCore::SplitGrain(int32 A, uint32 Seed)
@@ -674,7 +693,7 @@ int32 FCore::WakeFromVolume(const FVector& Center, float RadiusCm, int32 MaxGrai
     // A circular spawn with fixed radius folds many cells onto one arc.
     // Allocate distinct lattice sites. Translate the block as a whole at a
     // basin wall rather than clamping many particles onto the same location.
-    const int32 Target=FMath::Min3(MaxGrains,Free,FMath::CeilToInt(FMath::Min(double(Free),Available/MFull)));
+    const int32 Target=FMath::Min3(MaxGrains,Free,int32(FMath::CeilToInt(FMath::Min(double(Free),Available/MFull))));
     int32 Side=1;
     while(Side*Side*Side<Target) ++Side;
     // A broad wake samples an exposed surface, not a compact voxel of water.
@@ -686,7 +705,7 @@ int32 FCore::WakeFromVolume(const FVector& Center, float RadiusCm, int32 MaxGrai
     const bool Surface=SurfaceSide>1 && Space>=(SurfaceSide-1)*double(Dx);
     if(Surface) Side=SurfaceSide;
     const double Pitch=Surface?FMath::Min(2.*Dx,Space/(Side-1)):double(Dx);
-    auto Capacity=[&](double Span)
+    auto Capacity=[&](double Span) -> int32
     {
         if(Span<2.*Dx) return 0;
         return 1+FMath::FloorToInt(FMath::Min(double(Target-1),(Span-2.*Dx)/Pitch));
@@ -847,11 +866,22 @@ void FCore::StepSleep(float DtS)
                     // approximation even across repeated low-speed withdrawals.
                     const FVector Impulse=P.Vel*(.01*P.MassKg);
                     const double K=.00005*P.MassKg*P.Vel.SizeSquared();
-                    const double L=FVector::CrossProduct(P.Pos*.01,Impulse).Size();
-                    if (K>1.e-6 || Impulse.Size()>1.e-4 || L>1.e-4 ||
-                        SleepLossJ+K>PeakSleepCells*1.e-6 ||
-                        SleepLossP+Impulse.Size()>PeakSleepCells*1.e-4 ||
-                        SleepLossL+L>PeakSleepCells*1.e-4)
+                    const FVector Moment=FVector::CrossProduct(P.Pos*.01,Impulse);
+                    const double L=Moment.Size();
+                    // A supported film retiring into a no-slip rest cell has
+                    // a physical recipient for the final tangential impulse.
+                    // Defer posting until the thermal merge has also accepted.
+                    const bool ToBed=bHasBoundary && Params.bViscousBed && Params.Viscosity>0.f &&
+                        !Volume.bFrozen && DtS>0.f && P.MassKg>0.f && P.RadiusCm>0.f &&
+                        P.Vel.Z==0. && P.Pos.Z==Boundary.Min.Z+P.RadiusCm &&
+                        Boundary.IsInsideOrOn(P.Pos);
+                    const double ResidualK=ToBed?0.:K;
+                    const double ResidualP=ToBed?0.:Impulse.Size();
+                    const double ResidualL=ToBed?0.:L;
+                    if (!FMath::IsFinite(K+L) || ResidualK>1.e-6 || ResidualP>1.e-4 || ResidualL>1.e-4 ||
+                        SleepLossJ+ResidualK>PeakSleepCells*1.e-6 ||
+                        SleepLossP+ResidualP>PeakSleepCells*1.e-4 ||
+                        SleepLossL+ResidualL>PeakSleepCells*1.e-4)
                     {
                         P.LowEnergyFrames=0;
                         continue;
@@ -879,16 +909,25 @@ void FCore::StepSleep(float DtS)
                                 * (P.MassKg / (Volume.MassKg + P.MassKg))
                             : P.TemperatureK;
                     }
-                    SleepLossJ+=K;
-                    SleepLossP+=Impulse.Size();
-                    SleepLossL+=L;
+                    if(ToBed)
+                    {
+                        BedImpulse+=Impulse;
+                        BedMoment+=Moment;
+                        BedLossJ+=K;
+                    }
+                    else
+                    {
+                        SleepLossJ+=K;
+                        SleepLossP+=Impulse.Size();
+                        SleepLossL+=L;
+                    }
                     FLedgerEntry E;
                     E.Event = TEXT("SleepToVolume");
                     E.MassKg = P.MassKg;
                     E.VolumeCm3=double(P.MassKg)*1.e6/(Volume.DensityKgM3>0.f?Volume.DensityKgM3:Params.RestDensityKgM3);
                     E.ImpulseKgCmS = P.MassKg * P.Vel.Size();
                     E.EnergyJ = P.EnergyJ;
-                    E.DeltaEnergyJ=static_cast<float>(K); // REST discards kinetic motion only
+                    E.DeltaEnergyJ=static_cast<float>(K); // receipt only, posted once to bed or residual
                     // WATER-2-LEDGER: T carried from the grain; while the volume
                     // is frozen the latent fusion goes into the ledger too.
                     E.TemperatureK = P.TemperatureK;

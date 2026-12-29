@@ -3,6 +3,20 @@
 #include "World/ZoneSaveGame.h"
 #include "TerraSystemsSave.generated.h"
 
+// Distribution of the basin's vapor fraction. The basin remains the sole
+// mass and enthalpy owner. Empty in pre-plume worlds.
+USTRUCT()
+struct FTerraBasinVapor
+{
+    GENERATED_BODY()
+    UPROPERTY() FVector CenterCm=FVector::ZeroVector;
+    UPROPERTY() double TemperatureK=0.;
+    // First 125 cells are centered on CenterCm. Each additional page is a 10 m offset.
+    UPROPERTY() TArray<double> Moles;
+    UPROPERTY() TArray<FIntVector> VaporTiles;
+    UPROPERTY() double PendingLocalS=0.;
+};
+
 USTRUCT()
 struct FTerraIceState
 {
@@ -25,6 +39,13 @@ struct FTerraCutReceipt
     UPROPERTY() double InputKg=0;
     UPROPERTY() double InputJ=0;
     UPROPERTY() double OutputJ=0;
+    UPROPERTY() double KineticBeforeJ=0.;
+    UPROPERTY() double KineticAfterJ=0.;
+    // Negative only for legacy receipts and non-rune tools.
+    UPROPERTY() bool bImpact=false;
+    UPROPERTY() double CutLimitJ=-1.;
+    UPROPERTY() double CutWorkJ=0.;
+    UPROPERTY() double UnresolvedMotionJ=0.;
     UPROPERTY() double DustJ=0;
     UPROPERTY() bool HasPickup=false;
     UPROPERTY() FVector PickupCm=FVector::ZeroVector;
@@ -76,6 +97,7 @@ struct FTerraWorkshop
     UPROPERTY() int64 Day=0;
     UPROPERTY() int64 Spent=0;
     UPROPERTY() bool Working=false;
+    UPROPERTY() FName CurrentAction=NAME_None;
     UPROPERTY() double DeferredWorkS=0.;
     UPROPERTY() int32 CastIndex=INDEX_NONE;
     UPROPERTY() double CastWorkedS=0.;
@@ -135,6 +157,8 @@ public:
     UPROPERTY() FString Binding;
     UPROPERTY() int32 WgsResourceVersion=0;
     UPROPERTY() FString WmsResourceDigest;
+    UPROPERTY() bool bLabHeating=false;
+    UPROPERTY() double LabHeatJ=0.;
     UPROPERTY() FString MaterialLedger;
     UPROPERTY() int32 MaterialLedgerVersion=0;
     UPROPERTY() TArray<FTerraCutReceipt> Cuts;
@@ -158,7 +182,14 @@ public:
     UPROPERTY() double LaunchWorkJ=0.;
     UPROPERTY() FVector LaunchImpulseNs=FVector::ZeroVector;
     UPROPERTY() TArray<FZoneBodyRecord> Samples;
+    // Optional on older frames. The original five station IDs never move.
+    UPROPERTY() FZoneBodyRecord GroundPlate;
+    UPROPERTY() int32 LabSceneVersion=0;
+    UPROPERTY() FZoneBodyRecord LabPool;
+    UPROPERTY() double LabPoolCarryJ=0.;
+    UPROPERTY() TMap<FName,FVector2D> LabPoolContacts;
     UPROPERTY() TArray<FZoneBodyRecord> LogPieces;
+    UPROPERTY() TArray<FZoneBodyRecord> WoodFines;
     UPROPERTY() float HeatJPerSec=0;
     UPROPERTY() FVector PlayerCm=FVector::ZeroVector;
     UPROPERTY() FRotator View=FRotator::ZeroRotator;
@@ -167,18 +198,39 @@ public:
     UPROPERTY() TArray<uint8> LiquidPatch;
     // Stable zone body -> elapsed local contact seconds, unissued joules.
     UPROPERTY() TMap<FName,FVector2D> LakeContacts;
+    // Immersion is independent of heat exchange (including a stopped local clock).
+    UPROPERTY() bool bHasImmersionSnapshot=false;
+    UPROPERTY() TSet<FName> LakeInside;
     UPROPERTY() float LakeMass=0;
     UPROPERTY() float LakeEnergy=0;
+    UPROPERTY() FBodyStateContainer LakeElectrical;
     UPROPERTY() FVector LakePatchCenter=FVector::ZeroVector;
     UPROPERTY() float LakeK=0;
+    // Tagged legacy saves omit both properties and run at world rate.
+    UPROPERTY() double LakeBedHeatJ=0.;
+    UPROPERTY() double LakeContactHeatJ=0.;
+    UPROPERTY() float LakeProcessRate=1.f;
+    UPROPERTY() float LakeActorRate=1.f;
     UPROPERTY() double InjectedJ=0;
     UPROPERTY() double ReturnedJ=0;
     UPROPERTY() double CarryJ=0;
     UPROPERTY() double ClockSeconds=0;
+    UPROPERTY() int32 PhysicsPhase=0;
+    UPROPERTY() float PhysicsRemainderS=0.f;
+    UPROPERTY() float ContactAgeS=0.f;
+    // Signed rune units, never coulombs. No source is reapplied on load.
+    UPROPERTY() double RunePassiveLoss=0.;
+    UPROPERTY() double RuneContactLoss=0.;
+    UPROPERTY() double RuneSnapLoss=0.;
     UPROPERTY() bool HasCalendar=false;
     UPROPERTY() double CalendarSeconds=0.;
     UPROPERTY() float CalendarDayLength=0.f;
     UPROPERTY() int32 CalendarHours=0;
     UPROPERTY() float CalendarNextTick=1.f;
+    UPROPERTY() FTerraBasinVapor BasinVapor;
+    UPROPERTY() TMap<FName,FTerraBasinVapor> VaporFields;
+    UPROPERTY() double BasinElapsedS=0.;
     UPROPERTY() double Remainder=0;
+    // Older frames advanced the workshop on the observer boundary.
+    UPROPERTY() bool bWorkshopIncludesRemainder=false;
 };

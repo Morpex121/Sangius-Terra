@@ -246,11 +246,29 @@ bool FEMLightningInjectsTest::RunTest(const FString& Parameters)
 		return false;
 	}
 
-	// Half-step keeps the 0.1 s impulse window active regardless of the
+	float InputA=0.f,InputS=0.f;
+    EMNetwork->ReadInjection(Target,InputA,InputS);
+    TestTrue(TEXT("impulse pending"),InputA>0.f && InputS==.1f);
+    TestTrue(TEXT("idempotent restore replaces instead of adding"),EMNetwork->RestoreInjection(Target,InputA,InputS));
+    TestFalse(TEXT("invalid pending source rejected"),EMNetwork->RestoreInjection(Target,InputA,-1.f));
+    TestFalse(TEXT("invalid contact delay rejected"),EMNetwork->RestoreInjection(Target,InputA,InputS,.36f));
+    TestFalse(TEXT("empty source cannot wait for contact"),UEMNetworkSubsystem::ValidInjection(0.f,0.f,.1f));
+    // Half-step keeps the 0.1 s impulse window active regardless of the
 	// subsystem's decrement ordering; no BeginPlay -> no timer consumes it.
 	EMNetwork->StepNetwork(0.05f);
 
-	TestTrue(TEXT("target survives the cast"), IsValid(Target));
+	float LeftA=0.f,LeftS=0.f;
+    float WaitS=-1.f;
+    EMNetwork->ReadInjection(Target,LeftA,LeftS,&WaitS);
+    TestEqual(TEXT("running pulse does not request another contact"),WaitS,0.f);
+    TestTrue(TEXT("single source after restore"),LeftA==InputA && LeftS==.05f);
+    const FVector Mid=(Target->GetActorLocation()+Soil->GetActorLocation())*.5;
+    const FVector Probe=Mid+FVector(100.,0.,0.);
+    const FVector B=EMNetwork->SampleMagneticTesla(Probe,nullptr);
+    TestTrue(TEXT("current generates transverse field"),!B.ContainsNaN() && B.Size()>0. &&
+        FVector::DotProduct(B,FVector::CrossProduct(Soil->GetActorLocation()-Target->GetActorLocation(),Probe-Mid))>0.);
+    TestTrue(TEXT("self field excluded"),EMNetwork->SampleMagneticTesla(Probe,Target).IsZero());
+    TestTrue(TEXT("target survives the cast"), IsValid(Target));
 	TestEqual(TEXT("spell code dealt no instant damage"), Target->ReceivedDamage, 0.f, 1e-6f);
 	TestTrue(TEXT("injection raised the target node potential"), EMNetwork->GetNodePotential(Target) > 0.f);
 	TestTrue(TEXT("injection current flows through the real target-ground contact"), EMNetwork->GetContactCurrent(Target, Soil) > 0.f);

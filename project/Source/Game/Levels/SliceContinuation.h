@@ -14,6 +14,8 @@ void RegisterSide(AActor* Actor, const CompoundGeometry::FCompound& WorldShape);
 void RegisterSolid(AActor* Actor, const SliceGeometry::FConvexPoly& Local, FName Id,
     const SliceField::FMaterialField& Field, FVector FieldOffset);
 void Transfer(AActor* Parent, AActor* Child);
+bool BalanceMotion(AActor* Parent,TConstArrayView<AActor*> Children,double DustKg,
+    double* BeforeJ=nullptr,double* AfterJ=nullptr,double LimitJ=-1.);
 bool BreakAtImpact(AActor* Parent, CompoundGeometry::FCompound Shape, FVector Normal);
 void StripEmptyParts(CompoundGeometry::FCompound& Shape);
 bool CanCook(const CompoundGeometry::FCompound& Shape);

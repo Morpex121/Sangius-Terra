@@ -1,10 +1,14 @@
 #include "Playable/PlayableLabDirector.h"
+#include "Physics/EMNetworkSubsystem.h"
 #include "Central/TerraR3.h"
+#include "Data/MaterialVisualResolver.h"
+#include "Materials/MaterialInterface.h"
 #include "DrawDebugHelpers.h"
 
 #include "Blueprint/UserWidget.h"
 #include "Characters/PlayerCharacter.h"
 #include "Components/CapsuleComponent.h"
+#include "PhysicsEngine/BodyInstance.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "World/GameTimeSubsystem.h"
 #include "Components/InputComponent.h"
@@ -22,6 +26,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Levels/MaterialLabFixture.h"
 #include "Levels/MaterialLabHeatPad.h"
+#include "Materials/MaterialStatePresentationComponent.h"
 #include "Levels/MaterialLabSliceBody.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialProfile.h"
@@ -85,13 +90,24 @@ APlayableLabDirector::APlayableLabDirector()
 void APlayableLabDirector::SetupPlayableSlice(const FVector& InOriginCm, APawn* InPawn, AStTerrainLabGameMode* InGameMode)
 {
     OriginCm = InOriginCm;
-    if(auto* OldCharacter=Cast<ACharacter>(BoundPawn.Get()))
-        OldCharacter->GetCapsuleComponent()->OnComponentHit.RemoveDynamic(this,&APlayableLabDirector::ObserveCargoContact);
+    UnbindContactObserver();
+    MeasuredTime=-1.;
+    MeasuredFrame=MAX_uint64;
     BoundPawn = InPawn;
     ContactTime=-1.;
     ContactBodies.Reset();
     if(auto* NewCharacter=Cast<ACharacter>(InPawn))
-        NewCharacter->GetCapsuleComponent()->OnComponentHit.AddUniqueDynamic(this,&APlayableLabDirector::ObserveCargoContact);
+    {
+        auto* Capsule=NewCharacter->GetCapsuleComponent();
+        Capsule->OnComponentHit.AddUniqueDynamic(this,&APlayableLabDirector::ObserveCargoContact);
+        const auto* Instance=Capsule->GetBodyInstance();
+        if(NewCharacter->HasAuthority() && Instance && !Instance->bNotifyRigidBodyCollision &&
+            FTerraWorldFrame::Get(GetWorld()))
+        {
+            Capsule->SetNotifyRigidBodyCollision(true);
+            bEnabledHitEvents=true;
+        }
+    }
     LabGameMode = InGameMode;
 
     LoadZoneHeights();
@@ -225,6 +241,26 @@ AActor* APlayableLabDirector::SpawnSign(const FString& Text, float X, float Y, c
     return Actor;
 }
 
+void APlayableLabDirector::BindExchangeIds()
+{
+    auto Bind=[](AActor* Actor,FName Id)
+    {
+        if(IsValid(Actor))
+            if(auto* State=Actor->FindComponentByClass<UMaterialStateComponent>())
+                State->ExchangeBodyId=Id;
+    };
+    Bind(WaterSample.Get(),TEXT("Station0"));
+    Bind(CopperSample.Get(),TEXT("Station1"));
+    for(int32 I=0;I<FieldProps.Num();++I)
+        Bind(FieldProps[I].Get(),FName(*FString::Printf(TEXT("Station%d"),I+2)));
+    Bind(GroundPlate.Get(),TEXT("StationGround"));
+    Bind(LabPool.Get(),TEXT("WgsBasin"));
+    Bind(LogSample.Get(),TEXT("Log0"));
+    Bind(YardDeck.Get(),TEXT("Timber0"));
+    Bind(YardNorth.Get(),TEXT("Timber1"));
+    Bind(YardSouth.Get(),TEXT("Timber2"));
+}
+
 void APlayableLabDirector::BuildStations()
 {
     SpawnWaterSample();
@@ -232,11 +268,77 @@ void APlayableLabDirector::BuildStations()
     SpawnSliceLog();
     SpawnFieldProps();
     SpawnGroveAndLakeSigns();
-    if (FParse::Param(FCommandLine::Get(), TEXT("TerraBuildYard"))) SpawnBuildYard();
+    // Forest and yard are required sections of every common world generation.
+    if (FTerraWorldFrame::Get(GetWorld()) || FParse::Param(FCommandLine::Get(), TEXT("TerraBuildYard"))) SpawnBuildYard();
+    BindExchangeIds();
 
     // Welcome / controls sign next to the spawn platform.
     SpawnSign(TEXT("TERRALAB - BALANCE STUDIES\nWASD move | Mouse look | Space jump\nTab rune menu | 1-5 queue | Q cast\nF5 save journal+zone | F6 load journal only | R lab reset sample"),
         OriginCm.X + 150.f, OriginCm.Y + 190.f, PlayableWarm);
+}
+
+bool APlayableLabDirector::CreateLabPool()
+{
+    auto* World=GetWorld();
+    auto* Frame=FTerraWorldFrame::Get(World);
+    if(!Frame || !Frame->Links) return false;
+    const auto& Layout=Frame->Links->LabRoute;
+    // The local terrain supplies the datum. These immutable surfaces are
+    // recreated once from the pinned plan, with no second harvestable stock.
+    auto* Block=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
+    auto* Rock=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if(!Block || !Rock) return false;
+    for(const auto& Land:Layout.Landforms)
+    {
+        const double Base=GroundZ(float(Land.Center.X),float(Land.Center.Y));
+        const double Height=Land.Disc?Land.Size.X:Land.RiseCm+10.;
+        const double Z=Land.Disc?Base:Base+Land.RiseCm+.5-Height*.5;
+        auto* Surface=NewObject<UStaticMeshComponent>(this,NAME_None,RF_Transient);
+        Surface->ComponentTags.Add(TEXT("WgsLandform"));
+        Surface->SetStaticMesh(Land.Disc?Rock:Block);
+        Surface->SetWorldLocation(FVector(Land.Center,Z));
+        Surface->SetWorldScale3D(FVector(Land.Size,Height)*.01);
+        Surface->SetMaterial(0,UMaterialVisualResolver::Get().GetVisualMaterial(
+            Land.Material.IsNone()?FName(TEXT("Granite")):Land.Material));
+        Surface->SetCollisionProfileName(TEXT("BlockAll"));
+        Surface->SetGenerateOverlapEvents(false);
+        Surface->RegisterComponent();
+    }
+    if(Layout.PoolRadiusCm<=0.) return !IsValid(LabPool);
+    if(IsValid(LabPool)) return true;
+    const auto XY=Layout.PoolCm;
+    const FVector Position(XY,GroundZ(float(XY.X),float(XY.Y))+.5*Layout.DepthCm);
+    auto* Shape=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    if(!Shape || Position.ContainsNaN()) return false;
+    FActorSpawnParameters Params;
+    Params.Owner=this;
+    Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    auto* Pool=World->SpawnActor<AActor>(Position,FRotator::ZeroRotator,Params);
+    if(!Pool) return false;
+    auto* BasinMesh=NewObject<UStaticMeshComponent>(Pool,TEXT("WgsWaterBasin"));
+    Pool->SetRootComponent(BasinMesh);
+    BasinMesh->SetStaticMesh(Shape);
+    BasinMesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+    BasinMesh->SetCollisionResponseToAllChannels(ECR_Overlap);
+    BasinMesh->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+    BasinMesh->SetWorldLocation(Position);
+    BasinMesh->SetWorldScale3D(FVector(Layout.PoolRadiusCm*.02,Layout.PoolRadiusCm*.02,Layout.DepthCm*.01));
+    BasinMesh->RegisterComponent();
+    const double M3=UE_DOUBLE_PI*FMath::Square(Layout.PoolRadiusCm)*Layout.DepthCm*1.e-6;
+    if(!UMaterialLabFixture::AttachBody(Pool,TEXT("Water"),true,false,false,M3,float(Layout.PoolK)))
+    {
+        Pool->Destroy();
+        return false;
+    }
+    Pool->Tags.AddUnique(TEXT("WgsWater"));
+    Pool->Tags.AddUnique(TEXT("RuneWorldThermalTarget"));
+    Pool->Tags.AddUnique(TEXT("RuneCatalogBody"));
+    if(auto* View=Pool->FindComponentByClass<UMaterialStatePresentationComponent>())
+        View->EnableWaterCastReaction();
+    LabPool=Pool;
+    BindExchangeIds();
+    Frame->Links->LabWaterBody=Pool;
+    return true;
 }
 
 void APlayableLabDirector::SpawnWaterSample()
@@ -333,7 +435,37 @@ void APlayableLabDirector::SpawnCopperStation()
         }
     }
 
-    const FVector Loc(Px, Py, Ground + 15.f);
+    // The existing heat pad is a non-colliding visual. Give its central
+    // electrode a real Chaos contact surface and an independent heat capacity.
+    if(FTerraWorldFrame::Get(World) && !IsValid(GroundPlate))
+    {
+        const FVector Center(Px,Py,Ground+2.5);
+        FActorSpawnParameters Spawn;
+        Spawn.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        if(auto* Plate=World->SpawnActor<AActor>(Center,FRotator::ZeroRotator,Spawn))
+        {
+            auto* Surface=NewObject<UStaticMeshComponent>(Plate,TEXT("GroundContact"));
+            Plate->SetRootComponent(Surface);
+            Surface->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube")));
+            Surface->SetCollisionProfileName(TEXT("BlockAllDynamic"));
+            Surface->RegisterComponent();
+            Surface->SetWorldScale3D(FVector(.72,.72,.05));
+            Plate->SetActorLocation(Center);
+            if(Surface->GetStaticMesh() && UMaterialLabFixture::AttachBody(Plate,TEXT("Iron"),true))
+            {
+                Surface->SetSimulatePhysics(false);
+                Surface->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+                Surface->SetNotifyRigidBodyCollision(true);
+                Plate->Tags.Add(TEXT("TerraGroundElectrode"));
+                Plate->Tags.Add(TEXT("Indestructible"));
+                Plate->Tags.Add(TEXT("RuneCatalogBody"));
+                GroundPlate=Plate;
+            }
+            else Plate->Destroy();
+        }
+    }
+
+    const FVector Loc(Px, Py, Ground + (IsValid(GroundPlate)?20.5f:15.f));
     CopperAnchorCm = Loc;
     FActorSpawnParameters Params;
     Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -353,6 +485,7 @@ void APlayableLabDirector::SpawnCopperStation()
     UMaterialLabFixture::AttachBody(A, FName(TEXT("Copper")), true);
     A->Tags.Add(TEXT("PlayableSample"));
     A->Tags.Add(TEXT("PlayableCopper"));
+    if(IsValid(GroundPlate)) Mesh->SetNotifyRigidBodyCollision(true);
     A->Tags.Add(TEXT("RuneWorldThermalTarget"));
     A->Tags.Add(TEXT("RuneCatalogBody"));
     CopperSample = A;
@@ -625,6 +758,74 @@ bool APlayableLabDirector::FrameScene(UTerraSystemsSave& S,bool Loading)
         }
         else if(S.Samples[I].BodyId!=Key || !ZoneBodyRestore::ApplyStation(Samples[I],S.Samples[I])) return false;
     }
+    const auto& Route=Frame->Links->LabRoute;
+    if(!Loading)
+    {
+        S.LabSceneVersion=1;
+        S.LabPoolCarryJ=LabPoolCarryJ;
+        S.LabPoolContacts=PendingPoolContacts;
+        for(const auto& Pair:PoolContacts)
+        {
+            const auto* Body=Pair.Key.Get();
+            if(!IsValid(Body) || Body->IsHidden()) continue;
+            const auto Id=ZoneBodyPersistence::ExchangeId(Body);
+            if(Id.IsNone()) continue;
+            if(S.LabPoolContacts.Contains(Id)) return false;
+            S.LabPoolContacts.Add(Id,Pair.Value);
+        }
+    }
+    if(!FMath::IsFinite(S.LabPoolCarryJ)) return false;
+    for(const auto& Pair:S.LabPoolContacts)
+        if(Pair.Key.IsNone() || Pair.Value.X<0. || Pair.Value.ContainsNaN()) return false;
+    if(!IsValid(LabPool) && (!S.LabPoolContacts.IsEmpty() || S.LabPoolCarryJ!=0.)) return false;
+    if(Loading)
+    {
+        LabPoolCarryJ=S.LabPoolCarryJ;
+        PendingPoolContacts=S.LabPoolContacts;
+    }
+    if(S.LabSceneVersion<0 || S.LabSceneVersion>1) return false;
+    if(Route.PoolRadiusCm>0.)
+    {
+        if(!IsValid(LabPool)) return false;
+        const FName PoolId(TEXT("WgsBasin"));
+        if(!Loading)
+        {
+            if(!ZoneBodyPersistence::SnapshotBody(LabPool,PoolId,S.LabPool,true) ||
+                !ZoneBodyRestore::Validate(S.LabPool)) return false;
+        }
+        else if(S.LabSceneVersion==1)
+        {
+            const auto* Water=LabPool->FindComponentByClass<UMaterialStateComponent>();
+            if(!Water || S.LabPool.BodyId!=PoolId || S.LabPool.MaterialId!=TEXT("Water") ||
+                S.LabPool.MassKg!=Water->GetMassKg() ||
+                !S.LabPool.WorldXf.GetLocation().Equals(LabPool->GetActorLocation(),.1) ||
+                !ZoneBodyRestore::ApplyStation(LabPool,S.LabPool)) return false;
+        }
+        else if(!S.LabPool.BodyId.IsNone()) return false;
+    }
+    else if(!S.LabPool.BodyId.IsNone()) return false;
+    if(!IsValid(GroundPlate)) return false;
+    const FName ElectrodeId(TEXT("StationGround"));
+    if(!Loading)
+    {
+        if(!ZoneBodyPersistence::SnapshotBody(GroundPlate,ElectrodeId,S.GroundPlate,true) ||
+           !ZoneBodyRestore::Validate(S.GroundPlate)) return false;
+    }
+    else if(!S.GroundPlate.BodyId.IsNone())
+    {
+        if(S.GroundPlate.BodyId!=ElectrodeId || S.GroundPlate.MaterialId!=TEXT("Iron") ||
+            !S.GroundPlate.WorldXf.Equals(GroundPlate->GetActorTransform(),.01) ||
+            !ZoneBodyRestore::ApplyStation(GroundPlate,S.GroundPlate)) return false;
+    }
+    else
+    {
+        // Legacy worlds had no electrode. Lift only a sample intersecting the
+        // new top face, retaining its velocity and horizontal placement.
+        const FBox Pad=GroundPlate->GetComponentsBoundingBox(true);
+        const FBox Cu=CopperSample->GetComponentsBoundingBox(true);
+        if(Pad.Intersect(Cu) && Cu.Min.Z<Pad.Max.Z && Cu.GetCenter().Z>Pad.GetCenter().Z)
+            CopperSample->AddActorWorldOffset(FVector(0.,0.,Pad.Max.Z-Cu.Min.Z+.1),false,nullptr,ETeleportType::TeleportPhysics);
+    }
     if(!Lake->FrameLake(S,Loading)) return false;
     if(!Loading)
     {
@@ -634,7 +835,9 @@ bool APlayableLabDirector::FrameScene(UTerraSystemsSave& S,bool Loading)
         auto Record=[&S](AActor* A,EZoneBodyRole PieceRole)
         {
             if(S.LogPieces.Num()>=512) return false;
-            const FName Key(*FString::Printf(TEXT("Log%d"),S.LogPieces.Num()));
+            // The order of actor enumeration changes after recuts and reloads.
+            const FName Key=ZoneBodyPersistence::ExchangeId(A);
+            if(Key.IsNone()) return false;
             auto& R=S.LogPieces.AddDefaulted_GetRef();
             if(!ZoneBodyPersistence::SnapshotBody(A,Key,R)) return false;
             R.Role=PieceRole;
@@ -642,6 +845,7 @@ bool APlayableLabDirector::FrameScene(UTerraSystemsSave& S,bool Loading)
         };
         if(IsValid(LogSample) && !LogSample->IsHidden())
             return Record(LogSample,EZoneBodyRole::Source);
+        CollectLogLineage();
         for(AActor* A:LogLineagePieces)
             if(IsValid(A) && !A->IsHidden() && !Record(A,A->ActorHasTag(TEXT("SliceKerfChip"))?
                 EZoneBodyRole::Chip:EZoneBodyRole::Side)) return false;
@@ -859,44 +1063,20 @@ FVector APlayableLabDirector::StationAnchor(int32 StationIndex) const
     }
 }
 
-void APlayableLabDirector::CollectLogLineage(const FVector& CutCenter)
+void APlayableLabDirector::CollectLogLineage()
 {
-    UWorld* World = GetWorld();
-    if (!World)
-    {
-        return;
-    }
-    const float RadiusSq = FMath::Square(450.f);
-    for (TActorIterator<AActor> It(World); It; ++It)
-    {
-        AActor* Piece = *It;
-        if (!IsValid(Piece) || Piece->IsHidden())
-        {
-            continue;
-        }
-        if (!Piece->ActorHasTag(TEXT("MaterialLabSlicePiece")) && !Piece->ActorHasTag(TEXT("SliceKerfChip")))
-        {
-            continue;
-        }
-        if (PreCastSlicePieces.Contains(TWeakObjectPtr<AActor>(Piece)))
-        {
-            continue;
-        }
-        if (Piece->ActorHasTag(TEXT("PlayableLogPiece")))
-        {
-            LogLineagePieces.AddUnique(Piece);
-            continue;
-        }
-        if (FVector::DistSquared(Piece->GetActorLocation(), CutCenter) <= RadiusSq)
-        {
-            Piece->Tags.AddUnique(TEXT("PlayableLogPiece"));
-            LogLineagePieces.AddUnique(Piece);
-        }
-    }
+    // Transfer marks descendants at spawn, including impacts outside the cast callback.
+    UWorld* World=GetWorld();
+    if(!World) return;
+    LogLineagePieces.Reset();
+    for(TActorIterator<AActor> It(World); It; ++It)
+        if(IsValid(*It) && It->ActorHasTag(TEXT("PlayableLogPiece")))
+            LogLineagePieces.Add(*It);
 }
 
 int32 APlayableLabDirector::DestroyLogLineage()
 {
+    CollectLogLineage();
     int32 Removed = 0;
     for (AActor* Piece : LogLineagePieces)
     {
@@ -954,6 +1134,9 @@ void APlayableLabDirector::RespawnStation(int32 StationIndex)
     else if (StationIndex == 2)
     {
         const int32 PiecesRemoved = DestroyLogLineage();
+        if(auto* LogFrame=FTerraWorldFrame::Get(GetWorld()); LogFrame && LogFrame->Links)
+            LogFrame->Links->WoodFines.RemoveAll([](const FZoneBodyRecord& Row)
+                { return Row.ParentId==TEXT("Log"); });
         const bool bHadSource = IsValid(LogSample);
         if (bHadSource)
         {
@@ -987,6 +1170,7 @@ void APlayableLabDirector::RespawnStation(int32 StationIndex)
         Label = FString::Printf(TEXT("Field block %d recreated at its anchor"), Index + 1);
     }
 
+    BindExchangeIds();
     FString FieldNote;
     if (bFieldActive)
     {
@@ -1129,20 +1313,12 @@ void APlayableLabDirector::OnChainChanged()
 
 void APlayableLabDirector::HandleCastRequested()
 {
-    PreCastSlicePieces.Reset();
     PreCastFieldPositions.Reset();
     bPreCastWaterFrozen = false;
     PreCastWaterT = 0.f;
     UWorld* World = GetWorld();
     if (World)
     {
-        for (TActorIterator<AActor> It(World); It; ++It)
-        {
-            if (*It && (It->ActorHasTag(TEXT("MaterialLabSlicePiece")) || It->ActorHasTag(TEXT("SliceKerfChip"))))
-            {
-                PreCastSlicePieces.Add(*It);
-            }
-        }
         for (int32 Index = 0; Index < FieldProps.Num(); ++Index)
         {
             const FVector Pos = IsValid(FieldProps[Index]) ? FieldProps[Index]->GetActorLocation()
@@ -1192,6 +1368,13 @@ void APlayableLabDirector::HandleCastFeedback(bool bAccepted, ERuneId LeadRune, 
 
         const FVector WaterPos = IsValid(WaterSample) ? WaterSample->GetActorLocation() : WaterAnchorCm;
         const FVector CopperPos = IsValid(CopperSample) ? CopperSample->GetActorLocation() : CopperAnchorCm;
+        if((LeadRune==ERuneId::Fehu || LeadRune==ERuneId::Isa) && IsValid(HitActor) && HasAuthority())
+        {
+            auto* ActiveWorld=FTerraWorldFrame::Get(GetWorld());
+            if(ActiveWorld && ActiveWorld->bReadyForSave && !ActiveWorld->Writing() && ActiveWorld->Links &&
+               ActiveWorld->Links->SwitchLabHeat(HitPosition,LeadRune==ERuneId::Fehu))
+                SetFeedback(LeadRune==ERuneId::Fehu?TEXT("Термостанция WGS включена"):TEXT("Термостанция WGS выключена"),PlayableGood);
+        }
         const bool bWaterNear = FVector::Dist2D(HitPosition, WaterPos) <= 550.f;
         const bool bCopperNear = FVector::Dist2D(HitPosition, CopperPos) <= 550.f;
 
@@ -1234,8 +1417,7 @@ void APlayableLabDirector::HandleCastFeedback(bool bAccepted, ERuneId LeadRune, 
                 || HitActor->ActorHasTag(TEXT("PlayableLogPiece")));
         if (bPlayableLogCut)
         {
-            const FVector CutCenter = IsValid(HitActor) ? HitActor->GetActorLocation() : HitPosition;
-            CollectLogLineage(CutCenter);
+            CollectLogLineage();
             ValidateAndStoreLogLedger();
             AppendJournal(FString::Printf(TEXT("SLICE ledger: source %.3f kg -> pieces %.3f kg, kerf %.3f kg, chips %d, closure=%s"),
                 LastLogSliceSrcKg, LastLogSlicePiecesKg, LastLogSliceKerfKg, LastLogSliceChips,
@@ -1272,7 +1454,6 @@ void APlayableLabDirector::HandleCastFeedback(bool bAccepted, ERuneId LeadRune, 
         SetFeedback(FString::Printf(TEXT("Отклонено • %s%s"), *Reason, *Hint), PlayableWarn);
         AppendJournal(FString::Printf(TEXT("cast %s FAILED: %s"), *RuneName, *Reason));
     }
-    PreCastSlicePieces.Reset();
     PreCastFieldPositions.Reset();
     bPreCastWaterFrozen = false;
     PreCastWaterT = 0.f;
@@ -1703,13 +1884,31 @@ void APlayableLabDirector::TransferWorkshopLot()
     if(!F || !F->bReadyForSave || F->Writing() || !F->Links || !Player ||
        !Player->HasAuthority() || !Player->IsPlayerControlled() || LastCargoFrame==GFrameCounter) return;
     LastCargoFrame=GFrameCounter;
-    const FString FeedbackText=F->Links->TransferLot(Player->GetActorLocation());
+    const FString CargoFeedback=F->Links->TransferLot(Player->GetActorLocation());
     F->Links->SyncCarrier(Player);
-    SetFeedback(FeedbackText,PlayableWarm);
+    SetFeedback(CargoFeedback,PlayableWarm);
 }
 
 // F11 contact.py: inelastic normal proposal, including carried mass.
 // CharacterMovement and Chaos remain the only writers of physical impulses.
+void APlayableLabDirector::UnbindContactObserver()
+{
+    if(auto* OldCharacter=Cast<ACharacter>(BoundPawn.Get()))
+    {
+        auto* Capsule=OldCharacter->GetCapsuleComponent();
+        Capsule->OnComponentHit.RemoveDynamic(this,&APlayableLabDirector::ObserveCargoContact);
+        if(bEnabledHitEvents) Capsule->SetNotifyRigidBodyCollision(false);
+    }
+    bEnabledHitEvents=false;
+}
+
+void APlayableLabDirector::EndPlay(const EEndPlayReason::Type Reason)
+{
+    UnbindContactObserver();
+    if(IsValid(LabPool) && Reason==EEndPlayReason::Destroyed) LabPool->Destroy();
+    Super::EndPlay(Reason);
+}
+
 void APlayableLabDirector::ObserveCargoContact(UPrimitiveComponent* SelfComponent,AActor* OtherActor,
     UPrimitiveComponent* OtherComponent,FVector NormalImpulse,const FHitResult& Hit)
 {
@@ -1721,6 +1920,14 @@ void APlayableLabDirector::ObserveCargoContact(UPrimitiveComponent* SelfComponen
     if(!Frame || !Frame->bReadyForSave || Frame->Writing() || !Frame->Links) return;
     const auto* Movement=Character->GetCharacterMovement();
     if(!Movement || Hit.ImpactPoint.ContainsNaN() || Hit.ImpactNormal.ContainsNaN()) return;
+    const double ObservedNs=NormalImpulse.Size()*.01;
+    if(ObservedNs>0. && FMath::IsFinite(ObservedNs))
+    {
+        MeasuredNs=MeasuredFrame==GFrameCounter?FMath::Max(MeasuredNs,ObservedNs):ObservedNs;
+        MeasuredFrame=GFrameCounter;
+        MeasuredTime=GetWorld()->GetTimeSeconds();
+        return;
+    }
     const double A=Movement->Mass,B=OtherComponent->GetMass();
     if(!(A>0. && B>0.) || !FMath::IsFinite(A+B)) return;
     const FVector Velocity=OtherComponent->GetPhysicsLinearVelocityAtPoint(Hit.ImpactPoint,Hit.BoneName);
@@ -1751,17 +1958,28 @@ void APlayableLabDirector::InspectRegion()
         if(const auto* Clock=GetWorld()->GetSubsystem<UGameTimeSubsystem>())
             Report+=FString::Printf(TEXT(" • сутки %d • %s"),Clock->DayIndex+1,Clock->IsDay()?TEXT("день"):TEXT("ночь"));
         if(F->Links->bAssembled)
-            Report+=FString::Printf(TEXT("\nНа столе %.3f кг • напряжение %.1f%% от предела"),
-                F->Links->DeckLoadKg,100.*F->Links->DeckUtilization);
+            Report+=FString::Printf(TEXT("\nНа столе %.3f кг • нагрузка %.1f Н • напряжение %.1f%% от предела"),
+                F->Links->DeckLoadKg,F->Links->DeckLoadN,100.*F->Links->DeckUtilization);
         if(F->Links->DeflectionMm>=0.)
             Report+=FString::Printf(TEXT(" • FEM от груза %.3g мм • %.3g кПа"),
                 F->Links->DeflectionMm,.001*F->Links->DeckTensionPa);
+        if(F->Links->DeckTidePa>0.)
+            Report+=FString::Printf(TEXT(" • приливное растяжение %.3g кПа"),.001*F->Links->DeckTidePa);
+        if(HeldWood.IsValid() && GripSampleS>=0.)
+        {
+            Report+=FString::Printf(TEXT("\nЗахват • тяга %.1f Н"),GripTensionN);
+            if(GripExtension>=0.) Report+=FString::Printf(TEXT(" • растяжение %.2f%%"),100.*GripExtension);
+            else Report+=TEXT(" • вне диапазона модели");
+        }
+        const double MeasuredAge=GetWorld()->GetTimeSeconds()-MeasuredTime;
+        if(MeasuredTime>=0. && MeasuredAge>=0. && MeasuredAge<=10.)
+            Report+=FString::Printf(TEXT("\nChaos • нормальный импульс %.2f Н·с • %.1f с назад"),MeasuredNs,MeasuredAge);
         const double Age=GetWorld()->GetTimeSeconds()-ContactTime;
         const double PushAge=GetWorld()->GetTimeSeconds()-F->Links->LastPushS;
         if(F->Links->LastPushS>=ContactTime && F->Links->LastPushS>=0. && PushAge>=0. && PushAge<=10.)
             Report+=FString::Printf(TEXT("\nТолчок • %.2f Н·с • потери модели %.2f Дж • %.1f с назад"),
                 F->Links->LastPushNs,F->Links->LastPushLossJ,PushAge);
-        else if(ContactTime>=0. && Age>=0. && Age<=10.)
+        else if(ContactTime>MeasuredTime && ContactTime>=0. && Age>=0. && Age<=10.)
             Report+=FString::Printf(TEXT("\nКонтакт • оценка %.2f Н·с • %.1f с назад"),ContactNs,Age);
         SetFeedback(Report,PlayableWarm);
     }
@@ -1800,9 +2018,11 @@ void APlayableLabDirector::InspectCraft()
 
 FString APlayableLabDirector::BuildControlsText() const
 {
+    const auto* Grid=GetWorld()?GetWorld()->GetSubsystem<UEMNetworkSubsystem>():nullptr;
+    const FString Pulse=Grid?Grid->RecentPulseText():FString();
     if(auto* F=FTerraWorldFrame::Get(GetWorld()))
-        return FString::Printf(TEXT("Мир %lld • %s • F5/F7 запись • F6 журнал • J крафт • K рабочий • , вручную • M склад • точка смесь • H груз\nWASD движение  |  G взять  |  T повернуть  |  Tab руны  |  Q применить\n%s"),
-            F->Revision(),F->Links?*F->Links->RegionText():TEXT("…"),F->bReadyForSave && F->Links ? *((F->Links->Workshop.Enabled || F->Links->bManual)?F->Links->WorkshopText():F->Links->Status) : TEXT("Ожидание восстановления мира"));
+        return FString::Printf(TEXT("Мир %lld • %s • F5/F7 запись • F6 журнал • J крафт • K рабочий • , вручную • M склад • точка смесь • H груз\nWASD движение  |  G взять  |  T повернуть  |  Tab руны  |  Q применить  |  Ansuz + Fehu молния\n%s"),
+            F->Revision(),F->Links?*F->Links->RegionText():TEXT("…"),F->bReadyForSave && F->Links ? (!Pulse.IsEmpty()?*Pulse:*((F->Links->Workshop.Enabled || F->Links->bManual || F->Links->Workshop.CastIndex!=INDEX_NONE)?F->Links->WorkshopText():F->Links->Status)) : TEXT("Ожидание восстановления мира"));
     return TEXT("УПРАВЛЕНИЕ  •  Искры над целью означают нагрев от огня\nWASD ходьба | Мышь обзор | Space прыжок | V рывок | Shift дважды ускорение\nTab руны | 1-5 собрать цепочку | Q применить | Backspace очистить | Y автоочистка\nF5 SAVE: journal + existing zone slot (best effort; journal success != zone success; NOT world rollback)\nF6 LOAD: journal history only (world bodies unchanged) | R LAB RESET: service, recreates one sample, removes its cut pieces, non-conservative\nPlayable samples are session-only; existing zone persistence scope: TT5_Copper only\nSockets default: 1 Fehu fire | 2 Isa ice | 3 Raidho motion | 4 Claw cut | 5 Gebo gravity");
 }
 
@@ -1847,7 +2067,7 @@ void APlayableLabDirector::EnsurePawnBindings()
         IC->BindKey(EKeys::K, IE_Pressed, this, &APlayableLabDirector::ToggleWorkshop);
     }
     IC->BindKey(EKeys::T, IE_Pressed, this, &APlayableLabDirector::RotateWoodGrip);
-    if (FParse::Param(FCommandLine::Get(), TEXT("TerraForestRestore")) &&
+    if ((FTerraWorldFrame::Get(GetWorld()) || FParse::Param(FCommandLine::Get(), TEXT("TerraForestRestore"))) &&
         !FParse::Param(FCommandLine::Get(), TEXT("TerraSupportLab")))
         IC->BindKey(EKeys::F7, IE_Pressed, this, &APlayableLabDirector::SaveForestForPlayer);
     bKeysBound = true;
@@ -1856,8 +2076,7 @@ void APlayableLabDirector::EnsurePawnBindings()
 #if WITH_DEV_AUTOMATION_TESTS
 void APlayableLabDirector::DebugCaptureLogPiecesForTest()
 {
-    PreCastSlicePieces.Reset();
-    CollectLogLineage(LogAnchorCm);
+    CollectLogLineage();
 }
 
 void APlayableLabDirector::DebugCastFeedbackForTest(bool bAccepted, ERuneId LeadRune, AActor* HitActor, FVector HitPosition)
@@ -1873,6 +2092,37 @@ void APlayableLabDirector::DebugResetObjectivesForTest()
 }
 #endif
 
+void APlayableLabDirector::AdvanceWorldBatch(float DeltaSeconds)
+{
+    auto* Frame=FTerraWorldFrame::Get(GetWorld());
+    if(!Frame || !Frame->CanSimulate()) return;
+    UpdateYardJoints();
+    const bool Built=WorkshopConnected();
+    const auto* Observer=GetWorld()->GetFirstPlayerController();
+    APawn* Viewer=Observer?Observer->GetPawn():nullptr;
+    Frame->Links->SyncCarrier(Viewer);
+    const bool Far=Built && Viewer && FVector::DistSquared(Viewer->GetActorLocation(),YardDeck->GetActorLocation())>FMath::Square(5000.);
+    if(!RegionTerrain.IsValid())
+    {
+        TActorIterator<AStTerrainWorld> Site(GetWorld());
+        if(Site) RegionTerrain=*Site;
+    }
+    if(Viewer && YardDeck.IsValid())
+        Frame->Links->TrackRegions(RegionTerrain.Get(),Viewer->GetActorLocation(),YardDeck->GetActorLocation(),DeltaSeconds);
+    Frame->Links->WorkshopActor=YardDeck.Get();
+    AdvanceLabPool(DeltaSeconds);
+    Frame->Links->BindBasin(WaterSample.Get());
+    Frame->Links->Tick(GetWorld(),DeltaSeconds,Built,Far);
+    const bool Hand=Built && Viewer && YardDeck.IsValid() && Observer->IsInputKeyDown(EKeys::Comma) &&
+        FVector::DistSquared(Viewer->GetActorLocation(),YardDeck->GetActorLocation())<=FMath::Square(250.);
+    Frame->Links->ManualWorkshop(DeltaSeconds,Hand,Viewer);
+    if(Hand && Frame->Links->Workshop.CastIndex!=INDEX_NONE && Viewer->HasAuthority())
+    {
+        const FString Result=Frame->Links->WorkMold(DeltaSeconds,Viewer->GetActorLocation(),Viewer);
+        if(!Result.IsEmpty()) SetFeedback(Result,PlayableWarm);
+    }
+}
+
 void APlayableLabDirector::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -1885,38 +2135,23 @@ void APlayableLabDirector::Tick(float DeltaSeconds)
             {
                 bFrameAttempted=true;
                 auto* S=Cast<UTerraSystemsSave>(Frame->Read(FTerraWorldFrame::Systems));
-                Frame->bReadyForSave=!Frame->Revision() || (S && FrameScene(*S,true));
+                TActorIterator<AStTerrainWorld> Terrain(GetWorld());
+                const bool ForestReady=Terrain && Terrain->IsForestReady();
+                const bool YardReady=!bYardLoadFailed && YardDeck.IsValid() && YardNorth.IsValid() && YardSouth.IsValid();
+                const bool JournalReady=!Frame->Revision() || Cast<UPlayableLabJournalSave>(Frame->Read(FTerraWorldFrame::Journal))!=nullptr;
+                Frame->bReadyForSave=Frame->Valid() && Frame->LakeBatch.IsBound() && ForestReady && YardReady && JournalReady &&
+                    CreateLabPool() && (!Frame->Revision() || (S && FrameScene(*S,true)));
                 if(!Frame->bReadyForSave)
                 {
-                    UE_LOG(LogTemp,Error,TEXT("WORLD scene rejected; save blocked"));
+                    UE_LOG(LogTemp,Error,TEXT("WORLD restore rejected revision=%lld forest=%d yard=%d journal=%d systems=%d lake=%d"),
+                        Frame->Revision(),ForestReady,YardReady,JournalReady,S!=nullptr,Frame->LakeBatch.IsBound());
                     SetFeedback(TEXT("Мир загружен не полностью. Запись заблокирована."),PlayableWarn);
                 }
             }
-            if(Frame->bReadyForSave)
+            if(Frame->CanSimulate() && !Frame->SceneBatch.IsBoundToObject(this))
             {
-                UpdateYardJoints();
-                const bool Built=WorkshopConnected();
-                const auto* Observer=GetWorld()->GetFirstPlayerController();
-                APawn* Viewer=Observer?Observer->GetPawn():nullptr;
-                Frame->Links->SyncCarrier(Viewer);
-                const bool Far=Built && Viewer && FVector::DistSquared(Viewer->GetActorLocation(),YardDeck->GetActorLocation())>FMath::Square(5000.);
-                if(!RegionTerrain.IsValid())
-                {
-                    TActorIterator<AStTerrainWorld> Site(GetWorld());
-                    if(Site) RegionTerrain=*Site;
-                }
-                if(Viewer && YardDeck.IsValid())
-                    Frame->Links->TrackRegions(RegionTerrain.Get(),Viewer->GetActorLocation(),YardDeck->GetActorLocation(),DeltaSeconds);
-                Frame->Links->WorkshopActor=YardDeck.Get();
-                Frame->Links->Tick(GetWorld(),DeltaSeconds,Built,Far);
-                const bool Hand=Built && Viewer && YardDeck.IsValid() && Observer->IsInputKeyDown(EKeys::Comma) &&
-                    FVector::DistSquared(Viewer->GetActorLocation(),YardDeck->GetActorLocation())<=FMath::Square(250.);
-                Frame->Links->ManualWorkshop(DeltaSeconds,Hand,Viewer);
-                if(Hand && Frame->Links->Workshop.CastIndex!=INDEX_NONE && Viewer->HasAuthority())
-                {
-                    const FString Result=Frame->Links->WorkMold(DeltaSeconds,Viewer->GetActorLocation(),Viewer);
-                    if(!Result.IsEmpty()) SetFeedback(Result,PlayableWarm);
-                }
+                Frame->Links->BindBasin(WaterSample.Get());
+                Frame->SceneBatch.BindUObject(this,&APlayableLabDirector::AdvanceWorldBatch);
             }
         }
     }

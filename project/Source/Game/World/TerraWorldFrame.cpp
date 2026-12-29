@@ -83,7 +83,7 @@ bool FTerraWorldFrame::Open(const FString& InBase)
 
 bool FTerraWorldFrame::Begin()
 {
-    if(!bValid || bWriting || Serial>=MAX_int64-1) return false;
+    if(!bValid || bWriting || bAdvancing || Serial>=MAX_int64-1) return false;
     bWriting=true;
     return true;
 }
@@ -102,6 +102,11 @@ bool FTerraWorldFrame::PutZone(const TArray<uint8>& Bytes)
     if(!bWriting || !Pending[Zone].IsEmpty() || Bytes.Num()<32 || Bytes.Num()>TerraFrameIO::MaxPart) return false;
     Pending[Zone]=Bytes;
     return true;
+}
+USaveGame* FTerraWorldFrame::ReadPending(EPart Part) const
+{
+    if(!bValid || !bWriting || Part<=Zone || Part>=Count || Pending[Part].IsEmpty()) return nullptr;
+    return UGameplayStatics::LoadGameFromMemory(Pending[Part]);
 }
 USaveGame* FTerraWorldFrame::Read(EPart Part) const
 {

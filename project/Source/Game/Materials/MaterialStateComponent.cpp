@@ -96,6 +96,28 @@ void UMaterialStateComponent::ApplyHeatEnergy(float DeltaJoules)
     if (DeltaJoules != 0.f) WmsCopperNotifyActor(GetOwner());
 }
 
+bool UMaterialStateComponent::CanExchangeHeat(double Joules) const
+{
+    const double H=Profile.InternalEnergy_J>0.f?Profile.InternalEnergy_J:
+        GetMassKg()*Profile.EnthalpyJPerKgAtTemperature(Profile.Temperature_K);
+    const double Target=H+(Joules+JouleCarryJ);
+    return FMath::IsFinite(Target) && Target>=0. && Target<=MAX_flt;
+}
+
+void UMaterialStateComponent::ExchangeHeatJ(double Joules)
+{
+    if(Joules==0. || !CanExchangeHeat(Joules)) return;
+    FWmsWriteScope Admission(GetOwner());
+    if(!Admission.Allowed()) return;
+    if(Profile.InternalEnergy_J<=0.f) ApplyHeatEnergy(0.f);
+    const double Before=Profile.InternalEnergy_J;
+    const double Request=JouleCarryJ+Joules;
+    if(!(Before+Request>=0.) || Before+Request>MAX_flt) return;
+    if(float(Before+Request)!=Profile.InternalEnergy_J)
+        ApplyHeatEnergy(float(Request));
+    JouleCarryJ=Request-(double(Profile.InternalEnergy_J)-Before);
+}
+
 void UMaterialStateComponent::ApplyVolumetricHeatEnergy(float DeltaJoules)
 {
     FWmsWriteScope WmsAdmission(GetOwner());

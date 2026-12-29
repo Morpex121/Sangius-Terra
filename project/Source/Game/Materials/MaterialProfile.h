@@ -30,6 +30,10 @@ struct GAME_API FMaterialProfile
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     FName MaterialName = NAME_None;
+    // Preserve the imported class across profile copies. Ignore it if a
+    // reaction has replaced the identity without rebuilding the profile.
+    UPROPERTY() FName CatalogOriginId = NAME_None;
+    UPROPERTY() EMaterialType CatalogPhysicalType = EMaterialType::Stone;
     UPROPERTY(EditAnywhere, BlueprintReadWrite)
     float Density_kgm3 = 2600.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite)

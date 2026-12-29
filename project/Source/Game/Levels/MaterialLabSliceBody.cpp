@@ -505,6 +505,7 @@ int32 CutAndSpawnEx(UWorld* World, const SliceGeometry::FConvexPoly& Src,
 	FRandomStream Rng(SliceGeometry::MakeSeed(MaterialId, P, N, R, 0));
 	SliceField::FMaterialField ChipField;
 	SliceGeometry::FCompositionEntry ChipEntry;
+	ChipField.Family = Field.Family;
 	ChipEntry.CatalogId = MaterialId;
 	ChipEntry.Fraction = 1.f;
 	ChipEntry.Rho = static_cast<float>(KerfRho);
@@ -933,6 +934,7 @@ int32 CutCompoundAndSpawn(UWorld* World, const CompoundGeometry::FCompound& Src,
 		const int32 Section = c % Caps.Num();
 		const int32 Part = CapPart[Section];
 		const FName Id = Src.Parts[Part].MaterialId;
+		ChipField.Family = Src.Fields[Part].Family;
 		ChipField.Entries[0].CatalogId = Id;
 		ChipField.Entries[0].L = Src.Fields[Part].Entries[0].L;
 		const double EChip = MKerf > 0.0 ? EKerf * KS.MChipKg / MKerf : 0.0;

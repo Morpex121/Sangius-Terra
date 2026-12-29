@@ -1,11 +1,18 @@
 #include "RunePhysicsWorldSubsystem.h"
+#include "Levels/ZoneBodyPersistence.h"
+#include <algorithm>
 #include "World/TerraWorldFrame.h"
+#include "World/TerraSystemLinks.h"
+#include "Terrain/StTerrainLakeVolume.h"
 #include "Runes/GravityWellActor.h"
 #include "EngineUtils.h"
 #include "World/SimLoadGovernor.h"
 #include "WMS/WmsCopperBridge.h"
 #include "RuneChargeMaterial.h"
 #include "Materials/MaterialStateComponent.h"
+#include "Materials/ThermalPropagationSubsystem.h"
+#include "Materials/MaterialContactReactions.h"
+#include "Physics/EMNetworkSubsystem.h"
 #include "RunePhysicsComponent.h"
 #include "../Physics/MaterialReactions.h"
 #include "../Physics/ChemTuning.h"
@@ -68,6 +75,18 @@ void URunePhysicsWorldSubsystem::UnregisterComponent(URunePhysicsComponent* Comp
 
 void URunePhysicsWorldSubsystem::Tick(float DeltaTime)
 {
+    if(!(DeltaTime>0.f) || !FMath::IsFinite(DeltaTime)) return;
+    auto* World=GetWorld();
+    auto* Frame=FTerraWorldFrame::Get(World);
+    if(Frame)
+    {
+        if(!Frame->CanSimulate() || Frame->bAdvancing) return;
+        FixedAccumulator=Frame->PhysicsRemainderS;
+        BroadphaseAge=Frame->ContactAgeS;
+    }
+    // Do not admit a save from a callback half way through a batch.
+    bool StandaloneStep=false;
+    TGuardValue<bool> BatchGuard(Frame?Frame->bAdvancing:StandaloneStep,true);
 	FixedAccumulator += DeltaTime;
 	if (FixedAccumulator > RunePhysicsTuning::MaxBacklogSeconds)
 	{
@@ -80,7 +99,35 @@ void URunePhysicsWorldSubsystem::Tick(float DeltaTime)
 		StepWorld(RunePhysicsTuning::FixedStepSeconds);
 		FixedAccumulator -= RunePhysicsTuning::FixedStepSeconds;
 		++StepsDone;
+        if(Frame)
+        {
+            // Publish contacts, move charge, then evaluate chemistry. Use the
+            // previously sampled contact graph between thermal boundaries.
+            Frame->PhysicsPhase=(Frame->PhysicsPhase+1)%30;
+            const bool HeatDue=Frame->PhysicsPhase%15==0;
+            if(HeatDue)
+                if(auto* Heat=World->GetSubsystem<UThermalPropagationSubsystem>()) Heat->PropagateHeat();
+            Frame->Links->StepMaterialFields(World,double(RunePhysicsTuning::FixedStepSeconds),Frame->PhysicsPhase==0);
+            if(Frame->PhysicsPhase%6==0)
+                if(auto* Grid=World->GetSubsystem<UEMNetworkSubsystem>()) Grid->StepNetwork(.1f);
+            if(HeatDue)
+                if(auto* Chemistry=World->GetSubsystem<UMaterialContactReactions>()) Chemistry->ProcessContacts();
+        }
 	}
+    if(Frame)
+    {
+        // Preserve the bounded tail across frames and save/load, instead of
+        // dropping it when a frame hits the per-tick work cap.
+        Frame->PhysicsRemainderS=FixedAccumulator;
+        Frame->ContactAgeS=BroadphaseAge;
+        if(StepsDone>0)
+        {
+            const float CompletedS=StepsDone*RunePhysicsTuning::FixedStepSeconds;
+            Frame->LakeBatch.ExecuteIfBound(CompletedS);
+            Frame->SceneBatch.ExecuteIfBound(CompletedS);
+        }
+        return;
+    }
 	if (StepsDone >= RunePhysicsTuning::MaxStepsPerTick && FixedAccumulator >= RunePhysicsTuning::FixedStepSeconds)
 	{
 		DroppedSteps += FMath::RoundToInt(FixedAccumulator / RunePhysicsTuning::FixedStepSeconds);
@@ -329,6 +376,8 @@ void URunePhysicsWorldSubsystem::StepBlackHoles(float DeltaSeconds)
 
 void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
 {
+    const auto* FrameGate=FTerraWorldFrame::Get(GetWorld());
+    if(FrameGate && !FrameGate->CanSimulate()) return;
 	BroadphaseAge+=DeltaSeconds;
 	if(BroadphaseAge>=RunePhysicsTuning::BroadphasePeriodSeconds){BroadphaseAge=0.f;RefreshContacts();}
 	// Snapshot: TickFixedStep may fracture a body and register fragment components into
@@ -339,10 +388,59 @@ void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
 	// against ActiveBodyBudget; FAR does not. Wake-on-approach is implicit: the
 	// tier is recomputed every step, so entering NEAR promotes immediately.
 	const FVector SimLodRef = GetSimLodReferenceLocation();
+    // Resolve scarce slots before ticking. Keep the actual update order intact:
+    // fracture callbacks may retire other members of this snapshot.
+    TBitArray<> Admitted;
+    if(FrameGate && StepComponents.Num()>WorldRules::ActiveBodyBudget)
+    {
+        struct FCandidate
+        {
+            int32 Index;
+            bool Important;
+            double DistanceSq;
+            FVector Position;
+        };
+        TArray<FCandidate> Candidates;
+        Candidates.Reserve(StepComponents.Num());
+        for(int32 I=0;I<StepComponents.Num();++I)
+        {
+            const auto* Body=StepComponents[I].Get();
+            const auto* Owner=Body?Body->GetOwner():nullptr;
+            if(!IsValid(Owner) || Owner->IsHidden()) continue;
+            const FVector Position=Owner->GetActorLocation();
+            if(Position.ContainsNaN()) continue;
+            const double D2=FVector::DistSquared(Position,SimLodRef);
+            const bool Important=Body->GetSimLodImportanceRemaining()>DeltaSeconds ||
+                Body->GetStellarState().CosmicPhase!=ECosmicState::None;
+            if(Important || D2<FMath::Square(double(WorldRules::SimLodMediumUU)))
+                Candidates.Add(FCandidate{I,Important,D2,Position});
+        }
+        if(Candidates.Num()>WorldRules::ActiveBodyBudget)
+        {
+            auto Prefer=[&StepComponents](const FCandidate& A,const FCandidate& B)
+            {
+                if(A.Important!=B.Important) return A.Important;
+                if(A.DistanceSq!=B.DistanceSq) return A.DistanceSq<B.DistanceSq;
+                if(A.Position.X!=B.Position.X) return A.Position.X<B.Position.X;
+                if(A.Position.Y!=B.Position.Y) return A.Position.Y<B.Position.Y;
+                if(A.Position.Z!=B.Position.Z) return A.Position.Z<B.Position.Z;
+                const auto* Left=StepComponents[A.Index]->GetOwner();
+                const auto* Right=StepComponents[B.Index]->GetOwner();
+                const FName L=ZoneBodyPersistence::ExchangeId(Left);
+                const FName R=ZoneBodyPersistence::ExchangeId(Right);
+                return L==R?Left->GetFName().LexicalLess(Right->GetFName()):L.LexicalLess(R);
+            };
+            auto* First=Candidates.GetData();
+            std::partial_sort(First,First+WorldRules::ActiveBodyBudget,First+Candidates.Num(),Prefer);
+            Admitted.Init(false,StepComponents.Num());
+            for(int32 I=0;I<WorldRules::ActiveBodyBudget;++I) Admitted[Candidates[I].Index]=true;
+        }
+    }
 	int32 FullSimCount = 0;
-	for(const TWeakObjectPtr<URunePhysicsComponent>& Weak:StepComponents)
+	for(int32 StepIndex=0;StepIndex<StepComponents.Num();++StepIndex)
 	{
-		URunePhysicsComponent* Comp=Weak.Get(); if(!Comp) continue;
+		URunePhysicsComponent* Comp=StepComponents[StepIndex].Get(); if(!Comp) continue;
+        if(FrameGate && (!IsValid(Comp->GetOwner()) || Comp->GetOwner()->IsHidden())) continue;
 		const AActor* BodyOwner = Comp->GetOwner();
 		const float DistUU = BodyOwner ? FVector::Dist(BodyOwner->GetActorLocation(), SimLodRef) : 0.f;
 		// LOG-47: importance decays on the fixed-step clock (world time does not
@@ -359,7 +457,7 @@ void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
 				URunePhysicsComponent::ESimLodTier::Far);
 		if (Tier != URunePhysicsComponent::ESimLodTier::Far)
 		{
-			if (FullSimCount >= WorldRules::ActiveBodyBudget)
+			if (FullSimCount >= WorldRules::ActiveBodyBudget || (Admitted.Num() && !Admitted[StepIndex]))
 			{
 				// Over-budget demotes to FAR, but an importance-woken body never
 				// drops below MEDIUM (coarse sim keeps the interaction alive).
@@ -379,22 +477,19 @@ void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
 	if (WindSys)
 	{
 		WindSys->StepWindPhysics(DeltaSeconds);
-		WindSys->StepFireSpreadAssist(DeltaSeconds);
+		if(!FrameGate) WindSys->StepFireSpreadAssist(DeltaSeconds);
 	}
 	if (URuneShallowWaterSubsystem* Fluid = URuneShallowWaterSubsystem::Get(GetWorld()))
 	{
 		Fluid->TickFluidLod(DeltaSeconds);
-        const auto* WorldFrame=FTerraWorldFrame::Get(GetWorld());
-        bool LiveLiquid=WorldFrame && WorldFrame->bReadyForSave &&
-            FParse::Param(FCommandLine::Get(),TEXT("TerraLiveWater"));
-#if WITH_DEV_AUTOMATION_TESTS
-        LiveLiquid=LiveLiquid && !Fluid->SphCore().bProbeWorldStep;
-#endif
-        if(LiveLiquid)
+        if(Fluid->IsWorldSimulationActive())
         {
             const auto* Gov=GetWorld()->GetSubsystem<USimLoadGovernorSubsystem>();
             const int32 Load=Gov?Gov->GetLevel():0;
             auto& Liquid=Fluid->SphCore();
+            const auto* Clock=Fluid->ReservoirClock.Get();
+            auto* Lake=Clock?Cast<AStTerrainLakeVolume>(Clock->GetOwner()):nullptr;
+            const bool PhaseReady=Lake && Lake->PrepareWaterStep(Liquid.GetVolume().bFrozen);
             TArray<WaterSph::FLiquidAttractor,TInlineAllocator<4>> Sources;
             if(Liquid.ParticleCount()>0 || !Liquid.IceCells().IsEmpty())
             {
@@ -409,10 +504,21 @@ void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
             }
             Liquid.ConfigureLiveRows(!FParse::Param(FCommandLine::Get(),TEXT("TerraNoCsr")));
             Liquid.ConfigureVectorDistances(!FParse::Param(FCommandLine::Get(),TEXT("TerraScalarDistances")));
-            if(Liquid.GetVolume().bFrozen)
-                Liquid.AdvanceMovingIce(DeltaSeconds,MakeArrayView(Sources));
-            else
-                Liquid.AdvanceLiquid(DeltaSeconds,Load==0?12:Load==1?6:3,MakeArrayView(Sources));
+            const float Rate=Clock ? Clock->GetStellarField().TimeRate : 1.f;
+            const float LocalDt=DeltaSeconds*RunePhysicsTuning::TimeRateClamp(Rate);
+            // A stopped reservoir also pauses queued spans, without discarding history.
+            if(PhaseReady && FMath::IsFinite(LocalDt) && LocalDt>0.f)
+            {
+                if(Liquid.GetVolume().bFrozen)
+                    Liquid.AdvanceMovingIce(LocalDt,MakeArrayView(Sources));
+                else
+                {
+                    const double BedBefore=Liquid.BedDissipationJ();
+                    Liquid.AdvanceLiquid(LocalDt,Load==0?12:Load==1?6:3,MakeArrayView(Sources));
+                    const double Heat=Liquid.BedDissipationJ()-BedBefore;
+                    if(Heat>0.) Lake->DepositBedDissipation(Heat);
+                }
+            }
         }
 #if WITH_DEV_AUTOMATION_TESTS
 		// AM-03B diagnostic only. Never enable on an ordinary game world.
@@ -450,6 +556,9 @@ void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
 		const float PairClock=RunePhysicsTuning::TimeRatePairClock(A->GetStellarField().TimeRate,B->GetStellarField().TimeRate);
 		const float ProcessDt=DeltaSeconds*PairClock;
 		if(ProcessDt<=0.f) continue;
+        // Registered catalog materials exchange enthalpy on the Chaos manifold.
+        // The broadphase is not a second heat source across air gaps.
+        if(FrameGate && (RuneWorldCatalogBody(A) || RuneWorldCatalogBody(B))) continue;
 		const float Energy=URuneEffectSolver::ComputeHeatExchange(A->Temperature,B->Temperature,A->Profile.GetEffectiveHeatCapacity(),B->Profile.GetEffectiveHeatCapacity(),A->Profile.GetEffectiveConductivity(),B->Profile.GetEffectiveConductivity(),ProcessDt);
 		if(FMath::Abs(Energy)>=1e-8f)
 		{
@@ -535,11 +644,12 @@ void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
 		AddEdge(Pair.A,Pair.B,Pair.PairConductivity);
 		AddEdge(Pair.B,Pair.A,Pair.PairConductivity);
 	}
+    auto* ChargeFrame=FTerraWorldFrame::Get(GetWorld());
 	for (const auto& Entry : Charged)
-		if (auto* Comp=Entry.Key.Get()) StepChargeFlow(Comp,Entry.Value);
+		if (auto* Comp=Entry.Key.Get()) StepChargeFlow(Comp,Entry.Value,ChargeFrame?ChargeFrame->Links.Get():nullptr);
 }
 
-void URunePhysicsWorldSubsystem::StepChargeFlow(URunePhysicsComponent* Component,const TArray<TPair<TWeakObjectPtr<URunePhysicsComponent>,float>>& Contacts)
+void URunePhysicsWorldSubsystem::StepChargeFlow(URunePhysicsComponent* Component,const TArray<TPair<TWeakObjectPtr<URunePhysicsComponent>,float>>& Contacts,FTerraSystemLinks* Links)
 {
 	float ContactRateSum=0.f; for(const auto& Contact:Contacts) ContactRateSum+=Contact.Value;
 	float ContactShare=0.f;
@@ -547,8 +657,17 @@ void URunePhysicsWorldSubsystem::StepChargeFlow(URunePhysicsComponent* Component
 	if(FMath::Abs(TotalOut)<1e-8f) return;
 	FWmsWriteScope ChargeWriter(Component->GetOwner());
 	if (!ChargeWriter.Allowed()) return;
+    const double BeforeCharge=Component->StoredCharge;
 	Component->StoredCharge=FMath::Clamp(Component->StoredCharge-TotalOut,-RunePhysicsTuning::ChargeMax,RunePhysicsTuning::ChargeMax);
 	if(FMath::Abs(Component->StoredCharge)<RunePhysicsTuning::SleepSnapTolerance) Component->StoredCharge=0.f;
+    if(Links)
+    {
+        // Contact discharge is consumed at the interface. It is not a
+        // recharge of the neighbouring rune or an electrical injection.
+        Links->RunePassiveLoss+=double(TotalOut)-ContactShare;
+        Links->RuneContactLoss+=ContactShare;
+        Links->RuneSnapLoss+=BeforeCharge-Component->StoredCharge-TotalOut;
+    }
 	WmsCopperNotifyActor(Component->GetOwner());
 	if(Contacts.Num()==0||ContactRateSum<=0.f) return;
 	for(const auto& Contact:Contacts)

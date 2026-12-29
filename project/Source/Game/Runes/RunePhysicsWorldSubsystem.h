@@ -95,7 +95,7 @@ private:
 	void StepBlackHoles(float DeltaSeconds);
 
 	/** Applies contact charge flow for one component with the given pair conductivity sums. */
-	void StepChargeFlow(URunePhysicsComponent* Component, const TArray<TPair<TWeakObjectPtr<URunePhysicsComponent>, float>>& ContactSum);
+	void StepChargeFlow(URunePhysicsComponent* Component, const TArray<TPair<TWeakObjectPtr<URunePhysicsComponent>, float>>& ContactSum, class FTerraSystemLinks* Links);
 
 	/** Registered opt-in components (weak; EndPlay unregisters). */
 	UPROPERTY()

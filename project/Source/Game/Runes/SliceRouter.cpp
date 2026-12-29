@@ -1,5 +1,7 @@
 ﻿#include "SliceRouter.h"
 #include "SliceDust.h"
+#include "World/TerraWorldFrame.h"
+#include "World/SimLoadGovernor.h"
 #include "WMS/WmsCopperBridge.h"
 #include "RunePhysicsComponent.h"
 #include "RunePhysicsWorldSubsystem.h"
@@ -36,7 +38,13 @@ static bool ReservePieces(UWorld* World, int32 Count, TSet<AActor*>& Before, int
 			if (!It->IsHidden() && ++Count > SliceRouterMaxPiecesPerRoom) { return false; }
 		}
 	}
-	if (Chips) *Chips = FMath::Min(2, SliceRouterMaxPiecesPerRoom - Count);
+	if (Chips)
+    {
+        *Chips=FMath::Min(2,SliceRouterMaxPiecesPerRoom-Count);
+        if(FTerraWorldFrame::Get(World))
+            if(const auto* Load=World->GetSubsystem<USimLoadGovernorSubsystem>())
+                *Chips=FMath::Min(*Chips,Load->AvailableCutChips());
+    }
 	return true;
 }
 
@@ -60,7 +68,7 @@ static void RetireSource(AActor* Target)
 }
 
 static bool FinishCut(FVector P, FVector N, AActor* Target, UPrimitiveComponent* Root, const TSet<AActor*>& Before,
-    TArray<AActor*>* OutNewPieces, const MaterialLabSliceBody::FSliceCutLedger& Ledger)
+    TArray<AActor*>* OutNewPieces, MaterialLabSliceBody::FSliceCutLedger& Ledger,SliceRouter::FCutWork* Work)
 {
     TArray<AActor*> Children;
     for (TActorIterator<AActor> It(Target->GetWorld()); It; ++It)
@@ -71,8 +79,11 @@ static bool FinishCut(FVector P, FVector N, AActor* Target, UPrimitiveComponent*
             Children.Add(*It);
         }
     }
-    if (!ZoneBodyPersistence::CommitCut(Target, Children, Ledger))
+    Ledger.CutLimitJ=Work?Work->LimitJ:-1.;
+    if (!SliceContinuation::BalanceMotion(Target,Children,Ledger.MDustKg,&Ledger.KineticBeforeJ,&Ledger.KineticAfterJ,Ledger.CutLimitJ) ||
+        !ZoneBodyPersistence::CommitCut(Target, Children, Ledger))
     {
+        if(Work) Work->bRejected=true;
         for (AActor* Child : Children) { Child->Destroy(); }
         return false;
     }
@@ -235,10 +246,11 @@ static void SliceRouterField(const UMaterialStateComponent* State, const UMateri
 namespace SliceRouter
 {
 static TMap<TWeakObjectPtr<AActor>, CompoundGeometry::FCompound> SliceRouterCompounds;
+static TMap<TWeakObjectPtr<AActor>,uint64> SliceVisualVersions;
 
 static bool SliceRouterCutCompound(AActor* Target, UMaterialStateComponent* State,
 	UPrimitiveComponent* Root, const UMaterialData* Data, FVector P, FVector N, float R,
-	MaterialLabSliceBody::FSliceCutLedger* OutLedger, TArray<AActor*>* OutNewPieces)
+	MaterialLabSliceBody::FSliceCutLedger* OutLedger, TArray<AActor*>* OutNewPieces,FCutWork* Work)
 {
 	const CompoundGeometry::FCompound* Local = SliceRouterCompounds.Find(Target);
 	UWorld* World = Target->GetWorld();
@@ -324,7 +336,7 @@ static bool SliceRouterCutCompound(AActor* Target, UMaterialStateComponent* Stat
 		}
 		return false;
 	}
-	if (!SliceRouterLocal::FinishCut(P, N, Target, Root, Before, OutNewPieces, Ledger)) { return false; }
+	if (!SliceRouterLocal::FinishCut(P, N, Target, Root, Before, OutNewPieces, Ledger,Work)) { return false; }
 	SliceRouterCompounds.Remove(Target);
 	SliceRouterLocal::SliceRouterLastLedger = Ledger;
 	SliceRouterLocal::bSliceRouterHasLedger = true;
@@ -354,14 +366,22 @@ void RegisterCompound(AActor* Actor, const CompoundGeometry::FCompound& PartsInR
 		static uint32 Registrations = 0;
 		if (++Registrations % 32 == 0)
 		{
+			for (auto It = SliceVisualVersions.CreateIterator(); It; ++It)
+				if (!It.Key().IsValid()) It.RemoveCurrent();
 			for (auto It = SliceRouterCompounds.CreateIterator(); It; ++It)
 				if (!It.Key().IsValid()) { It.RemoveCurrent(); }
 			for (auto It = SliceRouterLocal::SliceRouterRegistry.CreateIterator(); It; ++It)
 				if (!It->IsValid()) { It.RemoveCurrent(); }
 		}
 		SliceRouterCompounds.Add(Actor, PartsInRootFrame);
+		++SliceVisualVersions.FindOrAdd(Actor);
 		RegisterSliceable(Actor);
 	}
+}
+
+uint64 VisualRevision(AActor* Actor)
+{
+    return SliceRouterCompounds.Contains(Actor)?SliceVisualVersions.FindRef(Actor):0;
 }
 
 void CollectVisualBodies(const UWorld* World, TArray<TWeakObjectPtr<AActor>>& Out)
@@ -396,6 +416,10 @@ bool IsProcedural(AActor* Actor)
 bool TryImpact(AActor* Target, FVector Normal)
 {
 	if (!IsProcedural(Target) || Target->IsHidden() || !Target->GetWorld()) { return false; }
+    const auto* Frame=FTerraWorldFrame::Get(Target->GetWorld());
+    if(Frame && !Frame->CanSimulate()) return false;
+    FWmsWriteScope Admission(Target);
+    if(!Admission.Allowed()) return false;
 	const auto* Material = Target->FindComponentByClass<UMaterialStateComponent>();
 	if (!Material || Material->GetPhase() != EMaterialPhase::Solid || Material->Profile.SolidFraction <= 0.f) return false;
 	TSet<AActor*> Before;
@@ -411,10 +435,17 @@ bool TryImpact(AActor* Target, FVector Normal)
 }
 
 bool TrySlice(AActor* Target, FVector P, FVector N, float R,
-	MaterialLabSliceBody::FSliceCutLedger* OutLedger, TArray<AActor*>* OutNewPieces)
+	MaterialLabSliceBody::FSliceCutLedger* OutLedger, TArray<AActor*>* OutNewPieces,FCutWork* Work)
 {
     FWmsWriteScope WmsAdmission(Target);
-    if (!WmsAdmission.Allowed()) return false;
+    const auto* Frame=Target ? FTerraWorldFrame::Get(Target->GetWorld()) : nullptr;
+    if(Work) Work->bRejected=false;
+    if (!WmsAdmission.Allowed() || (Frame && !Frame->CanSimulate()) ||
+        (Work && (!FMath::IsFinite(Work->LimitJ) || Work->LimitJ<0.)))
+    {
+        if(Work) Work->bRejected=true;
+        return false;
+    }
 	if (!Target || Target->IsHidden()
 		|| !SliceRouterLocal::SliceRouterRegistry.Contains(TWeakObjectPtr<AActor>(Target)))
 	{
@@ -444,7 +475,7 @@ bool TrySlice(AActor* Target, FVector P, FVector N, float R,
 	}
 	if (SliceRouterCompounds.Contains(Target))
 	{
-		return SliceRouterCutCompound(Target, State, Cast<UPrimitiveComponent>(Mesh), Data, P, N, R, OutLedger, OutNewPieces);
+		return SliceRouterCutCompound(Target, State, Cast<UPrimitiveComponent>(Mesh), Data, P, N, R, OutLedger, OutNewPieces,Work);
 	}
 
 	SliceGeometry::FConvexPoly Poly;
@@ -486,7 +517,7 @@ bool TrySlice(AActor* Target, FVector P, FVector N, float R,
 		}
 		return false;
 	}
-	if (!SliceRouterLocal::FinishCut(P, N, Target, Mesh, Before, OutNewPieces, Ledger)) { return false; }
+	if (!SliceRouterLocal::FinishCut(P, N, Target, Mesh, Before, OutNewPieces, Ledger,Work)) { return false; }
 	SliceRouterLocal::SliceRouterLastLedger = Ledger;
 	SliceRouterLocal::bSliceRouterHasLedger = true;
 	if (OutLedger)

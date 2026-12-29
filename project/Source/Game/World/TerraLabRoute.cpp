@@ -1,0 +1,217 @@
+#include "World/TerraSystemLinks.h"
+#include "World/ZoneStateSubsystem.h"
+#include "Terrain/StTerrainWorld.h"
+#include "Levels/ZoneBodyPersistence.h"
+#include "Materials/MaterialContactReactions.h"
+#include "Materials/MaterialStateComponent.h"
+#include "Runes/RunePhysicsComponent.h"
+#include "Runes/RunePhysicsTypes.h"
+#include "Engine/World.h"
+#include "GameFramework/WorldSettings.h"
+#include "ProceduralMeshComponent.h"
+#include "Data/MaterialVisualResolver.h"
+#include "Materials/MaterialInterface.h"
+#include "Misc/App.h"
+#include <cmath>
+
+namespace TerraRoute
+{
+    static bool Station(const WmsDry::FLabRoute& Route,const AStTerrainWorld* Terrain,FVector& Center)
+    {
+        if(!Terrain || !(Route.RadiusCm>0.) || !(Route.LimitK>0.)) return false;
+        double Height=0.;
+        if(!Terrain->SampleRegionHeightM(Route.StationCm.X*.01,Route.StationCm.Y*.01,Height)) return false;
+        Center=FVector(Route.StationCm,Height*100.);
+        return !Center.ContainsNaN();
+    }
+
+    static bool Inside(FVector Point,FVector Center,double Radius)
+    {
+        return !Point.ContainsNaN() && FMath::Abs(Point.Z-Center.Z)<=Radius &&
+            FVector::DistSquared2D(Point,Center)<=Radius*Radius;
+    }
+}
+
+bool FTerraSystemLinks::SwitchLabHeat(const FVector& Hit,bool Enabled)
+{
+    FVector Center;
+    if(!TerraRoute::Station(LabRoute,RegionWorld.Get(),Center) ||
+       !TerraRoute::Inside(Hit,Center,LabRoute.RadiusCm)) return false;
+    bLabHeating=Enabled;
+    return true;
+}
+
+void FTerraSystemLinks::AdvanceLabHeat(UWorld* W,double Dt)
+{
+    FVector Center;
+    if(!W || !bLabHeating || W->GetNetMode()==NM_Client || !(Dt>0.) || !FMath::IsFinite(Dt) ||
+       !TerraRoute::Station(LabRoute,RegionWorld.Get(),Center)) return;
+    const auto* Registry=W->GetSubsystem<UMaterialContactReactions>();
+    const auto* Zones=W->GetSubsystem<UZoneStateSubsystem>();
+    if(!Registry || !Zones) return;
+    const auto Zone=Zones->ResolveZoneId();
+    struct FLoad
+    {
+        FName Id;
+        TWeakObjectPtr<UMaterialStateComponent> Body;
+        double NeedJ,Rate;
+    };
+    TArray<FLoad,TInlineAllocator<16>> Loads;
+    for(const auto& Weak:Registry->Materials())
+    {
+        const auto* State=Weak.Get();
+        const auto* Body=State?State->GetOwner():nullptr;
+        if(!IsValid(Body) || Body->IsHidden() || !Body->GetActorEnableCollision() ||
+            !TerraRoute::Inside(Body->GetActorLocation(),Center,LabRoute.RadiusCm) ||
+            Body->FindComponentByClass<UMaterialStateComponent>()!=State) continue;
+        const FName Id=ZoneBodyPersistence::FindBodyId(Body);
+        if(!ZoneBodyPersistence::ZoneMineralId(Id,Zones,Zone)) continue;
+        const auto* Clock=Body->FindComponentByClass<URunePhysicsComponent>();
+        const double Rate=Clock?RunePhysicsTuning::TimeRatePairClock(1.f,Clock->GetStellarField().TimeRate):1.;
+        const auto& P=State->Profile;
+        if(!(Rate>0.) || !(P.Temperature_K<LabRoute.LimitK) || !(P.InternalEnergy_J>0.)) continue;
+        const double Need=double(State->GetMassKg())*P.EnthalpyJPerKgAtTemperature(float(LabRoute.LimitK))-P.InternalEnergy_J;
+        if(Need>0. && FMath::IsFinite(Need)) Loads.Add(FLoad{Id,Weak,Need,Rate});
+    }
+    if(Loads.IsEmpty()) return;
+    Loads.Sort([](const FLoad& A,const FLoad& B){return A.Id.LexicalLess(B.Id);});
+    const double ShareJ=100000.*Dt/Loads.Num();
+    double BudgetJ=ShareJ*Loads.Num();
+    for(const auto& Load:Loads)
+    {
+        auto* State=Load.Body.Get();
+        if(!State || !IsValid(State->GetOwner()) || State->GetOwner()->IsHidden()) continue;
+        const double Before=State->Profile.InternalEnergy_J;
+        const double Request=FMath::Min3(Load.NeedJ,ShareJ*Load.Rate,BudgetJ);
+        if(!(Request>0.) || !FMath::IsFinite(Request)) continue;
+        float Target=float(Before+Request);
+        if(double(Target)>Before+Request) Target=std::nextafter(Target,0.f);
+        if(!(Target>Before)) continue;
+        State->ApplyVolumetricHeatEnergy(float(Target-Before));
+        const double Given=double(State->Profile.InternalEnergy_J)-Before;
+        if(Given>0. && FMath::IsFinite(Given))
+        {
+            LabHeatJ+=Given;
+            BudgetJ-=Given;
+        }
+    }
+}
+
+void FTerraSystemLinks::SyncLabGuide()
+{
+    const auto* Terrain=RegionWorld.Get();
+    if(!Terrain || !FApp::CanEverRender() || Terrain->IsNetMode(NM_DedicatedServer) ||
+        LabRoute.Waypoints.Num()<2) return;
+    if(auto* Mark=LabMark.Get())
+    {
+        if(Mark->GetWorld()!=Terrain->GetWorld())
+        {
+            Mark->DestroyComponent();
+            LabMark.Reset();
+        }
+        else
+        {
+            if(bLabMarkHot!=bLabHeating)
+            {
+                bLabMarkHot=bLabHeating;
+                Mark->SetMaterial(1,UMaterialVisualResolver::Get().GetVisualMaterial(
+                    bLabHeating?FName(TEXT("Gold")):FName(TEXT("Copper"))));
+            }
+            return;
+        }
+    }
+    FVector Origin;
+    if(!TerraRoute::Station(LabRoute,Terrain,Origin)) return;
+    auto* Owner=Terrain->GetWorld()->GetWorldSettings();
+    if(!Owner) return;
+    auto* Mark=NewObject<UProceduralMeshComponent>(Owner,NAME_None,RF_Transient);
+    Mark->SetAbsolute(true,true,true);
+    Mark->SetWorldLocation(Origin);
+    Mark->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Mark->SetGenerateOverlapEvents(false);
+    Mark->SetCanEverAffectNavigation(false);
+    Mark->SetCastShadow(false);
+    for(int32 Slot=0;Slot<2;++Slot)
+    {
+        TArray<FVector> V,N;
+        TArray<FVector2D> UV;
+        TArray<int32> I;
+        auto Quad=[&](FVector2D A,FVector2D B,double Width)
+        {
+            const FVector2D Axis=(B-A).GetSafeNormal();
+            if(Axis.IsNearlyZero()) return;
+            const FVector2D Side=FVector2D(-Axis.Y,Axis.X)*(.5*Width);
+            const int32 Base=V.Num();
+            for(auto Point:{A-Side,A+Side,B+Side,B-Side})
+            {
+                double Height=0.;
+                if(!Terrain->SampleRegionHeightM(Point.X*.01,Point.Y*.01,Height)) Height=Origin.Z*.01;
+                V.Add(FVector(Point,Height*100.+2.)-Origin);
+                N.Add(FVector::UpVector);
+                UV.Add(Point*.01);
+            }
+            I.Append({Base,Base+1,Base+2,Base,Base+2,Base+3});
+        };
+        if(Slot==0)
+        {
+            for(int32 K=1;K<LabRoute.Waypoints.Num();++K)
+            {
+                const auto A=LabRoute.Waypoints[K-1],B=LabRoute.Waypoints[K];
+                const auto Axis=(B-A).GetSafeNormal();
+                const auto Side=FVector2D(-Axis.Y,Axis.X)*(.22*LabRoute.WidthCm);
+                const auto Tip=A+(B-A)*.68;
+                if((Tip-LabRoute.StationCm).Size()<=LabRoute.RadiusCm) continue;
+                const auto Tail=Tip-Axis*(.24*LabRoute.WidthCm);
+                Quad(Tail+Side,Tip,6.);
+                Quad(Tail-Side,Tip,6.);
+            }
+        }
+        else
+        {
+            for(int32 K=0;K<48;++K)
+            {
+                const auto Rim=[&](double A)
+                {
+                    return LabRoute.StationCm+FVector2D(FMath::Cos(A),FMath::Sin(A))*LabRoute.RadiusCm;
+                };
+                Quad(Rim(K*UE_DOUBLE_PI/24.),Rim((K+.9)*UE_DOUBLE_PI/24.),9.);
+            }
+        }
+        Mark->CreateMeshSection(Slot,V,I,N,UV,TArray<FColor>(),TArray<FProcMeshTangent>(),false);
+        const FName Mat=Slot==0?FName(TEXT("Brass")):bLabHeating?FName(TEXT("Gold")):FName(TEXT("Copper"));
+        Mark->SetMaterial(Slot,UMaterialVisualResolver::Get().GetVisualMaterial(Mat));
+    }
+    Mark->RegisterComponent();
+    LabMark=Mark;
+    bLabMarkHot=bLabHeating;
+}
+
+FString FTerraSystemLinks::LabGuide() const
+{
+    if(LabRoute.Waypoints.Num()<2) return {};
+    const FVector2D Here(ViewerCm.X,ViewerCm.Y);
+    const auto& Path=LabRoute.Waypoints;
+    int32 Next=0;
+    double Best=MAX_dbl;
+    for(int32 I=0;I<Path.Num();++I)
+    {
+        const double D2=(Path[I]-Here).SizeSquared();
+        if(D2<=Best){Best=D2; Next=I;}
+    }
+    if(Best<=FMath::Square(LabRoute.WidthCm) && Next+1<Path.Num()) ++Next;
+    const auto Delta=(Path[Next]-Here)*.01;
+    FString Guide=FString::Printf(TEXT("\nWGS • станция %.0f K • %s • %.2f кДж"),
+        LabRoute.LimitK,bLabHeating?TEXT("нагрев"):TEXT("выкл."),LabHeatJ*.001);
+    if(auto* Pool=LabWaterBody.Get())
+        if(const auto* Water=Pool->FindComponentByClass<UMaterialStateComponent>())
+        {
+            const auto Offset=(LabRoute.PoolCm-Here)*.01;
+            Guide+=FString::Printf(TEXT("\n%s %.1f K • %.1f кг • X%+.1f Y%+.1f м"),
+                Water->GetPhase()==EMaterialPhase::Solid?TEXT("Лёд"):
+                Water->GetPhase()==EMaterialPhase::Liquid?TEXT("Водоём"):TEXT("Пар"),
+                Water->Profile.Temperature_K,Water->GetMassKg(),Offset.X,Offset.Y);
+        }
+    if((Here-LabRoute.StationCm).Size()<=LabRoute.RadiusCm)
+        return Guide+TEXT(" • Fehu включить / Isa выключить");
+    return Guide+FString::Printf(TEXT(" • точка %d/%d (X%+.1f Y%+.1f м)"),Next+1,Path.Num(),Delta.X,Delta.Y);
+}

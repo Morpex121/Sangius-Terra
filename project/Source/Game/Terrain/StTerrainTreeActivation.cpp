@@ -1,5 +1,6 @@
 #include "Terrain/StTerrainWorld.h"
 #include "Terrain/StTerrainTreeAim.h"
+#include "World/TerraWorldFrame.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Levels/MaterialLabSliceBody.h"
@@ -21,7 +22,7 @@ bool AStTerrainWorld::ActivateTreeOnRay(const FVector& Start, const FVector& End
         TEXT("Acacia"), NAME_None);
     if (!IsValid(Tree)) return false;
     auto* Body = Cast<UProceduralMeshComponent>(Tree->GetRootComponent());
-    const auto* State = Tree->FindComponentByClass<UMaterialStateComponent>();
+    auto* State = Tree->FindComponentByClass<UMaterialStateComponent>();
     FHitResult Hit;
     FTransform Check;
     FCollisionQueryParams Params;
@@ -34,9 +35,12 @@ bool AStTerrainWorld::ActivateTreeOnRay(const FVector& Start, const FVector& End
         Tree->Destroy();
         return false;
     }
+    if(FTerraWorldFrame::Get(GetWorld()))
+        State->ExchangeBodyId=FName(*(FString(TEXT("forest_"))+FGuid::NewGuid().ToString(EGuidFormats::Digits)));
     ActivatedTreeIds.Add(Target.Id);
     Tree->Tags.Add(FName(*Target.Id));
     Tree->Tags.AddUnique(TEXT("ForestBody"));
+    Tree->Tags.AddUnique(TEXT("SliceConserveVolume"));
     Tree->Tags.AddUnique(TEXT("RuneWorldThermalTarget"));
     Tree->Tags.AddUnique(TEXT("RuneCatalogBody"));
     OutHit = Hit;

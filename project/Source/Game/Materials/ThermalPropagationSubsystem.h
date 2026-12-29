@@ -53,6 +53,8 @@ public:
 
 	// Current persistent contact edges (undirected, A/B deduplicated).
 	TArray<FMaterialContactEdgeView> GetContactEdges() const;
+    // Consume pending solver reports without advancing heat or reaction time.
+    void RefreshElectricalContacts() { DrainContactBatches(); }
 	int32 GetRegisteredBodyCount() const { return Registry.Num(); }
 	FThermalContactFeedStats GetContactFeedStats() const;
 

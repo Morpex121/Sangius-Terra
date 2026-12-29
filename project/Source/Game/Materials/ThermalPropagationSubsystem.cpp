@@ -291,6 +291,8 @@ protected:
 void UThermalPropagationSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
+    // Shared worlds dispatch this subsystem from the fixed physics clock.
+    if(FTerraWorldFrame::Get(&InWorld)) return;
 	InWorld.GetTimerManager().SetTimer(TickHandle, this, &UThermalPropagationSubsystem::PropagateHeat,
 		ThermalTickSeconds, true, ThermalTickSeconds);
 }
@@ -496,7 +498,9 @@ void UThermalPropagationSubsystem::PropagateHeat()
 	DrainContactBatches();
 
 	TArray<uint64> DeadKeys;
-	const bool PhaseAware=!ContactGraph.IsEmpty() && FTerraWorldFrame::Get(GetWorld())!=nullptr;
+	const auto* FrameGate=FTerraWorldFrame::Get(GetWorld());
+    if(FrameGate && !FrameGate->CanSimulate()) return;
+    const bool PhaseAware=!ContactGraph.IsEmpty() && FrameGate!=nullptr;
     for (auto& KV : ContactGraph)
 	{
 		FMaterialContactEdge& Edge = KV.Value;
@@ -589,8 +593,9 @@ void UThermalPropagationSubsystem::ApplyPair(UMaterialStateComponent* A, UMateri
 
 	// Перенос идёт через энтальпийный API: энергия, ушедшая из A, побайтово
 	// приходит в B, плато плавления/кипения соблюдаются обеими сторонами.
-	A->ApplyHeatEnergy(-Energy);
-	B->ApplyHeatEnergy(Energy);
+    if(!A->CanExchangeHeat(-Energy) || !B->CanExchangeHeat(Energy)) return;
+    A->ExchangeHeatJ(-Energy);
+    B->ExchangeHeatJ(Energy);
 }
 
 TArray<FMaterialContactEdgeView> UThermalPropagationSubsystem::GetContactEdges() const

@@ -122,6 +122,14 @@ float USimLoadGovernorSubsystem::ComputeWindowP95Ms(int32& OutSampleCount, float
 	return Values[Idx];
 }
 
+int32 USimLoadGovernorSubsystem::AvailableCutChips() const
+{
+    const int32 Bodies=FMath::Max(GetActiveBodyCount(),CensusBodies);
+    // Reserve both sides before crediting retirement of the parent. Until
+    // publication succeeds the original collider must still be available.
+    return FMath::Clamp(WorldRules::ActiveBodyBudget-Bodies-2,0,FMath::Max(0,2-Level));
+}
+
 int32 USimLoadGovernorSubsystem::GetActiveBodyCount() const
 {
 	const UWorld* World = GetWorld();
@@ -207,7 +215,7 @@ bool USimLoadGovernorSubsystem::IsOverloaded() const
 		{
 			return true;
 		}
-		const int32 VfxCap = Water->GetVfxCap();
+		const int32 VfxCap = WorldRules::SimLodFluidParticleBudget;
 		if (VfxCap > 0 && Water->GetActiveFluidParticleCount() >= VfxCap) { return true; }
 	}
 	return false;
@@ -295,6 +303,7 @@ void USimLoadGovernorSubsystem::ApplyCapsForLevel(int32 InLevel)
 	// (mass conserved); restoring the caps never forces splits.
 	if (InLevel > 0) { Core.EnforceCaps(); }
 	VfxCapScale = (InLevel >= 2) ? VfxCapScaleLevel2 : 1.f;
+	Water->SetSplashLimit(FMath::RoundToInt(WorldRules::SimLodFluidParticleBudget * VfxCapScale));
 	bCapsDirty = false;
 }
 

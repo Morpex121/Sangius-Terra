@@ -2,6 +2,7 @@
 #include "GameFramework/Actor.h"
 #include "WorldSimNative/WorldSimNativeAgents.h"
 #include "World/TerraCraftGraph.h"
+#include "World/TerraHaulPath.h"
 #include "Runes/SliceDust.h"
 #include "Runes/RunePhysicsComponent.h"
 #include "Runes/RunePhysicsTypes.h"
@@ -12,6 +13,12 @@ namespace TerraWorkshop
 
     bool Valid(const FTerraWorkshop& S,const TArray<FTerraCutReceipt>& Cuts)
     {
+        if(!S.CurrentAction.IsNone())
+        {
+            if(S.Working!=(S.CurrentAction==TEXT("work"))) return false;
+            if(!S.Working && S.CurrentAction!=TEXT("rest") && S.CurrentAction!=TEXT("social") &&
+                S.CurrentAction!=TEXT("eat") && S.CurrentAction!=TEXT("idle")) return false;
+        }
         if(S.Cursor<0 || S.Cursor>Cuts.Num() || !(S.ShiftS>=0 && S.ShiftS<1.e12) ||
             !(S.FoodKg>=0 && S.FoodKg<=10.) || !(S.LastDecisionS>=0 && S.LastDecisionS<=S.ShiftS) ||
             !(S.NextDecisionS>=S.ShiftS && S.NextDecisionS<=S.ShiftS+1800.001) ||
@@ -49,6 +56,8 @@ namespace TerraWorkshop
                 FWsAgentStore Store;
                 Store.FoodStoreKg=S.FoodKg;
                 S.Working=WsAgentBeginAction(A,Store,S.ShiftS);
+                if(A.Actions.size()!=1) return -1.;
+                S.CurrentAction=FName(UTF8_TO_TCHAR(A.Actions.begin()->first.c_str()));
                 S.NextDecisionS=A.NextDecisionS; S.LastDecisionS=S.ShiftS;
                 S.Hunger=A.Needs.Hunger; S.Fatigue=A.Needs.Fatigue; S.Social=A.Needs.Social;
                 S.Day=A.ApyDay; S.Spent=A.ApDaySpent; S.FoodKg=Store.FoodStoreKg;
@@ -61,10 +70,10 @@ namespace TerraWorkshop
         return Seconds;
     }
 
-    // The remote agent uses the same two straight-line legs as the local worker.
+    // The remote agent uses the same two routed legs as the local worker.
     // Speeds are yard tuning in cm/s. Travel spends only available working seconds.
     constexpr double EmptySpeed=140.,LoadedSpeed=100.;
-    static bool Collect(FTerraWorkshop& S,const FTerraCutReceipt& C,const FVector& Deck,double& Seconds)
+    static bool Collect(FTerraWorkshop& S,const FTerraCutReceipt& C,const FVector& Deck,double& Seconds,const WmsDry::FLabRoute& Layout)
     {
         if(!C.HasPickup || S.HaulStage==3) return true;
         if(S.HaulStage==0)
@@ -72,9 +81,13 @@ namespace TerraWorkshop
             S.WorkerCm=Deck;
             S.HaulStage=1;
         }
+        int32 Steps=0;
         while(S.HaulStage<3)
         {
-            const FVector Target=S.HaulStage==1?C.PickupCm:Deck;
+            const FVector Goal=S.HaulStage==1?C.PickupCm:Deck;
+            const auto Leg=TerraHaul::Plan(Layout,S.WorkerCm,Goal);
+            if(++Steps>64 || Leg.Distance==MAX_dbl) return false;
+            const FVector Target=Leg.Next;
             const double Duration=FVector::Dist(Target,S.WorkerCm)/(S.HaulStage==1?EmptySpeed:LoadedSpeed);
             if(Duration>Seconds+1.e-10)
             {
@@ -84,7 +97,7 @@ namespace TerraWorkshop
             }
             S.WorkerCm=Target;
             Seconds=FMath::Max(0.,Seconds-Duration);
-            ++S.HaulStage;
+            if(Target.Equals(Goal,.001)) ++S.HaulStage;
         }
         return true;
     }
@@ -97,7 +110,7 @@ namespace TerraWorkshop
         S.WorkerCm=FVector::ZeroVector;
     }
 
-    static bool Process(FTerraWorkshop& S,const TArray<FTerraCutReceipt>& Cuts,double Seconds,const FVector& Deck,double StationRate=1.)
+    static bool Process(FTerraWorkshop& S,const TArray<FTerraCutReceipt>& Cuts,double Seconds,const FVector& Deck,const WmsDry::FLabRoute& Layout,double StationRate=1.)
     {
         using namespace WorldSimNative;
         // Test-yard throughput in kg/s. The screen feeds a slower packing station.
@@ -113,7 +126,7 @@ namespace TerraWorkshop
                 FinishLot(S);
                 continue;
             }
-            if(!Collect(S,Cuts[S.Cursor],Deck,Seconds) || Seconds<=1.e-9) break;
+            if(!Collect(S,Cuts[S.Cursor],Deck,Seconds,Layout) || Seconds<=1.e-9) break;
             auto N=Recipe.Network;
             N.InitialStocks.at("dust")=FMath::Max(0.,Remaining-S.ScreenedKg);
             N.InitialStocks.at("screened")=S.ScreenedKg;
@@ -170,7 +183,7 @@ void FTerraSystemLinks::ManualWorkshop(double Dt,bool Held,const AActor* Operato
     if(Room>0.) Workshop.DeferredWorkS+=FMath::Min3(Dt*WorkshopRate(OperatorActor),Room,FMath::Max(0.,5.-Workshop.DeferredWorkS));
 }
 
-bool FTerraSystemLinks::AdvanceWorkshop(double Dt,bool Assembled,bool Remote)
+bool FTerraSystemLinks::AdvanceWorkshop(double Dt,bool Assembled,bool Remote,bool BatchLocal)
 {
     Assembled=Assembled && HasWorkshopSite();
     bAssembled=Assembled;
@@ -202,15 +215,21 @@ bool FTerraSystemLinks::AdvanceWorkshop(double Dt,bool Assembled,bool Remote)
         if(StationRate==1.) Next.DeferredWorkS+=WorkS;
         else LocalShiftS=WorkS;
     }
-    if(!Remote || !Assembled || !Next.Enabled || Next.DeferredWorkS>=5. || StationRate!=1.)
+    // Accumulate ordinary labor without constructing an economy graph every
+    // render frame. Flush on the observer boundary or before a clock change.
+    const bool InTransit=Next.HaulStage==1 || Next.HaulStage==2;
+    const bool Dispatch=Next.HaulStage==0 && Cuts.IsValidIndex(Next.Cursor) &&
+        Cuts[Next.Cursor].HasPickup && Cuts[Next.Cursor].DustKg>0.;
+    const bool CanBatch=!InTransit && !Dispatch && (Remote || (BatchLocal && Next.CastIndex==INDEX_NONE));
+    if(!CanBatch || !Assembled || !Next.Enabled || Next.DeferredWorkS>=5. || StationRate!=1.)
     {
         if(Next.DeferredWorkS>0. && !HasDeckPosition) return false;
-        if(!TerraWorkshop::Process(Next,Cuts,Next.DeferredWorkS,DeckPositionCm)) return false;
+        if(!TerraWorkshop::Process(Next,Cuts,Next.DeferredWorkS,DeckPositionCm,LabRoute)) return false;
         Next.DeferredWorkS=0.;
         // Deferred time was already earned at its original rate. Never
         // apply a newly installed time field to a previous remote batch.
         if(LocalShiftS>0. && (!HasDeckPosition ||
-            !TerraWorkshop::Process(Next,Cuts,LocalShiftS,DeckPositionCm,StationRate))) return false;
+            !TerraWorkshop::Process(Next,Cuts,LocalShiftS,DeckPositionCm,LabRoute,StationRate))) return false;
     }
     if(!TerraWorkshop::Valid(Next,Cuts)) return false;
     if(Next.Cursor>Workshop.Cursor && !HasWorkshopSite()) return false;
@@ -243,10 +262,10 @@ double FTerraSystemLinks::HaulRemainingS() const
     if(!HasDeckPosition || !Cuts.IsValidIndex(Workshop.Cursor)) return 0.;
     const auto& C=Cuts[Workshop.Cursor];
     if(!C.HasPickup || C.DustKg<=0. || Workshop.HaulStage>=3) return 0.;
-    if(Workshop.HaulStage==2) return FVector::Dist(Workshop.WorkerCm,DeckPositionCm)/TerraWorkshop::LoadedSpeed;
+    if(Workshop.HaulStage==2) return TerraHaul::Plan(LabRoute,Workshop.WorkerCm,DeckPositionCm).Distance/TerraWorkshop::LoadedSpeed;
     const FVector Start=Workshop.HaulStage==0?DeckPositionCm:Workshop.WorkerCm;
-    return FVector::Dist(Start,C.PickupCm)/TerraWorkshop::EmptySpeed+
-        FVector::Dist(C.PickupCm,DeckPositionCm)/TerraWorkshop::LoadedSpeed;
+    return TerraHaul::Plan(LabRoute,Start,C.PickupCm).Distance/TerraWorkshop::EmptySpeed+
+        TerraHaul::Plan(LabRoute,C.PickupCm,DeckPositionCm).Distance/TerraWorkshop::LoadedSpeed;
 }
 
 FString FTerraSystemLinks::WorkshopText() const
@@ -254,22 +273,31 @@ FString FTerraSystemLinks::WorkshopText() const
     const auto& S=Workshop;
     const auto* Lot=Cuts.IsValidIndex(S.Cursor)?&Cuts[S.Cursor]:nullptr;
     if(S.HaulStage==4) return TEXT("Сырьё у игрока • H у верстака — сдать");
+    if(S.Enabled && bAssembled && !bWorkshopFault && !S.Working && S.NextDecisionS>S.ShiftS &&
+       (Lot || S.CastIndex!=INDEX_NONE))
+    {
+        const TCHAR* Reason=S.CurrentAction==TEXT("eat")?TEXT("обед"):
+            S.CurrentAction==TEXT("rest")?TEXT("отдых"):S.CurrentAction==TEXT("social")?TEXT("общение"):
+            S.CurrentAction==TEXT("idle")?TEXT("ожидание"):TEXT("перерыв");
+        return FString::Printf(TEXT("K • рабочий • %s • решение через %.0f с • еда %.1f кг • очки дня %lld/%lld"),
+            Reason,S.NextDecisionS-S.ShiftS,S.FoodKg,S.Spent,int64(WorldSimNative::WsAgentBudgetApPerDay));
+    }
     const TCHAR* Mode=bWorkshopFault?TEXT("ошибка"):bManual?(HaulRemainingS()>0.?TEXT("K для доставки"):TEXT("вручную")):!S.Enabled?TEXT("выкл."):!Lot?TEXT("ожидание сырья"):
         !bAssembled?TEXT("закрепите обе опоры T"):!S.Working?TEXT("перерыв"):bRemote?TEXT("удалённо"):TEXT("в работе");
     if(S.CastIndex!=INDEX_NONE && S.Enabled && (S.HaulStage==0 || S.HaulStage==3))
     {
         const TCHAR* State=!bAssembled?TEXT("закрепите опоры"):!S.Working?TEXT("перерыв"):TEXT("рабочий");
-        return FString::Printf(TEXT("Литьё • %s • %.1f / %.1f с • %s"),State,S.CastWorkedS,S.CastDurationS,*MoldNotice);
+        return FString::Printf(TEXT("Литьё • %s • %s • %.1f / %.1f с • %s"),State,*MoldStatus(),S.CastWorkedS,S.CastDurationS,*MoldNotice);
     }
     if(S.CastIndex!=INDEX_NONE && !S.Enabled)
-        return FString::Printf(TEXT("Литьё • %.1f / %.1f с • удерживайте запятую • ] отменить"),
+        return FString::Printf(TEXT("Литьё • %s • %.1f / %.1f с • удерживайте запятую • ] отменить"),*MoldStatus(),
             S.CastWorkedS,S.CastDurationS);
     const double Travel=HaulRemainingS();
     if(Travel<=0. && Lot && bAssembled && (S.Enabled || bManual) && !bWorkshopFault &&
         WorkshopRate(nullptr)==0.) return TEXT("Мастерская • время на верстаке остановлено");
     if(Lot && Travel>0. && S.Enabled && bAssembled && !bWorkshopFault)
         return FString::Printf(TEXT("K • %s • %s • %s %.3f кг • осталось %.1f с пути"),
-            Mode,S.HaulStage==2?TEXT("несёт сырьё"):TEXT("идёт за сырьём"),*Lot->Material.ToString(),Lot->DustKg,Travel);
+            Mode,S.HaulStage==2?TEXT("везёт сырьё"):TEXT("едет за сырьём"),*Lot->Material.ToString(),Lot->DustKg,Travel);
     return FString::Printf(TEXT("K • мастерская %s • партий %d/%d • %s • просеяно %.3f кг • фасовка %.3f/%.3f кг"),
         Mode,S.Cursor,Cuts.Num(),Lot?*Lot->Material.ToString():TEXT("—"),S.ScreenedKg,S.PackedKg,Lot?Lot->DustKg:0.);
 }

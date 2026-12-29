@@ -17,6 +17,7 @@
 #include "Materials/MaterialProfile.h"
 #include "Materials/MaterialStateComponent.h"
 #include "Materials/MaterialStatePresentationComponent.h"
+#include "NiagaraSystem.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
 #include "Runes/RuneBuoyancyComponent.h"
 #include "Runes/RuneMatrix.h"
@@ -187,6 +188,9 @@ bool FFluidGameCastWaterSplashTest::RunTest(const FString& Parameters)
     URunePhysicsComponent* Physics = URunePhysicsComponent::AddToActor(Water, EMaterialType::Water, 0.5f);
     if (!TestNotNull(TEXT("material"), Material) || !TestNotNull(TEXT("rune physics"), Physics)) { return false; }
     Presentation->EnableWaterCastReaction();
+
+    if(!TestNotNull(TEXT("water splash asset resolves"),Presentation->WaterSplashEffect.LoadSynchronous()) ||
+       !TestNotNull(TEXT("water steam asset resolves"),Presentation->WaterSteamEffect.LoadSynchronous())) return false;
 
     // --- Fire cast: splash + steam Niagara, water heats (enthalpy path). ---
     FRune Fehu; Fehu.Id = ERuneId::Fehu; Fehu.Magnitude = 1.f;

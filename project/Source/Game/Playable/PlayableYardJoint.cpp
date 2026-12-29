@@ -1,7 +1,11 @@
 #include "Playable/PlayableLabDirector.h"
 #include "Playable/PlayableYardSave.h"
+#include "Data/MaterialData.h"
 #include "SMS/SmsConnectivity.h"
 #include "SMS/SmsYardResponse.h"
+#include "SMS/SmsSection3D.h"
+#include "Runes/GravityWellActor.h"
+#include "EngineUtils.h"
 #include "Materials/MaterialStateComponent.h"
 #include "Physics/PhysicalUnits.h"
 #include "World/TerraWorldFrame.h"
@@ -33,7 +37,7 @@ namespace PlayableJoint
     // Yard members are rectangular timbers. Deck spans local Y, blocks span X.
     // Read the Chaos reaction, never apply a second force or create fragments.
     static bool LostSection(UPrimitiveComponent* RootBody,bool Deck,const FVector& TorqueUE,
-        const FVector& ForceUE,double ExtraNm,double ExtraN,double& Ratio)
+        const FVector& ForceUE,double ExtraNm,double ExtraN,double& Ratio,double SectionPa=0.)
     {
         if(!RootBody || !RootBody->GetOwner()) return true;
         const auto* State=RootBody->GetOwner()->FindComponentByClass<UMaterialStateComponent>();
@@ -41,21 +45,28 @@ namespace PlayableJoint
         if(State->GetPhase()!=EMaterialPhase::Solid || State->Profile.SolidFraction<=0.f) return true;
         const double Strength=State->Profile.GetTensileStrengthPa();
         if(!(Strength>0.)) return false;
-        const FVector Size=RootBody->CalcBounds(FTransform::Identity).BoxExtent*2.*PhysicalUnits::MPerCm;
+        const FVector Size=RootBody->CalcBounds(FTransform::Identity).BoxExtent*
+            RootBody->GetComponentScale().GetAbs()*2.*PhysicalUnits::MPerCm;
         const double B=Deck?Size.X:Size.Y;
         const double H=Size.Z;
         if(B<=0 || H<=0) return false;
         const FVector Moment=RootBody->GetComponentQuat().UnrotateVector(TorqueUE)/PhysicalUnits::Cm2PerM2;
         const double Flat=FMath::Abs(Deck?Moment.X:Moment.Y);
         const double Edge=FMath::Abs(Moment.Z);
-        const double BendingPa=6.*((Flat+ExtraNm)/(B*H*H)+Edge/(H*B*B));
         const FVector Force=RootBody->GetComponentQuat().UnrotateVector(ForceUE)*PhysicalUnits::MPerCm;
-        const double CrossForce=Deck?Force.X:Force.Y;
-        // Rectangular section: maximum shear is at the neutral axis.
-        // Pure shear gives equal positive and negative principal stresses.
-        const double ShearPa=1.5*(FMath::Sqrt(CrossForce*CrossForce+Force.Z*Force.Z)+ExtraN)/(B*H);
-        const double ThermalPa=State->GetThermalShockStressPa();
-        const double Utilization=FMath::Max3(BendingPa,ThermalPa,ShearPa)/Strength;
+        SmsNative::FRectangularLoad Load;
+        Load.WidthM=B;
+        Load.HeightM=H;
+        Load.AxialN=Deck?Force.Y:Force.X;
+        Load.TransverseN=std::hypot(Deck?Force.X:Force.Y,Force.Z)+ExtraN;
+        Load.FlatNm=Flat+ExtraNm;
+        Load.EdgeNm=Edge;
+        Load.TwistNm=Deck?Moment.Y:Moment.X;
+        Load.ThermalPa=State->GetThermalShockStressPa();
+        Load.IndependentEstimatePa=SectionPa;
+        SmsNative::FSectionStress Stress;
+        if(!SmsNative::SmsSectionEnvelope(Load,Stress)) return false;
+        const double Utilization=Stress.PeakPa/Strength;
         Ratio=FMath::Max(Ratio,Utilization);
         return Utilization>1.;
     }
@@ -159,6 +170,30 @@ void APlayableLabDirector::UpdateYardJoints()
     {
         Links->DeckLoadKg=Links->DeckUtilization=0.;
         Links->DeflectionMm=-1.;
+        Links->DeckTensionPa=Links->DeckTidePa=Links->DeckLoadN=0.;
+        FVector StockGravity(0.,0.,GetWorld()->GetGravityZ()*PhysicalUnits::MPerCm);
+        if(const auto* DeckBody=PlayableJoint::Root(YardDeck.Get()); DeckBody &&
+            (YardJoints[0].IsValid() || YardJoints[1].IsValid()))
+        {
+            // Differential acceleration at the two half-span mass centers.
+            // Common acceleration cancels. No extra impulse is sent to Chaos.
+            const auto Axis=DeckBody->GetComponentTransform().GetUnitAxis(EAxis::Y);
+            const auto Center=DeckBody->GetCenterOfMass();
+            const auto HalfSize=DeckBody->CalcBounds(FTransform::Identity).BoxExtent*
+                DeckBody->GetComponentScale().GetAbs();
+            const FVector Offset=Axis*(.5*HalfSize.Y);
+            double Axial=0.;
+            for(TActorIterator<AGravityWellActor> It(GetWorld());It;++It)
+            {
+                if(It->IsHidden()) continue;
+                StockGravity+=It->BodyAccelerationAt(Center);
+                Axial+=FVector::DotProduct(Axis,It->BodyAccelerationAt(Center+Offset)-
+                    It->BodyAccelerationAt(Center-Offset));
+            }
+            const double Area=4.*HalfSize.X*HalfSize.Z/PhysicalUnits::Cm2PerM2;
+            if(Area>0. && Axial>0.)
+                Links->DeckTidePa=DeckBody->GetMass()*Axial/(4.*Area);
+        }
         const int32 Cursor=Links->Workshop.Cursor;
         // The feed and reserved mold rest on the table. Packed stock is on the
         // floor, and cargo in transit already participates in carrier mass.
@@ -179,7 +214,8 @@ void APlayableLabDirector::UpdateYardJoints()
             if(Span>1.e-3 && North*South<=0. && Kg>0. && FMath::IsFinite(Kg))
             {
                 Links->DeckLoadKg=Kg;
-                const double Weight=Kg*FMath::Abs(GetWorld()->GetGravityZ()*Pose.GetUnitAxis(EAxis::Z).Z)*PhysicalUnits::MPerCm;
+                const double Weight=Kg*FMath::Max(0.,-FVector::DotProduct(StockGravity,Pose.GetUnitAxis(EAxis::Z)));
+                Links->DeckLoadN=Weight;
                 ExtraN[0]=Weight*FMath::Abs(South)/Span;
                 ExtraN[1]=Weight*FMath::Abs(North)/Span;
                 ExtraNm=ExtraN[0]*FMath::Abs(North)*PhysicalUnits::MPerCm;
@@ -188,7 +224,8 @@ void APlayableLabDirector::UpdateYardJoints()
                     if(!Links->DeckResponse) Links->DeckResponse=MakeShared<SmsNative::FSmsYardResponse>();
                     auto& Beam=*Links->DeckResponse;
                     const auto* Top=PlayableJoint::Root(YardDeck.Get());
-                    const FVector Size=Top->CalcBounds(FTransform::Identity).BoxExtent*2.*PhysicalUnits::MPerCm;
+                    const FVector Size=Top->CalcBounds(FTransform::Identity).BoxExtent*
+                        Top->GetComponentScale().GetAbs()*2.*PhysicalUnits::MPerCm;
                     if(Beam.Resolve(Span*PhysicalUnits::MPerCm,Size.Z,Size.X,
                         Mat->Profile.GetYoungModulusPa(),FMath::Abs(North)/Span))
                     {
@@ -215,7 +252,8 @@ void APlayableLabDirector::UpdateYardJoints()
         Joint->GetConstraintForce(Reaction,Torque);
         if(Torque.ContainsNaN() || Reaction.ContainsNaN()) continue;
         double Ratio=0.;
-        const bool TopFailed=PlayableJoint::LostSection(Deck,true,Torque,Reaction,ExtraNm,ExtraN[I],Ratio);
+        const double SectionPa=Links?FMath::Max(Links->DeckTensionPa,Links->DeckTidePa):0.;
+        const bool TopFailed=PlayableJoint::LostSection(Deck,true,Torque,Reaction,ExtraNm,ExtraN[I],Ratio,SectionPa);
         const bool BaseFailed=PlayableJoint::LostSection(Support,false,Torque,Reaction,0.,ExtraN[I],Ratio);
         if(Links) Links->DeckUtilization=FMath::Max(Links->DeckUtilization,Ratio);
         if(TopFailed || BaseFailed)
@@ -265,7 +303,8 @@ void APlayableLabDirector::ToggleYardJoint()
 
 bool APlayableLabDirector::SaveYard()
 {
-    if (bYardLoadFailed || !FParse::Param(FCommandLine::Get(), TEXT("TerraBuildYard"))) return false;
+    if (bYardLoadFailed || (!FTerraWorldFrame::Get(GetWorld()) &&
+        !FParse::Param(FCommandLine::Get(), TEXT("TerraBuildYard")))) return false;
     UpdateYardJoints();
     auto* Save = NewObject<UPlayableYardSave>();
     Save->Version = 1;
@@ -309,8 +348,13 @@ bool APlayableLabDirector::LoadYard()
     for (int32 I=0; I<3; ++I)
     {
         const auto& R = Save->Parts[I];
+        // A saved timber owns its catalog identity, including after catalog expansion.
+        const auto* Wood = UMaterialLabFixture::FindDataById(R.MaterialId);
         if (R.BodyId != FName(*FString::Printf(TEXT("Timber%d"), I)) ||
-            R.MaterialId != UMaterialLabFixture::FirstWoodId()) return Abort();
+            !Wood || Wood->MaterialType != EMaterialType::Wood ||
+            R.Parts.Num()!=1 || R.Parts[0].MaterialId!=R.MaterialId ||
+            R.Fields.Num()!=1 || R.Fields[0].Entries.Num()!=1 ||
+            R.Fields[0].Entries[0].CatalogId!=R.MaterialId) return Abort();
         AActor* A = ZoneBodyRestore::SpawnYard(GetWorld(), R);
         *Out[I] = A;
         auto* P = PlayableJoint::Root(A);

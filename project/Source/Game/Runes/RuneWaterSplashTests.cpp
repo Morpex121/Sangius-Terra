@@ -173,6 +173,19 @@ bool FWaterSplashPresenterNoPresenterTest::RunTest(const FString& Parameters)
     TestNull(TEXT("null presenter: nothing created"), Bridge->GetSplashPresenter());
 
     Bridge->ReleaseSplashParticles(10);
+    Bridge->SetSplashPressure(2);
+    Bridge->WakeOnBody(W,FVector::ZeroVector,500.f);
+    TestEqual(TEXT("quarter strength rounds up"),Bridge->GetActiveFluidParticleCount(),3);
+    Bridge->TickFluidLod(.5f);
+    Bridge->WakeOnBody(W,FVector::ZeroVector,500.f);
+    TestEqual(TEXT("two age groups"),Bridge->GetActiveFluidParticleCount(),6);
+    Bridge->TickFluidLod(.5f);
+    TestEqual(TEXT("only first grant expires"),Bridge->GetActiveFluidParticleCount(),3);
+    Bridge->TickFluidLod(1.f);
+    TestEqual(TEXT("all automatic grants expire"),Bridge->GetActiveFluidParticleCount(),0);
+    Bridge->WakeOnBody(W,FVector::ZeroVector,500.f);
+    TestEqual(TEXT("stale GPU sample releases pressure"),Bridge->GetActiveFluidParticleCount(),10);
+    Bridge->ReleaseSplashParticles(10);
     return true;
 }
 

@@ -63,7 +63,9 @@ public:
     enum class EZoneLoadStatus : uint8 { Missing, Loaded, UnsupportedVersion, Corrupt, Dirty };
     EZoneLoadStatus RestoreZoneEx(FName ZoneId);
     FTerraWorldFrame WorldFrame;
-    void WorldFrameCommitted(FName Id) { DirtyZones.Remove(Id); }
+    void WorldFrameCommitted(FName Id);
+    // Lightweight material and ancestry data only. Never publish these as bodies.
+    TArray<FZoneBodyRecord> GetBodyLineage(FName ZoneId) const;
     FName ZoneIdOverride;
     // Explicit, per-world legacy zone extension. Never widen the WMS envelope.
     bool bPersistStoneTargets = false;
@@ -72,6 +74,7 @@ public:
     bool AcceptsMineralRoot(FName ZoneId, FName BodyId, FName Material) const;
     FName ResolveZoneId() const;
     bool IsBodyDestroyed(FName ZoneId, FName BodyId) const;
+    bool TryGetBodyRecords(FName ZoneId,TArray<FZoneBodyRecord>& Out) const;
     TArray<FZoneBodyRecord> GetBodyRecords(FName ZoneId) const;
     const FZoneBodyRecord* FindBodyRecord(FName ZoneId,FName BodyId) const;
     bool IsSnapshotApplied(FName ZoneId) const { return AppliedZones.Contains(ZoneId); }
@@ -101,7 +104,9 @@ private:
     // member is enough, nothing to GC. Disk slots intentionally outlive this
     // map — that is the whole point of the persistence gate.
     TMap<FName, TArray<FZoneChangeRecord>> ZoneChanges;
-    TMap<FName, TMap<FName, FZoneBodyRecord>> ZoneBodies;
+    mutable TMap<FName, TMap<FName, FZoneBodyRecord>> ZoneBodies;
+    mutable TMap<FName,int64> ColdGeometry;
+    bool EnsureGeometry(FName ZoneId) const;
     TMap<FName, TMap<FName, FBodyStateContainer>> LegacyBodies;
     TSet<FName> AppliedZones, DirtyZones, QuarantinedZones;
     TMap<FName, uint32> LoadedHashes;

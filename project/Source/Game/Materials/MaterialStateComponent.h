@@ -68,6 +68,13 @@ public:
     UFUNCTION(BlueprintCallable, Category="Thermal")
     void ApplyHeatEnergy(float DeltaJoules);
 
+    // Signed rounding remainder in J, shared by contact and electrical exchange.
+    UPROPERTY() double JouleCarryJ=0.;
+    // Stable world identity for contacts without enrolling fixtures as zone resources.
+    FName ExchangeBodyId=NAME_None;
+    bool CanExchangeHeat(double Joules) const;
+    void ExchangeHeatJ(double Joules);
+
     // FIELD-RES-1: объёмный равномерный депозит при полном охвате поля —
     // оба узла (поверхность и ядро) получают равный ΔT, σ = 0.
     UFUNCTION(BlueprintCallable, Category="Thermal")

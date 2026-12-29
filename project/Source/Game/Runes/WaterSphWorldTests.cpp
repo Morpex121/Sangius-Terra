@@ -56,6 +56,76 @@ bool FTerraLiquidFrameRoundTrip::RunTest(const FString&)
     }
     return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraFreeSurfacePressure,"Game.Water.TerraFreeSurfacePressure",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraFreeSurfacePressure::RunTest(const FString&)
+{
+    WaterSph::FCore Open;
+    WaterSph::FVolume Basin;
+    Basin.Bounds=FBox(FVector(-100.),FVector(100.));
+    Basin.MassKg=20.;
+    Open.SetVolume(Basin);
+    Open.Params.GravityCmS2=0.f;
+    Open.Params.Viscosity=0.f;
+    for(int32 I=0;I<2;++I)
+        if(!Open.AddLatticeGrain(FVector(3.*I,0.,0.),FVector::ZeroVector,2.f,WaterSph::ETier::LocalActive))
+            return false;
+    WaterSph::FCore Isolated=Open;
+    Open.SetBoundary(Basin.Bounds);
+    Open.ComputeDensityPressure();
+    Isolated.ComputeDensityPressure();
+    const auto& Surface=Open.GetParticles()[0];
+    const auto& Reference=Isolated.GetParticles()[0];
+    TestTrue(TEXT("same underfilled kernel"),Surface.DensityKgM3==Reference.DensityKgM3 &&
+        Surface.DensityKgM3<Open.Params.RestDensityKgM3);
+    TestTrue(TEXT("only the open surface releases tension"),Surface.PressurePa==0.f && Reference.PressurePa<0.f);
+    Open.StepForces(.001f);
+    TestTrue(TEXT("no spurious attraction"),Open.GetParticles()[0].Vel.IsZero() && Open.GetParticles()[1].Vel.IsZero());
+    for(int32 I=0;I<8;++I)
+        if(!Open.AddLatticeGrain(FVector((I&1)?.5:-.5,(I&2)?.5:-.5,(I&4)?.5:-.5),
+            FVector::ZeroVector,2.f,WaterSph::ETier::LocalActive)) return false;
+    Open.ComputeDensityPressure();
+    TestTrue(TEXT("compression remains positive"),Open.GetParticles()[0].PressurePa>0.f);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraRestReaction,"Game.Water.TerraRestReaction",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraRestReaction::RunTest(const FString&)
+{
+    for(bool Supported:{false,true})
+    {
+        WaterSph::FCore C;
+        WaterSph::FVolume V;
+        const FVector Origin(100000.,0.,0.);
+        V.Bounds=FBox(Origin+FVector(-100.,-100.,0.),Origin+FVector(100.));
+        V.MassKg=20.;
+        C.SetVolume(V);
+        C.SetBoundary(V.Bounds);
+        C.Params.bViscousBed=true;
+        const FVector Position=Origin+FVector(0.,0.,Supported?2.:12.);
+        if(!C.AddLatticeGrain(Position,FVector(0.,.5,0.),2.f,WaterSph::ETier::LocalActive)) return false;
+        const auto Before=C.GetParticles()[0];
+        const FVector Impulse=Before.Vel*(.01*Before.MassKg);
+        const FVector Moment=FVector::CrossProduct(Position*.01,Impulse);
+        const double K=.00005*Before.MassKg*Before.Vel.SizeSquared();
+        for(int32 I=0;I<C.Params.SleepCooldownFrames+C.Params.SleepFramesRequired+1;++I)
+            C.StepSleep(C.Params.FixedDtS);
+        if(!Supported)
+        {
+            TestEqual(TEXT("no bottom reaction in free water"),C.BedDissipationJ(),0.);
+            TestEqual(TEXT("unsupported angular momentum retained"),C.ParticleCount(),1);
+            continue;
+        }
+        TestEqual(TEXT("supported cell returns to rest"),C.ParticleCount(),0);
+        TestTrue(TEXT("mass retained"),FMath::Abs(C.GetVolume().MassKg-20.-Before.MassKg)<1.e-10);
+        TestTrue(TEXT("reaction closes linear and angular budgets"),
+            C.BedMomentumKgMS().Equals(Impulse,1.e-12) && C.BedAngularMomentumKgM2S().Equals(Moment,1.e-12));
+        TestTrue(TEXT("one heat credit"),FMath::Abs(C.BedDissipationJ()-K)<1.e-12 && C.SleepResidualJ()==0.);
+    }
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraBedExchange,"Game.Water.TerraBedExchange",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FTerraBedExchange::RunTest(const FString&)

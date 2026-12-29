@@ -8,6 +8,9 @@
 // RunePhysicsTestRoom.cpp.
 
 #include "RuneCasterComponent.h"
+#include "Magic/CanonicalSpells.h"
+#include "World/TerraWorldFrame.h"
+#include "Physics/EMNetworkSubsystem.h"
 #include "DrawDebugHelpers.h"
 #include "Misc/AutomationTest.h"
 #include "Misc/PackageName.h"
@@ -149,7 +152,7 @@ namespace
     // dispatch; voxel terrain scatters itself; Indestructible shells refuse.
     // Returns true only when shards were actually produced (the source is
     // retired — hidden, simulation stopped — exactly then, never on refusal).
-    bool UnivFractCutTarget(AActor* Target, const FVector& HitPoint, const FVector& AimDirection, float Resonance, TArray<AActor*>& NewPieces)
+    bool UnivFractCutTarget(AActor* Target, const FVector& HitPoint, const FVector& AimDirection, float Resonance, TArray<AActor*>& NewPieces, float TollUnits)
     {
         if (!Target || Target->IsHidden() || Target->ActorHasTag(FName(TEXT("Indestructible"))))
         {
@@ -180,7 +183,15 @@ namespace
             Aim = FVector::ForwardVector;
         }
         const FVector Point = HitPoint.IsNearlyZero() ? Target->GetActorLocation() : HitPoint;
-        if (SliceRouter::TrySlice(Target, Point, Aim, Resonance, nullptr, &NewPieces)) return true;
+        // The procedural cut shares the price of this hit. Propagation
+        // charges that toll once, never a second debit for the fragments.
+        SliceRouter::FCutWork Work;
+        Work.LimitJ=double(FMath::Min(TollUnits,RunePhysicsTuning::CastEnergyBudget(Resonance)))*
+            RunePhysicsTuning::CastEnergyJoulesPerUnit;
+        auto* Request=FTerraWorldFrame::Get(Target->GetWorld())?&Work:nullptr;
+        if(Request && (!(Work.LimitJ>=0.) || !FMath::IsFinite(Work.LimitJ))) return false;
+        if (SliceRouter::TrySlice(Target, Point, Aim, Resonance, nullptr, &NewPieces,Request)) return true;
+        if(Work.bRejected) return false;
         if (SliceRouter::IsProcedural(Target)) return false;
         FractureGC::FRuneGcCutResult Cut;
         const int32 Spawned = FractureGC::FractureGCProductionFracture(Target, Point, Aim, 4, &Cut);
@@ -364,6 +375,11 @@ bool URuneCasterComponent::ApplyWorldThermalEffects(
 
 bool URuneCasterComponent::CastAtCursor()
 {
+    if(const auto* Scene=FTerraWorldFrame::Get(GetWorld()); Scene && !Scene->CanSimulate())
+    {
+        OnCastFeedback.Broadcast(false,ERuneId::Fehu,0,nullptr,TEXT("World state unavailable"),FVector::ZeroVector);
+        return false;
+    }
     OnCastRequested.Broadcast();
     const auto NotifyCast = [this](bool bAccepted, ERuneId InLead, int32 InLength,
         AActor* InHitActor, const FString& InReason, const FVector& InHitPos)
@@ -622,7 +638,17 @@ bool URuneCasterComponent::CastAtCursor()
         (LeadRune == ERuneId::TheOne || LeadRune == ERuneId::Cosmos) &&
         Hit.GetActor()->IsA<AStTerrainLakeVolume>() &&
         FParse::Param(FCommandLine::Get(), TEXT("TerraFord"));
-    const FRuneCastOutcome Outcome = bFordField ? FRuneCastOutcome{} :
+    // The registered two-rune Lightning recipe is a current source. Avoid
+    // simultaneous Fehu heating, secondary thermal hits and a second payment.
+    const auto* Bolt=Chain.Num()==2 && Resonance && FTerraWorldFrame::Get(GetWorld())
+        ? FCanonicalSpells::FindSpell(TEXT("Lightning")) : nullptr;
+    auto* Circuit=Bolt ? GetWorld()->GetSubsystem<UEMNetworkSubsystem>() : nullptr;
+    const bool bBolt=Circuit && Bolt->Chain.Num()==2 && Bolt->Magnitude>0.f &&
+        Bolt->Chain[0]==Chain[0].Id && Bolt->Chain[1]==Chain[1].Id &&
+        URuneEffectSolver::ValidateChain(Chain) && FMath::Min(Chain[0].Magnitude,Chain[1].Magnitude)>0.f &&
+        Circuit->AcceptsCurrent(Hit.GetActor()) && Hit.GetActor()->HasAuthority() &&
+        !Hit.GetActor()->ActorHasTag(TEXT("Indestructible"));
+    const FRuneCastOutcome Outcome = (bFordField || bBolt) ? FRuneCastOutcome{} :
         PenCastApplyHit(Hit.GetActor(), Chain, Context);
     if (IsValid(TraceMaterial))
     {
@@ -630,7 +656,7 @@ bool URuneCasterComponent::CastAtCursor()
             *GetNameSafe(Hit.GetActor()), int32(LeadRune), TraceMaterial->MassKg, BeforeK,
             TraceMaterial->Profile.Temperature_K, TraceMaterial->Profile.InternalEnergy_J - BeforeJ);
     }
-    bWorldEffect |= ApplyWorldThermalEffects(Chain, Context, Hit.GetActor());
+    if(!bBolt) bWorldEffect |= ApplyWorldThermalEffects(Chain, Context, Hit.GetActor());
     // OWNER universal fracture: a lead CUT rune (Claw, RuneCutMapping) shatters
     // the aimed object directly into source-mesh shards — the most reachable
     // fracture path (no thermal shock / pre-heated fixture required). Runs AFTER
@@ -640,9 +666,16 @@ bool URuneCasterComponent::CastAtCursor()
     // A penetrating cast pays per original object. Its freshly cut pieces
     // are eligible targets only for subsequent casts, even in this frame.
     TArray<AActor*> InitialCutPieces;
-    const bool bCutFractured = RuneCutMapping::IsCutRune(Chain[0].Id)
-        && UnivFractCutTarget(Hit.GetActor(), Hit.ImpactPoint, Context.CastDirection, CosmicResonance, InitialCutPieces);
-    const bool bCast = Outcome.AnyEffect() || bWorldEffect || bCutFractured;
+    bool bCutFractured=false;
+    if(RuneCutMapping::IsCutRune(Chain[0].Id))
+    {
+        const auto* CutData=URuneDataRegistry::GetRuneData(Chain[0].Id);
+        const float Toll=RunePhysicsTuning::RuneCastEnergyCost(
+            CutData?CutData->Element:EElement::None,PenCastTargetProfile(Hit.GetActor()));
+        bCutFractured=UnivFractCutTarget(Hit.GetActor(),Hit.ImpactPoint,Context.CastDirection,
+            CosmicResonance,InitialCutPieces,Toll);
+    }
+    const bool bCast = bBolt || Outcome.AnyEffect() || bWorldEffect || bCutFractured;
     // LOG-44 rework diagnostic: trace production casts in the PIE log.
     UE_LOG(LogTemp, Display, TEXT("RUNECAST hit=%s lead=%d n=%d effect=%d state=%d gravity=%d death=%d space=%d impact=%s"),
         Hit.GetActor() ? *Hit.GetActor()->GetName() : TEXT("none"),
@@ -674,6 +707,12 @@ bool URuneCasterComponent::CastAtCursor()
             }
         }
 
+        if(bBolt && !FCanonicalSpells::InjectLightning(Hit.GetActor(),
+            FMath::Min(Chain[0].Magnitude,Chain[1].Magnitude)/Bolt->Magnitude))
+        {
+            NotifyCast(false,LeadRune,Chain.Num(),Hit.GetActor(),TEXT("Circuit disconnected"),Hit.ImpactPoint);
+            return false;
+        }
         LastCastSpeed = PendingCastSpeed;
         Loadout->ClearChain();
         ShowDirectImpact(Chain[0].Id);
@@ -697,7 +736,7 @@ bool URuneCasterComponent::CastAtCursor()
         // targets using a separate energy budget derived from resonance. Runs once,
         // AFTER the single-target admission/payment above; it never re-pays or
         // re-applies to the first hit and never depletes resonance (LOG-43).
-        PropagateCastAlongPath(Chain, CamLoc, CamRot.Vector(), Hit.GetActor(), Hit.ImpactPoint, Resonance, &InitialCutPieces);
+        if(!bBolt) PropagateCastAlongPath(Chain, CamLoc, CamRot.Vector(), Hit.GetActor(), Hit.ImpactPoint, Resonance, &InitialCutPieces);
     }
 
     NotifyCast(bCast, Chain[0].Id, Chain.Num(), Hit.GetActor(),
@@ -792,7 +831,7 @@ int32 URuneCasterComponent::PropagateCastAlongPath(
         // target on the aim path is shattered into source-mesh shards, priced by
         // the SAME energy budget as the school effect (already deducted above).
         const bool bPenCut = RuneCutMapping::IsCutRune(Chain[0].Id)
-            && UnivFractCutTarget(Target, Hit.ImpactPoint, Dir, ResonanceValue, AdditionalCutPieces);
+            && UnivFractCutTarget(Target, Hit.ImpactPoint, Dir, ResonanceValue, AdditionalCutPieces,Cost);
         if (!AdditionalCutPieces.IsEmpty())
         {
             Params.AddIgnoredActors(AdditionalCutPieces);
@@ -840,6 +879,7 @@ bool URuneCasterComponent::IsRoomCasterAuthorityActive() const
 bool URuneCasterComponent::BeginRoomReservation(
     ARunePhysicsTestRoom& Room, ARunePhysicsTestItem& Item, const TArray<FRune>& Chain)
 {
+    if(const auto* Scene=FTerraWorldFrame::Get(GetWorld()); Scene && !Scene->CanSimulate()) return false;
     if (RoomReservationId || !IsRoomCasterAuthorityActive() || !Loadout)
     {
         return false;

@@ -295,6 +295,15 @@ void AGravityWellActor::BeginPlay()
     }
 }
 
+FVector AGravityWellActor::BodyAccelerationAt(const FVector& PointCm) const
+{
+    const FVector Offset=GetActorLocation()-PointCm;
+    const float Distance=Offset.Size();
+    if(Distance<1.f || Distance>FMath::Max(RadiusCm,RuneWellPullMinRadiusCm)) return FVector::ZeroVector;
+    const float R=Distance*.01f;
+    return Offset.GetSafeNormal()*FMath::Max(Mu/FMath::Max(R*R,.25f),RuneWellPullMinAccelMs2);
+}
+
 void AGravityWellActor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
@@ -314,12 +323,8 @@ void AGravityWellActor::Tick(float DeltaSeconds)
         const float DistCm = ToCenter.Size();
         if (DistCm < 1.f || DistCm > FMath::Max(RadiusCm, RuneWellPullMinRadiusCm)) { continue; }
         const float DistM = DistCm * 0.01f;
-        // Mu/r^2 with a friction-beating floor: without it, bodies more than a
-        // few metres out never overcame ground friction and the well read as
-        // "does nothing" in the owner playtest. Direction stays toward centre.
-        const float AccelMs2 = FMath::Max(Mu / FMath::Max(DistM * DistM, 0.25f), RuneWellPullMinAccelMs2);
-        // bVelChange consumes cm/s directly. Gravity accelerates all masses equally.
-        const FVector DeltaVelocity = ToCenter.GetSafeNormal() * (AccelMs2 * DeltaSeconds * 100.f);
+        // Use the same regularized field for rigid motion and section loads.
+        const FVector DeltaVelocity = BodyAccelerationAt(Prim->GetComponentLocation())*(DeltaSeconds*100.f);
         // A single kick can move a small rigid body across a whole terrain triangle.
         // Keep CCD for its subsequent ballistic travel, even when it leaves this well.
         if ((Prim->IsA<UStaticMeshComponent>() || Prim->IsA<UProceduralMeshComponent>()) &&

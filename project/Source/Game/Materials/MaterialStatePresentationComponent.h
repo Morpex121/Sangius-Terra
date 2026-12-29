@@ -160,7 +160,7 @@ private:
     // fire/ice/molten/fluid setters above).
     void HandleWaterCastObserved(const FRuneCastObservation& Observed);
     void SpawnWaterTransient(const TSoftObjectPtr<UNiagaraSystem>& Effect, const FVector& WorldLocation,
-                             float Scale, float LifetimeSeconds, bool bSteam);
+                             float Scale, float LifetimeSeconds, bool bSteam, int32 Units=0);
     void TickWaterTransients(float DeltaSeconds);
     void CleanupWaterTransients();
 
@@ -176,6 +176,16 @@ private:
     FDelegateHandle WaterCastHandle;
     bool bWaterCastBound = false;
     int32 WaterImpactCount = 0;
+    TSharedPtr<struct FStreamableHandle> WaterEffectsLoad;
+    struct FPendingWaterEffect
+    {
+        FVector Position=FVector::ZeroVector;
+        float RemainingS=0.f;
+        float Scale=1.f;
+        int32 Units=0;
+    };
+    FPendingWaterEffect PendingSpray;
+    FPendingWaterEffect PendingSteam;
 
     UPROPERTY(Transient)
     TObjectPtr<UMaterialStateComponent> Material;

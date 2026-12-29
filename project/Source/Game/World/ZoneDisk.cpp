@@ -68,6 +68,66 @@ static bool ValidRows(const UZoneSaveGame& Save, const TArray<FZoneChangeRecord>
 }
 }
 
+void UZoneStateSubsystem::WorldFrameCommitted(FName Id)
+{
+    DirtyZones.Remove(Id);
+    auto* Frame=FTerraWorldFrame::Get(GetWorld());
+    auto* Rows=ZoneBodies.Find(Id);
+    if(!Rows || Id!=ResolveZoneId() || !Frame || Frame->Writing() || !Frame->Valid() ||
+        Frame->Revision()<=0 || Frame->ZoneBytes().IsEmpty() || ColdGeometry.Contains(Id) ||
+        UWmsCopperRuntimeSubsystem::IsWmsActiveForWorld(GetWorld(),Id)) return;
+    int32 Released=0;
+    for(auto& Pair:*Rows)
+    {
+        auto& R=Pair.Value;
+        if(R.Parts.IsEmpty() || R.Fields.IsEmpty()) continue;
+        R.Parts.Empty();
+        R.Fields.Empty();
+        ++Released;
+    }
+    if(Released>0)
+    {
+        ColdGeometry.Add(Id,Frame->Revision());
+        UE_LOG(LogTemp,Display,TEXT("WORLD_COLD revision=%lld geometry_rows=%d"),Frame->Revision(),Released);
+    }
+}
+
+// Pin the same committed frame. No external slot read, actor recreation or
+// second persistence authority. Validate the entire family before publishing.
+bool UZoneStateSubsystem::EnsureGeometry(FName ZoneId) const
+{
+    const auto* Revision=ColdGeometry.Find(ZoneId);
+    if(!Revision) return true;
+    auto* Frame=FTerraWorldFrame::Get(GetWorld());
+    auto* Rows=ZoneBodies.Find(ZoneId);
+    if(!Rows || !Frame || !Frame->Valid() || Frame->Revision()!=*Revision ||
+       ZoneId!=ResolveZoneId() || Frame->ZoneBytes().Num()<32) return false;
+    TArray<uint8> Data=Frame->ZoneBytes();
+    uint32 Tail[2];
+    FMemory::Memcpy(Tail,Data.GetData()+Data.Num()-sizeof(Tail),sizeof(Tail));
+    Data.SetNum(Data.Num()-sizeof(Tail),EAllowShrinking::No);
+    if(Tail[1]!=ZoneDisk::Footer || Tail[0]!=ZoneDisk::Hash(Data)) return false;
+    auto* Saved=Cast<UZoneSaveGame>(UGameplayStatics::LoadGameFromMemory(Data));
+    if(!Saved || Saved->SchemaVersion!=2 || Saved->Zones.Num()!=1 ||
+        Saved->BodyRecords.Num()!=Rows->Num()) return false;
+    const auto* Entry=Saved->Zones.Find(ZoneId);
+    if(!Entry || !ZoneDisk::ValidRows(*Saved,Entry->Records)) return false;
+    for(const auto& P:*Rows)
+    {
+        const auto* R=Saved->BodyRecords.Find(P.Key);
+        if(!R || R->Role!=P.Value.Role || R->ParentId!=P.Value.ParentId ||
+           R->MaterialId!=P.Value.MaterialId || R->CutOrdinal!=P.Value.CutOrdinal) return false;
+    }
+    for(auto& P:*Rows)
+    {
+        auto& R=Saved->BodyRecords.FindChecked(P.Key);
+        P.Value.Parts=MoveTemp(R.Parts);
+        P.Value.Fields=MoveTemp(R.Fields);
+    }
+    ColdGeometry.Remove(ZoneId);
+    return true;
+}
+
 bool UZoneStateSubsystem::WriteZone(FName ZoneId)
 {
     if (ZoneId.IsNone() || QuarantinedZones.Contains(ZoneId) ||
@@ -90,11 +150,14 @@ bool UZoneStateSubsystem::WriteZone(FName ZoneId)
         if (!Expected || !FFileHelper::LoadFileToArray(Old,*Path) || *Expected != ZoneDisk::Hash(Old))
             return false; // never overwrite an unseen or externally modified slot
     }
+    if(!EnsureGeometry(ZoneId)) return false;
     UZoneSaveGame* Save = NewObject<UZoneSaveGame>();
     Save->SchemaVersion = 2;
     Save->Zones.Add(ZoneId).Records = GetZoneChanges(ZoneId);
     if (const auto* Rows = ZoneBodies.Find(ZoneId)) Save->BodyRecords = *Rows;
     if (const auto* Legacy = LegacyBodies.Find(ZoneId)) Save->Bodies = *Legacy;
+    Save->BodyRecords.KeySort(FNameLexicalLess());
+    Save->Bodies.KeySort(FNameLexicalLess());
     TArray<uint8> Bytes;
     if (!UGameplayStatics::SaveGameToMemory(Save,Bytes)) return false;
     const uint32 Tail[] = {ZoneDisk::Hash(Bytes),ZoneDisk::Footer};
@@ -141,11 +204,13 @@ UZoneStateSubsystem::EZoneLoadStatus UZoneStateSubsystem::RestoreZoneEx(FName Zo
     if (Frame)
     {
         TArray<FZoneBodyRecord> Rows;
+        Save->BodyRecords.KeySort(FNameLexicalLess());
         Save->BodyRecords.GenerateValueArray(Rows);
         if (!FTerraSystemLinks::Validate(*Frame,Rows)) return EZoneLoadStatus::Corrupt;
     }
     ZoneChanges.Add(ZoneId,Entry->Records);
-    ZoneBodies.Add(ZoneId,Save->BodyRecords);
+    ColdGeometry.Remove(ZoneId);
+    ZoneBodies.Add(ZoneId,MoveTemp(Save->BodyRecords));
     LegacyBodies.Add(ZoneId,Save->Bodies);
     LoadedHashes.Add(ZoneId,Fingerprint);
     QuarantinedZones.Remove(ZoneId);

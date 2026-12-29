@@ -24,6 +24,7 @@ public:
     bool CaptureWell(struct FTerraWellSave& Out) const;
     double LiquidMuM3S2() const { return Mu; }
     double LiquidReachCm() const { return RadiusCm; }
+    FVector BodyAccelerationAt(const FVector& PointCm) const;
 
     // Spawns a well at LocationCm pulling simulating bodies within RadiusCm.
     // Mu is the gravitational parameter (m^3/s^2); acceleration ~ Mu/r^2.

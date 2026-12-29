@@ -29,6 +29,8 @@ class GAME_API FCanonicalSpells
 public:
     static const TArray<FCanonicalSpell>& GetRegisteredSpells();
     static const FCanonicalSpell* FindSpell(FName SpellName);
+    // Shared by the canonical API and the already paid cursor dispatch.
+    static bool InjectLightning(AActor* Target,float Scale=1.f);
 
     /** Spends the canonical chain and evaluates it as a field cast for the supplied actor.
      *  Target (optional) receives targeted spell effects: Lightning injects a current

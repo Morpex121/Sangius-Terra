@@ -36,25 +36,31 @@ FString FTerraSystemLinks::ProcessingBlock(const FTerraCutReceipt& C,const AActo
 // craftexp/casting.py: whole-lot, closed thermal cycle in a 6 litre mold.
 // No liquid-density column: zero shrinkage. Refuse overflow, never discard mass.
 // An ideal external furnace and cooler exchange equal energy with the stock.
-bool FTerraSystemLinks::MoldCycle(const FTerraCutReceipt& C,double& FillM3,double& CycleJ)
+static bool TerraMoldPlan(const FTerraCutReceipt& C,double& VolumeOut,double& HeatOut,FMaterialProfile& P)
 {
     if(!(C.DustKg>0.) || !(C.DustJ>=0.) || C.DustByMaterialKg.Num()>1 ||
         (C.SolidFraction>=0. && C.SolidFraction<1.)) return false;
     FName Id=C.Material;
-    for(const auto& P:C.DustByMaterialKg)
+    for(const auto& Part:C.DustByMaterialKg)
     {
-        if(!(FMath::Abs(P.Value-C.DustKg)<=C.DustKg*1.e-9)) return false;
-        Id=P.Key;
+        if(!(FMath::Abs(Part.Value-C.DustKg)<=C.DustKg*1.e-9)) return false;
+        Id=Part.Key;
     }
     const auto* Data=UMaterialLabFixture::FindDataById(Id);
     if(!Data || Data->bDecomposesInsteadOfMelting || (Data->PhysicalType!=EMaterialType::Metal && Data->Category!=TEXT("Metal") &&
         Data->Category!=TEXT("Alloy") && Data->Category!=TEXT("MagicAlloy"))) return false;
-    const auto P=Data->ToProfile();
-    if(!(P.Density_kgm3>0.f && P.MeltingPoint_K>0.f && P.BoilingPoint_K>P.MeltingPoint_K &&
+    P=Data->ToProfile();
+    // A missing boiling plateau does not remove the liquid branch of the
+    // catalog enthalpy law. A contradictory positive boiling point is invalid.
+    if(!(P.Density_kgm3>0.f && P.MeltingPoint_K>0.f &&
+         (P.BoilingPoint_K==0.f || P.BoilingPoint_K>P.MeltingPoint_K) &&
          P.LatentHeatFusion_JPerKg>=0.f)) return false;
     const double Volume=C.DustKg/P.Density_kgm3;
     if(!(Volume>0. && Volume<=.006)) return false;
-    const float PourK=P.MeltingPoint_K+FMath::Min(10.f,.5f*(P.BoilingPoint_K-P.MeltingPoint_K));
+    // With no boiling data, limit the process to one kelvin above fusion.
+    // Do not infer a boiling point from iron or extrapolate a vapor state.
+    const float Superheat=P.BoilingPoint_K>0.f ? FMath::Min(10.f,.5f*(P.BoilingPoint_K-P.MeltingPoint_K)) : 1.f;
+    const float PourK=P.MeltingPoint_K+Superheat;
     const float Hot=P.EnthalpyJPerKgAtTemperature(PourK);
     float ActualK=0.f;
     EMaterialPhase Phase=EMaterialPhase::Solid;
@@ -63,8 +69,18 @@ bool FTerraSystemLinks::MoldCycle(const FTerraCutReceipt& C,double& FillM3,doubl
         !(C.DustJ<C.DustKg*P.EnthalpyJPerKgAtTemperature(P.MeltingPoint_K))) return false;
     const double Heat=C.DustKg*Hot-C.DustJ;
     if(!(Heat>0.) || !FMath::IsFinite(Heat)) return false;
+    VolumeOut=Volume;
+    HeatOut=Heat;
+    return true;
+}
+
+bool FTerraSystemLinks::MoldCycle(const FTerraCutReceipt& C,double& FillM3,double& CycleJ)
+{
+    FMaterialProfile Profile;
+    double Volume=0.,Heat=0.;
+    if(!TerraMoldPlan(C,Volume,Heat,Profile)) return false;
     using namespace CrossSystemCoupling;
-    FEnergyLedger Exchange;
+    CrossSystemCoupling::FEnergyLedger Exchange;
     if(Exchange.AddFlow(EFlowKind::Source,EEnergyCategory::Thermal,Heat,
         "workshop.furnace","metal","heat")!=CrossSystemCoupling::EStatus::Ok ||
        Exchange.AddFlow(EFlowKind::Sink,EEnergyCategory::Thermal,-Heat,
@@ -80,6 +96,38 @@ bool FTerraSystemLinks::MoldCycle(const FTerraCutReceipt& C,double& FillM3,doubl
 double FTerraSystemLinks::MoldSeconds(double M3,double HeatJ)
 {
     return M3/.0005+2.*HeatJ/100000.;
+}
+
+// The saved work clock is the only progress variable. Heating and cooling
+// are signed exchanges with an ideal external furnace and cooler.
+bool FTerraSystemLinks::MoldState(double& ExcessJ,float& TemperatureK,const TCHAR*& Stage) const
+{
+    const int32 I=Workshop.CastIndex;
+    if(!Cuts.IsValidIndex(I)) return false;
+    const auto& C=Cuts[I];
+    double M3=0.,Q=0.;
+    const double T=Workshop.CastWorkedS;
+    FMaterialProfile Profile;
+    if(!TerraMoldPlan(C,M3,Q,Profile) || !(T>=0. && T<Workshop.CastDurationS) ||
+        Workshop.CastDurationS!=MoldSeconds(M3,Q)) return false;
+    const double HeatS=Q/100000.;
+    const double CoolStart=HeatS+M3/.0005;
+    ExcessJ=FMath::Clamp(FMath::Min(T,Workshop.CastDurationS-T)*100000.,0.,Q);
+    EMaterialPhase Phase=EMaterialPhase::Solid;
+    Profile.GetStateFromEnthalpy(static_cast<float>((C.DustJ+ExcessJ)/C.DustKg),TemperatureK,Phase);
+    Stage=T<HeatS ? TEXT("нагрев") : T<CoolStart ? TEXT("заливка") : TEXT("охлаждение");
+    if(TemperatureK==Profile.MeltingPoint_K && Phase==EMaterialPhase::Solid)
+        Stage=T<HeatS ? TEXT("плавление") : TEXT("кристаллизация");
+    return FMath::IsFinite(TemperatureK) && Phase!=EMaterialPhase::Gas && Phase!=EMaterialPhase::Plasma;
+}
+
+FString FTerraSystemLinks::MoldStatus() const
+{
+    double Heat=0.;
+    float K=0.f;
+    const TCHAR* Stage=nullptr;
+    if(!MoldState(Heat,K,Stage)) return TEXT("форма недоступна");
+    return FString::Printf(TEXT("%s • %.1f K • +%.2f кДж"),Stage,K,Heat*.001);
 }
 
 FString FTerraSystemLinks::PrepareCast(const FVector& PlayerCm,const AActor* OperatorActor,double& V,double& Q) const

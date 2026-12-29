@@ -30,6 +30,8 @@ GAME_API int32 CutAndSpawn(UWorld* World, const SliceGeometry::FConvexPoly& Src,
 // cap sections sampled through the SAME field sampler, kerf chips + ledger dust.
 struct FSliceCutLedger
 {
+	bool bImpact=false;
+	double KineticBeforeJ=0., KineticAfterJ=0., CutLimitJ=-1.;
 	double MSrcKg = 0.0, MPiecesKg = 0.0, MKerfKg = 0.0, MChipsKg = 0.0, MDustKg = 0.0, MSumKg = 0.0;
 	double ESrcJ = 0.0, EPiecesJ = 0.0, EKerfJ = 0.0;
 	int32 ChipCount = 0;

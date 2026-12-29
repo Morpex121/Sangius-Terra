@@ -55,12 +55,26 @@ const FCanonicalSpell* FCanonicalSpells::FindSpell(FName SpellName)
     });
 }
 
+bool FCanonicalSpells::InjectLightning(AActor* Target,float Scale)
+{
+    if(!IsValid(Target) || !Target->GetWorld() || !(Scale>0.f) || !FMath::IsFinite(Scale)) return false;
+    auto* Network=Target->GetWorld()->GetSubsystem<UEMNetworkSubsystem>();
+    if(!Network || !Network->AcceptsCurrent(Target)) return false;
+    Network->InjectCurrent(Target,EMLightningImpulseAmperes*FMath::Min(Scale,1.f),EMLightningImpulseSeconds);
+    return true;
+}
+
 bool FCanonicalSpells::ApplyCanonicalSpell(AActor* Caster, FName SpellName, AActor* Target)
 {
     if (!IsValid(Caster)) return false;
     const FCanonicalSpell* Spell = FindSpell(SpellName);
     UResonanceComponent* Resonance = Caster->FindComponentByClass<UResonanceComponent>();
     if (!Spell || !Resonance) return false;
+    if(Spell->Name==TEXT("Lightning"))
+    {
+        auto* Grid=Caster->GetWorld()?Caster->GetWorld()->GetSubsystem<UEMNetworkSubsystem>():nullptr;
+        if(!Grid || !Grid->AcceptsCurrent(Target)) return false;
+    }
 
     TArray<FRune> Chain;
     Chain.Reserve(Spell->Chain.Num());
@@ -85,14 +99,7 @@ bool FCanonicalSpells::ApplyCanonicalSpell(AActor* Caster, FName SpellName, AAct
     // EM network physics, never from spell code. Soil/Water nodes act as ground.
     if (Spell->Name.IsEqual(TEXT("Lightning"), ENameCase::IgnoreCase))
     {
-        // Success only when current is actually injected into a live material node.
-        UEMNetworkSubsystem* EMNetwork = (IsValid(Target) && Caster->GetWorld())
-            ? Caster->GetWorld()->GetSubsystem<UEMNetworkSubsystem>() : nullptr;
-        if (!EMNetwork)
-        {
-            return false;
-        }
-        EMNetwork->InjectCurrent(Target, EMLightningImpulseAmperes, EMLightningImpulseSeconds);
+        return InjectLightning(Target);
     }
     return true;
 }

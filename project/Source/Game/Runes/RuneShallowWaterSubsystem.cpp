@@ -22,6 +22,9 @@
 #include "WaterBodyActor.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "World/TerraWorldFrame.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "EngineUtils.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Pawn.h"
@@ -29,6 +32,18 @@
 #include "World/WorldRulesData.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(RuneShallowWaterSubsystem)
+
+bool URuneShallowWaterSubsystem::IsWorldSimulationActive() const
+{
+    auto* World=GetWorld();
+    if(!World || World->GetNetMode()==NM_Client) return false;
+#if WITH_DEV_AUTOMATION_TESTS
+    if(Sph.bProbeWorldStep) return false;
+#endif
+    const auto* Frame=FTerraWorldFrame::Get(World);
+    return Frame && Frame->CanSimulate() &&
+        FParse::Param(FCommandLine::Get(),TEXT("TerraLiveWater"));
+}
 
 URuneShallowWaterSubsystem* URuneShallowWaterSubsystem::Get(const UWorld* World)
 {
@@ -118,6 +133,21 @@ void URuneShallowWaterSubsystem::MarkFluidInteracted(FVector Position)
 
 void URuneShallowWaterSubsystem::TickFluidLod(float DeltaSeconds)
 {
+	if (!(DeltaSeconds>0.f) || !FMath::IsFinite(DeltaSeconds)) return;
+	Sph.CompactLiveReceipts();
+	if (SplashPresenter) SplashPresenter->AdvanceSplashes(DeltaSeconds);
+	PressureRemainingS=FMath::Max(0.f,PressureRemainingS-DeltaSeconds);
+	if (PressureRemainingS==0.f) SplashPressure=0;
+	WakeBinFraction+=FMath::Min(1.,double(DeltaSeconds))*SplashBins;
+	const int32 ElapsedBins=FMath::FloorToInt(WakeBinFraction);
+	WakeBinFraction-=ElapsedBins;
+	for (int32 Bin=0;Bin<ElapsedBins;++Bin)
+	{
+		WakeBin=(WakeBin+1)%SplashBins;
+		ActiveFluidParticles-=WakeGrants[WakeBin];
+		WakeGrantTotal-=WakeGrants[WakeBin];
+		WakeGrants[WakeBin]=0;
+	}
 	if (FluidWakeRemaining > 0.f)
 	{
 		FluidWakeRemaining = FMath::Max(0.f, FluidWakeRemaining - DeltaSeconds);
@@ -169,7 +199,7 @@ int32 URuneShallowWaterSubsystem::RequestSplashParticles(FVector Position, int32
 {
 	if (RequestedCount <= 0) { return 0; }
 	if (GetFluidTierAt(Position) != ERuneFluidLodTier::Active) { return 0; }
-	const int32 Remaining = FMath::Max(0, WorldRules::SimLodFluidParticleBudget - ActiveFluidParticles);
+	const int32 Remaining = FMath::Max(0, GetVfxCap() - ActiveFluidParticles);
 	const int32 Granted = FMath::Min(RequestedCount, Remaining);
 	ActiveFluidParticles += Granted;
 	return Granted;
@@ -179,6 +209,13 @@ void URuneShallowWaterSubsystem::ReleaseSplashParticles(int32 Count)
 {
 	if (Count <= 0) { return; }
 	ActiveFluidParticles = FMath::Max(0, ActiveFluidParticles - Count);
+	for (int32 Offset=1;Offset<=SplashBins && WakeGrantTotal>ActiveFluidParticles;++Offset)
+	{
+		int32& Grant=WakeGrants[(WakeBin+Offset)%SplashBins];
+		const int32 Removed=FMath::Min(Grant,WakeGrantTotal-ActiveFluidParticles);
+		Grant-=Removed;
+		WakeGrantTotal-=Removed;
+	}
 }
 
 // --- WATER-2: SPH coupling to the world ---
@@ -210,10 +247,7 @@ void URuneShallowWaterSubsystem::WakeOnBody(UWorld* World, const FVector& Pos, f
 	// and is INDEPENDENT of the SPH grain caps.
 	const int32 Request = FMath::Clamp(
 		FMath::RoundToInt(SpeedCmS / FMath::Max(Sph.Params.WakeBodySpeedCmS, 1.f)), 1, 32);
-	const int32 Granted = RequestSplashParticles(Pos, Request);
-	const int32 Dropped = Request - Granted;
-	VfxSplashGranted += Granted;
-	VfxSplashDropped += Dropped;
+	const int32 Granted=ReserveSplashBurst(Pos,Request);
 	if (Granted > 0)
 	{
 		// WATER-VFX-1 (W3b): visible splash at the interaction point, driven by
@@ -221,15 +255,41 @@ void URuneShallowWaterSubsystem::WakeOnBody(UWorld* World, const FVector& Pos, f
 		// untouched (SplashPresenterZeroMass asserts the conservation identity).
 		if (URuneWaterSplashPresenter* Presenter = ResolveSplashPresenter())
 		{
-			Presenter->SpawnSplash(World, Pos, static_cast<float>(Granted));
+			FVector Surface=Pos;
+			const auto& Reservoir=Sph.GetVolume();
+			if(Reservoir.Bounds.IsValid && Reservoir.Bounds.IsInside(Pos) &&
+				Reservoir.SurfaceZCm>=Reservoir.Bounds.Min.Z && Reservoir.SurfaceZCm<=Reservoir.Bounds.Max.Z)
+				Surface.Z=Reservoir.SurfaceZCm;
+			if(!Reservoir.bFrozen) Presenter->SpawnSplash(World, Surface, static_cast<float>(Granted));
 		}
 	}
-	if (Dropped > 0)
-	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("WaterVfx: splash budget short by %d (request %d, pool %d/%d)"),
-			Dropped, Request, ActiveFluidParticles, VfxCap);
-	}
+}
+
+int32 URuneShallowWaterSubsystem::ReserveSplashBurst(const FVector& Pos,int32 Request)
+{
+	if(Request<=0 || Pos.ContainsNaN()) return 0;
+	Request=FMath::Min(Request,URuneWaterSplashPresenter::MaxBurstsPerWake);
+	const int32 Divisor=1<<SplashPressure;
+	const int32 Granted=RequestSplashParticles(Pos,(Request+Divisor-1)/Divisor);
+	WakeGrants[WakeBin]+=Granted;
+	WakeGrantTotal+=Granted;
+	VfxSplashGranted+=Granted;
+	VfxSplashDropped+=Request-Granted;
+	return Granted;
+}
+
+void URuneShallowWaterSubsystem::SplashAtSurface(const FVector& Pos,int32 Request)
+{
+    if(!bSplashPresenterEnabled || !GetWorld() || GetWorld()->GetNetMode()==NM_DedicatedServer) return;
+    const int32 Count=ReserveSplashBurst(Pos,Request);
+    if(Count>0)
+        if(auto* FX=ResolveSplashPresenter()) FX->SpawnSplash(GetWorld(),Pos,float(Count));
+}
+
+void URuneShallowWaterSubsystem::PrepareLakeSplash()
+{
+	if (bSplashPresenterEnabled && GetWorld() && GetWorld()->IsGameWorld() && !GetWorld()->IsNetMode(NM_DedicatedServer))
+		if(auto* Presenter=ResolveSplashPresenter()) Presenter->Prepare(GetWorld());
 }
 
 URuneWaterSplashPresenter* URuneShallowWaterSubsystem::ResolveSplashPresenter()
@@ -378,12 +438,7 @@ FRuneWaterVfxStats URuneShallowWaterSubsystem::GetVfxStats() const
 
 int32 URuneShallowWaterSubsystem::GetSphSleepEntries() const
 {
-	int32 Entries = 0;
-	for (const WaterSph::FLedgerEntry& E : Sph.Ledger())
-	{
-		if (E.Event == TEXT("SleepToVolume")) { ++Entries; }
-	}
-	return Entries;
+	return Sph.SleepReceiptCount();
 }
 
 FString URuneShallowWaterSubsystem::GetSphVfxStatsString() const

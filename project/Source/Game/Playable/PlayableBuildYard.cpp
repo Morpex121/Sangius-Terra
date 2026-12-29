@@ -56,7 +56,7 @@ namespace PlayableYard
 
 void APlayableLabDirector::SpawnBuildYard()
 {
-    if (LoadYard()) return;
+    if (LoadYard() || bYardLoadFailed) return;
     const FName Wood = UMaterialLabFixture::FirstWoodId();
     auto* Data = UMaterialLabFixture::FindDataById(Wood);
     if (!Data) return;

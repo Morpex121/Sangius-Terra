@@ -85,6 +85,7 @@ void UZoneStateSubsystem::ForgetZone(FName ZoneId)
         UE_LOG(LogTemp, Warning, TEXT("WMS_FORGET_NOT_AUTHORIZED zone=%s (no RAM/disk/legacy change)"), *ZoneId.ToString());
         return;
     }
+    ColdGeometry.Remove(ZoneId);
     ZoneBodies.Remove(ZoneId);
     LegacyBodies.Remove(ZoneId);
     DirtyZones.Remove(ZoneId);

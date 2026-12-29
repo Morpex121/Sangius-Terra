@@ -1,4 +1,5 @@
 #include "Levels/ZoneBodyPersistence.h"
+#include "PhysicsEngine/BodyInstance.h"
 #include "World/TerraWorldFrame.h"
 #include "World/TerraSystemLinks.h"
 #include "Materials/Matter/MatterThermalCore.h"
@@ -59,7 +60,7 @@ static bool AccumulateCutBody(AActor* Actor,double SignedMass,TMap<FName,double>
 }
 
 static void ResolveDust(AActor* Parent,const TArray<AActor*>& Pieces,
-    const TArray<FZoneBodyRecord>& Rows,FTerraCutReceipt& C)
+    const TArray<FZoneBodyRecord>& Rows,FTerraCutReceipt& C,TMap<FName,double>* PartVolume)
 {
     if(!(C.DustKg>0. && C.InputKg>0.) || Rows.Num()!=Pieces.Num()+1) return;
     TMap<FName,double> Balance,Densities;
@@ -79,8 +80,17 @@ static void ResolveDust(AActor* Parent,const TArray<AActor*>& Pieces,
         if(P.Value<=0.) continue;
         const double Kg=C.DustKg*(P.Value/Sum);
         C.DustByMaterialKg.Add(P.Key,Kg);
-        C.DustSolidM3+=Kg/Densities.FindChecked(P.Key);
+        const double Volume=Kg/Densities.FindChecked(P.Key);
+        C.DustSolidM3+=Volume;
+        if(PartVolume) PartVolume->Add(P.Key,Volume);
     }
+}
+
+FName ExchangeId(const AActor* Actor)
+{
+    if(!IsValid(Actor)) return NAME_None;
+    const auto* State=Actor->FindComponentByClass<UMaterialStateComponent>();
+    return State && !State->ExchangeBodyId.IsNone()?State->ExchangeBodyId:FindBodyId(Actor);
 }
 
 FName FindBodyId(const AActor* Actor)
@@ -116,12 +126,28 @@ bool SnapshotBody(AActor* Actor, FName BodyId, FZoneBodyRecord& Out, bool bStati
     Out.MaterialId = State->Profile.MaterialName;
     Out.WorldXf = Actor->GetActorTransform();
     Out.MassKg = State->GetMassKg();
+    Out.HomogeneousVolumeM3=State->Profile.Density_kgm3>0.f?Out.MassKg/State->Profile.Density_kgm3:0.;
+    Out.AngularMomentumKgM2S=FVector::ZeroVector;
+    Out.LinearVelocityCmS=Out.AngularVelocityRadS=FVector::ZeroVector;
     Out.InternalEnergyJ = State->Profile.InternalEnergy_J;
     Out.SolidFraction = State->Profile.SolidFraction;
+    Out.State.JouleCarryJ=State->JouleCarryJ;
+    if(!FMath::IsFinite(Out.State.JouleCarryJ)) return false;
     Out.State.StoredCharge = Rune ? Rune->GetStoredCharge() : 0.f;
+    Out.State.ProcessRate=Rune?Rune->GetStellarField().TimeRate:1.f;
+    Out.State.ActorRate=Actor->CustomTimeDilation;
+    if(Rune && FTerraWorldFrame::Get(Actor->GetWorld()))
+    {
+        Rune->CaptureTierClock(Out.State);
+        if(!URunePhysicsComponent::ValidTierClock(Out.State)) return false;
+    }
+    if(!URunePhysicsComponent::ValidClockRates(Out.State.ProcessRate,Out.State.ActorRate)) return false;
     if(FTerraWorldFrame::Get(Actor->GetWorld()))
         if(auto* Network=Actor->GetWorld()->GetSubsystem<UEMNetworkSubsystem>())
+        {
             Out.State.NetworkChargeC=Network->GetNodeCharge(Actor);
+            Network->ReadInjection(Actor,Out.State.InjectionA,Out.State.InjectionRemainingS,&Out.State.ContactWaitS);
+        }
     if (Rune) Out.State.Humidity=Rune->GetProfile().Humidity;
     if (Rune) Out.State.InjectionJBySource=Rune->GetMagicInjectionJBySource();
     Out.State.TemperatureK = State->Profile.Temperature_K;
@@ -133,6 +159,8 @@ bool SnapshotBody(AActor* Actor, FName BodyId, FZoneBodyRecord& Out, bool bStati
     if(!(Out.ContactReactionProgress>=0 && Out.ContactReactionProgress<=1) ||
         !FMath::IsFinite(Out.TransformProgressSeconds) || Out.TransformProgressSeconds<0) return false;
     Out.MagnetizationLevel = State->Profile.MagnetizationLevel;
+    Out.PlasticDeformation=State->Profile.PlasticDeformation;
+    if(!(Out.PlasticDeformation>=0.f) || !FMath::IsFinite(Out.PlasticDeformation)) return false;
     Out.ElectricalConductivity = State->Profile.ElectricalConductivity;
     Out.bIsBurning = State->bIsBurning;
     Out.RemainingFuelSeconds = State->RemainingFuelSeconds;
@@ -143,6 +171,16 @@ bool SnapshotBody(AActor* Actor, FName BodyId, FZoneBodyRecord& Out, bool bStati
     {
         Out.LinearVelocityCmS = Root->GetPhysicsLinearVelocity();
         Out.AngularVelocityRadS = Root->GetPhysicsAngularVelocityInRadians();
+        const auto* Instance=Root->GetBodyInstance();
+        if(!Instance || !Instance->IsValidBodyInstance()) return false;
+        const auto MassFrame=Instance->GetMassSpaceToWorldSpace();
+        const FVector Inertia=Instance->GetBodyInertiaTensor();
+        const auto Axes=MassFrame.GetRotation();
+        const FVector Spin=Axes.RotateVector(Inertia*Axes.UnrotateVector(Out.AngularVelocityRadS));
+        const FVector Orbital=FVector::CrossProduct(MassFrame.GetLocation(),Out.LinearVelocityCmS*Out.MassKg);
+        Out.AngularMomentumKgM2S=(Orbital+Spin)*1.e-4;
+        if(!MassFrame.IsValid() || Inertia.ContainsNaN() || Inertia.GetMin()<0. ||
+           Out.AngularMomentumKgM2S.ContainsNaN()) return false;
     }
     Out.bNodesInitialized = State->bThermalNodesInitialized;
     Out.AmbientK = State->AmbientTemperatureK;
@@ -184,7 +222,7 @@ bool SnapshotBody(AActor* Actor, FName BodyId, FZoneBodyRecord& Out, bool bStati
     return Rune && (bStation || !Out.Parts.IsEmpty());
 }
 
-static bool ZoneMineralId(FName Id, UZoneStateSubsystem* Zones, FName Zone)
+bool ZoneMineralId(FName Id,const UZoneStateSubsystem* Zones,FName Zone)
 {
     if (Id.IsNone() || !Zones) return false;
     const FString Name = Id.ToString();
@@ -205,7 +243,7 @@ bool Collect(UWorld* World, TArray<FZoneBodyRecord>& Out, AActor* Exclude)
     if (!Zones) { return false; }
     const FName Zone = Zones->ResolveZoneId();
     TMap<FName, FZoneBodyRecord> Previous;
-    for (const auto& Old : Zones->GetBodyRecords(Zone))
+    for (const auto& Old : Zones->GetBodyLineage(Zone))
     {
         if (Old.Role == EZoneBodyRole::Side || Old.Role == EZoneBodyRole::Chip || Old.Role == EZoneBodyRole::Source)
             Previous.Add(Old.BodyId, Old);
@@ -238,17 +276,23 @@ bool Collect(UWorld* World, TArray<FZoneBodyRecord>& Out, AActor* Exclude)
 
 bool CommitCut(AActor* Parent, const TArray<AActor*>& Pieces, const MaterialLabSliceBody::FSliceCutLedger& L)
 {
-    const FName Id = FindBodyId(Parent);
+    const auto* WorldFrame=FTerraWorldFrame::Get(Parent->GetWorld());
+    const bool LogBody=WorldFrame && (Parent->ActorHasTag(TEXT("PlayableSliceLog")) ||
+        Parent->ActorHasTag(TEXT("PlayableLogPiece")));
+    const bool ForestBody=WorldFrame && Parent->ActorHasTag(TEXT("ForestBody"));
+    const bool WoodBody=LogBody || ForestBody;
+    if(WoodBody && !WorldFrame->CanSimulate()) return false;
+    const FName Id = ForestBody?FName(TEXT("Forest")):LogBody?FName(TEXT("Log")):FindBodyId(Parent);
     if (Id.IsNone()) return true;
     auto* OwnerZones = Parent->GetWorld()->GetSubsystem<UZoneStateSubsystem>();
     if (!OwnerZones) return false;
-    if (!ZoneMineralId(Id,OwnerZones,OwnerZones->ResolveZoneId())) return true;
+    if (!WoodBody && !ZoneMineralId(Id,OwnerZones,OwnerZones->ResolveZoneId())) return true;
     auto* Zones = OwnerZones;
     auto* State = Parent->FindComponentByClass<UMaterialStateComponent>();
     if (!Zones || !State || Pieces.Num() != 2 + L.ChipCount || L.MDustKg < 0 ||
         Id.ToString().Len() > NAME_SIZE - 32) { return false; }
     const FName Zone = Zones->ResolveZoneId();
-    if (Zones->IsBodyDestroyed(Zone, Id)) { return false; }
+    if (!WoodBody && Zones->IsBodyDestroyed(Zone, Id)) { return false; }
     const FVector PickupCm=Parent->GetActorLocation();
     if(PickupCm.ContainsNaN() || PickupCm.GetAbsMax()>1.e10) return false;
     TArray<FZoneBodyRecord> Packet;
@@ -256,7 +300,7 @@ bool CommitCut(AActor* Parent, const TArray<AActor*>& Pieces, const MaterialLabS
     Tomb.Role = EZoneBodyRole::Tombstone;
     Tomb.BodyId = Id;
     Tomb.MaterialId = State->Profile.MaterialName;
-    for (const auto& Old : Zones->GetBodyRecords(Zone))
+    for (const auto& Old : Zones->GetBodyLineage(Zone))
         if (Old.BodyId == Id) { Tomb.ParentId = Old.ParentId; Tomb.CutOrdinal = Old.CutOrdinal; }
     Packet.Add(Tomb);
     int32 Sides = 0, Chips = 0;
@@ -265,6 +309,13 @@ bool CommitCut(AActor* Parent, const TArray<AActor*>& Pieces, const MaterialLabS
     for (AActor* Piece : Pieces)
     {
         if (!IsValid(Piece) || !FindBodyId(Piece).IsNone()) { return false; }
+        if(WoodBody)
+        {
+            auto* ChildState=Piece->FindComponentByClass<UMaterialStateComponent>();
+            if(!ChildState) return false;
+            const FString PrefixId=ForestBody?TEXT("forest_"):TEXT("log_");
+            ChildState->ExchangeBodyId=FName(*(PrefixId+FGuid::NewGuid().ToString(EGuidFormats::Digits)));
+        }
         const bool Chip = Piece->ActorHasTag(TEXT("SliceKerfChip"));
         const FString Suffix = Chip ? FString::Printf(TEXT("k%d"), Chips++) : FString::Printf(TEXT("s%d"), Sides++);
         FZoneBodyRecord R;
@@ -284,8 +335,7 @@ bool CommitCut(AActor* Parent, const TArray<AActor*>& Pieces, const MaterialLabS
     Dust.MaterialId = Tomb.MaterialId;
     Dust.MassKg = L.MDustKg;
     Dust.InternalEnergyJ = L.MKerfKg > 0. ? L.EKerfJ * L.MDustKg / L.MKerfKg : 0.;
-    if (const auto* Physics = Parent->FindComponentByClass<URunePhysicsComponent>())
-        Dust.State.StoredCharge = Physics->GetStoredCharge() * (L.MDustKg / L.MSrcKg);
+
     const double M = State->GetMassKg(), E = State->Profile.InternalEnergy_J;
     if (Sides != 2 || Chips != L.ChipCount || FMath::Abs(L.MSrcKg-M) > M*1.e-6 ||
         FMath::Abs(Mass+Dust.MassKg-M) > M*1.e-6 ||
@@ -306,7 +356,7 @@ bool CommitCut(AActor* Parent, const TArray<AActor*>& Pieces, const MaterialLabS
         for (int32 I=1; I<Packet.Num(); ++I)
         {
             const auto& Item=Packet[I];
-            if (Item.MaterialId!=Tomb.MaterialId || Item.MassKg<=0. || !Item.State.InjectionJBySource.IsEmpty())
+            if ((!ForestBody && Item.MaterialId!=Tomb.MaterialId) || Item.MassKg<=0. || !Item.State.InjectionJBySource.IsEmpty())
                 return false;
             if (Item.MassKg>Packet[Largest].MassKg) Largest=I;
         }
@@ -329,16 +379,27 @@ bool CommitCut(AActor* Parent, const TArray<AActor*>& Pieces, const MaterialLabS
     FTerraCutReceipt Receipt;
     Receipt.Stock=Id;
     Receipt.PickupCm=PickupCm;
-    Receipt.HasPickup=true;
+    Receipt.bImpact=L.bImpact;
+    Receipt.HasPickup=!L.bImpact;
     Receipt.Material=Tomb.MaterialId;
     Receipt.InputKg=M;
     Receipt.InputJ=E;
     Receipt.OutputJ=Energy;
+    Receipt.KineticBeforeJ=L.KineticBeforeJ;
+    Receipt.KineticAfterJ=L.KineticAfterJ;
+    Receipt.CutLimitJ=L.CutLimitJ;
+    if(L.CutLimitJ>=0.)
+    {
+        const double Delta=L.KineticAfterJ-L.KineticBeforeJ;
+        Receipt.CutWorkJ=FMath::Clamp(Delta,0.,L.CutLimitJ);
+        Receipt.UnresolvedMotionJ=FMath::Max(0.,-Delta);
+    }
     Receipt.TemperatureK=State->Profile.Temperature_K;
     Receipt.DustJ=Dust.InternalEnergyJ;
     Receipt.DustKg=Dust.MassKg;
     Receipt.Chips=Chips;
-    if(FTerraWorldFrame::Get(Parent->GetWorld())) ResolveDust(Parent,Pieces,Packet,Receipt);
+    TMap<FName,double> DustVolumes;
+    if(WorldFrame) ResolveDust(Parent,Pieces,Packet,Receipt,WoodBody?&DustVolumes:nullptr);
     for(const auto& Row:Packet)
     {
         if(Row.Role==EZoneBodyRole::Chip) Receipt.ChipKg+=Row.MassKg;
@@ -346,46 +407,123 @@ bool CommitCut(AActor* Parent, const TArray<AActor*>& Pieces, const MaterialLabS
     }
     auto* Network=FTerraWorldFrame::Get(Parent->GetWorld())?
         Parent->GetWorld()->GetSubsystem<UEMNetworkSubsystem>():nullptr;
-    if(Network)
+    // Independent reservoirs, identical mass partition. Index zero is the tombstone.
+    const double TotalKg=Mass+Dust.MassKg;
+    if(!FMath::IsFinite(TotalKg) || TotalKg<=0.) return false;
+    int32 Biggest=1;
+    for(int32 I=1;I<Packet.Num();++I)
+        if(Packet[I].MassKg>Packet[Biggest].MassKg) Biggest=I;
+    auto Partition=[&](double Charge,float FBodyStateContainer::*Field)
     {
-        // Homogeneous stock: uniform specific charge, rounding remainder to largest child.
-        const double Charge=Network->GetNodeCharge(Parent);
-        if(!FMath::IsFinite(Charge) || !(M>0.)) return false;
-        int32 Biggest=1;
-        for(int32 I=1;I<Packet.Num();++I)
-            if(Packet[I].MassKg>Packet[Biggest].MassKg) Biggest=I;
-        Dust.State.NetworkChargeC=static_cast<float>(Charge*Dust.MassKg/M);
-        double RemainingC=Charge-Dust.State.NetworkChargeC;
+        if(!FMath::IsFinite(Charge)) return false;
+        Dust.State.*Field=static_cast<float>(Charge*Dust.MassKg/TotalKg);
+        double Remaining=Charge-(Dust.State.*Field);
         for(int32 I=1;I<Packet.Num();++I)
         {
             if(I==Biggest) continue;
-            Packet[I].State.NetworkChargeC=static_cast<float>(Charge*Packet[I].MassKg/M);
-            RemainingC-=Packet[I].State.NetworkChargeC;
+            Packet[I].State.*Field=static_cast<float>(Charge*Packet[I].MassKg/TotalKg);
+            Remaining-=(Packet[I].State.*Field);
         }
-        Packet[Biggest].State.NetworkChargeC=static_cast<float>(RemainingC);
+        Packet[Biggest].State.*Field=static_cast<float>(Remaining);
+        return FMath::IsFinite(Packet[Biggest].State.*Field);
+    };
+    double JouleTail=State->JouleCarryJ;
+    for(int32 I=1;I<Packet.Num();++I) JouleTail-=Packet[I].State.JouleCarryJ;
+    if(!FMath::IsFinite(JouleTail)) return false;
+    if(Dust.MassKg>0.) Dust.State.JouleCarryJ=JouleTail;
+    else
+    {
+        auto* LargestState=Pieces[Biggest-1]->FindComponentByClass<UMaterialStateComponent>();
+        if(!LargestState) return false;
+        LargestState->JouleCarryJ+=JouleTail;
+        Packet[Biggest].State.JouleCarryJ=LargestState->JouleCarryJ;
+    }
+    if(!Partition(SourceRune->GetStoredCharge(),&FBodyStateContainer::StoredCharge)) return false;
+    if(Network && !Partition(Network->GetNodeCharge(Parent),&FBodyStateContainer::NetworkChargeC)) return false;
+    for(int32 I=0;I<Pieces.Num();++I)
+    {
+        auto* ChildRune=Pieces[I]->FindComponentByClass<URunePhysicsComponent>();
+        if(!ChildRune || !ChildRune->RestoreStoredCharge(Packet[I+1].State.StoredCharge)) return false;
     }
     Packet.Add(Dust);
-    const bool bWmsZone = UWmsCopperRuntimeSubsystem::IsWmsActiveForWorld(Parent->GetWorld(), Zone);
-    if (bWmsZone)
+    if(WoodBody)
     {
-        // Collect pre-existing tagged siblings first, then tag new children so WMS
-        // capture triggered by PublishCut/WriteZone sees complete stable child IDs.
-        if (!Collect(Parent->GetWorld(), Packet, Parent)) { return false; }
-        for (int32 I=0; I<Pieces.Num(); ++I) { TagBodyId(Pieces[I], Packet[I+1].BodyId); }
-        WmsCopperNotifyCutCompleted(Parent->GetWorld());
-        if (!Zones->PublishCut(Zone, Packet)) { return false; }
+        // Stage every material before publishing. The log reset must leave forest
+        // stock intact, including trees made from the same species.
+        if(Dust.MassKg>0. && Receipt.DustByMaterialKg.IsEmpty())
+        {
+            const double Rho=State->Profile.Density_kgm3;
+            if(!(Rho>0.) || !FMath::IsFinite(Rho)) return false;
+            Receipt.DustByMaterialKg.Add(Dust.MaterialId,Dust.MassKg);
+            DustVolumes.Add(Dust.MaterialId,Dust.MassKg/Rho);
+        }
+        auto Fines=WorldFrame->Links->WoodFines;
+        Receipt.DustByMaterialKg.KeySort([](FName A,FName B){return A.LexicalLess(B);});
+        const auto& Total=Packet.Last();
+        double Stored=Total.State.StoredCharge,NetworkC=Total.State.NetworkChargeC;
+        int32 Left=Receipt.DustByMaterialKg.Num();
+        for(const auto& Part:Receipt.DustByMaterialKg)
+        {
+            const double Share=Part.Value/Total.MassKg;
+            if(!(Share>0. && Share<=1.) || Part.Key.IsNone()) return false;
+            Dust=Total;
+            Dust.MaterialId=Part.Key;
+            Dust.MassKg=Part.Value;
+            Dust.HomogeneousVolumeM3=DustVolumes.FindChecked(Part.Key);
+            Dust.InternalEnergyJ*=Share;
+            Dust.State.JouleCarryJ*=Share;
+            --Left;
+            Dust.State.StoredCharge=static_cast<float>(Left?Total.State.StoredCharge*Share:Stored);
+            Dust.State.NetworkChargeC=static_cast<float>(Left?Total.State.NetworkChargeC*Share:NetworkC);
+            Stored-=Dust.State.StoredCharge;
+            NetworkC-=Dust.State.NetworkChargeC;
+            const FString Key=Id.ToString()+TEXT(".fines.")+Part.Key.ToString();
+            if(Key.Len()>=NAME_SIZE) return false;
+            Dust.BodyId=FName(*Key);
+            const int32 Index=Fines.IndexOfByPredicate([&](const FZoneBodyRecord& Row)
+                { return Row.BodyId==Dust.BodyId; });
+            if(Index!=INDEX_NONE)
+            {
+                const auto& Prior=Fines[Index];
+                Dust.MassKg+=Prior.MassKg;
+                Dust.InternalEnergyJ+=Prior.InternalEnergyJ;
+                Dust.HomogeneousVolumeM3+=Prior.HomogeneousVolumeM3;
+                Dust.State.StoredCharge+=Prior.State.StoredCharge;
+                Dust.State.NetworkChargeC+=Prior.State.NetworkChargeC;
+                Dust.State.JouleCarryJ+=Prior.State.JouleCarryJ;
+            }
+            if(!FMath::IsFinite(Dust.MassKg+Dust.InternalEnergyJ+Dust.HomogeneousVolumeM3+
+                Dust.State.JouleCarryJ+Dust.State.StoredCharge+Dust.State.NetworkChargeC)) return false;
+            if(Index==INDEX_NONE) Fines.Add(MoveTemp(Dust));
+            else Fines[Index]=MoveTemp(Dust);
+        }
+        WorldFrame->Links->WoodFines=MoveTemp(Fines);
     }
     else
     {
-        if (!Collect(Parent->GetWorld(), Packet, Parent) || !Zones->PublishCut(Zone, Packet)) { return false; }
-        for (int32 I=0; I<Pieces.Num(); ++I) { TagBodyId(Pieces[I], Packet[I+1].BodyId); }
+        const bool bWmsZone = UWmsCopperRuntimeSubsystem::IsWmsActiveForWorld(Parent->GetWorld(), Zone);
+        if (bWmsZone)
+        {
+            // Collect pre-existing tagged siblings first, then tag new children so WMS
+            // capture triggered by PublishCut/WriteZone sees complete stable child IDs.
+            if (!Collect(Parent->GetWorld(), Packet, Parent)) { return false; }
+            for (int32 I=0; I<Pieces.Num(); ++I) { TagBodyId(Pieces[I], Packet[I+1].BodyId); }
+            WmsCopperNotifyCutCompleted(Parent->GetWorld());
+            if (!Zones->PublishCut(Zone, Packet)) { return false; }
+        }
+        else
+        {
+            if (!Collect(Parent->GetWorld(), Packet, Parent) || !Zones->PublishCut(Zone, Packet)) { return false; }
+            for (int32 I=0; I<Pieces.Num(); ++I) { TagBodyId(Pieces[I], Packet[I+1].BodyId); }
+        }
     }
     if(Network)
     {
-        Network->RestoreNodeCharge(Parent,0.f);
+        Network->RetireFracturedNode(Parent);
         for(int32 I=0;I<Pieces.Num();++I)
             Network->RestoreNodeCharge(Pieces[I],Packet[I+1].State.NetworkChargeC);
     }
+    if(WoodBody) return true;
     if(auto* Frame=FTerraWorldFrame::Get(Parent->GetWorld()); Frame && Frame->Links)
     {
         const auto& P=State->Profile;

@@ -157,6 +157,18 @@ public:
 		StellarField.TimeRate = InTimeRate;
 	}
 	const FFieldState& GetStellarField() const { return StellarField; }
+    static bool ValidClockRates(float ProcessRate,float ActorRate)
+    {
+        return ProcessRate>=RunePhysicsTuning::TimeRateMin && ProcessRate<=RunePhysicsTuning::TimeRateMax &&
+            ActorRate>=0.f && FMath::IsFinite(ActorRate);
+    }
+    bool RestoreClockRates(float ProcessRate,float ActorRate);
+    static bool ValidTierClock(const struct FBodyStateContainer& State);
+    void CaptureTierClock(struct FBodyStateContainer& State) const;
+    bool RestoreTierClock(const struct FBodyStateContainer& State);
+    void InheritPriority(const URunePhysicsComponent& Source);
+    // Staged bodies only. Live contact updates must use ApplyContactChargeDelta.
+    bool RestoreStoredCharge(float Value);
 	float GetStellarVoid() const { return StellarField.Void; }
 	float GetStellarEntropy() const { return StellarField.Entropy; }
 
@@ -218,7 +230,7 @@ public:
 
 	/** --- Read-only state for tests/diagnostics --- */
 	UFUNCTION(BlueprintPure, Category = "Runes|Physics")
-	float GetTemperature() const { return Temperature; }
+	float GetTemperature() const;
 
 	/** LOG-44 F4: accumulated Memory echo level (Memory school). */
 	UFUNCTION(BlueprintPure, Category = "Runes|Physics")
@@ -274,8 +286,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Runes|Physics")
 	FRunePhysicsProfile Profile;
 
-	FMaterialProfile& GetMaterialProfile() { return MaterialProfile; }
-	const FMaterialProfile& GetMaterialProfile() const { return MaterialProfile; }
+	FMaterialProfile& GetMaterialProfile();
+	const FMaterialProfile& GetMaterialProfile() const;
 
 	/** Last validated cast only; diagnostic Joule mapping remains explicitly unknown. */
 	const FRuneCastEnergyDiagnostics& GetLastCastEnergyDiagnostics() const { return LastCastEnergyDiagnostics; }
@@ -372,7 +384,9 @@ private:
 	float ImpactCooldownRemaining = 0.f;
 	/** Sim-LOD tier assigned by the coordinator each step (distance from pawn). */
 	ESimLodTier SimLodTier = ESimLodTier::Near;
-	float MediumThermalAccum = 0.f;
+	class UMaterialStateComponent* SharedThermalBody() const;
+    bool bUsesWorldThermal=false;
+    float MediumThermalAccum = 0.f;
 	int32 LastFarHourIndex = -1;
 	int32 FarTickCount = 0;
 	/** LOG-47: remaining importance window, seconds (fixed-step decay). */

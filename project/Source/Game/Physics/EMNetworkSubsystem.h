@@ -75,6 +75,11 @@ namespace EMNetwork
 	// Soil -> Soil (ground). Unknown names fall back to Stone (rock-like
 	// dielectric, not grounded).
 	GAME_API EMaterialType ClassifyMaterial(FName MaterialName);
+    inline EMaterialType ClassOf(const FMaterialProfile& P)
+    {
+        return !P.CatalogOriginId.IsNone() && P.CatalogOriginId==P.MaterialName ?
+            P.CatalogPhysicalType : ClassifyMaterial(P.MaterialName);
+    }
 
 	// Explicit (MaterialType, Phase) table: Water+Liquid -> 1, Water+Solid
 	// (ice) -> 1e-6, every other pair -> 1. Water conducts, ice does not.
@@ -137,11 +142,23 @@ public:
 	// Inject Amperes into the actor's material node for Seconds seconds.
 	UFUNCTION(BlueprintCallable, Category = "EM")
 	void InjectCurrent(AActor* Actor, float Amperes, float Seconds);
+    bool AcceptsCurrent(const AActor* Actor) const;
+    void ReadInjection(const AActor* Actor,float& Amperes,float& Seconds,float* WaitS=nullptr) const;
+    bool RestoreInjection(const AActor* Actor,float Amperes,float Seconds,float WaitS=-1.f);
+    static bool ValidInjection(float Amperes,float Seconds,float WaitS=-1.f)
+    {
+        return (WaitS==-1.f || (WaitS>=0.f && WaitS<=.35f && (Seconds>0.f || WaitS==0.f))) &&
+            FMath::IsFinite(Amperes) && FMath::IsFinite(Seconds) &&
+            (Seconds>0.f || (Seconds==0.f && Amperes==0.f));
+    }
 
 	// Stored node charge, C (0 if the actor has no material node).
 	UFUNCTION(BlueprintPure, Category = "EM")
 	float GetNodeCharge(const AActor* Actor) const;
     void RestoreNodeCharge(const AActor* Actor,float Coulombs);
+    // Call only after publishing the replacement(s). A null carrier means
+    // the cut ledger already owns the partition. External electrodes detach.
+    void RetireFracturedNode(const AActor* Source,const AActor* Carrier=nullptr);
 
 	// Last solved node potential, V (0 if unknown).
 	UFUNCTION(BlueprintPure, Category = "EM")
@@ -151,6 +168,11 @@ public:
 	// (0 if the bodies are not in contact).
 	UFUNCTION(BlueprintPure, Category = "EM")
 	float GetContactCurrent(const AActor* A, const AActor* B) const;
+
+    // Last electrical solve, SI. The observer never samples its own incident edges.
+    FVector SampleMagneticTesla(const FVector& PointCm,const AActor* Observer) const;
+    static FVector SegmentTesla(const FVector& A,const FVector& B,const FVector& PointM,
+                                double CurrentA,double AreaM2);
 
 	// Global ambient humidity 0..1 (default 0.5). Per-node humidity from
 	// FEnvironmentState is a debt, not this gate.
@@ -169,6 +191,7 @@ public:
 	// ResetJouleStatistics, J.
 	UFUNCTION(BlueprintPure, Category = "EM")
 	float GetTotalJouleEnergyJ() const { return TotalJouleEnergyJ; }
+    FString RecentPulseText() const;
 
 	// C3/EM2: cumulative Joule energy received by the actor's body through
 	// ApplyHeatEnergy (its half of every touching edge), J. Grounded bodies
@@ -185,6 +208,8 @@ private:
 	{
 		float Amperes = 0.f;
 		float RemainingS = 0.f;
+        uint64 AwaitStep = 0;
+        float ContactWaitS = 0.f;
 	};
 
 	struct FEMNetworkEdgeResult
@@ -192,12 +217,19 @@ private:
 		TWeakObjectPtr<UMaterialStateComponent> A;
 		TWeakObjectPtr<UMaterialStateComponent> B;
 		float CurrentA = 0.f;
+        double AreaM2 = 0.;
+        FVector StartM = FVector::ZeroVector;
+        FVector EndM = FVector::ZeroVector;
 	};
 
 	void TickNetwork();
+    void ArmContact(UMaterialStateComponent* Node,FEMNetworkInjection& Source);
 	UMaterialStateComponent* FindMaterialComponent(const AActor* Actor) const;
 
-	// Node charge store, C. Keyed by material component (node identity).
+	// A stale thermal contact must not reintroduce a retired electrode.
+    TSet<TWeakObjectPtr<UMaterialStateComponent>> RetiredNodes;
+
+    // Node charge store, C. Keyed by material component (node identity).
 	TMap<TWeakObjectPtr<UMaterialStateComponent>, float> NodeCharge;
 	TMap<TWeakObjectPtr<UMaterialStateComponent>, float> NodePotential;
 	TMap<TWeakObjectPtr<UMaterialStateComponent>, FEMNetworkInjection> Injections;
@@ -208,6 +240,11 @@ private:
 	float TotalJouleEnergyJ = 0.f;
 	TMap<TWeakObjectPtr<UMaterialStateComponent>, float> BodyJouleEnergyJ;
 
-	float AmbientHumidity = 0.5f;
+	double PulseUntilS=-1.;
+    double PulseFieldT=0.;
+    float PulsePeakA=0.f;
+    float PulseJ=0.f;
+    bool bPulseFieldSampled=false;
+    float AmbientHumidity = 0.5f;
 	FTimerHandle TickHandle;
 };

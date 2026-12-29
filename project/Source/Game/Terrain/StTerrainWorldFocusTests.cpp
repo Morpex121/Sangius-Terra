@@ -164,6 +164,14 @@ bool FStTerrainFocusDefaultUnchangedTest::RunTest(const FString& Parameters)
 		static_cast<unsigned long long>(Fold),
 		static_cast<unsigned long long>(StTerrainWorldFocusTestGen2gFold)));
 	TestEqual(TEXT("default world fold hash == GEN-2g"), Fold, StTerrainWorldFocusTestGen2gFold);
+    const auto OriginalCenter=Terrain->CenterChunk;
+    Terrain->CenterChunk=FIntPoint(3,-2);
+    const FTransform GridTransform=Terrain->GetActorTransform();
+    TestTrue(TEXT("negative side of cell boundary"),Terrain->RegionAt(
+        GridTransform.TransformPosition(FVector(-.01,3199.99,0.)))==FIntPoint(2,-2));
+    TestTrue(TEXT("boundary belongs to next cell"),Terrain->RegionAt(
+        GridTransform.TransformPosition(FVector(0.,3200.,0.)))==FIntPoint(3,-1));
+    Terrain->CenterChunk=OriginalCenter;
 
 	// GEN-1 untouched: 32x100 grid hash of (1337, (0,0)).
 	StTerrain::FChunkParams Gen1Params;

@@ -13,6 +13,7 @@
 #include "WMS/wms_json.h"
 
 #include "Engine/World.h"
+#include "Physics/EMNetworkSubsystem.h"
 #include "EngineUtils.h"
 #include "GameFramework/Actor.h"
 #include "Components/PrimitiveComponent.h"
@@ -654,7 +655,7 @@ static bool ProjectTerraFamily(const wms::FrameFamily& Family,const TArray<RowTy
         B.ParentId=R.ParentId.IsNone()?FString():R.ParentId.ToString();
         B.CutOrdinal=R.CutOrdinal; B.Role=RoleToString(R.Role); B.MaterialId=R.MaterialId.ToString();
         B.WorldXf=R.WorldXf; B.LinearVelocityCmS=R.LinearVelocityCmS; B.AngularVelocityRadS=R.AngularVelocityRadS;
-        B.MassKg=R.MassKg; B.InternalEnergyJ=R.InternalEnergyJ; B.SolidFraction=R.SolidFraction;
+        B.MassKg=R.MassKg; B.InternalEnergyJ=R.InternalEnergyJ+R.State.JouleCarryJ; B.SolidFraction=R.SolidFraction;
         B.StoredCharge=R.State.StoredCharge; B.Humidity=R.State.Humidity; B.TemperatureK=R.State.TemperatureK;
         B.SurfaceTemperatureK=R.State.SurfaceTemperatureK; B.CoreTemperatureK=R.State.CoreTemperatureK;
         B.MagicInjectionJBySource=R.State.InjectionJBySource;
@@ -928,7 +929,19 @@ bool UWmsCopperRuntimeSubsystem::CaptureLiveSnapshot(UWorld* World, FWmsCopperSn
     UZoneStateSubsystem* Zones = World->GetSubsystem<UZoneStateSubsystem>();
     if (!Zones) { OutError = TEXT("no zone subsystem"); return false; }
     TMap<FName, FZoneBodyRecord> ById;
-    for (const FZoneBodyRecord& R : Zones->GetBodyRecords(ZoneId)) ById.Add(R.BodyId, R);
+    {
+        TArray<FZoneBodyRecord> Captured;
+        if(!Zones->TryGetBodyRecords(ZoneId,Captured))
+        {
+            OutError=TEXT("ZONE_GEOMETRY_UNAVAILABLE");
+            return false;
+        }
+        for(auto& Row:Captured)
+        {
+            const FName Key=Row.BodyId;
+            if(IsCopperId(Key.ToString())) ById.Add(Key,MoveTemp(Row));
+        }
+    }
     TSet<FString> Seen;
     for (TActorIterator<AActor> It(World); It; ++It)
     {
@@ -977,7 +990,26 @@ bool UWmsCopperRuntimeSubsystem::CaptureLiveSnapshot(UWorld* World, FWmsCopperSn
         else { OutError = FString::Printf(TEXT("live copper %s missing lineage record"), *Id); return false; }
         B.WorldXf = Actor->GetActorTransform();
         if (Root->IsSimulatingPhysics()) { B.LinearVelocityCmS = Root->GetPhysicsLinearVelocity(); B.AngularVelocityRadS = Root->GetPhysicsAngularVelocityInRadians(); }
-        B.MassKg = MatState->GetMassKg(); B.InternalEnergyJ = MatState->Profile.InternalEnergy_J; B.SolidFraction = MatState->Profile.SolidFraction;
+        B.MassKg = MatState->GetMassKg(); B.InternalEnergyJ = double(MatState->Profile.InternalEnergy_J)+MatState->JouleCarryJ; B.SolidFraction = MatState->Profile.SolidFraction;
+        // The standalone schema has no network reservoir. Keep live ownership
+        // until a world frame can carry both independent charge channels.
+        if (const auto* Grid=World->GetSubsystem<UEMNetworkSubsystem>())
+        {
+            float PendingA=0.f,PendingS=0.f;
+            Grid->ReadInjection(Actor,PendingA,PendingS);
+            if(Grid->GetNodeCharge(Actor)!=0.f || PendingS>0.f)
+            {
+                OutError=TEXT("LIVE_NETWORK_CHARGE_REQUIRES_WORLD_FRAME");
+                return false;
+            }
+        }
+        // Standalone WMS 1.1 cannot encode clock state. Never issue an eviction
+        // receipt that silently resets it. World-v2 stores both in the zone.
+        if(Rune->GetStellarField().TimeRate!=1.f || Actor->CustomTimeDilation!=1.f)
+        {
+            OutError=TEXT("LIVE_CLOCK_REQUIRES_WORLD_FRAME");
+            return false;
+        }
         B.StoredCharge = Rune->GetStoredCharge(); B.Humidity = Rune->GetProfile().Humidity;
         B.TemperatureK = MatState->Profile.Temperature_K; B.SurfaceTemperatureK = MatState->SurfaceTemperatureK; B.CoreTemperatureK = MatState->CoreTemperatureK;
         for (const auto& KV : Rune->GetMagicInjectionJBySource()) B.MagicInjectionJBySource.Add(KV.Key, KV.Value);
@@ -1019,11 +1051,16 @@ bool UWmsCopperRuntimeSubsystem::CaptureLiveSnapshot(UWorld* World, FWmsCopperSn
         }
         if (R.Role == EZoneBodyRole::Tombstone || R.Role == EZoneBodyRole::Dust)
         {
+            if (R.Role==EZoneBodyRole::Dust && R.State.NetworkChargeC!=0.f)
+            {
+                OutError=TEXT("DUST_NETWORK_CHARGE_REQUIRES_WORLD_FRAME");
+                return false;
+            }
             if (Seen.Contains(Id)) { OutError = FString::Printf(TEXT("dead record %s has live actor"), *Id); return false; }
             FWmsCopperBody B;
             B.BodyId = Id; B.ParentId = R.ParentId.IsNone() ? FString() : R.ParentId.ToString(); B.CutOrdinal = R.CutOrdinal;
             B.Role = RoleToString(R.Role); B.MaterialId = R.MaterialId.IsNone() ? FString(TEXT("Copper")) : R.MaterialId.ToString();
-            B.WorldXf = R.WorldXf; B.MassKg = R.MassKg; B.InternalEnergyJ = R.InternalEnergyJ; B.StoredCharge = R.State.StoredCharge;
+            B.WorldXf = R.WorldXf; B.MassKg = R.MassKg; B.InternalEnergyJ = R.InternalEnergyJ+R.State.JouleCarryJ; B.StoredCharge = R.State.StoredCharge;
             B.TemperatureK = R.State.TemperatureK; B.SurfaceTemperatureK = R.State.SurfaceTemperatureK; B.CoreTemperatureK = R.State.CoreTemperatureK;
             B.SolidFraction = 0.f; FString VErr;
             if (!ValidateSnapshotBody(B, VErr)) { OutError = FString::Printf(TEXT("dead record validation %s: %s"), *Id, *VErr); return false; }
@@ -1371,6 +1408,7 @@ bool UWmsCopperRuntimeSubsystem::ApplyRestorePlan(UWorld* World, const TArray<FW
         MatState->MassKg = static_cast<float>(B.MassKg);
         Root->SetMassOverrideInKg(NAME_None, static_cast<float>(B.MassKg), true);
         MatState->Profile.InternalEnergy_J = static_cast<float>(B.InternalEnergyJ);
+        MatState->JouleCarryJ=B.InternalEnergyJ-double(MatState->Profile.InternalEnergy_J);
         MatState->ApplyHeatEnergy(0.f);
         MatState->SurfaceTemperatureK = B.SurfaceTemperatureK; MatState->CoreTemperatureK = B.CoreTemperatureK;
         MatState->AmbientTemperatureK = B.AmbientK; MatState->bThermalNodesInitialized = B.bThermalNodesInitialized;
@@ -1378,7 +1416,12 @@ bool UWmsCopperRuntimeSubsystem::ApplyRestorePlan(UWorld* World, const TArray<FW
         MatState->Profile.OxidationLevel = B.OxidationLevel; MatState->Profile.MagnetizationLevel = B.MagnetizationLevel;
         MatState->Profile.ElectricalConductivity = B.ElectricalConductivity;
         MatState->bIsBurning = B.bIsBurning; MatState->RemainingFuelSeconds = B.RemainingFuelSeconds; MatState->FuelTotalSeconds = B.FuelTotalSeconds;
-        Rune->ApplyContactChargeDelta(B.StoredCharge - Rune->GetStoredCharge());
+        if (!Rune->RestoreStoredCharge(B.StoredCharge))
+        {
+            OutError=TEXT("invalid staged charge");
+            Abort();
+            return false;
+        }
         Rune->ApplyContactHeatDelta(MatState->Profile.Temperature_K - Rune->GetTemperature());
         FRunePhysicsProfile RP = Rune->GetProfile(); RP.Humidity = B.Humidity; Rune->SetProfile(RP);
         Rune->SetMagicInjectionJBySource(B.MagicInjectionJBySource);
@@ -1398,6 +1441,11 @@ bool UWmsCopperRuntimeSubsystem::ApplyRestorePlan(UWorld* World, const TArray<FW
         R.CutOrdinal = B.CutOrdinal; R.Role = StringToRole(TCHAR_TO_UTF8(*B.Role)); R.MaterialId = FName(*B.MaterialId);
         R.WorldXf = B.WorldXf; R.LinearVelocityCmS = B.LinearVelocityCmS; R.AngularVelocityRadS = B.AngularVelocityRadS;
         R.MassKg = B.MassKg; R.InternalEnergyJ = B.InternalEnergyJ; R.SolidFraction = B.SolidFraction;
+        if(R.Role!=EZoneBodyRole::Dust && R.Role!=EZoneBodyRole::Tombstone)
+        {
+            R.InternalEnergyJ=double(float(B.InternalEnergyJ));
+            R.State.JouleCarryJ=B.InternalEnergyJ-R.InternalEnergyJ;
+        }
         R.State.StoredCharge = B.StoredCharge; R.State.Humidity = B.Humidity; R.State.TemperatureK = B.TemperatureK;
         R.State.SurfaceTemperatureK = B.SurfaceTemperatureK; R.State.CoreTemperatureK = B.CoreTemperatureK;
         R.State.InjectionJBySource = B.MagicInjectionJBySource;

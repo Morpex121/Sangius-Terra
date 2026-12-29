@@ -1,4 +1,6 @@
 #include "MaterialContactReactions.h"
+#include "World/TerraWorldFrame.h"
+#include "Runes/RuneWindSubsystem.h"
 #include "WMS/WmsCopperBridge.h"
 
 #include "MaterialStateComponent.h"
@@ -31,6 +33,8 @@ namespace
 void UMaterialContactReactions::OnWorldBeginPlay(UWorld& InWorld)
 {
     Super::OnWorldBeginPlay(InWorld);
+    // Shared worlds dispatch this subsystem from the fixed physics clock.
+    if(FTerraWorldFrame::Get(&InWorld)) return;
     InWorld.GetTimerManager().SetTimer(TickHandle, this,
         &UMaterialContactReactions::ProcessContacts, MaterialContactReactionsTickSeconds, true, MaterialContactReactionsTickSeconds);
 }
@@ -63,6 +67,8 @@ void UMaterialContactReactions::ProcessContacts()
     UWorld* World = GetWorld();
     if (!World) return;
 
+    const auto* FrameGate=FTerraWorldFrame::Get(World);
+    if(FrameGate && !FrameGate->CanSimulate()) return;
     // Burning state machine runs for every registered material, contact or not.
     for (int32 i = RegisteredMaterials.Num() - 1; i >= 0; --i)
     {
@@ -133,6 +139,7 @@ void UMaterialContactReactions::ProcessContacts()
     };
     int32 TerraEmberBudget = 8;
     const bool bTerraSpreadTrace = FParse::Param(FCommandLine::Get(),TEXT("TerraTrace"));
+    auto* Wind=FrameGate?World->GetSubsystem<URuneWindSubsystem>():nullptr;
     const int32 SourceCount=RegisteredMaterials.Num();
     const int32 FirstSource=NextSpreadSource<SourceCount?NextSpreadSource:0;
     NextSpreadSource=0;
@@ -152,7 +159,14 @@ void UMaterialContactReactions::ProcessContacts()
         AActor* SrcOwner = Src->GetOwner();
         if (!SrcOwner) { continue; }
         const FVector SrcLoc = SrcOwner->GetActorLocation();
-        if (SrcLoc.ContainsNaN()) continue;
+        if (SrcLoc.ContainsNaN() || SrcOwner->IsHidden()) continue;
+        FVector WindAxis=FVector::ZeroVector;
+        if(Wind && SrcOwner->FindComponentByClass<URunePhysicsComponent>())
+        {
+            const FVector Velocity=Wind->GetWindAtPosition(SrcLoc);
+            if(Velocity.SizeSquared()>=FMath::Square(double(WorldRules::WindMinEffectSpeedUU)))
+                WindAxis=Velocity.GetSafeNormal();
+        }
         if (FireCells.IsEmpty())
         {
             for (int32 Index=0; Index<RegisteredMaterials.Num(); ++Index)
@@ -178,12 +192,16 @@ void UMaterialContactReactions::ProcessContacts()
             if (!Dst || Dst->bIsBurning || !Dst->Profile.bIsFlammable || Dst->RemainingFuelSeconds <= 0.f) { continue; }
             AActor* DstOwner = Dst->GetOwner();
             if (!DstOwner) { continue; }
-            if (FVector::Dist(SrcLoc, DstOwner->GetActorLocation()) > FireSpreadRadiusCm) { continue; }
+            const FVector Separation=DstOwner->GetActorLocation()-SrcLoc;
+            if(DstOwner->IsHidden() || Separation.SizeSquared()>FMath::Square(double(FireSpreadRadiusCm))) continue;
             const float SpreadClock=RunePhysicsTuning::TimeRatePairClock(SourceRate,TimeRateGBodyRate(Dst));
             if (SpreadClock<=0.f) continue;
             auto& Pulse=Pulses.FindOrAdd(j);
             Pulse.Target=Dst;
-            Pulse.DeltaK+=double(FireSpreadHeatK)*SpreadClock;
+            float Directed=0.f;
+            if(Wind && !WindAxis.IsZero() && DstOwner->FindComponentByClass<URunePhysicsComponent>())
+                Directed=Wind->DownwindHeatK(WindAxis,Separation);
+            Pulse.DeltaK+=(double(FireSpreadHeatK)+Directed)*SpreadClock;
             const double D2=FVector::DistSquared(SrcLoc,DstOwner->GetActorLocation());
             if(D2<Pulse.DistanceSq)
             {

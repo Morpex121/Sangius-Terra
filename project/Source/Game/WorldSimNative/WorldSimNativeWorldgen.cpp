@@ -187,6 +187,51 @@ namespace WorldSimNative
         }
     }
 
+    static FWsResourceField WsResourceSample(int32_t Seed,int32_t Ix,int32_t Iy,const std::string& Salt)
+    {
+        const auto Key=WsWorldgenDetail::HashU64({std::to_string(Seed),std::to_string(Ix),std::to_string(Iy),"res",Salt});
+        const auto Field=[Key](int Shift)
+        {
+            return WsPythonRound(static_cast<double>((Key >> Shift) & 0xFFFF) / 65535.0,6);
+        };
+        return {Field(8),Field(24),Field(40),Key};
+    }
+
+    FWsResourceField WsResourcesAt(int32_t Seed,int32_t Ix,int32_t Iy)
+    {
+        return WsResourceSample(Seed,Ix,Iy,"0");
+    }
+
+    bool WsSettlementCandidate(int32_t Seed,int32_t Ix,int32_t Iy)
+    {
+        return WsWorldgenDetail::HashU64({std::to_string(Seed),std::to_string(Ix),std::to_string(Iy),"settle"})%1000<28;
+    }
+
+    FWsJson WsSettlementAt(int32_t Seed,int32_t Ix,int32_t Iy,double H,const std::string& Biome,uint64_t ResHash)
+    {
+        using namespace WsWorldgenDetail;
+        if(!(H>-60. && H<150.) || (Biome!="grassland" && Biome!="forest" && Biome!="steppe") ||
+            !WsSettlementCandidate(Seed,Ix,Iy)) return FWsJson::MakeNull();
+        const double Cx=(double(Ix)+.5)*WsWorldgenDefaultConfig().ChunkM;
+        const double Cy=(double(Iy)+.5)*WsWorldgenDefaultConfig().ChunkM;
+        const char* Cultures[4] = {"riverfolk", "steppe_clans", "forest_wardens", "highland_holds"};
+        FWsJson Key = FWsJson::MakeObject();
+        Key.Set("seed", FWsJson::MakeInt(Seed));
+        Key.Set("ix", FWsJson::MakeInt(Ix));
+        Key.Set("iy", FWsJson::MakeInt(Iy));
+        const std::string Sid = StableId("stl", "worldsim/settlement/v1", Key);
+        const std::string Culture = Cultures[(ResHash >> 4) % 4];
+        FWsJson Stl = FWsJson::MakeObject();
+        Stl.Set("id", FWsJson::MakeString(Sid));
+        Stl.Set("coord", MakeCoordPair(Ix, Iy));
+        Stl.Set("center_m", MakeCenterPair(Cx, Cy));
+        Stl.Set("height_m", FWsJson::MakeDouble(WsPythonRound(H, 6)));
+        Stl.Set("biome", FWsJson::MakeString(Biome));
+        Stl.Set("culture", FWsJson::MakeString(Culture));
+        Stl.Set("history", SettlementHistory(Seed, Sid));
+        return Stl;
+    }
+
     FWsWorldgenResult WsWorldgenGenerate(int32_t Seed,
         const std::vector<std::pair<int32_t, int32_t>>* ChunkOrder)
     {
@@ -208,7 +253,6 @@ namespace WorldSimNative
             }
         }
 
-        const char* Cultures[4] = {"riverfolk", "steppe_clans", "forest_wardens", "highland_holds"};
         FWsJson Chunks = FWsJson::MakeArray();
         FWsJson Settlements = FWsJson::MakeArray();
         for (const auto& Coord : Coords)
@@ -226,11 +270,12 @@ namespace WorldSimNative
                 ++GWsWorldgenFaultOrderCounter;
                 Salt = std::to_string(GWsWorldgenFaultOrderCounter);
             }
-            const uint64_t ResHash = HashU64({std::to_string(Seed), std::to_string(Ix), std::to_string(Iy), "res", Salt});
+            const auto Field=WsResourceSample(Seed,Ix,Iy,Salt);
+            const uint64_t ResHash=Field.Key;
             FWsJson Resource = FWsJson::MakeObject();
-            Resource.Set("fertility", FWsJson::MakeDouble(WsPythonRound(static_cast<double>((ResHash >> 8) & 0xFFFF) / 65535.0, 6)));
-            Resource.Set("ore", FWsJson::MakeDouble(WsPythonRound(static_cast<double>((ResHash >> 24) & 0xFFFF) / 65535.0, 6)));
-            Resource.Set("wood", FWsJson::MakeDouble(WsPythonRound(static_cast<double>((ResHash >> 40) & 0xFFFF) / 65535.0, 6)));
+            Resource.Set("fertility", FWsJson::MakeDouble(Field.Fertility));
+            Resource.Set("ore", FWsJson::MakeDouble(Field.Ore));
+            Resource.Set("wood", FWsJson::MakeDouble(Field.Wood));
             FWsJson Chunk = FWsJson::MakeObject();
             Chunk.Set("coord", MakeCoordPair(Ix, Iy));
             Chunk.Set("center_m", MakeCenterPair(Cx, Cy));
@@ -240,28 +285,8 @@ namespace WorldSimNative
             Chunk.Set("resource", Resource);
             Chunks.Push(std::move(Chunk));
 
-            if ((Biome == "grassland" || Biome == "forest" || Biome == "steppe") && H > -60.0 && H < 150.0)
-            {
-                const uint64_t SettleRoll = HashU64({std::to_string(Seed), std::to_string(Ix), std::to_string(Iy), "settle"}) % 1000;
-                if (SettleRoll < 28)
-                {
-                    FWsJson Key = FWsJson::MakeObject();
-                    Key.Set("seed", FWsJson::MakeInt(Seed));
-                    Key.Set("ix", FWsJson::MakeInt(Ix));
-                    Key.Set("iy", FWsJson::MakeInt(Iy));
-                    const std::string Sid = StableId("stl", "worldsim/settlement/v1", Key);
-                    const std::string Culture = Cultures[(ResHash >> 4) % 4];
-                    FWsJson Stl = FWsJson::MakeObject();
-                    Stl.Set("id", FWsJson::MakeString(Sid));
-                    Stl.Set("coord", MakeCoordPair(Ix, Iy));
-                    Stl.Set("center_m", MakeCenterPair(Cx, Cy));
-                    Stl.Set("height_m", FWsJson::MakeDouble(WsPythonRound(H, 6)));
-                    Stl.Set("biome", FWsJson::MakeString(Biome));
-                    Stl.Set("culture", FWsJson::MakeString(Culture));
-                    Stl.Set("history", SettlementHistory(Seed, Sid));
-                    Settlements.Push(std::move(Stl));
-                }
-            }
+            auto Settlement=WsSettlementAt(Seed,Ix,Iy,H,Biome,ResHash);
+            if(!Settlement.IsNull()) Settlements.Push(std::move(Settlement));
         }
 
         // Deterministic canonical sort of output regardless of generation order.

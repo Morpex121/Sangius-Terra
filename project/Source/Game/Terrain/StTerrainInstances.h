@@ -63,7 +63,7 @@ namespace StTerrain
     void StTerrainIsmBuildChunkLayers(FIntPoint Coord, ELodRing Ring,
         const TArray<FScatterInstance>& Instances, const TArray<double>* Zs,
         const TArray<FScatterRule>& Rules, FIntPoint CenterChunk,
-        TArray<FIsmLayerData>& OutLayers, double Growth=-1., double Wet=-1.);
+        TArray<FIsmLayerData>& OutLayers, double Growth=-1., double Wet=-1., double Wood=-1., double Ore=-1.);
 
     FString StTerrainIsmLayerKey(const FIsmLayerData& Layer);
 

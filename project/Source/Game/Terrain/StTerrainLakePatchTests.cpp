@@ -10,6 +10,7 @@
 #include "Terrain/StTerrainLakePatch.h"
 #include "Runes/WaterSphCore.h"
 #include "Runes/RuneShallowWaterSubsystem.h"
+#include "Runes/RuneWaterSplashPresenter.h"
 #include "Runes/FieldState.h"
 #include "Creature/CreatureFightTestFixtures.h"
 #include "Engine/World.h"
@@ -172,6 +173,11 @@ bool FStTerrainLakeWakeLocalPatchTest::RunTest(const FString& Parameters)
     TestTrue(TEXT("mass conserved Sum(particles)+(Vol1-Vol0)==0 (1e-6 rel)"),
         FMath::Abs(ClosureKg) <= 1.0e-6 * Mass0);
     TestTrue(TEXT("splash VFX was granted"), Bridge->GetVfxStats().Splash > 0);
+    const auto* Spray=Bridge->GetSplashPresenter();
+    if(!TestTrue(TEXT("lake sends Niagara a world"),Spray && Spray->HasSplashWorld())) return false;
+    TestTrue(TEXT("near-bed wake displays at surface"),
+        FMath::Abs(Spray->GetLastSplashPosition().Z-Core.GetVolume().SurfaceZCm)<.01);
+    TestTrue(TEXT("one wake at most one Niagara component"),Spray->GetPhysicalSpawnCount()<=1);
     return true;
 }
 

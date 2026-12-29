@@ -38,6 +38,8 @@ FMaterialProfile UMaterialData::ToProfile() const
 {
     FMaterialProfile Profile;
     Profile.MaterialName = MaterialId.IsNone() ? StaticEnum<EMaterialType>()->GetNameByValue(static_cast<int64>(PhysicalType)) : MaterialId;
+    Profile.CatalogOriginId=Profile.MaterialName;
+    Profile.CatalogPhysicalType=PhysicalType;
     Profile.Density_kgm3 = Density;
     Profile.HeatCapacity_JkgK = HeatCapacity;
     Profile.ThermalConductivity_WmK = ThermalConductivity;

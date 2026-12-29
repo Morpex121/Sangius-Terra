@@ -301,7 +301,14 @@ bool FSimLoadGovCapsCompatibleTest::RunTest(const FString&)
     const double Sum0=SimLoadGov::SumParticleMassKg(Core);
     TestEqual(TEXT("initial grains"),Core.ParticleCount(),512);
     // A direct jump needs 384 merges. The first request can do at most 256.
+    const int32 OriginalSplashCap=Water->GetVfxCap();
+    Water->MarkFluidInteracted(FVector::ZeroVector);
+    TestEqual(TEXT("reserve baseline pool"),Water->RequestSplashParticles(FVector::ZeroVector,OriginalSplashCap),OriginalSplashCap);
     Governor->SetForcedLevel(2);
+    TestEqual(TEXT("halve splash admission"),Water->GetVfxCap(),OriginalSplashCap/2);
+    TestEqual(TEXT("existing grants remain"),Water->GetActiveFluidParticleCount(),OriginalSplashCap);
+    TestEqual(TEXT("over budget blocks new splash"),Water->RequestSplashParticles(FVector::ZeroVector,1),0);
+    Water->ReleaseSplashParticles(OriginalSplashCap);
     TestEqual(TEXT("level 2"),Governor->GetLevel(),2);
     TestEqual(TEXT("quartered target"),Core.Params.ActiveCapLocal,128);
     const FString Pending=Governor->GetStatsString();
@@ -315,6 +322,8 @@ bool FSimLoadGovCapsCompatibleTest::RunTest(const FString&)
     TestTrue(TEXT("grains fit the quartered cap"),Core.ParticleCount()<=128);
     TestTrue(TEXT("cap merges actually happened"),Core.GetVfxStats().CoarsenFines>0);
     WaterBudgetFixture::CheckIslands(*this,Core,128,Volume.MassKg);
+    Governor->SetForcedLevel(0);
+    TestEqual(TEXT("restore full splash admission"),Water->GetVfxCap(),OriginalSplashCap);
     TestTrue(TEXT("mass closure"),FMath::Abs(SimLoadGov::SumParticleMassKg(Core)-Sum0)<=1.e-6*Sum0);
     return true;
 }

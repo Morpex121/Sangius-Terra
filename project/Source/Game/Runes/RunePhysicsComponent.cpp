@@ -1,6 +1,8 @@
 #include "RunePhysicsComponent.h"
 #include "WMS/WmsCopperBridge.h"
 #include "SliceRouter.h"
+#include "World/TerraWorldFrame.h"
+#include "World/ZoneSaveGame.h"
 #include "RuneEffectSolver.h"
 #include "RuneVoxelBlock.h"
 #include "../Materials/FractureGC.h"
@@ -24,6 +26,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "../Physics/EMTuning.h"
+#include "Physics/EMNetworkSubsystem.h"
 #include "../Physics/ChemTuning.h"
 #include "../Physics/PhysicalUnits.h"
 #include "Physics/Experimental/PhysScene_Chaos.h"
@@ -61,6 +64,7 @@ FVector URunePhysicsComponent::ComputeLorentzForce(float Charge, const FVector& 
 void URunePhysicsComponent::BeginPlay()
 {
 	Super::BeginPlay();
+	bUsesWorldThermal=FTerraWorldFrame::Get(GetWorld())!=nullptr;
 	Profile = FRunePhysicsProfile::FromMaterial(Profile.Material, Profile.Humidity);
 	OwnerCharacter = Cast<ACharacter>(GetOwner());
 	if (UWorld* World = GetWorld())
@@ -124,8 +128,10 @@ bool URunePhysicsComponent::ApplyCastBool(const TArray<FRune>& Chain, const FRun
 FRuneCastOutcome URunePhysicsComponent::ApplyCast(const TArray<FRune>& Chain, const FRuneCastContext& Context)
 {
 	FRuneCastOutcome Outcome;
+	const auto* SharedFrame=FTerraWorldFrame::Get(GetWorld());
 	FWmsWriteScope WmsAdmission(GetOwner());
-	if (!WmsAdmission.Allowed())
+	if (!WmsAdmission.Allowed() || (SharedFrame && (!SharedFrame->CanSimulate() ||
+		!IsValid(GetOwner()) || GetOwner()->IsHidden())))
 	{
 		Outcome.bRejected = true;
 		return Outcome;
@@ -159,11 +165,16 @@ FRuneCastOutcome URunePhysicsComponent::ApplyCast(const TArray<FRune>& Chain, co
 			TriggerCosmicFromRune(CosmicRune.Id);
 		}
 	}
+	Temperature=GetTemperature();
 	LastCastEnergyDiagnostics.Begin(Temperature, StoredCharge, Package.TemperatureDelta, Package.ChargeDelta);
 	const float ObservedT0 = Temperature;
 	const float ObservedQ0 = StoredCharge;
-	if (Package.bFractured || Package.bHasThermalShock) ApplyThermalShock(Package.ThermalShock, Outcome, &Context);
 	const UHealthComponent* Health = GetOwner()->FindComponentByClass<UHealthComponent>();
+	const bool Shock=Package.bFractured || Package.bHasThermalShock;
+	// Publish a procedural replacement only after this cast has written all
+	// extensive quantities. Damage on living targets keeps its original order.
+	const bool DeferShock=Shock && SharedFrame && !Health && SliceRouter::IsProcedural(GetOwner());
+	if (Shock && !DeferShock) ApplyThermalShock(Package.ThermalShock, Outcome, &Context);
 	if (!(Health && Health->IsDead()))
 	{
 		if (Package.bHasHeal) ApplyHeal(Package.HealAmount, Outcome);
@@ -174,12 +185,14 @@ FRuneCastOutcome URunePhysicsComponent::ApplyCast(const TArray<FRune>& Chain, co
 			// a direct Temperature mutation: gameplay T must equal the SI enthalpy T
 			// and the injection ledger must record the cast joules (no double count).
 			const FName CastHeatSource(TEXT("Cast"));
+			UMaterialStateComponent* HeatState=nullptr;
 			FMaterialProfile* HeatProfile = &MaterialProfile;
 			float HeatMassKg = 0.f;
 			if (AActor* HeatOwner = GetOwner())
 			{
 				if (UMaterialStateComponent* Material = HeatOwner->FindComponentByClass<UMaterialStateComponent>())
 				{
+					HeatState=Material;
 					HeatProfile = &Material->Profile;
 					HeatMassKg = Material->GetMassKg();
 				}
@@ -201,15 +214,25 @@ FRuneCastOutcome URunePhysicsComponent::ApplyCast(const TArray<FRune>& Chain, co
 			if (HeatMassKg <= 0.f) { HeatMassKg = 1.f; }
 			const float H0 = HeatProfile->EnthalpyJPerKgAtTemperature(HeatProfile->Temperature_K);
 			const float H1 = HeatProfile->EnthalpyJPerKgAtTemperature(FMath::Max(0.f, HeatProfile->Temperature_K + Package.TemperatureDelta));
-			const float AddedJ = HeatProfile->AddHeatEnergy(HeatMassKg * (H1 - H0), HeatMassKg);
+			const double RequestJ=double(HeatMassKg)*(double(H1)-H0);
+			float AddedJ=0.f;
+			if(SharedFrame && HeatState && HeatState->GetMassKg()>0.f)
+			{
+				if(HeatState->CanExchangeHeat(RequestJ) && FMath::Abs(RequestJ)<=MAX_flt)
+				{
+					HeatState->ExchangeHeatJ(RequestJ);
+					AddedJ=static_cast<float>(RequestJ);
+				}
+			}
+			else AddedJ=HeatProfile->AddHeatEnergy(HeatMassKg * (H1 - H0), HeatMassKg);
 			Temperature = FMath::Clamp(HeatProfile->Temperature_K, RunePhysicsTuning::TemperatureMinK, RunePhysicsTuning::TemperatureMaxK);
-			MagicInjectionJBySource.FindOrAdd(CastHeatSource) += AddedJ;
+			if(!SharedFrame || AddedJ!=0.f) MagicInjectionJBySource.FindOrAdd(CastHeatSource) += AddedJ;
             if (FParse::Param(FCommandLine::Get(),TEXT("TerraTrace")) && GetOwner() && GetWorld())
             {
                 UE_LOG(LogTemp, Display, TEXT("R3_CAUSE kind=Cast frame=%llu time=%.6f src=Rune dst=%s kg=%.9g K=%.9g J=%.9g H=%.9g"),
                     uint64(GFrameCounter),GetWorld()->GetTimeSeconds(),*GetOwner()->GetName(),HeatMassKg,HeatProfile->Temperature_K,AddedJ,HeatProfile->InternalEnergy_J);
             }
-			Outcome.bStateChangeApplied = true;
+			if(!SharedFrame || AddedJ!=0.f) Outcome.bStateChangeApplied = true;
 		}
 		if (Package.bHasCharge)
 		{
@@ -250,6 +273,8 @@ FRuneCastOutcome URunePhysicsComponent::ApplyCast(const TArray<FRune>& Chain, co
 		if (Package.bHasMemory) ApplyMemory(Package.MemoryDelta, Outcome);
 		if (Package.bHasNature) ApplyNature(Outcome);
 	}
+	if(DeferShock && IsValid(GetOwner()) && !GetOwner()->IsHidden())
+		ApplyThermalShock(Package.ThermalShock, Outcome, &Context);
 	LastCastEnergyDiagnostics.Complete(Temperature, StoredCharge);
 	if (HasPhysicalActivity()) bAsleep = false;
 	FRuneCastObservation Observed;
@@ -361,11 +386,30 @@ void URunePhysicsComponent::ApplyChaos(float Intensity, const FRuneCastContext& 
 	Outcome.bChaosApplied = true;
 }
 
+bool URunePhysicsComponent::RestoreStoredCharge(float Value)
+{
+    if (!FMath::IsFinite(Value) || FMath::Abs(Value)>RunePhysicsTuning::ChargeMax) return false;
+    StoredCharge=Value;
+    if (Value!=0.f) bAsleep=false;
+    return true;
+}
+
+bool URunePhysicsComponent::RestoreClockRates(float ProcessRate,float ActorRate)
+{
+    AActor* Owner=GetOwner();
+    if(!IsValid(Owner) || !ValidClockRates(ProcessRate,ActorRate)) return false;
+    StellarField.TimeRate=ProcessRate;
+    Owner->CustomTimeDilation=ActorRate;
+    return true;
+}
+
 void URunePhysicsComponent::ApplyTime(float TimeRateDelta, FRuneCastOutcome& Outcome)
 {
 	if (AActor* Owner = GetOwner())
 	{
-		Owner->CustomTimeDilation = RunePhysicsTuning::TimeRateClamp(1.0f + TimeRateDelta);
+		if(!FMath::IsFinite(TimeRateDelta)) return;
+        const float Rate=RunePhysicsTuning::TimeRateClamp(1.f+TimeRateDelta);
+        if(!RestoreClockRates(Rate,Rate)) return;
 		Outcome.bTimeApplied = true;
 	}
 }
@@ -516,8 +560,19 @@ void URunePhysicsComponent::ApplyLorentzForce(float DeltaSeconds, const FVector&
 		return;
 	}
 	const FVector Velocity = Prim->GetPhysicsLinearVelocity() / RunePhysicsTuning::UECmPerMeter;
-	const FVector Force = ComputeLorentzForce(StoredCharge, Velocity, ExternalMagneticField);
-	Prim->AddImpulse(Force * DeltaSeconds * RunePhysicsTuning::UECmPerMeter, NAME_None, false);
+	if(StoredCharge==0.f || Velocity.IsZero() || Owner->IsHidden()) return;
+    FVector Field=ExternalMagneticField;
+    if(const auto* Network=Owner->GetWorld()->GetSubsystem<UEMNetworkSubsystem>())
+        Field+=Network->SampleMagneticTesla(Prim->GetCenterOfMass(),Owner);
+    const double Mass=Prim->GetMass();
+    const double Dt=double(DeltaSeconds)*RunePhysicsTuning::TimeRateClamp(StellarField.TimeRate);
+    if(!(Mass>0. && Dt>0.) || Field.ContainsNaN() || Field.IsZero()) return;
+    // Boris magnetic rotation. Unlike a forward kick this does no work.
+    const FVector Half=Field*(.5*Dt*StoredCharge/Mass);
+    const FVector Mid=Velocity+FVector::CrossProduct(Velocity,Half);
+    const FVector DeltaV=FVector::CrossProduct(Mid,Half)*(2./(1.+Half.SizeSquared()));
+    if(!DeltaV.IsZero() && !DeltaV.ContainsNaN())
+        Prim->AddImpulse(DeltaV*(Mass*RunePhysicsTuning::UECmPerMeter),NAME_None,false);
 }
 
 bool URunePhysicsComponent::HasPhysicalActivity() const
@@ -584,7 +639,9 @@ void URunePhysicsComponent::StepPassive(float DeltaSeconds)
 		}
 	}
 
-	if (FMath::Abs(Temperature - AmbientTemperature) > 1e-4f)
+	if(const auto* State=SharedThermalBody())
+        Temperature=State->Profile.Temperature_K;
+    else if (FMath::Abs(Temperature - AmbientTemperature) > 1e-4f)
 	{
 		const float Alpha = 1.f - FMath::Exp(-DeltaSeconds / RunePhysicsTuning::ThermalRelaxTauSeconds);
 		Temperature += (AmbientTemperature - Temperature) * Alpha;
@@ -880,7 +937,7 @@ void URunePhysicsComponent::TickFixedStep(float DeltaSeconds, URunePhysicsWorldS
 	}
 	const float MaterialImpulseNs = PendingMaterialImpulseNs;
 	PendingMaterialImpulseNs = 0.f;
-	if (ApplyMaterialImpulse(MaterialProfile, MaterialImpulseNs))
+	if (ApplyMaterialImpulse(GetMaterialProfile(), MaterialImpulseNs))
 	{
 		OnFracturePressure.Broadcast();
 	}
@@ -911,10 +968,41 @@ void URunePhysicsComponent::SetHumidity(float InHumidity)
 	WmsCopperNotifyActor(GetOwner());
 }
 
+FMaterialProfile& URunePhysicsComponent::GetMaterialProfile()
+{
+    auto* State=SharedThermalBody();
+    return State?State->Profile:MaterialProfile;
+}
+
+const FMaterialProfile& URunePhysicsComponent::GetMaterialProfile() const
+{
+    const auto* State=SharedThermalBody();
+    return State?State->Profile:MaterialProfile;
+}
+
+UMaterialStateComponent* URunePhysicsComponent::SharedThermalBody() const
+{
+    static const FName Tag(TEXT("RuneCatalogBody"));
+    const auto* Owner=GetOwner();
+    return bUsesWorldThermal && Owner && Owner->ActorHasTag(Tag)?
+        Owner->FindComponentByClass<UMaterialStateComponent>():nullptr;
+}
+
+float URunePhysicsComponent::GetTemperature() const
+{
+    const auto* State=SharedThermalBody();
+    return State?State->Profile.Temperature_K:Temperature;
+}
+
 void URunePhysicsComponent::ApplyContactHeatDelta(float DeltaKelvin)
 {
     FWmsWriteScope WmsAdmission(GetOwner());
     if (!WmsAdmission.Allowed()) return;
+	if(const auto* State=SharedThermalBody())
+    {
+        Temperature=State->Profile.Temperature_K;
+        return;
+    }
 	if (!FMath::IsFinite(DeltaKelvin) || FMath::Abs(DeltaKelvin) < 1e-8f) return;
 	Temperature = FMath::Clamp(Temperature + DeltaKelvin, RunePhysicsTuning::TemperatureMinK, RunePhysicsTuning::TemperatureMaxK);
 	bAsleep = false;
@@ -956,10 +1044,11 @@ bool URunePhysicsComponent::ApplyMaterialImpulse(FMaterialProfile& Material, flo
 
 void URunePhysicsComponent::HandleMaterialLightning()
 {
-	if (MaterialProfile.bIsMagnetic || MaterialProfile.ElectricalConductivity > 0.f)
-	{
-		MaterialProfile.MagnetizationLevel += ChemTuning::LightningMagnetizationStep;
-	}
+    auto& Body=GetMaterialProfile();
+    if (Body.bIsMagnetic || Body.ElectricalConductivity > 0.f)
+    {
+        Body.MagnetizationLevel += ChemTuning::LightningMagnetizationStep;
+    }
 }
 
 // --- Feature 24: impact fracture for ANY material (data-driven) ---
@@ -1063,7 +1152,7 @@ void URunePhysicsComponent::HandleImpactHit(UPrimitiveComponent* HitComponent, A
 		return;
 	}
 	// Liquids/gases do not shatter; the solid material profile is the fracture body.
-	if (MaterialProfile.Phase != EMaterialPhase::Solid)
+	if (GetMaterialProfile().Phase != EMaterialPhase::Solid)
 	{
 		return;
 	}
@@ -1236,7 +1325,7 @@ bool URunePhysicsComponent::ApplyFractureStress(float StressLoad, const FVector&
 		return false;
 	}
 	// Liquids/gases do not shatter; the solid material profile is the fracture body.
-	if (MaterialProfile.Phase != EMaterialPhase::Solid)
+	if (GetMaterialProfile().Phase != EMaterialPhase::Solid)
 	{
 		return false;
 	}
@@ -1325,11 +1414,52 @@ bool URunePhysicsComponent::ApplyFractureStress(float StressLoad, const FVector&
 
 // --- Sim-LOD distance tiers (coordinator assigns; WorldRules tunable) ---
 
+bool URunePhysicsComponent::ValidTierClock(const FBodyStateContainer& State)
+{
+    return State.SimulationTier<=uint8(ESimLodTier::Far) &&
+        State.MediumElapsedS>=0.f && State.MediumElapsedS<WorldRules::SimLodMediumTickSeconds &&
+        (State.SimulationTier==uint8(ESimLodTier::Medium) || State.MediumElapsedS==0.f) &&
+        State.ImportanceRemainingS>=0.f && State.ImportanceRemainingS<=WorldRules::SimLodImportanceWindowSeconds &&
+        State.FarHour>=-1;
+}
+
+void URunePhysicsComponent::CaptureTierClock(FBodyStateContainer& State) const
+{
+    State.SimulationTier=uint8(SimLodTier);
+    State.MediumElapsedS=MediumThermalAccum;
+    State.ImportanceRemainingS=SimLodImportanceRemaining;
+    State.FarHour=LastFarHourIndex;
+}
+
+bool URunePhysicsComponent::RestoreTierClock(const FBodyStateContainer& State)
+{
+    if(!ValidTierClock(State)) return false;
+    SimLodTier=ESimLodTier(State.SimulationTier);
+    MediumThermalAccum=State.MediumElapsedS;
+    SimLodImportanceRemaining=State.ImportanceRemainingS;
+    LastFarHourIndex=State.FarHour;
+    if(SimLodImportanceRemaining>0.f) bAsleep=false;
+    return true;
+}
+
+void URunePhysicsComponent::InheritPriority(const URunePhysicsComponent& Source)
+{
+    SimLodImportanceRemaining=Source.SimLodImportanceRemaining;
+    if(SimLodImportanceRemaining>0.f) bAsleep=false;
+}
+
 void URunePhysicsComponent::SetSimLodTier(ESimLodTier NewTier)
 {
 	if (NewTier == SimLodTier) { return; }
+    const float Pending=MediumThermalAccum;
 	SimLodTier = NewTier;
 	MediumThermalAccum = 0.f;
+    if(bUsesWorldThermal)
+    {
+        // Never charge a far body for hours already simulated at a finer tier.
+        LastFarHourIndex=-1;
+        if(Pending>0.f) StepPassive(Pending);
+    }
 	// Wake-on-approach: entering full sim re-arms the body immediately.
 	if (NewTier == ESimLodTier::Near) { bAsleep = false; }
 }
@@ -1389,7 +1519,9 @@ void URunePhysicsComponent::TickFarStep(float DeltaSeconds, URunePhysicsWorldSub
 	LastFarHourIndex = HourIndex;
 	++FarTickCount;
 	// Statistical advance: relax T toward ambient, coarse; near-zero per-frame cost.
-	for (int32 i = 0; i < Hours; ++i)
+    if(const auto* State=SharedThermalBody())
+        Temperature=State->Profile.Temperature_K;
+    else for (int32 i = 0; i < Hours; ++i)
 	{
 		Temperature += (AmbientTemperature - Temperature) * 0.5f;
 	}

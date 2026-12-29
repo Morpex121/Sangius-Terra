@@ -38,6 +38,7 @@ public:
     APlayableLabDirector();
 
     virtual void Tick(float DeltaSeconds) override;
+    virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
     void SetupPlayableSlice(const FVector& InOriginCm, APawn* InPawn, AStTerrainLabGameMode* InGameMode);
 
@@ -146,6 +147,9 @@ private:
     TWeakObjectPtr<class UPrimitiveComponent> HeldWood;
     FQuat WoodRotation = FQuat::Identity;
     double WoodDistance = 0.;
+    double GripTensionN=0.;
+    double GripExtension=-1.;
+    double GripSampleS=-1.;
     FVector WoodLocalContact = FVector::ZeroVector;
     uint64 LastWoodGripFrame = MAX_uint64;
     uint64 LastWoodTurnFrame = MAX_uint64;
@@ -154,6 +158,7 @@ private:
     float GroundZ(float X, float Y) const;
 
     void BuildStations();
+    void BindExchangeIds();
     void SpawnBuildYard();
     void TraceBuildYard();
     void ToggleYardJoint();
@@ -177,7 +182,7 @@ private:
     void SpawnGroveAndLakeSigns();
     void RespawnSample(AActor* Sample);
     void RespawnStation(int32 StationIndex);
-    void CollectLogLineage(const FVector& CutCenter);
+    void CollectLogLineage();
     int32 DestroyLogLineage();
     FVector StationAnchor(int32 StationIndex) const;
     void ActivateHeatPad();
@@ -212,6 +217,18 @@ private:
     TObjectPtr<AActor> CopperSample;
 
     UPROPERTY(Transient)
+    TObjectPtr<AActor> GroundPlate;
+
+    UPROPERTY(Transient)
+    TObjectPtr<AActor> LabPool;
+    bool CreateLabPool();
+    void AdvanceLabPool(float DeltaSeconds);
+    void AdvanceWorldBatch(float DeltaSeconds);
+    double LabPoolCarryJ=0.;
+    TMap<FName,FVector2D> PendingPoolContacts;
+    TMap<TWeakObjectPtr<AActor>,FVector2D> PoolContacts;
+
+    UPROPERTY(Transient)
     TObjectPtr<AActor> LogSample;
 
     UPROPERTY(Transient)
@@ -225,13 +242,16 @@ private:
     UPROPERTY(Transient)
     TArray<TObjectPtr<AActor>> LogLineagePieces;
 
-    TArray<TWeakObjectPtr<AActor>> PreCastSlicePieces;
     TArray<FVector> PreCastFieldPositions;
 
     TWeakObjectPtr<APawn> BoundPawn;
     UFUNCTION()
     void ObserveCargoContact(UPrimitiveComponent* SelfComponent,AActor* OtherActor,
         UPrimitiveComponent* OtherComponent,FVector NormalImpulse,const FHitResult& Hit);
+    void UnbindContactObserver();
+    bool bEnabledHitEvents=false;
+    uint64 MeasuredFrame=MAX_uint64;
+    double MeasuredNs=0.,MeasuredTime=-1.;
     uint64 ContactFrame=0;
     TSet<TWeakObjectPtr<UPrimitiveComponent>> ContactBodies;
     double ContactNs=0.;

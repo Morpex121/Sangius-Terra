@@ -1,4 +1,5 @@
 #include "Terrain/StTerrainWorld.h"
+#include "World/TerraWorldFrame.h"
 #include "WorldSimNative/WorldSimNativeWorldgen.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
@@ -52,7 +53,7 @@ void AStTerrainWorld::Tick(float DeltaSeconds)
 void AStTerrainWorld::BeginPlay()
 {
 	Super::BeginPlay();
-	if (FParse::Param(FCommandLine::Get(), TEXT("TerraForestRestore")) && !LoadForest())
+	if ((FTerraWorldFrame::Get(GetWorld()) || FParse::Param(FCommandLine::Get(), TEXT("TerraForestRestore"))) && !LoadForest())
 	{
 		bForestLoadFailed = true;
 		UE_LOG(LogTemp, Warning, TEXT("FOREST_RESTORE failed, preserving slot"));
@@ -509,6 +510,35 @@ bool AStTerrainWorld::ApplyLakeIfAvailable()
 	return true;
 }
 
+FVector2D AStTerrainWorld::TerrainMeters(const FVector& WorldCm) const
+{
+    const FVector Local=GetActorTransform().InverseTransformPosition(WorldCm);
+    return FVector2D(Local.X*.01+double(CenterChunk.X)*StTerrainWorldChunkSizeM,
+        Local.Y*.01+double(CenterChunk.Y)*StTerrainWorldChunkSizeM);
+}
+
+FIntPoint AStTerrainWorld::RegionAt(const FVector& WorldCm) const
+{
+    const auto M=TerrainMeters(WorldCm);
+    if(M.ContainsNaN() || FMath::Max(FMath::Abs(M.X),FMath::Abs(M.Y))>1.e10)
+        return FIntPoint(MAX_int32,MAX_int32);
+    return FIntPoint(FMath::FloorToInt(M.X/StTerrainWorldChunkSizeM),FMath::FloorToInt(M.Y/StTerrainWorldChunkSizeM));
+}
+
+bool AStTerrainWorld::LandCenter(FIntPoint Coord,FVector& WorldCm,double& HeightM) const
+{
+    if(!ChunkRings.Contains(Coord)) return false;
+    const double X=(Coord.X+.5)*StTerrainWorldChunkSizeM;
+    const double Y=(Coord.Y+.5)*StTerrainWorldChunkSizeM;
+    if(!SampleRegionHeightM(X,Y,HeightM)) return false;
+    const int32 Index=StTerrain::DominantZoneIndex(ZoneStorage,X,Y);
+    if(!ZoneStorage.IsValidIndex(Index) || ZoneStorage[Index].Phase==TEXT("Liquid")) return false;
+    WorldCm=GetActorTransform().TransformPosition(FVector(
+        (X-double(CenterChunk.X)*StTerrainWorldChunkSizeM)*100.,
+        (Y-double(CenterChunk.Y)*StTerrainWorldChunkSizeM)*100.,HeightM*100.));
+    return !WorldCm.ContainsNaN() && RegionAt(WorldCm)==Coord;
+}
+
 bool AStTerrainWorld::SampleRegionHeightM(double XM,double YM,double& OutM) const
 {
     if(!bZoneDataLoaded || !FMath::IsFinite(XM) || !FMath::IsFinite(YM)) return false;
@@ -538,7 +568,7 @@ int32 AStTerrainWorld::UpdateFocus(FVector LocationCm)
 	// release/replacement; active bodies also request swept support every scan.
 	UpdatePhysicalSupport();
 
-	const FVector2D NewFocusM(LocationCm.X * 0.01, LocationCm.Y * 0.01);
+	const FVector2D NewFocusM=TerrainMeters(LocationCm);
 	const double HysteresisSq = static_cast<double>(FocusHysteresisM) * static_cast<double>(FocusHysteresisM);
 	if (!bHasFocus || FVector2D::DistSquared(NewFocusM, LastFocusM) >= HysteresisSq)
 	{
@@ -1010,9 +1040,11 @@ void AStTerrainWorld::RebuildIsmForChunk(FIntPoint Coord)
 		const double MidY=(Coord.Y+.5)*StTerrain::StTerrainScatterChunkM;
 		const double Wet=WorldSimNative::WsWorldgenMoistureAtM(MidX,MidY,Seed);
 		const auto Biome=WorldSimNative::WsWorldgenBiome(StTerrain::ZoneHeightM(HeightCtx,MidX,MidY),Wet);
-		const double Growth=Biome=="water" ? 0. : Biome=="tundra" || Biome=="highland" ? Wet*.5 : Wet;
+		const auto Resource=WorldSimNative::WsResourcesAt(Seed,Coord.X,Coord.Y);
+		const double Cover=Wet*(.5+.5*Resource.Fertility);
+		const double Growth=Biome=="water" ? 0. : Biome=="tundra" || Biome=="highland" ? Cover*.5 : Cover;
 		StTerrain::StTerrainIsmBuildChunkLayers(Coord, Ring, *Instances,
-			ScatterZMByChunk.Find(Coord), ScatterRules, CenterChunk, ChunkLayers, Growth, Wet);
+			ScatterZMByChunk.Find(Coord), ScatterRules, CenterChunk, ChunkLayers, Growth, Wet, Resource.Wood, Resource.Ore);
 	}
 
 	TSet<FString> Wanted;

@@ -27,9 +27,8 @@ namespace StTerrainForest
             if (Id.IsNone()) return NAME_None;
         }
         if (!Id.IsNone()) return Restored.IsNone() || Restored == Id ? Id : NAME_None;
-        Id = Restored.IsNone()
-            ? FName(*(FString(TEXT("forest_")) + FGuid::NewGuid().ToString(EGuidFormats::Digits)))
-            : Restored;
+        Id=Restored.IsNone()?ZoneBodyPersistence::ExchangeId(&Actor):Restored;
+        if(Id.IsNone()) Id=FName(*(FString(TEXT("forest_"))+FGuid::NewGuid().ToString(EGuidFormats::Digits)));
         const FString Tagged = Prefix + Id.ToString();
         if (Tagged.Len() >= NAME_SIZE) return NAME_None;
         Actor.Tags.AddUnique(FName(*Tagged));
@@ -61,12 +60,13 @@ bool AStTerrainWorld::SaveForest() const
 {
     auto* Frame=FTerraWorldFrame::Get(GetWorld());
     if ((!Frame && ActivatedTreeIds.IsEmpty()) || bForestLoadFailed) return false;
-    if (UGameplayStatics::DoesSaveGameExist(StTerrainForest::Slot(*this), 0) &&
+    if (!Frame && UGameplayStatics::DoesSaveGameExist(StTerrainForest::Slot(*this), 0) &&
         !FParse::Param(FCommandLine::Get(), TEXT("TerraForestRestore"))) return false;
     auto* Save = NewObject<UStTerrainForestSave>();
     Save->Version = 1;
     Save->Seed = Seed;
     Save->Removed = ActivatedTreeIds.Array();
+    if(Frame) Save->Removed.Append(Frame->LabTreeOrigins.Array());
     Save->Removed.Sort();
     TSet<FName> SavedIds;
     double Mass = 0.;
@@ -77,7 +77,12 @@ bool AStTerrainWorld::SaveForest() const
         FString Origin;
         for (const FName& Tag : A->Tags)
         {
-            if (ActivatedTreeIds.Contains(Tag.ToString())) { Origin = Tag.ToString(); break; }
+            const FString Key=Tag.ToString();
+            if (ActivatedTreeIds.Contains(Key) || (Frame && Frame->LabTreeOrigins.Contains(Key)))
+            {
+                Origin=Key;
+                break;
+            }
         }
         if (Origin.IsEmpty()) return false;
         FZoneBodyRecord& R = Save->Bodies.AddDefaulted_GetRef();
@@ -115,10 +120,17 @@ bool AStTerrainWorld::LoadForest()
     auto* Save = Cast<UStTerrainForestSave>(Frame ? Frame->Read(FTerraWorldFrame::Forest) : UGameplayStatics::LoadGameFromSlot(Slot, 0));
     if (!Save || Save->Version != 1 || Save->Seed != Seed || (!Frame && Save->Removed.IsEmpty()) ||
         Save->Origins.Num() != Save->Bodies.Num()) return false;
-    TSet<FString> Ids;
+    TSet<FString> Ids,LabIds;
+    const FString LabPrefix=FTerraWorldFrame::LabTreeOrigin(FString());
     const FString Prefix = FString::Printf(TEXT("tree1/%d/"), Seed);
     for (const FString& Id : Save->Removed)
     {
+        if(Frame && Id.StartsWith(LabPrefix))
+        {
+            if(Id.Len()<=LabPrefix.Len() || Id.Len()>=NAME_SIZE || LabIds.Contains(Id)) return false;
+            LabIds.Add(Id);
+            continue;
+        }
         if (!Id.StartsWith(Prefix) || Ids.Contains(Id)) return false;
         Ids.Add(Id);
     }
@@ -126,7 +138,11 @@ bool AStTerrainWorld::LoadForest()
     for (int32 I = 0; I < Save->Bodies.Num(); ++I)
     {
         const auto& R = Save->Bodies[I];
-        if (!Ids.Contains(Save->Origins[I]) || Seen.Contains(R.BodyId) ||
+        const auto& Origin=Save->Origins[I];
+        const bool Authored=LabIds.Contains(Origin);
+        if(Authored && R.Role==EZoneBodyRole::Source &&
+            FTerraWorldFrame::LabTreeOrigin(R.BodyId.ToString())!=Origin) return false;
+        if ((!Authored && !Ids.Contains(Origin)) || Seen.Contains(R.BodyId) ||
             !ZoneBodyRestore::ValidateForest(R)) return false;
         Seen.Add(R.BodyId);
     }
@@ -153,8 +169,16 @@ bool AStTerrainWorld::LoadForest()
             UE_LOG(LogTemp, Display, TEXT("FOREST_ID load actor=%s id=%s"), *Body->GetName(), *R.BodyId.ToString());
         Body->Tags.AddUnique(TEXT("ForestBody"));
         Body->Tags.AddUnique(FName(*Save->Origins[I]));
+        if(Frame) Body->Tags.AddUnique(TEXT("SliceConserveVolume"));
+        if(LabIds.Contains(Save->Origins[I]) && R.Role==EZoneBodyRole::Source)
+        {
+            ZoneBodyPersistence::TagBodyId(Body,R.BodyId);
+            Body->Tags.AddUnique(TEXT("TerraTarget"));
+            Body->Tags.AddUnique(R.MaterialId);
+        }
         Mass += R.MassKg;
     }
+    if(Frame) Frame->LabTreeOrigins=MoveTemp(LabIds);
     ActivatedTreeIds = MoveTemp(Ids);
     UE_LOG(LogTemp, Display, TEXT("FOREST_RESTORE removed=%d live=%d mass=%.6f"),
         ActivatedTreeIds.Num(), Spawned.Num(), Mass);

@@ -420,6 +420,10 @@ bool FTerraShardLifeAfterBirthTest::RunTest(const FString& Parameters)
             State->ApplyHeatEnergy(static_cast<float>(-0.3 * Lf * State->GetMassKg()));
             CooledFraction = 0.8f;
         }
+        if(!TestTrue(TEXT("distinct clocks"),Rune->RestoreClockRates(.375f,.75f))) return false;
+        auto MaterialClockProfile=Rune->GetProfile();
+        MaterialClockProfile.Humidity=.625f;
+        Rune->SetProfile(MaterialClockProfile);
         const float ChargeBefore = Rune->GetStoredCharge();
         Rune->ApplyContactChargeDelta(7.f);
         ExpectedCharge = ChargeBefore + 7.f;
@@ -458,6 +462,9 @@ bool FTerraShardLifeAfterBirthTest::RunTest(const FString& Parameters)
         TestEqual(TEXT("cooled fraction restored"), State->Profile.SolidFraction,
             CooledFraction, ZoneRestoreFractionTol);
         TestEqual(TEXT("charge restored"), Rune->GetStoredCharge(), ExpectedCharge, 1.e-3f);
+        TestEqual(TEXT("contact clock restored"),Rune->GetStellarField().TimeRate,.375f);
+        TestEqual(TEXT("actor clock restored"),Half->CustomTimeDilation,.75f);
+        TestEqual(TEXT("humidity restored"),Rune->GetProfile().Humidity,.625f);
         bool bPoseOk = false;
         for (const FZoneBodyRecord& R : Zones->GetBodyRecords(ZoneId))
         {

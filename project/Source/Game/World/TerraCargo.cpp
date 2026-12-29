@@ -1,4 +1,6 @@
 #include "World/TerraSystemLinks.h"
+#include "World/TerraHaulPath.h"
+#include "Terrain/StTerrainWorld.h"
 #include "GameFramework/Character.h"
 // The stock component has a local owner but no transform parent.
 #include "Engine/World.h"
@@ -14,6 +16,81 @@ namespace TerraCargo
 {
     // A gathered canvas sack and a separate binding. The carrier capsule already
     // represents this load in movement. No second rigid body or material stock.
+    static UProceduralMeshComponent* BuildFixture(ACharacter* Player,bool Depot)
+    {
+        auto* Mesh=NewObject<UProceduralMeshComponent>(Player,NAME_None,RF_Transient);
+        Mesh->SetAbsolute(true,true,true);
+        Mesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Mesh->SetGenerateOverlapEvents(false);
+        Mesh->SetCanEverAffectNavigation(false);
+        for(int32 Slot=0;Slot<2;++Slot)
+        {
+            TArray<FVector> Vertices,Normals;
+            TArray<int32> Indices;
+            TArray<FVector2D> UV;
+            TArray<FProcMeshTangent> Tangents;
+            auto Box=[&](FVector Center,FVector Half)
+            {
+                TArray<FVector> V,N;
+                TArray<int32> I;
+                TArray<FVector2D> U;
+                TArray<FProcMeshTangent> T;
+                UKismetProceduralMeshLibrary::GenerateBoxMesh(Half,V,I,N,U,T);
+                for(int32 Index:I) Indices.Add(Vertices.Num()+Index);
+                for(const FVector& Point:V) Vertices.Add(Point+Center);
+                Normals.Append(N);
+                UV.Append(U);
+                Tangents.Append(T);
+            };
+            if(Depot)
+            {
+                if(Slot==0)
+                {
+                    for(double Side:{-1.,1.})
+                    {
+                        Box({0,Side*54,97},{5,5,116});
+                        Box({0,Side*54,25},{28,6,5});
+                    }
+                    for(int32 Row=0;Row<4;++Row)
+                        Box({0,0,124.+Row*18.},{4,51,8.5});
+                    for(int32 Row=0;Row<5;++Row)
+                        Box({-24.+12.*Row,0,205.-Row*3.},{6.5,72,2.5});
+                }
+                else
+                {
+                    for(double Side:{-1.,1.})
+                    {
+                        Box({0,Side*54,82},{6,6,5});
+                        Box({0,Side*54,185},{6,6,5});
+                        Box({Side*5,0,157},{1.5,19,3});
+                        Box({Side*5,0,137},{1.5,19,3});
+                        Box({Side*5,0,168},{1.5,9,7});
+                        for(double End:{-1.,1.}) Box({Side*5,End*16,147},{1.5,3,9});
+                    }
+                }
+            }
+            else if(Slot==0)
+            {
+                Box({0,0,9},{31,23,2});
+                for(double Sign:{-1.,1.})
+                {
+                    Box({0,Sign*22,16},{31,1,5});
+                    Box({Sign*30,0,16},{1,21,5});
+                }
+            }
+            else for(double Sign:{-1.,1.})
+            {
+                Box({0,Sign*16,2},{36,2,1.5});
+                for(double End:{-1.,1.}) Box({End*20,Sign*16,5},{3,2,2});
+            }
+            Mesh->CreateMeshSection(Slot,Vertices,Indices,Normals,UV,TArray<FColor>(),Tangents,false);
+            const auto* Data=UMaterialLabFixture::FindDataById(Slot?FName(TEXT("Iron")):FName(TEXT("Applewood")));
+            if(Data) if(auto* Mat=UMaterialVisualResolver::Get().GetVisualMaterialForData(Data)) Mesh->SetMaterial(Slot,Mat);
+        }
+        Mesh->RegisterComponent();
+        return Mesh;
+    }
+
     static void Sew(UProceduralMeshComponent& Mesh,int32 Section,double Scale)
     {
         constexpr int32 Sides=24;
@@ -139,12 +216,67 @@ FTerraCutReceipt FTerraSystemLinks::CargoPayload(int32 I) const
     return Payload;
 }
 
+int32 FTerraSystemLinks::NearbyStock(const FVector& Eye)
+{
+    if(!Regions.IsValidIndex(ActiveRegion) || Workshop.Cursor<=0 || CarriedIndex!=INDEX_NONE) return INDEX_NONE;
+    const auto Site=Regions[ActiveRegion].Coord;
+    const auto Eligible=[&](int32 Index,const FVector& From,double& D2)
+    {
+        if(!Cuts.IsValidIndex(Index) || Index>=Workshop.Cursor || Index==Workshop.CastIndex) return false;
+        const auto& C=Cuts[Index];
+        const int32 J=Partner(Index);
+        if(!(C.DustKg>0.) || (J!=INDEX_NONE && J<Index)) return false;
+        const auto* At=WarehouseOf(C.Stock);
+        const auto* Pos=WarehousePositions.Find(C.Stock);
+        if(!At || *At!=Site || !Pos) return false;
+        D2=FVector::DistSquared(*Pos,From);
+        return D2<=FMath::Square(FMath::Min(1200.,DustRangeCm()));
+    };
+    const double Now=TimeSeconds();
+    if(SearchRegion!=ActiveRegion)
+    {
+        SearchRegion=ActiveRegion;
+        SearchCursor=0;
+        NearbyLot=INDEX_NONE;
+        NextSearchS=0.;
+    }
+    if(SearchCursor>0 || Now>=NextSearchS)
+    {
+        if(SearchCursor==0)
+        {
+            SearchOrigin=Eye;
+            SearchBest=INDEX_NONE;
+            BestRangeSq=MAX_dbl;
+        }
+        const int32 End=FMath::Min(Workshop.Cursor,SearchCursor+128);
+        for(;SearchCursor<End;++SearchCursor)
+        {
+            double D2=0.;
+            if(Eligible(SearchCursor,SearchOrigin,D2) && D2<BestRangeSq)
+            {
+                SearchBest=SearchCursor;
+                BestRangeSq=D2;
+            }
+        }
+        if(SearchCursor>=Workshop.Cursor)
+        {
+            NearbyLot=SearchBest;
+            SearchCursor=0;
+            NextSearchS=Now+(VisualPressure>0?.6:.25);
+        }
+    }
+    double DistanceSq=0.;
+    return Eligible(NearbyLot,Eye,DistanceSq)?NearbyLot:INDEX_NONE;
+}
+
 // The selected receipt owns a single display mesh, never a second WMS body.
 // Refresh the support hit on the presentation clock, including after a deck moves.
 void FTerraSystemLinks::SyncStock(APawn* Pawn)
 {
     auto* Player=Cast<ACharacter>(Pawn);
-    const int32 I=SelectedLot;
+    const int32 I=SelectedLot!=INDEX_NONE?SelectedLot:
+        IsValid(Player) && Player->IsLocallyControlled() && FApp::CanEverRender()?
+            NearbyStock(Player->GetActorLocation()):INDEX_NONE;
     const auto Clear=[this]()
     {
         if(auto* Old=StockVisual.Get()) Old->DestroyComponent();
@@ -200,8 +332,112 @@ void FTerraSystemLinks::SyncStock(APawn* Pawn)
     }
 }
 
+void FTerraSystemLinks::SyncHaul(APawn* Pawn)
+{
+    auto* Player=Cast<ACharacter>(Pawn);
+    const auto& S=Workshop;
+    const bool Loaded=S.HaulStage==2;
+    const bool Visible=(Loaded || S.HaulStage==1) && IsValid(Player) && Player->IsLocallyControlled() &&
+        FApp::CanEverRender() && Cuts.IsValidIndex(S.Cursor) &&
+        FVector::DistSquared(S.WorkerCm,Player->GetActorLocation())<=FMath::Square(DustRangeCm());
+    if(!Visible || (CartVisual.IsValid() && CartVisual->GetOwner()!=Player) ||
+        (Visible && FreightStock!=Cuts[S.Cursor].Stock))
+    {
+        if(auto* Bag=FreightVisual.Get()) Bag->DestroyComponent();
+        if(auto* Cart=CartVisual.Get()) Cart->DestroyComponent();
+        CartVisual.Reset();
+        FreightVisual.Reset();
+        bCartSupported=false;
+        CartNextTraceS=0.;
+        if(!Visible) return;
+    }
+    const auto& Lot=Cuts[S.Cursor];
+    FreightStock=Lot.Stock;
+    const double Now=TimeSeconds();
+    if(Now>=CartNextTraceS || FVector::DistSquared2D(CartGround,S.WorkerCm)>2500.)
+    {
+        CartNextTraceS=Now+(VisualPressure>0?.25:.1);
+        FHitResult Hit;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(TerraHaulSupport),false,Player);
+        const FVector Vertical(0.,0.,300.);
+        bCartSupported=Player->GetWorld()->LineTraceSingleByObjectType(Hit,S.WorkerCm+Vertical,
+            S.WorkerCm-Vertical,FCollisionObjectQueryParams(ECC_WorldStatic),Query) && !Hit.bStartPenetrating && Hit.ImpactNormal.Z>.55;
+        CartGround=bCartSupported?Hit.ImpactPoint:S.WorkerCm;
+        CartNormal=bCartSupported?Hit.ImpactNormal:FVector::UpVector;
+    }
+    if(!bCartSupported)
+    {
+        if(auto* Cart=CartVisual.Get()) Cart->SetVisibility(false);
+        if(auto* Bag=FreightVisual.Get()) Bag->SetVisibility(false);
+        return;
+    }
+    FVector Base=S.WorkerCm;
+    Base.Z=CartGround.Z-((Base.X-CartGround.X)*CartNormal.X+(Base.Y-CartGround.Y)*CartNormal.Y)/CartNormal.Z;
+    const auto Leg=TerraHaul::Plan(LabRoute,S.WorkerCm,Loaded?DeckPositionCm:Lot.PickupCm);
+    FVector Axis=(Leg.Next-S.WorkerCm).GetSafeNormal2D();
+    if(Axis.IsNearlyZero()) Axis=FVector::ForwardVector;
+    const FQuat Rotation=FRotationMatrix::MakeFromZX(CartNormal,Axis).ToQuat();
+    if(!CartVisual.IsValid())
+    {
+        CartVisual=TerraCargo::BuildFixture(Player,false);
+    }
+    CartVisual->SetWorldLocationAndRotation(Base,Rotation);
+    CartVisual->SetVisibility(true);
+    if(Loaded && !FreightVisual.IsValid()) FreightVisual=TerraCargo::Attach(Player,Lot,0.,&Base);
+    if(auto* Bag=FreightVisual.Get())
+    {
+        Bag->SetVisibility(Loaded);
+        const auto Bounds=Bag->CalcBounds(FTransform::Identity);
+        Bag->SetWorldLocationAndRotation(Base+CartNormal*(11.+Bounds.BoxExtent.Z-Bounds.Origin.Z),Rotation);
+    }
+}
+
+void FTerraSystemLinks::SyncDepot(APawn* Pawn)
+{
+    auto* Player=Cast<ACharacter>(Pawn);
+    const auto* Terrain=RegionWorld.Get();
+    if(!IsValid(Player) || !Player->IsLocallyControlled() || !Terrain || Depots.IsEmpty() || !FApp::CanEverRender() ||
+        (DepotVisual.IsValid() && DepotVisual->GetOwner()!=Player))
+    {
+        if(auto* Old=DepotVisual.Get()) Old->DestroyComponent();
+        DepotVisual.Reset();
+        NextDepotS=0.;
+        return;
+    }
+    const double Now=TimeSeconds();
+    if(Now<NextDepotS) return;
+    NextDepotS=Now+(VisualPressure>0?.6:.25);
+    const FVector Eye=Player->GetActorLocation();
+    const auto Here=Terrain->TerrainMeters(Eye);
+    double Best=FMath::Square(VisualPressure>=2?28.:55.);
+    const FRegionalDepot* Selected=nullptr;
+    for(const auto& Depot:Depots)
+    {
+        const auto Site=Depot.Coord;
+        const double D2=(FVector2D((Site.X+.5)*32.,(Site.Y+.5)*32.)-Here).SizeSquared();
+        if(D2>=Best) continue;
+        Best=D2;
+        Selected=&Depot;
+    }
+    FVector Ground;
+    double HeightM=0.;
+    if(!Selected || !Terrain->LandCenter(Selected->Coord,Ground,HeightM))
+    {
+        if(auto* Old=DepotVisual.Get()) Old->SetVisibility(false);
+        return;
+    }
+    if(!DepotVisual.IsValid()) DepotVisual=TerraCargo::BuildFixture(Player,true);
+    if(auto* Sign=DepotVisual.Get())
+    {
+        if(!Sign->GetComponentLocation().Equals(Ground,.01)) Sign->SetWorldLocation(Ground);
+        Sign->SetVisibility(true);
+    }
+}
+
 void FTerraSystemLinks::SyncCarrier(APawn* Pawn)
 {
+    SyncDepot(Pawn);
+    SyncHaul(Pawn);
     SyncStock(Pawn);
     auto* Player=Cast<ACharacter>(Pawn);
     const double Cargo=CargoKg();

@@ -1,14 +1,14 @@
 # AGENTS.md — правила для облачных агентов (cloud-lab зеркало)
 
 Это зеркало инженерного контекста Sangius Terra. Полного UE-проекта здесь нет
-и не будет. Твоя среда: Shell, Python 3.13+, GCC/clang, Git. UE не запускай.
+и не будет. Твоя среда: Shell, Python, GCC 14.2, Git. UE не запускай.
 
 ## 1. Порядок чтения
 
 1. Этот файл.
 2. `NEXT.md` — текущие приоритеты; `STATUS.md` — что закрыто.
 3. `SYSTEM-MAP.md` — карта систем и уровень доказательности каждой.
-4. `tasks/PROTOCOL.md` + конкретная задача в `tasks/pending/`.
+4. `tasks/PROTOCOL.md` + конкретная задача в `tasks/pending/CL-NNN/TASK.md`.
 5. `CANON.md` — только при планировании/исследованиях геймплея (авторитет по дизайну).
 6. Спецификация и REPORT соответствующего research-пакета.
 
@@ -40,10 +40,10 @@
 - CPU python: `python tests/standalone/run_standalone.py [--only <pattern>]`.
   Тесты пакетов: `research/<Cat>/<PKG>/tests/test_package.py` (запускать из
   каталога пакета, `python -B`).
-- CPU C++: `tests/standalone/central-harness` (CMake) и reference-реализации
+- CPU C++: `tests/standalone/central-harness` (только исходники, CMake недоступен) и reference-реализации
   research-пакетов. Флаги эталонных прогонов проекта:
   `clang++ -std=c++17 -O2 -ffp-contract=off -fno-fast-math`.
-- UE automation (`project/Source/**/*Tests.cpp`, 170 файлов) — UE_REQUIRED,
+- UE automation (`project/Source/**/*Tests.cpp`, число меняется) — UE_REQUIRED,
   в облаке не запускать; имена тестов нужны для отчёта интегратору.
 - GPU (HLSL, D3D12) — GPU_REQUIRED, только статический анализ.
 - Каталог материалов: CATALOG EXPANDABLE — не фиксировать число строк/категорий
@@ -68,11 +68,7 @@
 - Оригинальные правила UE-сборки (unity-блобы, safe_replace, snapshot) —
   `project/BuildMetadata/AGENTS.md`; они для локального интегратора, не для облака.
 
-## 6. Роли (ориентир)
 
-- Haiku (SYNTX): известные алгоритмы, тесты, CPU-прототипы, малые исправления (категория A в backlog).
-- Мощные модели (Claude/DeepSeek): математика, межсистемные контракты, архитектура (B).
-- Qwen: независимая проверка, аудит, воспроизводимость (C).
-- Codex: интеграция в UE, production, GPU, runtime (D, локально).
-- AGENT-WORKSPACE-RD-2 (Haiku, параллельно): распределённый CLI. Не дублировать;
-  протокол задач совместим по полям TASK-ID/статусы/evidence.
+## 6. Действующий порядок
+
+Текущая очередь — tasks/TASK-BACKLOG.md. Папка пакета остаётся в pending как контрольная спецификация. Состояние работы фиксировать в tasks/review/CL-NNN/REPORT.md, по одному исполнителю на каталог. Исторический протокол применим к результатам. Сохранять исходные фикстуры. Использовать отдельную локальную ветку. Основная модель Haiku, для отмеченных пакетов независимая проверка Opus, затем исправления Haiku. Возврат в UE выполняет локальный Codex. В SYNTX нет GPU, UE, CMake и Ninja. Допускаются Make, GCC 14.2 и Python. Сверять результаты с manifests/CONTROL.json, не присваивать PASS при пропуске условий.

@@ -179,6 +179,21 @@ void AStTerrainLakeVolume::PulseSurface(FName Parameter, const FVector& Point, b
 	}
 }
 
+bool AStTerrainLakeVolume::PrepareWaterStep(bool Frozen)
+{
+    // A material can cross a phase boundary between two fixed steps of one
+    // batch. Reuse the same conservative freeze/thaw transfer as the contact pass.
+    const auto* State=FindComponentByClass<UMaterialStateComponent>();
+    if(!State || !WaterCollider) return false;
+    const auto Phase=State->GetPhase();
+    if(Phase!=EMaterialPhase::Solid && Phase!=EMaterialPhase::Liquid) return false;
+    const bool Ice=Phase==EMaterialPhase::Solid;
+    if(Ice==Frozen) return true;
+    SyncLakePhase();
+    auto* Bridge=URuneShallowWaterSubsystem::Get(GetWorld());
+    return Bridge && Bridge->SphCore().GetVolume().bFrozen==Ice;
+}
+
 bool AStTerrainLakeVolume::SyncLakePhase()
 {
 	// Generic liquid presentation deforms its mesh. The lake query must
@@ -207,7 +222,7 @@ bool AStTerrainLakeVolume::SyncLakePhase()
 	{
 		WaterSph::FVolume Rest = Core.GetVolume();
 		Rest.TemperatureK = State->Profile.Temperature_K;
-		Core.SetVolume(Rest);
+		Core.SetLakeBulk(Rest);
 	}
 	if (bLiquid && Core.GetVolume().bFrozen)
 	{
@@ -258,9 +273,22 @@ double AStTerrainLakeVolume::CylinderFraction(const FBox& Box,const FVector& Cen
     return FMath::Clamp(Cut/(D.X*D.Y),0.,1.)*(Wet/D.Z);
 }
 
+void AStTerrainLakeVolume::BeginPlay()
+{
+    Super::BeginPlay();
+    if(auto* Frame=FTerraWorldFrame::Get(GetWorld()))
+        Frame->LakeBatch.BindUObject(this,&AStTerrainLakeVolume::AdvanceLakeContacts);
+}
+
 void AStTerrainLakeVolume::Tick(float DeltaSeconds)
 {
-	Super::Tick(DeltaSeconds);
+    Super::Tick(DeltaSeconds);
+    if(!FTerraWorldFrame::Get(GetWorld()))
+        AdvanceLakeContacts(CustomTimeDilation>0.f?DeltaSeconds/CustomTimeDilation:0.f);
+}
+
+void AStTerrainLakeVolume::AdvanceLakeContacts(float WorldDt)
+{
 
 	UWorld* World = GetWorld();
 	const float DepthCm = StTerrainLakeSurfaceCm - StTerrainLakeBedCm;
@@ -270,8 +298,13 @@ void AStTerrainLakeVolume::Tick(float DeltaSeconds)
 	}
 
 	const auto* LakeFrame=FTerraWorldFrame::Get(World);
-    if(LakeFrame && LakeFrame->Revision()>0 && !LakeFrame->bReadyForSave) return;
-    if (!SyncLakePhase()) { PendingLakeContacts.Reset(); return; }
+    if(LakeFrame && !LakeFrame->CanSimulate()) return;
+    if (!SyncLakePhase())
+    {
+        PendingLakeContacts.Reset();
+        PendingImmersion.Reset();
+        return;
+    }
 
 	FCollisionObjectQueryParams ObjectParams;
 	ObjectParams.AddObjectTypesToQuery(ECC_Pawn);
@@ -311,9 +344,10 @@ void AStTerrainLakeVolume::Tick(float DeltaSeconds)
 		}
 	}
 	const auto* Frame=LakeFrame;
-    const bool Live=Frame && Frame->bReadyForSave && HasAuthority() &&
-        FParse::Param(FCommandLine::Get(),TEXT("TerraLiveWater"));
-    auto* Fluid=Live?URuneShallowWaterSubsystem::Get(World):nullptr;
+    auto* Fluid=URuneShallowWaterSubsystem::Get(World);
+    const bool Live=Frame && HasAuthority() && Fluid && Fluid->IsWorldSimulationActive();
+    if(!Live) Fluid=nullptr;
+    const double ContactBefore=Fluid?Fluid->SphCore().EntryDissipationJ():0.;
     TSet<TWeakObjectPtr<AActor>> InsideNow;
     // During this pass only velocities change. The first wake can populate
     // an empty patch. Avoid a grid for a single overlap or a small patch.
@@ -353,25 +387,33 @@ void AStTerrainLakeVolume::Tick(float DeltaSeconds)
 			SpeedCmS = OtherComp->GetPhysicsLinearVelocity().Size();
 		}
 		SpeedCmS = FMath::Max(SpeedCmS, Other->GetVelocity().Size());
-		InsideNow.Add(Other);
+        InsideNow.Add(Other);
+        FName ResumeId;
+        if(!PendingImmersion.IsEmpty() || !PendingLakeContacts.IsEmpty() ||
+            (Live && !bLakeEntriesPrimed && bHasImmersionSnapshot))
+            ResumeId=ZoneBodyPersistence::ExchangeId(Other);
+        if(!ResumeId.IsNone() && PendingImmersion.Remove(ResumeId))
+            StTerrainLakeInsideBodies.Add(Other);
 		if (Other->ActorHasTag(TEXT("RuneCatalogBody")) && !Other->IsHidden())
 		{
 			if(!PendingLakeContacts.IsEmpty())
             {
                 FVector2D Saved;
-                if(PendingLakeContacts.RemoveAndCopyValue(ZoneBodyPersistence::FindBodyId(Other),Saved))
+                if(PendingLakeContacts.RemoveAndCopyValue(ResumeId,Saved))
                 {
                     auto& Resume=LakeHeatContacts.FindOrAdd(Other);
                     Resume.Seconds=Saved.X;
                     Resume.FractionJ=Saved.Y;
                 }
             }
-            ExchangeLakeHeat(Other, DeltaSeconds);
+            // Actor Tick already contains custom dilation. ExchangeLakeHeat
+            // applies the pair clock once, starting from the world interval.
+            ExchangeLakeHeat(Other, WorldDt);
             if(Live)
             {
                 auto* Root=Cast<UPrimitiveComponent>(Other->GetRootComponent());
                 if(IsValid(Root)) URuneBuoyancyComponent::ApplyLakeForces(Root,this,
-                    static_cast<float>(WetFraction(Root->Bounds.GetBox())),DeltaSeconds,
+                    static_cast<float>(WetFraction(Root->Bounds.GetBox())),WorldDt,
                     Fluid && StTerrainLakeInsideBodies.Contains(Other) ? &Fluid->SphCore() : nullptr,
                     StTerrainLakeInsideBodies.Contains(Other) ? ContactGrid() : nullptr);
             }
@@ -398,7 +440,8 @@ void AStTerrainLakeVolume::Tick(float DeltaSeconds)
                 FMath::Min(Bounds.Max.Z,double(StTerrainLakeSurfaceCm)));
         }
         else Pos.Z=.5*(StTerrainLakeBedCm+StTerrainLakeSurfaceCm);
-		if(Live && !bLakeEntriesPrimed && Frame->Revision()>0) continue;
+		if(Live && !bLakeEntriesPrimed && Frame->Revision()>0 &&
+           (!bHasImmersionSnapshot || ResumeId.IsNone())) continue;
         StTerrainLakeWakeBody(Pos, SpeedCmS);
         auto* RootBody=Cast<UPrimitiveComponent>(Other->GetRootComponent());
         if(Fluid && IsValid(RootBody) && RootBody->IsSimulatingPhysics() && !Other->IsHidden() &&
@@ -414,7 +457,19 @@ void AStTerrainLakeVolume::Tick(float DeltaSeconds)
 	{
 		if (!It.Key().IsValid() || !InsideNow.Contains(It.Key())) { It.RemoveCurrent(); }
 	}
-	PendingLakeContacts.Reset(); // do not replay a contact after an intervening dry frame
+	// The stationary reservoir receives the irreversible part of resolved
+    // body-fluid exchange, never the reversible work or a previous frame.
+    if(Fluid)
+    {
+        const double Lost=Fluid->SphCore().EntryDissipationJ()-ContactBefore;
+        if(Lost>0. && FMath::IsFinite(ContactHeatCreditJ+Lost))
+        {
+            ContactHeatCreditJ+=Lost;
+            BookReservoirHeat(Lost);
+        }
+    }
+    PendingImmersion.Reset();
+    PendingLakeContacts.Reset(); // do not replay a contact after an intervening dry frame
     if(Live) bLakeEntriesPrimed=true;
     StTerrainLakeInsideBodies = MoveTemp(InsideNow);
 }
@@ -440,6 +495,8 @@ namespace StTerrain
 		if (URuneShallowWaterSubsystem* Subsystem = URuneShallowWaterSubsystem::Get(&World))
 		{
 			ApplyLakeToSubsystem(*Subsystem, Lake);
+			Subsystem->PrepareLakeSplash();
+            Subsystem->ReservoirClock=Volume->FindComponentByClass<URunePhysicsComponent>();
 			if (auto* State = Volume->FindComponentByClass<UMaterialStateComponent>())
 			{
 				TArray<FZoneDef> Zones;

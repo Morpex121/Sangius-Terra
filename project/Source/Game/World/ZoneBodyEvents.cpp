@@ -28,15 +28,60 @@ FName UZoneStateSubsystem::ResolveZoneId() const
 const FZoneBodyRecord* UZoneStateSubsystem::FindBodyRecord(FName ZoneId,FName BodyId) const
 {
     const auto* Bodies=ZoneBodies.Find(ZoneId);
-    return Bodies?Bodies->Find(BodyId):nullptr;
+    const auto* Row=Bodies?Bodies->Find(BodyId):nullptr;
+    if(Row && Row->Role!=EZoneBodyRole::Dust && Row->Role!=EZoneBodyRole::Tombstone &&
+        !EnsureGeometry(ZoneId)) return nullptr;
+    return Row;
+}
+
+TArray<FZoneBodyRecord> UZoneStateSubsystem::GetBodyLineage(FName ZoneId) const
+{
+    TArray<FZoneBodyRecord> Out;
+    if(const auto* Records=ZoneBodies.Find(ZoneId))
+    {
+        Out.Reserve(Records->Num());
+        for(const auto& P:*Records)
+        {
+            if(P.Value.Role==EZoneBodyRole::Dust || P.Value.Role==EZoneBodyRole::Tombstone) continue;
+            auto& R=Out.AddDefaulted_GetRef();
+            R.BodyId=P.Key;
+            R.MaterialId=P.Value.MaterialId;
+            R.ParentId=P.Value.ParentId;
+            R.CutOrdinal=P.Value.CutOrdinal;
+            R.Role=P.Value.Role;
+        }
+    }
+    return Out;
 }
 
 TArray<FZoneBodyRecord> UZoneStateSubsystem::GetBodyRecords(FName ZoneId) const
 {
-    const TMap<FName, FZoneBodyRecord>* Bodies = ZoneBodies.Find(ZoneId);
     TArray<FZoneBodyRecord> Out;
-    if (Bodies) { Bodies->GenerateValueArray(Out); }
+    TryGetBodyRecords(ZoneId,Out);
     return Out;
+}
+
+bool UZoneStateSubsystem::TryGetBodyRecords(FName ZoneId,TArray<FZoneBodyRecord>& Out) const
+{
+    Out.Reset();
+    if(ZoneId.IsNone() || !EnsureGeometry(ZoneId)) return false;
+    const auto* Bodies=ZoneBodies.Find(ZoneId);
+    if(!Bodies) return true;
+    TArray<FName> Keys;
+    Bodies->GetKeys(Keys);
+    Keys.Sort(FNameLexicalLess());
+    Out.Reserve(Keys.Num());
+    for(const FName Key:Keys)
+    {
+        const auto& Row=Bodies->FindChecked(Key);
+        if(Key.IsNone() || Row.BodyId!=Key)
+        {
+            Out.Reset();
+            return false;
+        }
+        Out.Add(Row);
+    }
+    return true;
 }
 
 bool UZoneStateSubsystem::IsBodyDestroyed(FName ZoneId, FName BodyId) const
@@ -72,6 +117,7 @@ void UZoneStateSubsystem::FlushAtTeardown(UWorld* World)
 void UZoneStateSubsystem::WmsInstallLoadedRecords(FName ZoneId, const TArray<FZoneBodyRecord>& Records)
 {
     if (ZoneId.IsNone()) return;
+    ColdGeometry.Remove(ZoneId);
     ZoneBodies.Remove(ZoneId);
     ZoneChanges.Remove(ZoneId);
     LegacyBodies.Remove(ZoneId);
@@ -100,6 +146,7 @@ void UZoneStateSubsystem::WmsInstallLoadedRecords(FName ZoneId, const TArray<FZo
 void UZoneStateSubsystem::WmsClearZoneMemory(FName ZoneId)
 {
     if (ZoneId.IsNone()) return;
+    ColdGeometry.Remove(ZoneId);
     ZoneBodies.Remove(ZoneId);
     ZoneChanges.Remove(ZoneId);
     LegacyBodies.Remove(ZoneId);
@@ -159,6 +206,7 @@ bool UZoneStateSubsystem::PublishCut(FName ZoneId, const TArray<FZoneBodyRecord>
         if (Pair.Value.Role != EZoneBodyRole::Dust && Pair.Value.Role != EZoneBodyRole::Tombstone &&
             !Seen.Contains(Pair.Key)) return false;
     ZoneChanges.Add(ZoneId,MoveTemp(Changes));
+    ColdGeometry.Remove(ZoneId);
     ZoneBodies.Add(ZoneId,MoveTemp(Next));
     DirtyZones.Add(ZoneId);
     if (!WriteZone(ZoneId))
@@ -184,6 +232,7 @@ bool UZoneStateSubsystem::PublishBodySnapshot(FName ZoneId, const TArray<FZoneBo
     for (const auto& Pair : Next)
         if (Pair.Value.Role != EZoneBodyRole::Dust && Pair.Value.Role != EZoneBodyRole::Tombstone &&
             !Seen.Contains(Pair.Key)) return false;
+    ColdGeometry.Remove(ZoneId);
     ZoneBodies.Add(ZoneId,MoveTemp(Next));
     DirtyZones.Add(ZoneId);
     return WriteZone(ZoneId);

@@ -1,5 +1,6 @@
 #include "Misc/AutomationTest.h"
 #include "Physics/EMTuning.h"
+#include "Physics/EMNetworkSubsystem.h"
 #include "Runes/FieldState.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -27,7 +28,12 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FEMLorentzForceTest, "Game.Physics.EM.LorentzFo
 
 bool FEMLorentzForceTest::RunTest(const FString&)
 {
-	TestTrue(TEXT("Expected Lorentz force"),
+	const FVector Start(-1.,0.,0.),End(1.,0.,0.),At(0.,1.,0.);
+    const FVector B=UEMNetworkSubsystem::SegmentTesla(Start,End,At,10.,UE_DOUBLE_PI);
+    TestTrue(TEXT("finite wire SI sign and scale"),B.Equals(FVector(0.,0.,1.e-6/FMath::Sqrt(3.)),1.e-16));
+    TestTrue(TEXT("reverse current"),UEMNetworkSubsystem::SegmentTesla(Start,End,At,-10.,UE_DOUBLE_PI).Equals(-B,1.e-16));
+    TestTrue(TEXT("axis stays finite"),UEMNetworkSubsystem::SegmentTesla(Start,End,FVector::ZeroVector,10.,.01).IsZero());
+    TestTrue(TEXT("Expected Lorentz force"),
 		URunePhysicsComponent::ComputeLorentzForce(
 			2.0f, FVector(1.0f, 0.0f, 0.0f), FVector(0.0f, 0.0f, 1.0f))
 			.Equals(FVector(0.0f, -2.0f, 0.0f)));

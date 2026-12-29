@@ -20,8 +20,8 @@ class UMaterialParameterCollection;
 //    driven by URunePhysicsWorldSubsystem::StepWorld) + FFieldState::Wind write.
 //  - FAR bodies: statistical drift impulse once per game hour (TickFarStep).
 //  - Fire spread: downwind assist heat on flammable neighbours of burning
-//    bodies (StepFireSpreadAssist, same 0.25 s cadence as the base isotropic
-//    spread in UMaterialContactReactions, which stays untouched).
+//    bodies. The world frame shares the material spread pulse. Standalone
+//    worlds drive StepFireSpreadAssist on their own 0.25 s clock.
 //  - Thermal advection: downwind heat carry on contact pairs (StepWorld).
 //  - Visual: MPC_Wind_Shared_Data (Wind vector / Speed scalar) each frame.
 //
@@ -67,6 +67,7 @@ public:
 
 	/** Downwind fire-spread assist (0.25 s cadence). Called by StepWorld. */
 	void StepFireSpreadAssist(float DeltaSeconds);
+    float DownwindHeatK(const FVector& UnitWind,const FVector& Offset);
 
 	/** Diagnostics: number of downwind assist heat applications. */
 	int32 GetFireSpreadAssistCount() const { return FireSpreadAssistCount; }

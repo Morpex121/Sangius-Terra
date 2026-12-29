@@ -324,7 +324,7 @@ double FCandidateCore::GasPressure(const FParams& InP, double Rho)
 double FCandidateCore::Pressure(const FParams& InP, double Rho)
 {
     const double G = GasPressure(InP, Rho);
-    return (InP.bNoTension && G < 0.0) ? 0.0 : G;
+    return ApplyPressureBoundary(G,InP.bNoTension);
 }
 
 double FCandidateCore::DpDrho(const FParams& InP, double Rho)

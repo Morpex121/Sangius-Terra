@@ -157,6 +157,25 @@ bool FWaterRestFrontTest::RunTest(const FString&)
     Core.GetParticlesMutable()[0].TemperatureK = 290.;
     Settle(Core);
     TestEqual(TEXT("eligible after front resolves"),Core.ParticleCount(),0);
+    {
+        WaterSph::FCore Lake;
+        auto Rest=V;
+        Rest.bWellMixed=false;
+        Rest.TemperatureK=290.;
+        Lake.SetVolume(Rest);
+        for(int32 I=0;I<2;++I)
+            Lake.AddLatticeGrain(FVector(I*20.,0.,0.),FVector::ZeroVector,2.f,WaterSph::ETier::LocalActive);
+        Lake.GetParticlesMutable()[1].TemperatureK=320.;
+        const double BeforeKg=Lake.GetVolume().MassKg;
+        const double ShareKg=Lake.GetParticles()[0].MassKg;
+        Rest.TemperatureK=295.;
+        Lake.SetLakeBulk(Rest);
+        TestTrue(TEXT("bulk temperature follows owner"),Lake.GetParticles()[0].TemperatureK==295.);
+        TestTrue(TEXT("distinct front retained"),Lake.GetParticles()[1].TemperatureK==320.);
+        Settle(Lake);
+        TestTrue(TEXT("only the uniform grain returns"),Lake.ParticleCount()==1 &&
+            Lake.GetParticles()[0].TemperatureK==320. && Lake.GetVolume().MassKg==BeforeKg+ShareKg);
+    }
     TestEqual(TEXT("returned once"),Core.Ledger().Num(),1);
 
     // Empty reservoir, two active portions. Cold and hot in both insertion orders.

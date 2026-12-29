@@ -101,7 +101,7 @@ namespace StTerrain
     void StTerrainIsmBuildChunkLayers(FIntPoint Coord, ELodRing Ring,
         const TArray<FScatterInstance>& Instances, const TArray<double>* Zs,
         const TArray<FScatterRule>& Rules, FIntPoint CenterChunk,
-        TArray<FIsmLayerData>& OutLayers, double Growth, double Wet)
+        TArray<FIsmLayerData>& OutLayers, double Growth, double Wet, double Wood, double Ore)
     {
         OutLayers.Reset();
         if (Ring == ELodRing::Outside)
@@ -135,6 +135,14 @@ namespace StTerrain
                 const double Response=Pool==TEXT("reed") ? Wet*Wet : Growth;
                 const float Target=FMath::Lerp(Rule.ScaleMin,Rule.ScaleMax,float(FMath::Clamp(Response,0.,1.)));
                 VisualScale=FMath::Lerp(Instance.Scale,Target,.45f);
+            }
+            if((Pool==TEXT("tree") && Wood>=0.) ||
+                ((Pool==TEXT("rock") || Pool==TEXT("boulder")) && Ore>=0.))
+            {
+                const auto& Rule=Rules[Instance.RuleIndex];
+                const double Value=Pool==TEXT("tree")?Wood:Ore;
+                const float Target=FMath::Lerp(Rule.ScaleMin,Rule.ScaleMax,float(FMath::Clamp(Value,0.,1.)));
+                VisualScale=FMath::Lerp(Instance.Scale,Target,.25f);
             }
             ByPool.FindOrAdd(Pool).Add(FTransform(
                 FRotator(0.0f, Instance.YawDeg, 0.0f),

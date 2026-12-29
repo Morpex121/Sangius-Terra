@@ -67,6 +67,16 @@ public:
         return EStatus::Ok;
     }
 
+    EStatus AddConversion(EEnergyCategory Input, EEnergyCategory Output, double Joules,
+                          const ObjectId& From, const ObjectId& To, const EventId& Event)
+    {
+        if (!IsFinite(Joules)) return EStatus::NonFinite;
+        if (Joules < 0.) return EStatus::InvalidInput;
+        Entries.push_back({EFlowKind::PairedTransfer, Input, -Joules, From, To, Event});
+        Entries.push_back({EFlowKind::PairedTransfer, Output, Joules, To, From, Event});
+        return EStatus::Ok;
+    }
+
     // Adds both sides of a paired transfer; amount must be equal and opposite.
     EStatus AddPairedTransfer(EEnergyCategory Category, double AmountJ,
                               const ObjectId& From, const ObjectId& To, const EventId& Event)

@@ -257,8 +257,10 @@ void AStTerrainLabGameMode::ActivateSpawnGrove(const FVector& PlayerLocation)
         Copper.SideCm=Plan->SideMm/10.;
     }
     const int32 Authored=Targets.Num();
+    const WmsDry::FLabRoute* Route=nullptr;
     if(auto* Frame=FTerraWorldFrame::Get(WmsWorld); Frame && Frame->Links && !bWmsZone)
     {
+        Route=&Frame->Links->LabRoute;
         for(const auto& Resource:Frame->Links->Resources)
             Targets.Add(FTarget{Resource.Xcm,Resource.Ycm,50.f,37.f,*Resource.Material,*Resource.Id,Resource.SideCm});
     }
@@ -285,8 +287,9 @@ void AStTerrainLabGameMode::ActivateSpawnGrove(const FVector& PlayerLocation)
         {FVector2D(0., 0.), FVector2D(Targets[4].X, Targets[4].Y)},
         {FVector2D(0., 0.), FVector2D(Targets[5].X, Targets[5].Y)}
     };
-    const auto StTerrainLabInLane = [&Lanes,&Targets,Authored](const FVector2D& P, double HalfWidth)
+    const auto StTerrainLabInLane = [&Lanes,&Targets,Authored,Route](const FVector2D& P, double HalfWidth)
     {
+        if(Route && Route->Reserved(P,HalfWidth)) return true;
         // Keep additional WGS footprints clear without carving a corridor
         // through the whole grove for every resource in a large plan.
         for(int32 I=Authored;I<Targets.Num();++I)
@@ -385,9 +388,13 @@ void AStTerrainLabGameMode::ActivateSpawnGrove(const FVector& PlayerLocation)
         UE_LOG(LogTemp, Log, TEXT("TerraGrove %s placed %d of %d in %d patches"),
             Plant.Name, Placed, PlantCount, 7);
     }
+    auto* TreeFrame=FTerraWorldFrame::Get(WmsWorld);
     // Use exactly the same resource positions as the ground-cover pass.
     for (const FTarget& T : Targets)
     {
+        const FString TreeOrigin=(TreeFrame && T.Radius==0.f) ?
+            FTerraWorldFrame::LabTreeOrigin(T.StableId):FString();
+        if(!TreeOrigin.IsEmpty() && TreeFrame->LabTreeOrigins.Contains(TreeOrigin)) continue;
         if (!ZoneId.IsNone() && Zones->IsBodyDestroyed(ZoneId,FName(T.StableId))) continue;
         if (bWmsZone && bWmsHadSnapshot && FName(T.Material) == FName(TEXT("Copper"))) continue; // restored solely from disk envelope
         const double Xcm=T.X,Ycm=T.Y;
@@ -400,11 +407,19 @@ void AStTerrainLabGameMode::ActivateSpawnGrove(const FVector& PlayerLocation)
         if (Body)
         {
             if (!ZoneId.IsNone()) Body->Tags.Add(FName(*FString::Printf(TEXT("ZBID:%s"), T.StableId)));
+            if(!TreeOrigin.IsEmpty())
+            {
+                TreeFrame->LabTreeOrigins.Add(TreeOrigin);
+                Body->Tags.AddUnique(FName(*TreeOrigin));
+                Body->Tags.AddUnique(TEXT("ForestBody"));
+                Body->Tags.AddUnique(TEXT("SliceConserveVolume"));
+                Body->Tags.AddUnique(FName(*(FString(TEXT("ForestId:"))+T.StableId)));
+            }
             const bool StoneMode = Zones && Zones->HasStoneTargets(ZoneId) && T.Radius > 0.f;
             if (!ZoneId.IsNone() && (Id == TEXT("Copper") || StoneMode)) Body->Tags.AddUnique(TEXT("SliceConserveVolume"));
             // Resolve the legacy uninitialized-energy sentinel at the final TT5
             // mass before the first snapshot, just as the restore path does.
-            if (StoneMode || (bWmsZone && !bWmsHadSnapshot && Id == TEXT("Copper")))
+            if (!TreeOrigin.IsEmpty() || StoneMode || (bWmsZone && !bWmsHadSnapshot && Id == TEXT("Copper")))
             {
                 if (auto* InitialState=Body->FindComponentByClass<UMaterialStateComponent>())
                 {
@@ -422,7 +437,12 @@ void AStTerrainLabGameMode::ActivateSpawnGrove(const FVector& PlayerLocation)
                 if (Part && Part->ComponentHasTag(TEXT("TreeCanopyOverlay")))
                     TerraVisual::TerraVisualApplyOutlineStencil(Cast<UPrimitiveComponent>(Part),true);
         }
-        else { UE_LOG(LogTemp, Warning, TEXT("TerraTarget spawn failed: %s"), T.Material); }
+        else
+        {
+            UE_LOG(LogTemp, Warning, TEXT("TerraTarget spawn failed: %s (%s)"), T.Material,T.StableId);
+            // Never acknowledge a partial activation as a writable world.
+            if(TreeFrame) return;
+        }
     }
     if (bWmsZone && Wms)
     {

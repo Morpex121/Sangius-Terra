@@ -2,7 +2,9 @@
 #include "World/SimLoadGovernor.h"
 #include "Runes/SliceRouter.h"
 #include "Levels/ZoneBodyPersistence.h"
+#include "World/ZoneStateSubsystem.h"
 #include "Components/PrimitiveComponent.h"
+#include "ProceduralMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 
@@ -63,6 +65,20 @@ void FTerraSystemLinks::ObserveVisualLoad(const ArsContracts::FSarSample& S,bool
     }
 }
 
+FString FTerraSystemLinks::ProjectionIdentity(AActor* Actor,const UZoneStateSubsystem* Zones,FName Zone)
+{
+    if(!IsValid(Actor) || Actor->IsHidden()) return {};
+    const auto Id=ZoneBodyPersistence::ExchangeId(Actor);
+    if(Actor->GetRootComponent() && Actor->GetRootComponent()->IsA<UProceduralMeshComponent>())
+    {
+        if(!Id.IsNone()) return Id.ToString();
+        // SliceRouter already requires a registered compound. Transient
+        // fragments have a visual lifetime only, never a new material ID.
+        return FString::Printf(TEXT("Transient_%u"),uint32(Actor->GetUniqueID()));
+    }
+    return !Id.IsNone() && ZoneBodyPersistence::ZoneMineralId(Id,Zones,Zone)?Id.ToString():FString{};
+}
+
 bool FTerraSystemLinks::SelectVisuals(UWorld* W,double Elapsed,int32 Load)
 {
     using namespace ArsSpatial;
@@ -79,18 +95,34 @@ bool FTerraSystemLinks::SelectVisuals(UWorld* W,double Elapsed,int32 Load)
     PC->GetPlayerViewPoint(Eye,Rotation);
     if(Eye.ContainsNaN() || Eye.GetAbsMax()>1.e10) return false;
     FString Error;
+    constexpr int32 MaxTracked=ArsMutable::HardMaxEntities;
     if(!Residency.IsInitialized())
     {
         FCaps Caps;
         Caps.CellSizeCm=16000.f;
-        Caps.MaxEntities=512;
-        Caps.MaxCells=512;
+        Caps.MaxEntities=MaxTracked;
+        Caps.MaxCells=MaxTracked;
         Caps.NearBudget=64;
         Caps.MidBudget=64;
         Caps.FarBudget=64;
         if(!Residency.Initialize(Caps,Error)) return false;
     }
     SliceRouter::CollectVisualBodies(W,ProjectionCandidates);
+    const auto* VisualZones=W->GetSubsystem<UZoneStateSubsystem>();
+    const FName VisualZone=VisualZones?VisualZones->ResolveZoneId():NAME_None;
+    struct FNearby
+    {
+        double Range;
+        FString Key;
+        TWeakObjectPtr<AActor> Actor;
+    };
+    // A max-heap keeps the farthest admitted candidate at the root.
+    auto Farther=[](const FNearby& A,const FNearby& B)
+    {
+        return A.Range==B.Range ? B.Key<A.Key : A.Range>B.Range;
+    };
+    TArray<FNearby> Nearby;
+    Nearby.Reserve(FMath::Min(MaxTracked,ProjectionCandidates.Num()));
     TMap<FString,TWeakObjectPtr<AActor>> Current;
     for(const auto& Weak:ProjectionCandidates)
     {
@@ -98,13 +130,22 @@ bool FTerraSystemLinks::SelectVisuals(UWorld* W,double Elapsed,int32 Load)
         if(!Actor || Actor->IsHidden()) continue;
         auto* Root=Cast<UPrimitiveComponent>(Actor->GetRootComponent());
         if(!Root || Root->Bounds.Origin.ContainsNaN() || Root->Bounds.Origin.GetAbsMax()>1.e10) continue;
-        const FName Body=ZoneBodyPersistence::FindBodyId(Actor);
-        if(Body.IsNone()) continue;
-        const FString Id=Body.ToString();
-        if(!Id.StartsWith(TEXT("TT3_Granite")) && !Id.StartsWith(TEXT("TT4_Basalt")) &&
-            !Id.StartsWith(TEXT("TT5_Copper")) && !Id.StartsWith(TEXT("WGS_"))) continue;
-        if(Current.Contains(Id)) return false;
-        Current.Add(Id,Weak);
+        if(!FMath::IsFinite(Root->Bounds.SphereRadius)) continue;
+        const double Distance=FMath::Max(0.,FVector::Dist(Eye,Root->Bounds.Origin)-double(Root->Bounds.SphereRadius));
+        if(Nearby.Num()==MaxTracked && Distance>Nearby[0].Range) continue;
+        FNearby Candidate{Distance,ProjectionIdentity(Actor,VisualZones,VisualZone),Weak};
+        if(Candidate.Key.IsEmpty()) continue;
+        if(Nearby.Num()==MaxTracked)
+        {
+            if(!Farther(Nearby[0],Candidate)) continue;
+            Nearby.HeapPopDiscard(Farther,EAllowShrinking::No);
+        }
+        Nearby.HeapPush(MoveTemp(Candidate),Farther);
+    }
+    for(const auto& Entry:Nearby)
+    {
+        if(Current.Contains(Entry.Key)) return false;
+        Current.Add(Entry.Key,Entry.Actor);
     }
     for(auto It=SpatialActors.CreateIterator();It;++It)
     {

@@ -101,7 +101,13 @@ namespace
 
 	UMaterialData* MaterialLabFindFirstWood()
 	{
-		for (const FAssetData& Asset : MaterialLabCatalogAssets())
+		// Registry enumeration order changes across independent game processes.
+		auto Assets = MaterialLabCatalogAssets();
+		Assets.Sort([](const FAssetData& A, const FAssetData& B)
+		{
+			return A.PackageName.LexicalLess(B.PackageName);
+		});
+		for (const FAssetData& Asset : Assets)
 		{
 			if (Asset.GetClass() != UMaterialData::StaticClass())
 			{
@@ -307,7 +313,7 @@ AActor* UMaterialLabFixture::AttachTreeCompound(UStaticMeshComponent* Carrier, f
 	return Owner;
 }
 
-AActor* UMaterialLabFixture::AttachBody(AActor* Visible, FName MaterialId, bool bSuppressFracture, bool bTrunkCarrier, bool bPlayableBasin)
+AActor* UMaterialLabFixture::AttachBody(AActor* Visible, FName MaterialId, bool bSuppressFracture, bool bTrunkCarrier, bool bPlayableBasin, double FixedWaterM3, float FixedWaterK)
 {
 	if (!Visible)
 	{
@@ -335,8 +341,18 @@ AActor* UMaterialLabFixture::AttachBody(AActor* Visible, FName MaterialId, bool 
 	Visible->GetActorBounds(false, BoundsOrigin, BoundsExtent);
 	const FVector ExtentM = BoundsExtent * 0.01f;
 	const float VolumeM3 = FMath::Max(1.e-6f, 8.f * ExtentM.X * ExtentM.Y * ExtentM.Z);
-    const float MassKg = bPlayableBasin ? 1.f : FMath::Max(0.1f, Profile.Density_kgm3 * VolumeM3);
-    if (bPlayableBasin && !TerraR3::PrepareBasin(Profile, MassKg))
+    const bool FixedWater=FixedWaterM3!=0.;
+    if(FixedWater)
+    {
+        if(bPlayableBasin || bTrunkCarrier || MaterialId!=TEXT("Water") ||
+            !FMath::IsFinite(FixedWaterM3) || FixedWaterM3<=0. ||
+            !(FixedWaterK>Profile.MeltingPoint_K && FixedWaterK<Profile.BoilingPoint_K)) return nullptr;
+        Profile.Temperature_K=FixedWaterK;
+        Profile.InternalEnergy_J=0.f;
+    }
+    const float MassKg = FixedWater ? float(FixedWaterM3*Profile.Density_kgm3) :
+        bPlayableBasin ? 1.f : FMath::Max(0.1f, Profile.Density_kgm3 * VolumeM3);
+    if ((bPlayableBasin || FixedWater) && !TerraR3::PrepareBasin(Profile, MassKg))
     {
         UE_LOG(LogTemp, Error, TEXT("R3_BASIN invalid catalog or enthalpy, registration refused"));
         return nullptr;
@@ -387,6 +403,18 @@ AActor* UMaterialLabFixture::AttachBody(AActor* Visible, FName MaterialId, bool 
 	// LAB-STABLE: Movable BEFORE any mesh swap - a Static-mobility component does
 	// not rebuild BodySetup on SetStaticMesh, leaving the carrier collision stale.
 	Root->SetMobility(EComponentMobility::Movable);
+
+    if(FixedWater)
+    {
+        Root->SetSimulatePhysics(false);
+        Root->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+        Root->SetCollisionResponseToAllChannels(ECR_Overlap);
+        Root->SetCollisionResponseToChannel(ECC_Visibility,ECR_Block);
+        Visible->Tags.AddUnique(TEXT("MaterialLabFixture"));
+        if(auto* Rune=Visible->FindComponentByClass<URunePhysicsComponent>())
+            Rune->ApplyContactHeatDelta(Profile.Temperature_K-Rune->GetTemperature());
+        return Visible;
+    }
 
 	// Editor-placed actors are Static mobility; Movable was set above before the swap.
 	// LAB-VISIBLE: collision BEFORE simulate (Invalid Simulate Options guard).

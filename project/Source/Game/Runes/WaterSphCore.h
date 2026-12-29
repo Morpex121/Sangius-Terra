@@ -221,6 +221,8 @@ public:
     float GrainRadiusForTier(ETier Tier) const;
     void SetActiveCenter(const FVector& Pos, float RadiusCm); // LOCAL ACTIVE patch around pos
     void SetVolume(const FVolume& Vol);
+    // Bulk material already owns the heat of its resolved liquid fraction.
+    void SetLakeBulk(const FVolume& Vol);
     // Ice cells resolve a subset of Volume.MassKg. Never add their mass to it.
     const TArray<FParticle>& IceCells() const { return FrozenCells; }
     int32 FreezeMovingPatch(const FVolume& Ice);
@@ -309,7 +311,11 @@ public:
     uint64 HashState() const;
 
     // --- Ledger / caps ---
+    // The standalone audit keeps its complete trace. A live world consumes
+    // old receipts in batches; physical balances live in the core counters.
     const TArray<FLedgerEntry>& Ledger() const { return LedgerEntries; }
+    void CompactLiveReceipts();
+    int32 SleepReceiptCount() const;
     void EnforceCaps();
     FCoarsenStats LastCoarsen() const;
 
@@ -399,6 +405,7 @@ private:
     bool bHasBoundary = false;
     TArray<FParticle> Particles;
     TArray<FLedgerEntry> LedgerEntries;
+    int64 ArchivedSleepReceipts=0;
     int32 WokenCount = 0;
     uint64 NextId = 1;
 

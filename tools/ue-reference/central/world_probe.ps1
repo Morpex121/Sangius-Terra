@@ -20,7 +20,7 @@ try{
    if($bad.Length -lt 128){throw 'no second checkpoint'}
    [IO.File]::WriteAllBytes("$to.b",[byte[]]$bad[0..63])
   }
-  $argsUE='"'+$root+'/Game/Game.uproject" /Game/SangiusTerra/L_TerraLab -game -DisablePlugins=Monolith -d3d12 -windowed -ResX=1280 -ResY=720 -TerraWorldSave -TerraObserveSPH -TerraForestRestore -TerraBuildYard -TerraFord -nosound -NoSplash -RenderOffScreen -unattended -nopause -UserDir="'+$user+'" -TerraFrameProbe='+$stage+' -abslog="'+$dir+'/'+$stage+'.log" -ReportExportPath="'+$dir+'/report'+$stage+'" -ExecCmds="Automation RunTests Game.Central.WholeWorld;quit"'
+  $argsUE='"'+$root+'/Game/Game.uproject" /Game/SangiusTerra/L_TerraLab -game -DisablePlugins=Monolith -d3d12 -windowed -ResX=1280 -ResY=720 -TerraWorldSave -TerraLiveWater -TerraObserveSPH -TerraFord -nosound -NoSplash -RenderOffScreen -unattended -nopause -UserDir="'+$user+'" -TerraFrameProbe='+$stage+' -abslog="'+$dir+'/'+$stage+'.log" -ReportExportPath="'+$dir+'/report'+$stage+'" -ExecCmds="Automation RunTests Game.Central.WholeWorld;quit"'
   $p=Start-Process -FilePath 'C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' -ArgumentList $argsUE -PassThru -WindowStyle Hidden
   if(!$p.WaitForExit(360000)){throw "timeout $($p.Id)"}
   $t=(Get-Content "$dir/report$stage/index.json" -Raw -Encoding utf8|ConvertFrom-Json).tests

@@ -4,6 +4,10 @@
 #include "../Physics/ChemTuning.h"
 #include "../Runes/RuneVoxelBlock.h"
 #include "../Runes/RunePhysicsComponent.h"
+#include "Runes/RuneShallowWaterSubsystem.h"
+#include "Runes/RuneWaterSplashPresenter.h"
+#include "Engine/AssetManager.h"
+#include "Engine/StreamableManager.h"
 #include "../Data/RuneDataRegistry.h"
 #include "Components/MeshComponent.h"
 #include "Components/PrimitiveComponent.h"
@@ -54,7 +58,7 @@ UMaterialStatePresentationComponent::UMaterialStatePresentationComponent()
     FluidFlowEffect = TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Free_Spells/VFX_Niagara/NS_Free_Spells_Aura_Mana.NS_Free_Spells_Aura_Mana")));
     // Feature 17: cast impact on water reads as a radial ripple/splash burst; fire
     // casts add rising vapor (steam). Free_Spells assets only (owned/free packs).
-    WaterSplashEffect = TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Free_Spells/VFX_Niagara/NS_Free_Spells_Shockwave.NS_Free_Spells_Shockwave")));
+    WaterSplashEffect = TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(URuneWaterSplashPresenter::SplashSystemPath()));
     WaterSteamEffect = TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Free_Spells/VFX_Niagara/NS_Free_Spells_Aura_Air.NS_Free_Spells_Aura_Air")));
 }
 
@@ -109,6 +113,7 @@ void UMaterialStatePresentationComponent::EndPlay(const EEndPlayReason::Type Rea
     bWaterCastBound = false;
     WaterCastSource = nullptr;
     CleanupWaterTransients();
+    WaterEffectsLoad.Reset();
     Super::EndPlay(Reason);
 }
 
@@ -559,6 +564,11 @@ void UMaterialStatePresentationComponent::EnableWaterCastReaction()
     {
         return;
     }
+    TArray<FSoftObjectPath> Effects;
+    if(!WaterSplashEffect.IsNull()) Effects.Add(WaterSplashEffect.ToSoftObjectPath());
+    if(!WaterSteamEffect.IsNull()) Effects.AddUnique(WaterSteamEffect.ToSoftObjectPath());
+    if(!Effects.IsEmpty() && !Owner->IsNetMode(NM_DedicatedServer))
+        WaterEffectsLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Effects);
     WaterCastHandle = Physics->OnRuneCastObserved.AddUObject(
         this, &UMaterialStatePresentationComponent::HandleWaterCastObserved);
     WaterCastSource = Physics;
@@ -600,7 +610,11 @@ void UMaterialStatePresentationComponent::ReactToWaterImpact(EElement School, fl
     }
     ++WaterImpactCount;
     // Splash/ripple on every cast impact — the liquid reads as disturbed.
-    SpawnWaterTransient(WaterSplashEffect, ImpactLocation, 2.0f, 1.5f, /*bSteam*/ false);
+    if(auto* Water=URuneShallowWaterSubsystem::Get(GetWorld()))
+    {
+        const int32 Grant=Water->IsSplashPresenterEnabled()?Water->ReserveSplashBurst(ImpactLocation,10):0;
+        if(Grant>0) SpawnWaterTransient(WaterSplashEffect,ImpactLocation,2.f,.75f,false,Grant);
+    }
     if (School == EElement::Fire)
     {
         // Steam manifests the evaporation tendency the enthalpy model computes.
@@ -623,10 +637,31 @@ void UMaterialStatePresentationComponent::ReactToWaterImpact(EElement School, fl
 }
 
 void UMaterialStatePresentationComponent::SpawnWaterTransient(const TSoftObjectPtr<UNiagaraSystem>& Effect,
-    const FVector& WorldLocation, float Scale, float LifetimeSeconds, bool bSteam)
+    const FVector& WorldLocation, float Scale, float LifetimeSeconds, bool bSteam, int32 Units)
 {
     USceneComponent* Attach = GetOwner() ? GetOwner()->GetRootComponent() : nullptr;
-    UNiagaraSystem* System = Effect.LoadSynchronous();
+    auto& RecentEffects=bSteam?WaterSteamComps:WaterSplashComps;
+    auto& RecentTimes=bSteam?WaterSteamTimes:WaterSplashTimes;
+    if(!RecentEffects.IsEmpty())
+    {
+        auto* Existing=RecentEffects.Last().Get();
+        if(IsValid(Existing) && Existing->GetAsset()==Effect.Get() &&
+           FVector::DistSquared(Existing->GetComponentLocation(),WorldLocation)<=1600.)
+        {
+            if(!bSteam) URuneWaterSplashPresenter::ConfigureRate(*Existing,Units,LifetimeSeconds);
+            RecentTimes.Last()=LifetimeSeconds;
+            if(!Existing->IsActive()) Existing->Activate(true);
+            return;
+        }
+    }
+    UNiagaraSystem* System = Effect.Get();
+    auto& Pending=bSteam?PendingSteam:PendingSpray;
+    Pending.RemainingS=0.f;
+    if(!System && Attach && WaterEffectsLoad && !WaterEffectsLoad->HasLoadCompleted())
+    {
+        Pending={WorldLocation,LifetimeSeconds,Scale,Units};
+        return;
+    }
     if (!System || !Attach)
     {
         return;
@@ -638,7 +673,9 @@ void UMaterialStatePresentationComponent::SpawnWaterTransient(const TSoftObjectP
     {
         return;
     }
+    Comp->SetAutoActivate(false);
     Comp->SetAsset(System);
+    if(!bSteam) URuneWaterSplashPresenter::ConfigureRate(*Comp,Units,FMath::Max(.25f,LifetimeSeconds));
     Comp->SetupAttachment(Attach);
     Comp->RegisterComponent();
     Comp->SetWorldLocation(WorldLocation);
@@ -681,6 +718,18 @@ void UMaterialStatePresentationComponent::TickWaterTransients(float DeltaSeconds
     };
     Age(WaterSplashComps, WaterSplashTimes);
     Age(WaterSteamComps, WaterSteamTimes);
+    auto Flush=[this,DeltaSeconds](FPendingWaterEffect& Pending,bool Steam)
+    {
+        if(Pending.RemainingS<=0.f) return;
+        Pending.RemainingS-=DeltaSeconds;
+        if(Pending.RemainingS<=0.f || !WaterEffectsLoad || !WaterEffectsLoad->HasLoadCompleted()) return;
+        const auto Ready=Pending;
+        Pending.RemainingS=0.f;
+        SpawnWaterTransient(Steam?WaterSteamEffect:WaterSplashEffect,Ready.Position,Ready.Scale,
+            Ready.RemainingS,Steam,Ready.Units);
+    };
+    Flush(PendingSpray,false);
+    Flush(PendingSteam,true);
 }
 
 void UMaterialStatePresentationComponent::CleanupWaterTransients()
@@ -699,6 +748,8 @@ void UMaterialStatePresentationComponent::CleanupWaterTransients()
             Comp->DestroyComponent();
         }
     }
+    PendingSpray={};
+    PendingSteam={};
     WaterSplashComps.Reset();
     WaterSplashTimes.Reset();
     WaterSteamComps.Reset();

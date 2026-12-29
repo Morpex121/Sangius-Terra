@@ -339,6 +339,13 @@ bool FEMJouleImpulseEnergyTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("electrical oracle sum |dV*I|*dt matches statistics"), Fixture.EM->GetTotalJouleEnergyJ(), OracleJ, 0.01f * OracleJ);
 	TestTrue(TEXT("I^2 integral beats the (avg I)^2 shortcut"), Fixture.EM->GetTotalJouleEnergyJ() > 1.5f * (ResistanceOhm * 0.64f));
 
+    Fixture.EM->InjectCurrent(Iron,2.f,.025f);
+    Fixture.EM->StepNetwork(.1f);
+    TestEqual(TEXT("25 ms pulse heats only its active interval"),
+        Fixture.EM->GetLastTickJouleEnergyJ(),ResistanceOhm*.1f,ResistanceOhm*.001f);
+    Fixture.EM->StepNetwork(.1f);
+    TestEqual(TEXT("short source is not replayed"),Fixture.EM->GetLastTickJouleEnergyJ(),0.f);
+
 	Fixture.Destroy();
 	return true;
 }

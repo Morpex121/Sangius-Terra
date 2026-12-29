@@ -62,6 +62,29 @@ bool FStTerrainHotLakeContact::RunTest(const FString&)
     TestTrue(TEXT("contact independent of magic"),Lake->GetLocalThermalEnergyJ()==Magic);
     AddInfo(FString::Printf(TEXT("Granite lost %.6f J, water received %.6f J, carry %.6f J"),
         Sent,Credited,Lake->GetLocalPendingHeatJ()));
+    // Reverse the gradient without leaving the water. A pending request from
+    // the preceding direction must never become a second source of heat.
+    Hot->ApplyHeat(Water->Profile.Temperature_K-35.f-Hot->Profile.Temperature_K);
+    const double ColdStart=Hot->Profile.InternalEnergy_J;
+    const double WarmStart=Water->Profile.InternalEnergy_J;
+    const double PendingStart=Lake->GetLocalPendingHeatJ();
+    for(int32 I=0;I<60;++I) Lake->Tick(Step);
+    const double Gain=double(Hot->Profile.InternalEnergy_J)-ColdStart;
+    const double Loss=WarmStart-double(Water->Profile.InternalEnergy_J)+PendingStart-Lake->GetLocalPendingHeatJ();
+    TestTrue(TEXT("water warms colder rock"),Gain>0. && Hot->Profile.Temperature_K<=Water->Profile.Temperature_K);
+    TestTrue(TEXT("reverse exchange closes"),FMath::Abs(Gain-Loss)<1.e-6);
+    TestTrue(TEXT("no magic on reverse exchange"),Lake->GetLocalThermalEnergyJ()==Magic);
+    const double BeforeBedJ=Lake->GetBedHeatCreditJ();
+    const double BeforeCarryJ=Lake->GetLocalPendingHeatJ();
+    const double BeforeBulkJ=Water->Profile.InternalEnergy_J;
+    Lake->DepositBedDissipation(.125);
+    Lake->DepositBedDissipation(.375);
+    Lake->DepositBedDissipation(-1.);
+    const double AddedJ=double(Water->Profile.InternalEnergy_J)-BeforeBulkJ+
+        (Lake->GetLocalPendingHeatJ()-BeforeCarryJ);
+    TestTrue(TEXT("bed shear warms lake once"),FMath::Abs(AddedJ-.5)<1.e-6);
+    TestTrue(TEXT("bed conversion recorded separately"),Lake->GetBedHeatCreditJ()-BeforeBedJ==.5);
+    TestTrue(TEXT("bed work is not spell heat"),Lake->GetLocalThermalEnergyJ()==Magic);
     return true;
 }
 #endif

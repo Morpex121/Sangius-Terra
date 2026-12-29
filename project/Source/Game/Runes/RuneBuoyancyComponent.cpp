@@ -1,6 +1,7 @@
 #include "RuneBuoyancyComponent.h"
 #include "Terrain/StTerrainLakeVolume.h"
 #include "Runes/WaterSphCore.h"
+#include "Runes/RunePhysicsComponent.h"
 
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
@@ -58,9 +59,16 @@ void URuneBuoyancyComponent::ApplyLakeForces(UPrimitiveComponent* Root,const AAc
     const float Lift=ComputeBuoyancyAccelZ(BuoyancyBodyDensity(Owner),
         BuoyancyWaterDensity(Lake,Defaults->WaterDensity_kgm3),Fraction,BuoyancyGravityCmS2);
     const FVector Velocity=Root->GetPhysicsLinearVelocity();
-    const double Rate=Defaults->DragRatePerSecond*Fraction;
+    // Static lift balances world gravity. Only dissipative exchange uses
+    // pair time, identically for the resolved impulse and coarse drag.
+    const auto* WaterClock=Lake?Lake->FindComponentByClass<URunePhysicsComponent>():nullptr;
+    const auto* BodyClock=Owner->FindComponentByClass<URunePhysicsComponent>();
+    const float ClockScale=RunePhysicsTuning::TimeRatePairClock(
+        WaterClock?WaterClock->GetStellarField().TimeRate:1.f,
+        BodyClock?BodyClock->GetStellarField().TimeRate:1.f);
+    const double Rate=Defaults->DragRatePerSecond*Fraction*ClockScale;
     FVector Reaction;
-    const bool Resolved=Fluid && Fluid->CoupleDrag(Root->Bounds.GetBox(),Root->GetCenterOfMass(),
+    const bool Resolved=Rate>0. && Fluid && Fluid->CoupleDrag(Root->Bounds.GetBox(),Root->GetCenterOfMass(),
         Velocity,Root->GetMass(),Rate*DeltaSeconds,Reaction,Grid);
     if(Resolved && !Reaction.IsZero()) Root->AddImpulse(Reaction,NAME_None,false);
     const FVector Drag=Resolved ? FVector::ZeroVector : Velocity*Rate;

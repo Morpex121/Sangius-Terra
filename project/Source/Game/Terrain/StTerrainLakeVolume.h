@@ -41,7 +41,10 @@ public:
 
 	UStaticMeshComponent* GetWaterCollider() const { return WaterCollider; }
 
-	virtual void Tick(float DeltaSeconds) override;
+	virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+    void AdvanceLakeContacts(float WorldDt);
+    bool PrepareWaterStep(bool Frozen);
 
 	// Single-rune gameplay entry. The separate whole-body phase path stays
 	// available for bulk changes, including the laboratory phase fixture.
@@ -53,6 +56,9 @@ public:
 	double GetLocalThermalEnergyJ() const { return LocalInjectedJ; }
 	double GetLocalReturnedHeatJ() const { return LocalReturnedJ; }
 	double GetLocalPendingHeatJ() const { return LocalHeatCarryJ; }
+    void DepositBedDissipation(double Joules);
+    double GetBedHeatCreditJ() const { return BedHeatCreditJ; }
+    double GetContactHeatCreditJ() const { return ContactHeatCreditJ; }
 
 private:
 	// One begin-contact of a body inside the lake: reuse the GEN-2h wake (single
@@ -81,6 +87,8 @@ private:
 	double LocalInjectedJ = 0.;
 	double LocalReturnedJ = 0.;
 	double LocalHeatCarryJ = 0.;
+    double BedHeatCreditJ=0.;
+    double ContactHeatCreditJ=0.;
 
 	// Physical contact is distinct from the magic ledger. Accumulate elapsed
 	// proper time and sub-ULP requests only for continuously immersed bodies.
@@ -91,7 +99,10 @@ private:
 	};
 	TMap<TWeakObjectPtr<AActor>, FLakeHeatContact> LakeHeatContacts;
     TMap<FName,FVector2D> PendingLakeContacts;
+    TSet<FName> PendingImmersion;
+    bool bHasImmersionSnapshot=false;
 	void ExchangeLakeHeat(AActor* Other, float DeltaSeconds);
+    void BookReservoirHeat(double Joules);
 
 	FVector LakeScale = FVector::OneVector;
 	FVector LastPatchCm = FVector::ZeroVector;

@@ -13,6 +13,7 @@
 #include "Materials/MaterialInterface.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "Physics/EMNetworkSubsystem.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -313,6 +314,8 @@ ARuneVoxelBlock* ARuneVoxelBlock::SpawnFractureDebris(AActor* Target, UWorld* Wo
 		DebrisMat->Profile = TargetMat->Profile;
 		Debris->AddInstanceComponent(DebrisMat);
 		DebrisMat->RegisterComponent();
+        if(auto* Grid=World->GetSubsystem<UEMNetworkSubsystem>())
+            Grid->RetireFracturedNode(Target,Debris);
 	}
 
 	UMaterialStatePresentationComponent* DebrisPresentation = NewObject<UMaterialStatePresentationComponent>(Debris);
