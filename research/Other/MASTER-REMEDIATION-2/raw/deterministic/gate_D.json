@@ -1,0 +1,384 @@
+{
+  "checks": [
+    {
+      "actual": {
+        "git_lf_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+        "has_273_373_350016": true,
+        "line": 3400,
+        "provenance_sha": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1",
+        "row_len": 38,
+        "water_idx": 3400,
+        "worktree_raw_sha256": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1"
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "Water row with 273, 373, 350016; hash matches provenance (worktree raw or git LF blob)",
+      "id": "D_csv_line_3400_water",
+      "name": "D_csv_line_3400_water",
+      "oracle": "git show locked RD3 materials.csv line 3400 parsed with header; hash vs locked provenance raw/LF",
+      "passed": true
+    },
+    {
+      "actual": {
+        "lines_11_to_14": [
+          "inline constexpr float t_melt = 273.0f;",
+          "inline constexpr float t_boil = 373.0f;",
+          "inline constexpr float latent_fusion = 350016.0f;",
+          "inline constexpr float latent_vaporization = 2350080.0f;"
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "273.0/373.0/350016.0",
+      "id": "D_TerraWaterCatalog_lines",
+      "name": "D_TerraWaterCatalog_lines",
+      "oracle": "locked RD3 TerraWaterCatalog.h lines 11-14",
+      "passed": true
+    },
+    {
+      "actual": {
+        "contains_334000": false,
+        "line_290_exists": false,
+        "line_count": 289
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "289 lines; no 334000; claimed line 290 does not exist",
+      "id": "D_MaterialProfile_cpp_289_lines_no_fallback",
+      "name": "D_MaterialProfile_cpp_289_lines_no_fallback",
+      "oracle": "locked RD3 MaterialProfile.cpp real line count and content",
+      "passed": true
+    },
+    {
+      "actual": {
+        "MakeIceProfile_line": 278,
+        "line_285": "P.MeltingPoint_K = 273.15f;",
+        "line_286": "P.BoilingPoint_K = 373.15f;",
+        "line_290": "P.LatentHeatFusion_JPerKg = 334000.f;"
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "334000 at line 290 belongs to MakeIceProfile; 273.15/373.15 at 285/286",
+      "id": "D_MaterialProfile_h_290_MakeIceProfile",
+      "name": "D_MaterialProfile_h_290_MakeIceProfile",
+      "oracle": "locked RD3 MaterialProfile.h MakeIceProfile block lines 278-294",
+      "passed": true
+    },
+    {
+      "actual": {
+        "MakeWaterProfile_line": 174,
+        "block_first_lines": [
+          "inline FMaterialProfile MakeWaterProfile()",
+          "{",
+          "FMaterialProfile P;",
+          "P.MaterialName = FName(TEXT(\"Water\"));",
+          "// Same generated CSV revision as the packaged liquid profile.",
+          "P.Density_kgm3 = TerraWaterCatalog::density;",
+          "P.HeatCapacity_JkgK = TerraWaterCatalog::specific_heat_liquid;",
+          "P.ThermalConductivity_WmK = TerraWaterCatalog::kth;",
+          "P.MeltingPoint_K = TerraWaterCatalog::t_melt;",
+          "P.BoilingPoint_K = TerraWaterCatalog::t_boil;",
+          "P.SpecificHeatSolid_JkgK = TerraWaterCatalog::specific_heat_solid;",
+          "P.SpecificHeatLiquid_JkgK = TerraWaterCatalog::specific_heat_liquid;",
+          "P.SpecificHeatGas_JPerKgK = TerraWaterCatalog::specific_heat_gas;"
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "uses TerraWaterCatalog 273/373/350016; no 334000 fallback",
+      "id": "D_MakeWaterProfile_uses_catalog",
+      "name": "D_MakeWaterProfile_uses_catalog",
+      "oracle": "locked RD3 MaterialProfile.h MakeWaterProfile block",
+      "passed": true
+    },
+    {
+      "actual": {
+        "hits": {
+          "273.15": 16,
+          "334000": 5,
+          "350016": 22,
+          "373.15": 8
+        },
+        "sample_files": {
+          "273.15": [
+            "Game/Levels/FieldResolutionTests.cpp",
+            "Game/Materials/MaterialEnthalpyTests.cpp",
+            "Game/Materials/MaterialProfile.h",
+            "Game/Materials/MaterialTests.cpp",
+            "Game/Materials/MaterialTransform.cpp"
+          ],
+          "334000": [
+            "Game/Materials/MaterialEnthalpyTests.cpp",
+            "Game/Materials/MaterialProfile.h",
+            "Game/Physics/EMJouleTests.cpp"
+          ],
+          "350016": [
+            "Game/Data/RuneDataParityTests.cpp",
+            "Game/Runes/WaterCouplingTests.cpp",
+            "Game/Runes/WaterEnergyOracle.h",
+            "Game/Runes/WaterIceMotionTests.cpp",
+            "Game/Runes/WaterProductionStepTests.cpp"
+          ],
+          "373.15": [
+            "Game/Materials/MaterialEnthalpyTests.cpp",
+            "Game/Materials/MaterialProfile.h",
+            "Game/Physics/EMJouleTests.cpp",
+            "Game/Runes/FieldCompositionTests.cpp"
+          ]
+        }
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all four values present -> split authority inventory; no silent choice",
+      "id": "D_consumer_authority_inventory",
+      "name": "D_consumer_authority_inventory",
+      "oracle": "scan production Game/Source for 273.15/373.15/334000/350016 consumers",
+      "passed": true
+    },
+    {
+      "actual": {
+        "WATER_PROFILE_OPEN": true,
+        "owner_decision": "OWNER_DECISION_REQUIRED",
+        "production_changed": false
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "true only if owner ratifies single authority (A/B/C)",
+      "id": "D_water_profile_ratified",
+      "name": "D_water_profile_ratified",
+      "oracle": "WATER_PROFILE_OPEN owner decision status",
+      "passed": false
+    },
+    {
+      "actual": {
+        "A": {
+          "migration_impact": "CSV/catalog regenerate + save version bump + retest latent ledger; existing tests align",
+          "text": "ratify 273.15/373.15 K + 350016 J/kg single catalog authority"
+        },
+        "B": {
+          "migration_impact": "tests stop assuming 273.15/373.15; unify Ice 334000 vs water 350016",
+          "text": "keep catalog 273/373 K + 350016 J/kg"
+        },
+        "C": {
+          "migration_impact": "breaks 3kg freeze 1050048 J ledger; versioned save migration required",
+          "text": "keep 273/373 K, migrate latent to 334000 J/kg"
+        }
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "3 options with migration impact",
+      "id": "D_owner_options_migration_impact",
+      "name": "D_owner_options_migration_impact",
+      "oracle": "A/B/C owner options with migration impact/tests prepared",
+      "passed": true
+    },
+    {
+      "actual": {
+        "H_total_J": 400000.0,
+        "T_K": 279.8968460991226,
+        "latent_plateau_J": 350016.0,
+        "phase": "liquid",
+        "sensible_melting_J": 20900.0
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "T = 273 + (Q - sensible - latent)/cp_l; H=Q; liquid",
+      "id": "D_enthalpy_phase_conservation",
+      "name": "D_enthalpy_phase_conservation",
+      "oracle": "segment enthalpy integration/inversion with latent plateau and conservation",
+      "passed": true
+    },
+    {
+      "actual": {
+        "A_left": 0.25,
+        "B_left": 0.0,
+        "P": 0.75,
+        "extent": 0.75,
+        "limiting": "B"
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "extent=0.75, B limiting, P=0.75, B_left=0, A_left=0.25",
+      "id": "D_stoichiometry_limiting_0_75",
+      "name": "D_stoichiometry_limiting_0_75",
+      "oracle": "independent limiting-reagent stoichiometry",
+      "passed": true
+    },
+    {
+      "actual": {
+        "accepted": [
+          true,
+          false
+        ],
+        "entries": 1,
+        "ledger": {
+          "ev-1": 12.5
+        },
+        "thermal_J": 12.5
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "thermal=12.5 J, ledger entries=1, duplicate False",
+      "id": "D_joule_once_authoritative",
+      "name": "D_joule_once_authoritative",
+      "oracle": "event-id authoritative ledger; duplicate producer rejected",
+      "passed": true
+    },
+    {
+      "actual": {
+        "cap_J": 0.04994705011171539,
+        "joule_J": 0.10808308959542308,
+        "q_C": 0.03160602794142769,
+        "q_integral_C": 0.03160602794142769,
+        "source_J": 0.15803013970713822
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "q_int==q and energy closure 1e-9",
+      "id": "D_rc_charge_continuity",
+      "name": "D_rc_charge_continuity",
+      "oracle": "charge integral equals final charge; source energy = capacitor + Joule",
+      "passed": true
+    },
+    {
+      "actual": {
+        "I_source": 0.6000000000000001,
+        "V1": 9.6,
+        "V2": 4.8,
+        "kcl_residual": [
+          -1.1102230246251565e-16,
+          0.0
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "V1=9.6 V, V2=4.8 V, I_source=0.6 A, KCL residual ~0",
+      "id": "D_mna_independent_solver",
+      "name": "D_mna_independent_solver",
+      "oracle": "nodal conductance stamp linear solve + independent KCL residual",
+      "passed": true
+    },
+    {
+      "actual": {
+        "cm": 250.0,
+        "m": 2.5
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "250 cm = 2.5 m",
+      "id": "D_units_SI_conversion",
+      "name": "D_units_SI_conversion",
+      "oracle": "explicit cm->m factor 0.01 and inverse 100",
+      "passed": true
+    },
+    {
+      "actual": {
+        "cross": [
+          0.0,
+          -2.0,
+          0.0
+        ],
+        "power": 0.0
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "power v.(v x B) = 0",
+      "id": "D_magnetic_zero_work",
+      "name": "D_magnetic_zero_work",
+      "oracle": "Lorentz magnetic force q(v x B) perpendicular to v",
+      "passed": true
+    },
+    {
+      "actual": {
+        "bytes": 157,
+        "digest": "d09a898bc8a60808c96b5a577c3423ada991da617e1bbebd4ae28fbe3a2902f4"
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "digest and values identical",
+      "id": "D_save_load_roundtrip_contract",
+      "name": "D_save_load_roundtrip_contract",
+      "oracle": "canonical DTO serialization and restoration contract",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "execution_status": "OK",
+  "extra": {
+    "options": {
+      "A": {
+        "migration_impact": "CSV/catalog regenerate + save version bump + retest latent ledger; existing tests align",
+        "text": "ratify 273.15/373.15 K + 350016 J/kg single catalog authority"
+      },
+      "B": {
+        "migration_impact": "tests stop assuming 273.15/373.15; unify Ice 334000 vs water 350016",
+        "text": "keep catalog 273/373 K + 350016 J/kg"
+      },
+      "C": {
+        "migration_impact": "breaks 3kg freeze 1050048 J ledger; versioned save migration required",
+        "text": "keep 273/373 K, migrate latent to 334000 J/kg"
+      }
+    },
+    "production_hits": {
+      "273.15": 16,
+      "334000": 5,
+      "350016": 22,
+      "373.15": 8
+    },
+    "profile": {
+      "MaterialProfile_h_line290": "P.LatentHeatFusion_JPerKg = 334000.f;",
+      "TerraWaterCatalog": [
+        "inline constexpr float t_melt = 273.0f;",
+        "inline constexpr float t_boil = 373.0f;",
+        "inline constexpr float latent_fusion = 350016.0f;",
+        "inline constexpr float latent_vaporization = 2350080.0f;"
+      ],
+      "csv_sha": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69"
+    }
+  },
+  "gate_id": "D",
+  "mutations": [
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "D_joule_once_authoritative"
+      ],
+      "failure_kind": "check_failed",
+      "id": "D_M02_joule_twice",
+      "killed": true,
+      "reason": "duplicate event applies heat twice",
+      "target": "D_joule_once_authoritative"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "D_stoichiometry_limiting_0_75"
+      ],
+      "failure_kind": "check_failed",
+      "id": "D_M03_wrong_stoichiometry",
+      "killed": true,
+      "reason": "ignoring limiting reagent gives P=1.0 instead of 0.75",
+      "target": "D_stoichiometry_limiting_0_75"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "D_units_SI_conversion"
+      ],
+      "failure_kind": "check_failed",
+      "id": "D_M01_unit_x100",
+      "killed": true,
+      "reason": "using factor 100 instead of 0.01 breaks SI length",
+      "target": "D_units_SI_conversion"
+    }
+  ],
+  "name": "Matter/EM/thermal profile and oracles (F-AUD-05)",
+  "notes": "WATER_PROFILE_OPEN remains owner decision; no catalog/profile production edit; B-H/PIC/MHD/FDTD deferred.",
+  "physical_verdict": "OWNER_DECISION_REQUIRED",
+  "run_id": "mr2-f0852063bf340216",
+  "schema": "master-remediation-2.result.v1",
+  "spec_version": "master-remediation-2.spec.v1"
+}

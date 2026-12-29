@@ -1,0 +1,10 @@
+PASS stable_matter_identity_across_visual_lod_change :: matter hash preserved; mechanical/collision/thermal generations unchanged; visual generation advanced
+PASS matter_survives_visual_removal_and_thermal_mapping :: state revision=2 synced to 4 reps; visual removal leaves matter state intact
+PASS visual_lod_change_does_not_swap_physical_support_collider :: support collider generation=1 held while visual region disabled; collider mutations=0
+PASS predictive_physical_region_uses_velocity_and_prep_time :: body at x=900 vx=400 cm/s prepared chunk (1,0) before entry; preload used=1
+PASS player_distance_only_baseline_misses_required_support :: player visual region contains neither (0,0) nor (1,0) while tracked body requires support and preloads (1,0)
+PASS persistent_material_region_survives_visual_exit :: modified cell (2,2) hash stable across visual exit/reentry
+PASS budget_hard_cap_no_transient_overshoot_and_required_retained :: max=2, peak observed=2; third required reported unsatisfied instead of silently dropped; swap peak<=2
+PASS dirty_volume_localization_and_deterministic_propagation :: one dirty cell with radius=1 propagated to 9 cells, recomputed once in sorted order; second tick 0
+benchmark residency_us_per_tick=30.95 dirty_us_per_call=0.5588 peak_support=2
+ALL TESTS PASSED

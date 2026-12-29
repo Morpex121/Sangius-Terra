@@ -1,0 +1,66 @@
+running A ...
+  done in 0.00 s
+running B ...
+  PD R 0.04 0.12 dtf 0.05 corr True -> Gf 660.6 broken 157 wall 2.5
+  PD R 0.025 0.07500000000000001 dtf 0.05 corr True -> Gf 539.5 broken 240 wall 9.5
+  PD R 0.02 0.06 dtf 0.05 corr True -> Gf 485.8 broken 307 wall 19.7
+  PD H 0.04 0.1 dtf 0.05 corr True -> Gf 572.6 broken 54 wall 2.1
+  PD H 0.025 0.1 dtf 0.05 corr True -> Gf 698.4 broken 598 wall 12.1
+  PD H 0.02 0.1 dtf 0.05 corr True -> Gf 1372.9 broken 2567 wall 35.4
+  PD T 0.025 0.075 dtf 0.1 corr True -> Gf 542.8 broken 240 wall 4.9
+  PD T 0.025 0.075 dtf 0.025 corr True -> Gf 537.6 broken 240 wall 20.4
+  PD S 0.025 0.075 dtf 0.05 corr True -> Gf 545.1 broken 161 wall 4.9
+  PD R_uncorrected 0.04 0.12 dtf 0.05 corr False -> Gf 1230.4 broken 409 wall 2.3
+  PD R_uncorrected 0.025 0.07500000000000001 dtf 0.05 corr False -> Gf 842.5 broken 467 wall 8.8
+  PD O_rot30 -> Gf 363.1 broken 336
+  PD O_mixed -> Gf 407.0 broken 368
+  PD control displacement -> first [{'step': 1438, 'mid': [0.31875000000000003, 0.1407291281149713]}, {'step': 1440, 'mid': [0.29375000000000007, 0.1407291281149713]}]
+  FEM 0.05 -> Gf 461.0 failed 8 drift 0.0016221047568588066
+  FEM 0.03 -> Gf 496.2 failed 10 drift 0.0011302728439781995
+  FEM 0.02 -> Gf 524.2 failed 14 drift 0.000982282707044092
+  done in 161.38 s
+running C ...
+  done in 0.74 s
+running D ...
+  D linear baseline wall 0.3 nohole sxx/Eeps 0.946 top 1.5505619564922921 side -0.24650992907159014
+  D linear volume_correction wall 0.3 nohole sxx/Eeps 1.002 top 1.7937472912243024 side -0.22783180682693766
+  D linear ghost wall 2.0 nohole sxx/Eeps 1.139 top 1.4739845281894473 side 0.12616375027091445
+  D linear state_based wall 1.4 nohole sxx/Eeps 0.985 top 1.4959103833505234 side -0.2302037408089319
+  D dyn baseline first5near False broken 1407
+  D dyn volume_correction first5near True broken 872
+  done in 61.40 s
+running E ...
+  done in 0.09 s
+running F ...
+  done in 0.01 s
+running G ...
+  done in 12.83 s
+SUMMARY
+  A A_rd1_reproduction: PASS
+  A A_audit_findings: PASS
+  B B_calibration_and_theory: PASS
+  B B_pd_series: PASS
+  B B_fem_damage_series: PASS
+  B B_bending_task: PARTIAL
+  B B_objective_fracture_criterion: FAIL
+  B B_rd1_c2c_audit: PASS
+  C C0_rd1_tetra_v1: PASS
+  C C1_patch_and_zero_modes: PASS
+  C C2_beam_quadratic_full: PASS
+  C C3_beam_quadratic_sri: FAIL
+  C C4_remedy_comparison: PASS
+  D D1_kirsch_static: PASS
+  D D2_cavity_fracture: PASS
+  D D3_ghost_dynamic: BLOCKED
+  E E1_hybrid_interface: PASS
+  E E2_crack_through_interface: BLOCKED
+  E E3_adaptation: PASS
+  E E4_double_count_oracle: PASS
+  F F1_heating_melting: PASS
+  F F2_cycles_latent: PASS
+  F F3_am_sph_integration: BLOCKED
+  G G_benchmarks: PASS
+  G G_gpu_ue_rhi: NOT_RUN
+total wall 238.6 s
+
+---STDERR---

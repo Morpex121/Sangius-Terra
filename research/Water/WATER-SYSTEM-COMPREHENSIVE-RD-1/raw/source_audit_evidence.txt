@@ -1,0 +1,47 @@
+﻿WATER-SYSTEM-COMPREHENSIVE-RD-1 source audit evidence (2026-12-24)
+baseline: edf378e7f6949f5e3a51b5ea863ffaf34461367d
+
+1) FCore::Step call sites in Source/Game (production):
+NONE for FCore::Step( (0 matches in 578 files). StepSleep(0.f) at RuneShallowWaterSubsystem.cpp:323 and StepIce at RunePhysicsWorldSubsystem.cpp:387 are the only Sph/WaterCore step-like production calls.
+
+2) StepIce production call:
+RunePhysicsWorldSubsystem.cpp:387: WaterCore.StepIce(DeltaSeconds);
+
+3) materials.csv Water/Ice rows:
+line 1659: Ice,Лёд,Ice,Water,917,273.15,373.15,0,1.5,2.2,0,Ice,1.0,Nature,0.5,0.0,0.0,0.0,None,freezable,Гласис,0,,0,1.0,Constant,2230,4230,2072,351552,2357760,7.550,4.530e-05,0.265,0.977,0.061,2.02,120000
+line 3400: Water,Вода пресная,Liquid,Water,1000,273,373,0,0,0.6,0,None,1.0,Ice,1.0,0.0,0.0,0.0,None,freezable,Аэрида,0,,0,1.0,Constant,2217,4217,2067,350016,2350080,0.000,3.501e-04,0.258,0.975,0.000,0.00,120000
+
+4) MakeWaterProfile literals (MaterialProfile.h:173-194):
+inline FMaterialProfile MakeWaterProfile()
+{
+FMaterialProfile P;
+P.MaterialName = FName(TEXT("Water"));
+// B2 (SingleSource): SI triplet from EnvNorm (materials.csv:3031, liquid
+// cp 4217 at 293 K) - the reference the EnvironmentParity gate pins.
+const EnvNorm::FSiReference& Si = EnvNorm::ReferenceFor(EMaterialType::Water);
+P.Density_kgm3 = Si.DensityKgPerM3;
+P.HeatCapacity_JkgK = Si.SpecificHeatJPerKgK;
+P.ThermalConductivity_WmK = Si.ConductivityWPerMK;
+P.MeltingPoint_K = 273.15f;
+P.BoilingPoint_K = 373.15f;
+P.SpecificHeatSolid_JkgK = 2090.f;
+P.SpecificHeatLiquid_JkgK = Si.SpecificHeatJPerKgK;
+P.SpecificHeatGas_JPerKgK = 2020.f;
+P.LatentHeatFusion_JPerKg = 334000.f;
+P.LatentHeatVaporization_JPerKg = 2260000.f;
+P.DielectricStrength = 0.1f;
+P.bIsFreezable = true;
+P.MagicalConductivity = 1.f;
+return P;
+}
+
+5) git diff of Source between baseline and HEAD of research worktree: 0 files expected
+
+6) Open-source repo SHAs (2026-12-24):
+CompactNSearch 4d07da2ed7c3f7fe084c9b7f22273d045d7ead51 The MIT License (MIT) 
+CubbyFlow aac2e6ac21e6affaa46856eb434c95e6bca4a04a MIT License 
+cuNSearch 9575b429e4f51ff2b706f09ef062681247799089 The MIT License (MIT) 
+DualSPHysics 92c27e03c0fdcd082c306915934cf25194886f67                   GNU LESSER GENERAL PUBLIC LICENSE                        Version 2.1, February 1999
+fluid-engine-dev 94c300ff5ad8a2f588e5e27e8e9746a424b29863 The MIT License (MIT) 
+splashsurf 47b64cc841ed4793b64c22e00051c07b53d78c63 MIT License 
+SPlisHSPlasH 043c373094728d599f4b3999a043fe6520bae662 The MIT License (MIT) 

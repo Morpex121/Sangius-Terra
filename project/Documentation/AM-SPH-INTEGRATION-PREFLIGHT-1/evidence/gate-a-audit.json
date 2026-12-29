@@ -1,0 +1,368 @@
+{
+  "gate": "AM-SPH-INTEGRATION-PREFLIGHT-1/A",
+  "classification": "OFFLINE_MODEL_ONLY",
+  "production_code_changed": false,
+  "production_sph_stepping": "OFF",
+  "ue_lease": "LEASE_BLOCKED (foreign cl.exe/MSBuild/dotnet active at preflight; no exclusive slot)",
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64"
+  },
+  "game_head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+  "game_branch": "master",
+  "source_hashes": {
+    "Game/Source/Game/Runes/WaterSphCore.h": "31bb089f5b531baaca9a9f69ed4c1ec5072ff1490a35b534ebb979ff40cb1513",
+    "Game/Source/Game/Runes/WaterSphCore.cpp": "61b66e5811eb150ad9343e66ac6779d6b203802843ab8de149598c4e61196cec",
+    "Game/Source/Game/Runes/WaterSphCoarsen.cpp": "7f7e0e20312017761718e6c53dde5dfe237722f5e64c29e96642c1ed439322bb",
+    "Game/Source/Game/Runes/WaterSphNeighbors.h": "03554149a3e1a27ce1bc3815e577cd9920046d3671303362a8484ae7cc669270",
+    "Game/Source/Game/Runes/WaterIceMotion.cpp": "8c8e2d26c1e5b2acd1c292c21a5afa11ddd823b643471384a364f5a59040f71c",
+    "Game/Source/Game/Runes/RuneShallowWaterSubsystem.h": "bdfe1ddd72f6f743a5a96efac82f38e75bff3ace37a8253b9ed999259c8b827b",
+    "Game/Source/Game/Runes/RuneShallowWaterSubsystem.cpp": "3d7ae481fb0d0e9419b50f10a9b5c813686e4850779832ae1e50b6e242814cc1",
+    "Game/Source/Game/Runes/WaterPressureFormTests.cpp": "a30457d817662da39f3aa784168fd0a949c6b2475532540fee970937033692c8",
+    "Game/Source/Game/Runes/WaterPressureSITests.cpp": "d6352422f51b5bcfc5a625b751a3826ea90b815f0491d85098249e3312c797cf",
+    "Game/Source/Game/Runes/water-gates.json": "cfb65342d90f974cd23cf35664dba4046e4fb01b1cdd967d760848b8aa0c5161"
+  },
+  "historical_commits": {
+    "634e9c88": {
+      "full": "634e9c888e29724e9ab6b99f4bc320a6f582fb8c",
+      "is_ancestor_of_head": true
+    },
+    "8f985624": {
+      "full": "8f98562488f8c12be95f2218379d2d2ee509b0ce",
+      "is_ancestor_of_head": true
+    },
+    "4becca28": {
+      "full": "4becca289da3e39252bcc5d25cd9b2b68e9bcafc",
+      "is_ancestor_of_head": true
+    },
+    "24ac777e": {
+      "full": "24ac777efcd50d6ccbb4037af93fb4ccee3120c3",
+      "is_ancestor_of_head": true
+    },
+    "38ceba62": {
+      "full": "38ceba628f4ae9fac54229285c0f3ace8f14166b",
+      "is_ancestor_of_head": true
+    },
+    "93b7b037": {
+      "full": "93b7b037518d2515f9602e84ed08ac9c2b660d74",
+      "is_ancestor_of_head": true
+    },
+    "0d4cabe2": {
+      "full": "0d4cabe291e6e63bf8fe047d7f2e2f356bcf60ce",
+      "is_ancestor_of_head": true
+    },
+    "67abae18": {
+      "full": "67abae1808e8f32131ec8d42b7b97d74da312679",
+      "is_ancestor_of_head": true
+    }
+  },
+  "sph_code_changed_since_38ceba62": [],
+  "recheck": {
+    "SPH-PRESSURE-SI-1_gate_status": "blocked",
+    "AM-03B_gate_status": "blocked",
+    "SPH-PRESSURE-FORM-1_gate_status": "pass",
+    "SPH-NEIGHBOR-2_gate_status": "pass",
+    "PENDING-PROGRESS-1_gate_status": "pass",
+    "AM-03-ENERGY-1_gate_status": "pass",
+    "SPH_code_identical_to_blocked_tip": true,
+    "conclusion": "SPH-PRESSURE-SI-1 remains BLOCKED; production stepping OFF; code unchanged since 38ceba62."
+  },
+  "dimension_chain": [
+    {
+      "symbol": "rho_i (summation)",
+      "source": "WaterSphCore.cpp:264-277",
+      "formula": "rho_i = m_i W(0,H_i) + sum_{j!=i} m_j W(r_ij,H_j); density = rho_cm3 * 1e6",
+      "unit": "kg/m^3 (W cm^-3, m kg, x1e6 cm^-3 -> m^-3)"
+    },
+    {
+      "symbol": "H_i (support)",
+      "source": "WaterSphCore.cpp:264,270; Header 34,89",
+      "formula": "H_i = 2 * RadiusCm; Poly6 support radius (not particle radius)",
+      "unit": "cm"
+    },
+    {
+      "symbol": "Poly6 W",
+      "source": "WaterSphCore.cpp:16-22",
+      "formula": "315/(64*pi*H^9)*(H^2-r^2)^3 for r<H",
+      "unit": "cm^-3; normalized 3D integral = 1"
+    },
+    {
+      "symbol": "Poly6 grad",
+      "source": "WaterSphCore.cpp:24-31",
+      "formula": "-945/(32*pi*H^9)*(H^2-r^2)^2*(x_i-x_j)",
+      "unit": "cm^-4"
+    },
+    {
+      "symbol": "Tait EOS",
+      "source": "WaterSphCore.cpp:245-250",
+      "formula": "P = B*((rho/rho0)^gamma - 1); B=2000, gamma=7, rho0=1000",
+      "unit": "Pa = kg/(m*s^2)"
+    },
+    {
+      "symbol": "pressure pair coefficient",
+      "source": "WaterSphCore.cpp:319-323",
+      "formula": "(P_i+P_j)/(rho_i*rho_j) * 100^5; m^5 -> cm^5",
+      "unit": "m^5/(kg*s^2) -> cm^5/(kg*s^2)"
+    },
+    {
+      "symbol": "pressure acceleration",
+      "source": "WaterSphCore.cpp:325-338",
+      "formula": "m_i*m_j*POverRho*gradW / m_i",
+      "unit": "cm/s^2; x0.01 = m/s^2"
+    },
+    {
+      "symbol": "lattice mass",
+      "source": "WaterSphCore.cpp:235-243",
+      "formula": "m = rho0 * dx^3 * 1e-6; radius = dx",
+      "unit": "kg; cm -> m^3 x1e-6"
+    },
+    {
+      "symbol": "merge/split volume",
+      "source": "WaterSphCore.cpp:397-399,447-449",
+      "formula": "V = M/(rho*1e-6) cm^3; r = V^(1/3) additive reference volume (AM-01)",
+      "unit": "cm^3, cm"
+    },
+    {
+      "symbol": "viscosity",
+      "source": "WaterSphCore.cpp:345-366",
+      "formula": "Damp = mu*10*W(r,H)*Rel; accel += Damp/m",
+      "unit": "tuned lump, not physical Laplacian"
+    },
+    {
+      "symbol": "CFL",
+      "source": "WaterSphCore.cpp:211-233",
+      "formula": "N=ceil(dt/min(0.4H/c,0.4H/v,0.125H^2/nu)); H=HMax; c=c0*(rho/rho0)^3; c0=100*sqrt(B*gamma/rho0)",
+      "unit": "cm/s; HMax chosen once from state"
+    },
+    {
+      "symbol": "energy observable",
+      "source": "WaterSphCore.cpp:378-379",
+      "formula": "E = 0.5*m*|v|^2*1e-4 + m*g*max(z,0)*1e-4",
+      "unit": "J; potential truncated at z=0"
+    },
+    {
+      "symbol": "sleep residual",
+      "source": "WaterSphCore.cpp:629-645",
+      "formula": "K<=1e-6 J, |P|<=1e-4 kg*m/s, |L|<=1e-4 kg*m^2/s per cell, lifetime bound *PeakSleepCells",
+      "unit": "SI"
+    }
+  ],
+  "checks": [
+    {
+      "id": "D2_pair_actual_vs_SI_oracle",
+      "expected": 8.517316309327239,
+      "measured": 8.517316335498617,
+      "tolerance": "rel<=1e-6",
+      "offline_check_pass": true,
+      "note": "mirror matches documented production actual 8.5173163355 m/s^2; doc oracle also within 5e-8 rel"
+    },
+    {
+      "id": "D2_historical_ratio_1e-8_not_present",
+      "expected": "ratio~1",
+      "measured": 1.0000000030727259,
+      "tolerance": "documented pre-fix ratio 1e-8",
+      "offline_check_pass": true,
+      "note": "100^5 factor present at WaterSphCore.cpp:321-323; pre-fix 1e-8 scale is fixed"
+    },
+    {
+      "id": "mixed_radius_pair_momentum_force",
+      "expected": {
+        "a0": 1.321494930816003,
+        "a1": 0.02064835829400005
+      },
+      "measured": {
+        "a0": 1.3214950325774433,
+        "a1": 0.02064835988402255
+      },
+      "tolerance": "rel<=1e-6",
+      "offline_check_pass": true,
+      "note": "pair force/acceleration in SI after D2 fix; max(H) support"
+    },
+    {
+      "id": "poly6_normalization_3d",
+      "expected": 1.0,
+      "measured": 0.9999999453871896,
+      "tolerance": "abs<=1e-5",
+      "offline_check_pass": true,
+      "note": "315/(64*pi*H^9)*(H^2-r^2)^3 integrates to 1 over ball radius H"
+    },
+    {
+      "id": "poly6_grad_vs_finite_difference",
+      "expected": [
+        0.008482180250020399,
+        0.004241090124749991,
+        -0.002827393416789114
+      ],
+      "measured": [
+        0.0084821792319417,
+        0.004241089615970851,
+        -0.0028273930773139
+      ],
+      "tolerance": "rel<=1e-5",
+      "offline_check_pass": true,
+      "note": "central FD of double Poly6 W at r=~16.6mm,H=4cm; relative error 1.200e-07"
+    },
+    {
+      "id": "uniform_lattice_center_density_offset",
+      "expected": 0.0097751669,
+      "measured": 0.009775085449218679,
+      "tolerance": "abs<=5e-4",
+      "offline_check_pass": true,
+      "note": "mirror float32 vs SPF double control 0.9775% density offset (not a conservation proof)"
+    },
+    {
+      "id": "merge_additive_volume_AM01",
+      "expected": {
+        "V_cm3": 16.0,
+        "rho": 1000.0
+      },
+      "measured": {
+        "V_cm3": 16.00000075995922,
+        "rho": 1000.0
+      },
+      "tolerance": "rel<=1e-5",
+      "offline_check_pass": true,
+      "note": "distinct parcels additive reference volume; historical overlap V=5.528 rho=2894 no longer in code"
+    },
+    {
+      "id": "cfl_c0_cm_s",
+      "expected": 374.16573867739413,
+      "measured": 374.16573867739413,
+      "tolerance": "rel<=1e-6",
+      "offline_check_pass": true,
+      "note": "c0=100*sqrt(B*gamma/rho0) cm/s"
+    },
+    {
+      "id": "cfl_uses_HMax_not_HMin",
+      "expected": "mixed HMax/HMin ratio 2 leaves finest under-resolved",
+      "measured": {
+        "Hmax_over_Hmin": 2.0,
+        "csound_at_rho1311_cm_s": 843.0864179469531
+      },
+      "tolerance": "structural finding",
+      "offline_check_pass": true,
+      "note": "CflSubstepCount uses HMax (WaterSphCore.cpp:219) and selects N once; SPF uses local H_i per substep"
+    },
+    {
+      "id": "pair_power_defect_game_vs_C1",
+      "expected": "C1 power identity ~0; legacy nonzero",
+      "measured": {
+        "game_W": -171.40384658909923,
+        "spf_c1_W": -5.329070518200751e-15,
+        "relative_game_over_force_scale": 4.56926363043084,
+        "relative_c1_over_force_scale": 1.4206173657927995e-16
+      },
+      "tolerance": "informational: C1 <= 1e-9, game > 1e-3 rel scale",
+      "offline_check_pass": true,
+      "note": "game law uses (P_i+P_j)/(rho_i rho_j) grad W(max H) = SPF R0 legacy, not variational C1"
+    }
+  ],
+  "spf_pin": {
+    "repo": "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework",
+    "head": "d737d47a310926d629fcc4bb116c65addcd1e052",
+    "note": "committed blobs read via git show HEAD:path; working tree may be dirty by another agent",
+    "artifacts": {
+      "Core/python/spf/sph_pressure_energy.py": {
+        "git_blob": "496e441216f44c6ab26cb278d2483e7a92d5cf4b",
+        "sha256": "76223588272cd49acb5552605a9604b09b4912f2bc39a946492ae1b61dc10450",
+        "bytes": 33064
+      },
+      "Core/python/spf/sph_mixed_resolution.py": {
+        "git_blob": "e3412e69b594c84c55bdd3d1502d9a6e940bcb27",
+        "sha256": "a378b3924034c4e0e7f50c440148f9e1f781871ad9cc0f011de8dd7274fc09da",
+        "bytes": 82803
+      },
+      "Core/python/spf/sph_uniform_patch_policy.py": {
+        "git_blob": "774ea384b5789c555b33d371d10d33aa822518be",
+        "sha256": "3b23f994c86a99a73f1383f109df6eb21f16fedb65e9b1fb719e523d8bfed8ee",
+        "bytes": 54801
+      },
+      "SPF-SPH-PRESSURE-ENERGY-REFERENCE-1.md": {
+        "git_blob": "36f19bf163070ba3b36daadb5f583d797e0fca8c",
+        "sha256": "f3cce2c4f31187aa0c98614f39d44f1f4243d82dbcddc9c4899c66f893ccb965",
+        "bytes": 14256
+      },
+      "SPF-SPH-MIXED-RESOLUTION-1.md": {
+        "git_blob": "92999aec91738c7c87369e55b56b419ef2ede736",
+        "sha256": "6af7af23381beefa9c8d9ba415d25c84d2a0c07922ccfa4fe0a26f50bc285740",
+        "bytes": 15960
+      },
+      "SPF-SPH-UNIFORM-PATCH-POLICY-1.md": {
+        "git_blob": "245d3d5fcc550ffe44a08f6d5d20d0ba3151b8b8",
+        "sha256": "4f6066fc3b115660069accf4eb411e541fe2d548a8d9ee1f20ebe507cb5181c8",
+        "bytes": 11889
+      },
+      "Evidence/sph-pressure-energy-reference.json": {
+        "git_blob": "bed283b48eb40ed8bda93005eaf0f31d939de258",
+        "sha256": "adf73b80c85c9bc36c7eac21c91ae20dca0fc61a60ce386718b9d446f2d112af",
+        "bytes": 50446
+      },
+      "Evidence/sph-mixed-resolution.json": {
+        "git_blob": "7fa2345b000cc4b8be6941837e435ccbfb29359e",
+        "sha256": "e878d496c18ec2482d6df24a9aba2be0a23578c33863a63b0e592c3ee74c6a92",
+        "bytes": 188701
+      },
+      "Evidence/sph-uniform-patch-policy.json": {
+        "git_blob": "9713e42ccbeb8d4adae192eddac9af4300f4b48e",
+        "sha256": "6d4ee1153ad248ce4ac5abe31f3cbaa9ecc013144ab9c11392fc26db989abe10",
+        "bytes": 12755
+      }
+    }
+  },
+  "spf_reference_comparison": {
+    "historical_common_H_control": "R0: rho_i=m_i W(0,H_i)+sum m_j W(r_ij,H_j); F_i=-sum m_i m_j (P_i+P_j)/(rho_i rho_j) grad W(r_ij,max(H_i,H_j))",
+    "game_current_law": "matches R0 algebraically (WaterSphCore.cpp:319-337), with D2 unit factor 100^5",
+    "spf_variational_fixed_H": "R1: F_i=-sum m_i m_j [(P_i/rho_i^2) grad W(r_ij,H_j)+(P_j/rho_j^2) grad W(r_ij,H_i)]",
+    "spf_symmetric_pair_support": "C1: F_i=-sum m_i m_j [(P_i/rho_i^2)+(P_j/rho_j^2)] grad W(r_ij,H_ij)",
+    "spf_uniform_policy": "C2: REFUSED_ON_MIXED_SUPPORT when overlapping supports differ in H",
+    "spf_candidate_acceptance": "NONE_ACCEPTED; MIXED_RESOLUTION_SUPPORT=UNSUPPORTED; production integration NOT_STARTED_OFF",
+    "documented_spf_defects": {
+      "legacy_fd_mismatch_rel": 0.2676,
+      "legacy_free_expansion_J": 0.001332,
+      "c1_mixed_interface_density_max": 0.5128,
+      "c1_mixed_interface_P_over_B_max": 17.137,
+      "c1_mixed_spurious_accel_m_s2": 218.2,
+      "c1_mixed_evolution_speed_m_s": 0.0602
+    }
+  },
+  "findings": [
+    {
+      "id": "A-01",
+      "category": "implementation_bug_fixed",
+      "status": "FIXED_AT_HEAD",
+      "summary": "D2 pressure scale 100^5 present; production acceleration matches SI oracle (rel ~3e-9 in mirror; doc 4.44e-8 at 67abae18)."
+    },
+    {
+      "id": "A-02",
+      "category": "model/formulation",
+      "status": "OWNER_DECISION_REQUIRED",
+      "summary": "Game uses SPF R0 legacy common-H pair force, not variational C1; instantaneous power defect measured (see check pair_power_defect_game_vs_C1). Requires owner decision SPH-PRESSURE-ENERGY-1; do not change in preflight."
+    },
+    {
+      "id": "A-03",
+      "category": "discretization",
+      "status": "OPEN_BLOCKER",
+      "summary": "Mixed-resolution density jump and pressure amplification (SPF B/D; Game SI-1 E-mixed); MIXED_RESOLUTION_SUPPORT=UNSUPPORTED."
+    },
+    {
+      "id": "A-04",
+      "category": "integrator",
+      "status": "OPEN_BLOCKER",
+      "summary": "CFL uses HMax and selects N once; SPF documents ratios up to 6.207 acoustic / 1.313 convective / 2.065 acceleration; explicit Euler v then x; viscosity tuned lump."
+    },
+    {
+      "id": "A-05",
+      "category": "implementation",
+      "status": "OPEN_BLOCKER",
+      "summary": "REST sleep known-red tests (3) remain red after SI D2 fix; energy observable truncates potential at z=0; boundary/hydrostatic contact not proven."
+    },
+    {
+      "id": "A-06",
+      "category": "implementation",
+      "status": "BLOCKED_LEASE",
+      "summary": "UE automation re-run of SPH-PRESSURE-SI-1 not executed in this session: foreign heavy processes active, no exclusive slot. Historical 75/79 + 13/13 remains the latest UE evidence."
+    }
+  ]
+}

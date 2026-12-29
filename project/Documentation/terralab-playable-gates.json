@@ -1,0 +1,109 @@
+{
+  "gate": "TERRALAB-PLAYABLE-EXPERIENCE-1",
+  "status": "pass_pending_owner_acceptance",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Playable",
+  "branch": "terralab/playable-experience-1",
+  "base_commit": "9058f15d",
+  "gates": {
+    "build_isolated": {
+      "status": "pass",
+      "result": "Succeeded",
+      "log": "C:/Users/Hasee/AppData/Local/Temp/opencode/playable-build-11.log",
+      "evidence_copy": "TERRALAB-PLAYABLE-1-evidence/build-11.log"
+    },
+    "scoped_automation": {
+      "status": "pass",
+      "result": "8/8 Success RESULT=0",
+      "run": "run-playable-20261216-043355",
+      "report": "Game/Saved/Automation/run-playable-20261216-043355/index.json",
+      "log": "Game/Saved/Logs/Tests-playable-20261216-043355.log",
+      "evidence_copy": "TERRALAB-PLAYABLE-1-evidence/tests-index.json",
+      "tests": [
+        "Game.Playable.GuideSamples",
+        "Game.Playable.JournalRoundTrip",
+        "Game.Terrain.LabNoStrayActors",
+        "Game.Terrain.LabRuneTargets",
+        "Game.Levels.RuneInputSingleBinding",
+        "Game.UI.ChainBuilder.PickerInstallsRune",
+        "Game.UI.ChainBuilder.LockedBelow200",
+        "Game.UI.ChainBuilder.BlocksAim"
+      ]
+    },
+    "pie_rhi_journey": {
+      "status": "pass_partial",
+      "mode": "editor in-viewport PIE through Monolith MCP (isolated editor project Game-Playable/Game, level L_TerraLab)",
+      "mcp_actions": [
+        "run_python(evaluate_statement identity check)",
+        "run_python(execute_file playable_report.py / playable_aim.py / playable_shot.py)",
+        "start_pie",
+        "stop_pie",
+        "pie_inject_input_action(IA_RuneSlot1/2/4/5, IA_CastRune)",
+        "pie_call_function(SaveJournalForPlayer, RestoreAimedSampleForPlayer)"
+      ],
+      "observed": {
+        "water_freeze": "Isa x1 -> T=260.2K Solid ice=100%",
+        "copper_thermal": "Fehu near slab activates 1450K pad; copper 293K -> 1457.1K Liquid (melt 1358K)",
+        "slice": "Claw x2 -> Biochar; ledger source 89.435kg -> pieces 88.841kg, kerf 0.594kg, chips 14; log hidden, halves rendered",
+        "field": "Gebo accepted at field court; gravity well physics pulled nearby copper sample far away",
+        "restore": "RestoreAimedSampleForPlayer restored copper at anchor [-280,220,15] (new actor), slab dormant",
+        "save_load": "journal 3340 B + ZoneState_TerraLab.sav 6917 B written; PIE restart loaded journal and restored objectives [2,3,4,5,6,7,9]",
+        "objectives_done_in_session": [2, 3, 4, 5, 6, 7, 9]
+      },
+      "screenshots": [
+        "TERRALAB-PLAYABLE-1-evidence/01_spawn_hud.png",
+        "TERRALAB-PLAYABLE-1-evidence/02_water_frozen.png",
+        "TERRALAB-PLAYABLE-1-evidence/03_thermal_copper.png",
+        "TERRALAB-PLAYABLE-1-evidence/04_slice_log.png",
+        "TERRALAB-PLAYABLE-1-evidence/05_restart_loaded.png"
+      ],
+      "reports": "TERRALAB-PLAYABLE-1-evidence/report_*.json"
+    },
+    "journal_persistence": {
+      "status": "pass",
+      "evidence": "report_14_saved_fixed.json objectives[9]=true; report_15_restart_after_fixed_save.json loaded journal, objectives [2,3,4,5,6,7,9]=true"
+    },
+    "zone_slot_save": {
+      "status": "pass_with_existing_scope",
+      "evidence": "ZoneState_TerraLab.sav 6917 B written on fresh world; journal line 'SAVED journal (zone slot ok)'; existing TT5_Copper body snapshot only (no new cut persistence added for playable samples)"
+    },
+    "packaged_development_build": {
+      "status": "NOT_VERIFIED",
+      "reason": "not attempted in isolated worktree (untracked /Game/Input, /Game/Characters and Fab packs are absent); PIE is not packaged-build evidence"
+    },
+    "performance_p95_hud": {
+      "status": "NOT_MEASURED",
+      "note": "VISUAL-2 baseline on L_TerraLab without this HUD: p95 25.27 ms < 33.3 ms; new HUD updates 5 static text panels every 0.25 s, not measured in this session"
+    },
+    "legacy_key_fallback_live_input": {
+      "status": "NOT_VERIFIED_BY_HEADLESS_HARNESS",
+      "note": "fallback binds only when /Game/Input/IMC_Default is absent; RuneInputSingleBinding passes without BindAxisKey ensure; PIE gameplay used Enhanced Input action injection for slot/cast and seam calls for F5/F6/R"
+    }
+  },
+  "changed_files": {
+    "modified": [
+      "Game/Source/Game/Terrain/StTerrainLabGameMode.cpp",
+      "Game/Source/Game/Runes/RuneCasterComponent.h",
+      "Game/Source/Game/Runes/RuneCasterComponent.cpp",
+      "Game/Source/Game/Characters/PlayerCharacter.h",
+      "Game/Source/Game/Characters/PlayerCharacter.cpp",
+      "Game/Source/Game/UI/ChainBuilderWidget.cpp",
+      "Game/Source/Game/Terrain/StTerrainMaterialTests.cpp",
+      "Game/Source/Game.Target.cs",
+      "Game/Source/GameEditor.Target.cs"
+    ],
+    "added": [
+      "Game/Source/Game/Playable/PlayableLabDirector.h",
+      "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+      "Game/Source/Game/Playable/PlayableLabHud.h",
+      "Game/Source/Game/Playable/PlayableLabHud.cpp",
+      "Game/Source/Game/Playable/PlayableLabJournalSave.h",
+      "Game/Source/Game/Playable/PlayableLabTests.cpp",
+      "Game/docs/TERRALAB-PLAYABLE-1.md",
+      "Game/docs/terralab-playable-gates.json",
+      "tools/ue/playable_report.py",
+      "tools/ue/playable_aim.py",
+      "tools/ue/playable_shot.py"
+    ]
+  },
+  "physics_isolation": "No solver/governor/SPH/REST/SLICE math, mass/temperature tolerances, timestep, caps or catalog CSV changed. SPH production stepping remains off. Map asset, artist materials and Fab content untouched."
+}

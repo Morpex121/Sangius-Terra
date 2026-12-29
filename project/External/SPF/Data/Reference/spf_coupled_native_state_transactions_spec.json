@@ -1,0 +1,89 @@
+{
+  "gate": "SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1",
+  "pack": "SPF-INTEGRATION-READINESS-PACK-5-7",
+  "created_before_implementation": true,
+  "created_at_utc": "2026-12-18T17:30:00+00:00",
+  "change_log": [],
+  "baseline_commit": "37e777aeda037f182b985b2f0f29a46fe9edd7f3",
+  "scope": {
+    "envelope": "common typed state/command/result envelope: stable state_id, model_id, schema_version 'spf.state.v1', revision, request_id, simulation_time_s, units 'SI', capability, explicit budget; no Python/subprocess/JSON in native hot path (serialization separate); strict validation unknown schema/version/model refusal; no NaN/Inf; exact ID preservation; bounded snapshot/journal sizes.",
+    "transaction_contract": "prepare -> validate/candidate only (no external side effects, no state publication) -> commit atomically only if revision unchanged -> abort leaves state unchanged; replay same request_id+payload idempotent stored result, conflict changed payload refused, stale expected_revision refused, failure rollback all state/thermal/journal; bounded journal retention (max 256 entries, deterministic oldest eviction, explicit replay horizon); no partial publication; external systems atomicity not promised; WMS owns durable storage, SPF owns physical snapshot semantics.",
+    "native_models": {
+      "conduction_graph_const_c": "Native transactional constant-capacity thermal graph wrapping Gate A SpatialThermal kernel per request; state T/U per cell, edges/bcs, revision/time, cumulative ledger, bounded journal, snapshot roundtrip/restart continuation; verified-material graph remains Python stateful/Gate A native stateless scope (capability gap explicit).",
+      "coupled_finite_source_e2": "Finite discharge-only reservoir E_available/E_capacity constant Voc + Rint with i_max/P_terminal_max hard bounds coupled reversibly to one translational reluctance slider from existing E2 equations: L(q)=L0+Lq*q, lambda flux coupling k_flux=0 only (no prescribed external field claimed closed), free mechanics F_em=0.5*i^2*Lq, M v_dot=F_em, q_dot=v; i_dot=(Voc-(Rint+Rcoil+Rload)*i-(Lq*i)*v)/L(q); RK4 fixed conservative substeps satisfying dt*Rtot/Lmin<=0.2 and coordinate step bound; positive terminal current/power discharge quadrant only: negative current/power/energy return/regeneration or recharge refused atomically (returned energy not destroyed); source energy depletion/i_max/P_terminal_max limit -> atomic refusal with conservative admissible_interval_s lower bound from last safe substep; never zero current/inductive energy; no prescribed external field/rotation closed-system claim (refused/explicit external E2 kernel untouched); Joule heat Q_joule=Q_internal+Q_coil+Q_load staged once to existing verified thermal sink (Copper FThermalSession) designated material, no double heat; ledger Delta E_reservoir+Delta Wmag+Delta K+Q_internal+Q_coil+Q_load=0 with compensation 0; terminal work not double counted; cumulative residual abs/rel tolerance predeclared.",
+      "rlc_state": "Native transactional RLC q/i/flux stateful continuation wrapping Gate A RLC kernel for constant source voltage per request, explicit q/i/flux snapshot, revision/replay/rollback; thermal coil heat staged once to existing verified sink when requested.",
+      "magnetic_hysteresis_memory": "Native transactional passive play hysteresis wrapper around existing MagneticMaterials kernel retaining bounded history/play states/H_applied/revision, snapshot serialization includes hysteresis memory and restart continuation; no vector/FEM/Curie extension.",
+      "matter_separation": "Existing MatterSeparation invariants/limits preserved; no magnetic-state cutting/heterogeneous nonconvex/mixed SPH expansion; kernel-only existing driver remains unchanged."
+    },
+    "snapshot_schema": "deterministic canonical bounded JSON snapshot with schema_version spf.state.v1, model_id, stable_state_id, revision, simulation_time_s, units SI, payload fields per model (hysteresis play_states/history/H_applied; RLC q_C/i_A/flux_Wb; coupled E2 E_available/E_capacity/q/i/v/flux/thermal enthalpy fields/ledger; conduction temperatures/internal energies), replay_metadata bounded; strict parser rejects unknown version/missing/extra required fields/nonfinite/oversize/duplicate IDs; roundtrip and restart continuation exact within parity tolerances.",
+    "chaos_inertia_contract": "documents exact full principal-axis inertia tensor SI kg*m^2 -> UE kg*cm^2 conversion, COM/frame conventions, mass/COM/inertia readback requirement and refusal when exact handoff impossible; no Chaos inertia mismatch solved in standalone."
+  },
+  "tolerances": {
+    "coupling_energy_abs_J": 1e-5, "coupling_energy_rel": 1e-6, "parity_abs": 1e-6, "parity_rel": 1e-7,
+    "snapshot_roundtrip_abs": 1e-9, "snapshot_roundtrip_rel": 1e-9
+  },
+  "numeric_bounds": {
+    "max_journal_entries": 256, "max_snapshot_bytes": 65536, "max_history": 256, "max_play_elements": 32,
+    "max_steps_per_request": 1000, "dt_min_s": 1e-9, "dt_max_s": 0.05,
+    "energy_max_J": 1e12, "voltage_max_V": 1e9, "current_max_A": 1e9, "resistance_max_ohm": 1e12,
+    "inductance_min_H": 1e-12, "inductance_max_H": 1e6
+  },
+  "seeded_corpus": {"seed": 20261231, "valid_boundary_count": 40, "typed_invalid_count": 12, "case_count": 52},
+  "negative_controls": [
+    "double_heat_or_terminal_work_double_count_detected",
+    "recharge_or_regeneration_destroyed_energy_detected",
+    "depletion_limit_partial_publication_or_zeroed_inductor_detected",
+    "stale_commit_or_prepare_side_effect_detected",
+    "replay_conflict_journal_unbounded_or_forged_id_detected",
+    "snapshot_unknown_version_nonfinite_or_corrupt_id_accepted_detected",
+    "hysteresis_memory_lost_or_restart_mismatch_detected",
+    "conduction_rollback_or_nonconservative_transfer_detected",
+    "prescribed_external_field_claimed_closed_detected",
+    "matter_separation_mixed_sph_or_heterogeneous_transfer_overclaim_detected"
+  ],
+  "acceptance_matrix": [
+    "B_1_common_envelope_validation_si_units_budget_versions",
+    "B_2_prepare_commit_abort_atomic_no_partial_publication_recovery",
+    "B_3_replay_same_payload_conflict_stale_revision_bounded_journal",
+    "B_4_coupled_finite_source_e2_slider_ledger_quadrants_refusals",
+    "B_5_thermal_joule_staging_once_existing_sink_and_conduction_after_heating",
+    "B_6_snapshot_deterministic_roundtrip_restart_hysteresis_rlc_coupled_conduction",
+    "B_7_conduction_graph_native_transaction_rollback_restart",
+    "B_8_magnetic_hysteresis_memory_native_transaction_snapshot_restart",
+    "B_9_rlc_state_native_transaction_snapshot_restart",
+    "B_10_depletion_limit_admissible_bound_no_free_energy_no_zeroed_current",
+    "B_11_seeded_40_valid_boundary_plus_12_invalid_native_python_parity",
+    "B_12_negative_controls_independent_oracle_energy_reciprocity",
+    "B_13_native_release_debug_sanitizer_honest",
+    "B_14_benchmark_journal_snapshot_rollback_steps_raw_1_10_100_1000",
+    "B_15_chaos_inertia_contract_preserved_matter_separation_limits",
+    "B_16_scope_isolation_baseline_historical_evidence_archive_verify_all"
+  ],
+  "failure_taxonomy": [
+    "REFUSED_INVALID_PROTOCOL", "REFUSED_UNKNOWN_SCHEMA_OR_VERSION", "REFUSED_UNKNOWN_MODEL", "REFUSED_NONFINITE",
+    "REFUSED_NUMERIC_DOMAIN", "REFUSED_BUDGET_EXCEEDED", "REFUSED_INVALID_SOURCE_ID", "REFUSED_DUPLICATE_STATE_ID",
+    "REFUSED_STALE_REVISION", "REFUSED_STALE_PREPARED_REVISION", "REFUSED_REQUEST_ID_CONFLICT",
+    "REFUSED_SNAPSHOT_INVALID", "REFUSED_SNAPSHOT_CHECKSUM", "REFUSED_SOURCE_RECHARGE_NOT_SUPPORTED",
+    "REFUSED_SOURCE_DEPLETED", "REFUSED_INSUFFICIENT_SOURCE_ENERGY", "REFUSED_SOURCE_OVERCURRENT",
+    "REFUSED_SOURCE_OVERPOWER", "REFUSED_SOURCE_NEGATIVE_TERMINAL_POWER", "REFUSED_DT_STABILITY_BUDGET",
+    "REFUSED_ENERGY_LEDGER_RESIDUAL", "REFUSED_THERMAL_SINK_FAILURE", "REFUSED_PRESCRIBED_EXTERNAL_FIELD_NOT_CLOSED",
+    "REFUSED_MIXED_SPH_OR_UNKNOWN_INTERSECTION", "REFUSED_HETEROGENEOUS_TRANSFER_NOT_SUPPORTED"
+  ],
+  "performance_protocol": {"warmup": 5, "repeats": 30, "threads": 1, "stages": ["coupled E2 transaction commit", "journal replay/rollback/conflict 1/10/100/1000 entries bounded", "snapshot serialize/deserialize 1/10/100", "conduction native transaction 1/10/100/1000 cells"], "metric": "wall steady_clock ms raw p50/p95/p99/max/MAD/checksum/working-set; Python separate; no UE speedup claim."},
+  "capability_matrix_expected": {
+    "NATIVE_STATEFUL_FACADE": "VERIFIED_SCOPED_OR_FAIL",
+    "COUPLED_FINITE_SOURCE_E2_SLIDER": "VERIFIED_SCOPED_OR_FAIL",
+    "SNAPSHOT_ROUNDTRIP_RESTART": "VERIFIED_SCOPED_OR_FAIL",
+    "CONDUCTION_NATIVE_TRANSACTION": "VERIFIED_SCOPED_CONSTANT_C_ONLY",
+    "VERIFIED_MATERIAL_CONDUCTION_TRANSACTION": "NOT_CLAIMED_NATIVE_STATEFUL (Gate A Python state + native stateless only)",
+    "PRESCRIBED_EXTERNAL_FIELD_COUPLED_CLOSED": "REFUSED_NOT_CLAIMED",
+    "CHAOS_INERTIA_MISMATCH_SOLVED": "NOT_CLAIMED_DOCUMENTED_CONTRACT_ONLY"
+  },
+  "preserved_flags": {
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF", "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED", "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "UE_SPEEDUP": "NOT_MEASURED", "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false, "SAR_SCHEMA_MATCH": false, "SAR_migration": "PARTIAL",
+    "runtime_integration": false, "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+  }
+}

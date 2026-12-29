@@ -1,0 +1,2110 @@
+{
+  "package": "TERRALAB-FIELD-MATTER-COUPLING-RD-2",
+  "baseline_commit": "2c3a6fe7e667dfa88deefd43e71a166599a671a8",
+  "baseline_tree": "9eb8f2b39c8643dee15527f7d12e635d8849483c",
+  "parent_commit": "b2f8c86889e02de101a673810c7593bc092ac0cb",
+  "rune_count": 44,
+  "runes": [
+    {
+      "id": "Fehu",
+      "canon_name": "Fehu",
+      "enum": "ERuneId::Fehu",
+      "level": 1,
+      "school": "Fire",
+      "solo_channels_per_magnitude": {
+        "Temperature": 100.0,
+        "LightFlux": 50.0
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [
+        [
+          "Fehu",
+          "Fehu",
+          "Isa"
+        ],
+        [
+          "Fehu",
+          "Isa",
+          "Fehu"
+        ],
+        [
+          "Fehu",
+          "Raidho",
+          "Fehu"
+        ],
+        [
+          "Isa",
+          "Fehu",
+          "Isa"
+        ],
+        [
+          "Isa",
+          "Isa",
+          "Fehu"
+        ],
+        [
+          "Raidho",
+          "Fehu",
+          "Raidho"
+        ],
+        [
+          "Raidho",
+          "Raidho",
+          "Fehu"
+        ]
+      ],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "термошоковый fracture [Fehu,Isa] ломает камень (CANON §13, room gates); нагрев через энтальпию (ApplyCast)"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyFehu fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Isa",
+      "canon_name": "Isa",
+      "enum": "ERuneId::Isa",
+      "level": 1,
+      "school": "Ice",
+      "solo_channels_per_magnitude": {
+        "Temperature": -100.0,
+        "Entropy": 0.02
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [
+        [
+          "Fehu",
+          "Fehu",
+          "Isa"
+        ],
+        [
+          "Fehu",
+          "Isa",
+          "Fehu"
+        ],
+        [
+          "Isa",
+          "Fehu",
+          "Isa"
+        ],
+        [
+          "Isa",
+          "Isa",
+          "Fehu"
+        ],
+        [
+          "Isa",
+          "Raidho",
+          "Isa"
+        ],
+        [
+          "Raidho",
+          "Isa",
+          "Raidho"
+        ],
+        [
+          "Raidho",
+          "Raidho",
+          "Isa"
+        ]
+      ],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "термошоковый fracture [Fehu,Isa] (CANON §13); охлаждение/заморозка через энтальпию (WaterFreezeTextureSwap known-red S5)"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyIsa fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Raidho",
+      "canon_name": "Raido",
+      "enum": "ERuneId::Raidho",
+      "level": 1,
+      "school": "Motion",
+      "solo_channels_per_magnitude": {
+        "Velocity": 10.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [
+        [
+          "Fehu",
+          "Raidho",
+          "Fehu"
+        ],
+        [
+          "Isa",
+          "Raidho",
+          "Isa"
+        ],
+        [
+          "Raidho",
+          "Fehu",
+          "Raidho"
+        ],
+        [
+          "Raidho",
+          "Isa",
+          "Raidho"
+        ],
+        [
+          "Raidho",
+          "Raidho",
+          "Fehu"
+        ],
+        [
+          "Raidho",
+          "Raidho",
+          "Isa"
+        ]
+      ],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyRaidho fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Uruz",
+      "canon_name": "Uruz",
+      "enum": "ERuneId::Uruz",
+      "level": 2,
+      "school": "Life",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyUruz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Ansuz",
+      "canon_name": "Ansuz",
+      "enum": "ERuneId::Ansuz",
+      "level": 2,
+      "school": "Knowledge",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAnsuz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Gebo",
+      "canon_name": "Gebo",
+      "enum": "ERuneId::Gebo",
+      "level": 2,
+      "school": "Gravity",
+      "solo_channels_per_magnitude": {
+        "GravityZ": 5.0
+      },
+      "special_semantics": [
+        "GRAVITY_STATUS: adds DOWNWARD acceleration (Gravity.Z -= 5*M; no upward/levitation delta exists for any rune); granted via RuneFieldChaos uniform field controller, 3 s (ApplyGravityStatus); ritual Gebo x5 counts chainLength*3 stellar casts (H2)"
+      ],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "гравитационный статус через RuneFieldChaos (ApplyGravityStatus); ритуал H2 chainLength*3; Stellar H1 run-20261123-001333 (частично)"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "левитация/восходящая гравитация (дельта только вниз)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyGebo fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Wunjo",
+      "canon_name": "Wunjo",
+      "enum": "ERuneId::Wunjo",
+      "level": 2,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "LightFlux": 30.0,
+        "Entropy": -0.02
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "прямой пакетный исход (positive-part; LightFlux не канал пакета)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyWunjo fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Hagalaz",
+      "canon_name": "Hagalaz",
+      "enum": "ERuneId::Hagalaz",
+      "level": 2,
+      "school": "Chaos",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.05,
+        "Velocity": 20.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolChaosUnstable (PlayRoomSchoolTests.cpp:139)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyHagalaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Nauthiz",
+      "canon_name": "Nauthiz",
+      "enum": "ERuneId::Nauthiz",
+      "level": 2,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "Resistance": 0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyNauthiz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Perthro",
+      "canon_name": "Perthro",
+      "enum": "ERuneId::Perthro",
+      "level": 2,
+      "school": "Illusion",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.08
+      },
+      "special_semantics": [
+        "STOCHASTIC: per-cast random factor [0.75,1.25] on Memory (RuneEffects.cpp DrawPerthroRandom); pinned to 1.0 in this analysis"
+      ],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": true,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyPerthro fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Jera",
+      "canon_name": "Jera",
+      "enum": "ERuneId::Jera",
+      "level": 3,
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "TimeRate": 0.25
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyJera fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Eihwaz",
+      "canon_name": "Eihwaz",
+      "enum": "ERuneId::Eihwaz",
+      "level": 3,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "Resistance": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyEihwaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Algiz",
+      "canon_name": "Algiz",
+      "enum": "ERuneId::Algiz",
+      "level": 3,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.08,
+        "Resistance": 0.12
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAlgiz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Sowilo",
+      "canon_name": "Sowilo",
+      "enum": "ERuneId::Sowilo",
+      "level": 3,
+      "school": "Fire",
+      "solo_channels_per_magnitude": {
+        "LightFlux": 40.0,
+        "Memory": 0.06
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplySowilo fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Tiwaz",
+      "canon_name": "Tiwaz",
+      "enum": "ERuneId::Tiwaz",
+      "level": 3,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "Velocity": 15.0,
+        "Resistance": 0.1
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyTiwaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Berkana",
+      "canon_name": "Berkano",
+      "enum": "ERuneId::Berkana",
+      "level": 3,
+      "school": "Nature",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolNatureRegen (PlayRoomSchool4Tests.cpp:154)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyBerkana fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Ehwaz",
+      "canon_name": "Ehwaz",
+      "enum": "ERuneId::Ehwaz",
+      "level": 3,
+      "school": "Space",
+      "solo_channels_per_magnitude": {
+        "SpaceDistortion": 0.08
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolSpaceBlink (PlayRoomSchoolTests.cpp:110)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyEhwaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Mannaz",
+      "canon_name": "Mannaz",
+      "enum": "ERuneId::Mannaz",
+      "level": 3,
+      "school": "Memory",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolMemoryEcho (PlayRoomSchool4Tests.cpp:129, только запись)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "воспроизведение эха памяти (replay UNSUPPORTED, только запись)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyMannaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Laguz",
+      "canon_name": "Laguz",
+      "enum": "ERuneId::Laguz",
+      "level": 3,
+      "school": "Wind",
+      "solo_channels_per_magnitude": {
+        "Velocity": 12.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyLaguz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Inguz",
+      "canon_name": "Inguz",
+      "enum": "ERuneId::Inguz",
+      "level": 3,
+      "school": "Nature",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.12
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolNatureRegen (PlayRoomSchool4Tests.cpp:154)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyInguz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Dagaz",
+      "canon_name": "Dagaz",
+      "enum": "ERuneId::Dagaz",
+      "level": 4,
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "TimeRate": 0.2
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyDagaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Othala",
+      "canon_name": "Othala",
+      "enum": "ERuneId::Othala",
+      "level": 4,
+      "school": "Memory",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.2
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolMemoryEcho (PlayRoomSchool4Tests.cpp:129, только запись)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "воспроизведение эха памяти (replay UNSUPPORTED)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyOthala fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Wyrd",
+      "canon_name": "Wird",
+      "enum": "ERuneId::Wyrd",
+      "level": 4,
+      "school": "Illusion",
+      "solo_channels_per_magnitude": {
+        "Void": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "прямой пакетный исход (Void поля не канал пакета; Void-цена кастера отдельно)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyWyrd fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Anaerobic",
+      "canon_name": "Anaerob",
+      "enum": "ERuneId::Anaerobic",
+      "level": 4,
+      "school": "Death",
+      "solo_channels_per_magnitude": {
+        "DeathForce": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolDeathNecrosis (PlayRoomSchoolTests.cpp:68)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAnaerobic fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Chronos",
+      "canon_name": "Chronos",
+      "enum": "ERuneId::Chronos",
+      "level": 4,
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "TimeRate": 0.5
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyChronos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Kairos",
+      "canon_name": "Kairos",
+      "enum": "ERuneId::Kairos",
+      "level": 4,
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "TimeRate": -0.25
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyKairos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Entropia",
+      "canon_name": "Entropy",
+      "enum": "ERuneId::Entropia",
+      "level": 4,
+      "school": "Chaos",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolChaosUnstable (PlayRoomSchoolTests.cpp:139)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyEntropia fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Synthesis",
+      "canon_name": "Synthesis",
+      "enum": "ERuneId::Synthesis",
+      "level": 4,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "Entropy": -0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "прямой пакетный исход (отрицательная энтропия сбрасывается)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplySynthesis fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Aether",
+      "canon_name": "Aether",
+      "enum": "ERuneId::Aether",
+      "level": 4,
+      "school": "Space",
+      "solo_channels_per_magnitude": {
+        "SpaceDistortion": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolSpaceBlink (PlayRoomSchoolTests.cpp:110)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAether fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Anima",
+      "canon_name": "Anima",
+      "enum": "ERuneId::Anima",
+      "level": 4,
+      "school": "Life",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.2
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAnima fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Physis",
+      "canon_name": "Physis",
+      "enum": "ERuneId::Physis",
+      "level": 5,
+      "school": "Nature",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.25
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolNatureRegen (PlayRoomSchool4Tests.cpp:154)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyPhysis fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Logos",
+      "canon_name": "Logos",
+      "enum": "ERuneId::Logos",
+      "level": 5,
+      "school": "Knowledge",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyLogos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Chaos",
+      "canon_name": "Chaos",
+      "enum": "ERuneId::Chaos",
+      "level": 5,
+      "school": "Chaos",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.15,
+        "SpaceDistortion": 0.15
+      },
+      "special_semantics": [
+        "COSMIC_TRIGGER: seeds stellar phase Star/Supernova/BlackHole (RunePhysicsComponent.cpp TriggerCosmicFromRune ~line 660)"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "Supernova-фаза (Stellar H1); Chaos-импульс SchoolChaosUnstable тест; Stellar island не принят целиком"
+      ],
+      "school_test_coverage": "Game.Levels.SchoolChaosUnstable (PlayRoomSchoolTests.cpp:139)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyChaos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Cosmos",
+      "canon_name": "Cosmos",
+      "enum": "ERuneId::Cosmos",
+      "level": 5,
+      "school": "Gravity",
+      "solo_channels_per_magnitude": {
+        "Entropy": -0.15
+      },
+      "special_semantics": [
+        "COSMIC_TRIGGER: seeds stellar phase Star/Supernova/BlackHole (RunePhysicsComponent.cpp TriggerCosmicFromRune ~line 660)"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "BlackHole-фаза + self-force cancel (Stellar H1-fix); Stellar island не принят целиком"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "прямой пакетный исход от энтропии (но BlackHole-триггер есть)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyCosmos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Zoe",
+      "canon_name": "Zoe",
+      "enum": "ERuneId::Zoe",
+      "level": 5,
+      "school": "Life",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.35
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyZoe fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Thanatos",
+      "canon_name": "Thanatos",
+      "enum": "ERuneId::Thanatos",
+      "level": 5,
+      "school": "Death",
+      "solo_channels_per_magnitude": {
+        "DeathForce": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolDeathNecrosis (PlayRoomSchoolTests.cpp:68)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyThanatos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Balance",
+      "canon_name": "Balance",
+      "enum": "ERuneId::Balance",
+      "level": 5,
+      "school": "Blood",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.5,
+        "LifeForce": 0.5,
+        "DeathForce": 0.5
+      },
+      "special_semantics": [
+        "RELAXATION: pulls LifeForce/DeathForce/Entropy toward NormalTarget=0.5, rate 0.5*M; nonlinear, order-dependent, fixed point 0.5"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolBloodLifesteal (PlayRoomSchool4Tests.cpp:190)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyBalance fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Antagonia",
+      "canon_name": "Antagonia",
+      "enum": "ERuneId::Antagonia",
+      "level": 5,
+      "school": "Chaos",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.12,
+        "Velocity": 25.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolChaosUnstable (PlayRoomSchoolTests.cpp:139)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAntagonia fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Akasha",
+      "canon_name": "Akasha",
+      "enum": "ERuneId::Akasha",
+      "level": 6,
+      "school": "Memory",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.4,
+        "TimeRate": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolMemoryEcho (PlayRoomSchool4Tests.cpp:129, только запись)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "воспроизведение эха памяти (replay UNSUPPORTED)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAkasha fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "TheOne",
+      "canon_name": "TheOne",
+      "enum": "ERuneId::TheOne",
+      "level": 6,
+      "school": "Gravity",
+      "solo_channels_per_magnitude": {
+        "Temperature": 10.0,
+        "LightFlux": 10.0,
+        "Entropy": 0.02,
+        "Velocity": 5.0,
+        "LifeForce": 0.05,
+        "Memory": 0.05,
+        "GravityZ": 1.0,
+        "Resistance": 0.05,
+        "TimeRate": 0.05,
+        "SpaceDistortion": 0.05,
+        "Void": 0.05,
+        "Charge": 5.0,
+        "DeathForce": 0.05
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes",
+        "COSMIC_TRIGGER: seeds stellar phase Star/Supernova/BlackHole (RunePhysicsComponent.cpp TriggerCosmicFromRune ~line 660)"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "Star-фаза (TriggerCosmicFromRune, Stellar H1 run-20261123-001333); Stellar island не принят целиком"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyTheOne fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Spark",
+      "canon_name": "Spark",
+      "enum": "ERuneId::Spark",
+      "level": "Dragon",
+      "school": "Fire",
+      "solo_channels_per_magnitude": {
+        "Charge": 25.0
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplySpark fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Scale",
+      "canon_name": "Scale",
+      "enum": "ERuneId::Scale",
+      "level": "Dragon",
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "Resistance": 0.25
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyScale fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Claw",
+      "canon_name": "Claw",
+      "enum": "ERuneId::Claw",
+      "level": "Dragon",
+      "school": "Motion",
+      "solo_channels_per_magnitude": {
+        "Velocity": 30.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes",
+        "CUT_RUNE: lead position routes production cast to FractureGC source-mesh cutting (RuneTypes.h RuneCutMapping::IsCutRune); no thermal shock required"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "production-рез ведущей руной (RuneCutMapping, owner decision SLICE; SLICE-5 pass level-gates.json); визуал RHI blocked (TREE-VIS)"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyClaw fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    },
+    {
+      "id": "Eye",
+      "canon_name": "Eye",
+      "enum": "ERuneId::Eye",
+      "level": "Dragon",
+      "school": "Knowledge",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyEye fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      },
+      "package_entry": "URuneEffectSolver::BuildEffectPackage (RuneEffectSolver.cpp:73) -> URunePhysicsComponent::ApplyCast (RunePhysicsComponent.cpp:124)",
+      "legacy_path": "live legacy = URuneMatrix::CastChainAtActorDetailed fallback (RuneMatrix.cpp:123-197): material from name string, ThermalShock damage/hide + LifeForce heal only; no package. Casting/CastDispatcher.cpp DispatchCast is DEAD (0 callers)",
+      "channel_trace_ref": "see channels[] for per-channel consumers"
+    }
+  ],
+  "channels": [
+    {
+      "channel": "Temperature",
+      "units": "K (absolute)",
+      "default": 293.15,
+      "clamp": ">=0 field; [0,3000] on apply",
+      "producers": "Fehu/Isa/Sowilo/etc solo (RuneEffects.cpp); pairs (RuneMatrix.cpp)",
+      "in_package": "TemperatureDelta = (T-293.15)*factor*MagicWeight/EffectiveHeatCapacity (RuneEffectSolver.cpp:150-160)",
+      "consumers": [
+        "ApplyCast heat via enthalpy AddHeatEnergy(m*(H1-H0),m) + MagicInjectionJBySource[Cast] (RunePhysicsComponent.cpp:171-208)",
+        "StepPassive relaxation tau=10s + heat/cold DoT (RunePhysicsComponent.cpp:580-600)",
+        "ThermalPropagationSubsystem contact exchange (ComputeHeatExchange RuneEffectSolver.cpp:201)"
+      ],
+      "spatial_temporal": "point scalar per cast; spatial via contact graph; time via relaxation tau",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "ThermalShock",
+      "units": "gameplay (K-range * brittleness)",
+      "default": 0,
+      "clamp": "none",
+      "producers": "ApplyChainInternal phase 4: (peak-trough)*brittleness*mult, requested by Fehu-Isa adjacency (RuneMatrix.cpp:30-72)",
+      "in_package": "ThermalShock*factor; bFractured = shock>threshold (RuneEffectSolver.cpp:180-195)",
+      "consumers": [
+        "ApplyThermalShock: Health damage or FractureGC/SliceRouter fracture (RunePhysicsComponent.cpp:274-310)"
+      ],
+      "spatial_temporal": "path functional (peak-trough over chain), not final delta; point aggregate",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "Charge",
+      "units": "gameplay charge",
+      "default": 0,
+      "clamp": "none field; +/-1000 on apply",
+      "producers": "Spark/TheOne solo (RuneEffects.cpp); ChargeDelta package",
+      "in_package": "ChargeDelta = (Q-0)*factor*MagicWeight (RuneEffectSolver.cpp:162)",
+      "consumers": [
+        "StoredCharge clamp +/-1000 (RunePhysicsComponent.cpp:210-214)",
+        "StepPassive lightning discharge to nearest conductor + ArcHeat (RunePhysicsComponent.cpp:530-575)",
+        "ComputeChargeOutflow contact tau=1s (SINK) + passive tau=5s (RuneEffectSolver.cpp:213-228)",
+        "ApplyLorentzForce reads StoredCharge (RunePhysicsComponent.cpp:505), but MagneticField=0 so impulse is zero"
+      ],
+      "spatial_temporal": "point scalar; spatial via contact discharge; time via decay taus. NOTE: EMNetworkSubsystem is a SEPARATE charge system on UMaterialStateComponent nodes; it never reads/writes FFieldState.Charge",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "Velocity",
+      "units": "gameplay -> m/s at package",
+      "default": "(0,0,0)",
+      "clamp": "none field; cap 30 m/s package",
+      "producers": "Raidho/Hagalaz/Tiwaz/Laguz/Antagonia/Claw/TheOne solo (velocity-feedback along current dir); pairs Vx",
+      "in_package": "VelocityDelta oriented by cast basis, *factor, cap 30 m/s (RuneEffectSolver.cpp:120-135)",
+      "consumers": [
+        "ApplyKinetics: Character LaunchCharacter / simulating prim AddImpulse(dv*100,velChange) / static bUnsupportedKinetics (RunePhysicsComponent.cpp:382-409)"
+      ],
+      "spatial_temporal": "vector aggregate per cast; direction feedback within chain; no spatial propagation",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "Wind",
+      "units": "uu/s",
+      "default": "(0,0,0)",
+      "clamp": "none",
+      "producers": "URuneWindSubsystem.StepWindPhysics -> SetSimWind -> StellarField.Wind (RuneWindSubsystem.cpp:166; RunePhysicsComponent.cpp:1353-1355); NO rune writes Wind",
+      "in_package": "NOT a package channel",
+      "consumers": [
+        "CHANNEL is write-only: only reader anywhere is test SimLodRichnessTests.cpp:315 (GetStellarField().Wind); NO production read of the channel",
+        "real wind physics BYPASSES the channel: URuneWindSubsystem.GetWindAtPosition -> drag (RuneWindSubsystem.cpp:106-123), FAR downwind drift (RunePhysicsComponent.cpp:1388-1404), contact thermal advection (RunePhysicsWorldSubsystem.cpp:421-438), fire-spread assist (RuneWindSubsystem.cpp:178-219)"
+      ],
+      "spatial_temporal": "CHANNEL = write-only per-body snapshot (SOURCE_ONLY); the SUBSYSTEM is a genuine spatial field (position-dependent, zone coefficients, thermal breeze) living outside the channel",
+      "classification": "SOURCE_ONLY"
+    },
+    {
+      "channel": "MagneticField",
+      "units": "Tesla",
+      "default": "(0,0,0)",
+      "clamp": "none",
+      "producers": "NOT written in production (CANON 13 island); written only by tests",
+      "in_package": "NOT a package channel",
+      "consumers": [
+        "ApplyLorentzForce reads StellarField.MagneticField (RunePhysicsComponent.cpp:505) — but field not fed in production"
+      ],
+      "spatial_temporal": "would be spatial; currently island",
+      "classification": "ISLAND"
+    },
+    {
+      "channel": "ElectricPotential",
+      "units": "Volt",
+      "default": 0,
+      "clamp": "+/-1000 (EMTuning.h:7)",
+      "producers": "EMNetworkSubsystem SolveNetwork (gate-verified em-gates EM1/2/3); NOT read into production FieldState",
+      "in_package": "NOT a package channel",
+      "consumers": [
+        "RuneCastEnergyCostJ prices dQ*V with Current.ElectricPotential (RunePhysicsTypes.h:346-347), BUT production callers use 2-arg RuneCastEnergyCost with DEFAULT FFieldState (ElectricPotential=0 -> 1V floor always applies, Types.h:264/368); live-value calls are tests only",
+        "EMNetworkSubsystem potentials live in NodePotential maps (EMNetworkSubsystem.cpp:440-445), never in FFieldState (CANON 13:483/884/1143)"
+      ],
+      "spatial_temporal": "network node potential; island wrt rune field; no live production consumer",
+      "classification": "ISLAND"
+    },
+    {
+      "channel": "Gravity",
+      "units": "m/s^2",
+      "default": "(0,0,-9.81)",
+      "clamp": "none field; cap 30 m/s^2 package",
+      "producers": "Gebo/TheOne solo Gravity.Z -= 5*M (DOWN only, RuneEffects.cpp ApplyGebo); pairs Gz",
+      "in_package": "GravityDelta = (G-G0)*factor, cap 30 m/s^2 (RuneEffectSolver.cpp:137-145)",
+      "consumers": [
+        "ApplyGravityStatus: RuneFieldChaos uniform field controller 3s, per-step m*dg*dt; Character bUnsupportedGravity (RunePhysicsComponent.cpp:411-450)"
+      ],
+      "spatial_temporal": "vector; uniform conservative field (distance-independent); status duration 3s; DOWN only (no levitation)",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "LightFlux",
+      "units": "gameplay light",
+      "default": 0,
+      "clamp": "none",
+      "producers": "Fehu/Wunjo/Sowilo/TheOne solo; pairs (RuneEffects.cpp/RuneMatrix.cpp)",
+      "in_package": "NOT a package channel",
+      "consumers": [
+        "UI presentation RuneTestWidget.cpp:455",
+        "legacy CastDispatcher.cpp:21 field delta",
+        "stellar light accumulation RunePhysicsComponent.cpp:777 (Star 500*dt)"
+      ],
+      "spatial_temporal": "point scalar; presentation/stellar; no physical body consumer in 3B package",
+      "classification": "SOURCE_ONLY"
+    },
+    {
+      "channel": "Entropy",
+      "units": "normalized 0..1",
+      "default": 0.5,
+      "clamp": "[0,1]",
+      "producers": "Hagalaz/Entropia/Chaos/Antagonia (+); Synthesis/Cosmos/Wunjo (-); Balance relax",
+      "in_package": "ChaosIntensity = max(0, Entropy-0.5)*factor (positive-part, RuneEffectSolver.cpp:173)",
+      "consumers": [
+        "ApplyChaos: VRand impulse min(intensity*20,30) + damage intensity*50 (RunePhysicsComponent.cpp:336-357)"
+      ],
+      "spatial_temporal": "point scalar; negative part discarded (Order runes package-degenerate)",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "LifeForce",
+      "units": "normalized 0..1",
+      "default": 0.5,
+      "clamp": "[0,1]",
+      "producers": "Uruz/Anima/Zoe (+); Balance relax to 0.5; pairs",
+      "in_package": "HealAmount = max(0, LifeForce-0.5)*100 (NOT attenuated by resistance, RuneEffectSolver.cpp:167)",
+      "consumers": [
+        "ApplyHeal (RunePhysicsComponent.cpp:312-320)",
+        "ApplyNature regen 10HP/s 5s (RunePhysicsComponent.cpp:374-380)"
+      ],
+      "spatial_temporal": "point scalar; living targets only (HealthComponent)",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "DeathForce",
+      "units": "normalized 0..1",
+      "default": 0.5,
+      "clamp": "[0,1]",
+      "producers": "Thanatos/Anaerobic (+); Balance relax",
+      "in_package": "DeathDamage = max(0, DeathForce-0.5)*100*factor (RuneEffectSolver.cpp:169)",
+      "consumers": [
+        "ApplyDeath necrosis (RunePhysicsComponent.cpp:316)",
+        "Blood lifesteal 0.5*DeathDamage to caster (RunePhysicsComponent.cpp:228-239)"
+      ],
+      "spatial_temporal": "point scalar; living targets; transfer enemy->caster (external source)",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "Void",
+      "units": "field 0..1000",
+      "default": 0,
+      "clamp": "[0,1000]",
+      "producers": "Wyrd solo +0.3*M (RuneEffects.cpp ApplyWyrd)",
+      "in_package": "NOT a package channel",
+      "consumers": [
+        "NO physical consumer of FFieldState.Void (accumulation only); caster Void-PRICE is separate UResonanceComponent.VoidEnergy (ResonanceComponent.h:318-324, TrySpend/Recover)",
+        "stellar instance StellarField.Void has feedback accumulation (Protostar/Star/BlackHole, RunePhysicsComponent.cpp:820-828) and feeds stellar entropy at Void>=8 — stellar island, not a body physical channel"
+      ],
+      "spatial_temporal": "point accumulation; field Void != caster VoidEnergy; stellar feedback is island; no physical body effect",
+      "classification": "SOURCE_ONLY"
+    },
+    {
+      "channel": "TimeRate",
+      "units": "multiplier",
+      "default": 1.0,
+      "clamp": "NOT clamped in field Clamp(); [0,2] on apply (TimeRateClamp)",
+      "producers": "Chronos/Jera/Dagaz/Scale (+); Kairos (-); Akasha (+0.3)",
+      "in_package": "TimeRateDelta = (TimeRate-1)*factor (signed, RuneEffectSolver.cpp:175)",
+      "consumers": [
+        "ApplyTime CustomTimeDilation=clamp(1+delta,0,2) (RunePhysicsComponent.cpp:363)",
+        "BlackHole CustomTimeDilation=StellarField.TimeRate (RunePhysicsComponent.cpp:830)",
+        "TimeRatePairClock=min(clampA,clampB) consumed by ThermalPropagationSubsystem.cpp:529, MaterialContactReactions.cpp:151, RuneCatalogRadiation.cpp:101, StTerrainLakeContact.cpp:21, RunePhysicsWorldSubsystem.cpp:411/482",
+        "true zero honored (stellar-gates TimeStopAtHorizon pass run-20261123-002635)"
+      ],
+      "spatial_temporal": "REAL time semantics: per-actor dilation + pair-clock freezes exchange at 0",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "Resistance",
+      "units": "normalized 0..1",
+      "default": 0,
+      "clamp": "[0,1] field; <=0.8 apply",
+      "producers": "Nauthiz/Algiz/Scale (+); pairs Res",
+      "in_package": "ResistanceGain=clamp(max(0,Res),0,0.8); factor=1-clamp(ResistanceSnapshot,0,0.8) attenuates all EXCEPT heal (RuneEffectSolver.cpp:90-100)",
+      "consumers": [
+        "ActiveResistance status 5s, applies to SUBSEQUENT casts (snapshot before cast) (RunePhysicsComponent.cpp:216-223)"
+      ],
+      "spatial_temporal": "point scalar; status duration 5s; snapshot-before-cast semantics",
+      "classification": "IMPLEMENTED"
+    },
+    {
+      "channel": "Memory",
+      "units": "normalized 0..1",
+      "default": 0,
+      "clamp": "[0,1]",
+      "producers": "Mannaz/Othala/Akasha/Eye (+); Perthro stochastic; Ansuz pairs",
+      "in_package": "MemoryDelta = max(0, Memory)*factor (positive-part, RuneEffectSolver.cpp:177)",
+      "consumers": [
+        "ApplyMemory: EchoTemperatureK=T snapshot, MemoryEchoLevel+=delta (RunePhysicsComponent.cpp:364-372)",
+        "replay consumed ONLY by test PlayRoomSchool4Tests.cpp SchoolMemoryEcho — NO production replay"
+      ],
+      "spatial_temporal": "point scalar; record-only; replay UNSUPPORTED",
+      "classification": "SOURCE_ONLY"
+    },
+    {
+      "channel": "SpaceDistortion",
+      "units": "normalized 0..1 -> cm",
+      "default": 0,
+      "clamp": "[0,1]",
+      "producers": "Aether/Ehwaz (+); Chaos (+)",
+      "in_package": "SpaceBlinkDistanceCm = max(0, SpaceDistortion)*1000*factor (RuneEffectSolver.cpp:171)",
+      "consumers": [
+        "ApplySpace: sweep SetActorLocation along cast dir (RunePhysicsComponent.cpp:325-334)"
+      ],
+      "spatial_temporal": "point scalar -> spatial teleport (sweep); cap 10m; no persistent spatial field",
+      "classification": "IMPLEMENTED"
+    }
+  ],
+  "channel_count": 17,
+  "environment_params": [
+    {
+      "param": "Material",
+      "status": "ACTIVE",
+      "where": "GetHeatCapacity/GetConductivity -> EnvNorm::ReferenceFor (FieldState.h:200-213); ApplyMaterialDefaults fracture (259-268); FromMaterial (RunePhysicsTypes.cpp:30-52)"
+    },
+    {
+      "param": "Humidity",
+      "status": "ACTIVE for heat capacity ONLY",
+      "where": "EffectiveHeatCapacity=HC*(1+humidity), applied ONCE (RuneEffectSolver.cpp:157-161, F2a); SetHumidity (RunePhysicsComponent.cpp:901). NOTE: stale header claim 'increases conductivity too' (FieldState.h:220-223) NOT realized — GetEffectiveConductivity is dry (RunePhysicsTypes.cpp:64-67); conductivity part CONTRACT-ONLY"
+    },
+    {
+      "param": "HeatCapacityOverride",
+      "status": "ACTIVE",
+      "where": "GetHeatCapacity (FieldState.h:205); written by ToEnvironmentState (RunePhysicsTypes.cpp:80); BuildEffectPackage reads it"
+    },
+    {
+      "param": "ConductivityOverride",
+      "status": "ACTIVE (round trip only)",
+      "where": "GetConductivity (FieldState.h:211) via FromMaterial (RunePhysicsTypes.cpp:42); Solver does NOT read conductivity; contact exchange uses Profile.GetEffectiveConductivity (RunePhysicsWorldSubsystem.cpp:415)"
+    },
+    {
+      "param": "MaterialBrittleness",
+      "status": "ACTIVE",
+      "where": "ThermalShock=(peak-trough)*brittleness (RuneMatrix.cpp:62); EffectiveImpactThreshold (RunePhysicsComponent.cpp:987)"
+    },
+    {
+      "param": "FractureThreshold",
+      "status": "ACTIVE",
+      "where": "bFractured = shock>threshold (RuneEffectSolver.cpp:179); ApplyFractureStress (RunePhysicsComponent.cpp:269,988)"
+    },
+    {
+      "param": "MagicBackground",
+      "status": "CONTRACT-ONLY in production cast path",
+      "where": "mechanism implemented: MagicBackgroundWeight=1/(1-0.5*MB) on Heat/Charge (RuneEffectSolver.cpp:93,151; RunePhysicsTypes.h:233-237). BUT ToEnvironmentState NEVER sets MagicBackground (RunePhysicsTypes.cpp:70-85) and FRunePhysicsProfile has no such field -> production ApplyCast always passes MB=0; non-zero writes are tests only (RuneMagicBackgroundTest.cpp:178). CT-06 contrast reachable in tests/fixtures, not normal production casts"
+    },
+    {
+      "param": "DensityKgPerM3 (FEnvironmentState)",
+      "status": "CONTRACT-ONLY",
+      "where": "written by ToEnvironmentState (RunePhysicsTypes.cpp:81) to preserve SI across seam; read ONLY by Data/RuneDataParityTests.cpp:463. NOTE: mass derivation uses MaterialProfile.Density_kgm3 (a different field), not this env param"
+    },
+    {
+      "param": "SpecificHeatJPerKgK (FEnvironmentState)",
+      "status": "CONTRACT-ONLY",
+      "where": "written ToEnvironmentState (RunePhysicsTypes.cpp:82); read ONLY RuneDataParityTests.cpp:464. EnvNorm heat capacity uses hardcoded SI reference constants, not this field"
+    },
+    {
+      "param": "ConductivityWPerMK (FEnvironmentState)",
+      "status": "CONTRACT-ONLY",
+      "where": "written ToEnvironmentState (RunePhysicsTypes.cpp:83); read ONLY RuneDataParityTests.cpp:465"
+    },
+    {
+      "param": "SI calibration fields (FractureEnergyJ/FrictionCoefficient/RestitutionCoefficient)",
+      "status": "partial",
+      "where": "declared in FRunePhysicsProfile (RunePhysicsTypes.h:475-495); friction/restitution used by Chaos contact, FractureEnergyJ report-only (FRuneFractureSnapshot) — NOT all consumed by rune package"
+    }
+  ],
+  "legacy_vs_3b": {
+    "dispatch": "URuneMatrix::CastChainAtActorDetailed (RuneMatrix.cpp:95-204): target with URunePhysicsComponent -> 3B ApplyCast (117-119, bLegacyPath=false); else bLegacyPath=true (123) legacy fallback",
+    "legacy_3a_live": "RuneMatrix.cpp:123-197 fallback: material inferred from mesh material NAME string (127-135), ApplyMaterialDefaults (136), ApplyChain from default Initial (141-142), ShouldFracture (146); consumes ONLY ThermalShock -> Health damage (150-155) or hide+voxel debris (159-176) and LifeForce positive gain -> heal x100 (184-197). No resistance/heat-capacity/enthalpy/velocity/gravity/charge/status channels; voxel fallback only (no GC source-mesh)",
+    "legacy_dispatch_dead": "Casting/CastDispatcher.cpp DispatchCast (6-33) has ZERO callers (only definition + CastDispatcher.h:12 declaration; plain free function, not UFUNCTION) — dead/SOURCE_ONLY code, NOT a live path; FReplayProtection::RegisterCast likewise only here + CastTests.cpp:101-102",
+    "3b": "RunePhysicsComponent.cpp:124 ApplyCast: WmsWriteScope admission -> MarkCastTarget -> BuildEffectPackage -> ordered channel application + enthalpy ledger"
+  },
+  "classification_legend": {
+    "IMPLEMENTED": "active physical consumer in production",
+    "SOURCE_ONLY": "code exists but consumer is presentation/test/legacy-only or accumulation (no active physical body effect)",
+    "REFERENCE_ONLY": "SPF reference, no runtime link",
+    "ISLAND": "CANON 13: not wired into production (MagneticField not written / ElectricPotential not read)",
+    "BLOCKED": "depends on blocked subsystem",
+    "UNSUPPORTED": "no consumer / not implemented"
+  },
+  "note": "file:line at baseline 2c3a6fe7. Scalar channels are NOT attributed spatial/temporal semantics without evidence (see spatial_temporal per channel). Void field != caster VoidEnergy. Balance regulates normalized channels, NOT temperature."
+}

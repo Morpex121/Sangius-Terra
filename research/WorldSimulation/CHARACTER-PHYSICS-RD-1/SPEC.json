@@ -1,0 +1,225 @@
+{
+  "spec_id": "CHARACTER-PHYSICS-RD-1/SPEC",
+  "version": "1.0.0-frozen",
+  "title": "Character physics R&D: kinematic vs PD/impedance active ragdoll vs hybrid (offline CPU model)",
+  "baseline": {
+    "repo": "C:/Users/Hasee/Desktop/projekt/Game",
+    "branch": "terralab/character-physics-rd-1",
+    "worktree": "C:/Users/Hasee/Desktop/projekt/Game-CharacterPhysics-RD-1",
+    "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d"
+  },
+  "scope": {
+    "in_scope": [
+      "Offline CPU reference models in SI units (m, kg, s, rad, N, N*s, J, Pa)",
+      "Procedural animation, joint control, analytic two-link IK, animation/physics transitions",
+      "PD/impedance joint stability across dt and masses, balance recovery after an external push",
+      "Impact impulse/energy ledger, local gravity and dash/jump momentum conservation",
+      "Contact stability, tunneling, joint limits, wall contact, reduced-order fall recovery",
+      "Offline CPU cost scaling for 1/10/50 characters and candidate comparison",
+      "Read-only project architecture mapping and minimal adapter proposal"
+    ],
+    "out_of_scope": [
+      "Production code/config/content/Build.cs/uproject edits",
+      "UE/UBT/Editor/RHI/Monolith execution (no lease); no GPU measurement",
+      "Merge/push or production acceptance",
+      "Reconstruction of closed Exanima/Toribash/Rain World internals",
+      "Stamina or parry gating design; magic costs other than explicit impulse/energy ledger",
+      "Full biomechanical validation of human muscles/skin; models are reduced-order"
+    ]
+  },
+  "units": {
+    "system": "SI",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad",
+    "force": "N",
+    "impulse": "N*s",
+    "energy": "J",
+    "inertia": "kg*m^2",
+    "gravity": "m/s^2",
+    "ue_boundary": "cm at UE boundary via PhysicalUnits.h (1 m = 100 cm); UE CharacterMovement default -980 cm/s^2 is not derived from PhysicalUnits::StandardGravity=9.81"
+  },
+  "candidate_controllers": {
+    "K": {
+      "name": "kinematic",
+      "description": "Pose/root position prescribed by clip or input; no momentum/contact force state. Useful for visual/LOD only; fails momentum ledger on external impulse and cannot be authoritative contact owner."
+    },
+    "P": {
+      "name": "pd_active_ragdoll",
+      "description": "Rigid bodies with joint torque tau = clamp(Kp*(q_des-q) - Kd*qdot + tau_ff, -tau_max, +tau_max); explicit integration; contact via sequential impulses; PD gains either impedance-scaled by inertia or fixed (mutation)."
+    },
+    "H": {
+      "name": "hybrid",
+      "description": "Authoritative reduced-order rigid-body/dynamics state with PD/impedance actuators and contact solver; kinematic clip supplies pose targets and visual pose only. Animation<->physics transitions copy pose and velocity; local gravity and impulses are explicit field/impulse events; magic effects enter only as recorded impulse/energy sources."
+    }
+  },
+  "common_conventions": {
+    "seed": 20261224,
+    "float_precision": "Python float (IEEE-754 binary64) for all SI state",
+    "determinism": "No wall-clock or OS randomness in physics/model state; timings are recorded separately; fixed random.Random seed for any sampled input",
+    "fail_closed": "Non-finite state, invariant violation, or failed criterion is reported as FAIL with measured value; no clamp or criterion adjustment after run"
+  },
+  "scenarios": [
+    {
+      "id": "S1_PENDULUM",
+      "title": "Simple pendulum: analytic small-angle oracle + nonlinear energy",
+      "model": "Point mass pendulum L=0.8 m, m=1.5 kg, g=9.81 m/s^2; RK4 dt=1e-3 for 5 s; nonlinear theta0=1.2 rad; linear oracle theta0=0.02 rad; independent high-resolution RK4 oracle dt=1e-5 for nonlinear.",
+      "criteria": [
+        {"metric": "max_abs_theta_error_linear_vs_analytic_rad", "op": "<=", "value": 5e-4},
+        {"metric": "period_rel_error_vs_2pi_sqrt_L_over_g", "op": "<=", "value": 0.005},
+        {"metric": "nonlinear_energy_relative_drift", "op": "<=", "value": 1e-5},
+        {"metric": "nonlinear_state_error_vs_highres_oracle_rad", "op": "<=", "value": 5e-4}
+      ]
+    },
+    {
+      "id": "S2_TWO_LINK",
+      "title": "Two-link limb: independent Lagrangian oracle, analytic static hold, analytic IK",
+      "model": "Planar two-link 2 DOF. Passive double pendulum m1=1.2 kg, m2=0.8 kg, l1=0.45 m, l2=0.35 m, theta0=(1.1, 0.4) rad, zero velocity, RK4 dt=1e-3 vs independent mass-matrix Lagrangian RHS and high-res reference dt=1e-5, 3 s. Static limb lumped masses: m1=2 kg at elbow end, m2=1.5 kg at hand end, l1=0.4 m, l2=0.35 m, angles measured from +x axis, gravity (0,-9.81); gravity-compensating PD shoulder/elbow torques. Analytic IK law-of-cosines for 8 targets, reachable and unreachable, joint limits ignored for IK geometry test (limits covered in S8).",
+      "criteria": [
+        {"metric": "double_pendulum_state_error_vs_independent_lagrangian_rad", "op": "<=", "value": 1e-4},
+        {"metric": "double_pendulum_state_error_vs_highres_rad", "op": "<=", "value": 5e-4},
+        {"metric": "double_pendulum_energy_relative_drift", "op": "<=", "value": 1e-5},
+        {"metric": "static_hold_torque_error_shoulder_Nm", "op": "<=", "value": 1e-6},
+        {"metric": "static_hold_torque_error_elbow_Nm", "op": "<=", "value": 1e-6},
+        {"metric": "static_hold_angle_error_rad", "op": "<=", "value": 1e-5},
+        {"metric": "ik_reachable_max_position_error_m", "op": "<=", "value": 1e-9},
+        {"metric": "ik_unreachable_clamped_residual_error_m", "op": "<=", "value": 1e-9},
+        {"metric": "ik_singular_flagged", "op": "==", "value": true}
+      ]
+    },
+    {
+      "id": "S3_PD_STABILITY",
+      "title": "PD/impedance stability across timesteps and masses",
+      "model": "1-DOF joint inertia J=m*L^2 with L=0.3 m, masses [0.2,1,5,20] kg, omega_n=20 rad/s, zeta=0.7, target 0, initial theta=0.5 rad, omega=0, duration 4 s, semi-implicit Euler. Nominal gains Kp=J*omega_n^2, Kd=2*zeta*J*omega_n (impedance scaling). Grid dt in [1/240,1/120,1/60,1/30,0.25]. Negative controls: (a) dt=0.25 with nominal gains must diverge; (b) fixed gains tuned for J=1 kg (Kp=400, Kd=28) at J=20 kg and J=0.2 kg must not be mass-normalized (response differs) and the J=0.2 case at dt=1/60 must be unstable; (c) zeta=0, dt=1/60 must not settle within criterion.",
+      "criteria": [
+        {"metric": "nominal_grid_max_abs_theta_never_exceeds_initial", "op": "==", "value": true},
+        {"metric": "nominal_grid_final_abs_theta_rad", "op": "<=", "value": 1e-4},
+        {"metric": "nominal_grid_max_mass_response_difference_rad", "op": "<=", "value": 1e-6},
+        {"metric": "dt_0_25_nominal_diverges", "op": "==", "value": true},
+        {"metric": "fixed_gain_mass_response_spread_rad", "op": ">=", "value": 0.05},
+        {"metric": "fixed_gain_low_mass_dt_1_60_unstable", "op": "==", "value": true},
+        {"metric": "zero_damping_final_theta_abs_rad", "op": ">=", "value": 0.05}
+      ]
+    },
+    {
+      "id": "S4_IMPACT",
+      "title": "Impact impulse, restitution, energy ledger and off-center rigid-body impulse",
+      "model": "1D two-body impact m1=70 kg, m2=15 kg, v1=6 m/s, v2=0, restitution e in [0,0.2,0.5,1.0]; analytic momentum and kinetic-energy change. Off-center impulse on planar rigid body m=70 kg, I=2.5 kg*m^2, r=(0.6,0.2) m from COM, impulse J=(50,10) N*s applied at rest and at initial v=(1.2,-0.4) m/s, omega=0.5 rad/s; ledger records impulse and kinetic energy change.",
+      "criteria": [
+        {"metric": "collision_momentum_error_kg_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "collision_energy_change_error_J", "op": "<=", "value": 1e-9},
+        {"metric": "equal_mass_elastic_velocity_exchange_error_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "offcenter_linear_momentum_error_kg_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "offcenter_angular_momentum_error_kg_m2_s", "op": "<=", "value": 1e-9},
+        {"metric": "offcenter_energy_ledger_error_J", "op": "<=", "value": 1e-9}
+      ]
+    },
+    {
+      "id": "S5_BALANCE",
+      "title": "Balance recovery after external push (inverted pendulum with ankle torque and contact cone)",
+      "model": "Reduced rigid inverted pendulum about fixed foot contact: m=75 kg, COM height h=0.95 m, I=m*h^2, g=9.81; PD ankle torque tau=clamp(-Kp*theta - Kd*omega, +-300 N*m); Kp=25*I, Kd=9*I; initial theta=0, omega=0; external horizontal impulse J_push applied at COM (angular impulse h*J_push), dt=1/240, 4 s. Nominal J_push=20 N*s; accepted grid J in [5,10,20] N*s; negative J=250 N*s expected unrecoverable; passive controller tau=0 expected fall; kinematic controller snaps theta=0 and reports zero momentum transfer for push.",
+      "criteria": [
+        {"metric": "nominal_push_recovers_abs_theta_max_rad", "op": "<=", "value": 0.35},
+        {"metric": "nominal_push_final_abs_theta_rad_at_4s", "op": "<=", "value": 0.01},
+        {"metric": "nominal_push_com_horizontal_excursion_m", "op": "<=", "value": 0.35},
+        {"metric": "contact_min_normal_force_N", "op": ">=", "value": 0.0},
+        {"metric": "contact_friction_ratio_max", "op": "<=", "value": 0.8},
+        {"metric": "accepted_grid_all_recover", "op": "==", "value": true},
+        {"metric": "oversize_push_250_unrecoverable", "op": "==", "value": true},
+        {"metric": "passive_falls_abs_theta_at_4s_rad", "op": ">=", "value": 0.5},
+        {"metric": "kinematic_push_momentum_error_kg_m_s", "op": ">=", "value": 1.0}
+      ]
+    },
+    {
+      "id": "S6_TRANSITION",
+      "title": "Animation<->physics transition without velocity jump",
+      "model": "Kinematic clip x(t)=A*sin(2*pi*f*t), A=0.3 m, f=1.0 Hz; switch at t_s=0.37 s to physics body m=70 kg with no external force for 0.1 s, dt=1/240. Correct handoff copies x(t_s), v(t_s) and m*v momentum; naive handoff leaves v=0. Reverse physics->animation: authoritative body state is captured and visual pose blends from captured pose to a clip pose with smoothstep over 0.1 s; no force/impulse is applied to authoritative body. Kinematic-vs-physics comparison is recorded.",
+      "criteria": [
+        {"metric": "correct_handoff_velocity_jump_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "correct_handoff_position_jump_m", "op": "<=", "value": 1e-9},
+        {"metric": "correct_handoff_initial_momentum_error_kg_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "naive_handoff_velocity_jump_m_s", "op": ">=", "value": 1.0},
+        {"metric": "reverse_handoff_visual_position_jump_m", "op": "<=", "value": 1e-9},
+        {"metric": "reverse_handoff_authoritative_momentum_change_kg_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "reverse_handoff_blend_endpoint_error_m", "op": "<=", "value": 1e-9}
+      ]
+    },
+    {
+      "id": "S7_LOCAL_GRAVITY_DASH",
+      "title": "Local gravity, explicit dash/double-jump impulses, momentum and energy ledgers",
+      "model": "(a) Uniform local gravity g=9.81 m/s^2 on m=70 kg, 2 s, velocity Verlet dt=1e-3. (b) Two-body central gravity G*m1*m2/r^2 with m1=70 kg, m2=50 kg, r0=10 m, circular velocity, 10 s, velocity Verlet dt=1e-3. (c) Character m=70 kg executes two dash impulses each J=m*12 m/s (ShiftDashUU=1200 cm/s = 12 m/s) and two air-jump impulses each J=m*6.5 m/s (JumpZVelocity=620 cm/s = 6.2 m/s; test uses 6.2 m/s) in one airborne episode; counters allow exactly 2 dashes and 2 air jumps without stamina resource; third attempt refused by count (not stamina). Each impulse event records J, applied delta-v and kinetic energy change; optional 5 kg recoil body receives -J and total momentum is checked. (d) Local gravity field applied to a two-body closed system must not create spurious net momentum beyond external field impulse ledger.",
+      "criteria": [
+        {"metric": "uniform_gravity_momentum_error_kg_m_s", "op": "<=", "value": 1e-6},
+        {"metric": "uniform_gravity_energy_relative_error", "op": "<=", "value": 1e-6},
+        {"metric": "two_body_com_momentum_drift_kg_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "two_body_energy_relative_drift", "op": "<=", "value": 1e-5},
+        {"metric": "dash_impulse_momentum_error_kg_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "dash_energy_ledger_error_J", "op": "<=", "value": 1e-9},
+        {"metric": "recoil_total_momentum_error_kg_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "dashes_allowed_in_air_episode", "op": "==", "value": 2},
+        {"metric": "air_jumps_allowed_in_air_episode", "op": "==", "value": 2},
+        {"metric": "third_dash_and_jump_refused_by_count", "op": "==", "value": true},
+        {"metric": "stamina_resource_present", "op": "==", "value": false},
+        {"metric": "local_field_ledger_momentum_error_kg_m_s", "op": "<=", "value": 1e-6}
+      ]
+    },
+    {
+      "id": "S8_CONTACT_TUNNEL_LIMITS",
+      "title": "Contact stability, tunneling and joint limits",
+      "model": "(a) 1D normal contact: m=10 kg, g=9.81, ground at z=0, sequential impulse with e=0, drop from z=0.5 m, dt in [1/60,1/120,1/240], 3 s; resting phase after t=1.5 s. (b) Tunneling: sphere radius r=0.05 m toward wall slab thickness t=0.02 m, discrete dt=1/60, 40 seeded speeds in [1,100] m/s; naive discrete end-of-step overlap vs swept segment/substep with max displacement <= 0.25*t. (c) Hinge 1 DOF with limits [-pi/2,+pi/2], J=2 kg*m^2, Kp=400, Kd=20, target=+2.0 rad (outside limit), initial 0, dt=1/240, 2 s; limit impulse recorded; mutation without clamp.",
+      "criteria": [
+        {"metric": "contact_max_penetration_m", "op": "<=", "value": 1e-9},
+        {"metric": "contact_resting_normal_force_relative_error", "op": "<=", "value": 1e-6},
+        {"metric": "contact_resting_speed_rms_m_s", "op": "<=", "value": 1e-9},
+        {"metric": "tunnel_swept_missed_count", "op": "==", "value": 0},
+        {"metric": "tunnel_naive_missed_count", "op": ">=", "value": 10},
+        {"metric": "joint_limit_max_exceedance_rad", "op": "<=", "value": 1e-9},
+        {"metric": "joint_limit_impulse_nonnegative", "op": "==", "value": true},
+        {"metric": "joint_limit_mutation_violates_limit", "op": "==", "value": true}
+      ]
+    },
+    {
+      "id": "S9_COST",
+      "title": "Offline CPU cost for 1/10/50 characters (not UE/GPU)",
+      "model": "N in [1,10,50] characters; each character is an 8-link planar chain with PD/impedance joints and a ground contact constraint, 300 steps at dt=1/60; 7 timed repetitions after one warmup; p50/p95 wall time per step measured with time.perf_counter_ns; peak memory measured with tracemalloc; two runs compared bitwise on final state hash. No GPU/UE claim.",
+      "criteria": [
+        {"metric": "scaling_exponent_p50_1_to_50", "op": "<=", "value": 1.4},
+        {"metric": "deterministic_state_hash_equal", "op": "==", "value": true},
+        {"metric": "all_measurements_finite", "op": "==", "value": true}
+      ]
+    },
+    {
+      "id": "S10_WALL_RECOVERY",
+      "title": "Wall contact movement and reduced-order recovery after fall",
+      "model": "(a) Wall-run reduced body m=75 kg against vertical wall x=0 (body constrained x<=0, wall normal +x), gravity -y, normal press force F_in=1200 N, tangent upward force F_t=75*(9.81+2.0)=885.75 N, friction coefficient mu=0.9, dt=1/240, 0.5 s; then press removed and body detaches under gravity for 0.3 s; penetration x>0 must stay <=1e-4 m; contact impulse ledger records N and friction ratio. (b) Fall recovery reduced-order capsule: m=75 kg, standing COM h=0.95 m, lying COM r=0.25 m, I=20 kg*m^2, ground z_min(theta)=0.25+0.70*|cos(theta)|; smoothstep rise trajectory from theta=pi/2,z=0.25 to theta=0,z=0.95 over 2.5 s with feedforward+PD tracking, torque limit 1200 N*m, dt=1/240, 3 seeds initial theta in [1.2,1.4,1.5707963267948966] and small initial omega from seeded RNG in [-0.1,0.1]; contact clamps z>=z_min(theta) with non-negative normal impulse; passive controller stays lying. This is a reduced-order feasibility model, not full humanoid biomechanics.",
+      "criteria": [
+        {"metric": "wall_max_penetration_m", "op": "<=", "value": 1e-4},
+        {"metric": "wall_contact_normal_force_positive", "op": "==", "value": true},
+        {"metric": "wall_friction_ratio_max", "op": "<=", "value": 0.9},
+        {"metric": "wall_height_gain_m", "op": ">=", "value": 0.2},
+        {"metric": "wall_detach_no_penetration", "op": "==", "value": true},
+        {"metric": "wall_kinematic_zero_reaction_fails_ledger", "op": "==", "value": true},
+        {"metric": "recovery_all_runs_reach_standing", "op": "==", "value": true},
+        {"metric": "recovery_max_ground_penetration_m", "op": "<=", "value": 1e-4},
+        {"metric": "recovery_final_abs_theta_rad", "op": "<=", "value": 0.05},
+        {"metric": "recovery_passive_stays_lying", "op": "==", "value": true}
+      ]
+    },
+    {
+      "id": "S11_MUTATIONS",
+      "title": "Negative tests / mutations that must break invariants",
+      "model": "Ten deliberate mutations run through the same invariant checkers: (1) fixed PD gains across masses -> mass normalization fails; (2) zero damping -> settle criterion fails; (3) PD dt=0.25 -> stability fails; (4) naive animation handoff zero velocity -> velocity jump fails; (5) naive discrete collision -> tunneling missed count fails; (6) joint without limit clamp -> limit exceedance fails; (7) kinematic controller ignoring external push -> momentum ledger fails; (8) passive balance controller -> recovery fails; (9) impact without restitution energy ledger -> energy check fails; (10) dash impulse without explicit source event -> momentum ledger fails. Expected result for each mutation is FAIL of the corresponding invariant; detection count must be 10/10.",
+      "criteria": [
+        {"metric": "mutations_detected", "op": "==", "value": 10},
+        {"metric": "mutations_total", "op": "==", "value": 10}
+      ]
+    }
+  ],
+  "acceptance_policy": {
+    "scenario_pass": "all declared criteria for the scenario hold with measured values in raw results",
+    "overall_offline_gate_c": "PASS only if all S1..S11 pass and no non-finite values; PARTIAL if some pass and failures documented; FAIL if a required oracle/invariant fails",
+    "production_acceptance": "NOT_CLAIMED (offline CPU only; no UE/GPU run)",
+    "change_log": "Any post-freeze spec change requires explicit SPEC_CHANGELOG entry and a new commit; criteria are not edited to fit results"
+  }
+}

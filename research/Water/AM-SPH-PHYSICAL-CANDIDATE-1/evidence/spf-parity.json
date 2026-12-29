@@ -1,0 +1,170 @@
+{
+  "gate": "AM-SPH-PHYSICAL-CANDIDATE-1/SPF-PARITY",
+  "spf_head": "37e777aeda037f182b985b2f0f29a46fe9edd7f3",
+  "spf_blobs": {
+    "Core/python/spf/sph_pressure_energy.py": {
+      "git_blob": "496e441216f44c6ab26cb278d2483e7a92d5cf4b",
+      "sha256": "76223588272cd49acb5552605a9604b09b4912f2bc39a946492ae1b61dc10450"
+    },
+    "Core/python/spf/sph_mixed_resolution.py": {
+      "git_blob": "e3412e69b594c84c55bdd3d1502d9a6e940bcb27",
+      "sha256": "a378b3924034c4e0e7f50c440148f9e1f781871ad9cc0f011de8dd7274fc09da"
+    },
+    "Core/python/spf/sph_uniform_patch_policy.py": {
+      "git_blob": "774ea384b5789c555b33d371d10d33aa822518be",
+      "sha256": "3b23f994c86a99a73f1383f109df6eb21f16fedb65e9b1fb719e523d8bfed8ee"
+    },
+    "SPF-SPH-MIXED-RESOLUTION-1.md": {
+      "git_blob": "92999aec91738c7c87369e55b56b419ef2ede736",
+      "sha256": "6af7af23381beefa9c8d9ba415d25c84d2a0c07922ccfa4fe0a26f50bc285740"
+    },
+    "SPF-SPH-UNIFORM-PATCH-POLICY-1.md": {
+      "git_blob": "245d3d5fcc550ffe44a08f6d5d20d0ba3151b8b8",
+      "sha256": "4f6066fc3b115660069accf4eb411e541fe2d548a8d9ee1f20ebe507cb5181c8"
+    },
+    "Integration/SAR/spf-sar-contract.v2.1.schema.json": {
+      "git_blob": "4b146ec8bbad44987241d73665e693841b3eb4df",
+      "sha256": "880c6fa2593dc821d268d53f4972679853057fe798872ec0e534dbca6462242c"
+    }
+  },
+  "fixture_parity": {
+    "F1_equal_H_diff_mass": {
+      "C1_ok": true,
+      "models": {
+        "C1": {
+          "max_relative_error": 6.073550247622858e-16,
+          "worst": [
+            0,
+            "accel_normwise"
+          ]
+        },
+        "R0": {
+          "max_relative_error": 0.008125623930211535,
+          "worst": [
+            0,
+            "accel_normwise"
+          ]
+        },
+        "R1": {
+          "max_relative_error": 4.555162685717144e-16,
+          "worst": [
+            0,
+            "accel_normwise"
+          ]
+        }
+      },
+      "candidate_policy_status": "UNIFORM_INTERACTION_SUPPORTED"
+    },
+    "F2_compressed_3x3x3": {
+      "C1_ok": true,
+      "models": {
+        "C1": {
+          "max_relative_error": 1.3807653249092248e-15,
+          "worst": [
+            4,
+            "pressure"
+          ]
+        },
+        "R0": {
+          "max_relative_error": 0.1399262616438645,
+          "worst": [
+            0,
+            "accel_normwise"
+          ]
+        },
+        "R1": {
+          "max_relative_error": 1.5341836943435809e-15,
+          "worst": [
+            12,
+            "pressure"
+          ]
+        }
+      },
+      "candidate_policy_status": "UNIFORM_INTERACTION_SUPPORTED"
+    },
+    "F3_separate_classes_gap": {
+      "C1_ok": true,
+      "models": {
+        "C1": {
+          "max_relative_error": 2.902615236641191e-16,
+          "worst": [
+            0,
+            "rho"
+          ]
+        },
+        "R0": {
+          "max_relative_error": 2.902615236641191e-16,
+          "worst": [
+            0,
+            "rho"
+          ]
+        },
+        "R1": {
+          "max_relative_error": 2.902615236641191e-16,
+          "worst": [
+            0,
+            "rho"
+          ]
+        }
+      },
+      "candidate_policy_status": "SEPARATE_RESOLUTIONS_NO_OVERLAP"
+    }
+  },
+  "policy_parity": {
+    "uniform_F1": {
+      "spf_status": "UNIFORM_INTERACTION_SUPPORTED",
+      "expected": "UNIFORM_INTERACTION_SUPPORTED",
+      "ok": true,
+      "conflicts": 0
+    },
+    "separate_gap": {
+      "spf_status": "SEPARATE_RESOLUTIONS_NO_OVERLAP",
+      "expected": "SEPARATE_RESOLUTIONS_NO_OVERLAP",
+      "ok": true,
+      "conflicts": 0
+    },
+    "close_gap_1e-9": {
+      "spf_status": "MIXED_RESOLUTION_UNSUPPORTED",
+      "expected": "MIXED_RESOLUTION_UNSUPPORTED",
+      "ok": true,
+      "conflicts": 1
+    },
+    "mixed_overlap": {
+      "spf_status": "MIXED_RESOLUTION_UNSUPPORTED",
+      "expected": "MIXED_RESOLUTION_UNSUPPORTED",
+      "ok": true,
+      "conflicts": 1
+    },
+    "same_class_boundary": {
+      "spf_status": "UNIFORM_INTERACTION_SUPPORTED",
+      "expected": "UNIFORM_INTERACTION_SUPPORTED",
+      "ok": true,
+      "conflicts": 0
+    },
+    "candidate_T1": {
+      "statuses": {
+        "mixed_status": "MIXED_RESOLUTION_UNSUPPORTED",
+        "gap_status": "SEPARATE_RESOLUTIONS_NO_OVERLAP",
+        "close_status": "MIXED_RESOLUTION_UNSUPPORTED",
+        "same_boundary_status": "UNIFORM_INTERACTION_SUPPORTED"
+      },
+      "ok": true
+    }
+  },
+  "transition_parity": {
+    "T11_split": {
+      "spf_status": "TRANSITION_REFERENCE_ALLOWED",
+      "spf_delta_U_J": -0.40712410413727707,
+      "candidate_delta_U_J": -0.40712410413727695,
+      "spf_pressure_jump_Pa": 20.591213325646095,
+      "candidate_pressure_jump_Pa": 20.591213325646095,
+      "ok": true
+    },
+    "T9_moving_merge": {
+      "spf_status": "TRANSITION_REFUSED_INVARIANT_VIOLATION",
+      "candidate_status": "TRANSITION_REFUSED_INVARIANT_VIOLATION",
+      "ok": true
+    }
+  },
+  "all_pass": true
+}

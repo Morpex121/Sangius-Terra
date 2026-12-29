@@ -1,0 +1,332 @@
+{
+  "gate": "AM-SPH-INTEGRATION-PREFLIGHT-1/C",
+  "classification": "OFFLINE_MODEL_ONLY",
+  "production_code_changed": false,
+  "production_sph_stepping": "OFF",
+  "base_sha": "9058f15d63cf09731f010c7a13bc63494ad06069",
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "reproducers": {
+    "R1_mixed_resolution": {
+      "n": 288,
+      "rho_max_kg_m3": 1154.5941162109375,
+      "rho_jump_pct_over_rho0": 15.459411621093743,
+      "P_max_Pa": 3470.603515625,
+      "B_Pa": 2000.0,
+      "P_max_over_B": 1.7353017578125,
+      "central_max_accel_m_s2": 82.27230809877906,
+      "all_max_accel_m_s2": 272.4122428359326,
+      "known_doc_values": {
+        "central_accel_doc": 82.272283,
+        "SPF_C1_3D_density_max": 0.5128,
+        "SPF_C1_3D_P_over_B_max": 17.137,
+        "SPF_C1_spurious_accel": 218.2
+      },
+      "failure_threshold": "interface density jump should be <=2% rho0 and spurious accel <=0.1 m/s^2 per SPF proposed thresholds"
+    },
+    "R2_cfl_world": {
+      "scene": "E-world Block(2,4,1.0) dt=1/60",
+      "n": 288,
+      "substeps": 3,
+      "dt_sub_s": 0.0055555556900799274,
+      "peak_rho_kg_m3": 1311.14404296875,
+      "K0_J": 0.0,
+      "K1_J": 1.6650752123410233,
+      "Uc0_J": 2.0040336526939186,
+      "Uc1_J": 0.9727748670711642,
+      "delta_K_plus_Uc_J": 0.6338164267182687,
+      "cfl_ratio_acoustic": 2.928348490187833,
+      "cfl_ratio_advection": 0.5254866049932941,
+      "cfl_ratio_acceleration": 0.9169397842766287,
+      "cfl_ratio_viscosity": 0.0,
+      "doc_reference": {
+        "substeps": 3,
+        "dt_sub_s": 0.00555555569,
+        "peak_rho": 1311.144,
+        "delta_K_plus_Uc_J": 0.6338166,
+        "cfl_acoustic": 2.9283
+      },
+      "failure_threshold": "actual dt_sub must stay below local acoustic/advective/acceleration/viscous limits (ratios <=1; SPF proposed <=0.8)"
+    },
+    "R3_rest_column": {
+      "scene": "L-column Block(4,4,1.0) basin [-8,-8,-8..8,8,24] g=980 mu=.018 120 steps dt=1/60",
+      "initial_n": 64,
+      "remaining_active": 47,
+      "first_sleep_frame": 35,
+      "vmax_final_cm_s": 49.11986836294825,
+      "substeps": 466,
+      "peak_rho_kg_m3": 2122.0146484375,
+      "cfl_ratio_acoustic": 6.207070491874347,
+      "cfl_ratio_advection": 2.656477098854534,
+      "cfl_ratio_acceleration": 2.064597632590737,
+      "cfl_ratio_viscosity": 0.00012500000302679835,
+      "doc_reference": {
+        "remaining_active": 37,
+        "substeps": 467,
+        "vmax_m_s": 0.71409,
+        "acoustic": 6.2071,
+        "advection": 1.3134,
+        "acceleration": 2.0646,
+        "viscosity": 0.000125,
+        "peak_rho": 2122.015
+      },
+      "note": "float reduction order differs from UE; peak rho/acoustic/accel/viscosity match doc, remaining 47 vs doc 37 and advection ratio differ; qualifies non-settling + CFL violation"
+    },
+    "R4_power_defect": {
+      "fixture": "two grains r=2/4cm m=.008/.064kg d=2.5cm v=30/-10 cm/s; SI double",
+      "game_R0_power_defect_W": -171.40384658909923,
+      "spf_C1_power_defect_W": -3.552713678800501e-15,
+      "spf_doc_legacy_power_residual_relative": 0.00014,
+      "failure_threshold": "consistent barotropic model requires instantaneous power identity ~0"
+    },
+    "R5_topology_energy_jump": {
+      "fixture": "coarse block 4/4, merge(0,1), split(0, seed 13)",
+      "Uc_original_J": 2.253649680053699,
+      "Uc_after_merge_J": 2.27503284053928,
+      "delta_merge_J": 0.021383160485580976,
+      "Uc_after_split_J": 2.2604326877440566,
+      "delta_split_J": -0.014600152795223309,
+      "doc_reference": {
+        "Uc_original_J": 2.253649,
+        "Uc_after_merge_J": 2.275032,
+        "Uc_after_split_J_UE_seed13": 2.343095,
+        "compensation_J": 0.0
+      },
+      "note": "split direction uses numpy RNG, not UE FRandomStream; delta_U nonzero either way"
+    }
+  },
+  "blockers": [
+    {
+      "id": "SPH-B1",
+      "category": "discretization",
+      "title": "Mixed-resolution density/pressure/spurious acceleration",
+      "reproducer": "R1_mixed_resolution",
+      "owner_decision_required": true,
+      "status": "OPEN_BLOCKER",
+      "options": [
+        {
+          "id": "OPT-M1",
+          "name": "Adopt SPF C1 symmetric pair-support force inside uniform patches",
+          "physical_basis": "exact discrete gradient of U for fixed H; power identity cancels; still R0-like density estimator",
+          "code_impact": "WaterSphCore.cpp StepForces coefficient; SPF candidate code only, no production port",
+          "cost": "same one gradient per interacting pair, ~2 flops/pair; UE re-baseline of all pressure tests required",
+          "risk": "does not fix mixed-interface density jump (SPF C1 FAIL: 0.5128 rho0, 17.137 B); changes force values",
+          "decision": "owner SPH-PRESSURE-ENERGY-1"
+        },
+        {
+          "id": "OPT-M2",
+          "name": "Adopt SPF C2 uniform-patch policy + explicit refusal of overlapping mixed supports",
+          "physical_basis": "same-resolution interacting patch only; refuse MIXED_RESOLUTION_UNSUPPORTED before physics publication; M/P/L exact on uniform split/merge, report delta_U/pressure jump",
+          "code_impact": "policy guard in density/force step, split/merge/wake transitions, scheduler refusal path; production integration not started",
+          "cost": "pair check + transition check (~O(pairs) bool), forecast/interval optional; requires Game tests/behavior changes",
+          "risk": "changes allowed state space; cannot mix wake/coarsen resolutions in place; no physical cutting/thermal law modeled",
+          "decision": "owner/Codex architecture; SPF C2 is verified reference only"
+        },
+        {
+          "id": "OPT-M3",
+          "name": "Research grad-h / truly resolution-consistent SPH formulation",
+          "physical_basis": "consistent dp/dh term and kernel normalization; not established by SPF",
+          "code_impact": "new model; outside preflight mandate",
+          "cost": "high (research + implementation + validation)",
+          "risk": "no accepted candidate; do not start",
+          "decision": "defer"
+        },
+        {
+          "id": "OPT-M4",
+          "name": "Keep R0 baseline, diagnostics only",
+          "physical_basis": "no change",
+          "code_impact": "none",
+          "cost": "0",
+          "risk": "non-conservative formulation and mixed interface defect remain; no physical candidate claim",
+          "decision": "baseline only; production stepping stays OFF"
+        }
+      ]
+    },
+    {
+      "id": "SPH-B2",
+      "category": "integrator/step-control",
+      "title": "CFL under-resolved on mixed support and long frames",
+      "reproducer": "R2_cfl_world + R3_rest_column",
+      "owner_decision_required": true,
+      "status": "OPEN_BLOCKER",
+      "options": [
+        {
+          "id": "OPT-C1",
+          "name": "Local per-substep CFL scheduler (SPF Case I style)",
+          "physical_basis": "dt_sub re-evaluated from min support H_min, current c(rho), vmax, amax, nu; SPF local/maxH ratio <=0.8",
+          "code_impact": "Step/CflSubstepCount loop; carry work counters/refusals; adaptive substep count",
+          "cost": "O(N) rescan per substep + more density/force passes; E-world acoustic ratio 2.93 implies ~3x substeps (~9 vs 3); column 6.2 implies ~6x; needs UE perf re-measure",
+          "risk": "frame spikes if not scheduled/budgeted; changes test timing; integrator/step-control owner decision",
+          "decision": "owner (integrator/step control)"
+        },
+        {
+          "id": "OPT-C2",
+          "name": "Narrow CflSubstepCount correction: use H_min and current extrema once per Step",
+          "physical_basis": "min support governs acoustic limit; still conservative once-per-step selection",
+          "code_impact": "replace HMax max with min support in WaterSphCore.cpp:219-230",
+          "cost": "N grows by HMax/HMin (2x on 2/4 cm mixed) plus density/velocity effects; cheaper than OPT-C1",
+          "risk": "still does not re-evaluate during substep / density growth within step; requires UE run to validate",
+          "decision": "owner; possible first bounded fix after decision"
+        },
+        {
+          "id": "OPT-C3",
+          "name": "Reduce global fixed dt",
+          "physical_basis": "uniformly smaller dt",
+          "code_impact": "Params.FixedDtS/production clock",
+          "cost": "up to 4x all steps for 1/240; no local adaptivity",
+          "risk": "does not fix mixed-support worst case; changes global timing",
+          "decision": "not recommended alone"
+        },
+        {
+          "id": "OPT-C4",
+          "name": "Keep diagnostic only; production stepping OFF",
+          "physical_basis": "none",
+          "code_impact": "none",
+          "cost": "0",
+          "risk": "stability not claimed",
+          "decision": "baseline"
+        }
+      ]
+    },
+    {
+      "id": "SPH-B3",
+      "category": "implementation/integrator",
+      "title": "REST non-termination after D2 fix",
+      "reproducer": "R3_rest_column (plus Gate B S2b 600-frame 27-grain bath)",
+      "owner_decision_required": true,
+      "status": "OPEN_BLOCKER",
+      "options": [
+        {
+          "id": "OPT-R1",
+          "name": "Freeze REST gate; keep production stepping OFF until force law/CFL decided",
+          "physical_basis": "unresolved dynamics: vmax 11-71 cm/s > MicroSpeedCmS=1; residual allowance blocks forced sleep",
+          "code_impact": "none",
+          "cost": "0",
+          "risk": "known-red tests remain red",
+          "decision": "recommended preflight baseline"
+        },
+        {
+          "id": "OPT-R2",
+          "name": "Physical dissipation model (proper viscosity with thermal ledger)",
+          "physical_basis": "explicit physical viscous stress converts kinetic energy into audited heat; current mu*10*W*Rel is tuned lump",
+          "code_impact": "StepForces viscosity term + energy/enthalpy ledger + tests",
+          "cost": "new kernel/tests; UE re-baseline; uncertain settling time",
+          "risk": "changes dynamics; needs owner model decision",
+          "decision": "owner SPH-PRESSURE-ENERGY-1"
+        },
+        {
+          "id": "OPT-R3",
+          "name": "Relax sleep criteria / add damping or clamps",
+          "physical_basis": "none — masks instability; forbidden by mandate without energy accounting",
+          "code_impact": "WaterSphCore sleep/damping",
+          "cost": "low code, high integrity risk",
+          "risk": "false green; violates no-hidden-damping rule",
+          "decision": "NOT recommended"
+        },
+        {
+          "id": "OPT-R4",
+          "name": "Increase REST residual allowance / force hydrostatic merge",
+          "physical_basis": "numerical approximation relaxation",
+          "code_impact": "StepSleep bounds",
+          "cost": "low",
+          "risk": "weakens conservation semantics/tolerance; needs owner decision",
+          "decision": "owner tolerance decision"
+        }
+      ]
+    },
+    {
+      "id": "SPH-B4",
+      "category": "model/formulation",
+      "title": "Legacy R0 common-H pair force non-conservative",
+      "reproducer": "R4_power_defect",
+      "owner_decision_required": true,
+      "status": "OPEN_BLOCKER",
+      "options": [
+        {
+          "id": "OPT-F1",
+          "name": "C1 symmetric pair support inside uniform patches (with OPT-M2)",
+          "physical_basis": "exact discrete energy gradient and power identity; SPF measured FD 1.42e-8, expansion 1.157e-6 J",
+          "code_impact": "StepForces coefficient",
+          "cost": "small per-pair; UE re-baseline",
+          "risk": "mixed interface still fails; requires owner decision",
+          "decision": "owner SPH-PRESSURE-ENERGY-1"
+        },
+        {
+          "id": "OPT-F2",
+          "name": "R1 fixed-H variational force (two kernel gradients per pair)",
+          "physical_basis": "variational derivative for fixed per-particle H",
+          "code_impact": "StepForces two grad calls per pair",
+          "cost": "~2x pressure gradient work",
+          "risk": "mixed support still not consistent; variable-h needs grad-h",
+          "decision": "owner"
+        },
+        {
+          "id": "OPT-F3",
+          "name": "Keep R0 baseline",
+          "physical_basis": "none claimed",
+          "code_impact": "none",
+          "cost": "0",
+          "risk": "power defect measured",
+          "decision": "baseline only"
+        }
+      ]
+    },
+    {
+      "id": "SPH-B5",
+      "category": "discretization/semantics",
+      "title": "Merge/Split discrete energy jump uncompensated",
+      "reproducer": "R5_topology_energy_jump",
+      "owner_decision_required": true,
+      "status": "OPEN_BLOCKER",
+      "options": [
+        {
+          "id": "OPT-T1",
+          "name": "Adopt SPF C2 uniform-scope transition rule: report delta_U/pressure jump, compensation=0, not automatic adaptation",
+          "physical_basis": "SPF-SPH-UNIFORM-PATCH-POLICY-1: exact M/P/L; discrete pressure/energy jump is discretization artifact; no invented credit",
+          "code_impact": "Coarsen/Split/Wake transition path + telemetry",
+          "cost": "transition checks + diagnostics",
+          "risk": "cannot hide physical cutting/thermal work; owner needs to accept non-zero jump",
+          "decision": "owner/Codex"
+        },
+        {
+          "id": "OPT-T2",
+          "name": "Add compensation ledger credit",
+          "physical_basis": "would require physical cutting/resolution-change law (NOT_MODELED)",
+          "code_impact": "ledger/energy",
+          "cost": "medium",
+          "risk": "invented conservation credit; SPF explicitly rejects",
+          "decision": "not recommended"
+        },
+        {
+          "id": "OPT-T3",
+          "name": "Keep current merge/split behavior and report delta as diagnostic",
+          "physical_basis": "no change",
+          "code_impact": "none",
+          "cost": "0",
+          "risk": "jump remains unexplained in conservation claim",
+          "decision": "baseline"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "blockers_open": [
+      "SPH-B1",
+      "SPH-B2",
+      "SPH-B3",
+      "SPH-B4",
+      "SPH-B5"
+    ],
+    "production_code_changes": 0,
+    "reason_no_narrow_code_fix": [
+      "Only proven implementation bugs found in Gate A were already fixed before this session (D2 100^5, AM-01 additive volume); re-verified offline.",
+      "Remaining blockers change model/formulation/integrator/tolerances/state-space semantics -> require explicit owner decision per mandate.",
+      "No exclusive UE/UBT slot (LEASE_BLOCKED): any source change would be uncompilable/unverifiable in this session.",
+      "Production SPH stepping stays OFF."
+    ],
+    "handoff_to_codex": "Choose one owner decision bundle: (M2+C1/F1+CFL OPT-C2 local scheduler then UE re-baseline) or keep diagnostics-only. Reproducers R1-R5 are small and executable offline."
+  }
+}

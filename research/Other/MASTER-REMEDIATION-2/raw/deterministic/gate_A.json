@@ -1,0 +1,281 @@
+{
+  "checks": [
+    {
+      "actual": {
+        "crack_mutations": {
+          "fixed_epsf_mesh": {
+            "killed": false
+          },
+          "overdrive_in_Gf": {
+            "killed": false
+          }
+        },
+        "pd_row_verdicts": [
+          "FAIL",
+          "FAIL",
+          "FAIL"
+        ],
+        "returncode": 0,
+        "spacetime_mutation": {
+          "quadrupole_off": {
+            "killed": false
+          }
+        },
+        "summary_status": "PASS"
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "exit 0, PASS, 0/2 crack killed, quadrupole_off survived, PD rows FAIL",
+      "id": "A_old_false_pass_reproduced",
+      "name": "A_old_false_pass_reproduced",
+      "oracle": "old remediation 7016de18 replay in disposable copy",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "B/B_E3_lattice_through_crack_criterion",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [
+          "B/B_E3_lattice_through_crack_criterion"
+        ],
+        "errors": []
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_inject_fail_blocked",
+      "name": "A_control_inject_fail_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "B: missing mandatory check B_HIGH04_real_pd_fracture",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [],
+        "errors": [
+          "B: missing mandatory check B_HIGH04_real_pd_fracture"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_missing_check_blocked",
+      "name": "A_control_missing_check_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "B/B_M01_wrong_denominator: survived mutant | B/B_M01_wrong_denominator",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [
+          "B/B_M01_wrong_denominator"
+        ],
+        "errors": [
+          "B/B_M01_wrong_denominator: survived mutant"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_survived_mutant_blocked",
+      "name": "A_control_survived_mutant_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "B/B_M01_wrong_denominator: invalid mutant (branch not applied)",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [],
+        "errors": [
+          "B/B_M01_wrong_denominator: invalid mutant (branch not applied)"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_invalid_mutant_blocked",
+      "name": "A_control_invalid_mutant_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "B/B_original_E3_spec_restored: NaN/Inf in check values",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [],
+        "errors": [
+          "B/B_original_E3_spec_restored: NaN/Inf in check values"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_nan_blocked",
+      "name": "A_control_nan_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "B: gate execution_status='ERROR' (mandatory not completed) | B: gate errors present: ['RuntimeError: injected']",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [],
+        "errors": [
+          "B: gate execution_status='ERROR' (mandatory not completed)",
+          "B: gate errors present: ['RuntimeError: injected']"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_exception_blocked",
+      "name": "A_control_exception_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "B: stale result run_id 'stale-old-run' != 'mr2-f0852063bf340216'",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [],
+        "errors": [
+          "B: stale result run_id 'stale-old-run' != 'mr2-f0852063bf340216'"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_stale_result_blocked",
+      "name": "A_control_stale_result_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "duplicate gate id A",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [],
+        "errors": [
+          "duplicate gate id A"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_duplicate_id_blocked",
+      "name": "A_control_duplicate_id_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "missing mandatory gate C | G: missing dependency C | H: missing dependency C",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [],
+        "errors": [
+          "missing mandatory gate C",
+          "G: missing dependency C",
+          "H: missing dependency C"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_skipped_mandatory_blocked",
+      "name": "A_control_skipped_mandatory_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "A/A_old_false_pass_reproduced: malformed missing field actual",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [],
+        "errors": [
+          "A/A_old_false_pass_reproduced: malformed missing field actual"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_malformed_blocked",
+      "name": "A_control_malformed_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostics": "D: gate execution_status='NOT_RUN' (mandatory not completed) | D:physical_verdict=NOT_RUN | G: dependency D not PASS | H: dependency D not PASS",
+        "exit_code": 1
+      },
+      "detail": {
+        "criteria_failures": [
+          "D:physical_verdict=NOT_RUN",
+          "G: dependency D not PASS",
+          "H: dependency D not PASS"
+        ],
+        "errors": [
+          "D: gate execution_status='NOT_RUN' (mandatory not completed)"
+        ]
+      },
+      "executed": true,
+      "expected": "nonzero exit + expected diagnostics",
+      "id": "A_control_not_run_blocked",
+      "name": "A_control_not_run_blocked",
+      "oracle": "aggregator fail-closed negative control",
+      "passed": true
+    },
+    {
+      "actual": {
+        "criteria_status": "FAIL",
+        "exit_code": 1,
+        "harness_execution_status": "PASS",
+        "physical_verdict": "PARTIAL"
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "nonzero exit, harness PASS, physical PARTIAL, criteria FAIL",
+      "id": "A_separate_execution_and_physical_verdict",
+      "name": "A_separate_execution_and_physical_verdict",
+      "oracle": "aggregator output separates execution validity from physical verdict",
+      "passed": true
+    },
+    {
+      "actual": {
+        "bad_lint": [],
+        "baseline_exit": 0,
+        "baseline_harness": "PASS"
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "no literal True; baseline exit 0",
+      "id": "A_no_literal_true_or_fictional_checks",
+      "name": "A_no_literal_true_or_fictional_checks",
+      "oracle": "AST lint: no literal True passed=/killed= in gate modules; all-pass control exits 0",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "execution_status": "OK",
+  "gate_id": "A",
+  "mutations": [],
+  "name": "Acceptance harness and fail-closed aggregator (F-AUD-01)",
+  "notes": "Old false PASS reproduced in disposable copy; negative controls audited.",
+  "physical_verdict": "PASS",
+  "run_id": "mr2-f0852063bf340216",
+  "schema": "master-remediation-2.result.v1",
+  "spec_version": "master-remediation-2.spec.v1"
+}

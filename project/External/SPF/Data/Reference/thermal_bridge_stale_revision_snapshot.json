@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "model": {
+    "model_id": "lumped_material_state",
+    "material_id": "Water",
+    "material_revision": {
+      "catalog_source_path": "Game/docs/data/materials.csv",
+      "catalog_path_used": "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\Data\\Materials\\materials.csv",
+      "catalog_row": 999,
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "revision_id": "de595b56cc575e41d6549271fbfd3178204b9417:999"
+    }
+  },
+  "solver": {
+    "solver_id": "adapted_material_profile_enthalpy",
+    "solver_version": "0.1.0",
+    "algorithm": "adapted_material_profile_enthalpy",
+    "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+    "numeric_domain": "float32"
+  },
+  "inputs": {
+    "mass_kg": 1,
+    "initial_temperature_K": 270,
+    "heat_energy_J": 10000
+  },
+  "units": {
+    "mass": "kg",
+    "temperature": "K",
+    "energy": "J",
+    "specific_heat": "J/(kg*K)",
+    "latent_heat": "J/kg",
+    "enthalpy": "J/kg"
+  },
+  "state": {
+    "before": {
+      "temperature_K": 270,
+      "temperature_unit": "K",
+      "phase": "Solid",
+      "solid_fraction": 1,
+      "internal_energy_J": 598590,
+      "enthalpy_J_per_kg": 598590
+    },
+    "after": {
+      "temperature_K": 273,
+      "temperature_unit": "K",
+      "phase": "Solid",
+      "solid_fraction": 0.990431845,
+      "internal_energy_J": 608590,
+      "enthalpy_J_per_kg": 608590
+    }
+  },
+  "energy_ledger": {
+    "internal_energy_before_J": 598590,
+    "requested_heat_J": 10000,
+    "applied_heat_J": 10000,
+    "internal_energy_after_J": 608590,
+    "residual_J": 0,
+    "applied_residual_J": 0,
+    "requested_residual_J": 0,
+    "clamped_heat_J": 0,
+    "energy_conserved": true,
+    "requested_energy_conserved": true,
+    "clamped": false,
+    "ledger_status": "CONSERVED",
+    "signed_energy_input_J": 10000,
+    "unapplied_energy_J": 0,
+    "rejected_energy_J": 0,
+    "rejection_reason": "NONE"
+  },
+  "checksum": {
+    "algorithm": "fnv1a64",
+    "value": "c86a863aaa53e034",
+    "canonical_format": "spf-thermal-snapshot-v1"
+  },
+  "canonicalization": {
+    "format": "spf-thermal-snapshot-v1",
+    "encoding": "utf-8",
+    "field_order": [
+      "model",
+      "material",
+      "row",
+      "solver",
+      "solver_version",
+      "source_commit",
+      "mass",
+      "t0",
+      "heat",
+      "t_before",
+      "e_before",
+      "phase_before",
+      "solid_before",
+      "applied",
+      "t_after",
+      "e_after",
+      "phase_after",
+      "solid_after"
+    ],
+    "numeric_domain": "float32_bits_hex",
+    "checksum_algorithm": "fnv1a64"
+  },
+  "replay": {
+    "policy": "deterministic_recompute_compare_checksum",
+    "state_scope": "lumped_material_state_only",
+    "checksum_covers": [
+      "model",
+      "material_identity",
+      "solver_version",
+      "source_commit",
+      "inputs_float32",
+      "state_before_float32",
+      "state_after_float32",
+      "applied_heat"
+    ],
+    "numeric_domain": "float32",
+    "determinism_scope": "same_solver_build_and_declared_float32_domain_only",
+    "note": "FNV-1a64 is diagnostic change detection for this declared float solver output, not cryptographic integrity or a cross-platform bitwise equality promise."
+  }
+}

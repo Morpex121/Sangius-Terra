@@ -1,0 +1,259 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-INTEGRATION-READINESS-1",
+  "baseline_commit": "7b8a8d79edf616a963dea2d266817f728838c3b2",
+  "status_labels_allowed": [
+    "VERIFIED_SCOPED_NATIVE",
+    "VERIFIED_SCOPED_PYTHON",
+    "REFERENCE_ONLY",
+    "EXPERIMENTAL",
+    "REFUSED",
+    "NOT_RUN",
+    "NOT_MODELED"
+  ],
+  "note": "No universal facade coverage claim. Every row is scoped to the exact tests/evidence linked in manifest.json and the gate reports.",
+  "capabilities": [
+    {
+      "id": "lumped_material_thermal",
+      "title": "Lumped material catalog + enthalpy/phase thermal bridge",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Copper/Water/etc catalog rows via Data/Materials/materials.csv (SHA-256 4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69); single-phase/fusion/boiling enthalpy/phase oracle and native FThermalSession; float32 thermal state view; valid-range refusal no clamp.",
+      "symbols": ["spf::FThermalSession", "spf::InitializeThermalSession", "spf::ApplyThermalEnergy", "spf::BuildThermalSnapshot", "spf::RestoreThermalSession"],
+      "headers": ["Core/include/spf/ThermalMaterial.h", "Core/include/spf/ThermalSnapshot.h", "Core/include/spf/MaterialCsv.h"],
+      "tests": ["Core/tests/test_thermal.cpp", "Core/tests/test_thermal_snapshot.cpp", "Tests/test_thermal_contract.py"],
+      "evidence": ["Evidence/thermal-bridge-parity.json", "Evidence/thermal-bridge-ue.json", "Evidence/spf-coupled-native-state-transactions-1.json"],
+      "limitations": ["No non-Copper native stateful sink selection; coupled/RLC/magnetic transactions hardcode existing Copper sink", "No arbitrary chemistry/Curie/catalyzed reactions"]
+    },
+    {
+      "id": "spatial_thermal_conduction",
+      "title": "Bounded spatial thermal conduction graph (1D slab / small orthogonal 2D, constant-C and verified-cell fixtures)",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Explicit bounded control-volume graph; symmetric explicit G or series geometry; constant-C explicit fixture; existing verified thermal API cells; conservative substeps; uniform equilibrium no-op; native parity and Python journal reference.",
+      "symbols": ["spf::em::SimulateThermalGraph", "spf::em::ConductionTxSession", "spf::em::ThermalGraphProtocol"],
+      "headers": ["Core/include/spf/SpatialThermal.h", "Core/include/spf/StatefulFacade.h"],
+      "tests": ["Core/tests/test_spatial_thermal.cpp", "Core/tests/test_stateful_facade.cpp", "Core/tests/test_integration_contract.cpp", "Tests/test_spatial_thermal.py", "Tests/test_stateful_facade.py", "Tests/test_integration_readiness.py"],
+      "evidence": ["Evidence/spf-spatial-thermal-conduction-1.json", "Evidence/spf-coupled-native-state-transactions-1.json", "Evidence/spf-integration-readiness-1.json"],
+      "limitations": ["Arbitrary FEM/CFD not modeled", "Native stateful transaction is constant-C only; verified-material native stateful conduction is NOT_CLAIMED", "Mixed SPH/heterogeneous transfer refused"]
+    },
+    {
+      "id": "coupled_finite_source_e2_slider",
+      "title": "Finite discharge-only source + translational reluctance E2 slider + Copper thermal sink",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Finite reservoir E_available/E_capacity, constant Voc/Rint, hard i_max/P_terminal_max, L(q)=L0+Lq*q free mechanics, reciprocal force, RK4 conservative substeps, closed ledger compensation 0, Joule heat staged once into Copper sink; prepare/commit/abort, replay/conflict/stale, bounded journal, snapshot/restart; no external field closed claim.",
+      "symbols": ["spf::em::CoupledE2Session", "spf::em::CoupledE2Protocol", "spf::em::StateEnvelope", "spf::em::TxResult"],
+      "headers": ["Core/include/spf/StatefulFacade.h", "Core/include/spf/PublicApi.h"],
+      "tests": ["Core/tests/test_stateful_facade.cpp", "Core/tests/test_integration_contract.cpp", "Core/cli/stateful_facade_driver.cpp", "Tests/test_stateful_facade.py", "Integration/TerraLab/consumer/main.cpp", "Tests/test_integration_readiness.py"],
+      "evidence": ["Evidence/spf-coupled-native-state-transactions-1.json", "Evidence/spf-integration-readiness-1.json"],
+      "limitations": ["Discharge-only forward current/positive terminal power; recharge/regeneration refused", "Prescribed external field closed coupling REFUSED_NOT_CLAIMED", "Battery chemistry/SoC not modeled", "Journal exactly-once bounded to in-process journal window; not restored from snapshot"]
+    },
+    {
+      "id": "rlc_q_i_flux_transaction",
+      "title": "Bounded RC/RL/RLC q/i/flux native transaction with Copper thermal staging",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Exact Gate A RLC kernel wrapped as stateful transaction for constant source/topology; bounded journal/replay/conflict/stale; snapshot roundtrip; Q_coil staged once to Copper sink; underdamped/critical RLC workloads costly and documented.",
+      "symbols": ["spf::em::RlcTxSession", "spf::em::RlcTxProtocol", "spf::em::SimulateRlc"],
+      "headers": ["Core/include/spf/RLC.h", "Core/include/spf/StatefulFacade.h"],
+      "tests": ["Core/tests/test_rlc.cpp", "Core/tests/test_stateful_facade.cpp", "Tests/test_rlc.py", "Tests/test_stateful_facade.py"],
+      "evidence": ["Evidence/spf-em-rlc-dynamics-1.json", "Evidence/spf-coupled-native-state-transactions-1.json"],
+      "limitations": ["Prescribed constant source/topology in transaction wrapper", "No battery chemistry/recharge", "No frame-time guarantee for arbitrary underdamped/critical workloads; E1 scalar safe domain R*dt/L<=2 preserved, defaults unchanged"]
+    },
+    {
+      "id": "magnetic_play_hysteresis_memory_transaction",
+      "title": "Passive Prandtl-Ishlinskii play hysteresis memory native transaction",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Scalar/collinear passive play hysteresis with <=32 play elements, explicit N demag, volume, explicit temperature range fixture, play history memory snapshot/restart, incremental dissipation staged once to Copper sink; cut state transfer refused.",
+      "symbols": ["spf::em::MagneticTxSession", "spf::em::MagneticTxProtocol", "spf::em::SimulateMagneticMaterial"],
+      "headers": ["Core/include/spf/MagneticMaterials.h", "Core/include/spf/StatefulFacade.h"],
+      "tests": ["Core/tests/test_magnetic_materials.cpp", "Core/tests/test_stateful_facade.cpp", "Tests/test_magnetic_materials.py", "Tests/test_stateful_facade.py", "Tests/test_integration_readiness.py"],
+      "evidence": ["Evidence/spf-em-magnetic-material-response-1.json", "Evidence/spf-coupled-native-state-transactions-1.json"],
+      "limitations": ["Catalog magnetic parameters UNKNOWN/refused", "Curie/temperature-dependent free energy/vector/domain/FEM NOT_MODELED", "Cut/representation magnetic state transfer REFUSED"]
+    },
+    {
+      "id": "snapshot_spf_state_v1_roundtrip_restart",
+      "title": "Canonical bounded spf.state.v1 snapshot serialize/parse/restore/restart",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Compact JSON <=65536 bytes; schema/model/state_id/units/finite/bounds validation; corrupt/truncated/unknown/oversized refusal unchanged; physical state + thermal cumulative heat + hysteresis memory roundtrip; continuation deterministic. Snapshot metadata includes journal size/last request/signature but does NOT serialize or restore full journal.",
+      "symbols": ["spf::em::CoupledE2Session::SerializeSnapshot", "spf::em::CoupledE2Session::DeserializeSnapshot", "spf::em::RlcTxSession::SerializeSnapshot", "spf::em::MagneticTxSession::SerializeSnapshot", "spf::em::ConductionTxSession::SerializeSnapshot"],
+      "headers": ["Core/include/spf/StatefulFacade.h", "Core/include/spf/PublicApi.h"],
+      "tests": ["Core/tests/test_stateful_facade.cpp", "Core/tests/test_integration_contract.cpp", "Tests/test_stateful_facade.py", "Tests/test_integration_readiness.py", "Integration/TerraLab/consumer/main.cpp"],
+      "evidence": ["Evidence/spf-coupled-native-state-transactions-1.json", "Evidence/spf-integration-readiness-1.json"],
+      "limitations": ["No schema migration chain; v1 only", "Cross-language raw byte canonicalization not claimed identical (semantic fields parity verified)", "No durable WMS envelope/checkpoint/tombstone; WMS owns durable persistence", "Replay after eviction/restart not recognized; no unbounded exactly-once claim"]
+    },
+    {
+      "id": "python_reference_journals",
+      "title": "Python reference journal/transaction state for thermal graph and coupled facade",
+      "status": "VERIFIED_SCOPED_PYTHON",
+      "scope": "Python reference parity/oracles and Python-only ThermalGraphState/CoupledSession journal/replay/conflict/stale/rollback; not on native critical path; not promoted to native coverage.",
+      "symbols": ["spf.spatial_thermal", "spf.stateful_facade.CoupledSession", "spf.stateful_facade_suite"],
+      "headers": [],
+      "tests": ["Tests/test_spatial_thermal.py", "Tests/test_stateful_facade.py", "Tests/test_integration_readiness.py"],
+      "evidence": ["Evidence/spf-spatial-thermal-conduction-1.json", "Evidence/spf-coupled-native-state-transactions-1.json"],
+      "limitations": ["Python journal is separate scope; does not establish native stateful verified-material conduction", "Python/CLI subprocesses not used by native consumer critical path"]
+    },
+    {
+      "id": "finite_magnet_reference",
+      "title": "Finite prescribed magnet field/pair reference",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Uniformly prescribed cylinder/cuboid field and pair force/torque/energy; near-boundary band refused; no induced response in Gate A of Pack 3.",
+      "symbols": ["spf::em::EvaluateFiniteMagnetField", "spf::em::EvaluateFiniteMagnetPair"],
+      "headers": ["Core/include/spf/FiniteMagnet.h"],
+      "tests": ["Core/tests/test_finite_magnet.cpp", "Tests/test_finite_magnet.py"],
+      "evidence": ["Evidence/spf-em-finite-magnet-reference-1.json"],
+      "limitations": ["Arbitrary geometry/FEM/nonuniform magnetization excluded", "Cut/state transfer refused"]
+    },
+    {
+      "id": "eddy_current_lumped",
+      "title": "Lumped closed-loop eddy/induction heating-braking reference",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "One lumped passive shorted loop, constant L, R>=0, prescribed flux/motion; exact exponential piecewise-constant kernel; spatial eddy NOT_MODELED.",
+      "symbols": ["spf::em::SimulateEddyCurrent"],
+      "headers": ["Core/include/spf/EddyCurrent.h"],
+      "tests": ["Core/tests/test_eddy_current.cpp", "Tests/test_eddy_current.py"],
+      "evidence": ["Evidence/spf-em-eddy-current-1.json", "Evidence/spf-em-pack3-remediation-diagnostic.json"],
+      "limitations": ["Spatial eddy/FEM/skin depth/proximity/magnetic diffusion NOT_MODELED", "No temperature-dependent R(T) feedback", "ngspice NOT_RUN_NOT_INSTALLED"]
+    },
+    {
+      "id": "finite_energy_storage",
+      "title": "Finite discharge-only energy reservoir with R/RC/RL/RLC",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Finite reservoir E_available/E_capacity with constant Voc/Rint, i_max/P_terminal bounds, resistor exact depletion event split or rollback, RC/RL/RLC conservative refusal; battery chemistry/SoC not modeled; recharge/regeneration refused; E2 motor coupling NOT_RUN_NOT_IMPLEMENTED in Pack 4 (coupled E2 facade added separately in Pack 5-7 Gate B).",
+      "symbols": ["spf::em::SimulateFiniteStorage", "spf::em::FiniteStorageProtocol"],
+      "headers": ["Core/include/spf/FiniteStorage.h"],
+      "tests": ["Core/tests/test_finite_storage.cpp", "Tests/test_finite_storage.py"],
+      "evidence": ["Evidence/spf-em-finite-energy-storage-1.json", "Evidence/spf-coupled-native-state-transactions-1.json"],
+      "limitations": ["BATTERY_CHEMISTRY_SOC=NOT_MODELED", "RECHARGE_REGENERATION=NOT_IMPLEMENTED_REFUSED", "Pack 4 native transaction parity NOT_CLAIMED (Pack 5-7 Gate B provides coupled native facade transaction separately)"]
+    },
+    {
+      "id": "electromechanical_e2_reference",
+      "title": "Lumped E2 electromechanical coupling reference (rotation/translation free or prescribed)",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "One lumped loop + one mechanical coordinate augmented RK4; free rotor/slider or prescribed motion; reciprocal force/back-emf; anchored holder reaction; closed ledger.",
+      "symbols": ["spf::em::SimulateElectromechanical", "spf::em::ElectromechanicalProtocol"],
+      "headers": ["Core/include/spf/Electromechanical.h"],
+      "tests": ["Core/tests/test_electromechanical.cpp", "Tests/test_electromechanical.py"],
+      "evidence": ["Evidence/spf-em-electromechanical-coupling-1.json"],
+      "limitations": ["Arbitrary machines/gears/field mesh/saturation/hysteresis excluded", "Finite battery storage belongs to separate model"]
+    },
+    {
+      "id": "induction_e1_reference",
+      "title": "Coupled inductive loops E1 faraday/reciprocity reference",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Lumped linear quasistatic coupled loops, SPD L(t), prescribed external flux/motion; scalar E1 safe domain R*dt/L<=2 preserved; default unchanged.",
+      "symbols": ["spf::em::SimulateInduction"],
+      "headers": ["Core/include/spf/Induction.h"],
+      "tests": ["Core/tests/test_induction.cpp", "Tests/test_induction.py"],
+      "evidence": ["Evidence/spf-em-induction-reference-1.json", "Evidence/spf-em-pack3-remediation-diagnostic.json"],
+      "limitations": ["Safe domain R*dt/L<=2 scalar unforced only; x>2 negative trapezoid oscillation known issue preserved; no all-workloads/frame guarantee"]
+    },
+    {
+      "id": "dc_circuit_electrothermal",
+      "title": "DC passive resistive MNA circuit + existing thermal sink",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Passive linear resistors + ideal DC sources, explicit fixtures, KCL/KVL/power/residual, Joule staged once to verified thermal sink.",
+      "symbols": ["spf::em::SolveDcCircuit"],
+      "headers": ["Core/include/spf/Circuits.h"],
+      "tests": ["Core/tests/test_circuit.cpp", "Tests/test_circuits.py"],
+      "evidence": ["Evidence/spf-dc-circuit-electrothermal-1.json"],
+      "limitations": ["RC optional transient deferred; AC/full Maxwell/arcs/semiconductors/electrochemistry NOT_MODELED", "Catalog electrical properties UNKNOWN for this model"]
+    },
+    {
+      "id": "matter_separation_reference_and_core",
+      "title": "Matter separation SLICE reference + core port; optional homogeneous backend boundary",
+      "status": "VERIFIED_SCOPED_NATIVE",
+      "scope": "Bounded homogeneous convex SLICE reference/core; optional Manifold backend OFF by default EXPERIMENTAL; no physical cutting law claim.",
+      "symbols": ["spf::ComputeCut", "spf::ValidateProposal"],
+      "headers": ["Core/include/spf/MatterSeparation.h"],
+      "tests": ["Core/tests/test_matter_separation.cpp", "Tests/test_matter_separation.py", "Tests/test_matter_separation_core_port.py"],
+      "evidence": ["Evidence/spf-matter-separation-core-port-1.json", "Evidence/spf-matter-separation-backend-adoption-1.json"],
+      "limitations": ["GENERAL_MESH_BACKEND=EXPERIMENTAL", "PHYSICAL_CUTTING_LAW=NOT_MODELED", "Cut magnetic/electrical state transfer REFUSED"]
+    },
+    {
+      "id": "verified_material_conduction_native_stateful",
+      "title": "Verified-material native stateful conduction transaction",
+      "status": "NOT_MODELED",
+      "scope": "NOT_CLAIMED_NATIVE_STATEFUL: Gate A native stateless verified-material graph exists, Python-only ThermalGraphState journal exists; Gate B ConductionTxSession is constant-C only.",
+      "symbols": [],
+      "headers": ["Core/include/spf/SpatialThermal.h", "Core/include/spf/StatefulFacade.h"],
+      "tests": ["Core/tests/test_integration_contract.cpp"],
+      "evidence": ["Evidence/spf-spatial-thermal-conduction-1.json", "Evidence/spf-coupled-native-state-transactions-1.json"],
+      "limitations": ["Do not promote Python journal coverage to native", "Do not claim verified-material native stateful conduction"]
+    },
+    {
+      "id": "prescribed_external_field_closed_coupling",
+      "title": "Prescribed external field closed coupling",
+      "status": "REFUSED",
+      "scope": "REFUSED_NOT_CLAIMED: no closed external-field reservoir; coupled model has no external prescribed field input.",
+      "symbols": ["spf::em::CoupledE2Session"],
+      "headers": ["Core/include/spf/StatefulFacade.h"],
+      "tests": ["Core/tests/test_integration_contract.cpp"],
+      "evidence": ["Evidence/spf-coupled-native-state-transactions-1.json"],
+      "limitations": ["Caller must not infer closed field energy; separate holder/source accounting required for future model"]
+    },
+    {
+      "id": "cut_representation_magnetic_electrical_state_transfer",
+      "title": "Magnetic/electrical state transfer across cuts/representation changes",
+      "status": "REFUSED",
+      "scope": "REFUSED until explicit state-transfer contract exists; cut returns REFUSED_MAGNETIC_STATE_TRANSFER_ON_CUT_NOT_SUPPORTED; no silent loss/reinitialization.",
+      "symbols": ["spf::em::SimulateMagneticMaterial"],
+      "headers": ["Core/include/spf/MagneticMaterials.h"],
+      "tests": ["Core/tests/test_magnetic_materials.cpp", "Core/tests/test_integration_contract.cpp"],
+      "evidence": ["Evidence/spf-em-magnetic-material-response-1.json", "Evidence/spf-integration-readiness-1.json"],
+      "limitations": ["No automatic state transfer on cuts/representation changes; ARS/LOD visual/collision changes must not mutate physical state"]
+    },
+    {
+      "id": "sph_production_and_mixed_resolution",
+      "title": "Production SPH stepping / mixed-resolution SPH / heterogeneous transfer",
+      "status": "NOT_MODELED",
+      "scope": "PRODUCTION_SPH_STEPPING=OFF; MIXED_RESOLUTION_SUPPORT=MIXED_RESOLUTION_UNSUPPORTED; reference-only research preserved.",
+      "symbols": [],
+      "headers": [],
+      "tests": ["Tests/test_sph_mixed_resolution.py", "Tests/test_sph_uniform_patch_policy.py"],
+      "evidence": ["Evidence/sph-mixed-resolution.json", "Evidence/sph-pressure-energy-reference.json"],
+      "limitations": ["No production SPH stepping/AM mixed resolution/heterogeneous transfer; rest-volume/water-2-fix blockers preserved"]
+    },
+    {
+      "id": "chaos_inertia_handoff",
+      "title": "Exact Chaos inertia tensor handoff",
+      "status": "NOT_MODELED",
+      "scope": "CHAOS_INERTIA_MISMATCH_SOLVED=NOT_CLAIMED_DOCUMENTED_CONTRACT_ONLY; principal axes/frame/units conversion documented; required UE oracle open; UE R1 PARTIAL preserved; UE_CORE_RUNTIME_VERIFIED_SCOPED not awarded.",
+      "symbols": ["spf::FRepresentationController"],
+      "headers": ["Core/include/spf/RepresentationMapping.h"],
+      "tests": ["Core/tests/test_integration_contract.cpp"],
+      "evidence": ["Evidence/spf-ue-runtime-validation-1-runtime.json", "Evidence/spf-integration-readiness-1.json"],
+      "limitations": ["Not solved in standalone SPF; needs isolated UE/Chaos readback oracle and owner slot"]
+    },
+    {
+      "id": "sar_contract_v22_and_actuator",
+      "title": "SAR v2.2 publication / actuator grant",
+      "status": "REFUSED",
+      "scope": "No v2.2 publication; SAR_SCHEMA_MATCH=false; SAR_migration=PARTIAL; ACTUATOR_GRANT=NONE_IN_THIS_GATE; automatic_actuator=false; NEW_SPF_PIN=null; 10 owner decisions unresolved.",
+      "symbols": [],
+      "headers": [],
+      "tests": ["Tests/test_integration_readiness.py"],
+      "evidence": ["Integration/SAR/spf-sar-normative-decision-register-2.json", "Evidence/spf-integration-readiness-1.json"],
+      "limitations": ["Advisory budget metadata only; no SAR schema changes; no actuator"]
+    },
+    {
+      "id": "ue_runtime_packaged_integration",
+      "title": "Live UE/Game runtime and packaged acceptance",
+      "status": "NOT_RUN",
+      "scope": "No UE/UBT/editor/GPU-heavy execution or Game/SAR/WMS/ARS/WGS/LOD integration in Gate C; UE R1 PARTIAL_RUNTIME_VERIFIED_SCOPED historical evidence only.",
+      "symbols": [],
+      "headers": [],
+      "tests": ["Tests/test_integration_readiness.py"],
+      "evidence": ["Evidence/spf-ue-runtime-validation-1-runtime.json", "Evidence/spf-integration-readiness-1.json"],
+      "limitations": ["Requires explicit owner slot and separate isolated UE adapter stage; UE_SPEEDUP=NOT_MEASURED"]
+    },
+    {
+      "id": "independent_oracles_ngspice_magpylib",
+      "title": "ngspice / Magpylib independent oracles",
+      "status": "NOT_RUN",
+      "scope": "NOT_RUN_NOT_INSTALLED on this host; existing independent analytic/quadrature/reference oracles used.",
+      "symbols": [],
+      "headers": [],
+      "tests": ["Tests/test_integration_readiness.py"],
+      "evidence": ["Evidence/spf-em-rlc-dynamics-1.json", "Evidence/spf-em-finite-magnet-reference-1.json"],
+      "limitations": ["Not installed; no external oracle claim"]
+    }
+  ]
+}

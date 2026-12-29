@@ -1,0 +1,2077 @@
+{
+ "C1": {
+  "C1a_uniaxial": {
+   "id": "C1a_uniaxial",
+   "status": "PASS",
+   "measured": {
+    "tension_u_rel": 3.187554387107383e-15,
+    "tension_stress_err": 6.705522537231445e-15,
+    "tension_reaction_rel": 3.725290298461914e-15,
+    "compression_u_rel": 3.187554387107383e-15,
+    "compression_stress_err": 6.705522537231445e-15,
+    "compression_reaction_rel": 3.725290298461914e-15,
+    "scale_E_half_rel": 0.0,
+    "scale_sigma_half_rel": 0.0
+   },
+   "tolerance": {
+    "u_rel": 1e-10,
+    "stress_rel": 1e-10,
+    "reaction_rel": 1e-10,
+    "scaling_rel": 1e-12
+   },
+   "oracle": "u_x=sigma/E*x, uy=-nu*sigma/E*y, reaction=-sigma*A; linear scaling E/2->u*2, sigma/2->u/2",
+   "params": {},
+   "evidence": ""
+  },
+  "C1b_cantilever_tets_V1": {
+   "id": "C1b_cantilever_tets_V1",
+   "status": "FAIL",
+   "measured": {
+    "runs": [
+     {
+      "mesh": [
+       4,
+       2,
+       2
+      ],
+      "ntets": 96,
+      "tip": -3.1942346828298882e-06,
+      "abs_tip": 3.1942346828298882e-06,
+      "rel_err_vs_EB": 0.9650630581565481,
+      "rel_err_vs_Timoshenko": 0.965132618582476,
+      "reaction_rel": 1.1858958259836072e-11
+     },
+     {
+      "mesh": [
+       8,
+       2,
+       2
+      ],
+      "ntets": 192,
+      "tip": -1.0529971446799154e-05,
+      "abs_tip": 1.0529971446799154e-05,
+      "rel_err_vs_EB": 0.8848284373006343,
+      "rel_err_vs_Timoshenko": 0.8850577470951794,
+      "reaction_rel": 1.8963675074701315e-11
+     },
+     {
+      "mesh": [
+       16,
+       2,
+       2
+      ],
+      "ntets": 384,
+      "tip": -2.5825295192152878e-05,
+      "abs_tip": 2.5825295192152878e-05,
+      "rel_err_vs_EB": 0.7175358338358278,
+      "rel_err_vs_Timoshenko": 0.7180982278712247,
+      "reaction_rel": 5.2601478728320217e-11
+     }
+    ],
+    "monotone_error_decrease": true,
+    "euler_bernoulli": 9.14285714285714e-05,
+    "timoshenko": 9.16109714285714e-05,
+    "note": "linear tetrahedra exhibit bending locking; V1 tolerance not met at 16x2x2"
+   },
+   "tolerance": {
+    "finest_rel_err_vs_EB": 0.15,
+    "monotone": true
+   },
+   "oracle": "Euler-Bernoulli delta=P L^3/(3EI), Timoshenko + P L/(kappa G A), kappa=5/6",
+   "params": {},
+   "evidence": ""
+  },
+  "C1b_cantilever_beam_V2": {
+   "id": "C1b_cantilever_beam_V2",
+   "status": "PASS",
+   "measured": {
+    "runs": [
+     {
+      "n_el": 4,
+      "tip": -9.161097142857561e-05,
+      "abs_tip": 9.161097142857561e-05,
+      "timoshenko": 9.16109714285714e-05,
+      "rel_err_vs_Timoshenko": 4.600798222976692e-14,
+      "rel_err_vs_EB": 0.0019950000000460277
+     },
+     {
+      "n_el": 8,
+      "tip": -9.161097142854477e-05,
+      "abs_tip": 9.161097142854477e-05,
+      "timoshenko": 9.16109714285714e-05,
+      "rel_err_vs_Timoshenko": 2.906935211623537e-13,
+      "rel_err_vs_EB": 0.0019949999997086547
+     },
+     {
+      "n_el": 16,
+      "tip": -9.161097142864905e-05,
+      "abs_tip": 9.161097142864905e-05,
+      "timoshenko": 9.16109714285714e-05,
+      "rel_err_vs_Timoshenko": 8.476711838474742e-13,
+      "rel_err_vs_EB": 0.0019950000008492905
+     },
+     {
+      "n_el": 32,
+      "tip": -9.161097142838605e-05,
+      "abs_tip": 9.161097142838605e-05,
+      "timoshenko": 9.16109714285714e-05,
+      "rel_err_vs_Timoshenko": 2.02316773303631e-12,
+      "rel_err_vs_EB": 0.001994999997972724
+     }
+    ],
+    "euler_bernoulli": 9.14285714285714e-05,
+    "timoshenko": 9.16109714285714e-05
+   },
+   "tolerance": {
+    "finest_rel_err_vs_Timoshenko": 0.01
+   },
+   "oracle": "Timoshenko beam FE analytic tip deflection",
+   "params": {},
+   "evidence": ""
+  },
+  "C1c_mesh_convergence": {
+   "id": "C1c_mesh_convergence",
+   "status": "PASS",
+   "measured": {
+    "tet_errors": [
+     0.9650630581565481,
+     0.8848284373006343,
+     0.7175358338358278
+    ],
+    "tet_observed_order": 0.21378616529146943,
+    "beam_error_finest": 2.02316773303631e-12
+   },
+   "tolerance": {
+    "monotone_decrease": true,
+    "observed_order": ">0"
+   },
+   "oracle": "observed order p from e ~ h^p over tetra meshes (no pre-set p requirement)",
+   "params": {},
+   "evidence": ""
+  }
+ },
+ "C2": {
+  "C2a_J2_unload": {
+   "id": "C2a_J2_unload",
+   "status": "PASS",
+   "measured": {
+    "peak_stress_Pa": 286695652.1739181,
+    "analytic_peak_stress_Pa": 286695652.17391306,
+    "peak_stress_rel_err": 1.767168342976777e-14,
+    "residual_strain": 0.0018347826086956443,
+    "analytic_plastic_strain": 0.001834782608695653,
+    "residual_strain_rel_err": 4.727327007993666e-15,
+    "alpha_avg": 0.0018347826086956432,
+    "residual_stress_Pa": 2.0651966381671006e-07,
+    "yield_surface_after_Pa": 286695652.1739129,
+    "iters": [
+     [
+      2,
+      true
+     ],
+     [
+      1,
+      true
+     ],
+     [
+      3,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      4,
+      true
+     ],
+     [
+      4,
+      true
+     ]
+    ]
+   },
+   "tolerance": {
+    "residual_strain_rel": 0.0001,
+    "peak_stress_rel": 0.0001
+   },
+   "oracle": "small-strain J2 radial return + isotropic hardening; analytic uniaxial sigma = (E eps + E sy/H)/(1+E/H), p=(sigma-sy)/H",
+   "params": {},
+   "evidence": ""
+  },
+  "C2b_brittle_vs_ductile": {
+   "id": "C2b_brittle_vs_ductile",
+   "status": "PASS",
+   "measured": {
+    "brittle": {
+     "broken": 88,
+     "first_break_step": 783,
+     "strain_at_first_break": 0.004678458768149486,
+     "max_stress_Pa": 102019200.46559282,
+     "E_frac_J": 45872.059064495515,
+     "E_plast_J": 0.0,
+     "drift_rel": 5.731964928860361e-06,
+     "steps": 5021,
+     "wall_s": 2.600805199937895
+    },
+    "ductile_load_unload": {
+     "broken": 0,
+     "residual_strain": 0.004853228779625601,
+     "E_plast_J": 37974.79388562332,
+     "E_frac_J": 0.0,
+     "max_stress_Pa": 179392106.3821169,
+     "drift_rel": -2.517708770547663e-07,
+     "final_stress_Pa": -128876.31854105627,
+     "plastic_sp_max": 0.08215122482778907,
+     "steps": 6657,
+     "wall_s": 4.420485300011933
+    },
+    "ductile_to_failure": {
+     "broken": 64,
+     "E_plast_J": 571494.2341147305,
+     "E_frac_J": 29542.280363084334,
+     "diss_total_J": 601036.5144778148,
+     "max_stress_Pa": 224040581.22530642,
+     "max_strain": 0.059750431266047954,
+     "drift_rel": 3.680385819820635e-07,
+     "steps": 8034,
+     "wall_s": 6.864883899921551
+    },
+    "brittle_diss_total_J": 45872.059064495515,
+    "ductile_diss_exceeds_brittle": true,
+    "curves": {
+     "brittle": [
+      [
+       0.0005975043126660307,
+       45024944.85443824
+      ],
+      [
+       0.0011950086253320613,
+       64781433.42673603
+      ],
+      [
+       0.001792512937998092,
+       69507020.86386555
+      ],
+      [
+       0.0023900172506641226,
+       66860488.442160636
+      ],
+      [
+       0.0029875215633301533,
+       56398971.17026276
+      ],
+      [
+       0.003585025875996184,
+       41767593.59862054
+      ],
+      [
+       0.004182530188662215,
+       33128344.81624691
+      ],
+      [
+       0.004780034501328245,
+       33371140.47939423
+      ],
+      [
+       0.005377538813994276,
+       43250014.392367415
+      ],
+      [
+       0.005975043126660307,
+       60790300.1346853
+      ],
+      [
+       0.006572547439326337,
+       80017403.27047941
+      ],
+      [
+       0.007170051751992368,
+       98811432.41195601
+      ],
+      [
+       0.0077675560646583985,
+       102019200.46559282
+      ],
+      [
+       0.00836506037732443,
+       101214838.92789565
+      ],
+      [
+       0.00896256468999046,
+       94443976.18745516
+      ],
+      [
+       0.00956006900265649,
+       69243381.78717051
+      ],
+      [
+       0.010157573315322521,
+       59119190.092652656
+      ],
+      [
+       0.010755077627988552,
+       58112094.28359454
+      ],
+      [
+       0.011352581940654582,
+       48439901.80119589
+      ],
+      [
+       0.011950086253320613,
+       49830258.11991309
+      ],
+      [
+       0.012547590565986644,
+       39741661.163753025
+      ],
+      [
+       0.013145094878652674,
+       35888838.280051045
+      ],
+      [
+       0.013742599191318705,
+       29400994.349613525
+      ],
+      [
+       0.014340103503984736,
+       29532826.594114915
+      ],
+      [
+       0.014937607816650766,
+       14973459.758962242
+      ],
+      [
+       0.015535112129316797,
+       12132317.973202525
+      ],
+      [
+       0.016132616441982828,
+       7276166.546192889
+      ],
+      [
+       0.01673012075464886,
+       6077200.50827656
+      ],
+      [
+       0.01732762506731489,
+       5667338.236028051
+      ],
+      [
+       0.01792512937998092,
+       4040472.162333326
+      ],
+      [
+       0.01852263369264695,
+       2533569.3433210147
+      ],
+      [
+       0.01912013800531298,
+       889345.7210113517
+      ],
+      [
+       0.01971764231797901,
+       481876.97654058767
+      ],
+      [
+       0.020315146630645042,
+       58778.7199434503
+      ],
+      [
+       0.020912650943311073,
+       -395087.67548397236
+      ],
+      [
+       0.021510155255977104,
+       -960028.1843101676
+      ],
+      [
+       0.022107659568643134,
+       -1798107.5595574563
+      ],
+      [
+       0.022705163881309165,
+       -2018302.0672359865
+      ],
+      [
+       0.023302668193975196,
+       -2412354.648121312
+      ],
+      [
+       0.023900172506641226,
+       -1859693.7400217107
+      ],
+      [
+       0.024497676819307257,
+       -1709317.4783164542
+      ],
+      [
+       0.025095181131973288,
+       -1395667.6995196473
+      ],
+      [
+       0.025692685444639318,
+       -1129314.9166276355
+      ],
+      [
+       0.02629018975730535,
+       33081.29316324143
+      ],
+      [
+       0.02688769406997138,
+       1003208.051622017
+      ],
+      [
+       0.02748519838263741,
+       2064967.1910904085
+      ],
+      [
+       0.02808270269530344,
+       2885986.781208286
+      ],
+      [
+       0.02868020700796947,
+       3282270.8051495855
+      ],
+      [
+       0.029277711320635502,
+       3587308.8386084647
+      ],
+      [
+       0.029875215633301533,
+       1664994.1305306219
+      ]
+     ],
+     "ductile_unload": [
+      [
+       0.0011950086253320613,
+       64781433.42673603
+      ],
+      [
+       0.0023900172506641226,
+       66860488.442160636
+      ],
+      [
+       0.003585025875996184,
+       41767593.59862054
+      ],
+      [
+       0.004780034501328245,
+       33371140.47939423
+      ],
+      [
+       0.005975043126660307,
+       60794444.825643614
+      ],
+      [
+       0.007170051751992368,
+       109083204.09771538
+      ],
+      [
+       0.00836506037732443,
+       145265967.27201664
+      ],
+      [
+       0.00956006900265649,
+       140303581.45125744
+      ],
+      [
+       0.010755077627988552,
+       130497417.806309
+      ],
+      [
+       0.011950086253320613,
+       136705316.4378165
+      ],
+      [
+       0.013145094878652674,
+       148103140.1020211
+      ],
+      [
+       0.014340103503984736,
+       158917977.8862619
+      ],
+      [
+       0.015463321986147471,
+       174320215.7546194
+      ],
+      [
+       0.015978968207975286,
+       179392106.3821169
+      ],
+      [
+       0.015777609254608027,
+       154923051.4149631
+      ],
+      [
+       0.015181090824057941,
+       134704924.4872458
+      ],
+      [
+       0.01458358651139191,
+       144987488.10016933
+      ],
+      [
+       0.01398608219872588,
+       155722873.53101155
+      ],
+      [
+       0.01338857788605985,
+       157073762.45518184
+      ],
+      [
+       0.012791073573393819,
+       140480657.8631547
+      ],
+      [
+       0.012193569260727788,
+       109370039.41366944
+      ],
+      [
+       0.011596064948061757,
+       89521709.09287375
+      ],
+      [
+       0.010998560635395727,
+       101110490.64217833
+      ],
+      [
+       0.010401056322729696,
+       121875142.26292096
+      ],
+      [
+       0.009803552010063665,
+       111047826.4520851
+      ],
+      [
+       0.009206047697397635,
+       96973577.36706407
+      ],
+      [
+       0.008608543384731604,
+       51466322.65714214
+      ],
+      [
+       0.008011039072065573,
+       33001236.126226146
+      ],
+      [
+       0.007413534759399543,
+       41579776.16274406
+      ],
+      [
+       0.006816030446733512,
+       65446773.74077548
+      ],
+      [
+       0.006218526134067481,
+       54884723.969975606
+      ],
+      [
+       0.005621021821401451,
+       22180835.230108753
+      ],
+      [
+       0.00502351750873542,
+       8020759.514801361
+      ]
+     ],
+     "ductile_failure": [
+      [
+       0.0014937607816511989,
+       81031147.7406708
+      ],
+      [
+       0.0029875215633023977,
+       83583469.81459354
+      ],
+      [
+       0.0044812823449535966,
+       52164214.89601861
+      ],
+      [
+       0.005975043126604795,
+       41757167.12225527
+      ],
+      [
+       0.007468803908255994,
+       75756693.92016113
+      ],
+      [
+       0.008962564689907193,
+       132217555.36071576
+      ],
+      [
+       0.010456325471558392,
+       171313719.36189
+      ],
+      [
+       0.01195008625320959,
+       166738118.66148436
+      ],
+      [
+       0.01344384703486079,
+       161717334.21280006
+      ],
+      [
+       0.014937607816511989,
+       164352530.68361986
+      ],
+      [
+       0.016431368598163187,
+       171287659.52569965
+      ],
+      [
+       0.017925129379814386,
+       172664639.07905805
+      ],
+      [
+       0.019418890161465585,
+       181932408.8900669
+      ],
+      [
+       0.020912650943116784,
+       197385952.5877663
+      ],
+      [
+       0.022406411724767983,
+       213702406.65934008
+      ],
+      [
+       0.02390017250641918,
+       222348985.27957225
+      ],
+      [
+       0.02539393328807038,
+       224040581.22530642
+      ],
+      [
+       0.02688769406972158,
+       220754100.11981714
+      ],
+      [
+       0.028381454851372778,
+       217707722.22828585
+      ],
+      [
+       0.029875215633023977,
+       211409214.35914955
+      ],
+      [
+       0.031368976414675176,
+       192527643.35298395
+      ],
+      [
+       0.032862737196326375,
+       199098375.21874508
+      ],
+      [
+       0.034356497977977574,
+       198207825.22077096
+      ],
+      [
+       0.03585025875962877,
+       196662376.05875182
+      ],
+      [
+       0.03734401954127997,
+       193435946.73618266
+      ],
+      [
+       0.03883778032293117,
+       185127623.4886492
+      ],
+      [
+       0.04033154110458237,
+       183166850.4482995
+      ],
+      [
+       0.04182530188623357,
+       177007195.03137034
+      ],
+      [
+       0.04331906266788477,
+       180644091.18716803
+      ],
+      [
+       0.044812823449535966,
+       188588754.00852495
+      ],
+      [
+       0.046306584231187164,
+       189255687.53298798
+      ],
+      [
+       0.04780034501283836,
+       181483677.78272358
+      ],
+      [
+       0.04929410579448956,
+       170317107.65285364
+      ],
+      [
+       0.05078786657614076,
+       164048801.48608845
+      ],
+      [
+       0.05228162735779196,
+       157918514.57591555
+      ],
+      [
+       0.05377538813944316,
+       150363389.12128398
+      ],
+      [
+       0.05526914892109436,
+       144602035.6979562
+      ],
+      [
+       0.056762909702745556,
+       142477039.96591625
+      ],
+      [
+       0.058256670484396755,
+       129452837.35519354
+      ],
+      [
+       0.059750431266047954,
+       108759889.04217455
+      ]
+     ]
+    }
+   },
+   "tolerance": {
+    "energy_ledger_rel": 1e-05,
+    "brittle_fails_before_ductile_load_strain": true,
+    "ductile_residual_strain>0": true,
+    "ductile_diss>brittle_diss": true
+   },
+   "oracle": "PMB brittle (s_c=0.02, no plastic) vs ductile (s_y=0.02, s_b=0.12); energy ledger W=ΔK+ΔU+Ep+Ef",
+   "params": {},
+   "evidence": ""
+  },
+  "C2c_fracture_energy_discretization": {
+   "id": "C2c_fracture_energy_discretization",
+   "status": "PASS",
+   "measured": {
+    "runs": [
+     {
+      "dx": 0.04,
+      "delta_over_dx": 3.0,
+      "delta": 0.12,
+      "N": 63,
+      "bonds": 660,
+      "broken": 43,
+      "E_frac_J": 54706.46567083018,
+      "G_f_J_per_m2": 547064.6567083017,
+      "drift_rel": 4.449835925158107e-06,
+      "irreversible": true,
+      "steps": 3019
+     },
+     {
+      "dx": 0.025,
+      "delta_over_dx": 3.0,
+      "delta": 0.07500000000000001,
+      "N": 165,
+      "bonds": 2157,
+      "broken": 88,
+      "E_frac_J": 45872.059064495515,
+      "G_f_J_per_m2": 458720.5906449551,
+      "drift_rel": 5.731964928860361e-06,
+      "irreversible": true,
+      "steps": 5021
+     },
+     {
+      "dx": 0.02,
+      "delta_over_dx": 3.0,
+      "delta": 0.06,
+      "N": 246,
+      "bonds": 3406,
+      "broken": 116,
+      "E_frac_J": 39017.91026080197,
+      "G_f_J_per_m2": 390179.10260801966,
+      "drift_rel": 4.87800466358504e-06,
+      "irreversible": true,
+      "steps": 6277
+     },
+     {
+      "dx": 0.02,
+      "delta_over_dx": 5.0,
+      "delta": 0.1,
+      "N": 246,
+      "bonds": 7278,
+      "broken": 262,
+      "E_frac_J": 33780.893471037285,
+      "G_f_J_per_m2": 337808.9347103728,
+      "drift_rel": 1.8671422759052936e-06,
+      "irreversible": true,
+      "steps": 4129
+     }
+    ],
+    "G_f_spread_rel": 0.33715521625885503
+   },
+   "tolerance": {
+    "energy_ledger_rel": 1e-05,
+    "irreversible": true,
+    "G_f>0": true,
+    "G_f_discretization_dependence": "measured and reported, no threshold"
+   },
+   "oracle": "PMB critical-stretch fracture energy G_f = E_frac_new / (ligament*thickness)",
+   "params": {},
+   "evidence": ""
+  }
+ },
+ "C3": {
+  "C3a_three_supports": {
+   "id": "C3a_three_supports",
+   "status": "PASS",
+   "measured": {
+    "stable": true,
+    "cond": 60.403401751039375,
+    "reactions": {
+     "0": [
+      -1.0913936421275139e-11,
+      43381.28616086664
+     ],
+     "2": [
+      -7.2546534164749356e-12,
+      113237.42767826671
+     ],
+     "4": [
+      3.637978807091713e-12,
+      43381.286160866635
+     ]
+    },
+    "sum_Ry": 200000.0,
+    "moment_residual": 0.0,
+    "symmetry_diff": 7.275957614183426e-12,
+    "symmetry_rel": 1.6772111336677972e-16,
+    "max_u": 0.00030907796995906315,
+    "independent_assembly_max_diff": 0.0
+   },
+   "tolerance": {
+    "sum_Ry_rel": 1e-09,
+    "moment_rel": 1e-09,
+    "symmetry_rel": 1e-09,
+    "indep_assembly": 1e-08
+   },
+   "oracle": "sum Ry=P_total, sum M=0, symmetry; independent dense assembly",
+   "params": {},
+   "evidence": ""
+  },
+  "C3b_remove_middle_support": {
+   "id": "C3b_remove_middle_support",
+   "status": "PASS",
+   "measured": {
+    "stable": true,
+    "cond": 112.9495227663944,
+    "reactions": {
+     "0": [
+      -5.820766091346741e-11,
+      100000.0
+     ],
+     "4": [
+      0.0,
+      99999.99999999994
+     ]
+    },
+    "sum_Ry": 199999.99999999994,
+    "moment_residual": -4.656612873077393e-10,
+    "max_u": 0.0008658976002739033,
+    "max_u_ratio_vs_three_supports": 2.801550690877742
+   },
+   "tolerance": {
+    "stable": true,
+    "sum_Ry_rel": 1e-09,
+    "moment_rel": 1e-09
+   },
+   "oracle": "alternate load path through chords/diagonals; support reactions redistributed",
+   "params": {},
+   "evidence": ""
+  },
+  "C3c_negative_control": {
+   "id": "C3c_negative_control",
+   "status": "PASS",
+   "measured": {
+    "chosen_link": "diagB1",
+    "intact_three_supports_remove_chosen": {
+     "stable": true,
+     "max_u_rel_change": 0.3801706103301343
+    },
+    "post_middle_support_removal_remove_chosen": {
+     "stable": true,
+     "max_u_rel_change": 0.02557096101017832
+    },
+    "single_link_removal_sweep_intact": {
+     "n_links": 21,
+     "all_stable": true,
+     "min_rel_change": 0.07618003311635375,
+     "max_rel_change": 0.824629370749269,
+     "details": [
+      {
+       "tag": "bot0",
+       "stable": true,
+       "max_u_rel_change": 0.2106378317221573
+      },
+      {
+       "tag": "top0",
+       "stable": true,
+       "max_u_rel_change": 0.5473027615011559
+      },
+      {
+       "tag": "bot1",
+       "stable": true,
+       "max_u_rel_change": 0.08072148044752
+      },
+      {
+       "tag": "top1",
+       "stable": true,
+       "max_u_rel_change": 0.07618003311635392
+      },
+      {
+       "tag": "bot2",
+       "stable": true,
+       "max_u_rel_change": 0.08072148044752037
+      },
+      {
+       "tag": "top2",
+       "stable": true,
+       "max_u_rel_change": 0.07618003311635375
+      },
+      {
+       "tag": "bot3",
+       "stable": true,
+       "max_u_rel_change": 0.21063783172215556
+      },
+      {
+       "tag": "top3",
+       "stable": true,
+       "max_u_rel_change": 0.3995348488722196
+      },
+      {
+       "tag": "vert0",
+       "stable": true,
+       "max_u_rel_change": 0.5294144770440536
+      },
+      {
+       "tag": "vert1",
+       "stable": true,
+       "max_u_rel_change": 0.824629370749269
+      },
+      {
+       "tag": "vert2",
+       "stable": true,
+       "max_u_rel_change": 0.6925750523130495
+      },
+      {
+       "tag": "vert3",
+       "stable": true,
+       "max_u_rel_change": 0.824629370749269
+      },
+      {
+       "tag": "vert4",
+       "stable": true,
+       "max_u_rel_change": 0.5294144770440525
+      },
+      {
+       "tag": "diagA0",
+       "stable": true,
+       "max_u_rel_change": 0.21063783172215572
+      },
+      {
+       "tag": "diagB0",
+       "stable": true,
+       "max_u_rel_change": 0.3995348488722196
+      },
+      {
+       "tag": "diagA1",
+       "stable": true,
+       "max_u_rel_change": 0.4909746680518619
+      },
+      {
+       "tag": "diagB1",
+       "stable": true,
+       "max_u_rel_change": 0.3801706103301343
+      },
+      {
+       "tag": "diagA2",
+       "stable": true,
+       "max_u_rel_change": 0.3801706103301348
+      },
+      {
+       "tag": "diagB2",
+       "stable": true,
+       "max_u_rel_change": 0.49097466805186313
+      },
+      {
+       "tag": "diagA3",
+       "stable": true,
+       "max_u_rel_change": 0.3995348488722194
+      },
+      {
+       "tag": "diagB3",
+       "stable": true,
+       "max_u_rel_change": 0.21063783172215572
+      }
+     ]
+    },
+    "determinate_triangle": {
+     "intact_stable": true,
+     "after_removing_one_bar_stable": false,
+     "rank": 2,
+     "n_free": 3
+    }
+   },
+   "tolerance": {
+    "post_support_removal_chosen_rel_change": 0.25,
+    "all_single_removals_stable": true,
+    "determinate_removal_detected": true
+   },
+   "oracle": "negative control: removing one redundant link keeps full-rank stability; all single removals swept",
+   "params": {},
+   "evidence": ""
+  },
+  "C3d_cascade": {
+   "id": "C3d_cascade",
+   "status": "PASS",
+   "measured": {
+    "failures": [
+     {
+      "P_total": 2250000.0,
+      "tag": "diagA0",
+      "stress_Pa": 201281514.00577983,
+      "stress_limit_Pa": 200000000.0,
+      "i": 0,
+      "j": 6
+     },
+     {
+      "P_total": 2250000.0,
+      "tag": "diagB0",
+      "stress_Pa": 397747564.4174328,
+      "stress_limit_Pa": 200000000.0,
+      "i": 1,
+      "j": 5
+     }
+    ],
+    "n_failures": 2,
+    "collapse": {
+     "P_total": 2250000.0,
+     "reason": "mechanism",
+     "rank": 16,
+     "n_free": 17,
+     "cond": 1.8671612292870484e+16
+    },
+    "load_ramp_step_N": 25000.0,
+    "strength_Pa": 200000000.0
+   },
+   "tolerance": {
+    "n_failures>=2": true,
+    "all_failures_over_limit": true,
+    "collapse_documented": true
+   },
+   "oracle": "ramp load, remove overstressed member, re-solve; mechanism detected when stiffness rank deficient",
+   "params": {},
+   "evidence": ""
+  }
+ },
+ "C4": {
+  "C4a_free_expansion": {
+   "id": "C4a_free_expansion",
+   "status": "PASS",
+   "measured": {
+    "u_rel_err": 2.4512396943150534e-15,
+    "max_stress_over_EaDT": 3.9237514924479715e-15
+   },
+   "tolerance": {
+    "u_rel": 1e-09,
+    "stress_rel": 1e-08
+   },
+   "oracle": "u=alpha*dT*x, stress=0",
+   "params": {},
+   "evidence": ""
+  },
+  "C4b_constrained_bar": {
+   "id": "C4b_constrained_bar",
+   "status": "PASS",
+   "measured": {
+    "sigma_xx_mean_Pa": -160999999.99999994,
+    "expected_Pa": -161000000.0,
+    "rel_err": 3.7021518494031445e-16,
+    "max_lateral_or_shear_over_scale": 2.835442098687164e-15
+   },
+   "tolerance": {
+    "sigma_rel": 1e-07,
+    "lateral_rel": 1e-07
+   },
+   "oracle": "sigma_xx=-E*alpha*dT, sigma_yy=sigma_zz=0",
+   "params": {},
+   "evidence": ""
+  },
+  "C4c_fully_constrained": {
+   "id": "C4c_fully_constrained",
+   "status": "PASS",
+   "measured": {
+    "sigma_diag_Pa": [
+     -473529411.76470584,
+     -473529411.76470584,
+     -473529411.76470584
+    ],
+    "expected_Pa": -473529411.7647059,
+    "rel_err": 1.2587316287970692e-16,
+    "max_offdiag_Pa": 0.0
+   },
+   "tolerance": {
+    "sigma_rel": 1e-08
+   },
+   "oracle": "sigma_ii=-E*alpha*dT/(1-2nu)",
+   "params": {},
+   "evidence": ""
+  },
+  "C4d_linear_gradient_fixed": {
+   "id": "C4d_linear_gradient_fixed",
+   "status": "PASS",
+   "measured": {
+    "volume_mean_sigma_xx_Pa": -80499999.99999997,
+    "oracle_-E_alpha_mean_dT_Pa": -80500000.0,
+    "mean_rel_err": 3.7021518494031445e-16,
+    "mean_dT_K": 50.0,
+    "local_element_spread_over_mean": 0.16094864414040735,
+    "sigma_range_Pa": [
+     -86978182.92665137,
+     -74021817.07334858
+    ],
+    "note": "SPEC V3: equilibrium with both ends fixed requires constant axial resultant; V1 pointwise oracle -E*alpha*dT(x) was incompatible with equilibrium; V1 result kept in report (mean matched, pointwise spread 0.08)"
+   },
+   "tolerance": {
+    "volume_mean_sigma_rel": 1e-09,
+    "local_spread": "measured and reported (mesh-dependent, not a pass threshold)"
+   },
+   "oracle": "global axial equilibrium: volume-mean sigma_xx = -E*alpha*volume-mean dT",
+   "params": {},
+   "evidence": ""
+  },
+  "C4e_thermal_shock": {
+   "id": "C4e_thermal_shock",
+   "status": "PASS",
+   "measured": {
+    "L2_rel_err_vs_erfc": 0.00019465963503885393,
+    "T_surface_K": 393.15,
+    "T_back_K": 293.1500088771751,
+    "Fo_t2s": 0.016460905349794237,
+    "thermal_diffusivity_m2s": 8.23045267489712e-05,
+    "sigma_surface_plane_stress_Pa": -240298507.4626866,
+    "profile_x": [
+     0.0,
+     0.004,
+     0.008,
+     0.012,
+     0.016,
+     0.02,
+     0.024,
+     0.028,
+     0.032,
+     0.036000000000000004,
+     0.04,
+     0.044,
+     0.048,
+     0.052000000000000005,
+     0.056,
+     0.06,
+     0.064,
+     0.068,
+     0.07200000000000001,
+     0.076,
+     0.08,
+     0.084,
+     0.088,
+     0.092,
+     0.096,
+     0.1
+    ],
+    "profile_T_K": [
+     393.15,
+     375.6838229265047,
+     359.04667307042934,
+     343.95102076813305,
+     330.903189896812,
+     320.15907802875086,
+     311.7297809262269,
+     305.428133082125,
+     300.93838111498553,
+     297.88929599635355,
+     295.91515120754974,
+     294.69632034100215,
+     293.9785843012478,
+     293.5753535773381,
+     293.35916678567196,
+     293.24852515455154,
+     293.19445511114503,
+     293.1692153217401,
+     293.1579574950047,
+     293.15315774581285,
+     293.1512009820983,
+     293.15043789491654,
+     293.1501531683586,
+     293.150051645884,
+     293.1500176241328,
+     293.1500088771751
+    ],
+    "profile_T_erfc_K": [
+     393.15,
+     375.7017533914071,
+     359.07794905406763,
+     343.98800415182825,
+     330.9376151545276,
+     320.184414065478,
+     311.74270258370655,
+     305.42874631446705,
+     300.9293852914789,
+     297.8746176466691,
+     295.898633611151,
+     294.68086041149405,
+     293.9658260273669,
+     293.5658216366324,
+     293.35262533159346,
+     293.24436448512074,
+     293.191987593397,
+     293.1678449791721,
+     293.15724256340866,
+     293.15280646669794,
+     293.151038099384,
+     293.15036648669377,
+     293.1501234678914,
+     293.1500396889173,
+     293.15001217173415,
+     293.1500035608793
+    ],
+    "phase_transitions": "NOT_IMPLEMENTED / BLOCKED: no phase-change or water-in-crack model"
+   },
+   "tolerance": {
+    "L2_rel": 0.005,
+    "sigma_rel": 1e-06
+   },
+   "oracle": "semi-infinite erfc(x/(2 sqrt(a t))); surface biaxial stress -E alpha dT/(1-nu)",
+   "params": {},
+   "evidence": ""
+  },
+  "C4_phase_and_water": {
+   "id": "C4_phase_and_water",
+   "status": "BLOCKED",
+   "measured": {
+    "gap": "No phase-transition/enthalpy/freezing or water-in-crack coupling in structural prototype"
+   },
+   "tolerance": {},
+   "oracle": "cannot be claimed without model",
+   "params": {},
+   "evidence": ""
+  }
+ },
+ "C5": {
+  "C5a_headon_restitution": {
+   "id": "C5a_headon_restitution",
+   "status": "PASS",
+   "measured": {
+    "momentum_before": [
+     7.0,
+     0.0
+    ],
+    "momentum_after": [
+     7.0,
+     0.0
+    ],
+    "momentum_rel_err": 0.0,
+    "vrel_ratio": -0.7999999999999999,
+    "e": 0.8,
+    "dKE_measured_J": -7.680000000000003,
+    "dKE_analytic_J": -7.680000000000003,
+    "dKE_rel_err": 0.0,
+    "e1_dKE_J": -3.552713678800501e-15,
+    "e0_vrel_after": 4.440892098500626e-16,
+    "e0_dissipated_J": 21.333333333333332,
+    "t_toi_s": 0.225
+   },
+   "tolerance": {
+    "momentum_rel": 1e-12,
+    "vrel": 1e-09,
+    "dKE_rel": 1e-09
+   },
+   "oracle": "head-on restitution: impulse formulas, momentum conservation, dKE=-0.5*mu*(1-e^2)*vrel^2",
+   "params": {},
+   "evidence": ""
+  },
+  "C5b_angular_friction": {
+   "id": "C5b_angular_friction",
+   "status": "PASS",
+   "measured": {
+    "final_vx": 1.3333333333333373,
+    "final_omega": -13.333333333333371,
+    "contact_point_velocity": 0.0,
+    "L_balance_error": -9.575673587391975e-16,
+    "energy_balance_error": 0.0,
+    "dissipated_J": 0.6666666666666587,
+    "KE_initial_J": 2.0,
+    "KE_final_J": 1.3333333333333413
+   },
+   "tolerance": {
+    "omega>0": true,
+    "L_balance": 1e-06,
+    "energy_balance": 1e-06
+   },
+   "oracle": "Coulomb friction impulse creates spin; L change equals floor angular impulse; friction dissipates",
+   "params": {},
+   "evidence": ""
+  },
+  "C5c_fall_bounce_recontact": {
+   "id": "C5c_fall_bounce_recontact",
+   "status": "PASS",
+   "measured": {
+    "n_contacts": 9,
+    "contacts": [
+     {
+      "t": 0.4515236409857302,
+      "v_before": -4.429446918070026,
+      "v_after": 2.6576681508420155,
+      "Jn": 7.087115068912041,
+      "Jt": 0.0,
+      "dKE": -6.278400000000016,
+      "x": 0.0,
+      "w": 0.0
+     },
+     {
+      "t": 0.9933520101686054,
+      "v_before": -2.6576681508420155,
+      "v_after": 1.5946008905052091,
+      "Jn": 4.252269041347225,
+      "Jt": 0.0,
+      "dKE": -2.2602240000000062,
+      "x": 0.0,
+      "w": 0.0
+     },
+     {
+      "t": 1.318449031678331,
+      "v_before": -1.5946008905052091,
+      "v_after": 0.9567605343031255,
+      "Jn": 2.5513614248083347,
+      "Jt": 0.0,
+      "dKE": -0.8136806400000018,
+      "x": 0.0,
+      "w": 0.0
+     },
+     {
+      "t": 1.5135072445841664,
+      "v_before": -0.9567605343031258,
+      "v_after": 0.5740563205818755,
+      "Jn": 1.5308168548850014,
+      "Jt": 0.0,
+      "dKE": -0.29292503040000084,
+      "x": 0.0,
+      "w": 0.0
+     },
+     {
+      "t": 1.6305421723276676,
+      "v_before": -0.5740563205818755,
+      "v_after": 0.3444337923491253,
+      "Jn": 0.9184901129310008,
+      "Jt": 0.0,
+      "dKE": -0.10545301094400034,
+      "x": 0.0,
+      "w": 0.0
+     }
+    ],
+    "bounce_heights_m": [
+     0.3600000000000009,
+     0.1296000000000003,
+     0.04665600000000011,
+     0.016796160000000053,
+     0.006046617600000018,
+     0.0021767823360000047,
+     0.0007836416409600036,
+     0.00028211099074560255,
+     0.0
+    ],
+    "expected_first_height_m": 0.36,
+    "max_penetration_m": 0.0,
+    "E0_J": 9.81,
+    "E_final_J": 0.0,
+    "dissipated_J": 9.810000000000025,
+    "energy_closure_rel": 2.5350658258515295e-15
+   },
+   "tolerance": {
+    "n_contacts>=3": true,
+    "first_bounce_rel": 0.01,
+    "penetration": 1e-09,
+    "energy_closure_rel": 0.001
+   },
+   "oracle": "swept floor contact in each dt, restitution e=0.6, no penetration, recontact",
+   "params": {},
+   "evidence": ""
+  },
+  "C5d_highspeed_TOI": {
+   "id": "C5d_highspeed_TOI",
+   "status": "PASS",
+   "measured": {
+    "t_toi_analytic": 0.00099,
+    "swept_hit": true,
+    "swept_collided": true,
+    "x_swept_end": -14.686666666666666,
+    "v_after": -1000.0,
+    "x_naive_end": 16.666666666666668,
+    "naive_collided": false,
+    "naive_tunneled": true,
+    "crossing_in_interval": true
+   },
+   "tolerance": {
+    "swept_hit": true,
+    "naive_tunneled_negative_control": true,
+    "t_toi_rel": 1e-09
+   },
+   "oracle": "swept TOI=(wall_x-r-x0)/v; naive x+=v*dt tunnels through 2 cm wall at 1000 m/s",
+   "params": {},
+   "evidence": ""
+  },
+  "C5e_impulse_energy_identity": {
+   "id": "C5e_impulse_energy_identity",
+   "status": "PASS",
+   "measured": {
+    "max_rel_err": 8.715580137200904e-15,
+    "zero_speed_rel_err": 0.0,
+    "n": 50
+   },
+   "tolerance": {
+    "rel": 1e-12,
+    "zero_speed_rel": 1e-15
+   },
+   "oracle": "m/2(|v+dv|^2-|v|^2)=m v.dv + m/2|dv|^2; zero velocity -> no energy",
+   "params": {},
+   "evidence": ""
+  }
+ },
+ "C6": {
+  "C6a_anisotropic_wood": {
+   "id": "C6a_anisotropic_wood",
+   "status": "PASS",
+   "measured": {
+    "E_parallel_Pa": 111017739488.02692,
+    "E_perp_Pa": 36257845916.11889,
+    "E_ratio": 3.0618956168786786,
+    "nu_parallel": 0.665180056024386,
+    "nu_perp": 0.21724452406463027,
+    "isotropic_E_ratio": 1.0,
+    "isotropic_E_Pa": 30000000000.000004,
+    "catalog_reference": {
+     "Acacia_E_GPa": 8.012,
+     "Acacia_density": 850.0,
+     "Acacia_tensile_MPa": 119.21,
+     "Oak_E_GPa": 10.66,
+     "Oak_density": 873.0
+    }
+   },
+   "tolerance": {
+    "E_ratio_ge": 2.5,
+    "isotropic_ratio": "1 +/- 0.02"
+   },
+   "oracle": "directional bond stiffness k_par=4 for |n.axis|>0.5, affine lattice modulus",
+   "params": {},
+   "evidence": ""
+  },
+  "C6b_rock_cavity": {
+   "id": "C6b_rock_cavity",
+   "status": "BLOCKED",
+   "measured": {
+    "first_breaks": [
+     {
+      "step": 760,
+      "mid": [
+       0.0125,
+       0.4763139720814413
+      ],
+      "dist_to_hole_boundary_m": 0.20306137224501053
+     },
+     {
+      "step": 767,
+      "mid": [
+       0.0125,
+       0.0
+      ],
+      "dist_to_hole_boundary_m": 0.219827855603343
+     },
+     {
+      "step": 793,
+      "mid": [
+       0.0125,
+       0.04330127018922193
+      ],
+      "dist_to_hole_boundary_m": 0.18985014674506512
+     },
+     {
+      "step": 829,
+      "mid": [
+       0.0125,
+       0.4330127018922193
+      ],
+      "dist_to_hole_boundary_m": 0.17483311867418905
+     },
+     {
+      "step": 1143,
+      "mid": [
+       0.48750000000000004,
+       0.4763139720814413
+      ],
+      "dist_to_hole_boundary_m": 0.20306137224501059
+     },
+     {
+      "step": 1174,
+      "mid": [
+       0.48750000000000004,
+       0.0
+      ],
+      "dist_to_hole_boundary_m": 0.21982785560334306
+     },
+     {
+      "step": 1250,
+      "mid": [
+       0.48750000000000004,
+       0.04330127018922193
+      ],
+      "dist_to_hole_boundary_m": 0.18985014674506517
+     },
+     {
+      "step": 1321,
+      "mid": [
+       0.48750000000000004,
+       0.4330127018922193
+      ],
+      "dist_to_hole_boundary_m": 0.17483311867418905
+     }
+    ],
+    "n_broken": 231,
+    "first_breaks_near_hole_boundary_le_1.5dx": false,
+    "broken_within_0.05m_of_hole": 0,
+    "broken_far_from_hole": 231,
+    "max_strain": 0.024856179406906875,
+    "max_stress_Pa": 90759243.51589149,
+    "drift_rel": 4.7267783733094275e-06,
+    "wall_s": 6.287183200009167,
+    "gap": "Bond-based PMB with free loaded edges: first failures occur at loaded boundary layer (x~0.012 / 0.488) due to truncated horizon and clamped-edge stress; hole stress concentration is not isolated before boundary damage. A ghost-particle/periodic or nonlocal boundary correction is required; not claimed as rock-cavity validated."
+   },
+   "tolerance": {
+    "first_5_breaks_within_1.5dx_of_hole_boundary": true
+   },
+   "oracle": "hole removed from lattice; uniaxial x tension; measure first broken bond locations",
+   "params": {},
+   "evidence": ""
+  }
+ },
+ "D": {
+  "D1_coarsen_refine_invariants": {
+   "id": "D1_coarsen_refine_invariants",
+   "status": "PASS",
+   "measured": {
+    "invariants_before": {
+     "dof": 64,
+     "mass": 64.0,
+     "L": 11.974337606181543,
+     "enthalpy": 19572.915975521806,
+     "damage_integral": 0.75,
+     "plastic_total": 0.0015999999999999999
+    },
+    "coarsen_diff": {
+     "mass_abs": 0.0,
+     "mass_rel": 0.0,
+     "com_abs": 1.0842021724855044e-19,
+     "momentum_abs": 8.881784197001252e-16,
+     "momentum_rel": 1.7285923263794439e-16,
+     "L_abs": 3.552713678800501e-15,
+     "L_rel": 2.966939630102357e-16,
+     "enthalpy_abs": 0.0,
+     "enthalpy_rel": 0.0,
+     "damage_integral_abs": 0.0,
+     "damage_max_abs": 0.0,
+     "plastic_abs": 0.0,
+     "ids_equal": true,
+     "broken_equal": true,
+     "k_eff_rel": 8.336529491417513e-16,
+     "strength_rel": 0.0,
+     "invariants_ok": true
+    },
+    "refine_diff": {
+     "mass_abs": 0.0,
+     "mass_rel": 0.0,
+     "com_abs": 4.440892098500626e-16,
+     "momentum_abs": 8.881784197001252e-16,
+     "momentum_rel": 1.7285923263794439e-16,
+     "L_abs": 7.105427357601002e-15,
+     "L_rel": 5.933879260204714e-16,
+     "enthalpy_abs": 0.0,
+     "enthalpy_rel": 0.0,
+     "damage_integral_abs": 0.0,
+     "damage_max_abs": 0.0,
+     "plastic_abs": 0.0,
+     "ids_equal": true,
+     "broken_equal": true,
+     "k_eff_rel": 0.0,
+     "strength_rel": 0.0,
+     "invariants_ok": true
+    },
+    "dof_fine": 64,
+    "dof_coarse": 18,
+    "dof_coarse_ratio": 0.28125,
+    "microstate_reconstruction": {
+     "pos_err": 0.03187127501634936,
+     "vel_err": 1.325270792215685,
+     "temp_err": 52.70513588842232,
+     "pos_bound": 0.03187127501634936,
+     "vel_bound": 1.325270792215685,
+     "temp_bound": 52.70513588842232
+    },
+    "note": "microstate is NOT exactly recoverable after aggregation; residual history (damage/plastic/broken/IDs) is preserved exactly, microstate errors are bounded by stored moments"
+   },
+   "tolerance": {
+    "invariants_rel": 1e-12,
+    "enthalpy_rel": 1e-10,
+    "micro_error<=bound": true,
+    "coarse_dof_ratio": 0.5
+   },
+   "oracle": "mass, COM, p, L, enthalpy, damage, plastic, IDs, topology conservation; bounded microstate error",
+   "params": {},
+   "evidence": ""
+  },
+  "D2_no_strength_restore": {
+   "id": "D2_no_strength_restore",
+   "status": "PASS",
+   "measured": {
+    "strength_before": 40000.0,
+    "strength_after": 40000.0,
+    "strength_no_increase": true,
+    "damage_max_before_after": [
+     0.6,
+     0.6
+    ],
+    "damage_preserved": true,
+    "plastic_preserved": true,
+    "further_damage_strength": 19999.999999999996,
+    "strength_monotone_under_further_damage": true,
+    "coarsen_across_broken_refused": true,
+    "crack_persists_after_coarsen_refine": true
+   },
+   "tolerance": {
+    "strength_not_increased": true,
+    "damage_monotone": true,
+    "crack_persists": true
+   },
+   "oracle": "damage/plastic/broken are irreversible; coarse strength cannot exceed fine damaged strength",
+   "params": {},
+   "evidence": ""
+  },
+  "D3_load_coarsen_refine_fracture": {
+   "id": "D3_load_coarsen_refine_fracture",
+   "status": "PASS",
+   "measured": {
+    "reference": {
+     "fractured": true,
+     "load_N": 650.0,
+     "member_id": "E0037",
+     "position_m": 1.875,
+     "refines": 0,
+     "dof": 64
+    },
+    "adaptive": {
+     "fractured": true,
+     "load_N": 650.0,
+     "member_id": "E0037",
+     "position_m": 1.875,
+     "refines": 1,
+     "dof": 22,
+     "load_rel_err": 0.0,
+     "wall_ms": 1.126800081692636
+    },
+    "dof_ratio": 0.34375,
+    "timing_ms": {
+     "fine": {
+      "p50": 1.6283000586554408,
+      "p95": 1.6787199769169092,
+      "repeat": 7
+     },
+     "adaptive": {
+      "p50": 1.113800099119544,
+      "p95": 1.1304799932986498,
+      "repeat": 7
+     },
+     "auto_refine_cascade": {
+      "p50": 1.117299951147288,
+      "p95": 1.141704962356016,
+      "repeat": 30
+     }
+    },
+    "percent_rule": "one refine event per 64-element chain on loading; static chain has no avalanche (weakest-link single fracture)"
+   },
+   "tolerance": {
+    "load_rel": 0.02,
+    "same_member_id": true,
+    "position_tol_m": 0.05,
+    "auto_refine_on_failure": true,
+    "coarse_dof_ratio": 0.5
+   },
+   "oracle": "brittle series chain: adaptive with auto-refine at residual strength matches fine reference",
+   "params": {},
+   "evidence": ""
+  },
+  "D4_repeated_transitions": {
+   "id": "D4_repeated_transitions",
+   "status": "PASS",
+   "measured": {
+    "cycles": 50,
+    "max_invariant_diffs": {
+     "mass_rel": 0.0,
+     "com_abs": 2.168404344971009e-18,
+     "momentum_rel": 3.5181954711995886e-16,
+     "L_rel": 1.6148151314641953e-16,
+     "enthalpy_rel": 0.0,
+     "damage_abs": 0.0,
+     "plastic_abs": 0.0
+    },
+    "damage_monotone": true,
+    "active_rest_state_retained": true,
+    "wall_ms_total_50_cycles": 32.34240005258471,
+    "wall_ms_per_cycle": 0.6468480010516942
+   },
+   "tolerance": {
+    "invariant_rel": 1e-12,
+    "enthalpy_rel": 1e-10,
+    "damage_monotone": true
+   },
+   "oracle": "50 coarsen/refine cycles on one structure; invariants and damage history preserved",
+   "params": {},
+   "evidence": ""
+  }
+ },
+ "G": {
+  "environment": {
+   "platform": "Windows-10-10.0.19045-SP0",
+   "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+   "cpu_count": 4,
+   "cpu_count_logical": 8,
+   "ram_total_gb": 31.827503204345703,
+   "python": "3.14.7",
+   "numpy": "2.5.2",
+   "scipy": "1.18.1",
+   "seed": 20261219,
+   "gpu": "NOT_RUN",
+   "ue": "NOT_RUN",
+   "rhi": "NOT_RUN"
+  },
+  "G_fem_scaling": {
+   "id": "G_fem_scaling",
+   "status": "PASS",
+   "measured": {
+    "rows": [
+     {
+      "n": 2,
+      "nodes": 27,
+      "tets": 48,
+      "dof": 81,
+      "p50_ms": 6.769899977371097,
+      "p95_ms": 6.85982002178207,
+      "min_ms": 6.707599968649447,
+      "max_ms": 6.879199994727969,
+      "repeat": 7,
+      "warmup_ms": 6.990099907852709,
+      "peak_traced_mb": 0.40686798095703125,
+      "rss_mb": 65.75
+     },
+     {
+      "n": 3,
+      "nodes": 64,
+      "tets": 162,
+      "dof": 192,
+      "p50_ms": 21.449599997140467,
+      "p95_ms": 21.67601997498423,
+      "min_ms": 21.09329996164888,
+      "max_ms": 21.720899967476726,
+      "repeat": 7,
+      "warmup_ms": 21.13799995277077,
+      "peak_traced_mb": 1.3646478652954102,
+      "rss_mb": 65.40234375
+     },
+     {
+      "n": 4,
+      "nodes": 125,
+      "tets": 384,
+      "dof": 375,
+      "p50_ms": 49.47219998575747,
+      "p95_ms": 49.73240999970585,
+      "min_ms": 49.17610005941242,
+      "max_ms": 49.81320002116263,
+      "repeat": 7,
+      "warmup_ms": 49.425399978645146,
+      "peak_traced_mb": 3.229715347290039,
+      "rss_mb": 65.97265625
+     },
+     {
+      "n": 5,
+      "nodes": 216,
+      "tets": 750,
+      "dof": 648,
+      "p50_ms": 96.48070007096976,
+      "p95_ms": 98.10984992654994,
+      "min_ms": 96.14670008886606,
+      "max_ms": 98.632299923338,
+      "repeat": 7,
+      "warmup_ms": 96.84229991398752,
+      "peak_traced_mb": 6.303830146789551,
+      "rss_mb": 66.80859375
+     },
+     {
+      "n": 6,
+      "nodes": 343,
+      "tets": 1296,
+      "dof": 1029,
+      "p50_ms": 165.6084000132978,
+      "p95_ms": 167.87068994017318,
+      "min_ms": 164.08430004958063,
+      "max_ms": 167.95249993447214,
+      "repeat": 7,
+      "warmup_ms": 168.08219999074936,
+      "peak_traced_mb": 10.892498016357422,
+      "rss_mb": 65.59765625
+     }
+    ],
+    "note": "CPU sparse FEM assembly+solve; wall-clock; NOT a GPU/UE benchmark"
+   },
+   "tolerance": {
+    "status": "measurement only, no threshold"
+   },
+   "oracle": "structured tetrahedral mesh n^3 cubes (6 tets each), uniaxial Dirichlet solve",
+   "params": {},
+   "evidence": ""
+  },
+  "G_pd_scaling": {
+   "id": "G_pd_scaling",
+   "status": "PASS",
+   "measured": {
+    "rows": [
+     {
+      "Lx": 0.25,
+      "Ly": 0.2,
+      "dx": 0.025,
+      "N": 105,
+      "bonds": 1379,
+      "dt": 5.975043126627696e-07,
+      "steps": 50,
+      "per_step_p50_ms": 0.31062399968504906,
+      "per_step_p95_ms": 0.31261759949848056,
+      "block_p50_ms": 15.531199984252453,
+      "block_p95_ms": 15.630879974924028,
+      "local_state_update_p50_us": 68.39993875473738,
+      "peak_traced_mb": 0.15114116668701172,
+      "rss_mb": 65.9375
+     },
+     {
+      "Lx": 0.45,
+      "Ly": 0.2,
+      "dx": 0.025,
+      "N": 185,
+      "bonds": 2595,
+      "dt": 5.975043126627696e-07,
+      "steps": 50,
+      "per_step_p50_ms": 0.526827999856323,
+      "per_step_p95_ms": 0.5303903985768557,
+      "block_p50_ms": 26.34139999281615,
+      "block_p95_ms": 26.519519928842783,
+      "local_state_update_p50_us": 111.80003639310598,
+      "peak_traced_mb": 0.2777891159057617,
+      "rss_mb": 66.20703125
+     },
+     {
+      "Lx": 0.9,
+      "Ly": 0.2,
+      "dx": 0.025,
+      "N": 365,
+      "bonds": 5331,
+      "dt": 5.975043126627695e-07,
+      "steps": 50,
+      "per_step_p50_ms": 1.0198560007847846,
+      "per_step_p95_ms": 1.0240375995635986,
+      "block_p50_ms": 50.99280003923923,
+      "block_p95_ms": 51.20187997817993,
+      "local_state_update_p50_us": 210.8500339090824,
+      "peak_traced_mb": 0.5627470016479492,
+      "rss_mb": 66.9140625
+     },
+     {
+      "Lx": 1.8,
+      "Ly": 0.2,
+      "dx": 0.025,
+      "N": 725,
+      "bonds": 10803,
+      "dt": 5.975043126627695e-07,
+      "steps": 50,
+      "per_step_p50_ms": 1.980095999315381,
+      "per_step_p95_ms": 2.0136279999278486,
+      "block_p50_ms": 99.00479996576905,
+      "block_p95_ms": 100.68139999639243,
+      "local_state_update_p50_us": 405.6000034324825,
+      "peak_traced_mb": 1.1326627731323242,
+      "rss_mb": 67.91796875
+     }
+    ],
+    "note": "explicit velocity-Verlet 50 steps, free strip; force evaluation is vectorised global over bonds (no spatial hash in prototype)"
+   },
+   "tolerance": {
+    "status": "measurement only, no threshold"
+   },
+   "oracle": "triangular lattice strips growing Lx; bonds within delta=3dx",
+   "params": {},
+   "evidence": ""
+  },
+  "G_contact_scaling": {
+   "id": "G_contact_scaling",
+   "status": "PASS",
+   "measured": {
+    "rows": [
+     {
+      "N_events": 10,
+      "p50_ms": 0.39249996189028025,
+      "p95_ms": 0.40149999549612403,
+      "min_ms": 0.3899999428540468,
+      "max_ms": 0.4027000395581126,
+      "repeat": 7,
+      "warmup_ms": 0.46060001477599144,
+      "per_event_us": 39.249996189028025
+     },
+     {
+      "N_events": 20,
+      "p50_ms": 0.7894999580457807,
+      "p95_ms": 0.8597900625318289,
+      "min_ms": 0.785500044003129,
+      "max_ms": 0.8666000794619322,
+      "repeat": 7,
+      "warmup_ms": 0.8061999687924981,
+      "per_event_us": 39.47499790228903
+     },
+     {
+      "N_events": 40,
+      "p50_ms": 1.5841999556869268,
+      "p95_ms": 1.6594100161455572,
+      "min_ms": 1.5637000324204564,
+      "max_ms": 1.6667000018060207,
+      "repeat": 7,
+      "warmup_ms": 1.599400071427226,
+      "per_event_us": 39.60499889217317
+     },
+     {
+      "N_events": 80,
+      "p50_ms": 3.1711000483483076,
+      "p95_ms": 3.2344799721613526,
+      "min_ms": 3.127700067125261,
+      "max_ms": 3.2513999613001943,
+      "repeat": 7,
+      "warmup_ms": 3.151899902150035,
+      "per_event_us": 39.638750604353845
+     },
+     {
+      "N_events": 160,
+      "p50_ms": 6.386399967595935,
+      "p95_ms": 6.623569957446307,
+      "min_ms": 6.2466999515891075,
+      "max_ms": 6.661099963821471,
+      "repeat": 7,
+      "warmup_ms": 6.357200094498694,
+      "per_event_us": 39.91499979747459
+     },
+     {
+      "N_events": 320,
+      "p50_ms": 12.600100017152727,
+      "p95_ms": 12.967659998685122,
+      "min_ms": 12.509800028055906,
+      "max_ms": 13.089700019918382,
+      "repeat": 7,
+      "warmup_ms": 12.788300053216517,
+      "per_event_us": 39.37531255360227
+     }
+    ],
+    "note": "resolution of N swept disk-disk events"
+   },
+   "tolerance": {
+    "status": "measurement only, no threshold"
+   },
+   "oracle": "loop of head-on restitution events",
+   "params": {},
+   "evidence": ""
+  },
+  "G_adaptive_scaling": {
+   "id": "G_adaptive_scaling",
+   "status": "PASS",
+   "measured": {
+    "rows": [
+     {
+      "N_fine_members": 64,
+      "N_adaptive_dof": 22,
+      "dof_ratio": 0.34375,
+      "fine_p50_ms": 1.5323000261560082,
+      "fine_p95_ms": 1.558270025998354,
+      "adaptive_p50_ms": 1.0801999596878886,
+      "adaptive_p95_ms": 1.1223100358620286,
+      "speedup_p50": 1.4185336820404517
+     },
+     {
+      "N_fine_members": 128,
+      "N_adaptive_dof": 44,
+      "dof_ratio": 0.34375,
+      "fine_p50_ms": 3.0798999359831214,
+      "fine_p95_ms": 3.108719957526773,
+      "adaptive_p50_ms": 2.01339996419847,
+      "adaptive_p95_ms": 2.0573699846863747,
+      "speedup_p50": 1.5297009986832013
+     },
+     {
+      "N_fine_members": 256,
+      "N_adaptive_dof": 88,
+      "dof_ratio": 0.34375,
+      "fine_p50_ms": 6.113899988122284,
+      "fine_p95_ms": 6.347840023227036,
+      "adaptive_p50_ms": 3.6013999488204718,
+      "adaptive_p95_ms": 3.6317799822427332,
+      "speedup_p50": 1.6976453809648953
+     },
+     {
+      "N_fine_members": 512,
+      "N_adaptive_dof": 176,
+      "dof_ratio": 0.34375,
+      "fine_p50_ms": 12.52710004337132,
+      "fine_p95_ms": 12.590500013902783,
+      "adaptive_p50_ms": 7.294999901205301,
+      "adaptive_p95_ms": 7.517350045964122,
+      "speedup_p50": 1.717217301305454
+     }
+    ],
+    "note": "coarsen groups of 4 in middle half; timing includes solve deepcopy"
+   },
+   "tolerance": {
+    "status": "measurement only, no threshold"
+   },
+   "oracle": "1D brittle chain static solve, fine vs adaptive auto-refine",
+   "params": {},
+   "evidence": ""
+  },
+  "G_gpu_ue_rhi": {
+   "id": "G_gpu_ue_rhi",
+   "status": "NOT_RUN",
+   "measured": {
+    "reason": "CPU-only offline prototypes; no UE/UBT/Editor/Monolith/GPU lease requested"
+   },
+   "tolerance": {},
+   "oracle": "UE/GPU/RHI benchmark requires separate permission/lease",
+   "params": {},
+   "evidence": ""
+  }
+ }
+}

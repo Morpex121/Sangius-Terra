@@ -1,0 +1,162 @@
+{
+  "status": "PASS",
+  "generated_at_utc": "2026-12-15T18:30:00+00:00",
+  "gate": "SPF-CLIENT-1",
+  "client": {
+    "name": "OpenCode Desktop CLI",
+    "version": "2.4.5",
+    "binary": "C:/Users/Hasee/AppData/Local/Programs/ai.opencode.desktop/resources/opencode-cli.exe",
+    "mode": "--standalone"
+  },
+  "model": "deepseek/deepseek-flash",
+  "config": {
+    "path": "MCP/OpenCode/opencode.json",
+    "schema": "mcp.servers.<name> {type: local, command:[...], cwd}",
+    "startup_note": "v2.4.5 standalone config watcher/poll discovers project opencode.json after a few seconds; mcp list called immediately printed empty, but authenticated server /api/mcp transitioned [] -> pending -> connected after ~4-5s, and opencode run used the MCP tools.",
+    "credentials_modified": false,
+    "global_config_modified": false
+  },
+  "sessions": [
+    "ses_d85069e0fffeluTl2AY0K7rUU0"
+  ],
+  "event_count": 37,
+  "tool_call_count": 14,
+  "tool_calls": [
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input": {
+        "code": "const r = search({ namespace: \"sangius-physics\" });\nreturn r;"
+      },
+      "output_preview": "{\"items\":[{\"path\":\"tools[\\\"sangius-physics\\\"].material_capabilities\",\"description\":\"Return applicability of physical processes for a material as independent dimensions: DATA_PRESENT/DATA_MISSING/DATA_UNCERTAIN, IMPLEMENTED/NOT_IMPLEMENTED, CORE_VERIFIED/INTEGRATION_VERIFIED/RUNTIME_VERIFIED/NOT_PROVEN, AVAILABLE/BLOCKED/CONDITIONALLY_AVAILABLE per representation x execution environment, with blockers/evidence/contracts.\",\"signature\":\"tools[\\\"sangius-physics\\\"].material_capabilities({\\n  material"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input": {
+        "code": "const [d, c] = await Promise.allSettled([\n  tools[\"sangius-physics\"].physics_describe(),\n  tools[\"sangius-physics\"].material_capabilities({ material_id: \"Water\" })\n]);\nreturn JSON.stringify({ describe: d, capabilities: c }, null, 2);"
+      },
+      "output_preview": "{\n  \"describe\": {\n    \"status\": \"fulfilled\",\n    \"value\": {\n      \"status\": \"OK\",\n      \"name\": \"Sangius Physics Framework (SPF)\",\n      \"version\": \"0.1.0\",\n      \"api_version\": \"1.0\",\n      \"source_commit\": \"de595b56cc575e41d6549271fbfd3178204b9417\",\n      \"purpose\": \"Independent physics toolkit for matter/material state, physical laws/contracts, adaptive representations, MCP access, experiments and UE integration.\",\n      \"architecture\": {\n        \"principles\": [\n          \"MATTER EXISTS CONTI"
+    },
+    {
+      "tool": "grep",
+      "status": "completed",
+      "input": {
+        "pattern": "tool_count|sph_fluid_stepping|SPH-PRESSURE-SI-1|BLOCKED",
+        "path": "C:\\Users\\Hasee\\.local\\share\\opencode\\tool-output\\tool_27af97ea8001RLJsdlJogkadHq",
+        "limit": 60
+      },
+      "output_preview": "Found 60 matches\nC:\\Users\\Hasee\\.local\\share\\opencode\\tool-output\\tool_27af97ea8001RLJsdlJogkadHq:\n  Line 53:           \"SPH fluids (production stepping disabled; SPH-PRESSURE-SI-1 BLOCKED)\",\n\n  Line 55:           \"terrain support residency (TERRAIN-SUPPORT-1 BLOCKED)\",\n\n  Line 78:           \"status_in_spf\": \"REFERENCE_ONLY_BLOCKED\"\n\n  Line 82:           \"status_in_spf\": \"REFERENCE_ONLY_BLOCKED\"\n\n  Line 183:           \"id\": \"sph_fluid_stepping\",\n\n  Line 190:             \"SPH-PRESSURE-SI-1\",\n\n  L"
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "C:\\Users\\Hasee\\.local\\share\\opencode\\tool-output\\tool_27af97ea8001RLJsdlJogkadHq",
+        "offset": 2075,
+        "limit": 80
+      },
+      "output_preview": "Read file C:\\Users\\Hasee\\.local\\share\\opencode\\tool-output\\tool_27af97ea8001RLJsdlJogkadHq, lines 2075-2154\n2075:                 \"geometry_slice\"\n2076:               ]\n2077:             }\n2078:           ]\n2079:         },\n2080:         {\n2081:           \"process_id\": \"sph_fluid_stepping\",\n2082:           \"name\": \"SPH liquid production stepping (active grains)\",\n2083:           \"description\": \"Reference WaterSphCore SPH pressure/viscosity/CFL/sleep/wake stepping. Production stepping is disabled"
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "input": {
+        "command": "Select-String -Path 'C:\\Users\\Hasee\\.local\\share\\opencode\\tool-output\\tool_27af97ea8001RLJsdlJogkadHq' -Pattern 'tool_count|toolCount|\"tools\"|\"count\"' | Select-Object -First 20 | ForEach-Object { \"$($_.LineNumber): $($_.Line.Trim())\" }"
+      },
+      "output_preview": "(no output, exit code 0)"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input": {
+        "code": "const d = await tools[\"sangius-physics\"].physics_describe();\nconst c = await tools[\"sangius-physics\"].material_capabilities({ material_id: \"Water\" });\nfunction findCounts(obj, path=\"\") {\n  const out = [];\n  if (obj && typeof obj === \"object\") {\n    for (const [k, v] of Object.entries(obj)) {\n      if (/count|tool/i.test(k)) out.push(path + \".\" + k + \" = \" + JSON.stringify(v).slice(0, 200));\n      out.push(...findCounts(v, path + \".\" + k));\n    }\n  }\n  return out;\n}\nreturn JSON.stringify({\n  describeKeys: d && typeof d === \"object\" ? Object.keys(d) : typeof d,\n  countKeys: findCounts(d, \"describe\"),\n  capCountKeys: findCounts(c, \"caps\"),\n  version: d.version,\n  toolCount: d.tool_count,\n  capProcess: c.processes.find(p => p.process_id === \"sph_fluid_stepping\")\n}, null, 2);"
+      },
+      "output_preview": "{\n  \"describeKeys\": [\n    \"status\",\n    \"name\",\n    \"version\",\n    \"api_version\",\n    \"source_commit\",\n    \"purpose\",\n    \"architecture\",\n    \"supported_subsystems\",\n    \"representations\",\n    \"execution_environments\",\n    \"physical_processes\",\n    \"contracts\",\n    \"external_technology_registry\",\n    \"external_reference_tools\",\n    \"known_blockers\",\n    \"guides\",\n    \"recommended_first_calls\"\n  ],\n  \"countKeys\": [\n    \"describe.external_technology_registry.summary.technology_count = 9\",\n    \"des"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input": {
+        "code": "const d = await tools[\"sangius-physics\"].physics_describe();\nreturn JSON.stringify({\n  type: typeof d,\n  ownKeys: d && typeof d === \"object\" ? Reflect.ownKeys(d) : null,\n  proto: d && typeof d === \"object\" ? Object.getOwnPropertyNames(Object.getPrototypeOf(d)) : null,\n  json: Object.getOwnPropertyNames(d).reduce((a,k)=>{const v=d[k]; a[k]= (v && typeof v===\"object\") ? (Array.isArray(v)?`array(${v.length})`:Object.keys(v)) : v; return a;}, {})\n}, null, 2);"
+      },
+      "output_preview": "ReferenceError: Unknown identifier 'Reflect'.\n    at <program>:4:41"
+    },
+    {
+      "tool": "grep",
+      "status": "completed",
+      "input": {
+        "pattern": "tool_count",
+        "path": "C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode-spf-test-git",
+        "limit": 30
+      },
+      "output_preview": "No matches found"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input": {
+        "code": "const d = await tools[\"sangius-physics\"].physics_describe();\nreturn JSON.stringify({\n  type: typeof d,\n  names: d && typeof d === \"object\" ? Object.getOwnPropertyNames(d) : null,\n  symbols: d && typeof d === \"object\" && Object.getOwnPropertySymbols ? Object.getOwnPropertySymbols(d).map(String) : null,\n  stringifiedLength: JSON.stringify(d).length,\n  hasToolCount: JSON.stringify(d).includes(\"tool_count\")\n}, null, 2);"
+      },
+      "output_preview": "{\n  \"type\": \"object\",\n  \"names\": [\n    \"status\",\n    \"name\",\n    \"version\",\n    \"api_version\",\n    \"source_commit\",\n    \"purpose\",\n    \"architecture\",\n    \"supported_subsystems\",\n    \"representations\",\n    \"execution_environments\",\n    \"physical_processes\",\n    \"contracts\",\n    \"external_technology_registry\",\n    \"external_reference_tools\",\n    \"known_blockers\",\n    \"guides\",\n    \"recommended_first_calls\"\n  ],\n  \"symbols\": [],\n  \"stringifiedLength\": 15423,\n  \"hasToolCount\": false\n}"
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "input": {
+        "command": "Get-ChildItem -Force | Select-Object Name, Mode | Format-Table -AutoSize"
+      },
+      "output_preview": "\r\nName          Mode  \r\n----          ----  \r\n.git          d--h--\r\nopencode.json -a----\r\n\r\n\r\n"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input": {
+        "code": "const all = [];\nlet offset = 0;\nwhile (true) {\n  const r = search({ namespace: \"sangius-physics\", limit: 50, offset });\n  all.push(...r.items.map(i => i.path));\n  if (!r.next || r.items.length === 0) break;\n  offset = r.next.offset;\n  if (offset > 200) break;\n}\nreturn JSON.stringify({ count: all.length, paths: all }, null, 2);"
+      },
+      "output_preview": "{\n  \"count\": 18,\n  \"paths\": [\n    \"tools[\\\"sangius-physics\\\"].material_capabilities\",\n    \"tools[\\\"sangius-physics\\\"].material_inspect\",\n    \"tools[\\\"sangius-physics\\\"].material_search\",\n    \"tools[\\\"sangius-physics\\\"].physics_benchmark\",\n    \"tools[\\\"sangius-physics\\\"].physics_describe\",\n    \"tools[\\\"sangius-physics\\\"].physics_evidence\",\n    \"tools[\\\"sangius-physics\\\"].physics_experiment\",\n    \"tools[\\\"sangius-physics\\\"].physics_get_contract\",\n    \"tools[\\\"sangius-physics\\\"].physics_get_guide\","
+    },
+    {
+      "tool": "read",
+      "status": "completed",
+      "input": {
+        "path": "C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode-spf-test-git\\opencode.json"
+      },
+      "output_preview": "Read file C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode-spf-test-git\\opencode.json, lines 1-14\n1: {\r\n2:   \"mcp\": {\r\n3:     \"servers\": {\r\n4:       \"sangius-physics\": {\r\n5:         \"type\": \"local\",\r\n6:         \"command\": [\r\n7:           \"C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework/MCP/Server/.venv/Scripts/python.exe\",\r\n8:           \"C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework/MCP/Server/server.py\"\r\n9:         ],\r\n10:         \"cwd\": \"C:/Users/Hasee/Desktop/projekt/SangiusPhysicsF"
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "input": {
+        "command": "Select-String -Path 'C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework/MCP/Server/server.py' -Pattern 'tool_count|def .*describe|physics_describe|version' -Context 2,6 | Select-Object -First 40 | ForEach-Object { $_.ToString() }"
+      },
+      "output_preview": "  C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\MCP\\Server\\server.py:21:from mcp.server.stdio import stdio_server  # noqa: E402\r\n  C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\MCP\\Server\\server.py:22:\r\n> C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\MCP\\Server\\server.py:23:from spf import SPF_VERSION  # noqa: E402\r\n  C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\MCP\\Server\\server.py:24:from spf.capabilities import material_capabilities, validate_operation  # "
+    },
+    {
+      "tool": "shell",
+      "status": "completed",
+      "input": {
+        "command": "Get-ChildItem -Path 'C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework' -Recurse -Include *.py,*.json,*.md -File -ErrorAction SilentlyContinue | Select-String -Pattern 'tool_count' | Select-Object -First 20 | ForEach-Object { \"$($_.Path):$($_.LineNumber): $($_.Line.Trim())\" }",
+        "timeout": 60000
+      },
+      "output_preview": "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\Data\\Knowledge\\evidence.json:1392: \"decisive\": \"steps=['initialize', 'notifications/initialized', 'tools/list', 'tools/call(multiple)', 'stdin EOF -> process exit'] exit_code=0 tool_count=18 required_tools_present=True\",\r\nC:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\Evidence\\mcp-protocol.json:21: \"tool_count\": 18,\r\nC:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\Tests\\test_mcp_sdk_client.py:35: \"tool_count\": len(tools.tools)"
+    }
+  ],
+  "final_text": "{\"version\":\"0.1.0\",\"tool_count\":18,\"water_sph_status\":\"BLOCKED\",\"blocker_or_reason\":\"Production stepping is disabled; SPH-PRESSURE-SI-1 is BLOCKED; algorithm_not_implemented_in_environment; also SPH-PRESSURE-ENERGY-1, SPH-CFL-INSUFFICIENT, SPH-RESOLUTION-CONSISTENCY-1 OPEN\"}",
+  "parsed_final": {
+    "version": "0.1.0",
+    "tool_count": 18,
+    "water_sph_status": "BLOCKED",
+    "blocker_or_reason": "Production stepping is disabled; SPH-PRESSURE-SI-1 is BLOCKED; algorithm_not_implemented_in_environment; also SPH-PRESSURE-ENERGY-1, SPH-CFL-INSUFFICIENT, SPH-RESOLUTION-CONSISTENCY-1 OPEN"
+  },
+  "errors": [],
+  "raw_transcript": "Evidence/opencode-onboarding-session.jsonl",
+  "checks": {
+    "real_opencode_agent_session": true,
+    "mcp_tools_invoked_from_opencode": true,
+    "onboarding_agent_final_json_parsed": true,
+    "water_sph_reported_blocked": true,
+    "schema_baseline_tools_18": true
+  },
+  "scope_note": "Independent OpenCode v2.4.5 CLI session used real stdio MCP server through generated tools[\"sangius-physics\"] namespace. Evidence was captured before any later tool additions; 18 baseline tools were visible. No GUI session and no global config modification."
+}

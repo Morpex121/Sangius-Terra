@@ -1,0 +1,96 @@
+{
+  "gate": "AM-SPH-PHYSICAL-CANDIDATE-1/T10",
+  "classification": "OFFLINE_REFERENCE",
+  "notes": [
+    "R0 mirror uses preflight Game cm/float model with gravity 980 cm/s^2 and full StepSleep criteria unchanged; viscosity .018 is production baseline tuned lump; 0.0 isolates its effect.",
+    "Candidate C1 uses standalone SI core with GravityMS2=(0,0,-9.8), no viscosity force, no sleep/wake/coarsen implementation; research safety 0.2 to avoid post-check refusal in long diagnostics (candidate acceptance default 0.8). Tiny deterministic lateral perturbation 1e-3 m breaks symmetric crossing so near-coincident guard does not stop diagnostic run.",
+    "Historical UE known-red baseline is cited only, not re-run (LEASE_BLOCKED)."
+  ],
+  "r0_mirror_bath_3x3x3_600frames": {
+    "bath_with_baseline_viscosity_0.018": {
+      "frames": 600,
+      "viscosity_Pa_s": 0.018,
+      "remaining_active": 26,
+      "vmax_final_cm_s": 11.293737233340769,
+      "first_sleep_frame": 194,
+      "max_substeps": 8,
+      "volume_mass_kg": 4000.00800000038,
+      "sleep_entries": 1,
+      "elapsed_s": 1.377
+    },
+    "bath_without_viscosity_0.0": {
+      "frames": 600,
+      "viscosity_Pa_s": 0.0,
+      "remaining_active": 24,
+      "vmax_final_cm_s": 221.75071344481003,
+      "first_sleep_frame": 333,
+      "max_substeps": 8,
+      "volume_mass_kg": 4000.02400000114,
+      "sleep_entries": 3,
+      "elapsed_s": 1.552
+    }
+  },
+  "preflight_citations": {
+    "S2b_3x3x3_bath_600frames_active_vmax_cm_s": {
+      "frames_run": 600,
+      "remaining_active": 26,
+      "vmax_final_cm_s": 11.293737233340769,
+      "volume_mass_kg": 4000.00800000038,
+      "global_mass_kg": 4000.2160000102594,
+      "heat_delta_J": 7.450580596923828e-09,
+      "elapsed_offline_s": 3.1947624683380127,
+      "first_sleep_possible_frame": 239,
+      "sleep_entries": 1
+    },
+    "R3_l_column_R0_mirror": {
+      "scene": "L-column Block(4,4,1.0) basin [-8,-8,-8..8,8,24] g=980 mu=.018 120 steps dt=1/60",
+      "initial_n": 64,
+      "remaining_active": 47,
+      "first_sleep_frame": 35,
+      "vmax_final_cm_s": 49.11986836294825,
+      "substeps": 466,
+      "peak_rho_kg_m3": 2122.0146484375,
+      "cfl_ratio_acoustic": 6.207070491874347,
+      "cfl_ratio_advection": 2.656477098854534,
+      "cfl_ratio_acceleration": 2.064597632590737,
+      "cfl_ratio_viscosity": 0.00012500000302679835,
+      "doc_reference": {
+        "remaining_active": 37,
+        "substeps": 467,
+        "vmax_m_s": 0.71409,
+        "acoustic": 6.2071,
+        "advection": 1.3134,
+        "acceleration": 2.0646,
+        "viscosity": 0.000125,
+        "peak_rho": 2122.015
+      },
+      "note": "float reduction order differs from UE; peak rho/acoustic/accel/viscosity match doc, remaining 47 vs doc 37 and advection ratio differ; qualifies non-settling + CFL violation"
+    },
+    "historical_UE_run_20261215_173338": "SphSleepFullPath 497/512 active; LakeSleepReturnsMass 477/512 vmax 245.425 cm/s; SphLedgerThawLatticeStep 361/375 (SPH-PRESSURE-SI-1.md)."
+  },
+  "candidate_C1_local_cfl": {
+    "bath_3x3x3_600frames": {
+      "particles_initial": 27,
+      "remaining_active_after_step": 27,
+      "vmax_final_m_s": 0.9485583414163331,
+      "vmax_peak_m_s": 2.494259103865714,
+      "total_energy_initial_J": 0.26797606261460605,
+      "total_energy_final_J": 0.08156199165246167,
+      "total_energy_delta_J": -0.18641407096214438,
+      "total_substeps": 18114,
+      "cfl_safety_research_only": 0.2
+    },
+    "l_column_64grains_120frames": {
+      "particles_initial": 64,
+      "remaining_active_after_step": 64,
+      "vmax_final_m_s": 1.0190178980666111,
+      "vmax_peak_m_s": 2.533063096417422,
+      "total_energy_initial_J": 6.267652344925791,
+      "total_energy_final_J": 2.175931763072054,
+      "total_energy_delta_J": -4.091720581853737,
+      "total_substeps": 1846,
+      "cfl_safety_research_only": 0.2
+    }
+  },
+  "conclusion": "Both production R0 (with/without baseline tuned viscosity) and candidate C1 pressure/gravity (no bulk dissipation) remain far above MicroSpeedCmS=1 cm/s in the test window; REST non-termination is a dissipation/model gap, not fixed artificially; sleep criteria untouched; production stepping OFF."
+}

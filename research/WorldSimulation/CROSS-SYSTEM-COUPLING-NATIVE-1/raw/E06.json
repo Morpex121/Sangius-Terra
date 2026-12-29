@@ -1,0 +1,105 @@
+{
+  "checks": [
+    {
+      "detail": 10.0,
+      "name": "split_mass_conserved",
+      "ok": true
+    },
+    {
+      "detail": [
+        20.0,
+        0.0,
+        0.0
+      ],
+      "name": "split_momentum_conserved",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "split_enthalpy_conserved",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "split_species_Fe",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "split_species_C",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "merge_mass_conserved",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "merge_momentum_conserved",
+      "ok": true
+    },
+    {
+      "detail": 16.79999999999999,
+      "name": "unresolved_ke_is_separate",
+      "ok": true
+    },
+    {
+      "detail": {
+        "num": 0.0,
+        "unres": 16.79999999999999
+      },
+      "name": "unresolved_not_numerical_residual",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "hydro_not_claimed",
+      "ok": true
+    }
+  ],
+  "id": "E06",
+  "inputs": {},
+  "mutations_observed": [],
+  "name": "Fine/coarse interface ledger; hydro NOT_RUN",
+  "oracle": {
+    "split": "mass/p/enthalpy/species proportional by mass fraction",
+    "unresolved": "KE_before - KE_cm; separate bucket, never heat"
+  },
+  "outputs": {
+    "a": {
+      "h": 700.0,
+      "m": 7.0,
+      "p": [
+        14.0,
+        0.0,
+        0.0
+      ],
+      "sp": {
+        "C": 0.35,
+        "Fe": 2.1
+      }
+    },
+    "b": {
+      "h": 300.0,
+      "m": 3.0,
+      "p": [
+        6.0,
+        0.0,
+        0.0
+      ],
+      "sp": {
+        "C": 0.15,
+        "Fe": 0.8999999999999999
+      }
+    },
+    "hydro_note": "fine/coarse hydrodynamic pressure/reflection perturbation not simulated",
+    "hydro_status": "NOT_RUN",
+    "ledger_status": "PASS",
+    "unresolved_KE_J": 16.79999999999999
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:split_patch/merge_patches",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

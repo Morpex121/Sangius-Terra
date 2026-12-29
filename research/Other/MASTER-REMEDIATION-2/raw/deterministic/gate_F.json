@@ -1,0 +1,708 @@
+{
+  "checks": [
+    {
+      "actual": {
+        "fault_rollback_exact": true,
+        "injected_fail_rejected": true,
+        "journal_no_commit": true,
+        "no_live_partial_write": true,
+        "rejected": true,
+        "state_unchanged": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all invariants true",
+      "id": "F_E17_atomic_rejection",
+      "name": "F_E17_atomic_rejection",
+      "oracle": "stateful model E17 baseline positive scenario",
+      "passed": true
+    },
+    {
+      "actual": {
+        "conflict_payload_rejected": true,
+        "duplicate_idempotent": true,
+        "first_commit_ok": true,
+        "no_duplicate_side_effect": true,
+        "no_second_commit_state": true,
+        "stale_epoch_rejected": true,
+        "stale_no_state_change": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all invariants true",
+      "id": "F_E18_duplicate_conflict_stale",
+      "name": "F_E18_duplicate_conflict_stale",
+      "oracle": "stateful model E18 baseline positive scenario",
+      "passed": true
+    },
+    {
+      "actual": {
+        "H_closed": true,
+        "mass_closed": true,
+        "no_dual_ownership": true,
+        "overdraw_rejected": true,
+        "owners_consistent": true,
+        "p_closed": true,
+        "species_closed": true,
+        "transfer_committed": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all invariants true",
+      "id": "F_E19_cross_owner_transfer",
+      "name": "F_E19_cross_owner_transfer",
+      "oracle": "stateful model E19 baseline positive scenario",
+      "passed": true
+    },
+    {
+      "actual": {
+        "crash_truncated_tail_safe": true,
+        "digest_roundtrip": true,
+        "epoch_preserved": true,
+        "journal_duplicate_replay_rejected": true,
+        "pending_transaction_preserved": true,
+        "serialize_restore_objects": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all invariants true",
+      "id": "F_E20_save_reload_crash",
+      "name": "F_E20_save_reload_crash",
+      "oracle": "stateful model E20 baseline positive scenario",
+      "passed": true
+    },
+    {
+      "actual": {
+        "duplicate_rejected": true,
+        "first_accepted": true,
+        "independent_total_once": true,
+        "ledger_entries_one": true,
+        "no_double_state_apply": true,
+        "state_matches_independent_ledger": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all invariants true",
+      "id": "F_E21_energy_single_commit",
+      "name": "F_E21_energy_single_commit",
+      "oracle": "stateful model E21 baseline positive scenario",
+      "passed": true
+    },
+    {
+      "actual": {
+        "causal_sequence_increasing": true,
+        "cooldown_rejected": true,
+        "crossing_once": true,
+        "external_work_ledger_matches_clock": true,
+        "stale_epoch_rejected": true,
+        "test_policies_explicit_not_ratified": true,
+        "topology_rejected": true,
+        "unsupported_policy_rejected": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all invariants true",
+      "id": "F_E22_clock_portal_policies",
+      "name": "F_E22_clock_portal_policies",
+      "oracle": "stateful model E22 baseline positive scenario",
+      "passed": true
+    },
+    {
+      "actual": {
+        "angular_momentum_closed": true,
+        "children_created": true,
+        "duplicate_parent_removed_once": true,
+        "enthalpy_closed": true,
+        "injected_failure_rollback_exact": true,
+        "mass_closed": true,
+        "momentum_closed": true,
+        "parent_removed": true,
+        "species_closed": true,
+        "stable_ids_unique_nonempty": true,
+        "volume_closed": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all invariants true",
+      "id": "F_E23_topology_material_split",
+      "name": "F_E23_topology_material_split",
+      "oracle": "stateful model E23 baseline positive scenario",
+      "passed": true
+    },
+    {
+      "actual": {
+        "backlog_resume_token_present": true,
+        "budget_respected": true,
+        "deferred_accounted": true,
+        "deterministic_order": true,
+        "no_duplicates": true,
+        "no_events_lost_or_duplicated": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all invariants true",
+      "id": "F_E24_budget_deferral",
+      "name": "F_E24_budget_deferral",
+      "oracle": "stateful model E24 baseline positive scenario",
+      "passed": true
+    },
+    {
+      "actual": {
+        "clock_portal_mismatch": {
+          "applied": true,
+          "killed": true,
+          "mapped": "F_M_E22_clock_portal_mismatch"
+        },
+        "dual_ownership": {
+          "applied": true,
+          "killed": true,
+          "mapped": "F_M_E19_dual_ownership"
+        },
+        "duplicate_side_effect": {
+          "applied": true,
+          "killed": true,
+          "mapped": "F_M_E18_duplicate_side_effect"
+        },
+        "energy_side_effect_twice": {
+          "applied": true,
+          "killed": true,
+          "mapped": "F_M_E21_energy_side_effect_twice"
+        },
+        "identity_corruption_same_counts": {
+          "applied": true,
+          "killed": true,
+          "mapped": "F_M_E24_identity_corruption_same_counts"
+        },
+        "momentum_L_lost": {
+          "applied": true,
+          "killed": true,
+          "mapped": "F_M_E23_momentum_L_lost"
+        },
+        "save_drops_pending": {
+          "applied": true,
+          "killed": true,
+          "mapped": "F_M_E20_save_drops_pending"
+        }
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all seven applied and killed",
+      "id": "F_audit_seven_survivors_closed",
+      "name": "F_audit_seven_survivors_closed",
+      "oracle": "seven audit survivor mutants replayed with unchanged meaning in stateful model",
+      "passed": true
+    },
+    {
+      "actual": {
+        "all_pass": true,
+        "all_status": "PASS",
+        "mutations_killed": 16,
+        "mutations_total": 16,
+        "run_all_exit": 0,
+        "run_mutations_exit": 0,
+        "scenario_count": 24,
+        "survived": []
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "run_all exit 0, status PASS, 24 scenarios pass",
+      "id": "F_E01_E16_replay_reproduced",
+      "name": "F_E01_E16_replay_reproduced",
+      "oracle": "locked coupling-2 E01-E16 replay in disposable git-archive copy",
+      "passed": true
+    },
+    {
+      "actual": {
+        "all_pass": true,
+        "all_status": "PASS",
+        "mutations_killed": 16,
+        "mutations_total": 16,
+        "run_all_exit": 0,
+        "run_mutations_exit": 0,
+        "scenario_count": 24,
+        "survived": []
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "run_mutations exit 0, 16/16 killed, no survived",
+      "id": "F_old_16_mutations_reproduced",
+      "name": "F_old_16_mutations_reproduced",
+      "oracle": "locked coupling-2 16 old mutations replay unchanged",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "execution_status": "OK",
+  "extra": {
+    "baseline": {
+      "E17": {
+        "invariants": {
+          "fault_rollback_exact": true,
+          "injected_fail_rejected": true,
+          "journal_no_commit": true,
+          "no_live_partial_write": true,
+          "rejected": true,
+          "state_unchanged": true
+        },
+        "response": {
+          "code": "VALIDATION_REJECTED",
+          "ok": false
+        }
+      },
+      "E18": {
+        "duplicate_response": {
+          "code": "COMMITTED",
+          "ok": true,
+          "replay": true
+        },
+        "invariants": {
+          "conflict_payload_rejected": true,
+          "duplicate_idempotent": true,
+          "first_commit_ok": true,
+          "no_duplicate_side_effect": true,
+          "no_second_commit_state": true,
+          "stale_epoch_rejected": true,
+          "stale_no_state_change": true
+        },
+        "stale_response": {
+          "code": "STALE_EPOCH",
+          "ok": false
+        }
+      },
+      "E19": {
+        "invariants": {
+          "H_closed": true,
+          "mass_closed": true,
+          "no_dual_ownership": true,
+          "overdraw_rejected": true,
+          "owners_consistent": true,
+          "p_closed": true,
+          "species_closed": true,
+          "transfer_committed": true
+        },
+        "state": {
+          "dst": {
+            "H": 350.0,
+            "ang": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "id": "dst",
+            "mass": 4.5,
+            "owner": "R2",
+            "p": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "species": {
+              "C": 0.05,
+              "Fe": 0.65
+            },
+            "version": 0,
+            "volume": 0.0045000000000000005
+          },
+          "ownership_claims": {},
+          "src": {
+            "H": 750.0,
+            "ang": [
+              0.0,
+              0.0,
+              3.0
+            ],
+            "id": "src",
+            "mass": 7.5,
+            "owner": "R1",
+            "p": [
+              15.0,
+              0.0,
+              0.0
+            ],
+            "species": {
+              "C": 0.15000000000000002,
+              "Fe": 1.35
+            },
+            "version": 1,
+            "volume": 0.0075
+          }
+        }
+      },
+      "E20": {
+        "invariants": {
+          "crash_truncated_tail_safe": true,
+          "digest_roundtrip": true,
+          "epoch_preserved": true,
+          "journal_duplicate_replay_rejected": true,
+          "pending_transaction_preserved": true,
+          "serialize_restore_objects": true
+        },
+        "state": {
+          "before_hash": "8560b7eb78a9a2a2dfddd0b93b30ace64fde2a02042bc685ff5e7b1f70579a4c",
+          "pending_after": [
+            "op-pending"
+          ],
+          "pending_before": [
+            "op-pending"
+          ],
+          "restored_hash": "8560b7eb78a9a2a2dfddd0b93b30ace64fde2a02042bc685ff5e7b1f70579a4c"
+        }
+      },
+      "E21": {
+        "invariants": {
+          "duplicate_rejected": true,
+          "first_accepted": true,
+          "independent_total_once": true,
+          "ledger_entries_one": true,
+          "no_double_state_apply": true,
+          "state_matches_independent_ledger": true
+        },
+        "ledger": {
+          "ev-1": {
+            "amount": 12.5,
+            "producer": "producer1",
+            "sig": "q=12.5"
+          }
+        },
+        "state": {
+          "entries": 1,
+          "thermal_J": 12.5
+        }
+      },
+      "E22": {
+        "invariants": {
+          "causal_sequence_increasing": true,
+          "cooldown_rejected": true,
+          "crossing_once": true,
+          "external_work_ledger_matches_clock": true,
+          "stale_epoch_rejected": true,
+          "test_policies_explicit_not_ratified": true,
+          "topology_rejected": true,
+          "unsupported_policy_rejected": true
+        },
+        "log": [
+          {
+            "event": "p1",
+            "result": "ACCEPT"
+          },
+          {
+            "event": "p1",
+            "result": "DUPLICATE_REJECT"
+          },
+          {
+            "event": "p2",
+            "result": "REJECT"
+          },
+          {
+            "event": "p3",
+            "result": "REJECT"
+          },
+          {
+            "event": "p4",
+            "result": "REJECT"
+          },
+          {
+            "event": "p5",
+            "result": "REJECT"
+          }
+        ],
+        "policy_results": {
+          "mean_test_only": {
+            "external_work_oracle": 30.0,
+            "ledger_external_work": 30.0,
+            "matches": true,
+            "rate": 2.5
+          },
+          "min_test_only": {
+            "external_work_oracle": 30.0,
+            "ledger_external_work": 30.0,
+            "matches": true,
+            "rate": 1.0
+          }
+        },
+        "transferred": [
+          {
+            "energy": 10.0,
+            "event": "p1",
+            "mass": 1.0
+          }
+        ]
+      },
+      "E23": {
+        "fragments": [
+          {
+            "H": 400.0,
+            "ang": [
+              0.0,
+              0.0,
+              2.6666666666666665
+            ],
+            "id": "frag_5eb0c455da1b",
+            "mass": 4.0,
+            "p": [
+              8.0,
+              0.0,
+              0.0
+            ],
+            "parent": "body-1",
+            "species": {
+              "C": 0.3333333333333333,
+              "Fe": 3.0
+            },
+            "volume": 0.004
+          },
+          {
+            "H": 200.0,
+            "ang": [
+              0.0,
+              0.0,
+              1.3333333333333333
+            ],
+            "id": "frag_d5d2acfc9a9a",
+            "mass": 2.0,
+            "p": [
+              4.0,
+              0.0,
+              0.0
+            ],
+            "parent": "body-1",
+            "species": {
+              "C": 0.16666666666666666,
+              "Fe": 1.5
+            },
+            "volume": 0.002
+          }
+        ],
+        "invariants": {
+          "angular_momentum_closed": true,
+          "children_created": true,
+          "duplicate_parent_removed_once": true,
+          "enthalpy_closed": true,
+          "injected_failure_rollback_exact": true,
+          "mass_closed": true,
+          "momentum_closed": true,
+          "parent_removed": true,
+          "species_closed": true,
+          "stable_ids_unique_nonempty": true,
+          "volume_closed": true
+        }
+      },
+      "E24": {
+        "backlog": [
+          [
+            "a",
+            2
+          ],
+          [
+            "b",
+            2
+          ]
+        ],
+        "committed": [
+          [
+            "c",
+            1
+          ]
+        ],
+        "cycles": 10,
+        "invariants": {
+          "backlog_resume_token_present": true,
+          "budget_respected": true,
+          "deferred_accounted": true,
+          "deterministic_order": true,
+          "no_duplicates": true,
+          "no_events_lost_or_duplicated": true
+        }
+      }
+    }
+  },
+  "gate_id": "F",
+  "mutations": [
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E17_atomic_rejection"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E17_partial_write_on_rejection",
+      "killed": true,
+      "reason": "partial live write before rejection breaks state snapshot",
+      "target": "E17:state_unchanged"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E18_duplicate_conflict_stale"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E18_duplicate_side_effect",
+      "killed": true,
+      "reason": "duplicate replay mutates side-effect counter/state",
+      "target": "E18:no_duplicate_side_effect"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E18_duplicate_conflict_stale"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E18_stale_accepted",
+      "killed": true,
+      "reason": "stale epoch accepted and commits state",
+      "target": "E18:stale_epoch_rejected"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E19_cross_owner_transfer"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E19_dual_ownership",
+      "killed": true,
+      "reason": "moved mass remains claimed by source and dest (double claim)",
+      "target": "E19:no_dual_ownership"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E19_cross_owner_transfer"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E19_overdraw_accepted",
+      "killed": true,
+      "reason": "transfer exceeding source mass accepted",
+      "target": "E19:overdraw_rejected"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E20_save_reload_crash"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E20_save_drops_pending",
+      "killed": true,
+      "reason": "serializer omits pending transaction",
+      "target": "E20:pending_transaction_preserved"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E20_save_reload_crash"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E20_duplicate_tail_replay",
+      "killed": true,
+      "reason": "duplicate replay applied again alters restored state",
+      "target": "E20:digest_roundtrip"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E21_energy_single_commit"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E21_energy_side_effect_twice",
+      "killed": true,
+      "reason": "duplicate producer applies +12.5 J to state without ledger entry",
+      "target": "E21:state_matches_independent_ledger"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E21_energy_single_commit"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E21_second_producer_commit",
+      "killed": true,
+      "reason": "second producer commits state bypassing authoritative ledger",
+      "target": "E21:no_double_state_apply"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E22_clock_portal_policies"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E22_clock_portal_mismatch",
+      "killed": true,
+      "reason": "ledger external work 0 mismatches clock oracle 30 J",
+      "target": "E22:external_work_ledger_matches_clock"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E22_clock_portal_policies"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E22_portal_double_cross",
+      "killed": true,
+      "reason": "duplicate portal crossing accepted and transfers twice",
+      "target": "E22:crossing_once"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E23_topology_material_split"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E23_momentum_L_lost",
+      "killed": true,
+      "reason": "split conserves mass/H but zeroes fragment momentum and angular momentum",
+      "target": "E23:momentum_closed"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E23_topology_material_split"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E23_volume_lost",
+      "killed": true,
+      "reason": "split loses 10% volume per child",
+      "target": "E23:volume_closed"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E24_budget_deferral"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E24_identity_corruption_same_counts",
+      "killed": true,
+      "reason": "duplicated c and dropped a with same list lengths",
+      "target": "E24:no_events_lost_or_duplicated"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "F_E24_budget_deferral"
+      ],
+      "failure_kind": "invariant_violation",
+      "id": "F_M_E24_backlog_drop",
+      "killed": true,
+      "reason": "backlog item dropped on budget exhaustion",
+      "target": "E24:deferred_accounted"
+    }
+  ],
+  "name": "Stateful transactions E17-E24 + E01-E16 replay (F-AUD-08)",
+  "notes": "Canonical stateful E17-E24; seven audit survivors closed; E01-E16 replay unchanged; CPU reference only.",
+  "physical_verdict": "PASS",
+  "run_id": "mr2-f0852063bf340216",
+  "schema": "master-remediation-2.result.v1",
+  "spec_version": "master-remediation-2.spec.v1"
+}

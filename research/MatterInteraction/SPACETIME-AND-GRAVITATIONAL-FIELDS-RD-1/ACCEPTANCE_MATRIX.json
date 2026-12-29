@@ -1,0 +1,39 @@
+{
+  "id": "SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1",
+  "base_commit": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "head_commit_at_delivery": "see final manifest commit on terralab/spacetime-and-gravitational-fields-rd-1 (parent commits: ownership+spec 1a8bc03, experiments, source, handoff, manifest)",
+  "statuses": {
+    "SOURCE_VERIFIED": "PARTIAL: local code read; external metadata verified via GitHub API, algorithms external DOC_ONLY",
+    "CPU_EXPERIMENT_VERIFIED_SCOPED": true,
+    "PASS_STATIC": true,
+    "NATIVE_SOURCE_CANDIDATE_UNVERIFIED": true,
+    "BUILD": "NOT_RUN",
+    "TEST_EXECUTION_CPP": "NOT_RUN",
+    "UE_NOT_RUN": true,
+    "GPU_NOT_MEASURED": true,
+    "RUNTIME_NOT_RUN": true,
+    "PRODUCTION_ACCEPTANCE": false,
+    "INDEPENDENT_REVIEW_PENDING": true,
+    "OVERALL": "PARTIAL: 14/15 scenarios PASS, S06 PARTIAL FAIL (2 of 10 criteria honest FAIL), no production/runtime/GPU claims"
+  },
+  "scenarios": {
+    "S01": {"pass": true, "criteria": "7/7", "raw": "raw/S01.json", "note": "uniform/zero-g/arbitrary, jerk convergence order 2.000, Verlet exact 2.2e-14 m, frame invariance, local up; dash/double-jump contract unchanged"},
+    "S02": {"pass": true, "criteria": "5/5", "raw": "raw/S02.json", "note": "Kepler mu=3.986e14, r0=7e6, 20 periods; Verlet E drift 2.44e-11 vs Euler 0.333 (ratio 1.37e10); L drift 3.0e-14"},
+    "S03": {"pass": true, "criteria": "9/9", "raw": "raw/S03.json", "note": "N=64; pair symmetry 5.4e-16, COM 1.2e-16, momentum 2.2e-15, E drift 4.2e-11, tree p50 0.45%/p95 1.92%/max 6.66% (N=256), deterministic"},
+    "S04": {"pass": true, "criteria": "5/5", "raw": "raw/S04.json", "note": "Hessian vs FD 1.2e-8; relative accel 1.2e-4; softened trace 6e-13; dumbbell torque 2.5e-4; SMS mapping PROPOSED only"},
+    "S05": {"pass": true, "criteria": "6/6", "raw": "raw/S05.json", "note": "conservative work 8.03e-7 (order 3.84); vortex work 17.5925 vs 17.5929 rel 2.5e-5; moving source E residual 1.8e-14; double deposit 0"},
+    "S06": {"pass": false, "criteria": "8/10", "raw": "raw/S06.json", "note": "FAIL: analytic monopole p95 2.39%>1% (quadrupole candidate); Python tree scaling slope 1.53>1.5 (C++ measurement needed). PASS: tree budget, cache invalidation, moving source, bounded backlog, deterministic, direct slope, worst-case finite, hysteresis"},
+    "S07": {"pass": true, "criteria": "10/10", "raw": "raw/S07.json", "note": "piecewise tau 6.1 err<1e-9; smooth tau 2.0; 20/20 fired; equal timestamps A then B; snapshot replay bitwise; freeze no div0; r<0/dt<=0 atomic reject"},
+    "S08": {"pass": true, "criteria": "8/8", "raw": "raw/S08.json", "note": "decay/reaction/oscillator vs analytic; Policy A residual 4.2e-12; Policy B 4.0e-12; freeze/unfreeze 2.7e-12; domain B progress exact"},
+    "S09": {"pass": true, "criteria": "6/6", "raw": "raw/S09.json", "note": "partial overlap seen; 2 deferred items exactly-once; stale/dup atomic reject; rollback bitwise; mass/energy/species balance 0; observer/collision note; backlog overflow stress in S06"},
+    "S10": {"pass": true, "criteria": "11/11", "raw": "raw/S10.json", "note": "roundtrip 1.2e-16; static iso 0; moving work ledger 0; CCD exactly once at 1/30/300 m/s; cycle 4.7e-16; mirror det=-1 rejected; count unchanged"},
+    "S11": {"pass": true, "criteria": "6/6", "raw": "raw/S11.json", "note": "det=1.5; roundtrip 7.7e-17; mass/flux/gradient transforms; degenerate rejected; active vs passive distinguished"},
+    "S12": {"pass": true, "criteria": "8/8", "raw": "raw/S12.json", "note": "cut/reconnect/transfer atomic; stale rejected; mass residual 0; disconnected B persists save/load; finite traversal; nonconvex OPEN"},
+    "S13": {"pass": true, "criteria": "7/7", "raw": "raw/S13.json", "note": "finite potential at r=0 (-10); outside potential rel 0.50%<1%; adaptive substeps bounded; capture E residual 5.7e-8, mass 0; FICTIONAL label"},
+    "S14": {"pass": true, "criteria": "8/8", "raw": "raw/S14.json", "note": "portal cross at split step; thermal analytic 1.4e-14; E residual 3.3e-10, enthalpy 5.6e-11; replay bitwise; schedule matches; EM PROPOSED"},
+    "S15": {"pass": true, "criteria": "4/4", "raw": "raw/S15.json", "note": "18 real executable-path mutants all killed; negative controls pass; atomic rejection hash unchanged; convergence reported separately"}
+  },
+  "unit_tests": {"command": "python -m unittest discover -s tests -p \"test_*.py\"", "result": "19 tests OK", "raw": "raw/unittest.txt", "requirements": "Python 3.14.7, NumPy 2.5.2 (no global installs)"},
+  "manifest": "manifest.json",
+  "verifier": "scripts/verify_manifest.py"
+}

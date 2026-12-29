@@ -1,0 +1,163 @@
+{
+  "checks": [
+    {
+      "expected_finite": false,
+      "finite": false,
+      "label": "FP16_water_h293_J_per_kg",
+      "note": "",
+      "rep": "FP16",
+      "value_repr": "inf"
+    },
+    {
+      "expected_finite": true,
+      "finite": true,
+      "label": "FP16_temp_375K",
+      "note": "",
+      "rep": "FP16",
+      "value_repr": 375.0
+    },
+    {
+      "expected_finite": false,
+      "finite": false,
+      "label": "FP16_position_100000m",
+      "note": "",
+      "rep": "FP16",
+      "value_repr": "inf"
+    },
+    {
+      "expected_finite": true,
+      "finite": true,
+      "label": "FP32_position_100000m",
+      "note": "",
+      "rep": "FP32",
+      "value_repr": 100000.0
+    },
+    {
+      "expected_finite": true,
+      "finite": true,
+      "label": "BF16_h293",
+      "note": "",
+      "rep": "BF16",
+      "value_repr": 1040384.0
+    },
+    {
+      "expected_finite": false,
+      "finite": false,
+      "label": "INT16_T293_scale_1000",
+      "note": "overflow_counter=1 saturate=False",
+      "rep": "INT16_scale_0.001",
+      "value_repr": "inf"
+    },
+    {
+      "expected_finite": true,
+      "finite": true,
+      "label": "INT32_T293_scale_1000",
+      "note": "overflow_counter=0 saturate=False",
+      "rep": "INT32_scale_0.001",
+      "value_repr": 293.0
+    },
+    {
+      "expected_finite": false,
+      "finite": false,
+      "label": "INT32_coord_1e7cm_scale_1000",
+      "note": "overflow_counter=1 saturate=False",
+      "rep": "INT32_scale_0.001",
+      "value_repr": "inf"
+    },
+    {
+      "expected_finite": true,
+      "finite": true,
+      "label": "INT64_coord_1e7cm_scale_1000",
+      "note": "overflow_counter=0 saturate=False",
+      "rep": "INT64_scale_0.001",
+      "value_repr": 10000000.0
+    },
+    {
+      "explicit_clamp": true,
+      "label": "INT16_T293_scale_1000_EXPLICIT_SATURATION",
+      "note": "saturation counted and reported; never hidden",
+      "overflow": 1,
+      "rep": "INT16_sat",
+      "value": 32.767
+    },
+    {
+      "label": "NaN_propagate_FP32",
+      "rep": "FP32",
+      "value_is_nan": true
+    },
+    {
+      "domain_valid": false,
+      "label": "negative_temperature_format_accepts_but_domain_refuses",
+      "rep": "FP32",
+      "value": -5.0
+    }
+  ],
+  "elapsed_s": 0.00017010001465678215,
+  "format_table": {
+    "BF16": {
+      "compute_bytes": 2,
+      "emulated": true,
+      "kind": "bfloat16_1_8_7",
+      "storage_bytes": 2
+    },
+    "FP16": {
+      "compute_bytes": 2,
+      "emulated": true,
+      "kind": "ieee754_binary16",
+      "storage_bytes": 2
+    },
+    "FP32": {
+      "compute_bytes": 4,
+      "emulated": true,
+      "kind": "ieee754_binary32",
+      "storage_bytes": 4
+    },
+    "FP32_FP64RES": {
+      "emulated": true,
+      "kind": "mixed_storage_plus_double_residual",
+      "storage_bytes": 12
+    },
+    "FP64": {
+      "compute_bytes": 8,
+      "emulated": false,
+      "kind": "ieee754_binary64",
+      "storage_bytes": 8
+    },
+    "INT16": {
+      "emulated": true,
+      "kind": "signed_fixed_point",
+      "storage_bytes": 2
+    },
+    "INT32": {
+      "emulated": true,
+      "kind": "signed_fixed_point",
+      "storage_bytes": 4
+    },
+    "INT64": {
+      "emulated": true,
+      "kind": "signed_fixed_point",
+      "storage_bytes": 8
+    }
+  },
+  "gate": "E9",
+  "unit_conversion": [
+    {
+      "abs_err_m": 1.8906250005557013e-06,
+      "cm": 12345.6789,
+      "exact_m": 123.456789,
+      "fp32_m": 123.456787109375
+    },
+    {
+      "abs_err_m": 0.0,
+      "cm": 51200.0,
+      "exact_m": 512.0,
+      "fp32_m": 512.0
+    },
+    {
+      "abs_err_m": 1.281738271075028e-08,
+      "cm": 123.456,
+      "exact_m": 1.23456,
+      "fp32_m": 1.2345600128173828
+    }
+  ]
+}

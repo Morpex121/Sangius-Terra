@@ -1,0 +1,107 @@
+{
+  "checks": [
+    {
+      "detail": 2.5,
+      "name": "cm_to_m_250",
+      "ok": true
+    },
+    {
+      "detail": 250.0,
+      "name": "roundtrip_250",
+      "ok": true
+    },
+    {
+      "detail": 150.0,
+      "name": "m_to_cm_1p5",
+      "ok": true
+    },
+    {
+      "detail": "NON_FINITE",
+      "name": "reject_nan",
+      "ok": true
+    },
+    {
+      "detail": "NON_FINITE",
+      "name": "reject_inf",
+      "ok": true
+    },
+    {
+      "detail": "OVERFLOW",
+      "name": "reject_overflow",
+      "ok": true
+    },
+    {
+      "detail": "INVALID_DT",
+      "name": "reject_dt_zero",
+      "ok": true
+    },
+    {
+      "detail": "INVALID_DT",
+      "name": "reject_dt_negative",
+      "ok": true
+    },
+    {
+      "detail": "UNKNOWN_MATERIAL",
+      "name": "reject_unknown_material",
+      "ok": true
+    },
+    {
+      "detail": 0.016666666666666666,
+      "name": "valid_dt",
+      "ok": true
+    },
+    {
+      "detail": {
+        "cp_jkgk": 4182.0,
+        "rho_kgm3": 1000.0
+      },
+      "name": "water_catalog_lookup",
+      "ok": true
+    }
+  ],
+  "id": "E01",
+  "inputs": {
+    "bad_dt": [
+      0.0,
+      -1.0,
+      "NaN"
+    ],
+    "dt_ok": 0.016666666666666666,
+    "length_cm": 250.0,
+    "length_m": 1.5,
+    "overflow": [
+      1e+308,
+      10.0
+    ]
+  },
+  "mutations_observed": [],
+  "name": "SI roundtrip, finite, invalid dt, overflow, unknown material",
+  "oracle": {
+    "cm_to_m": "x*0.01",
+    "finite": "math.isfinite + post-op check",
+    "m_to_cm": "x*100",
+    "tol": "1e-12 relative"
+  },
+  "outputs": {
+    "material": {
+      "cp_jkgk": 4182.0,
+      "rho_kgm3": 1000.0
+    },
+    "rejects": {
+      "dt_negative": "INVALID_DT",
+      "dt_zero": "INVALID_DT",
+      "inf": "NON_FINITE",
+      "nan": "NON_FINITE",
+      "overflow": "OVERFLOW",
+      "unknown_material": "UNKNOWN_MATERIAL"
+    },
+    "roundtrip": {
+      "cm": 250.0,
+      "m": 2.5
+    }
+  },
+  "pass": true,
+  "provenance": "harness/core.py:require_finite/cm_to_m/m_to_cm/validate_dt",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

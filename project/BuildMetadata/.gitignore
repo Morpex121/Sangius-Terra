@@ -1,0 +1,30 @@
+﻿# LOG-44 feature 12 / owner decision 2026-11-24: whitelist Content tracking.
+# Acquired Fab packs are re-acquireable from the owner's library; keep them on disk
+# (project runs locally) but stop tracking them so git add does not chew ~20 GB.
+# Only our own content + map external actors/objects + localization stay tracked.
+Game/Content/*
+!Game/Content/SangiusTerra/
+!Game/Content/__ExternalActors__/
+!Game/Content/__ExternalObjects__/
+!Game/Content/Localization/
+
+# Build / intermediate artifacts
+Game/Binaries/
+Game/Intermediate/
+Game/Saved/
+Game/DerivedDataCache/
+.vs/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# Local scratch / downloads
+*.zip
+
+# Python / MCP plugin dependency caches
+__pycache__/
+*.pyc
+Game/Plugins/.ue_deps/

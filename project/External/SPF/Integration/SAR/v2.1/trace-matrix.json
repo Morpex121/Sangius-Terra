@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0",
+  "contract_version": "SPF-SAR-2.1",
+  "gate": "SPF-SAR-CONTRACT-HARDENING-1",
+  "note": "D-01..D-14 trace: audit finding -> normative clause -> fixture/scenario -> SAR responsibility. SPF does not claim SAR defects fixed; local contract hardening only.",
+  "findings_total": 14,
+  "entries": [
+    {
+      "finding_id": "D-01",
+      "normative_clauses": [
+        "A-01",
+        "A-02",
+        "A-03"
+      ],
+      "fixtures": [
+        "negative/offer_extra_field.json",
+        "negative/offer_authority_physical_sar.json"
+      ],
+      "scenarios": [
+        "D01_wire_boundary_schema_invalid_offer_rejected",
+        "A03_declaration_and_output_schema_validation"
+      ],
+      "sar_responsibility": "SAR: every external entrypoint strict parse+schema+semantic before mutation; raw methods not public wire boundary; all outputs schema validated. SPF: normative boundary/output rules + reference implementation.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-02",
+      "normative_clauses": [
+        "A-02",
+        "B-01",
+        "B-05",
+        "E-01"
+      ],
+      "fixtures": [
+        "positive/cancel_optional.json",
+        "positive/expire_optional.json"
+      ],
+      "scenarios": [
+        "D02_route_op_message_type_mismatch_rejected",
+        "A01_ack_in_reserved_allowed_and_requested_refused"
+      ],
+      "sar_responsibility": "SAR: dispatch strictly by operation->message_type; reject mismatch; enforce owner/trusted table; never reroute CANCEL as EXPIRE.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-03",
+      "normative_clauses": [
+        "C-01",
+        "C-03",
+        "C-04",
+        "C-05"
+      ],
+      "fixtures": [
+        "positive/capacity_shrink_overcommitted.json",
+        "raw positive/cancel/expire"
+      ],
+      "scenarios": [
+        "D03_stale_epoch_wrong_locality_all_messages_rejected",
+        "C05_epoch_recovery_stale_refused_then_refresh_and_reissue"
+      ],
+      "sar_responsibility": "SAR: enforce full epoch+locality on CANCEL/EXPIRE/CAPACITY_SHRINK before mutation; trusted epoch refresh/reissue recovery; no stale ledger writes.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-04",
+      "normative_clauses": [
+        "C-01",
+        "C-02"
+      ],
+      "fixtures": [
+        "negative/offer_locality_mismatch.json",
+        "positive/offer_optional_preload.json"
+      ],
+      "scenarios": [
+        "D04_locality_scope_count_ids_mismatch_rejected"
+      ],
+      "sar_responsibility": "SAR: compare scope, count, sorted unique ids and representation ids against expected locality; wrong locality no mutation.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-05",
+      "normative_clauses": [
+        "D-01",
+        "B-03"
+      ],
+      "fixtures": [
+        "positive/reconcile_measured_once.json",
+        "positive/ack_applied_pending_reconcile.json"
+      ],
+      "scenarios": [
+        "D05_ack_reconcile_wrong_transaction_rejected",
+        "D02b_exact_replay_noop_changed_payload_conflict_all_ids"
+      ],
+      "sar_responsibility": "SAR: bind ACK/RECONCILE/CANCEL/EXPIRE to offer_id+transaction_id and reject mismatch before state/credit; replay/conflict handling.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-06",
+      "normative_clauses": [
+        "E-01",
+        "E-02",
+        "D-02"
+      ],
+      "fixtures": [
+        "positive/cancel_optional.json",
+        "positive/expire_optional.json"
+      ],
+      "scenarios": [
+        "D06_terminal_states_not_reopened"
+      ],
+      "sar_responsibility": "SAR: immutable terminal states; exact accepted replay DUPLICATE_NOOP only; reject new transitions/late ACK after terminal.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-07",
+      "normative_clauses": [
+        "F-03",
+        "G-01"
+      ],
+      "fixtures": [
+        "positive/capacity_shrink_overcommitted.json",
+        "positive/cancel_optional.json"
+      ],
+      "scenarios": [
+        "D07_overcommitted_recovery_after_safe_release"
+      ],
+      "sar_responsibility": "SAR: derive overcommitted after every mutation from committed+pending>cap; clear after safe release; do not keep sticky overcommitted flag.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-08",
+      "normative_clauses": [
+        "B-04",
+        "F-03",
+        "G-02"
+      ],
+      "fixtures": [
+        "positive/decision_truthful_overcommit.json",
+        "positive/reconcile_measured_once.json"
+      ],
+      "scenarios": [
+        "D08_reconcile_truthful_actual_over_cap"
+      ],
+      "sar_responsibility": "SAR: accept valid authoritative actual over cap truthfully with overcommitted=true/UNRESOLVED, update peak, no under-cap claim; refuse non-authoritative/invalid no mutation.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-09",
+      "normative_clauses": [
+        "H-01",
+        "H-02"
+      ],
+      "fixtures": [
+        "positive/offer_mandatory_support.json"
+      ],
+      "scenarios": [
+        "D09_mandatory_over_cap_wire_refusal",
+        "D09b_mandatory_under_cap_positive_admitted"
+      ],
+      "sar_responsibility": "SAR: mandatory-first on real wire path; trusted required/cap source; over-cap explicit REFUSED all unsatisfied/zero optional/no reserve/caps unchanged.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-10",
+      "normative_clauses": [
+        "B-01",
+        "B-02",
+        "B-03",
+        "B-04",
+        "B-05"
+      ],
+      "fixtures": [
+        "positive/reconcile_measured_ue_provider.json",
+        "positive/capacity_shrink_overcommitted.json"
+      ],
+      "scenarios": [
+        "D10_authority_owner_provider_environment_conflicts",
+        "D10b_provider_environment_correlation_ue_provider"
+      ],
+      "sar_responsibility": "SAR: trusted sender identity table; owner role must equal provider for reconcile; provider/env correlation; SAR-only shrink; no SPF self-granted authority.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-11",
+      "normative_clauses": [
+        "I-01",
+        "I-02",
+        "I-03"
+      ],
+      "fixtures": [
+        "raw_invalid/*.json (14 files incl positive control)",
+        "positive/offer_safe_integer_boundary.json"
+      ],
+      "scenarios": [
+        "D11_strict_json_parser_rejects_raw_invalid",
+        "F05_resource_dimensions_fractional_policy"
+      ],
+      "sar_responsibility": "SAR: replace permissive JSON parser with strict RFC-compatible parser (UTF-8/BOM/duplicates/nonfinite/surrogates/depth/trailing); reject nonfinite in Python; no silent coercion.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-12",
+      "normative_clauses": [
+        "I-02",
+        "A-03"
+      ],
+      "fixtures": [
+        "positive/offer_safe_integer_boundary.json",
+        "negative/offer_integer_out_of_safe_range.json",
+        "raw_invalid/integer_out_of_safe_range.json"
+      ],
+      "scenarios": [
+        "D12_integer_precision_safe_domain"
+      ],
+      "sar_responsibility": "SAR: preserve safe integers exactly in canonical output; reject >2^53-1 explicitly; no double lossy serialization; use 64-bit/exact serializer for timestamps.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-13",
+      "normative_clauses": [
+        "D-02",
+        "D-03",
+        "G-01"
+      ],
+      "fixtures": [
+        "positive/capacity_shrink_overcommitted.json"
+      ],
+      "scenarios": [
+        "D13_duplicate_notice_id_idempotent_or_conflict"
+      ],
+      "sar_responsibility": "SAR: track notice_id with fingerprint; exact duplicate no-op; changed payload conflict no cap mutation.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    },
+    {
+      "finding_id": "D-14",
+      "normative_clauses": [
+        "A-03"
+      ],
+      "fixtures": [
+        "all canonical v2.1 files",
+        ".gitattributes * -text",
+        "pinned v2.0/legacy blobs"
+      ],
+      "scenarios": [
+        "D14_reproducible_canonical_bytes_and_git_blobs (conformance checks)"
+      ],
+      "sar_responsibility": "SAR: adopt byte-preserving EOL policy (.gitattributes/other), recompute provenance hashes from clean git blobs/archive, verify clean checkout reproduces exact schema bytes/tests. SPF: * -text already preserves exact bytes; evidence archive proof.",
+      "spf_responsibility": "Normative rule + independent reference behavior/fixture tested in SPF only; no SAR implementation claim.",
+      "sar_status": "NOT_IMPLEMENTED_IN_THIS_GATE; SAR_OWN_REMEDIATION_REQUIRED"
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+ "criteria": [
+  {
+   "id": "F10.duplicate_idempotent",
+   "metric": "F10.duplicate_idempotent",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "negative_control",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F10.stale_rejected",
+   "metric": "F10.stale_rejected",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "negative_control",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F10.order_commutes",
+   "metric": "F10.order_commutes",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "self_consistency",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F10.crash_recovery",
+   "metric": "F10.crash_recovery",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "negative_control",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F10.rollback",
+   "metric": "F10.rollback",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "negative_control",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F10.lineage",
+   "metric": "F10.lineage",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "self_consistency",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F10.invalid_inputs",
+   "metric": "F10.invalid_inputs",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "negative_control",
+   "threshold": true,
+   "value": true
+  }
+ ],
+ "data": {
+  "crash_points": {
+   "mid_write": {
+    "committed": false,
+    "reloaded_equals_previous": true
+   },
+   "post_plan": {
+    "committed": false,
+    "reloaded_equals_previous": true
+   },
+   "pre_rename": {
+    "committed": false,
+    "reloaded_equals_previous": true
+   },
+   "pre_snapshot": {
+    "committed": false,
+    "reloaded_equals_previous": true
+   }
+  },
+  "crash_recovery_ok": true,
+  "duplicate_idempotent": true,
+  "initial_hash": "bb9d8bc75156287115b47a17d85c2142ba1b8ba68d462629d80cf22c46527440",
+  "invalid_details": [
+   {
+    "event": "E-N1",
+    "expected": "NonFinite",
+    "got": "NonFinite",
+    "unchanged": true
+   },
+   {
+    "event": "E-N2",
+    "expected": "MassMismatch",
+    "got": "MassMismatch",
+    "unchanged": true
+   },
+   {
+    "event": "E-N3",
+    "expected": "DanglingReference",
+    "got": "DanglingReference",
+    "unchanged": true
+   },
+   {
+    "event": "E-N4",
+    "expected": "InvalidInput",
+    "got": "InvalidInput",
+    "unchanged": true
+   }
+  ],
+  "invalid_inputs_ok": true,
+  "lineage_ok": true,
+  "order_commutes": true,
+  "order_hashes": [
+   "7d3508abc9735a1c504cb5680407656f91e3706c39fc668e9876b588cdecf269",
+   "7d3508abc9735a1c504cb5680407656f91e3706c39fc668e9876b588cdecf269",
+   "7d3508abc9735a1c504cb5680407656f91e3706c39fc668e9876b588cdecf269",
+   "7d3508abc9735a1c504cb5680407656f91e3706c39fc668e9876b588cdecf269"
+  ],
+  "rollback_ok": true,
+  "stale_rejected": true,
+  "state_after_heat_hash": "b9d85d78966a889723ed3200ef49335ecb65083a1851e8585efbbea879ebcd8a"
+ },
+ "status": "PASS"
+}

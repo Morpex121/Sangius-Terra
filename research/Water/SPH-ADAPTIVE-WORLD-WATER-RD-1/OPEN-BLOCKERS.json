@@ -1,0 +1,139 @@
+{
+  "schema": "awc.open-blockers.v1",
+  "package": "SPH-ADAPTIVE-WORLD-WATER-RD-1",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/sph-adaptive-world-water-rd-1",
+  "note": "Independent gates are not blocked by unrelated open contracts; statuses are scoped to this offline CPU-only R&D package.",
+  "blockers": [
+    {
+      "id": "SPH-B1-MIXED-RESOLUTION",
+      "status": "BLOCKED",
+      "class": "discretization",
+      "summary": "Mixed-resolution SPH support is unsupported (preflight SPF C2 policy; Game R0 common-H); mixed block produces density/pressure jump and spurious acceleration.",
+      "evidence": "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-C.md; game/docs/SPH-PRESSURE-SI-1.md (historical UE, not re-run here)",
+      "owner_decision": true
+    },
+    {
+      "id": "SPH-B2-CFL",
+      "status": "BLOCKED",
+      "class": "integrator/step control",
+      "summary": "CflSubstepCount uses HMax and pre-step extrema once per Step; acoustic ratios >1 documented (preflight E-world 2.93, column 6.21).",
+      "evidence": "Game/Source/Game/Runes/WaterSphCore.cpp:211-233; Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-C.md",
+      "owner_decision": true
+    },
+    {
+      "id": "SPH-B3-REST-NONTERMINATION",
+      "status": "BLOCKED",
+      "class": "dynamics/REST",
+      "summary": "Explicit bath does not reach MicroSpeedCmS=1; known-red REST tests; our offline B2 reproduces vmax=11.45 cm/s after 120 frames (no clamps/damping added).",
+      "evidence": "Game/docs/SPH-ADAPTIVE-WORLD-WATER-RD-1/evidence/gate-b-scenarios.json#B2; known-red Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep, Game.Water.SphSleepFullPath (historical UE)",
+      "owner_decision": true
+    },
+    {
+      "id": "SPH-B4-FORCE-POWER",
+      "status": "BLOCKED",
+      "class": "model/formulation",
+      "summary": "Game law R0 common-H is not exact discrete gradient; measured power defect -171.4 W on mixed-radius pair vs SPF C1 0; production energy observable truncates potential at z=0 and is not closed.",
+      "evidence": "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-A.md; Game/Source/Game/Runes/WaterSphCore.cpp:282-384",
+      "owner_decision": true
+    },
+    {
+      "id": "SPH-B5-TRANSITION-JUMP",
+      "status": "BLOCKED",
+      "class": "transition accounting",
+      "summary": "Merge/split pressure/internal-energy jump is uncompensated (preflight Uc 2.253649->2.275032 J); adaptive contract declares loss rather than inventing credit.",
+      "evidence": "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-C.md; evidence/gate-d-scenarios.json#D1",
+      "owner_decision": true
+    },
+    {
+      "id": "SPH-RD-B4-DAM-BREAK",
+      "status": "FAIL",
+      "class": "free-surface flow adequacy",
+      "summary": "Existing-law mirror 2-D slab (periodic-y PROPOSED_ADAPTER) dam break t=0.06s: front 2.91 cm vs Ritter 11.89 cm (75.5% error), mass drift 0, no leak; not fit for transient free-surface flow without model/CFL decision.",
+      "evidence": "evidence/gate-b-scenarios.json#B4; evidence/raw/b4-sph-dam-final.csv",
+      "owner_decision": true
+    },
+    {
+      "id": "SPH-RD-B2-REST-BATH",
+      "status": "FAIL",
+      "class": "hydrostatics",
+      "summary": "27-grain resting bath bottom pressure error 87.6% vs equivalent hydrostatic depth, vmax 11.45 cm/s; free-surface negative pressure and no settling.",
+      "evidence": "evidence/gate-b-scenarios.json#B2; evidence/raw/b2-sph-bath-trace.csv",
+      "owner_decision": true
+    },
+    {
+      "id": "PROPERTY_SOURCE_SPLIT",
+      "status": "BLOCKED",
+      "class": "contract/property authority",
+      "summary": "MakeWaterProfile hardcodes cp_solid=2090, t_melt=273.15, latent_fusion=334000, latent_vaporization=2260000 while catalog Water line 3400 has 2217/273/350016/2350080; this RD uses catalog and flags drift.",
+      "evidence": "evidence/audit-current-state.json#source_pins; Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-D.md",
+      "owner_decision": true
+    },
+    {
+      "id": "WGS-WATER-SHAPE-UNRATIFIED",
+      "status": "BLOCKED",
+      "class": "WGS contract",
+      "summary": "Water shape contract is not ratified; current terrain bridge is descriptor-only and applies one REST body (skipped bodies counted). Candidate awc.water.shape.v1 proposed, not assumed.",
+      "evidence": "SPH-CURRENT-STATE.md section 5; ADAPTIVE-WATER-CONTRACT-CANDIDATE.md section 6",
+      "owner_decision": true
+    },
+    {
+      "id": "WMS-WATER-PROVIDER-ABSENT",
+      "status": "BLOCKED",
+      "class": "WMS persistence",
+      "summary": "WMS v1 is copper-only; no water provider, no native water persistence; prototype snapshot is a mock and does not change WMS tree fragment IDs.",
+      "evidence": "evidence/f-persistence.json#F7; ADAPTIVE-WATER-CONTRACT-CANDIDATE.md",
+      "owner_decision": true
+    },
+    {
+      "id": "ICE-LOAD-CONTRACT-SMS",
+      "status": "BLOCKED",
+      "class": "SMS structural contract",
+      "summary": "Ice phase change is not structural ice; no load/fracture contract from SMS; E7 blocked, no SMS fracture PASS claimed.",
+      "evidence": "evidence/gate-e-scenarios.json#E7",
+      "owner_decision": true
+    },
+    {
+      "id": "GAS-TRANSPORT-SCOPE",
+      "status": "PARTIAL",
+      "class": "phase scope",
+      "summary": "Gas is validated only as 0-D ideal gas/enthalpy scope; not SPH liquid water and no spatial gas transport/condensation front.",
+      "evidence": "evidence/gate-e-scenarios.json#E3,#E4; PHASE-TRANSFER-MATRIX.csv"
+    },
+    {
+      "id": "DYNAMIC-ACTIVE-TO-REST-WAVE",
+      "status": "PARTIAL",
+      "class": "adaptive coupling scope",
+      "summary": "D3 validates quiescent zone aggregate roundtrip in wave+reflection vs uniform SWE; dynamic active->rest during a moving wave is refused by design and coarse-fine SWE grid coupling is not implemented.",
+      "evidence": "evidence/gate-d-scenarios.json#D3"
+    },
+    {
+      "id": "FULL-SPH-FLOATING-BUOYANCY",
+      "status": "PARTIAL",
+      "class": "two-way coupled dynamics",
+      "summary": "C4 proves exact contact impulse/angular-momentum closure and static Archimedes via pressure integration; full SPH floating-body hydrostatic dynamics is not validated because the SPH resting bath B2 fails.",
+      "evidence": "evidence/gate-c-scenarios.json#C3,#C4; gate-b-scenarios.json#B2"
+    },
+    {
+      "id": "GPU-RHI-NOT-RUN",
+      "status": "NOT_RUN",
+      "class": "runtime scope",
+      "summary": "CPU-only package; GPU/RHI/Niagara shallow-water grid and UE automation/RHI screenshots not executed; no FPS claim. RHI requires owner slot/session.",
+      "evidence": "evidence/audit-current-state.json#stepping_flags_audit"
+    },
+    {
+      "id": "UE-AUTOMATION-NOT-RUN",
+      "status": "NOT_RUN",
+      "class": "runtime scope",
+      "summary": "No UE/UBT/GameEditor build or automation run was performed in this R&D; offline Python mirror is not a UE binary and does not replace UE evidence.",
+      "evidence": "REPRODUCE.md; SPH-CURRENT-STATE.md section 6"
+    },
+    {
+      "id": "INDEPENDENT-REVIEW",
+      "status": "REVIEW_PENDING",
+      "class": "review",
+      "summary": "Local PASS_SCOPED is not owner acceptance or independent review; independent review of final package commit is pending.",
+      "evidence": "manifest.json; CODEX-HANDOFF.md"
+    }
+  ]
+}

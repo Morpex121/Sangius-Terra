@@ -1,0 +1,381 @@
+{
+  "status": "PASS",
+  "prototype_id": "SPF-REP-1",
+  "prototype_status": "PROTOTYPED_ISOLATED_CPP",
+  "scope_note": "Policy/control prototype only; not a physics solver and not UE/Chaos runtime verification. Chaos collider-swap wake remains engine-level risk.",
+  "cpp_result": {
+    "status": "OK",
+    "operation": "representation_mapping_prototype",
+    "prototype_status": "PROTOTYPED_ISOLATED_CPP",
+    "algorithm": "independent_policy_controller_no_ue_chaos_dependency",
+    "provenance": {
+      "spf_version": "0.1.0",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+    },
+    "scope_note": "Policy/control prototype only; not a physics solver and not UE/Chaos runtime verification. Chaos collider-swap wake remains engine-level risk.",
+    "passed": true,
+    "checks": [
+      {
+        "name": "stable_matter_identity_across_visual_lod_change",
+        "pass": true,
+        "detail": "matter hash preserved; mechanical/collision/thermal generations unchanged; visual generation advanced"
+      },
+      {
+        "name": "matter_survives_visual_removal_and_thermal_mapping",
+        "pass": true,
+        "detail": "state revision=2 synced to 4 reps; visual removal leaves matter state intact"
+      },
+      {
+        "name": "visual_lod_change_does_not_swap_physical_support_collider",
+        "pass": true,
+        "detail": "support collider generation=1 held while visual region disabled; collider mutations=0"
+      },
+      {
+        "name": "predictive_physical_region_uses_velocity_and_prep_time",
+        "pass": true,
+        "detail": "body at x=900 vx=400 cm/s prepared chunk (1,0) before entry; preload used=1"
+      },
+      {
+        "name": "player_distance_only_baseline_misses_required_support",
+        "pass": true,
+        "detail": "player visual region contains neither (0,0) nor (1,0) while tracked body requires support and preloads (1,0)"
+      },
+      {
+        "name": "persistent_material_region_survives_visual_exit",
+        "pass": true,
+        "detail": "modified cell (2,2) hash stable across visual exit/reentry"
+      },
+      {
+        "name": "budget_hard_cap_no_transient_overshoot_and_required_retained",
+        "pass": true,
+        "detail": "max=2, peak observed=2; third required reported unsatisfied instead of silently dropped; swap peak<=2"
+      },
+      {
+        "name": "dirty_volume_localization_and_deterministic_propagation",
+        "pass": true,
+        "detail": "one dirty cell with radius=1 propagated to 9 cells, recomputed once in sorted order; second tick 0"
+      }
+    ],
+    "metrics": {
+      "benchmark_residency_us_per_tick": 29.9248,
+      "benchmark_residency_ticks": 500,
+      "benchmark_dirty_work_us_per_call": 1.0696,
+      "benchmark_dirty_persistent_cells": 20000,
+      "peak_observed_support_chunks": 2,
+      "max_support_limit": 2,
+      "visual_change_collider_mutations": 0,
+      "predictive_preloads_created": 1,
+      "predictive_preloads_used": 1,
+      "persistent_reentry_hash_stable": 1,
+      "dirty_cells_recomputed_single_tick": 9,
+      "dirty_cells_recomputed_second_tick": 0,
+      "over_budget_required_count": 1
+    },
+    "example_plan": {
+      "config": {
+        "cell_size_cm": 1000,
+        "visual_radius_cm": 1500,
+        "required_radius_cm": 0,
+        "collision_prepare_seconds": 0.5,
+        "safety_margin_cm": 100,
+        "focus_cm": [
+          0,
+          0
+        ],
+        "body_position_cm": [
+          900,
+          100
+        ],
+        "body_velocity_cm_s": [
+          400,
+          0
+        ],
+        "body_radius_cm": 50
+      },
+      "required": [
+        [
+          0,
+          0
+        ]
+      ],
+      "predictive": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "visual": [
+        [
+          -2,
+          -2
+        ],
+        [
+          -2,
+          -1
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          -1,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "notes": [
+      "Isolated C++17 policy prototype; no UE/Chaos runtime verification.",
+      "40 chunks / 45000 verts are TerraLab project limits, not universal SPF laws.",
+      "Candidate A1 (preserve collider identity while physically required) is only prototyped at policy level; Chaos collider-swap wake still requires independent UE verification.",
+      "No SOFA/AGX code used; concepts were independently re-expressed for SPF."
+    ]
+  },
+  "oracle": {
+    "oracle_id": "SPF-REP-INDEPENDENT-PYTHON-REGION-ORACLE",
+    "pass": true,
+    "expected": {
+      "required": [
+        [
+          0,
+          0
+        ]
+      ],
+      "predictive": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "visual": [
+        [
+          -2,
+          -2
+        ],
+        [
+          -2,
+          -1
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          -1,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "observed": {
+      "required": [
+        [
+          0,
+          0
+        ]
+      ],
+      "predictive": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "visual": [
+        [
+          -2,
+          -2
+        ],
+        [
+          -2,
+          -1
+        ],
+        [
+          -2,
+          0
+        ],
+        [
+          -2,
+          1
+        ],
+        [
+          -1,
+          -2
+        ],
+        [
+          -1,
+          -1
+        ],
+        [
+          -1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          -2
+        ],
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "failed_cpp_checks": [],
+  "invariants": {
+    "all_cpp_scenario_checks_pass": true,
+    "example_plan_matches_independent_oracle": true,
+    "visual_change_collider_mutations_zero": true,
+    "peak_support_within_configured_hard_limit": true,
+    "predictive_preload_created_and_used": true,
+    "persistent_material_hash_stable": true,
+    "dirty_work_localized_and_idempotent": true,
+    "over_budget_required_reported_not_dropped": true
+  },
+  "pass": true
+}

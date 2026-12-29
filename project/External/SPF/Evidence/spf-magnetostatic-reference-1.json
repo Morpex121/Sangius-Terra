@@ -1,0 +1,508 @@
+{
+  "gate": "SPF-MAGNETOSTATIC-REFERENCE-1",
+  "pack": "SPF-ELECTROMAGNETISM-FOUNDATION-PACK-1",
+  "generated_at_utc": "2026-12-16T12:07:57.609979+00:00",
+  "baseline_commit_expected": "91db8fe92db5d5fcd39862dc76ef542a4a9e359e",
+  "actual_head_before_commit": "8d181cd0975ca89f8368b0898fbaabb07354162c",
+  "worktree_dirty_before_run": true,
+  "predeclared_spec": {
+    "path": "Data/Reference/spf_magnetostatic_reference_spec.json",
+    "sha256": "f9838420c9db36533ee931f241fe2ff15c328bbe2a0a5328b25f8c8989d78d6e",
+    "created_before_implementation": true,
+    "change_log": []
+  },
+  "spec_sha256": "f9838420c9db36533ee931f241fe2ff15c328bbe2a0a5328b25f8c8989d78d6e",
+  "status": "VERIFIED",
+  "REFERENCE_VERIFIED_SCOPED": "VERIFIED",
+  "NATIVE_PARITY_VERIFIED_SCOPED": "VERIFIED",
+  "checks": {
+    "B1_axial_equatorial_inverse_cube": true,
+    "B2_loop_axis_analytic_and_farfield": true,
+    "B2_loop_center_field": true,
+    "B2_loop_superposition": true,
+    "B3_attraction_repulsion_and_polarity": true,
+    "B4_body_frame_rotation": true,
+    "B4_permutation_invariance": true,
+    "B4_rigid_transform_covariance": true,
+    "B5_torque_sign_uniform_field_energy": true,
+    "B5_orientation_work_delta_U": true,
+    "B6_force_energy_derivatives": true,
+    "B6_torque_orientation_derivative": true,
+    "B7_force_torque_balance": true,
+    "B7_three_dipole_balance": true,
+    "B8_near_source_wire_singularity_refusal": true,
+    "B9_induced_weak_linear_gradient_force_energy": true,
+    "B9_induced_force_energy_derivative": true,
+    "B9_induced_energy_convention": true,
+    "B10_nonmagnetic_control_saturation_hysteresis_refusal": true,
+    "B11_material_fixtures_no_metals_as_ferromagnetic": true,
+    "B12_geometry_magnetization_moment_field_energy_probe": true,
+    "B13_source_accounting_held_current_coenergy_held_flux": true,
+    "B14_lorentz_boris_optional_energy_rotation_convergence": true,
+    "B16_stale_revision_and_atomic_refusal": true,
+    "B15_seeded_corpus_and_cpp_differential_parity": true,
+    "B16_negative_controls": true,
+    "B17_benchmark_measured": true,
+    "B18_capability_matrix_and_limits": true
+  },
+  "acceptance_matrix": [
+    {
+      "id": "B1_axial_equatorial_dipole_analytic",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B1_axial_equatorial_inverse_cube"
+    },
+    {
+      "id": "B2_loop_axis_analytic_and_farfield_dipole",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B2_loop_axis_analytic_and_farfield,B2_loop_center_field,B2_loop_superposition"
+    },
+    {
+      "id": "B3_attraction_repulsion_and_polarity",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B3_attraction_repulsion_and_polarity"
+    },
+    {
+      "id": "B4_orientation_symmetry_rotation_transforms",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B4_body_frame_rotation,B4_permutation_invariance,B4_rigid_transform_covariance"
+    },
+    {
+      "id": "B5_torque_sign_uniform_field_energy",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B5_torque_sign_uniform_field_energy,B5_orientation_work_delta_U"
+    },
+    {
+      "id": "B6_force_energy_torque_orientation_derivatives",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B6_force_energy_derivatives,B6_torque_orientation_derivative"
+    },
+    {
+      "id": "B7_closed_pair_force_angular_momentum_balance",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B7_force_torque_balance,B7_three_dipole_balance"
+    },
+    {
+      "id": "B8_near_source_wire_singularity_refusal",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B8_near_source_wire_singularity_refusal"
+    },
+    {
+      "id": "B9_induced_weak_linear_gradient_force_energy",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B9_induced_weak_linear_gradient_force_energy,B9_induced_force_energy_derivative,B9_induced_energy_convention"
+    },
+    {
+      "id": "B10_nonmagnetic_control_saturation_hysteresis_refusal",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B10_nonmagnetic_control_saturation_hysteresis_refusal"
+    },
+    {
+      "id": "B11_material_fixtures_no_metals_as_ferromagnetic",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B11_material_fixtures_no_metals_as_ferromagnetic"
+    },
+    {
+      "id": "B12_geometry_magnetization_moment_field_energy_probe",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B12_geometry_magnetization_moment_field_energy_probe"
+    },
+    {
+      "id": "B13_source_accounting_held_current_coenergy_held_flux",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B13_source_accounting_held_current_coenergy_held_flux"
+    },
+    {
+      "id": "B14_lorentz_boris_optional_energy_rotation_convergence",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B14_lorentz_boris_optional_energy_rotation_convergence"
+    },
+    {
+      "id": "B15_seeded_corpus_and_cpp_differential_parity",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B15_seeded_corpus_and_cpp_differential_parity"
+    },
+    {
+      "id": "B16_negative_controls_atomic_refusal",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B16_negative_controls,B16_stale_revision_and_atomic_refusal"
+    },
+    {
+      "id": "B17_benchmark_pairs_loops_memory_determinism",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B17_benchmark_measured"
+    },
+    {
+      "id": "B18_capability_matrix_and_limits",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: B18_capability_matrix_and_limits"
+    }
+  ],
+  "analytic": {
+    "checks": {
+      "B1_axial_equatorial_inverse_cube": true,
+      "B2_loop_axis_analytic_and_farfield": true,
+      "B2_loop_center_field": true,
+      "B2_loop_superposition": true,
+      "B3_attraction_repulsion_and_polarity": true,
+      "B4_body_frame_rotation": true,
+      "B4_permutation_invariance": true,
+      "B4_rigid_transform_covariance": true,
+      "B5_torque_sign_uniform_field_energy": true,
+      "B5_orientation_work_delta_U": true,
+      "B6_force_energy_derivatives": true,
+      "B6_torque_orientation_derivative": true,
+      "B7_force_torque_balance": true,
+      "B7_three_dipole_balance": true,
+      "B8_near_source_wire_singularity_refusal": true,
+      "B9_induced_weak_linear_gradient_force_energy": true,
+      "B9_induced_force_energy_derivative": true,
+      "B9_induced_energy_convention": true,
+      "B10_nonmagnetic_control_saturation_hysteresis_refusal": true,
+      "B11_material_fixtures_no_metals_as_ferromagnetic": true,
+      "B12_geometry_magnetization_moment_field_energy_probe": true,
+      "B13_source_accounting_held_current_coenergy_held_flux": true,
+      "B14_lorentz_boris_optional_energy_rotation_convergence": true,
+      "B16_stale_revision_and_atomic_refusal": true
+    },
+    "values": {
+      "loop_axis_rel_error": 0.0002811263337375481,
+      "loop_far_field_rel_errors": {
+        "10.0": 0.014808788376442294,
+        "20.0": 0.003736819021312598,
+        "50.0": 0.0005994594718607445
+      },
+      "catalog_audit": {
+        "status": "AUDITED",
+        "catalog_path": "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\Data\\Materials\\materials.csv",
+        "row_count": 5286,
+        "columns_present": [
+          "id",
+          "name",
+          "category",
+          "phystype",
+          "density",
+          "t_melt",
+          "t_boil",
+          "strength",
+          "mohs",
+          "kth",
+          "elec",
+          "aff1",
+          "aff1v",
+          "aff2",
+          "aff2v",
+          "lifedrain",
+          "memory",
+          "timeres",
+          "proc",
+          "flags",
+          "origin",
+          "yield_pct",
+          "gangue",
+          "flammable",
+          "magic_cond",
+          "brittle_response",
+          "specific_heat_solid",
+          "specific_heat_liquid",
+          "specific_heat_gas",
+          "latent_fusion",
+          "latent_vaporization",
+          "young_modulus",
+          "thermal_expansion",
+          "dielectric_strength",
+          "emissivity",
+          "porosity",
+          "tensile_strength",
+          "activation_energy"
+        ],
+        "verified_si_magnetic_property_columns": [],
+        "paramagnetic_flag_row_count": 114,
+        "paramagnetic_flag_column": "flags (boolean tag only; not susceptibility/permeability/remanence/coercivity)",
+        "magic_cond_column_note": "magic_cond is game magical conductivity, not SI electromagnetic conductivity/permeability",
+        "all_catalog_magnetic_material_properties": "UNKNOWN_NOT_INFERRED",
+        "metals_promoted_to_ferromagnetic": [],
+        "explicit_fixture_values_allowed_separately": true,
+        "catalog_modified": false
+      },
+      "boris_velocity_errors_m_s": {
+        "64": 5.039305635734497,
+        "128": 1.2611927356091777,
+        "256": 0.31538365843970884
+      },
+      "boris_max_distance_from_start_m": {
+        "64": 1999.9984128342712,
+        "128": 1999.9999005870432,
+        "256": 1999.9999937833227
+      },
+      "boris_max_ke_drift": 1.979060471057892e-15
+    }
+  },
+  "seeded_corpus": {
+    "seed": 20261221,
+    "case_count": 36,
+    "valid_cases": 32,
+    "refusal_cases": 4,
+    "cases_sha256": "ace99265d5833fe6aecdba0b710f3446aca5119b7e4d09365fda8e5a9e8477e6"
+  },
+  "parity": {
+    "case_count": 36,
+    "valid_cases": 32,
+    "refusal_cases": 4,
+    "numeric_checks": 300,
+    "refusal_matches": 4,
+    "mismatch_count": 0,
+    "max_error_to_tolerance_ratio": 1.6923735209876128e-12,
+    "worst_check": "mag_seed_18:F[0][2]",
+    "python_repeat_semantic_exact": true,
+    "cpp_driver_repeat_semantic_exact": true,
+    "status": "PASS"
+  },
+  "negative_controls": {
+    "field_sign_mutation_detected": true,
+    "force_direction_mutation_detected": true,
+    "energy_mutation_detected": true,
+    "coincident_dipole_refused": true,
+    "far_field_size_refused": true,
+    "loop_wire_refused": true,
+    "invalid_rotation_refused": true,
+    "duplicate_id_refused": true,
+    "nonfinite_refused": true,
+    "budget_refused": true,
+    "hysteresis_refused": true,
+    "mutual_induced_refused": true,
+    "stale_revision_refused": true,
+    "atomic_no_partial_fields": true,
+    "magnetic_state_transfer_refused": true
+  },
+  "capability_matrix": {
+    "dipole_far_field_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+    "closed_polyline_loop_field_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+    "weak_linear_induced_dipole_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+    "inductance_held_current_held_flux_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+    "uniform_magnetization_geometry_probe": "REFERENCE_PROBE_ONLY_PYTHON",
+    "boris_lorentz_uniform_test_particle": "PYTHON_REFERENCE_ONLY_OPTIONAL (no C++ parity claimed)",
+    "finite_permanent_magnets": "NOT_IMPLEMENTED",
+    "nonlinear_hysteresis_material_model": "UNSUPPORTED_REFUSED",
+    "mutual_induced_moments": "UNSUPPORTED_REFUSED",
+    "magpylib_external_comparison": "NOT_RUN_NOT_INSTALLED"
+  },
+  "applicability": {
+    "models": [
+      "ideal point dipoles (far-field only)",
+      "closed finite polyline current loops (analytic segment Biot-Savart)",
+      "single weak linear induced dipole in prescribed external field with explicit alpha/chi and linear limit",
+      "bounded uniform magnetization moment/split field-energy probe, linear inductance convention, optional Boris test particle"
+    ],
+    "unsupported": [
+      "magnetic monopoles/scalar magnet strength",
+      "finite permanent magnet cuboid/cylinder fields/near-field",
+      "wire singularity/inside conductor",
+      "nonlinear/hysteresis/saturation material model",
+      "mutual induced moments",
+      "all metals as ferromagnetic",
+      "blanket magnetic moment/field-energy conservation across cuts",
+      "electrodynamics/induction/radiation/backreaction",
+      "production cutting law"
+    ],
+    "vacuum_convention": "mu0=1.2566370614359173e-06 H/m exactly declared (4*pi*1e-7); CODATA uncertainty not modeled",
+    "catalog_magnetic_properties": "UNKNOWN_NOT_INFERRED_FROM_METAL_OR_FLAGS"
+  },
+  "preserved_statuses": {
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+    "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+    "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "UE_SPEEDUP": "NOT_MEASURED",
+    "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "SAR_SCHEMA_MATCH": false,
+    "SAR_migration": "PARTIAL",
+    "runtime_integration": false
+  },
+  "benchmark": {
+    "status": "MEASURED",
+    "scope": "CPython reference direct dipole/loop/induced calls; no UE/GPU/FPS claim; UE_SPEEDUP=NOT_MEASURED",
+    "warmup": 2,
+    "repeats": 5,
+    "cases": {
+      "dipole_pair_energy_forces_N_16": {
+        "raw_ms": [
+          3.105800016783178,
+          3.163499990478158,
+          3.077699977438897,
+          3.1294000218622386,
+          3.1001000315882266
+        ],
+        "median_ms": 3.105800016783178,
+        "p95_ms": 3.163499990478158,
+        "max_ms": 3.163499990478158,
+        "min_ms": 3.077699977438897,
+        "repeats": 5,
+        "peak_python_tracemalloc_bytes": 13560
+      },
+      "dipole_pair_energy_forces_N_64": {
+        "raw_ms": [
+          47.836699988693,
+          44.922999979462475,
+          45.56950001278892,
+          46.554300002753735,
+          45.71619996568188
+        ],
+        "median_ms": 45.71619996568188,
+        "p95_ms": 47.836699988693,
+        "max_ms": 47.836699988693,
+        "min_ms": 44.922999979462475,
+        "repeats": 5,
+        "peak_python_tracemalloc_bytes": 64152
+      },
+      "dipole_pair_energy_forces_N_128": {
+        "raw_ms": [
+          212.592699972447,
+          201.42290001967922,
+          199.13300004554912,
+          186.4926999551244,
+          193.62760003423318
+        ],
+        "median_ms": 199.13300004554912,
+        "p95_ms": 212.592699972447,
+        "max_ms": 212.592699972447,
+        "min_ms": 186.4926999551244,
+        "repeats": 5,
+        "peak_python_tracemalloc_bytes": 142112
+      },
+      "loop_field_segments_16": {
+        "raw_ms": [
+          0.11510000331327319,
+          0.11449999874457717,
+          0.11500000255182385,
+          0.11470000026747584,
+          0.11510000331327319
+        ],
+        "median_ms": 0.11500000255182385,
+        "p95_ms": 0.11510000331327319,
+        "max_ms": 0.11510000331327319,
+        "min_ms": 0.11449999874457717,
+        "repeats": 5
+      },
+      "loop_field_segments_64": {
+        "raw_ms": [
+          0.4264999879524112,
+          0.4227000172249973,
+          0.4468999686650932,
+          0.43000001460313797,
+          0.43269997695460916
+        ],
+        "median_ms": 0.43000001460313797,
+        "p95_ms": 0.4468999686650932,
+        "max_ms": 0.4468999686650932,
+        "min_ms": 0.4227000172249973,
+        "repeats": 5
+      },
+      "loop_field_segments_128": {
+        "raw_ms": [
+          0.8524000295437872,
+          0.8773999870754778,
+          0.9293999755755067,
+          0.889600021764636,
+          0.8572000078856945
+        ],
+        "median_ms": 0.8773999870754778,
+        "p95_ms": 0.9293999755755067,
+        "max_ms": 0.9293999755755067,
+        "min_ms": 0.8524000295437872,
+        "repeats": 5
+      },
+      "induced_force_single_dipole": {
+        "raw_ms": [
+          0.05840003723278642,
+          0.057999975979328156,
+          0.05740002961829305,
+          0.056699966080486774,
+          0.07419998291879892
+        ],
+        "median_ms": 0.057999975979328156,
+        "p95_ms": 0.07419998291879892,
+        "max_ms": 0.07419998291879892,
+        "min_ms": 0.056699966080486774,
+        "repeats": 5
+      }
+    },
+    "environment": {
+      "python": "3.14.7",
+      "platform": "win32"
+    }
+  },
+  "native_build": {
+    "command": "powershell -ExecutionPolicy Bypass -File Tools/build_em_core.ps1",
+    "returncode": 0,
+    "toolchain": "MSVC C++17 /W4 /permissive- /utf-8 (CMake Visual Studio 18 2026 Release)",
+    "stdout_tail": "ar_field_dipole_validity_refused\nPASS B8_far_field_dipole_outside_5x_size_ok\nPASS B8_dipole_coincident_refused\nPASS B9_induced_paramagnetic_attraction_and_energy\nPASS B10_nonmagnetic_zero_response\nPASS B10_linear_regime_limit_refused\nPASS B13_inductance_held_current_flux_convention\nALL TESTS PASSED\nPASS C2_conductor_R_rho_L_over_A\nPASS C2_conductor_invalid_rho_refused\nPASS C2_linear_R_T_fixture\nPASS C2_R_T_out_of_range_refused\nPASS C1_simple_V10_R2_MNA_KCL_KVL_power\nPASS C3_auto_ground_lexicographic\nPASS C1_series_divider_power_balance\nPASS C1_current_source_injection_sign_power\nPASS C4_open_circuit_zero_current_power\nPASS C6_open_current_source_inconsistent_refused\nPASS C6_zero_open_current_source_singular_refused\nPASS C5_contradictory_parallel_voltage_sources_refused\nPASS C5_consistent_parallel_voltage_source_loop_singular_refused\nPASS C5_three_voltage_source_loop_contradictory_refused\nPASS C3_two_components_one_reference_each_auto\nPASS C3_explicit_ground_reference_ok\nPASS C3_two_grounds_same_component_refused\nPASS C3_missing_component_ground_refused\nPASS C7_unknown_node_refused\nPASS C7_unused_node_refused\nPASS C7_self_loop_element_refused\nPASS C7_negative_resistor_refused\nPASS C7_nonfinite_source_refused\nPASS C7_duplicate_element_id_refused\nPASS C7_invalid_revision_refused\nPASS C8_thermal_session_initialize_copper_catalogue\nPASS C8_solve_for_joule_heat\nPASS C8_thermal_apply_joule_once_energy_ledger\nPASS C8_second_step_no_temperature_reset_energy_conserved\nALL TESTS PASSED\n"
+  },
+  "artifacts": {
+    "raw_benchmark": "Evidence/spf-magnetostatic-benchmark-raw.json",
+    "raw_benchmark_sha256": "d0826fd8fe1a5f5e9285a7d26eb8d21099380b61b37339258c1f7bf60c194151",
+    "seeded_corpus": "Evidence/spf-magnetostatic-corpus.json",
+    "seeded_corpus_sha256": "433b56dc7545c969e797b09d84a2d5d96273614dd7735358b8d2be95df146727",
+    "native_driver": "Core/bin/spf-magnetostatics-driver.exe",
+    "native_source": "Core/src/Magnetostatics.cpp",
+    "native_source_sha256": "d0d9f456ccc7f877744c9d0d478f098d2cf237a68f8d9b17824a0b61cb317c11",
+    "technology_scout": "Evidence/spf-em-technology-scout.json"
+  },
+  "workspace_audit_before": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty_observed": true
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty_observed": false
+    },
+    "WMS": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusWorldModel",
+      "read_only": true,
+      "spf_modified": false
+    },
+    "SPF_UE_Lab": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": null,
+      "worktree_dirty_observed": null
+    }
+  },
+  "workspace_audit_after": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty_observed": true
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty_observed": false
+    },
+    "WMS": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusWorldModel",
+      "read_only": true,
+      "spf_modified": false
+    },
+    "SPF_UE_Lab": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": null,
+      "worktree_dirty_observed": null
+    }
+  },
+  "toolchain_note": "Python reference + MSVC C++17 native driver/tests; no external runtime dependency; no UE/Game/SAR/WMS execution"
+}

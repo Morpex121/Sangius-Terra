@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "kind": "SPF_SAR_DISCREPANCY_PACKET",
+  "generated_gate": "SAR-UE-SHADOW-RHI-1",
+  "status": "SCHEMA_MATCH_FALSE_DISCREPANCY_OPEN_SPF_READ_ONLY",
+  "sar_contract_version": "SAR-SPF-CONTRACT-MOCK-1.0",
+  "sar_mock_status": "MOCK_VERIFIED_NOT_RUNTIME_INTEGRATION",
+  "spf_reference_snapshot": {
+    "pinned_commit": "2169cdc44c89dd0b88c5cf849ee80816cc571c1e",
+    "reference_dir": "Reference/SPF-2169cdc",
+    "schema_path": "Reference/SPF-2169cdc/Integration/SAR/spf-sar-interface.schema.json",
+    "schema_sha256": "96e1148db033f2a3f96be3cff1b0f9236e251896dcdbb7a943320a9cec864b88",
+    "fixture_path": "Reference/SPF-2169cdc/Integration/SAR/spf-sar-interface.fixture.json",
+    "fixture_sha256": "7529b96f6d56f33cfe315bfa950b27fcf0740038c712e0562b6a3f85e3c2d831",
+    "schema_version": "1.0",
+    "contract_only": true,
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false
+  },
+  "latest_spf_head_recheck": {
+    "spf_head": "9d61d195e8a7b412695775e8ee46477ab08d8b63",
+    "spf_head_subject": "SPF-SPH-PRESSURE-ENERGY-REFERENCE-1: independent conservative SPH pressure-work/energy reference corpus A-J + read-only thermal/SAR audits",
+    "schema_changed_since_2169cdc": false,
+    "fixture_changed_since_2169cdc": false,
+    "schema_sha256_unchanged": "96e1148db033f2a3f96be3cff1b0f9236e251896dcdbb7a943320a9cec864b88",
+    "fixture_sha256_unchanged": "7529b96f6d56f33cfe315bfa950b27fcf0740038c712e0562b6a3f85e3c2d831",
+    "spf_sar_interface_md_updated_with_readonly_sar_audit": true,
+    "spf_own_audit": "Reference/SPF-2169cdc (not yet updated snapshot); SPF HEAD Evidence/sar-compatibility-audit.json confirms SAR verdict PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION and registers SAR-INTERFACE-FIXTURE-ENUM-DEFECT (2 fixture schema validation errors).",
+    "conclusion": "No new SPF schema version published. Keep schema_match=false; no new versioned snapshot required because schema/fixture blobs are identical to pinned Reference/SPF-2169cdc; no SPF edit by SAR; no competing authoritative schema created."
+  },
+  "spf_fixture_validation_defect": {
+    "validator": "jsonschema Draft202012Validator",
+    "error_count": 2,
+    "code": "SAR-INTERFACE-FIXTURE-ENUM-DEFECT",
+    "errors": [
+      {"path": ["physical_operations", 1, "measured_cost", "status"], "value": "NOT_MEASURED_UE", "allowed": ["SYNTHETIC_ESTIMATE", "MEASURED_STANDALONE", "MEASURED_UE", "NOT_MEASURED", "NOT_APPLICABLE"]},
+      {"path": ["safe_adaptation_options", 0, "measured_cost", "status"], "value": "NOT_MEASURED_UE", "allowed": ["SYNTHETIC_ESTIMATE", "MEASURED_STANDALONE", "MEASURED_UE", "NOT_MEASURED", "NOT_APPLICABLE"]}
+    ],
+    "owner": "SPF separate gate; SAR must not substitute/fix the foreign fixture or weaken validation"
+  },
+  "semantic_mismatches": [
+    "Locality object required by SPF schema is absent in SAR mock",
+    "SPF cost status/kind enum model vs SAR SpfCostVector measured bool+confidence",
+    "SPF resourceCap array shape vs SAR scalar VRAM/cost fields and implicit peak unit",
+    "SPF validity_epoch object vs SAR uint64 generation/revision/validity_epoch",
+    "Decision enum vocabulary differs (ACCEPTED vs SAR offer/ACK lifecycle statuses)",
+    "ACK/reconciliation lifecycle implemented by SAR mock but absent in SPF schema 1.0",
+    "Cancellation/expiry statuses absent in SPF schema decision enum",
+    "Structured protected_support block/counters absent in SAR mock representation (behavior tested)"
+  ],
+  "behavioral_invariants_aligned": {
+    "authority_split": true,
+    "actuator_grant_none": true,
+    "automatic_actuator_false": true,
+    "physical_caps_read_only_not_modified": true,
+    "protected_support_never_released": true,
+    "mandatory_support_never_rotated_by_fairness": true,
+    "aging_only_feasible_optional_preload": true,
+    "mandatory_over_cap_explicit_refused_or_unresolved": true,
+    "stale_generation_revision_rejected": true,
+    "ack_separate_from_reconciliation": true,
+    "pending_ack_not_credited": true,
+    "overcommitted_shrink_no_forced_dealloc_no_new_grants": true
+  },
+  "verdict": "PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION",
+  "acceptance": {
+    "SPF_SAR_SCHEMA_MATCH": false,
+    "SPF_SAR_BEHAVIORAL_INVARIANTS_ALIGNED": true,
+    "MOCK_VERIFIED": true,
+    "NOT_RUNTIME_INTEGRATION": true,
+    "ACTUATOR_VERIFIED": false,
+    "automatic_actuator": false
+  },
+  "proposals_for_separate_spf_session": [
+    "Fix SAR-INTERFACE-FIXTURE-ENUM-DEFECT: align fixture measured_cost.status NOT_MEASURED_UE with schema enum (add enum value or use NOT_MEASURED) and add schema-validation test.",
+    "Schema 1.1: add ACK/reconciliation object and CANCELLED/EXPIRED/APPLIED/FAILED states (or scope decision.status as pre-ACK only).",
+    "Add numeric state_generation/state_revision aliases alongside validity_epoch object.",
+    "Define cost vector/resourceCap mapping and optional locality for SAR budget offers.",
+    "Clarify protected_support counters/unsatisfied list mapping for SAR proposals."
+  ],
+  "proposals_for_sar_adapter_gate_separate": [
+    "Do not implement SPF runtime adapter in this RHI gate; separate owner-approved adapter gate may add SPF-compatible locality/cost-status/resource-vector/validity-epoch shapes to SAR mock v1.1 while preserving behavioral tests.",
+    "Do not claim CONTRACT_MATCH or runtime integration until schema validation passes and adapter tests exist."
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "gate": "SPF-EM-FINITE-MAGNET-REFERENCE-1",
+  "pack": "SPF-EM-MAGNETIC-MATERIALS-PACK-3-R1",
+  "created_before_implementation": true,
+  "created_at_utc": "2026-12-17T09:00:00+00:00",
+  "change_log": [],
+  "baseline_commit": "9af19b1e802083ba92636e1d8e638e4f7e092891",
+  "baseline_note": "Pack 2 Gate E3/Eddy commit; parent 8597e7d... preserved. Pack 3 R1 Gate A started only after owner handoff and preflight baseline 9af19b1e... verified.",
+  "scope": {
+    "model": "bounded finite uniformly prescribed permanent magnet bodies in homogeneous vacuum: axially magnetized finite circular cylinder and uniformly magnetized rectangular cuboid (magnetization along body-local z axis, signed scalar M; one body axis sufficient and documented). Exterior field queries and optionally interior queries away from boundaries; pair interaction energy/force/torque between two non-overlapping bodies in a conservative bounding-sphere-separated domain. Prescribed magnetization source only; NOT induced material response, NOT self-consistent demagnetization, NOT spatial magnet cutting/state transfer.",
+    "geometries": {
+      "cylinder": "right circular cylinder radius R>0, height L>0, centered at body origin, axis body-local z; magnetization M = M_signed * z_hat A/m; volume V=pi*R^2*L; polarization J=mu0*M*T; only end faces z=+-L/2 carry equivalent magnetic surface charge sigma_m=+-M.",
+      "cuboid": "rectangular cuboid dimensions Lx,Ly,Lz>0 centered at body origin, faces aligned body-local axes; magnetization M = M_signed * z_hat A/m; volume V=Lx*Ly*Lz; polarization J=mu0*M*T; only end faces z=+-Lz/2 carry equivalent magnetic surface charge sigma_m=+-M."
+    },
+    "source_representation": "magnetic surface charge sigma_m=M.n on end faces is a mathematical equivalent source representation for the external H field of a prescribed uniform magnetization; it does not assert physical magnetic monopoles. No volume charge since div M=0 inside; no side charges for M along body z. The model does not resolve microscopic poles or self-force of a surface element; single-body field query is evaluated at points away from the surface band. Fixed-M magnetization is an external source constraint; self-energy and holder/source work are separated from pair interaction energy.",
+    "pose": "explicit body center c (m, world) and proper rotation matrix R (3x3 orthonormal det=+1) mapping body-local to world vectors; world field transforms as H_world=R*H_local, B_world=R*B_local; query point x_local=R^T*(x_world-c).",
+    "explicitly_unsupported": [
+      "induced magnetization/material response/demagnetization feedback from this prescribed-M kernel (Gate B separate)",
+      "arbitrary shapes, general mesh/FEM/BEM, nonuniform/domain/vector magnetization, hysteresis/saturation/temperature-dependent M, finite permeability",
+      "magnet cutting/state transfer/splitting or energy work of cutting (geometry-only remains explicit; cut/state-transfer request refused)",
+      "center-field point-dipole force formula in near/mid field; unverified near-contact/overlapping/inside-field force configurations",
+      "claimed conservative far-field error bound/switch: NOT_PROVEN; no arbitrary truncation, field culling or omitted influence; exact zero only if summed source integral exactly zero",
+      "production/UE/Game/SAR/WMS/ARS/WGS integration"
+    ],
+    "production_integration": "standalone Python reference + C++17 kernel parity only; no production/UE/Game/SAR integration"
+  },
+  "units": {
+    "length": "m",
+    "magnetization_M": "A/m",
+    "polarization_J": "T = mu0*M",
+    "magnetic_field_H": "A/m",
+    "magnetic_flux_density_B": "T = mu0*H outside; B=mu0*(H+M) inside",
+    "mu0": "1.0e-7 * 4*pi H/m (exact declared SI constant value 4*pi*1e-7)",
+    "energy": "J",
+    "force": "N",
+    "torque": "N*m",
+    "magnetic_moment_m": "A*m^2 = M*V",
+    "volume": "m^3"
+  },
+  "orientation_conventions": {
+    "body_local": "body origin at geometric center; local +z is magnetization axis; signed M reverses magnetization without rotating body when M<0",
+    "magnetic_surface_charge": "top face z=+h has sigma_m=+M_signed, bottom face z=-h has sigma_m=-M_signed; H(r)=1/(4*pi) integral sigma_m (r-r')/|r-r'|^3 dS' outside/inside (excluding surface/self terms)",
+    "field_relation": "homogeneous vacuum mu=mu0: B_out=mu0*H_out; inside body B_in=mu0*(H_local+M_local*z_hat); H jump normal across end face = sigma_m=M_signed n_hat; B normal continuous; H tangential continuous; no epsilon smoothing or clipping at boundary; near-boundary band refused instead",
+    "dipole": "magnetic dipole moment m_vec = M_signed * V * z_world_hat A*m^2; far-field dipole H_dip = (1/(4*pi*r^3))*(3(m.Rhat)Rhat - m), B_dip=mu0*H_dip",
+    "interaction_energy": "fixed prescribed magnetization sources: U_int = mu0/(4*pi) integral_{S1} integral_{S2} sigma1 sigma2 / |r1-r2| dS1 dS2 (self energies constant/excluded); external fixed-M holder/source work quasi-static = Delta U_int for isolated rigid pair; no double counting of self energy or field energy reservoir",
+    "force_torque": "F1 = -dU_int/dc1 = mu0 integral_{S1} sigma1 H2(r1) dS1; tau1 about center c1 = mu0 integral_{S1} sigma1 (r1-c1) x H2(r1) dS1; F2=-F1 by isolated-pair translational invariance; tau2 similarly; total torque about origin tau1+tau2+(c1-c2)xF1 balances cross product of action-reaction forces in quasi-static conservative regime",
+    "superposition": "linear superposition of fields of multiple prescribed-M bodies is claimed only under linear fixed-source assumptions; superposition does not model mutual induced magnetization"
+  },
+  "equations": {
+    "cylinder_axial_analytic_H": "For cylinder R,L,h=L/2, z on axis (rho=0), disk contribution from face at z0 with sigma: H_z=sigma/2*(sign(a)-a/sqrt(a^2+R^2)), a=z-z0; total H_z=H_top(z;+M)+H_bottom(z;-M); outside B_z=mu0*H_z; inside B_z=mu0*(H_z+M_signed); on-axis formula is independent analytic oracle including interior |z|<h.",
+    "cuboid_axial_analytic_H": "For cuboid half-extents ax,ay,h=Lz/2, point on local z-axis distance d=z-z0 from face plane, rectangular face solid-angle formula: H_z=sigma/(4*pi)*sign(d)*Omega, Omega=4*atan(ax*ay/(|d|*sqrt(ax^2+ay^2+d^2))) for d!=0 (limit sigma/2 at d->0); total from two faces; inside B_z=mu0*(H_z+M_signed).",
+    "surface_quadrature_primary": "PRIMARY field-query algorithm = deterministic tensor-product Gauss-Legendre surface-charge quadrature over both end faces. Cuboid field query: order 16x16 per face (512 nodes total). Cylinder field query disk: radial Gauss-Legendre order 16 on [0,R] with area factor s ds and angular Gauss-Legendre order 32 on [0,2*pi) (1024 nodes total). q_node=sigma*area_weight. Field H=1/(4*pi) sum q_node (r-r_node)/|r-r_node|^3; B_out=mu0 H; inside add M. No hidden analytic far/near switching, no truncation.",
+    "pair_quadrature": "PRIMARY pair interaction-query algorithm = deterministic Gauss-Legendre surface-charge quadrature with declared pair orders: cuboid 8x8 per face (128 nodes total), cylinder radial 8 x angular 16 per disk (256 nodes total). U_int=(mu0/(4*pi)) sum_i sum_j q1_i q2_j / r_ij; F1=mu0 sum_i q1_i H2(r1_i) with H2 from body2 surface nodes; tau1=mu0 sum_i q1_i (r1_i-c1) x H2(r1_i); tau2 similarly; all sums in world frame; double sum O(N1*N2) with Ncuboid=128, Ncylinder=256. Independent refinement at 12x12/12x24 is used only as convergence/refinement oracle, not as default pair kernel.",
+    "domain_clearance": {
+      "near_boundary_rel": 0.02,
+      "characteristic_length": "cuboid min(Lx,Ly,Lz); cylinder min(R, L) (conservative); near band = near_boundary_rel*characteristic_length",
+      "query_rule": "if signed distance to body surface < near band -> REFUSED_NEAR_BOUNDARY (both inside and outside, including exact surface/edges); otherwise exterior returns B=mu0H, interior away from boundary returns B=mu0(H+M). No silent clipping/epsilon smoothing.",
+      "pair_rule": "conservative bounding-sphere separation: rb_cuboid=0.5*sqrt(Lx^2+Ly^2+Lz^2), rb_cylinder=sqrt(R^2+h^2), center distance d; gap=d-rb1-rb2; require gap >= near_gap_rel*max(rb1,rb2) (near_gap_rel=0.05) and d>0; otherwise REFUSED_NEAR_CONTACT_OR_OVERLAP. This is intentionally conservative; separated bodies may be outside even if bounding spheres overlap; no force claimed there."
+    }
+  },
+  "state_domain": {
+    "allowed_shapes": ["cylinder", "cuboid"],
+    "L_or_dimensions_min_m": 1e-9,
+    "L_or_dimensions_max_m": 1e4,
+    "max_abs_magnetization_A_per_m": 1e9,
+    "max_abs_coordinate_m": 1e9,
+    "max_bodies_superposition": 16,
+    "rotation_orthogonality_abs_tol": 1e-6,
+    "rotation_det_abs_tol": 1e-6,
+    "current_and_energy_bounds": "all computed H/B/energy/force/torque must be finite; |B|<=1e9 T, |energy|<=1e12 J, |force|<=1e12 N, |torque|<=1e12 N*m otherwise REFUSED_OVERFLOW",
+    "energy_residual_abs_tol_J": 1e-8,
+    "energy_residual_scale_rel_tol": 1e-6
+  },
+  "tolerances": {
+    "physical_justification": "double precision with conservative surface Gauss-Legendre quadrature orders 8x8/8x16 and near-boundary exclusion band; analytic axial oracles and far-field dipole comparisons use relative tolerance 1e-4/1e-5 at validated clearances; refinement checks compare node-order increase showing reduction; pair energy-force/torque finite differences use central differences step ~1e-5 characteristic size with 1e-3-1e-2 tolerance for quadrature/cancellation; parity Python/C++ uses abs 1e-8 + rel 1e-7*max(1,|expected|); unit scaling/symmetry tolerance 1e-9; exact zero only machine-zero where signed source contributions cancel analytically; no tolerance widening after results.",
+    "parity_abs_tol": 1e-8,
+    "parity_rel_tol": 1e-7,
+    "field_analytic_rel_tol": 1e-5,
+    "quadrature_independent_rel_tol": 1e-4,
+    "far_field_dipole_rel_tol": 2e-3,
+    "force_energy_fd_rel_tol": 5e-3,
+    "torque_energy_fd_rel_tol": 5e-3,
+    "action_reaction_abs_tol": 1e-5,
+    "energy_ledger_abs_tol_J": 1e-8,
+    "energy_ledger_scale_rel_tol": 1e-6
+  },
+  "seeded_corpus": {
+    "seed": 20261226,
+    "valid_boundary_count": 40,
+    "typed_invalid_count": 12,
+    "generator": "deterministic Python random.Random(seed); no result-based filtering; valid cases constructed inside declared domain (field queries + pair interactions); invalid categories fixed with expected typed refusals.",
+    "valid_modes": [
+      "cylinder field exterior axial/off-axis",
+      "cuboid field exterior axial/off-axis",
+      "cylinder/cuboid field interior away boundary",
+      "multiple-body field superposition",
+      "pair interaction cylinder-cylinder/cuboid-cuboid/cylinder-cuboid general orientation",
+      "axis-aligned/rotated/translated/sign-reversed boundary cases",
+      "far-separated but finite-domain pair"
+    ],
+    "invalid_categories": [
+      "REFUSED_INVALID_PROTOCOL",
+      "REFUSED_NONFINITE",
+      "REFUSED_INVALID_DIMENSION",
+      "REFUSED_INVALID_MAGNETIZATION",
+      "REFUSED_INVALID_ROTATION",
+      "REFUSED_NEAR_BOUNDARY",
+      "REFUSED_NEAR_CONTACT_OR_OVERLAP",
+      "REFUSED_CUT_OR_STATE_TRANSFER_UNSUPPORTED",
+      "REFUSED_UNSUPPORTED_SHAPE",
+      "REFUSED_BUDGET_EXCEEDED",
+      "REFUSED_OVERFLOW"
+    ]
+  },
+  "negative_controls": [
+    "wrong_field_sign_or_magnetization_reversal_detected",
+    "wrong_mu0_or_unit_b_or_h_detected",
+    "wrong_rotation_transform_or_translation_detected",
+    "wrong_geometry_or_dimension_swap_detected",
+    "missing_self_interaction_or_fictitious_monopole_detected",
+    "wrong_torque_missing_or_wrong_sign_detected",
+    "wrong_force_sign_or_non_action_reaction_detected",
+    "wrong_energy_or_double_count_self_energy_detected",
+    "near_boundary_smoothing_or_epsilon_clip_detected",
+    "center_field_dipole_formula_misused_near_field_detected"
+  ],
+  "resource_cap": {
+    "max_quadrature_nodes_cylinder": 1024,
+    "max_quadrature_nodes_cuboid": 512,
+    "pair_quadrature_nodes_cylinder": 256,
+    "pair_quadrature_nodes_cuboid": 128,
+    "max_bodies_superposition": 16,
+    "max_steps_budget": "field/pair query O(1) single pair; superposition O(N*128..256); no unbounded iteration",
+    "no_new_dependency": true,
+    "no_ue_ubt_editor_gpu": true,
+    "sanitizers": "ASan/UBSan attempts clang-cl exact TU coverage; unavailable NOT_RUN"
+  },
+  "benchmark_protocol": {
+    "warmup": 5,
+    "repeats": 30,
+    "cases": [
+      "native C++ in-process Release field query cylinder/cuboid (1 source, 1/10/100 superposition sources)",
+      "native C++ in-process Release pair interaction energy/force/torque (1/10/100 independent pairs)",
+      "driver subprocess startup/line JSON separately (wall includes startup, labeled)",
+      "Python field/pair validation/quadrature small benchmark separately with tracemalloc, labeled",
+      "validation/allocation/ledger separately where applicable; no UE/FPS claim",
+      "1/10/100 independent states not applicable to stateless Gate A field; superposition sources and independent pairs measured separately"
+    ],
+    "metrics": ["raw", "p50_ms", "p95_ms", "p99_ms", "max_ms", "min_ms", "mad_ms", "cv", "peak_working_set_bytes_label", "time_metric_label", "deterministic_repeat_exact", "valid", "node_counts", "complexity_note"],
+    "activation_conditions": "field query always active when magnet present; no distance cutoff/truncation; pair interaction active when two bodies present and in conservative domain; static zero field only if source integral cancels; no persistent state for Gate A so deactivation/state invalidation not applicable; no scheduler/actuator.",
+    "far_field_switching": "NOT_IMPLEMENTED; no far-field point-dipole switching or cutoff; dipole used only as independent far-field comparison oracle; conservative error bound NOT_PROVEN beyond validated quadrature tolerances"
+  },
+  "acceptance_matrix": [
+    "A_1_analytic_axial_cylinder_field_exterior_interior",
+    "A_2_cuboid_axial_analytic_and_extended_domain",
+    "A_3_symmetry_rotation_translation_sign_reversal_superposition",
+    "A_4_far_field_convergence_to_dipole_m_MV",
+    "A_5_independent_quadrature_and_order_refinement",
+    "A_6_near_boundary_adversarial_refusal_no_smoothing_jump_limits",
+    "A_7_pair_energy_force_torque_reciprocity_action_reaction_torque_balance",
+    "A_8_pair_finite_difference_energy_force_and_torque_frame_tests",
+    "A_9_pair_near_contact_overlap_cut_state_transfer_refusals",
+    "A_10_invalid_domain_rotation_dimension_units_negative_controls",
+    "A_11_python_cpp17_release_debug_parity_seeded_40_12",
+    "A_12_sanitizer_attempt_coverage_honest",
+    "A_13_performance_in_process_release_and_python_stages_raw",
+    "A_14_technology_scout_magpylib_optional_NOT_RUN_or_results",
+    "A_15_capability_matrix_field_force_separate_limits_preserved_statuses",
+    "A_16_isolation_archive_historical_evidence_manifest_verify_all"
+  ],
+  "failure_taxonomy": [
+    "REFUSED_INVALID_PROTOCOL",
+    "REFUSED_NONFINITE",
+    "REFUSED_INVALID_DIMENSION",
+    "REFUSED_INVALID_MAGNETIZATION",
+    "REFUSED_INVALID_ROTATION",
+    "REFUSED_NUMERIC_DOMAIN",
+    "REFUSED_NEAR_BOUNDARY",
+    "REFUSED_NEAR_CONTACT_OR_OVERLAP",
+    "REFUSED_CUT_OR_STATE_TRANSFER_UNSUPPORTED",
+    "REFUSED_UNSUPPORTED_SHAPE",
+    "REFUSED_BUDGET_EXCEEDED",
+    "REFUSED_OVERFLOW"
+  ],
+  "capability_matrix": {
+    "finite_uniform_prescribed_magnet_field_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "finite_magnet_pair_energy_force_torque_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "near_boundary_interior_validated_domain": "REFUSED_NEAR_BOUNDARY_BAND; interior away boundary verified",
+    "arbitrary_shape_FEM_nonuniform_domain_vector_magnetization": "NOT_IMPLEMENTED",
+    "induced_material_response_demagnetization_hysteresis": "SEPARATE_GATE_B",
+    "magnet_cutting_state_transfer": "REFUSED_UNSUPPORTED",
+    "far_field_switch_conservative_error_bound": "NOT_PROVEN_NOT_IMPLEMENTED",
+    "magpylib_pinned_oracle": "NOT_RUN_OR_LOCAL_AVAILABILITY_RECORDED",
+    "production_integration": "NOT_STARTED_OFF"
+  },
+  "status_policy": {
+    "suggested_statuses": {
+      "FINITE_MAGNET_FIELD_REFERENCE": "VERIFIED_SCOPED if checks pass",
+      "FINITE_MAGNET_FIELD_NATIVE_PARITY": "VERIFIED_SCOPED if parity pass",
+      "FINITE_MAGNET_PAIR_FORCE_TORQUE_ENERGY": "VERIFIED_SCOPED if checks pass else FIELD_ONLY_REFUSAL",
+      "FINITE_MAGNET_WITH_INDUCED_RESPONSE": "NOT_MODELED_SEPARATE_GATE_B",
+      "production": "OFF"
+    },
+    "preserved_statuses": {
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF", "PRODUCTION_SPH_STEPPING": "OFF",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED", "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+      "UE_SPEEDUP": "NOT_MEASURED", "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false, "SAR_SCHEMA_MATCH": false, "SAR_migration": "PARTIAL",
+      "runtime_integration": false, "GENERAL_MESH_BACKEND": "EXPERIMENTAL",
+      "UE_RUNTIME_STATUS": "PARTIAL_RUNTIME_VERIFIED_SCOPED",
+      "UE_CORE_RUNTIME_VERIFIED_SCOPED": "NOT_AWARDED_PARTIAL_SCOPE",
+      "NEW_SPF_PIN": null,
+      "canonical_SPF_SAR_pin": "433341086bc3736dafd903958c085bda9c60a774"
+    }
+  }
+}

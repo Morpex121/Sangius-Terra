@@ -1,0 +1,60 @@
+# REPORT — PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1
+
+Режим: research + CPU experiments + experimental C++ source-only. Отчёт на русском.
+База: `codex/central-integration-1` @ `7abb51be6d543091abc9835c6a63f0f2b225ccae`; worktree
+`Game-PhysicalCraftingRD1`, ветка `terralab/physical-crafting-and-manufacturing-rd-1`.
+Все изменения — только в `Game/docs/PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1/`.
+
+## Итоговые статусы (раздельно)
+
+- `SOURCE_VERIFIED` — частично: метаданные/SHA/лицензии 16 внешних репозиториев получены live (2 URL/репо не найдены: OpenPhase, iMSTK; Vintage Story API 404 → UNKNOWN). Внутренние алгоритмы не копировались.
+- `CPU_EXPERIMENT_VERIFIED` — 14 PASS, 0 FAIL, 1 OPEN (`E06_MESH_OBJECTIVITY`, E3-linked), 13/13 мутаций убиты (`raw/results.json`, `raw/mutations.json`). Всё `PYTHON_ONLY`.
+- `PASS_STATIC` — аудит, матрицы, контракты, спецификация, manifest.
+- `NATIVE_SOURCE_CANDIDATE_UNVERIFIED` — `src/cpp/*.h` + `CraftNativeTests.cpp`; **не компилировались**.
+- `BUILD=NOT_RUN`, `TEST_EXECUTION_CPP=NOT_RUN`, `UE=NOT_RUN`, `GPU=NOT_MEASURED`, `RUNTIME=NOT_RUN`.
+- `PRODUCTION_ACCEPTANCE=false`; `INDEPENDENT_REVIEW_PENDING`; общий статус пакета **PARTIAL** (открытые физические/системные блокеры не закрыты).
+
+## 12 вопросов
+
+1. **Что реально было в R3 до исследования и чего не было.**
+   Было (по исходникам и докам базы): каталог `docs/data/materials.csv` (5286 строк, 38 колонок), `UMaterialData::ImportFromRow/ToProfile` (`Data/MaterialData.cpp:37,100`), `FMaterialProfile` с энтальпией/фазой/SolidFraction (`Materials/MaterialProfile.cpp:120,156,222,251`) и `UMaterialStateComponent`; узкая таблица из 4 трансформаций (`Materials/MaterialTransform.cpp:8-49`: Char/Melt/Freeze/Oxidize); контактные реакции/ЭМ/теплопроводность; opt-in SLICE-путь с выпуклыми кусками, ledgere и commit в zone save (`Runes/SliceRouter.cpp:399`, `Levels/MaterialLabSliceBody.cpp:207,588`, `Levels/SliceContinuation.cpp:73`, `Levels/ZoneBodyPersistence.cpp:154`); `URunePhysicsComponent`, 44 руны (`Runes/RuneTypes.h:7-52`), каст `CastAtCursor` (`RuneCasterComponent.cpp:365`); `USwordComponent` с hardcoded `Damage=25`; `ZoneSaveGame` (`World/ZoneSaveGame.h:136-195`); WMS copper runtime opt-in `ST.Wms.CopperRuntime` default 0 (`WMS/WmsCopperRuntime.cpp:56`) с провайдером `GAME_COPPER_BODY_ZONE` v1.1; ARS shadow-контракты default OFF; `SimLoadGovernor`; SPH-ядро воды при **выключенном production stepping**.
+   Не было: рецептов/техкарт/DAG, станков, инвентаря/предметных DTO (grep пуст), пластичности/return mapping, соединений/интерфейсов/адгезии, состава/смешивания (только один `MaterialName`), литья/заполнения форм (папка `Casting/` — рунический каст), износа инструмента, качества/provenance, общей транзакции топологии с rollback, WMS structural provider. E3 (сохранение/восстановление реза) остаётся OPEN; HIGH-04 в доках базы не найден (UNKNOWN/OPEN).
+
+2. **Какие существующие ядра переиспользовать без дублирования.**
+   `PhysicalUnits.h` (SI↔UE); энтальпийные сегменты `FMaterialProfile` (но для нового ledger — double, конфликт float/double зафиксирован); каталог CSV/`UMaterialData`; SLICE-клип/ledger/continuation/CommitCut для выпуклого удаления; `FZoneBodyRecord`/`ZoneSaveGame` как носитель персистентности; схему WMS write-scope/audit как образец (не как общий провайдер); ARS schema negotiation + shadow caps; `SimLoadGovernor` для бюджетов LOD; двойной ledger-аккумулятор SPH-воды как конвенцию (но не её stepping); рунический каст-пайплайн и 44 руны как существующий порт физических воздействий.
+
+3. **Как реализовать произвольное формообразование, удаление и соединение в поддержанных пределах.**
+   Удаление/рез: выпуклый CSG-клип полуплоскостью с крышкой, точные объём/COM/инерция; ledger retained+chips(+dust/sink) с замыканием (E01: mass closure 0, cylinder 0.023%, voxel ≤1% при n=64; невыпуклое/неоднородное НЕ объявляется решённым). Формообразование: малые деформации J2 radial return с изотропным упрочнением (E02: τ=146.7 МПа, α=0.0020466, диссипация 6e-6 rel, objectivity diff 3e-8; large strain — отдельный кандидат, не заявлен). Соединение: пружины/параллель/последовательность, bilinear cohesive `Gc=0.5σmaxδc` J/m², rigid assembly через parallel-axis, импульс equal-opposite, разборка/сборка без потери компонентов (E06); жёсткая сборка проверена независимой квадратурой (E08: масса 2.685 кг, ошибка 7e-13; Izz ошибка 4.8e-4). Смешивание: species mass/mole fractions + элементный баланс (E05). Тепло/литьё: энтальпийные сегменты + lumped/1D CN + reduced-order заполнение (E03/E04).
+
+4. **Как сохранять физические величины и историю при изменении топологии.**
+   SI double ledger; snapshot→validate→propose→reserve→commit/rollback; поколения/идемпотентность tx id; при split дочерние сущности наследуют mass/composition/enthalpy/внутренние переменные/lineage, сдвиг COM/инерции и перенос момента; chips/dust — явные сущности; coarse/fine сохраняет totals и диапазон internal vars, иначе UNSUPPORTED + refinement; E10: duplicate tx не тратит ресурс дважды, stale/conflict/duplicate id/failure-after-reserve откатываются, save/load hash совпадает; E11: history/internal vars при coarse не теряются, время не пропускается; E13 сквозной offline slice замыкает массу и воспроизводим по hash.
+
+5. **Какие свойства изделия вычисляются, какие калибруются, какие ESTIMATE.**
+   Вычисляются из состояния: масса, объём, COM, тензор инерции, импульс/момент, энтальпия/фаза, напряжение J2, жёсткость балки `EA/L`, работа интерфейса `Gc·A`, упругие пружины, rigid assembly. Калибруются синтетически: Archard K/линейное упрочнение H/σy0 — метка `CALIBRATED_SYNTHETIC`, не прогноз станка/металлургии. ESTIMATE: JMAK-кинетика, линейное правило смеси для прочности (явно не металлургия), proxy свойств при отсутствии данных. Реальная твёрдость после термообработки, fracture energy и mesh objectivity — UNSUPPORTED/OPEN (E3).
+
+6. **Что проверено аналитически, что только CPU-прототип, что FAIL/NOT_RUN.**
+   Аналитически (независимые оракулы в тестах): E01 геометрия/моменты, E02 closed-form pure shear + диссипация, E03 экспонента/энтальпия/серия синусов, E04 заполнение/энтальпия, E05 балансы/моли, E06 пружины/Gc/COM/инерция/импульс, E07 Archard closed form, E08 parallel-axis, E09/E10/E11 инварианты, E13 ledger+оракулы. Только CPU-прототип: E12 производительность (PYTHON_ONLY: 7.64×/8.43×/5.93× p50 для 2k/10k/50k; 10k ~2.89 МБ), E14 мутации 13/13 убиты, негативные контроли 14. OPEN: `E06_MESH_OBJECTIVITY` (E3). FAIL: 0 в финальном прогоне (промежуточные ошибки авторства исправлены до заморозки, см. CHANGELOG). NOT_RUN: C++ build/tests, UE, GPU, runtime.
+
+7. **Как игрок, руны, оборудование и агенты используют один процесс без скрытых правил.**
+   Единое ядро `execute_operation`/`ExecuteOperation`; адаптеры manual/automation/rune — только provenance-тег, одинаковые входы дают одинаковый hash (E09); инструмент несёт физические параметры (контакт/мощность/износ, E07 fail-closed без мутации); техкарта — DAG вызовов тех же операций с резервами/rollback, не генератор предметов; агент даёт действие/работу через тот же контракт, ограничения тела — Character/Functional Graph; руны преобразуют поля в параметры операций. Скрытые damage multipliers/quality-scalar/whitelist рецептов запрещены контрактом.
+
+8. **Как связать производство с экономикой, WMS и адаптивной детализацией.**
+   WorldSim получает ресурсы, время, causal trace (receipts: сырьё→промежуточное→сборка→использование/ремонт/утилизация) и агрегированные оценки, но не владеет активной материей. WMS — владелец идентичности/persistence, но сейчас только copper-only провайдер и opt-in; новые DTO — PROPOSED, schema v2 опционально, default OFF. Адаптивность: `CraftBudgetProposal`/`adaptive_lod_controller` — гистерезис 0.8/0.5, бюджет переходов, сохранение физвремени, coarse только при доказанной эквивалентности; ARS/SAR остаются shadow, actuator запрещён; `SimLoadGovernor` переиспользуется для бюджета кадра/зерна.
+
+9. **Что реально можно включить в первую TerraLab и какие блокеры мешают.**
+   Сейчас (по CPU-прототипу и исходникам базы): обработка заготовки через существующий SLICE + энтальпийный нагрев/охлаждение (с double-ledger адаптером), соединение двух компонентов как rigid assembly + упругий/cohesive proxy с явной меткой, reduced-order литьё (объём/энтальпия/явная усадка) без гидродинамики. Блокеры: E3/WMS structural provider (общий restore после реза), SPH stepping OFF (потоки расплава), float/double тепловой дубляж, SAR/SPF schema mismatch, отсутствие SMS в runtime базы, large-strain forging, калибровка твёрдости/fracture, C++ не собран.
+
+10. **Конкретный порядок для Qwen и Codex, файлы и будущие тесты.**
+    Qwen: независимое ревью пакета по `INTEGRATION_HANDOFF.md §4` (точные SHA, команды CPU replay `python tests/run_all.py --out raw/results.json`, `python tests/run_mutations.py`, `python scripts/verify_manifest.py`; 7 рискованных утверждений; raw evidence; открытые OPEN/лицензии/scope) — лимит Qwen не расходовать агентом. Codex (после решения владельца, отдельными сессиями): (а) double-ledger adapter к `Materials/MaterialProfile.*` + `ZoneSaveGame` schema v2 default OFF; (б) обёртка SLICE `Runes/SliceRouter.cpp:399`/`Levels/ZoneBodyPersistence.cpp:154` в proposals/rollback без включения общего restore (E3); (в) порт `src/cpp` в модуль только решением владельца (Build.cs не менять в RD-1), будущие тесты `Game.CraftRD1.EnthalpySegments/InterfaceSpringsCohesive/RigidAssembly/OperationTransaction/ProcessGraph` через `tools/ue/build_ue.ps1 -Tests "..."`; (г) мост `Combat/SwordComponent.h` к вычисляемым свойствам вместо `Damage=25`; (д) DTO композиции/интерфейсов/intf-порт SMS без активации SAR/SPH/WMS providers.
+
+11. **Ограничения производительности и ускорения только на Python.**
+    E12 измерено только на Python 3.14.7/Windows: dirty-region быстрее full scan в 7.64×/8.43×/5.93× по p50 (2k/10k/50k), p95 0.0315/0.099/0.928 мс против 0.174/0.726/6.373 мс; память 10k ~2.89 МБ peak. Это не UE/C++/GPU метрика; транзакции используют copy-on-snapshot (дорого для больших N) — кандидат на copy-on-write; целевой FPS на i5 10-го поколения/32 ГБ/RTX 3060 6 ГБ не заявляется без замера в RHI.
+
+12. **Какие внешние источники реально полезны и на каких условиях.**
+    Полезны: Manifold (Apache-2.0 — только с решением владельца, NOTICE; кандидат на robust CSG в будущем); OCCT/LGPL-2.1, MOOSE/LGPL-2.1, SOFA/LGPL-2.1, FreeCAD/LGPL-2.1, Project Chrono/BSD-3 — reference-only/архитектура; CGAL — per-module лицензии (UNKNOWN до аудита модуля); libigl — API GPL-3.0 при наличии `LICENSE.MPL2` (REFERENCE_ONLY, не считать MIT/Apache); DAMASK — AGPL-3.0 запрещён к копированию; Cataclysm-DDA CC-BY-SA-3.0 и TerraFirmaCraft EUPL-1.2 — только дизайн-референс; Tinkers' Construct MIT (после проверки ассетов); OpenClonk ISC-код; OpenPhase/iMSTK/Vintage Story API — UNKNOWN/404, не переносить. Публичные методы (J2 return mapping, JMAK, Archard, cohesive bilinear) переписаны самостоятельно по стандартным формулам с библиографическими ссылками; код/ассеты не копировались.
+
+## Артефакты и воспроизводимость
+
+- Пакет: `FILE_OWNERSHIP.md`, `CURRENT_CRAFTING_AUDIT.md`, `CAPABILITY_MATRIX.json`, `OWNERSHIP_MATRIX.md`, `ROOT_CAUSE_MATRIX.json`, `SOURCE_MAP.md`, `LICENSE_MATRIX.md`, `LICENSE_NOTICES.md`, `MODEL_COMPARISON.md`, `SPEC.md/json`, `CHANGELOG.md`, `PROCESS_GRAPH_CONTRACT.md`, `MATERIAL_HISTORY_CONTRACT.md`, `JOINING_CONTRACT.md`, `GAMEPLAY_AND_AUTOMATION.md`, `MINIMAL_TERRALAB_SLICE.md`, `PERFORMANCE.md`, `PORT_MATRIX.json`, `INTEGRATION_HANDOFF.md`, `OPEN_BLOCKERS.json`, `ACCEPTANCE_MATRIX.json`, `manifest.json`, `scripts/`, `tests/`, `raw/`, `src/cpp/`.
+- Replay: `python tests/run_all.py --out raw/results.json`; `python tests/run_mutations.py raw/mutations.json`; `python scripts/run_experiments.py` (оркестратор + environment/runs); `python scripts/verify_manifest.py`. Manifest: raw SHA-256 + git blob SHA-1, LF policy, self-exclusion правила описаны в manifest; при несовпадении — FAIL без fallback.
+- Атомарные commits: ownership/spec → experiments → cpp/tests → handoff → manifest; worktree clean после коммита.

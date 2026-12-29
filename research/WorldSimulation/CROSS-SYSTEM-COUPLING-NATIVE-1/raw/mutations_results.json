@@ -1,0 +1,250 @@
+{
+  "all_mutants_killed": true,
+  "count": 16,
+  "mutations": [
+    {
+      "baseline_pass": true,
+      "description": "contact impulse applied twice",
+      "expected_check": "1d_impulse_matches_analytic",
+      "failing_checks": [
+        "1d_impulse_matches_analytic",
+        "1d_v1_matches_analytic",
+        "1d_v2_matches_analytic",
+        "1d_energy_loss_matches_analytic",
+        "point_effective_mass_matches"
+      ],
+      "id": "M01",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "double_impulse",
+      "mutation_branch_applied": true,
+      "scenario": "E03"
+    },
+    {
+      "baseline_pass": true,
+      "description": "heat addition and ledger entry duplicated",
+      "expected_check": "phase_T_matches_oracle",
+      "failing_checks": [
+        "phase_T_matches_oracle",
+        "phase_internal_energy_conserved"
+      ],
+      "id": "M02",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "duplicate_heat",
+      "mutation_branch_applied": true,
+      "scenario": "E04"
+    },
+    {
+      "baseline_pass": true,
+      "description": "transaction accepts stale epoch",
+      "expected_check": "stale_epoch_rejected",
+      "failing_checks": [
+        "stale_epoch_rejected",
+        "owner_conflict_rejected"
+      ],
+      "id": "M03",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "stale_epoch",
+      "mutation_branch_applied": true,
+      "scenario": "E02"
+    },
+    {
+      "baseline_pass": true,
+      "description": "cm<->m conversion factor multiplied by 100",
+      "expected_check": "cm_to_m_250",
+      "failing_checks": [
+        "cm_to_m_250",
+        "m_to_cm_1p5"
+      ],
+      "id": "M04",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "unit_x100",
+      "mutation_branch_applied": true,
+      "scenario": "E01"
+    },
+    {
+      "baseline_pass": true,
+      "description": "gravity sign flipped",
+      "expected_check": "free_fall_y_analytic",
+      "failing_checks": [
+        "free_fall_y_analytic",
+        "free_fall_v_analytic",
+        "adaptive_integration_y",
+        "adaptive_integration_v"
+      ],
+      "id": "M05",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "sign_flip",
+      "mutation_branch_applied": true,
+      "scenario": "E09"
+    },
+    {
+      "baseline_pass": true,
+      "description": "waste mass dropped from ledger",
+      "expected_check": "mass_ledger_closed",
+      "failing_checks": [
+        "mass_ledger_closed"
+      ],
+      "id": "M06",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "lost_mass",
+      "mutation_branch_applied": true,
+      "scenario": "E12"
+    },
+    {
+      "baseline_pass": true,
+      "description": "contact torque omitted from angular momentum",
+      "expected_check": "point_angular_momentum_conserved",
+      "failing_checks": [
+        "point_angular_momentum_conserved"
+      ],
+      "id": "M07",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "lost_angular_momentum",
+      "mutation_branch_applied": true,
+      "scenario": "E03"
+    },
+    {
+      "baseline_pass": true,
+      "description": "external field/clock work not recorded",
+      "expected_check": "external_work_recorded",
+      "failing_checks": [
+        "external_work_recorded"
+      ],
+      "id": "M08",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "missing_external_work",
+      "mutation_branch_applied": true,
+      "scenario": "E10"
+    },
+    {
+      "baseline_pass": true,
+      "description": "zero dt and stopped-domain advance accepted",
+      "expected_check": "invalid_dt_zero_rejected",
+      "failing_checks": [
+        "invalid_dt_zero_rejected",
+        "stop_holds_local_time",
+        "resume_advances"
+      ],
+      "id": "M09",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "invalid_clock",
+      "mutation_branch_applied": true,
+      "scenario": "E10"
+    },
+    {
+      "baseline_pass": true,
+      "description": "portal cooldown ignored, object transferred twice",
+      "expected_check": "crossing_once",
+      "failing_checks": [
+        "crossing_once",
+        "no_duplicate_materialization",
+        "mass_energy_impulse_ledger"
+      ],
+      "id": "M10",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "duplicate_portal",
+      "mutation_branch_applied": true,
+      "scenario": "E11"
+    },
+    {
+      "baseline_pass": true,
+      "description": "fragment identity dropped on split",
+      "expected_check": "fragment_ids_stable_nonempty",
+      "failing_checks": [
+        "fragment_ids_stable_nonempty"
+      ],
+      "id": "M11",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "missing_fragment_id",
+      "mutation_branch_applied": true,
+      "scenario": "E13"
+    },
+    {
+      "baseline_pass": true,
+      "description": "rollback leaves reservation behind",
+      "expected_check": "rollback_exact_hash",
+      "failing_checks": [
+        "rollback_exact_hash",
+        "reservations_cleared"
+      ],
+      "id": "M12",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "invalid_rollback",
+      "mutation_branch_applied": true,
+      "scenario": "E02"
+    },
+    {
+      "baseline_pass": true,
+      "description": "remaining backlog dropped on budget exhaustion",
+      "expected_check": "backlog_preserved_on_starvation",
+      "failing_checks": [
+        "backlog_preserved_on_starvation",
+        "starved_item_returned",
+        "fallback_coarse_when_budget_1"
+      ],
+      "id": "M13",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "budget_drop",
+      "mutation_branch_applied": true,
+      "scenario": "E15"
+    },
+    {
+      "baseline_pass": true,
+      "description": "handoff from non-owner accepted",
+      "expected_check": "wrong_owner_rejected",
+      "failing_checks": [
+        "wrong_owner_rejected",
+        "wrong_owner_no_state_change"
+      ],
+      "id": "M14",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "wrong_owner",
+      "mutation_branch_applied": true,
+      "scenario": "E14"
+    },
+    {
+      "baseline_pass": true,
+      "description": "charge update omitted from ledger",
+      "expected_check": "charge_ledger_matches_q",
+      "failing_checks": [
+        "charge_ledger_matches_q"
+      ],
+      "id": "M15",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "missing_charge",
+      "mutation_branch_applied": true,
+      "scenario": "E07"
+    },
+    {
+      "baseline_pass": true,
+      "description": "traversal order leaks into committed plan",
+      "expected_check": "deterministic_under_order",
+      "failing_checks": [
+        "starved_item_returned",
+        "deterministic_under_order"
+      ],
+      "id": "M16",
+      "killed": true,
+      "mutant_pass": false,
+      "mutation": "nondeterministic_order",
+      "mutation_branch_applied": true,
+      "scenario": "E15"
+    }
+  ],
+  "survived": []
+}

@@ -1,0 +1,140 @@
+{
+  "atomic_rejection": {
+    "hash_unchanged": true,
+    "rejected": true
+  },
+  "baseline_negative_controls": {
+    "S04": true,
+    "S05": true,
+    "S07": true,
+    "S10": true,
+    "S11": true,
+    "S12": true,
+    "S13": true
+  },
+  "criteria": {
+    "atomic_rejection_state_unchanged": {
+      "op": "==",
+      "pass": true,
+      "threshold": true,
+      "value": true
+    },
+    "convergence_checked_separately": {
+      "op": "present",
+      "pass": true,
+      "threshold": true,
+      "value": "S01 order 2, S02 dt/2 drift, S05 Simpson order - reported in their raw JSON; mutation checks do not replace convergence checks"
+    },
+    "mutants_killed_all": {
+      "op": "==",
+      "pass": true,
+      "threshold": true,
+      "value": true
+    },
+    "negative_controls_pass": {
+      "op": "==",
+      "pass": true,
+      "threshold": true,
+      "value": true
+    }
+  },
+  "elapsed_s": 0.7280564000830054,
+  "model_class": "NEGATIVE_MUTATION",
+  "mutant_count": 18,
+  "mutants": [
+    {
+      "check": "S04",
+      "killed": true,
+      "mutant": "gravity_sign_flip"
+    },
+    {
+      "check": "S04",
+      "killed": true,
+      "mutant": "missing_tidal_term"
+    },
+    {
+      "check": "S04",
+      "killed": true,
+      "mutant": "wrong_hessian_sign"
+    },
+    {
+      "check": "S07",
+      "killed": true,
+      "mutant": "clock_rate_ignored"
+    },
+    {
+      "check": "S07",
+      "killed": true,
+      "mutant": "freeze_division_guard_removed"
+    },
+    {
+      "check": "S07",
+      "killed": true,
+      "mutant": "event_duplicate_delivery"
+    },
+    {
+      "check": "S07",
+      "killed": true,
+      "mutant": "event_skip_delivery"
+    },
+    {
+      "check": "S10",
+      "killed": true,
+      "mutant": "portal_velocity_not_rotated"
+    },
+    {
+      "check": "S10",
+      "killed": true,
+      "mutant": "portal_mirror_handedness_accepted"
+    },
+    {
+      "check": "S10",
+      "killed": true,
+      "mutant": "portal_moving_work_omitted"
+    },
+    {
+      "check": "S11",
+      "killed": true,
+      "mutant": "jacobian_volume_scale_ignored"
+    },
+    {
+      "check": "S11",
+      "killed": true,
+      "mutant": "degenerate_jacobian_accepted"
+    },
+    {
+      "check": "S12",
+      "killed": true,
+      "mutant": "stale_generation_accepted"
+    },
+    {
+      "check": "S13",
+      "killed": true,
+      "mutant": "mass_deleted_on_capture"
+    },
+    {
+      "check": "S05",
+      "killed": true,
+      "mutant": "double_impulse_deposit"
+    },
+    {
+      "check": "S07",
+      "killed": true,
+      "mutant": "nan_accepted"
+    },
+    {
+      "check": "S05",
+      "killed": true,
+      "mutant": "nonconservative_assumed_conservative"
+    },
+    {
+      "check": "S06-bounded",
+      "killed": true,
+      "mutant": "backlog_unbounded"
+    }
+  ],
+  "pass": true,
+  "scenario": "S15",
+  "seed": null,
+  "wall_s_runner": 0.7281444000545889
+}

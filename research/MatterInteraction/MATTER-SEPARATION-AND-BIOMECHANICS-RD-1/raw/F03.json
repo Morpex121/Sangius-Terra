@@ -1,0 +1,95 @@
+{
+ "criteria": [
+  {
+   "id": "F03.random_match",
+   "metric": "F03.random_match",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "analytic",
+   "threshold": 0,
+   "value": 0
+  },
+  {
+   "id": "F03.chain_components",
+   "metric": "F03.chain_components",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "analytic",
+   "threshold": 2,
+   "value": 2
+  },
+  {
+   "id": "F03.chain_local_work",
+   "metric": "F03.chain_local_work",
+   "ok": true,
+   "op": "<",
+   "oracle_kind": "analytic",
+   "threshold": 2048,
+   "value": 1024
+  },
+  {
+   "id": "F03.union_find_match",
+   "metric": "F03.union_find_match",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "analytic",
+   "threshold": 0,
+   "value": 0
+  }
+ ],
+ "data": {
+  "chain": {
+   "components": 2,
+   "full_examined": 2048,
+   "labels_match_full": true,
+   "local_examined": 1024,
+   "size_a": 1024,
+   "size_b": 1024,
+   "worst_case_note": "local BFS is O(component_size); no O(1) claim"
+  },
+  "full_ms_p50_trial0": 0.1142,
+  "local_ms_p50_trial0": 0.6539,
+  "mismatch_vs_full": 0,
+  "mismatch_vs_union_find": 0,
+  "random_trials": 30,
+  "trials": [
+   {
+    "components": 5,
+    "edges": 545,
+    "local_work": 746,
+    "removed": 81,
+    "trial": 0
+   },
+   {
+    "components": 8,
+    "edges": 581,
+    "local_work": 1008,
+    "removed": 87,
+    "trial": 1
+   },
+   {
+    "components": 4,
+    "edges": 579,
+    "local_work": 892,
+    "removed": 86,
+    "trial": 2
+   },
+   {
+    "components": 8,
+    "edges": 558,
+    "local_work": 1242,
+    "removed": 83,
+    "trial": 3
+   },
+   {
+    "components": 7,
+    "edges": 559,
+    "local_work": 884,
+    "removed": 83,
+    "trial": 4
+   }
+  ],
+  "worst_local_work_ratio_per_removal_observed": 0.09951219512195122
+ },
+ "status": "PASS"
+}

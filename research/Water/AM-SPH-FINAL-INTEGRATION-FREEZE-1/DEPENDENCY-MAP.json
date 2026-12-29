@@ -1,0 +1,84 @@
+{
+  "gate": "AM-SPH-FINAL-INTEGRATION-FREEZE-1",
+  "verdict": "AM_SPH_FROZEN_FOR_CENTRAL_INTEGRATION_WITH_OPEN_BLOCKERS",
+  "note": "Pins below are the frozen candidate-gate observations; external repository heads may move. Re-verify exact hashes at integration start; do not assume moved heads are authority.",
+  "frozen_candidate": {
+    "repo": "Game main repo worktree branch",
+    "worktree": "C:/Users/Hasee/Desktop/projekt/Game-AM-SPH-CANDIDATE",
+    "branch": "terralab/am-sph-physical-candidate-1",
+    "base_commit": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+    "approved_candidate_commit": "377004545ea54cff1089f810b3b72f3162b5c713",
+    "candidate_evidence_commit": "309547a2caaa01a210ac3a8f41757da8e7ddf495",
+    "immutable_spec_sha256": "975058c6bf45386e31ac59c577ba26de32186c2aae41f1aa732afb68b7afcf6a",
+    "production_sph_stepping": "OFF",
+    "status": "independently reviewed offline/reference basis for future UE-port; NOT production acceptance"
+  },
+  "dependencies": [
+    {
+      "id": "AM_CANDIDATE_CORE", "owner": "AM candidate (frozen 37700454)",
+      "pin": "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/candidate/sph_candidate.{h,cpp} @37700454",
+      "schema_version": "candidate-math-spec.v1, SPEC sha256 975058c6...",
+      "units": "SI double: m,kg,s,m/s,m/s^2,kg/m^3,Pa,J",
+      "authority": "AM candidate reference; future Game WaterSph owner for port",
+      "status": "OFFLINE_VERIFIED; not linked into Game; future UE port default-OFF"
+    },
+    {
+      "id": "SPF_C1_C2_REFERENCE", "owner": "SPF",
+      "pin": "SPEC pinned SPF head d737d47a310926d629fcc4bb116c65addcd1e052; C1/C2 blobs mixed e3412e69b594c84c55bdd3d1502d9a6e940bcb27, uniform 774ea384b5789c555b33d371d10d33aa822518be; SPF-SAR-2.1 tag 433341086bc3736dafd903958c085bda9c60a774",
+      "bookkeeping_note": "external SPF repo head moved to 37e777ae during evidence generation; evidence/spf-parity.json archived that head, but C1/C2 docs/blobs and material CSV blob/hash equal pinned d737d47a (reviewed LOW note; future pin-hardening separate)",
+      "authority": "C1/C2 reference laws/policy semantics and target material catalog authority",
+      "status": "read-only parity verified; no runtime link; SPF catalog approved by owner as target property authority"
+    },
+    {
+      "id": "MATERIAL_CATALOG_AUTHORITY", "owner": "SPF catalog target / Game Materials owner",
+      "pin": "Water row logical record 3400; normalized LF sha256 4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69; Game raw sha256 cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1",
+      "schema_version": "water-profile-contract.v1; fingerprints legacy f84fd49c..., catalog 7fafe215...",
+      "authority": "SPF catalog approved target; migration explicit/versioned/historical-compatible",
+      "status": "architecture/contract proposal verified 14/14; implementation NOT started (owner decision #5); no silent parameter replacement"
+    },
+    {
+      "id": "WMS_WATER_PROVIDER", "owner": "WMS owner + future provider",
+      "pin": "proposal at candidate 37700454; observed foreign WMS worktree head d46865db81fd4430a82ced03110fbd3233087123 (read-only; may move)",
+      "schema_version": "wms-water-provider.v1 (target WMS envelope 1.1)",
+      "authority": "WMS owns durable envelope/revision/epoch/tx/receipt/identity/tombstone",
+      "status": "architecture proposal accepted by owner for central integration, NOT finally ratified; validator 21/21; no WMS worktree edit/runtime bridge"
+    },
+    {
+      "id": "ARS_VISUAL_PORT", "owner": "ARS owner (read-only consumer)",
+      "pin": "proposal at candidate 37700454; observed foreign ARS worktree head 538e9766975d4d771d898a1ace9628dba06d08b1 (read-only; may move)",
+      "schema_version": "ars-water-visual-port.v1",
+      "authority": "ARS render-only visuals NoCollision; AM owns geometry/physics",
+      "status": "architecture proposal accepted for central integration, NOT finally ratified; validator 19/19; no ARS worktree edit/runtime"
+    },
+    {
+      "id": "SAR_TELEMETRY_BUDGET", "owner": "SAR owner (advisory budget proposals)",
+      "pin": "proposal at candidate 37700454; SPF-SAR-2.1 pin 433341086bc3736dafd903958c085bda9c60a774; observed SAR head 20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "schema_version": "sar-am-telemetry-budget.v1 (SPF-SAR-2.1 vocabulary)",
+      "authority": "SAR advisory proposals only; no actuator; CFL/caps not overridable; SimLoadGovernor local authority",
+      "status": "architecture proposal accepted for central integration, NOT finally ratified; validator 15/15; runtime_integration=false, SAR_SCHEMA_MATCH=false, actuator_grant=NONE_IN_THIS_GATE"
+    },
+    {
+      "id": "GAME_UE_PORT", "owner": "Game / UE Chaos / Codex",
+      "pin": "Game base 9058f15d inside edf378e7; no production edits in candidate/freeze gates",
+      "schema_version": "unchanged Game WaterSph::FCore cm/float; production stepping OFF",
+      "authority": "future UE port behind default-OFF flag; existing legacy R0 path preserved",
+      "status": "NOT_IMPLEMENTED / LEASE_BLOCKED; owner decision #7 forbids UE-port/heavy runs in freeze gate"
+    }
+  ],
+  "dependency_order": [
+    "1 freeze package read/verify (no heavy run)",
+    "2 owner-approved exclusive UE slot + default-OFF UE port",
+    "3 UE candidate tests T1-T11 + full legacy regression = UE re-baseline evidence",
+    "4 fresh independent review of UE evidence; owner acceptance separate",
+    "5 separate gates: material migration implementation; WMS/ARS/SAR cross-party ratification/implementation; OPT-R2 dissipation; do not bundle silently"
+  ],
+  "authority_split": {
+    "AM": "water physical math/state; candidate reference, future Game port",
+    "SPF": "C1/C2 reference laws; material catalog target authority",
+    "WMS": "durable envelope/revision/epoch/identity/tombstone",
+    "ARS": "render-only visual lifecycle; never physics/collider authority",
+    "SAR": "budget/priority optional advisory proposals; no actuator; CFL/caps not overridable",
+    "UE_Chaos": "native rigid contacts/execution"
+  },
+  "rollback": "see ROLLBACK.md; no foreign worktree/WMS durable state changes in freeze"
+}

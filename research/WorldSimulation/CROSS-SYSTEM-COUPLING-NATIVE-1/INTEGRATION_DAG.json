@@ -1,0 +1,130 @@
+{
+  "baseline_to_preserve": "R3 DFSPH baseline remains candidate/off; production WaterSphCore stepping OFF; 2 km PolygonGameMode untouched; rune 44 pipeline untouched",
+  "cycles_resolved_by": "DTO snapshots + proposal/commit boundaries; no direct header cycle between owners",
+  "first_scene_blockers": [
+    "UE build/test execution not run",
+    "C8 water-rigid two-way coupling not verified",
+    "clock/portal policy owner decision",
+    "WMS structural/water providers absent",
+    "ARS native/lease + GPU RHI unmeasured",
+    "E3/E06 objectivity and HIGH04 open",
+    "S06 monopole p95 FAIL"
+  ],
+  "long_term_scientific": [
+    "mixed resolution",
+    "tilted hydrostatic",
+    "S1 vmax/surface cohesion",
+    "projection energy loss",
+    "nonconvex/volume topology",
+    "EM B-H/PIC/MHD/FDTD",
+    "local-clock/portal laws"
+  ],
+  "minimal_compilation_units": [
+    "CrossSystemTypes.h (header-only D1)",
+    "CrossSystemLedger.h (header-only D3)",
+    "CrossSystemTransaction.h (header-only D2)",
+    "CrossSystemClock.h (header-only D4)",
+    "CrossSystemFields.h (header-only D5)",
+    "CrossSystemAdapters.cpp + CrossSystemAdapters.h (D6-D12)",
+    "CrossSystemNativeTests.cpp (deferred UE automation skeleton)"
+  ],
+  "patch_order": [
+    {
+      "depends_on": [],
+      "feature_flag": "none (default OFF)",
+      "name": "common types/units",
+      "risk": "low",
+      "rollback": "delete new docs/src package; no production edit",
+      "step": 1
+    },
+    {
+      "depends_on": [
+        1
+      ],
+      "feature_flag": "CrossSystem.Ledger.ObserveOnly",
+      "name": "ledger/ownership",
+      "risk": "medium",
+      "rollback": "revert D3/D2 headers+adapter",
+      "step": 2
+    },
+    {
+      "depends_on": [
+        1,
+        2
+      ],
+      "feature_flag": "CrossSystem.Clock.PolicyA_OFF",
+      "name": "field/clock contract",
+      "risk": "medium-high (policy decisions)",
+      "rollback": "keep D5/D4 unregistered; policies OWNER_DECISION_REQUIRED",
+      "step": 3
+    },
+    {
+      "depends_on": [
+        1,
+        2,
+        3
+      ],
+      "feature_flag": "CrossSystem.Adapter.*=OFF",
+      "name": "isolated adapters D6-D12",
+      "risk": "high",
+      "rollback": "remove adapters; production unaffected",
+      "step": 4
+    },
+    {
+      "depends_on": [
+        4
+      ],
+      "feature_flag": "n/a",
+      "name": "scoped coupled tests (UE automation)",
+      "risk": "medium",
+      "rollback": "disable test module",
+      "step": 5
+    },
+    {
+      "depends_on": [
+        2,
+        4
+      ],
+      "feature_flag": "CrossSystem.WMS.Provider.TestOnly",
+      "name": "WMS providers (test-only first)",
+      "risk": "high",
+      "rollback": "disable provider registration; copper provider unchanged",
+      "step": 6
+    },
+    {
+      "depends_on": [
+        4
+      ],
+      "feature_flag": "CrossSystem.ARS.ObserveOnly",
+      "name": "ARS observe + SAR advisory",
+      "risk": "medium",
+      "rollback": "no actuation path; disable planner",
+      "step": 7
+    },
+    {
+      "depends_on": [
+        5,
+        7
+      ],
+      "feature_flag": "CrossSystem.GPU.OFF",
+      "name": "real GPU/RHI adapter",
+      "risk": "very high",
+      "rollback": "GPU path OFF; RD3 HLSL separate",
+      "step": 8
+    },
+    {
+      "depends_on": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "feature_flag": "CrossSystem.TerraLab.OFF",
+      "name": "TerraLab scene",
+      "risk": "very high",
+      "rollback": "scene feature off; baseline R3 preserved",
+      "step": 9
+    }
+  ],
+  "schema": "cross-system-coupling-native-1.integration-dag.v1"
+}

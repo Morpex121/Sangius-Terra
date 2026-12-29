@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-SAR-CONTRACT-NORMATIVE-REMEDIATION-2",
+  "classification": "NORMATIVE_DECISION_AND_IMPLEMENTATION_PRECONDITION_GATE",
+  "created_before_implementation": true,
+  "change_log": [],
+  "owner": "SPF only (SAR/Game/WMS/UE read-only; SAR implementation out of scope)",
+  "baseline": {
+    "expected_baseline_commit": "1ab0891f5d283de2558ee5433e92333a82b0bde7",
+    "required_ancestor": "6cdaaf00b3ebff4ad679827f9bc5189fed02880d",
+    "historical_contract_pin": "433341086bc3736dafd903958c085bda9c60a774",
+    "historical_contract_tag": "spf-sar-contract-v2.1",
+    "historical_v2_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+    "reference_spec_sha256": "de0cb1f71f6340b3b3ae1d08870a1e4d2ed42826a39f9d164d84c85bb820493f",
+    "core_port_spec_sha256": "951b8282723424ca08c21d166fe783608a458c9a204e4c177646992d26c380e6",
+    "audit_root": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1",
+    "audit_manifest_sha256": "dc949b1f65fd2cdaf89b13ae8ac41caf893b30a5513efd5298ddfc446075a53d",
+    "audit_target_sar_commit": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+    "audit_baseline_sar_commit": "e08ef546598be8f220457fa54bff06a95493d32f",
+    "audit_findings_sha256": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+    "audit_minimal_cases_sha256": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4",
+    "audit_report_sha256": "b162817294a5bbdc9734264c77f0545c25630283cf3aeb019cc22288f94ca532"
+  },
+  "immutable_inputs": {
+    "Integration/SAR/spf-sar-contract.v2.1.schema.json": "880c6fa2593dc821d268d53f4972679853057fe798872ec0e534dbca6462242c",
+    "Integration/SAR/spf-sar-operation-result.v2.1.schema.json": "f5ea5b909eca7f5c13b994a13c0563885e883209fa967d8543080f2763008082",
+    "Integration/SAR/spf-sar-semantic-spec.v2.1.json": "4421c6761fbf5fa3e5b25e1f5314daacbbb290ecece7fffa2d7a2ae8f8b7ce04",
+    "Integration/SAR/v2.1/fixture-manifest.json": "9061543088934ec1330c1a73e290798048b651114b059e45cec1711f226ae424",
+    "Integration/SAR/v2.1/behavioral-scenarios.json": "a99df5535c0a6a89dc8863c1a2875929a87fa9f70481429c1f18c831a67bf488",
+    "Integration/SAR/v2.1/trace-matrix.json": "0981ca4e6742eece6014437d86a24a401a7c3cfd2159d5d2be251ce0d4702ddf",
+    "Integration/SAR/spf-sar-migration-packet.v2.1.json": "7861b5281b1edd30fd6ea265cd78de07109e5bf9a326b579487d28feb9a31c72",
+    "Core/python/spf/sar_contract_v21.py": "ecefae531c064b7946f83f24eb84d3aa2a04230f918b9ec27e4bd4291a740f8c"
+  },
+  "gate_A_policy": {
+    "audit_provenance": "Verify every entry of audit manifest.sha256 before using audit evidence; missing/mismatched files -> BLOCKED_EVIDENCE; never fabricate baseline.",
+    "baseline_reproduction": "Reproduce SPF v2.1 reference behavior from current SPF file whose git blob equals pinned 4333410; record audit reproducer/evidence for SAR-only execution; do not claim SAR reproduction.",
+    "historical_preservation": "v1.0, v2.0, v2.1 schemas/specs/fixtures/scenarios/manifests/pins/tests remain immutable; reproduce legacy v1 two schema errors in historical scope.",
+    "decision_register": "Produce F-01..F-13 and D-01..D-14 register before any normative code. Each row: observed baseline, expected per current clause, gap classification, proposed resolution + minimal alternatives + recommendation, owning repo, impacted wire/state fields, fixture/scenario/negative control, breaking classification, owner decision needed.",
+    "blocking_rule": "If any contradictory, missing, or policy-changing semantics require owner decision, STOP A before normative publication: no new schema/version/spec/reference/fixtures, no new compatibility pin/tag, status BLOCKED_OWNER_DECISION. Preserve draft register/report as handoff only.",
+    "no_self_ratification": "SAR_SCHEMA_MATCH=false; SAR_migration=PARTIAL; runtime_integration=false; actuator_grant=NONE_IN_THIS_GATE; automatic_actuator=false; no SAR implementation or re-audit claim."
+  },
+  "acceptance_criteria": {
+    "A_preflight_provenance": "Actual HEAD/branch/ancestry/pins/spec hashes recorded; audit manifest 100% hash-verified; audit findings/minimal cases/report parsed.",
+    "A_register_complete": "F-01..F-13 and D-01..D-14 each present with required fields, alternatives/recommendation, owning repo, owner decision flag; no missing rows.",
+    "A_spf_reference_reproduced": "SPF v2.1 reference reproduction recorded for F-01..F-07, F-09..F-13 as applicable; F-08 SPF byte policy checked; SAR-only findings explicitly attributed to audit evidence.",
+    "A_historical_immutable": "All v2.1 immutable artifact hashes unchanged; v1/v2 files unchanged; legacy v1 defect reproduced with real pinned jsonschema.",
+    "A_blocked_or_published": "If owner decisions required: status BLOCKED_OWNER_DECISION, NEW_SPF_PIN=null, NEW_SPF_TAG=null, no normative publication, report/handoff written and committed separately; if no decisions required (not expected): only then implementation per separate acceptance."
+  },
+  "artifacts": {
+    "decision_register": "Integration/SAR/spf-sar-normative-decision-register-2.json",
+    "gate_runner": "Tools/run_sar_contract_normative_remediation_gate.py",
+    "evidence": "Evidence/sar-contract-normative-remediation-2.json",
+    "report": "SPF-SAR-CONTRACT-NORMATIVE-REMEDIATION-2.md"
+  }
+}

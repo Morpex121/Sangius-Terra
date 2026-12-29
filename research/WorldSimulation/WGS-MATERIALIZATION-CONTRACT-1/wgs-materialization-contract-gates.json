@@ -1,0 +1,111 @@
+{
+  "gate": "WGS-MATERIALIZATION-CONTRACT-1",
+  "verdict": "WGS_MATERIALIZATION_CONTRACT_CANDIDATE_VERIFIED_LOCAL",
+  "local_only": true,
+  "independent_acceptance": false,
+  "baseline_head": "ea071e20de83dad060a3d2e422b0d7575c9ea1d2",
+  "branch": "terralab/wgs-genesis-foundation-1",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+  "game_baseline": "9058f15d63cf09731f010c7a13bc63494ad06069",
+  "previous_native_verdict": {
+    "verdict": "WGS_NATIVE_VERIFICATION_VERIFIED_LOCAL",
+    "scoped_to_commit": "ea071e20de83dad060a3d2e422b0d7575c9ea1d2",
+    "three_builds_exit0": true,
+    "wgs_4_success": true,
+    "gen1_6_success": true,
+    "baseline_warnings": {"Game.Terrain.WorldDeterminism": 191, "Game.Terrain.WorldZoneDeterminism": 191},
+    "test_only_fixes": 2,
+    "repeated_in_this_gate": false
+  },
+  "checks": {
+    "M01": {"ok": true, "result": "PASS", "evidence": "tools/wgs/evidence/materialization_baseline.json", "dependencies": "tools/wgs/evidence/materialization_dependencies.json"},
+    "M02": {"ok": true, "result": "PASS_CANDIDATE_AUTHORITY_UNRESOLVED", "evidence": "tools/wgs/evidence/materialization_material_reconciliation.json", "comparison_status": "ROWS_FULL_EQUAL_UNITS_PARTIAL", "full_material_comparison": "PARTIAL", "rows_each": 5286, "columns": 38, "semantic_mismatch_total": 0, "authority": "WGS_CATALOG_AUTHORITY_RESOLVED=NOT RESOLVED"},
+    "M03": {"ok": true, "result": "PASS_CANDIDATE_WMS_NOT_RUN", "evidence": "tools/wgs/evidence/materialization_wms_handoff_evidence.json", "wms_candidate_pin": "89026028328ef287a6b189b829c6162c6d2096b6", "review_archive_commit": "1156002c12d32d623cf579f2951460c0fe966c3e", "independent_scoped_verdict": "WMS_01B_INDEPENDENT_ACCEPTED_SCOPED", "wms_contract_ratified": false},
+    "M04": {"ok": true, "result": "PASS_CANDIDATE", "evidence": ["tools/wgs/evidence/materialization_feature_mapping.json", "tools/wgs/evidence/materialization_water_shape_handoff.json"], "feature_count": 15, "status_counts": {"MAPPED": 0, "DESCRIPTOR_ONLY": 1, "UNSUPPORTED": 14}, "physical_apply_allowed": false},
+    "M05": {"ok": true, "result": "PASS_TEST_ONLY_NO_PAYLOAD", "evidence": "tools/wgs/evidence/materialization_preparation_report.json", "preparation_status": "PREPARATION_VALID_TEST_ONLY", "deterministic": true, "physical_apply_allowed": false, "production_authorized": false, "executable_payload_allowed": false, "application_performed": false},
+    "M06": {"ok": true, "result": "PASS", "evidence": "tools/wgs/evidence/materialization_result.json", "existing_41_ran": 41, "existing_41_exit_code": 0, "new_tests_ran": 8, "new_tests_exit_code": 0, "check_world_exit_code": 0, "protected_changed": [], "old_tracked_changed_vs_head": [], "outside_scope": [], "native_binary_unchanged": true},
+    "M07": {"ok": true, "result": "PASS_HANDOFF_ONLY", "evidence": "Game/docs/WGS-MATERIALIZATION-CONTRACT-1/NEXT-NATIVE-SLICE.md", "sandbox_executed": false}
+  },
+  "command_runs": {
+    "evidence": "tools/wgs/evidence/materialization_command_runs.json",
+    "runs": [
+      {"command": "python tools/wgs/run_materialization_contract.py baseline", "exit_code": 0, "duration_s": 37.48, "log": "tools/wgs/evidence/materialization_cmd_baseline.log"},
+      {"command": "python tools/wgs/run_materialization_contract.py materials", "exit_code": 0, "duration_s": 2.727, "log": "tools/wgs/evidence/materialization_cmd_materials.log"},
+      {"command": "python tools/wgs/run_materialization_contract.py wms", "exit_code": 0, "duration_s": 0.967, "log": "tools/wgs/evidence/materialization_cmd_wms.log"},
+      {"command": "python tools/wgs/run_materialization_contract.py mapping", "exit_code": 0, "duration_s": 2.977, "log": "tools/wgs/evidence/materialization_cmd_mapping.log"},
+      {"command": "python tools/wgs/run_materialization_contract.py prepare", "exit_code": 0, "duration_s": 0.381, "log": "tools/wgs/evidence/materialization_cmd_prepare.log"},
+      {"command": "python tools/wgs/run_materialization_contract.py verify", "exit_code": 0, "duration_s": 48.296, "log": "tools/wgs/evidence/materialization_cmd_verify.log"}
+    ]
+  },
+  "pins": {
+    "mixed_plan": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+    "mixed_projection": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+    "game_catalog_sha256": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1",
+    "spf_pinned_commit": "433341086bc3736dafd903958c085bda9a60a774",
+    "spf_catalog_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+    "wms_candidate_pin": "89026028328ef287a6b189b829c6162c6d2096b6",
+    "wms_review_archive_commit": "1156002c12d32d623cf579f2951460c0fe966c3e"
+  },
+  "candidate_contracts": {
+    "material_reconciliation": "wgs.material-reconciliation.candidate/1 (rows full equal after line-ending representation; units PARTIAL; authority NOT RESOLVED)",
+    "resolution_receipt": "wgs.material-resolution-receipt.candidate/1 (actual receipts UNTRUSTED_AUTHORITY; TEST_ONLY policy fixtures runtime_grant=false)",
+    "material_authority_policy": "wgs.material-authority-policy.candidate/1 (explicit policy record required; no boolean/checksum authority)",
+    "wms_request_receipt_binding": "wgs.wms-materialization-request.candidate/1 / wgs.wms-materialization-receipt-binding.candidate/1 / wgs.wms-contract-evidence.candidate/1 (synthetic TEST_ONLY only)",
+    "water_shape_handoff": "wgs.water-shape-handoff.candidate/1 / wgs.water-shape-contract.candidate/1 (candidate only; physical apply false)",
+    "exclusions": "wgs.exclusions.manifest/1 CONTRACT_CANDIDATE / NOT RATIFIED / NOT INTEGRATED",
+    "preparation_report": "wgs.materialization-preparation.candidate/1 (PREPARATION_VALID_TEST_ONLY; no executable payload)"
+  },
+  "flags": {
+    "production_generation_enabled": false,
+    "automatic_world_mutation": false,
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "master_merge": false,
+    "WGS_CATALOG_AUTHORITY_RESOLVED": "NOT RESOLVED",
+    "wms_contract_ratified": false,
+    "WGS_WMS_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_SPF_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_SAR_INTEGRATION": "NOT RUN",
+    "WGS_LOD_INTEGRATION": "NOT RUN",
+    "WGS_ASSET_LIBRARY_INTEGRATION": "NOT RUN",
+    "WGS_UE_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_REAL_WORLD_SAVE_INTEGRATION": "NOT RUN",
+    "SAR_SCHEMA_MATCH": false,
+    "water_shape_contract_ratified": false,
+    "exclusions_manifest_ratified": false,
+    "native_build_or_editor_run_in_gate": false,
+    "cross_platform_determinism": "NOT RUN",
+    "real_d3d12_rhi": "NOT RUN",
+    "first_sandbox_slice_implemented_or_run": false
+  },
+  "owner_decisions_required": [
+    {"area": "Material authority (Game/SPF)", "who": "project owner + Game catalog owner + SPF authority owner", "decision": "ratify one catalog/authority policy and unit schema or keep split; approve ResolutionReceipt authority policy", "status": "NOT RESOLVED"},
+    {"area": "WMS interface/receipt semantics", "who": "WMS owner + project owner", "decision": "ratify canonical runtime contract; WGS provider/namespace/receipt extension; region lifecycle/replay semantics; materialization prerequisite receipt", "status": "wms_contract_ratified=false; runtime NOT RUN"},
+    {"area": "Exclusion manifest", "who": "author/level owner + project owner", "decision": "ratify/revise wgs.exclusions.manifest/1 and apply policy/attestation", "status": "CONTRACT_CANDIDATE / NOT RATIFIED / NOT INTEGRATED"},
+    {"area": "Water shape + terrain ownership", "who": "Terrain/Water owner + AM/SPF physics owner + project owner", "decision": "ratify exact shape/depth/bottom/temperature/material/energy contract, relief integration, region-spanning/overlap/owner semantics", "status": "DESCRIPTOR_ONLY candidate only; physical apply false"},
+    {"area": "First native sandbox slot", "who": "project owner", "decision": "new explicit isolated UE slot + resource budget for single water_body transient test-only slice", "status": "design only; not started"}
+  ],
+  "evidence": {
+    "report": "Game/docs/WGS-MATERIALIZATION-CONTRACT-1/REPORT.md",
+    "material_reconciliation_doc": "Game/docs/WGS-MATERIALIZATION-CONTRACT-1/MATERIAL-RECONCILIATION.md",
+    "wms_handoff_doc": "Game/docs/WGS-MATERIALIZATION-CONTRACT-1/WMS-HANDOFF.md",
+    "feature_mapping_doc": "Game/docs/WGS-MATERIALIZATION-CONTRACT-1/FEATURE-MAPPING.md",
+    "next_native_slice_doc": "Game/docs/WGS-MATERIALIZATION-CONTRACT-1/NEXT-NATIVE-SLICE.md",
+    "result": "tools/wgs/evidence/materialization_result.json",
+    "baseline": "tools/wgs/evidence/materialization_baseline.json",
+    "dependencies": "tools/wgs/evidence/materialization_dependencies.json",
+    "material_reconciliation": "tools/wgs/evidence/materialization_material_reconciliation.json",
+    "wms_handoff": "tools/wgs/evidence/materialization_wms_handoff_evidence.json",
+    "feature_mapping": "tools/wgs/evidence/materialization_feature_mapping.json",
+    "water_shape_handoff": "tools/wgs/evidence/materialization_water_shape_handoff.json",
+    "next_native_slice": "tools/wgs/evidence/materialization_next_native_slice.json",
+    "preparation_report": "tools/wgs/evidence/materialization_preparation_report.json",
+    "scope": "tools/wgs/evidence/materialization_scope.json",
+    "protected_hashes": "tools/wgs/evidence/materialization_protected_hashes.json",
+    "side_effects": "tools/wgs/evidence/materialization_side_effects.json",
+    "command_runs": "tools/wgs/evidence/materialization_command_runs.json",
+    "existing_41_log": "tools/wgs/evidence/materialization_existing_41.log",
+    "new_tests_log": "tools/wgs/evidence/materialization_new_tests.log",
+    "check_world_log": "tools/wgs/evidence/materialization_check_world_verify.log"
+  }
+}

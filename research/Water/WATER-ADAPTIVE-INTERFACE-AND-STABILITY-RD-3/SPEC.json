@@ -1,0 +1,42 @@
+{
+  "id": "WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3",
+  "frozen_at": "2026-12-24",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WaterAdaptiveRD3",
+  "branch": "terralab/water-adaptive-interface-and-stability-rd-3",
+  "base": {"rd2_branch": "terralab/water-system-comprehensive-rd-2", "rd2_sha": "021b09293a4fc14e98d69517fb16bba51f3cb20c",
+           "central_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae", "ancestry_verified": true},
+  "untouched": {"rd1_sha": "40eb6a52593228ed957c2ec7ef0a656255a2a9ab", "rd2_sha": "021b09293a4fc14e98d69517fb16bba51f3cb20c"},
+  "readonly_branches": {
+    "terralab/am-numerical-core-native-1": "72763a869ccb2e389324a36182cabd0811cfb9cf",
+    "terralab/matter-interaction-native-1": "e781300f8fdd00273754effaecbd5ed22f3efcef",
+    "terralab/character-physics-native-1": "5d6dea12112d840958645c4a3f20b6a023241b51",
+    "terralab/structural-matter-native-1": "6f23e8ea053966f849fe56a5455922e5de360998",
+    "terralab/world-simulation-native-1": "acce73593d514351014e3eaf91b3cd29ee588485"
+  },
+  "forbidden": ["compile C++/HLSL", "UE/UBT/UHT/Editor/Monolith/cook", "GPU/RHI runtime", "merge/push", "production change", "SPH activation"],
+  "statuses": ["SOURCE_VERIFIED", "CPU_EXPERIMENT_VERIFIED_SCOPED", "NATIVE_SOURCE_UNVERIFIED", "BUILD_NOT_RUN", "GPU_NOT_MEASURED", "UE_NOT_RUN", "PRODUCTION_NOT_INTEGRATED", "INDEPENDENT_REVIEW_PENDING"],
+  "rd2_criteria_preserved": {
+    "S1_vmax_ms": "<=0.01", "S1_core_rho_rel": "<=0.05", "S1_max_density_rel": "<=0.01",
+    "S4_KE_gain_dfsph_J": "<1e-6", "S2_momentum": "<=1e-10", "S5_R_over_E0": "<=1e-2",
+    "mixed_interface_accel_ms2": "<=0.981", "mixed_theta_err": "<=0.05",
+    "mixed_M2_vmax_ms": "<=0.05", "mixed_M2_pressure_rel": "<=0.25"
+  },
+  "experiments": {
+    "REPRO": {"source": "RD-2 package copy in temp", "canonical_compare_excluding_timings": true},
+    "C": {"scenarios": ["C1_col_4x4x8_dx0.02_1s", "C1b_nz6_nz12_dx0.015", "C2_closed_box", "C3_free_drop", "C4_free_patch_1s", "C5_dambreak_0.3s", "C6_tilted_gravity", "C7_moving_piston", "C8_floating_body_NOT_RUN"],
+          "variants": ["V0_baseline", "V1_boundary_factor2", "V2_xsph_0.05"], "dt_sub": 0.0041666667, "dt_outer": 0.0166666667},
+    "D": {"oracle": "mass-weighted projection pinv rcond 1e-10", "patch_N": 27, "fields": ["translation", "rotation", "radial_compressive", "random_seed1337", "hydrostatic_rest"],
+          "criteria": {"single_step_rel_error": "<=0.01", "dt_convergence": "monotone", "W_pressure_vs_dKE": "<=1e-12", "momentum": "<=1e-10"}},
+    "E": {"variants": ["V0_naive_maxh", "V1_symmetric_hij", "V2_graded_transition", "V3_separate_patches_transfer"],
+          "scenarios": ["M1_uniform_interface", "M2_hydrostatic", "M3_shear_interface", "M4_split_merge_ledger"]},
+    "F": {"criteria": {"mass_rel": "<=1e-12", "momentum": "<=1e-10", "enthalpy": "<=1e-9", "species": 0, "volume_rel": "<=1e-9"}},
+    "G": {"neighbor_datasets": ["dense_4^3", "dense_6^3", "dense_8^3", "thin_10x10x1", "dambreak", "sparse_8_clusters", "mixed_radii", "moving_10steps"],
+          "neighbor_algos": ["brute_oracle", "sorted_csr", "spatial_hash", "verlet_skin_0.5h"],
+          "solver_variants": ["cold", "warmstart", "active_residual_set"], "warmstart_physical_tol_rel": 0.01,
+          "surface_sparse_identical_volume_rel": "<=1e-9"},
+    "H": {"criteria": {"freefall_relative": "<=1e-9", "time_varying_relative": "<=1e-9", "impulse_momentum": "<=1e-12", "H8_negative_reject": true}},
+    "J": {"mutations": ["disable_boundary", "flip_pressure_sign", "break_pair_symmetry", "skip_neighbor_rebuild", "lose_transfer_mass", "duplicate_event", "loosen_convergence", "unit_conversion_100", "remove_nonfinite_guard"],
+          "expected_caught_all": true, "canonical_digest_stable": true}
+  },
+  "deliverables": ["REPORT.md", "SPEC.md/json", "CHANGELOG.md", "SOURCE_MAP.md", "LICENSE_NOTICES.md", "BASELINE_REPRODUCTION.md", "STABILITY_ABLATION.md", "ENERGY_AUDIT.md", "MIXED_RESOLUTION.md", "ADAPTIVE_INTERFACE_CONTRACT.md", "PERFORMANCE_REPORT.md", "GPU_EXECUTION_PLAN.md", "MEMORY_BUDGET.json", "ACCELERATION_FIELDS.md", "PORT_MATRIX.json", "OPEN_BLOCKERS.json", "ACCEPTANCE_MATRIX.json", "INTEGRATION_HANDOFF.md", "manifest.json", "scripts", "tests", "raw", "src/cpp", "src/hlsl"]
+}

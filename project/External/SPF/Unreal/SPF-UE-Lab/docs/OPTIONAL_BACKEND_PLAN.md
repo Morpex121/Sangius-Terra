@@ -1,0 +1,10 @@
+# Optional homogeneous backend in UE test host (R0-ratified scope only)
+
+R0 ratification: commit `5128b6dae5fc4d0a18c5dc225128e23d07cbd25c` ratifies the local optional adoption readiness at `4ccfd92a27baabb7b06f8727b4ebc393cb555c4f` strictly within the adoption spec: closed valid oriented general triangle meshes within budgets, homogeneous constant-state rigid material, flat plane no kerf, pinned verified local Manifold v4.0.0 cache, default OFF, no production activation, `GENERAL_MESH_BACKEND=EXPERIMENTAL` outside bounded scope.
+
+Runtime status after R1 convex session: convex host build/automation/D3D12 demo executed; **UE_OPTIONAL_BACKEND remains NOT_RUN** — no optional Manifold backend has been linked/compiled/run in UE yet (R0 ratification covers bounded scope only; convex vertical not blocked). When optional UE work is authorized in a separate bounded slot:
+- Configure an explicit opt-in test-host build using the real interface `Core/include/spf/MatterSeparationBackend.h` / `Core/src/MatterSeparationBackend.cpp` from pinned commit `4ccfd92...` and verified pinned cache (`2800e3b...`, archive `9de660d7...`, Apache-2.0 canonical license), keeping default SPF/host build offline and optional OFF unless explicitly enabled.
+- Scope: geometry split adapter; SPF boundary remains authority for homogeneous constant-state physical transfer with independent validation; `compensation_J=0`, `PHYSICAL_CUTTING_LAW=NOT_MODELED`; no kerf/chips/heat/plastic/surface-energy debit/fake forces.
+- Heterogeneous non-convex physical operation must return `REFUSED_HETEROGENEOUS_VOLUME_TRANSFER_UNPROVEN`; geometry-only result must not be presented as physical transfer.
+- Cover L-shaped/concave homogeneous body, cavity/multiple components only within verified scope, 82-case corpus basis, component mapping/caps/topology, homogeneous constant-state transfer, refusal cases.
+- Any required library/CRT/toolchain mismatch or missing exact API semantics must be recorded as typed refusal/blocker, never hidden by alternates/mocks/Python fallback.

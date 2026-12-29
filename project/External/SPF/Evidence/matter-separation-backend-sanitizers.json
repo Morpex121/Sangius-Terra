@@ -1,0 +1,356 @@
+{
+  "gate": "SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1",
+  "generated_at_utc": "2026-12-16T12:04:23.016345+00:00",
+  "classification": "SANITIZER_VERIFICATION_BY_INSTRUMENTED_TARGET",
+  "targets": {
+    "core_matter_separation_asan": {
+      "target": "core_matter_separation_asan",
+      "compiler": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+      "flags": [
+        "-fsanitize=address"
+      ],
+      "compile": {
+        "returncode": 0,
+        "files_compiled": 3,
+        "warning_count": 3,
+        "failed": []
+      },
+      "native_tests": {
+        "link_command": [
+          "clang-cl",
+          "/MD",
+          "-fsanitize=address",
+          "...objects...",
+          "/Fe:spf_matter_separation_tests_san.exe"
+        ],
+        "link_returncode": 0,
+        "link_tail": "",
+        "runs": [
+          {
+            "name": "native_tests",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": " H_negative_wrong_inertia_detected\nPASS H_negative_wrong_com_detected\nPASS H_negative_missing_part_detected\nPASS H_negative_wrong_mass_detected\nPASS H_negative_wrong_id_detected\nPASS H_negative_wrong_status_detected\nPASS I_determinism_same_ids_and_numbers\nPASS K_no_hidden_compensation_and_law_not_modelled\nPASS K_canonical_meshes_closed_positive_volume\nSUMMARY passes=72 failures=0\nALL TESTS PASSED\n",
+            "stderr_tail": ""
+          }
+        ],
+        "passed": true
+      },
+      "driver_smoke": {
+        "link_command": [
+          "clang-cl",
+          "/MD",
+          "-fsanitize=address",
+          "...objects...",
+          "/Fe:spf-matter-separation-driver-san.exe"
+        ],
+        "link_returncode": 0,
+        "link_tail": "",
+        "runs": [
+          {
+            "name": "driver_cut_smoke",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "rgy_conservation\":1,\"linear_momentum_conservation\":1,\"mass_conservation\":1,\"material_distribution_conservation\":1,\"parts_cap_areas_match_section\":1,\"parts_child_geometry_convex_closed\":1,\"parts_ids_unique_lineage_parent\":1,\"parts_no_kerf_and_positive_mass\":1,\"parts_reported_mass_props_match\":1,\"parts_reported_material_state_match\":1,\"status_partition_ok\":1,\"two_parts\":1,\"volume_conservation\":1}}}\n",
+            "stderr_tail": ""
+          }
+        ],
+        "passed": true
+      },
+      "status": "PASS",
+      "scope": "Core/src/MatterSeparation.cpp + Core/cli/matter_separation_driver.cpp + Core/tests/test_matter_separation.cpp; not thermal/other core TUs"
+    },
+    "core_matter_separation_ubsan_trap": {
+      "target": "core_matter_separation_ubsan_trap",
+      "compiler": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+      "flags": [
+        "-fsanitize=undefined",
+        "-fsanitize-trap=undefined"
+      ],
+      "compile": {
+        "returncode": 0,
+        "files_compiled": 3,
+        "warning_count": 3,
+        "failed": []
+      },
+      "native_tests": {
+        "link_command": [
+          "clang-cl",
+          "/MD",
+          "-fsanitize=undefined",
+          "-fsanitize-trap=undefined",
+          "...objects...",
+          "/Fe:spf_matter_separation_tests_san.exe"
+        ],
+        "link_returncode": 0,
+        "link_tail": "",
+        "runs": [
+          {
+            "name": "native_tests",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": " H_negative_wrong_inertia_detected\nPASS H_negative_wrong_com_detected\nPASS H_negative_missing_part_detected\nPASS H_negative_wrong_mass_detected\nPASS H_negative_wrong_id_detected\nPASS H_negative_wrong_status_detected\nPASS I_determinism_same_ids_and_numbers\nPASS K_no_hidden_compensation_and_law_not_modelled\nPASS K_canonical_meshes_closed_positive_volume\nSUMMARY passes=72 failures=0\nALL TESTS PASSED\n",
+            "stderr_tail": ""
+          }
+        ],
+        "passed": true
+      },
+      "driver_smoke": {
+        "link_command": [
+          "clang-cl",
+          "/MD",
+          "-fsanitize=undefined",
+          "-fsanitize-trap=undefined",
+          "...objects...",
+          "/Fe:spf-matter-separation-driver-san.exe"
+        ],
+        "link_returncode": 0,
+        "link_tail": "",
+        "runs": [
+          {
+            "name": "driver_cut_smoke",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "rgy_conservation\":1,\"linear_momentum_conservation\":1,\"mass_conservation\":1,\"material_distribution_conservation\":1,\"parts_cap_areas_match_section\":1,\"parts_child_geometry_convex_closed\":1,\"parts_ids_unique_lineage_parent\":1,\"parts_no_kerf_and_positive_mass\":1,\"parts_reported_mass_props_match\":1,\"parts_reported_material_state_match\":1,\"status_partition_ok\":1,\"two_parts\":1,\"volume_conservation\":1}}}\n",
+            "stderr_tail": ""
+          }
+        ],
+        "passed": true
+      },
+      "status": "PASS",
+      "scope": "Core/src/MatterSeparation.cpp + Core/cli/matter_separation_driver.cpp + Core/tests/test_matter_separation.cpp; not thermal/other core TUs"
+    },
+    "optional_backend_manifold_asan": {
+      "target": "optional_backend_manifold_asan",
+      "compiler": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+      "flags": [
+        "-fsanitize=address"
+      ],
+      "manifold_source_sha_archive": "9de660d74004d2fd0ee13f5c05638069130e3ca9afc4ef75d2089283788ab13e",
+      "manifold_source_dir": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/source",
+      "compile": {
+        "returncode": 0,
+        "manifold_files_compiled": 24,
+        "manifold_warning_count": 64,
+        "our_files_compiled": 3,
+        "our_warning_count": 0,
+        "failed": []
+      },
+      "instrumented_scope": "Manifold v4.0.0 24 src/*.cpp compiled from pinned source with same sanitizer flags + adapter + driver + tests; not uninstrumented MSVC manifold.lib",
+      "native_tests": {
+        "link_command": [
+          "clang-cl",
+          "/MD",
+          "-fsanitize=address",
+          "...objects...",
+          "psapi.lib",
+          "/Fe:spf_matter_separation_backend_tests_san.exe"
+        ],
+        "link_returncode": 0,
+        "link_tail": "",
+        "runs": [
+          {
+            "name": "native_backend_tests",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "mponent_counts\nPASS reversed_plane_swaps_sides\nPASS repeated_split_volume_conservation\nPASS translated_origin_volume_invariance\nPASS surface_props_output_present\nPASS face_provenance_present\nPASS multi_component_split_components\nPASS open_mesh_refused\nPASS vertex_budget_refused\nPASS nonfinite_refused\nPASS heterogeneous_physical_refused\nPASS empty_mesh_refused\nTOTAL pass=25 fail=0\nALL TESTS PASSED\n",
+            "stderr_tail": ""
+          }
+        ],
+        "passed": true
+      },
+      "driver_and_malformed_probes": {
+        "link_command": [
+          "clang-cl",
+          "/MD",
+          "-fsanitize=address",
+          "...objects...",
+          "psapi.lib",
+          "/Fe:spf-matter-separation-backend-driver-san.exe"
+        ],
+        "link_returncode": 0,
+        "link_tail": "",
+        "runs": [
+          {
+            "name": "driver_cube_smoke",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "}},\"trim_plus_volume\":0.69999999999999996,\"trim_minus_volume\":0.30000000000000004,\"input_mesh\":{\"numProp\":3,\"vertices\":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]],\"faces\":[[0,1,3],[0,5,1],[0,3,2],[0,2,6],[1,7,3],[2,3,7],[0,4,5],[0,6,4],[1,5,7],[4,7,5],[2,7,6],[4,6,7]],\"faceIDs\":[],\"runOriginalIDs\":[0],\"runIndex\":[0,36],\"numPropOut\":3},\"probe_peak_working_set_bytes\":48541696}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_0",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_1",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"status\":\"PROBE_UNKNOWN_DIRECTIVE\",\"input_status\":\"PROBE_UNKNOWN_DIRECTIVE\",\"reason\":\"directive outside BEGIN/END\",\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_2",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"status\":\"PROBE_BAD_HEADER\",\"input_status\":\"PROBE_BAD_HEADER\",\"reason\":\"expected BEGIN <id> <numProp>=3+ <useFid=0|1>\",\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_3",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"bad\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"backend\":\"manifold_v4.0.0\",\"interface_version\":\"1.0\",\"version\":[4,0,0],\"ok\":false,\"refusal_code\":\"REFUSED_EMPTY_MESH\",\"reason\":\"mesh vertices/faces required\",\"input_status\":\"NoError\",\"input_error_code\":0,\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_4",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"bad\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"backend\":\"manifold_v4.0.0\",\"interface_version\":\"1.0\",\"version\":[4,0,0],\"ok\":false,\"refusal_code\":\"REFUSED_INVALID_INPUT\",\"reason\":\"plane normal too small\",\"input_status\":\"NoError\",\"input_error_code\":0,\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_5",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"smoke\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"backend\":\"manifold_v4.0.0\",\"interface_version\":\"1.0\",\"version\":[4,0,0],\"ok\":false,\"refusal_code\":\"REFUSED_EMPTY_MESH\",\"reason\":\"mesh vertices/faces required\",\"input_status\":\"NoError\",\"input_error_code\":0,\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          }
+        ],
+        "passed": true
+      },
+      "status": "PASS"
+    },
+    "optional_backend_manifold_ubsan_trap": {
+      "target": "optional_backend_manifold_ubsan_trap",
+      "compiler": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+      "flags": [
+        "-fsanitize=undefined",
+        "-fsanitize-trap=undefined"
+      ],
+      "manifold_source_sha_archive": "9de660d74004d2fd0ee13f5c05638069130e3ca9afc4ef75d2089283788ab13e",
+      "manifold_source_dir": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/source",
+      "compile": {
+        "returncode": 0,
+        "manifold_files_compiled": 24,
+        "manifold_warning_count": 64,
+        "our_files_compiled": 3,
+        "our_warning_count": 0,
+        "failed": []
+      },
+      "instrumented_scope": "Manifold v4.0.0 24 src/*.cpp compiled from pinned source with same sanitizer flags + adapter + driver + tests; not uninstrumented MSVC manifold.lib",
+      "native_tests": {
+        "link_command": [
+          "clang-cl",
+          "/MD",
+          "-fsanitize=undefined",
+          "-fsanitize-trap=undefined",
+          "...objects...",
+          "psapi.lib",
+          "/Fe:spf_matter_separation_backend_tests_san.exe"
+        ],
+        "link_returncode": 0,
+        "link_tail": "",
+        "runs": [
+          {
+            "name": "native_backend_tests",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "mponent_counts\nPASS reversed_plane_swaps_sides\nPASS repeated_split_volume_conservation\nPASS translated_origin_volume_invariance\nPASS surface_props_output_present\nPASS face_provenance_present\nPASS multi_component_split_components\nPASS open_mesh_refused\nPASS vertex_budget_refused\nPASS nonfinite_refused\nPASS heterogeneous_physical_refused\nPASS empty_mesh_refused\nTOTAL pass=25 fail=0\nALL TESTS PASSED\n",
+            "stderr_tail": ""
+          }
+        ],
+        "passed": true
+      },
+      "driver_and_malformed_probes": {
+        "link_command": [
+          "clang-cl",
+          "/MD",
+          "-fsanitize=undefined",
+          "-fsanitize-trap=undefined",
+          "...objects...",
+          "psapi.lib",
+          "/Fe:spf-matter-separation-backend-driver-san.exe"
+        ],
+        "link_returncode": 0,
+        "link_tail": "",
+        "runs": [
+          {
+            "name": "driver_cube_smoke",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "3}},\"trim_plus_volume\":0.69999999999999996,\"trim_minus_volume\":0.30000000000000004,\"input_mesh\":{\"numProp\":3,\"vertices\":[[0,0,0],[0,0,1],[0,1,0],[0,1,1],[1,0,0],[1,0,1],[1,1,0],[1,1,1]],\"faces\":[[0,1,3],[0,5,1],[0,3,2],[0,2,6],[1,7,3],[2,3,7],[0,4,5],[0,6,4],[1,5,7],[4,7,5],[2,7,6],[4,6,7]],\"faceIDs\":[],\"runOriginalIDs\":[0],\"runIndex\":[0,36],\"numPropOut\":3},\"probe_peak_working_set_bytes\":4374528}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_0",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_1",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"status\":\"PROBE_UNKNOWN_DIRECTIVE\",\"input_status\":\"PROBE_UNKNOWN_DIRECTIVE\",\"reason\":\"directive outside BEGIN/END\",\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_2",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"status\":\"PROBE_BAD_HEADER\",\"input_status\":\"PROBE_BAD_HEADER\",\"reason\":\"expected BEGIN <id> <numProp>=3+ <useFid=0|1>\",\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_3",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"bad\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"backend\":\"manifold_v4.0.0\",\"interface_version\":\"1.0\",\"version\":[4,0,0],\"ok\":false,\"refusal_code\":\"REFUSED_EMPTY_MESH\",\"reason\":\"mesh vertices/faces required\",\"input_status\":\"NoError\",\"input_error_code\":0,\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_4",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"bad\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"backend\":\"manifold_v4.0.0\",\"interface_version\":\"1.0\",\"version\":[4,0,0],\"ok\":false,\"refusal_code\":\"REFUSED_INVALID_INPUT\",\"reason\":\"plane normal too small\",\"input_status\":\"NoError\",\"input_error_code\":0,\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          },
+          {
+            "name": "malformed_probe_5",
+            "returncode": 0,
+            "passed": true,
+            "stdout_tail": "{\"id\":\"smoke\",\"probe\":\"SPF_MATTER_BACKEND_OPTIONAL\",\"backend\":\"manifold_v4.0.0\",\"interface_version\":\"1.0\",\"version\":[4,0,0],\"ok\":false,\"refusal_code\":\"REFUSED_EMPTY_MESH\",\"reason\":\"mesh vertices/faces required\",\"input_status\":\"NoError\",\"input_error_code\":0,\"first\":null,\"second\":null}\n",
+            "stderr_tail": ""
+          }
+        ],
+        "passed": true
+      },
+      "status": "PASS"
+    }
+  },
+  "status": "PASS",
+  "toolchain": {
+    "compiler": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
+    "asan_runtime_dll": "C:/Program Files/LLVM/lib/clang/23/lib/windows/clang_rt.asan_dynamic-x86_64.dll",
+    "asan_available": true,
+    "ubsan_mode": "clang-cl -fsanitize=undefined -fsanitize-trap=undefined (trap mode; no standalone UBSan runtime library required)",
+    "manifold_archive_sha256": "9de660d74004d2fd0ee13f5c05638069130e3ca9afc4ef75d2089283788ab13e"
+  },
+  "not_inherited": {
+    "prior_gate_shewchuk_asan_smoke": "PASS isolated orient3d predicates.c probe only; not counted for Manifold/core/wrapper coverage",
+    "prior_gate_ubsan": "NOT_RUN; now separately attempted with trap mode for core/optional targets"
+  },
+  "coverage_summary": {
+    "core_matter_separation_cpp_driver_tests": "PASS",
+    "core_matter_separation_cpp_driver_tests_ubsan_trap": "PASS",
+    "manifold_source_plus_optional_adapter_driver_tests_asan": "PASS",
+    "manifold_source_plus_optional_adapter_driver_tests_ubsan_trap": "PASS",
+    "limitations": "Sanitizer targets cover stated TUs and bounded smoke/malformed probes, not exhaustive fuzzing, not thermal/other unrelated core TUs, not UE runtime, not production safety; tests are not coverage %."
+  }
+}

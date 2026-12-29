@@ -1,0 +1,141 @@
+{
+ "environment": {
+  "platform": "Windows-10-10.0.19045-SP0",
+  "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "cpu_physical": 4,
+  "cpu_logical": 8,
+  "ram_total_gb": 31.827503204345703,
+  "python": "3.14.7",
+  "numpy": "2.5.2",
+  "scipy": "1.18.1",
+  "seed": 20261219,
+  "gpu_ue_rhi": "NOT_RUN"
+ },
+ "G_benchmarks": {
+  "id": "G_benchmarks",
+  "status": "PASS",
+  "measured": {
+   "rows": [
+    {
+     "method": "C3D10-SRI static beam",
+     "N": 425,
+     "dof": 1275,
+     "elements": 192,
+     "dt": null,
+     "steps": 1,
+     "wall_s": 0.11658759997226298,
+     "p50_ms": null,
+     "p95_ms": null,
+     "accuracy": 0.03989894415768448,
+     "phys_per_wall": null
+    },
+    {
+     "method": "C3D10 full static beam",
+     "N": 153,
+     "dof": 459,
+     "elements": 48,
+     "dt": null,
+     "steps": 1,
+     "wall_s": 0.02475610002875328,
+     "p50_ms": null,
+     "p95_ms": null,
+     "accuracy": 0.03575417151531721,
+     "phys_per_wall": null
+    },
+    {
+     "method": "PD calibrated traction",
+     "N": 343,
+     "dof": 686,
+     "elements": 4971,
+     "dt": 2.6161497509617214e-07,
+     "steps": 3824,
+     "wall_s": 3.8390932000475004,
+     "p50_ms": 3839.0932000475004,
+     "p95_ms": 3929.842360073235,
+     "accuracy": 547.9065038970173,
+     "phys_per_wall": 0.00026058644910089296
+    },
+    {
+     "method": "FEM damage transient",
+     "N": 236,
+     "dof": 472,
+     "elements": 400,
+     "dt": 1.6329931618554522e-06,
+     "steps": 517,
+     "wall_s": 0.19224949995987117,
+     "p50_ms": null,
+     "p95_ms": null,
+     "accuracy": 496.15530283457156,
+     "phys_per_wall": 0.004391437980034527
+    },
+    {
+     "method": "Hybrid 1D FEM<->PD wave",
+     "N": 46,
+     "dof": 46,
+     "elements": 46,
+     "dt": 5.773502691896258e-07,
+     "steps": 226,
+     "wall_s": 0.005932800006121397,
+     "p50_ms": 5.932800006121397,
+     "p95_ms": 5.995790008455515,
+     "accuracy": 0.013892275616583238,
+     "phys_per_wall": 0.021993183775321334
+    },
+    {
+     "method": "State-based linear static (CG)",
+     "N": 492,
+     "dof": 984,
+     "elements": 7715,
+     "dt": null,
+     "steps": 74,
+     "wall_s": 0.11586260003969073,
+     "p50_ms": null,
+     "p95_ms": null,
+     "accuracy": null,
+     "phys_per_wall": null,
+     "iterations": 74,
+     "relres": 6.640374894801022e-09
+    },
+    {
+     "method": "Phase enthalpy 0D",
+     "N": 1,
+     "dof": 1,
+     "elements": 0,
+     "dt": 0.05,
+     "steps": 760,
+     "wall_s": 0.0006119000026956201,
+     "accuracy": null,
+     "phys_per_wall": 62050.94643450513
+    }
+   ],
+   "comparability_note": "same physical tasks used in Gate B/C/D/E; timings include Python overhead; cost per physical second given only where time integration exists",
+   "gpu_path_estimate": {
+    "label": "ESTIMATE_NOT_MEASURED",
+    "assumptions": {
+     "bytes_per_bond_assumed": 1024,
+     "vram_nominal_bytes": 6442450944,
+     "usable_fraction": 0.8
+    },
+    "max_bonds_fit_vram_estimate": 5033164.800000001,
+    "note": "No RTX 3060 / CUDA measurement; kernel time/bandwidth not measured; estimate only orders array capacity from measured prototype structure."
+   }
+  },
+  "tolerance": {
+   "status": "measurement only"
+  },
+  "oracle": "N, dof, bonds/elements, dt, steps, p50/p95, memory, phys/wall, accuracy",
+  "params": {},
+  "evidence": ""
+ },
+ "G_gpu_ue_rhi": {
+  "id": "G_gpu_ue_rhi",
+  "status": "NOT_RUN",
+  "measured": {
+   "reason": "CPU-only offline prototypes; no UE/UBT/Editor/Monolith/GPU lease; GPU estimate labeled ESTIMATE_NOT_MEASURED"
+  },
+  "tolerance": {},
+  "oracle": "no fabricated RTX 3060 measurements",
+  "params": {},
+  "evidence": ""
+ }
+}

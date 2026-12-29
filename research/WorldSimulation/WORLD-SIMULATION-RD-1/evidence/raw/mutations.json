@@ -1,0 +1,83 @@
+{
+  "broken": 11,
+  "mutants": {
+    "agents_ignore_budget": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "sertLessEqual(a[\"max_ap_spent_in_a_day\"], A.BUDGET_AP_PER_DAY)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 380 not less than or equal to 24\n\n----------------------------------------------------------------------\nRan 1 test in 0.009s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_agents.AgentsTests.test_budget_and_frame_cap",
+      "wall_s": 0.2098751999437809
+    },
+    "economy_create_mass": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": " _assert_conserved\n    self.assertLessEqual(res[\"worst_rel\"], 1e-9)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.025254762959681088 not less than or equal to 1e-09\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_economy.EconomyTests.test_mass_conservation_event_driven",
+      "wall_s": 0.20971420011483133
+    },
+    "economy_mutate_causal_root": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "nverted_grain_kg\"], 43200.0, places=6)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 21600.0 != 43200.0 within 6 places (21600.0 difference)\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_economy.EconomyTests.test_causal_deficit_trace",
+      "wall_s": 0.2088655000552535
+    },
+    "event_no_dedupe": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "t\n    self.assertEqual(dup[\"status\"], \"duplicate_noop\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'appended' != 'duplicate_noop'\n- appended\n+ duplicate_noop\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_events.EventsTests.test_duplicate_idempotent",
+      "wall_s": 0.20514480001293123
+    },
+    "event_skip_hash_chain": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "N-RD-1\\tests\\test_events.py\", line 82, in test_tamper_detected\n    with self.assertRaises(EV.ChainError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: ChainError not raised\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_events.EventsTests.test_tamper_detected",
+      "wall_s": 0.20444280002266169
+    },
+    "migration_drop_id": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n'ent_migrated_0'\n'ent_migrated_1'\nItems in the second set but not the first:\n'ent_b'\n'ent_a'\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_events.EventsTests.test_schema_migration_preserves_ids",
+      "wall_s": 0.2087012999691069
+    },
+    "region_cross_duplicate": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "st_region.py\", line 18, in test_moving_object_exactly_once_and_conserved\n    self.assertEqual(len(w[\"transfers\"]), 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_region.RegionTests.test_moving_object_exactly_once_and_conserved",
+      "wall_s": 0.2043723000679165
+    },
+    "society_inject_grain": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "    self.assertLessEqual(ph[\"ledger_residual_rel\"], 1e-9)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.0007669995211641607 not less than or equal to 1e-09\n\n----------------------------------------------------------------------\nRan 1 test in 0.183s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_society.SocietyTests.test_ledger_closure_and_transfer_cap",
+      "wall_s": 0.40394029999151826
+    },
+    "store_nonatomic_no_checksum": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "^^^^^^^^^\n                     f\"crash {crash_at} trial {trial}\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'B' != 'A'\n- B\n+ A\n : crash before_temp trial 0\n\n----------------------------------------------------------------------\nRan 1 test in 0.012s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_store.StoreTests.test_crash_points_recover_last_committed",
+      "wall_s": 0.23459620005451143
+    },
+    "transition_double_tick": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "l(abs(r[\"total_integrated_s\"] - horizon), 1e-9)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 22573.891200156082 not less than or equal to 1e-09\n\n----------------------------------------------------------------------\nRan 1 test in 0.124s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_economy.EconomyTests.test_transition_no_double_count",
+      "wall_s": 0.3373789000324905
+    },
+    "worldgen_global_rng": {
+      "invariant_broken": true,
+      "returncode": 1,
+      "stderr_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'ec71e4cae10336cedb42ae7d72eac3c9' != 'e0947a89ed619ab87a0c868858ab3c90'\n- ec71e4cae10336cedb42ae7d72eac3c9\n+ e0947a89ed619ab87a0c868858ab3c90\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.152s\n\nFAILED (failures=1)\n",
+      "target_test": "tests.test_worldgen.WorldgenTests.test_order_independence",
+      "wall_s": 0.35654469998553395
+    }
+  },
+  "total": 11
+}

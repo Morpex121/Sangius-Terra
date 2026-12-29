@@ -1,0 +1,54 @@
+{
+  "id": "WATER-SYSTEM-COMPREHENSIVE-RD-2",
+  "frozen_at": "2026-12-24",
+  "baseline": {"branch": "codex/central-integration-1", "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae"},
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WaterSystemRD2",
+  "research_branch": "terralab/water-system-comprehensive-rd-2",
+  "rd1_preserved": {"branch": "terralab/water-system-comprehensive-rd-1", "sha": "40eb6a52",
+                    "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WaterSystemRD1", "untouched": true},
+  "readonly_branches": {
+    "terralab/am-numerical-core-native-1": "72763a869ccb2e389324a36182cabd0811cfb9cf",
+    "terralab/matter-interaction-native-1": "e781300f8fdd00273754effaecbd5ed22f3efcef"
+  },
+  "forbidden": ["C++/HLSL compile", "UBT/UE/Editor/Monolith/cook", "GPU/RHI runtime", "production runtime activation", "merge/push", "modifying RD-1 package"],
+  "rc_statuses": ["CONFIRMED", "FIXED_IN_BASELINE", "PARTIALLY_FIXED", "SUPERSEDED", "UNVERIFIED"],
+  "scenarios": {
+    "S1_hydrostatic_column": {"lattice": [4, 4, 8], "dx_m": 0.02, "bounds_max_m": [0.10, 0.10, 10.0],
+      "gravity_ms2": [0, 0, -9.81], "dt_s": 0.0166666667, "steps": 60,
+      "criteria": {"vmax_ms": "<0.01", "core_rho_rel": "abs<=0.05", "P_min_Pa": ">=-1", "escapes": 0}},
+    "S2_closed_patch": {"lattice": [4, 4, 4], "dx_m": 0.02, "scale": [0.90, 1.10], "steps": 60,
+      "dt_s": [0.001, 0.00025, 0.0000625], "gravity": 0,
+      "criteria": {"mass_rel": "<=1e-12", "momentum_drift": "<=1e-10"}},
+    "S3_dambreak": {"lattice": [4, 4, 8], "dx_m": 0.02, "tank_m": [0.40, 0.10, 0.20], "dt_s": 0.0166666667,
+      "seconds": 0.30, "front_times_s": [0.1, 0.2, 0.3]},
+    "S4_resting_free_surface": {"lattice": [4, 4, 4], "dx_m": 0.02, "steps": 60, "dt_s": 0.0166666667,
+      "criteria": {"KE_gain_J_wcsph_am": "<1e-4", "KE_gain_J_dfsph": "<1e-6"}},
+    "S5_energy_balance": {"terms": ["KE", "U_g", "U_eos", "W_wall", "W_visc", "R_num", "W_pressure"],
+      "criteria": {"abs_R_num_over_E0_AM": "<=1e-3", "abs_R_num_over_E0_DFSPH": "<=1e-2"}}
+  },
+  "df_sph": {
+    "reference": "SPlisHSPlasH MIT 043c373094728d599f4b3999a043fe6520bae662 TimeStepDFSPH.cpp",
+    "defaults": {"minIterations": 2, "maxIterations": 100, "maxError_pct": 0.01,
+                 "enableDivergenceSolver": true, "maxIterationsV": 100, "maxErrorV_pct": 0.1},
+    "kernel": "cubic B-spline h=dx support=2dx",
+    "boundary": "static boundary particles, volume dx^3, rho0*Vb*W density, pressure/factor/densityAdv terms",
+    "criteria": {"max_density_error_pct": 1.0, "vmax_ms": 0.01, "penetration": 0}
+  },
+  "mixed_resolution": {
+    "M1": {"fine_dx_m": 0.01, "coarse_dx_m": 0.02, "seconds": 0.1, "gravity": 0},
+    "M2": {"column": "fine bottom + coarse top", "gravity_ms2": -9.81, "seconds": 1.0},
+    "candidate": "pair-consistent variable-support volume SPH: h_ij=(h_i+h_j)/2, theta=sum V_j W(r_ij,h_ij), F_ij=-V_i V_j (P_i+P_j) gradW(r_ij,h_ij)",
+    "criteria": {"momentum_drift": "<=1e-10", "pair_antisymmetry": "<=1e-12",
+                 "interface_spurious_accel_ms2": "<=0.981", "theta_error": "<=0.05",
+                 "M2_pressure_rel_error": "<=0.25", "M2_vmax_ms": "<=0.05"}
+  },
+  "surface": {
+    "sphere": {"dx_m": 0.02, "R_m": 0.10, "grid": 29},
+    "methods": ["M1_poly6_iso0.6", "M2_cubic_iso0.6", "M3_shepard_number_density_iso0.5", "M4_anisotropic_iso0.5"],
+    "metrics": ["volume_rel_error_pct", "iso_sensitivity_spread_pct", "temporal_std_over_frames_pct", "cost_s"],
+    "dynamics": "10 frames free patch no gravity"
+  },
+  "candidate_code": {"cpp": "src/cpp/WaterDfsphCandidate.h/.cpp", "hlsl": "src/hlsl/WaterDfsph.hlsl",
+                     "status": "NATIVE_SOURCE_UNVERIFIED", "gpu": "GPU_NOT_MEASURED"},
+  "handoff_targets": ["CROSS-SYSTEM-COUPLING-NATIVE-1", "Qwen independent audit", "Codex central integration"]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "STRUCTURAL-REFERENCE-RD-1",
+  "spec_version": "V2",
+  "frozen": true,
+  "frozen_date": "2026-12-24",
+  "changelog": [
+    {"version": "V1", "date": "2026-12-24", "note": "initial freeze before implementation"},
+    {"version": "V2", "date": "2026-12-24", "note": "E4 no-damping integrator changed to 4th-order symmetric Yoshida composition on the same NB Hamiltonian; criteria unchanged; V1 velocity-Verlet diagnostic preserved in results/raw/E4_v1_verlet_diagnostic.json (closure 1.67e-3 baseline, 2.78e-3 no-break)"}
+  ],
+  "baseline_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/structural-reference-rd-1",
+  "scope": "read-only reference study and CPU-only offline prototype; production untouched; UE/GPU/RHI NOT_RUN",
+  "seed": 20261224,
+  "units": "SI: m, kg, s, N, Pa, J, K; 2D thickness t=1 m",
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "cpu_only": true
+  },
+  "models": {
+    "node_beam": "explicit dynamic 2D triangular point-mass + axial beam network (brittle/ductile, damping, break)",
+    "lattice": "quasi-static triangular axial-bond lattice, global sparse stiffness, brittle bond failure",
+    "fem_crack_band": "2D Q4 plane stress full 2x2 Gauss, scalar damage from max principal tensile strain history, sigma=(1-D)C:eps, D=clip((kappa-eps0)/(epsc-eps0),0,1), epsc energy-consistent for Gc/h",
+    "peridynamics": "2D bond-based central-force PD triangular lattice, horizon delta=3dx, E-calibrated axial stiffness, nu=1/3",
+    "voxel_connectivity": "3D/2D solid voxel face adjacency; connectivity under voxel removal; not an elasticity model"
+  },
+  "materials": {
+    "E_Pa": 30000000000.0,
+    "nu_synthetic": 0.3333333333333333,
+    "Gc_J_m2": 300000.0,
+    "sigma0_Pa": 30000000.0,
+    "thickness_m": 1.0,
+    "rho_kg_m3": 2500.0
+  },
+  "geometry_fracture": {
+    "W_m": 0.6,
+    "H_m": 0.3,
+    "notch_x_m": 0.3,
+    "notch_tip_y_m": 0.15,
+    "A_nominal_m2": 0.15,
+    "loading": "displacement along x, vertical notch from top y=0.3 to y=0.15 at x=0.3"
+  },
+  "oracles": {
+    "affine": "analytic plane stress C(E*,nu*) : eps; E*=2*sqrt(3)*k/t, nu*=1/3 derived independently from lattice energy sum",
+    "beam": "Timoshenko w=P*L^3/(3EI)+P*L/(kappa*G*A), kappa=5/6, I=tH^3/12, A=Ht, G=E/(2(1+nu)); Euler-Bernoulli reported separately",
+    "gc": "E_frac / A_nominal with fixed A_nominal=0.15 for all dx; actual crack geometry separate, never substituted",
+    "lattice_calibration": "independent enumeration of undirected bonds crossing pre-declared nominal vertical plane, average crossing density n_c; e_b=Gc*t/n_c; s_c=sqrt(2 e_b/(k L0^2))",
+    "impact_ledger": "E_total = K + U_el + E_plast + E_frac + E_damp + E_num; W_ext=0 free-free; residual normalized on E0",
+    "fragment": "mass/COM/linear momentum/angular momentum sums before vs after split; collision KE_loss=(1-e^2)/2*m_eff*v_rel_n^2"
+  },
+  "experiments": {
+    "E1_affine_patch": {
+      "models": ["node_beam", "lattice", "fem_crack_band", "peridynamics"],
+      "criteria": {
+        "displacement_rel_error_max": 1e-10,
+        "stress_rel_error_max": 1e-8,
+        "rigid_motion_rel_error_max": 1e-12,
+        "voxel": "NOT_APPLICABLE_CONTINUUM"
+      }
+    },
+    "E2_beam_cantilever": {
+      "L_m": 0.5, "H_m": 0.05, "P_N": 1000.0, "resolutions": 3,
+      "criteria": {
+        "finest_rel_error_vs_timoshenko_max": {"node_beam": 0.05, "lattice": 0.05, "fem_crack_band": 0.05, "peridynamics": 0.15},
+        "convergence_required": "finest_error < coarsest_error"
+      }
+    },
+    "E3_fracture_gc": {
+      "lattice_dx_m": [0.04, 0.025, 0.02],
+      "fem_h_m": [0.05, 0.03, 0.02],
+      "criteria": {
+        "through_crack_required": true,
+        "abs_gf_over_gc_minus_1_max": 0.10,
+        "spread_rel_max": 0.10,
+        "no_posthoc_actual_crack_normalization": true
+      }
+    },
+    "E4_impact_fracture": {
+      "geometry": "free-free 2D triangular NB strip, left striker segment initial velocity",
+      "dt_refinement": [1.0, 0.5, 0.25],
+      "variants": ["brittle_nodamping", "ductile_nodamping", "brittle_damped"],
+      "criteria": {
+        "must_fracture": "broken_bonds>0 and fragments>=2 and E_frac>0",
+        "closure_residual_rel_max_baseline": 1e-3,
+        "E_num_over_E0_max_baseline": 1e-3,
+        "components_nonnegative": true
+      }
+    },
+    "E5_fragments_lifecycle": {
+      "criteria": {
+        "mass_rel_error_max": 1e-12,
+        "momentum_rel_error_max": 1e-12,
+        "angular_momentum_rel_error_max": 1e-12,
+        "fragment_count_equals_oracle": true,
+        "collision_momentum_rel_error_max": 1e-12,
+        "collision_ke_loss_rel_error_max": 1e-10,
+        "penetration_max": 1e-9,
+        "sleep_wake_transitions_required": true
+      }
+    },
+    "E6_connectivity": {
+      "criteria": {
+        "partition_equality_all_cases": true,
+        "typical_large_grid_local_median_speedup_min": 2.0,
+        "worst_case_reported_honestly": true
+      }
+    },
+    "E7_cost_scaling": {
+      "criteria": "MEASURED/INFO; record p50/p95/memory/slope; report superlinear behavior"
+    }
+  },
+  "deliverables": [
+    "REPORT.md", "SOURCE_MAP.md", "LICENSE_MATRIX.md", "SPEC.md", "SPEC.json",
+    "scripts/run_all.py", "scripts/run_all.cmd", "tests/", "results/raw/*",
+    "ACCEPTANCE_MATRIX.json", "OPEN_BLOCKERS.json", "INTEGRATION_HANDOFF.md",
+    "manifest.json", "tools/gen_manifest.py", "tools/verify_manifest.py"
+  ]
+}

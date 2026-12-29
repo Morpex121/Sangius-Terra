@@ -1,0 +1,43 @@
+$ C:\Python314\python.exe tools/run_experiments.py
+rc=0
+E1 status=PASS wall_s=0.015 file=results/raw/E1_affine.json
+E2 status=PASS wall_s=1.310 file=results/raw/E2_beam.json
+E3 status=FAIL wall_s=8.399 file=results/raw/E3_fracture_gc.json
+E4 status=PASS wall_s=3.256 file=results/raw/E4_impact.json
+E5 status=PASS wall_s=0.157 file=results/raw/E5_fragments_lifecycle.json
+E6 status=PASS wall_s=2.453 file=results/raw/E6_connectivity.json
+E7 status=MEASURED wall_s=0.209 file=results/raw/E7_cost_scaling.json
+OVERALL {"E1": "PASS", "E2": "PASS", "E3": "FAIL", "E4": "PASS", "E5": "PASS", "E6": "PASS", "E7": "MEASURED"}
+
+
+$ C:\Python314\python.exe tests/test_oracles.py
+rc=0
+PASS one_element_dissipation_energy_consistency
+PASS affine_patch_models
+PASS disk_collision_identity
+PASS fragment_conservation
+PASS connectivity_partition_small
+PASS lifecycle_static_dynamic_sleep_wake
+PASS impact_fracture_energy_closure
+OVERALL PASS
+
+
+$ C:\Python314\python.exe tests/run_mutations.py
+rc=0
+CAUGHT M1_wrong_bond_stiffness_oracle
+CAUGHT M2_fem_epsc_scaled_half
+CAUGHT M3_nodebeam_break_energy_dropped
+CAUGHT M4_fragment_mass_loss
+CAUGHT M5_collision_ignores_restitution
+CAUGHT M6_graph_local_no_relabel
+CAUGHT M7_voxel_local_no_relabel
+CAUGHT M8_nodebeam_force_sign_double
+CAUGHT M9_lifecycle_sleep_immediate
+MUTATIONS PASS 9 / 9
+
+
+$ C:\Python314\python.exe tools/make_acceptance.py
+rc=0
+ACCEPTANCE gate C: FAIL mutations: PASS tests: PASS
+
+manifest and independent verification run next (not inside this log to avoid self-reference).

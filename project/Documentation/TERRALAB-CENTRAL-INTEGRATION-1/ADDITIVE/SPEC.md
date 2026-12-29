@@ -1,0 +1,3 @@
+# Central additive verification
+Baseline GameEditor Win64 Development + Game.Data.EnvironmentParity. Preserve any inherited errors separately. Use Global/GameProject_UE_BuildTest, no competing job, no foreign Editor. Logs C:/Temp/ue-runs and Game/Saved/Automation. No production settings, new authority, automatic actuation or save migration.
+Source gates individually pinned. P3 only L_TerraLab. ARS tests only. WGS offline test doubles and native read-only only. WMS accepted durable R2 standalone only. AM uniform candidate offline only. SAR offline observation only. SPF 9245bcf8 rebuilt, opt-in read-only copper, SI density >0 finite, unknown refused unchanged, no inertia publication. Verify named tests and raw results. No synthetic gameplay or FPS verdict.

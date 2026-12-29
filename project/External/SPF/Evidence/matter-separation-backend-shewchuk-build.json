@@ -1,0 +1,61 @@
+{
+  "gate": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1",
+  "candidate": "shewchuk_predicates_original_1996",
+  "source_url": "https://www.cs.cmu.edu/afs/cs/project/quake/public/code/predicates.c",
+  "source_sha256_expected": "f8662c3f407d1c1c5dcd4dd49ea8b8ddd801a71827d65734206ddc3741792029",
+  "provenance": "Header: May 18, 1996, placed in public domain by Jonathan Richard Shewchuk, CMU.",
+  "default_build_touched": false,
+  "commands": [
+    {
+      "cmd": [
+        "C:\\Program Files\\LLVM\\bin\\clang-cl.EXE",
+        "/nologo",
+        "/c",
+        "/TC",
+        "/O2",
+        "/fp:precise",
+        "/Drandom=rand",
+        "/I",
+        "C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-shewchuk-predicates\\shim",
+        "predicates.c",
+        "/Fo:predicates.obj"
+      ],
+      "returncode": 0
+    },
+    {
+      "cmd": [
+        "C:\\Program Files\\LLVM\\bin\\clang-cl.EXE",
+        "/nologo",
+        "/c",
+        "/EHsc",
+        "/std:c++17",
+        "/O2",
+        "/fp:precise",
+        "/I",
+        "C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-shewchuk-predicates\\shim",
+        "shewchuk_predicate_probe.cpp"
+      ],
+      "returncode": 0
+    },
+    {
+      "cmd": [
+        "C:\\Program Files\\LLVM\\bin\\clang-cl.EXE",
+        "shewchuk_probe.obj",
+        "predicates.obj",
+        "/Fe:shewchuk_predicate_probe.exe"
+      ],
+      "returncode": 0
+    }
+  ],
+  "status": "BUILT",
+  "source_path": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-shewchuk-predicates/predicates.c",
+  "source_sha256_actual": "f8662c3f407d1c1c5dcd4dd49ea8b8ddd801a71827d65734206ddc3741792029",
+  "compiler": "C:\\Program Files\\LLVM\\bin\\clang-cl.EXE",
+  "portability_adjustments": [
+    "empty sys/time.h shim (unused timing helpers)",
+    "/Drandom=rand (Windows CRT mapping)",
+    "clang-cl /TC /O2 /fp:precise; no fast-math"
+  ],
+  "probe_exe": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-shewchuk-predicates/shewchuk_predicate_probe.exe",
+  "probe_exe_sha256": "f01f9077ca041a4405d138053ae97c25d98fb61c9ae83711c83f218d5bb6f7e4"
+}

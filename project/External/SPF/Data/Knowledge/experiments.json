@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "backend": "Core/bin/spf-core.exe (adapted Sangius Terra MaterialProfile algorithm)",
+  "oracle": "Core/python/spf/oracle.py (independent closed-form double-precision enthalpy inversion, not calling C++ code)",
+  "experiments": [
+    {
+      "id": "thermal_copper_single_phase",
+      "name": "Copper single-phase heating (solid)",
+      "process": "thermal_single_phase_heating",
+      "representation": "lumped_material_state",
+      "environment": "spf_core_cpp",
+      "material_id": "Copper",
+      "mass_kg": 1.0,
+      "initial_temperature_K": 300.0,
+      "heat_energy_J": 44450.0,
+      "description": "Copper catalog row: cp_solid=889 J/(kg*K), 1 kg from 300 K + 44450 J -> 350 K."
+    },
+    {
+      "id": "thermal_granite_single_phase",
+      "name": "Granite single-phase heating (solid, non-metal)",
+      "process": "thermal_single_phase_heating",
+      "representation": "lumped_material_state",
+      "environment": "spf_core_cpp",
+      "material_id": "Granite",
+      "mass_kg": 1.0,
+      "initial_temperature_K": 300.0,
+      "heat_energy_J": 76900.0,
+      "description": "Granite catalog row: cp_solid=769 J/(kg*K), 1 kg from 300 K + 76900 J -> 400 K."
+    },
+    {
+      "id": "thermal_quartz_single_phase",
+      "name": "Quartz single-phase heating (non-metal)",
+      "process": "thermal_single_phase_heating",
+      "representation": "lumped_material_state",
+      "environment": "spf_core_cpp",
+      "material_id": "Quartz",
+      "mass_kg": 1.0,
+      "initial_temperature_K": 300.0,
+      "heat_energy_J": 47900.0,
+      "description": "Quartz catalog row: cp_solid=479 J/(kg*K), 1 kg from 300 K + 47900 J -> 400 K."
+    },
+    {
+      "id": "thermal_water_single_phase",
+      "name": "Water single-phase heating (liquid)",
+      "process": "thermal_single_phase_heating",
+      "representation": "lumped_material_state",
+      "environment": "spf_core_cpp",
+      "material_id": "Water",
+      "mass_kg": 1.0,
+      "initial_temperature_K": 300.0,
+      "heat_energy_J": 42170.0,
+      "description": "Water catalog row: cp_liquid=4217 J/(kg*K), 1 kg from 300 K + 42170 J -> 310 K."
+    },
+    {
+      "id": "thermal_water_fusion_partial",
+      "name": "Water fusion plateau (partial melt)",
+      "process": "thermal_phase_transition_fusion",
+      "representation": "lumped_material_state",
+      "environment": "spf_core_cpp",
+      "material_id": "Water",
+      "mass_kg": 1.0,
+      "initial_temperature_K": 270.0,
+      "heat_energy_J": 10000.0,
+      "description": "Water 270 K solid + 10000 J reaches t_melt=273 K and partially melts; Phase stays Solid on plateau, SolidFraction < 1."
+    },
+    {
+      "id": "thermal_water_melt_full",
+      "name": "Water full melting (fusion complete)",
+      "process": "thermal_phase_transition_fusion",
+      "representation": "lumped_material_state",
+      "environment": "spf_core_cpp",
+      "material_id": "Water",
+      "mass_kg": 1.0,
+      "initial_temperature_K": 270.0,
+      "heat_energy_J": 400000.0,
+      "description": "Water 270 K solid + 400000 J -> fully liquid above 273 K after latent_fusion=350016 J/kg."
+    },
+    {
+      "id": "thermal_water_boiling_plateau",
+      "name": "Water boiling plateau (partial vaporization)",
+      "process": "thermal_phase_transition_boiling",
+      "representation": "lumped_material_state",
+      "environment": "spf_core_cpp",
+      "material_id": "Water",
+      "mass_kg": 1.0,
+      "initial_temperature_K": 373.0,
+      "heat_energy_J": 1175040.0,
+      "description": "Water at t_boil=373 K + half latent_vaporization (2350080/2) remains Liquid at 373 K."
+    },
+    {
+      "id": "thermal_copper_fusion_partial",
+      "name": "Copper fusion plateau with t_boil=0 (boiling omitted)",
+      "process": "thermal_phase_transition_fusion",
+      "representation": "lumped_material_state",
+      "environment": "spf_core_cpp",
+      "material_id": "Copper",
+      "mass_kg": 1.0,
+      "initial_temperature_K": 1358.0,
+      "heat_energy_J": 246568.0,
+      "description": "Copper at t_melt=1358 K + half latent_fusion (493136/2) -> plateau SolidFraction=0.5, T=1358 K; t_boil=0 means boiling plateau omitted."
+    },
+    {
+      "id": "thermal_copper_melt_full",
+      "name": "Copper full melting followed by liquid heating (no boiling)",
+      "process": "thermal_phase_transition_fusion",
+      "representation": "lumped_material_state",
+      "environment": "spf_core_cpp",
+      "material_id": "Copper",
+      "mass_kg": 1.0,
+      "initial_temperature_K": 1358.0,
+      "heat_energy_J": 494136.0,
+      "description": "Copper 1358 K + latent_fusion 493136 J/kg + 1000 J -> Liquid ~1358.87 K, t_boil=0 segment absent."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+ "F1_heating_melting": {
+  "id": "F1_heating_melting",
+  "status": "PASS",
+  "measured": {
+   "material": "S_PHASE synthetic: m=2kg cp_s=800 cp_l=1000 Tm=1000K Lf=200000J/kg",
+   "Q_in_J": 760000.0,
+   "enthalpy_expected_J": 760000.0,
+   "enthalpy_balance_error_J": 0.0,
+   "plateau_T_ok": true,
+   "T_final_K": 1100.0,
+   "partial_f0.3": {
+    "T": 1000.0,
+    "f": 0.3
+   },
+   "mass_final": 2.0,
+   "momentum_final": 6.0,
+   "x_final_m": 114.00000000000146,
+   "steps": 760
+  },
+  "tolerance": {
+   "enthalpy_rel": 1e-09,
+   "plateau_T": 1e-09,
+   "mass_rel": 1e-15,
+   "momentum": 1e-12
+  },
+  "oracle": "lumped enthalpy map H(T) with latent plateau m*Lf; T held at Tm; Q ledger separate",
+  "params": {},
+  "evidence": ""
+ },
+ "F2_cycles_latent": {
+  "id": "F2_cycles_latent",
+  "status": "PASS",
+  "measured": {
+   "heat_cool_cycle": {
+    "H0": 1440000.0,
+    "H_final": 1440000.0,
+    "Q_in": 0.0,
+    "enthalpy_balance_error": 0.0,
+    "mass": 2.0,
+    "momentum_final": 6.0,
+    "steps": 1520
+   },
+   "cycles_50": {
+    "max_enthalpy_error_J": 0.0,
+    "plateau_T_violations": 0,
+    "latent_J_per_cycle": 400000.0
+   }
+  },
+  "tolerance": {
+   "cycle_enthalpy_rel": 1e-09,
+   "50_cycles_err_J": 1e-06,
+   "plateau_T_violations": 0
+  },
+  "oracle": "reversible heat/cool through latent plateau; mass/momentum preserved",
+  "params": {},
+  "evidence": ""
+ },
+ "F3_am_sph_integration": {
+  "id": "F3_am_sph_integration",
+  "status": "BLOCKED",
+  "measured": {
+   "gap": "Canonical water/phase contract not approved; synthetic S_PHASE is explicitly not a MaterialId; PROPERTY_SOURCE_SPLIT (MakeWaterProfile vs CSV) remains open; no AM/SPH bridge changes."
+  },
+  "tolerance": {},
+  "oracle": "integration requires owner contract and AM/SPH approval",
+  "params": {},
+  "evidence": ""
+ }
+}

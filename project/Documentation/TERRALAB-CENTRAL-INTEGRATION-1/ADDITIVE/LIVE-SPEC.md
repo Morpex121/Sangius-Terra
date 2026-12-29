@@ -1,0 +1,2 @@
+# Client smoke
+On the same rebuilt binary as the editor tests, explicit -game /Game/SangiusTerra/L_TerraLab D3D12 offscreen 1280x720. Require one director, ten objectives, positive finite copper mass and temperature, exact kg/m³ match of the live MaterialName via SPF, unchanged mass and temperature across lookup, fresh screenshot with UI. Empty central saves only. No ordinary input or performance acceptance from this test. Audit fallback controls and cursor for map isolation. Rerun 46 named tests after fixes.

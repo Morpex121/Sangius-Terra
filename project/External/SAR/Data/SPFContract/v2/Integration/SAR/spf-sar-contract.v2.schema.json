@@ -1,0 +1,1361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sangius.local/spf/sar-contract.v2.schema.json",
+  "title": "SPF <-> SAR canonical wire contract v2.0 (SPF-SAR-2.0)",
+  "description": "Canonical versioned contract for SPF physical admissibility / hard caps and SAR budget/adaptation offers. Contract-only: ACTUATOR_GRANT=NONE, automatic_actuator=false, no runtime integration. SPlisHSPlasH-style external solver study not involved here. Schema validity does not prove transactional correctness; behavioral state machine tests are separate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "contract_version",
+    "message_type",
+    "message_id",
+    "created_at_ms",
+    "owner",
+    "authority",
+    "validity_epoch",
+    "locality",
+    "version_negotiation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "contract_version": {
+      "const": "SPF-SAR-2.0"
+    },
+    "message_type": {
+      "enum": [
+        "CONTRACT_DECLARATION",
+        "OFFER",
+        "DECISION",
+        "ACK",
+        "RECONCILE",
+        "CANCEL",
+        "EXPIRE",
+        "CAPACITY_SHRINK"
+      ]
+    },
+    "message_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "created_at_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "owner": {
+      "$ref": "#/$defs/owner"
+    },
+    "authority": {
+      "$ref": "#/$defs/authority"
+    },
+    "validity_epoch": {
+      "$ref": "#/$defs/validityEpoch"
+    },
+    "locality": {
+      "$ref": "#/$defs/locality"
+    },
+    "version_negotiation": {
+      "$ref": "#/$defs/versionNegotiation"
+    },
+    "offer_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "transaction_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "decision_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "ack_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "reconcile_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "cancel_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "expiry_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "notice_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "allowed_option_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "scope": {
+      "enum": [
+        "OPTIONAL_PRELOAD",
+        "OPTIONAL_VISUAL",
+        "OPTIONAL_QUALITY",
+        "MANDATORY_SUPPORT",
+        "PHYSICS_REQUEST"
+      ]
+    },
+    "mandatory_support": {
+      "type": "boolean"
+    },
+    "physical_predicates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/predicate"
+      }
+    },
+    "protected_state": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/idString"
+      }
+    },
+    "protected_support": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/idString"
+      }
+    },
+    "transition_preconditions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "atomic_transition_required": {
+      "type": "boolean"
+    },
+    "requires_reserve_before_allocate": {
+      "type": "boolean"
+    },
+    "deadline_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "resource_vector": {
+      "$ref": "#/$defs/resourceVector"
+    },
+    "soft_targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/softTarget"
+      }
+    },
+    "hard_resource_caps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/resourceCap"
+      }
+    },
+    "protected_support_policy": {
+      "$ref": "#/$defs/protectedSupportPolicy"
+    },
+    "lifecycle_policy": {
+      "$ref": "#/$defs/lifecyclePolicy"
+    },
+    "lifecycle_state": {
+      "enum": [
+        "REQUESTED",
+        "RESERVED",
+        "PENDING",
+        "APPLIED_ACK_AWAITING_RECONCILE",
+        "APPLIED_RECONCILED",
+        "REFUSED",
+        "FAILED",
+        "CANCELLED",
+        "EXPIRED",
+        "UNRESOLVED"
+      ]
+    },
+    "decision_outcome": {
+      "enum": [
+        "ACCEPTED",
+        "REFUSED",
+        "PENDING",
+        "UNRESOLVED"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "physical_caps_modified": {
+      "type": "boolean"
+    },
+    "protected_support_released": {
+      "type": "boolean"
+    },
+    "automatic_actuator": {
+      "type": "boolean"
+    },
+    "unsatisfied_required": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "reserved_peak": {
+      "$ref": "#/$defs/costVector"
+    },
+    "ack_status": {
+      "enum": [
+        "APPLIED_ACK_AWAITING_RECONCILE",
+        "FAILED",
+        "REFUSED"
+      ]
+    },
+    "credits_resource": {
+      "type": "boolean"
+    },
+    "acknowledged_generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "acknowledged_state_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "authoritative_provider": {
+      "enum": [
+        "SPF",
+        "UE_CHAOS"
+      ]
+    },
+    "measured_release": {
+      "$ref": "#/$defs/measuredCostVector"
+    },
+    "measured_new": {
+      "$ref": "#/$defs/measuredCostVector"
+    },
+    "measured_savings": {
+      "$ref": "#/$defs/measuredCostVector"
+    },
+    "theoretical_cost": {
+      "$ref": "#/$defs/costVector"
+    },
+    "double_credit_allowed": {
+      "type": "boolean"
+    },
+    "requested_by_owner_id": {
+      "$ref": "#/$defs/idString"
+    },
+    "cancel_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mandatory_support_cancellable": {
+      "type": "boolean"
+    },
+    "releases_reservation": {
+      "type": "boolean"
+    },
+    "expired_at_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "new_cap": {
+      "$ref": "#/$defs/costVector"
+    },
+    "current_committed": {
+      "$ref": "#/$defs/costVector"
+    },
+    "forced_deallocation_allowed": {
+      "type": "boolean"
+    },
+    "new_allocations_allowed_when_overcommitted": {
+      "type": "boolean"
+    },
+    "overcommitted_behavior": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "idString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "costComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "unit",
+        "status",
+        "value",
+        "confidence",
+        "sample_age_s",
+        "environment"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "CPU_TIME",
+            "GPU_TIME",
+            "MEMORY",
+            "IO",
+            "WORK_UNITS"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "ms",
+            "us",
+            "s",
+            "bytes",
+            "MB",
+            "GB",
+            "io_ops",
+            "work_units",
+            "chunks",
+            "cells"
+          ]
+        },
+        "status": {
+          "enum": [
+            "SYNTHETIC_ESTIMATE",
+            "MEASURED_STANDALONE",
+            "MEASURED_UE",
+            "NOT_MEASURED",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sample_age_s": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment": {
+          "enum": [
+            "STANDALONE",
+            "UE_RUNTIME",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "measurement_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "SYNTHETIC_ESTIMATE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "sample_age_s": {
+                "type": "null"
+              },
+              "environment": {
+                "enum": [
+                  "STANDALONE",
+                  "UNKNOWN",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "MEASURED_STANDALONE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "sample_age_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "environment": {
+                "const": "STANDALONE"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "MEASURED_UE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "sample_age_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "environment": {
+                "const": "UE_RUNTIME"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NOT_MEASURED"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "confidence": {
+                "type": "null"
+              },
+              "sample_age_s": {
+                "type": "null"
+              },
+              "environment": {
+                "enum": [
+                  "STANDALONE",
+                  "UE_RUNTIME",
+                  "UNKNOWN",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "confidence": {
+                "type": "null"
+              },
+              "sample_age_s": {
+                "type": "null"
+              },
+              "environment": {
+                "const": "UNKNOWN"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NOT_APPLICABLE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "confidence": {
+                "type": "null"
+              },
+              "sample_age_s": {
+                "type": "null"
+              },
+              "environment": {
+                "const": "NOT_APPLICABLE"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "costVector": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/costComponent"
+      }
+    },
+    "measuredCostVector": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/costComponent"
+          },
+          {
+            "properties": {
+              "status": {
+                "enum": [
+                  "MEASURED_STANDALONE",
+                  "MEASURED_UE"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "resourceCap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_kind",
+        "unit",
+        "value",
+        "read_only_physical_cap"
+      ],
+      "properties": {
+        "resource_kind": {
+          "enum": [
+            "CPU_TIME",
+            "GPU_TIME",
+            "MEMORY",
+            "IO",
+            "WORK_UNITS"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "ms",
+            "us",
+            "s",
+            "bytes",
+            "MB",
+            "GB",
+            "io_ops",
+            "work_units",
+            "chunks",
+            "cells"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "read_only_physical_cap": {
+          "const": true
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "softTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource_kind",
+        "unit",
+        "value",
+        "source",
+        "is_hard_limit"
+      ],
+      "properties": {
+        "resource_kind": {
+          "enum": [
+            "CPU_TIME",
+            "GPU_TIME",
+            "MEMORY",
+            "IO",
+            "WORK_UNITS"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "ms",
+            "us",
+            "s",
+            "bytes",
+            "MB",
+            "GB",
+            "io_ops",
+            "work_units",
+            "chunks",
+            "cells"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "source": {
+          "enum": [
+            "SAR_BUDGET_OFFER",
+            "SPF_POLICY"
+          ]
+        },
+        "is_hard_limit": {
+          "const": false
+        }
+      }
+    },
+    "predicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "expression",
+        "required"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "expression": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "locality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "world_id",
+        "region_id",
+        "coordinate_system",
+        "coordinate_system_version",
+        "representation_ids",
+        "count"
+      ],
+      "properties": {
+        "scope": {
+          "enum": [
+            "WORLD",
+            "REGION",
+            "CELL",
+            "BODY",
+            "SINGLE_MATERIAL"
+          ]
+        },
+        "world_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "region_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coordinate_system": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "coordinate_system_version": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "representation_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "enum": [
+                  "REGION",
+                  "CELL",
+                  "BODY",
+                  "SINGLE_MATERIAL"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "region_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "region_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "enum": [
+                  "CELL",
+                  "BODY",
+                  "SINGLE_MATERIAL"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ids": {
+                "minItems": 1
+              }
+            },
+            "required": [
+              "ids"
+            ]
+          }
+        }
+      ]
+    },
+    "validityEpoch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "epoch",
+        "generation",
+        "state_revision",
+        "material_revision",
+        "model_revision",
+        "solver_revision",
+        "representation_revision",
+        "capability_revision"
+      ],
+      "properties": {
+        "epoch": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "material_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "solver_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "representation_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability_revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner_id",
+        "owner_role"
+      ],
+      "properties": {
+        "owner_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:-]+$"
+        },
+        "owner_role": {
+          "enum": [
+            "SPF",
+            "SAR",
+            "UE_CHAOS"
+          ]
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "physical_authority",
+        "budget_authority",
+        "authority_grant",
+        "automatic_actuator"
+      ],
+      "properties": {
+        "physical_authority": {
+          "const": "SPF"
+        },
+        "budget_authority": {
+          "const": "SAR"
+        },
+        "authority_grant": {
+          "const": "NONE_IN_THIS_GATE"
+        },
+        "automatic_actuator": {
+          "const": false
+        }
+      }
+    },
+    "versionNegotiation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supported_versions",
+        "minimum_required_version",
+        "unsupported_version_behavior",
+        "silent_downgrade_allowed"
+      ],
+      "properties": {
+        "supported_versions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "contains": {
+            "const": "2.0"
+          }
+        },
+        "minimum_required_version": {
+          "const": "2.0"
+        },
+        "unsupported_version_behavior": {
+          "const": "REJECT_EXPLICIT"
+        },
+        "silent_downgrade_allowed": {
+          "const": false
+        }
+      }
+    },
+    "resourceVector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estimated",
+        "theoretical",
+        "measured",
+        "temporary_peak",
+        "old_resource_release",
+        "new_resource_resident"
+      ],
+      "properties": {
+        "estimated": {
+          "$ref": "#/$defs/costVector"
+        },
+        "theoretical": {
+          "$ref": "#/$defs/costVector"
+        },
+        "measured": {
+          "$ref": "#/$defs/costVector"
+        },
+        "temporary_peak": {
+          "$ref": "#/$defs/costVector"
+        },
+        "old_resource_release": {
+          "$ref": "#/$defs/costVector"
+        },
+        "new_resource_resident": {
+          "$ref": "#/$defs/costVector"
+        }
+      }
+    },
+    "protectedSupportPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mandatory_support_never_rotated",
+        "mandatory_support_never_released",
+        "optional_aging_policy",
+        "mandatory_over_cap_behavior",
+        "optional_requires_mandatory_admitted"
+      ],
+      "properties": {
+        "mandatory_support_never_rotated": {
+          "const": true
+        },
+        "mandatory_support_never_released": {
+          "const": true
+        },
+        "optional_aging_policy": {
+          "const": "OPTIONAL_PRELOAD_ONLY_NEVER_REQUIRED"
+        },
+        "mandatory_over_cap_behavior": {
+          "const": "REFUSE_EXPLICITLY_REPORT_ALL_REQUIRED_UNSATISFIED"
+        },
+        "optional_requires_mandatory_admitted": {
+          "const": true
+        }
+      }
+    },
+    "lifecyclePolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ack_is_not_reconciliation",
+        "pending_or_ack_credits_resource",
+        "reconcile_requires_authoritative_provider",
+        "duplicate_ids_idempotent_no_extra_credit",
+        "theoretical_cost_not_credited",
+        "overcommitted_shrink_forbids_forced_deallocation_and_new_allocations",
+        "late_ack_and_cancel_rejected"
+      ],
+      "properties": {
+        "ack_is_not_reconciliation": {
+          "const": true
+        },
+        "pending_or_ack_credits_resource": {
+          "const": false
+        },
+        "reconcile_requires_authoritative_provider": {
+          "const": true
+        },
+        "duplicate_ids_idempotent_no_extra_credit": {
+          "const": true
+        },
+        "theoretical_cost_not_credited": {
+          "const": true
+        },
+        "overcommitted_shrink_forbids_forced_deallocation_and_new_allocations": {
+          "const": true
+        },
+        "late_ack_and_cancel_rejected": {
+          "const": true
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "message_type": {
+            "const": "CONTRACT_DECLARATION"
+          }
+        },
+        "required": [
+          "message_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "hard_resource_caps",
+          "soft_targets",
+          "protected_support_policy",
+          "lifecycle_policy"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "message_type": {
+            "const": "OFFER"
+          }
+        },
+        "required": [
+          "message_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "offer_id",
+          "transaction_id",
+          "allowed_option_id",
+          "scope",
+          "mandatory_support",
+          "physical_predicates",
+          "protected_state",
+          "protected_support",
+          "transition_preconditions",
+          "atomic_transition_required",
+          "requires_reserve_before_allocate",
+          "deadline_ms",
+          "resource_vector",
+          "lifecycle_state"
+        ],
+        "properties": {
+          "atomic_transition_required": {
+            "const": true
+          },
+          "requires_reserve_before_allocate": {
+            "const": true
+          },
+          "lifecycle_state": {
+            "const": "REQUESTED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "message_type": {
+            "const": "DECISION"
+          }
+        },
+        "required": [
+          "message_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "decision_id",
+          "offer_id",
+          "transaction_id",
+          "decision_outcome",
+          "lifecycle_state",
+          "reason",
+          "physical_caps_modified",
+          "protected_support_released",
+          "automatic_actuator",
+          "unsatisfied_required",
+          "reserved_peak"
+        ],
+        "properties": {
+          "physical_caps_modified": {
+            "const": false
+          },
+          "protected_support_released": {
+            "const": false
+          },
+          "automatic_actuator": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "message_type": {
+            "const": "ACK"
+          }
+        },
+        "required": [
+          "message_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "ack_id",
+          "offer_id",
+          "transaction_id",
+          "ack_status",
+          "credits_resource",
+          "acknowledged_generation",
+          "acknowledged_state_revision",
+          "message",
+          "lifecycle_state"
+        ],
+        "properties": {
+          "credits_resource": {
+            "const": false
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "ack_status": {
+                  "const": "APPLIED_ACK_AWAITING_RECONCILE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "lifecycle_state": {
+                  "const": "APPLIED_ACK_AWAITING_RECONCILE"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "ack_status": {
+                  "const": "FAILED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "lifecycle_state": {
+                  "const": "FAILED"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "ack_status": {
+                  "const": "REFUSED"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "lifecycle_state": {
+                  "const": "REFUSED"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "message_type": {
+            "const": "RECONCILE"
+          }
+        },
+        "required": [
+          "message_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "reconcile_id",
+          "offer_id",
+          "transaction_id",
+          "authoritative_provider",
+          "measured_release",
+          "measured_new",
+          "measured_savings",
+          "theoretical_cost",
+          "credits_resource",
+          "double_credit_allowed",
+          "lifecycle_state"
+        ],
+        "properties": {
+          "credits_resource": {
+            "const": true
+          },
+          "double_credit_allowed": {
+            "const": false
+          },
+          "lifecycle_state": {
+            "const": "APPLIED_RECONCILED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "message_type": {
+            "const": "CANCEL"
+          }
+        },
+        "required": [
+          "message_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "cancel_id",
+          "offer_id",
+          "transaction_id",
+          "requested_by_owner_id",
+          "cancel_reason",
+          "mandatory_support_cancellable",
+          "releases_reservation"
+        ],
+        "properties": {
+          "mandatory_support_cancellable": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "message_type": {
+            "const": "EXPIRE"
+          }
+        },
+        "required": [
+          "message_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "expiry_id",
+          "offer_id",
+          "transaction_id",
+          "expired_at_ms",
+          "releases_reservation",
+          "reason",
+          "lifecycle_state"
+        ],
+        "properties": {
+          "releases_reservation": {
+            "const": true
+          },
+          "lifecycle_state": {
+            "const": "EXPIRED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "message_type": {
+            "const": "CAPACITY_SHRINK"
+          }
+        },
+        "required": [
+          "message_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "notice_id",
+          "new_cap",
+          "current_committed",
+          "forced_deallocation_allowed",
+          "new_allocations_allowed_when_overcommitted",
+          "overcommitted_behavior"
+        ],
+        "properties": {
+          "forced_deallocation_allowed": {
+            "const": false
+          },
+          "new_allocations_allowed_when_overcommitted": {
+            "const": false
+          },
+          "overcommitted_behavior": {
+            "const": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY"
+          }
+        }
+      }
+    }
+  ]
+}

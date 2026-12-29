@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-24",
+  "defects": [
+    {
+      "after": "crack-band eps_f-eps0=Gf/(ft*h); overdrive excluded; 3 resolutions within 1e-6 rel of 120 J/m2; partial crack stays FAIL_NO_THROUGH_CRACK with actual ligament 0.075 m2",
+      "area": "SMS E3/E06 crack band",
+      "before": "fixed eps_f + overdrive in Gf; Gf scales with h (baseline 2x between 0.03 and 0.015)",
+      "criterion": "mesh objectivity across 3 resolutions + analytic integral oracle + residual bucket",
+      "evidence": "raw/before/sms_crack_band.json; raw/after/sms_crack_band.json; raw/oracle/sms_crack_band.json; raw/mutations/sms_crack_band.json",
+      "id": "R01",
+      "verdict": "CPU_REFERENCE_VERIFIED_SCOPED"
+    },
+    {
+      "after": "PD real bond breakage 23/39 at dt 2e-5/1e-5/5e-6, damage identical 0.58974, residual converges 1.47e-4>3.47e-5>8.45e-6 J (relative <1e-3), p and L conserved (drift fixture), W_ext=0; HIGH05 affine err 0; HIGH06 thermal sigma -120 MPa; HIGH07 lattice omega equal",
+      "area": "SMS HIGH04/05/06/07",
+      "before": "coarse dt residual 3.99e-2, damage unstable; HIGH04 W_ext nonzero contract not verified",
+      "criterion": "real damage, dt refinement, W_ext=0, p/L, independent analytic oracles",
+      "evidence": "raw/before/sms_pd_high04_07.json; raw/after/sms_pd_high04_07.json; raw/oracle/sms_pd_high04_07.json; raw/mutations/sms_pd_high04_07.json",
+      "id": "R02",
+      "verdict": "CPU_REFERENCE_VERIFIED_SCOPED"
+    },
+    {
+      "after": "S1 FAIL RETAINED (no hidden clamp/damping, XSPH not passed as viscosity); full DFSPH candidate NOT_RUN; Shepard/boundary kernel correction reduces free-surface density deficiency (scoped kernel test only); mixed candidates listed: corrected kernels, homogeneous patches, conservative flux (NOT_PROVEN_HYDRO); split/merge mass/p/H/species + unresolved KE 16.8 J pass; error paths pass",
+      "area": "Water RD1-RD3 S1/S5 mixed",
+      "before": "S1 V0 vmax 0.1364, V2 XSPH 0.0884 m/s > 0.01 FAIL; mixed V1 interface 611.608, V2 191.185 m/s2 > 0.981 FAIL; C8 NOT_RUN",
+      "criterion": "original vmax<=0.01 and interface accel<=0.981 NOT weakened; hydrodynamics not declared solved",
+      "evidence": "raw/before/water_am.json; raw/after/water_am.json; raw/oracle/water_am.json; raw/mutations/water_am.json",
+      "id": "R03",
+      "verdict": "FAIL_RETAINED_SCOPED_LEDGER_PASS"
+    },
+    {
+      "after": "owner decision options A/B/C documented, production untouched, no second table; enthalpy phase conservation, ThermalConductionScale=20000 separate from kth, limiting reagent 0.75 mol, order independence/gradient loss, Joule once, RC charge continuity, MNA Vmid=8 V, magnetic zero work pass",
+      "area": "Matter THERMAL WATER_PROFILE_OPEN",
+      "before": "catalog line 3400 Water: t_melt=273, t_boil=373, latent=350016; TerraWaterCatalog matches; tests use 273.15/373.15; MaterialProfile.cpp:290 fallback 334000; unratified conflict",
+      "criterion": "no silent choice between 273/273.15, 373/373.15, 334000/350016; single authority proposal",
+      "evidence": "raw/before/matter_em_thermal.json; raw/after/matter_em_thermal.json; raw/oracle/matter_em_thermal.json; raw/evidence_provenance.json",
+      "id": "R04",
+      "verdict": "OWNER_DECISION_REQUIRED"
+    },
+    {
+      "after": "baseline reproduced from raw; independent direct-sum synthetic test: monopole p95 and quadrupole p95 computed; quadrupole reduces error and meets 1% on synthetic (see raw/after); original S06 remains FAIL until real candidate rerun on adversarial distributions/workload; timings Python only, NOT GPU",
+      "area": "Spacetime S06",
+      "before": "monopole p95 2.3879% > 1% FAIL; scaling tree slope 1.5328 vs 1.5; quadrupole candidate NOT_RUN",
+      "criterion": "original 1% threshold and 1.5 scaling unchanged; no claim quadrupole accepted",
+      "evidence": "raw/before/spacetime_s06.json; raw/after/spacetime_s06.json; raw/oracle/spacetime_s06.json; raw/evidence_provenance.json",
+      "id": "R05",
+      "verdict": "FAIL_RETAINED_CANDIDATE_SYNTHETIC_ONLY"
+    },
+    {
+      "after": "static include/namespace/token audit of AM/WorldSim/Character/Matter/SMS/Crafting; no Reaper special branch, Character has bStaminaResourcePresent=false (no stamina gate), no unordered containers, finite/deterministic tokens recorded; Python oracle vs C++ mapping inventory; NOTHING compiled; LOD budget 350 / WMS copper / SAR-SPF / ARS lease remain open",
+      "area": "Native consistency static audit",
+      "before": "six native candidates source-only, BUILD=NOT_RUN, TEST_EXECUTION_CPP=NOT_RUN",
+      "criterion": "static evidence only; no compile PASS claim",
+      "evidence": "raw/after/native_static.json; raw/before/native_static.json",
+      "id": "R06",
+      "verdict": "SOURCE_VERIFIED_STATIC_ONLY"
+    },
+    {
+      "after": "S17 atomic rejection, S18 duplicate/stale, S19 cross-owner transfer, S20 save/reload, S21 energy double counting, S22 clock/portal, S23 topology/material split, S24 budget deferral all PASS in CPU reference; repeated in successor coupling",
+      "area": "New inter-system defect scenarios",
+      "before": "not present in coupling-1",
+      "criterion": "contracts + ledger closure + deterministic IDs",
+      "evidence": "raw/after/new_inter_system_scenarios.json; successor coupling package",
+      "id": "R07",
+      "verdict": "CPU_REFERENCE_VERIFIED_SCOPED"
+    },
+    {
+      "after": "none closed by analogy; all listed open; no production changes; all adapters default OFF",
+      "area": "Historical FAIL/NOT_RUN retained",
+      "before": "E3/E06, HIGH04 (native), nonconvex/volume topology, C8, projection loss, mixed resolution, tilted hydrostatic, WATER_PROFILE_OPEN, WMS copper-only, SAR/SPF, ARS/GPU, EM B-H/PIC/MHD/FDTD, S06, clock/portal policy, all native build/GPU/UE/runtime",
+      "criterion": "honest verdict",
+      "evidence": "OPEN_BLOCKERS.json; ACCEPTANCE_MATRIX.json",
+      "id": "R08",
+      "verdict": "OPEN"
+    }
+  ],
+  "schema": "master-remediation-1.remediation-matrix.v1",
+  "verdict": "PARTIAL_ONE_ROUND_FROZEN"
+}

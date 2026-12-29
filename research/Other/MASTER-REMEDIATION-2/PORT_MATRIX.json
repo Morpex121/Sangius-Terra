@@ -1,0 +1,60 @@
+{
+  "rows": [
+    {
+      "finding": "F-AUD-01",
+      "native": "n/a",
+      "python": "src/python/aggregator.py, gate_a.py",
+      "status": "FIXED_SCOPED_CPU"
+    },
+    {
+      "finding": "F-AUD-02",
+      "native": "SMS native unchanged; E3 FAIL retained",
+      "python": "gate_b_structural.py (E3/E06)",
+      "status": "OPEN_NO_CONFIRMED_PHYSICAL_FIX"
+    },
+    {
+      "finding": "F-AUD-03",
+      "native": "SMS native HIGH05-07 source existing; HIGH04 full kernel not ported",
+      "python": "gate_b_structural.py (HIGH04-07)",
+      "status": "PARTIAL_OPEN"
+    },
+    {
+      "finding": "F-AUD-04",
+      "native": "WaterDfsphR3 unchanged; S1/mixed/C8 FAIL retained",
+      "python": "gate_c_water.py",
+      "status": "OPEN_FAIL_RETAINED"
+    },
+    {
+      "finding": "F-AUD-05",
+      "native": "Matter native/profile unchanged; owner decision",
+      "python": "gate_d_matter.py",
+      "status": "OWNER_DECISION_OPEN"
+    },
+    {
+      "finding": "F-AUD-06",
+      "native": "Spacetime RD1 unchanged; CPU candidate only",
+      "python": "gate_e_spacetime.py",
+      "status": "PARTIAL_OPEN"
+    },
+    {
+      "finding": "F-AUD-07",
+      "native": "CROSS-SYSTEM-COUPLING-NATIVE-3 @ 936af04d38f6b6d16365742e57046db44d6715df",
+      "python": "gate_g_native.py",
+      "status": "SOURCE_ONLY_NOT_COMPILED"
+    },
+    {
+      "finding": "F-AUD-08",
+      "native": "Coupling-native-3 contracts/tests source-only",
+      "python": "gate_f_transactions.py",
+      "status": "FIXED_SCOPED_CPU_SOURCE_ONLY_NATIVE"
+    },
+    {
+      "finding": "F-AUD-09",
+      "native": "n/a",
+      "python": "scripts/run_gate_h.py, manifest/verify",
+      "status": "FIXED_SCOPED_CPU"
+    }
+  ],
+  "rule": "No speculative fix promoted; Python references do not equal native acceptance; native source-only applies only to confirmed transaction fix.",
+  "schema": "master-remediation-2.port-matrix.v1"
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "physical-crafting-rd1.acceptance-matrix.v1",
+  "overall": "PARTIAL",
+  "statuses": {
+    "SOURCE_VERIFIED": true,
+    "CPU_EXPERIMENT_VERIFIED": true,
+    "PASS_STATIC": true,
+    "NATIVE_SOURCE_CANDIDATE_UNVERIFIED": true,
+    "BUILD": "NOT_RUN",
+    "TEST_EXECUTION_CPP": "NOT_RUN",
+    "UE": "NOT_RUN",
+    "GPU": "NOT_MEASURED",
+    "RUNTIME": "NOT_RUN",
+    "PRODUCTION_ACCEPTANCE": false,
+    "INDEPENDENT_REVIEW_PENDING": true
+  },
+  "gates": [
+    {"gate": "A", "name": "Audit current implementation", "status": "PASS_STATIC", "evidence": ["CURRENT_CRAFTING_AUDIT.md", "CAPABILITY_MATRIX.json", "ROOT_CAUSE_MATRIX.json", "OWNERSHIP_MATRIX.md"]},
+    {"gate": "B", "name": "External sources", "status": "SOURCE_VERIFIED_PARTIAL", "evidence": ["SOURCE_MAP.md", "LICENSE_MATRIX.md", "LICENSE_NOTICES.md", "raw/source_evidence.json"], "note": "Only metadata/license files fetched live; no source code copied; un-fetched internals marked UNKNOWN."},
+    {"gate": "C", "name": "Models and contracts", "status": "PASS_STATIC", "evidence": ["MODEL_COMPARISON.md", "PROCESS_GRAPH_CONTRACT.md", "MATERIAL_HISTORY_CONTRACT.md", "JOINING_CONTRACT.md"]},
+    {"gate": "D", "name": "Frozen specification", "status": "PASS_STATIC", "evidence": ["SPEC.md", "SPEC.json", "CHANGELOG.md"]},
+    {"gate": "E", "name": "CPU experiments", "status": "PASS_WITH_OPEN", "evidence": ["raw/results.json", "raw/mutations.json"], "detail": "14 PASS, 0 FAIL, 1 OPEN (E06_MESH_OBJECTIVITY, E3-linked), 13/13 mutations killed; PYTHON_ONLY."},
+    {"gate": "F", "name": "Gameplay/automation layer", "status": "DESIGN_ONLY", "evidence": ["GAMEPLAY_AND_AUTOMATION.md", "PROCESS_GRAPH_CONTRACT.md", "MINIMAL_TERRALAB_SLICE.md"]},
+    {"gate": "G", "name": "Experimental C++ source-only", "status": "NATIVE_SOURCE_CANDIDATE_UNVERIFIED", "evidence": ["PORT_MATRIX.json", "src/cpp/"], "detail": "BUILD=NOT_RUN; TEST_EXECUTION_CPP=NOT_RUN."},
+    {"gate": "H", "name": "Integration and adaptability", "status": "PROPOSED", "evidence": ["OWNERSHIP_MATRIX.md", "INTEGRATION_HANDOFF.md", "OPEN_BLOCKERS.json"]},
+    {"gate": "I", "name": "Reproducibility and handoff", "status": "PASS_WITH_PENDING_REVIEW", "evidence": ["manifest.json", "scripts/verify_manifest.py", "raw/runs.json"], "detail": "INDEPENDENT_REVIEW_PENDING; Qwen review brief prepared, not executed."}
+  ],
+  "experiments": {
+    "E01_GEOMETRY": "PASS",
+    "E02_PLASTICITY": "PASS",
+    "E03_THERMAL": "PASS",
+    "E04_CASTING": "PASS",
+    "E05_MIXING": "PASS",
+    "E06_JOINING": "PASS",
+    "E06_MESH_OBJECTIVITY": "OPEN",
+    "E07_TOOL_WEAR": "PASS",
+    "E08_COMPOSITE": "PASS",
+    "E09_PROCESS_GRAPH": "PASS",
+    "E10_TRANSACTIONS": "PASS",
+    "E11_ADAPTIVE": "PASS",
+    "E12_PERFORMANCE": "PASS_PYTHON_ONLY",
+    "E13_SLICE": "PASS",
+    "E14_NEGATIVE_CONTROLS": "PASS",
+    "E14_MUTATIONS": "13/13_KILLED"
+  }
+}

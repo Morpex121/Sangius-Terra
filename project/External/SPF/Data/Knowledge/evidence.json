@@ -1,0 +1,3133 @@
+{
+  "schema_version": "1.0",
+  "note": "Evidence separates historical Sangius Terra results from current SPF results. Historical PASS is never automatically transferred to adapted SPF code; current SPF entries are produced by real SPF tests/experiments.",
+  "entries": [
+    {
+      "id": "HIST-SPH-PRESSURE-SI-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fluids/SPH",
+      "status": "BLOCKED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "source_correction_commit": "93b7b037",
+      "configuration": "UE 5.8 GameEditor Development Win64 automation",
+      "processes": [
+        "sph_fluid_stepping"
+      ],
+      "representations": [
+        "active_sph_patch"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.PressureSI.*",
+        "Game.Water.PressureForm.*",
+        "Game.Terrain.LakeSleepReturnsMass",
+        "Game.Water.SphLedgerThawLatticeStep",
+        "Game.Water.SphSleepFullPath"
+      ],
+      "run_ids": [
+        "run-20261215-173338",
+        "run-20261215-173818"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/SPH-PRESSURE-SI-1.md",
+        "Reference/Game/docs/SPH-PRESSURE-SI-1.csv",
+        "Reference/Game/Source/Game/Runes/water-gates.json"
+      ],
+      "decisive": "RESULT=12 75/79 run-20261215-173338; diagnostic repeat 13/13 run-20261215-173818; SI dimension correction accepted only in tested scope; gate BLOCKED; known-red REST 3 tests.",
+      "applicability_boundaries": "Tested fixtures only; production SPH stepping disabled; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-SPH-PRESSURE-FORM-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fluids/SPH",
+      "status": "PASS_SCOPED",
+      "source_commit": "0651c6e0",
+      "configuration": "UE 5.8 GameEditor automation; dt=1/240 s, gravity 0",
+      "processes": [
+        "sph_fluid_stepping"
+      ],
+      "representations": [
+        "active_sph_patch"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.PressureForm.PairForceAntisymmetry",
+        "Game.Water.PressureForm.EqualRadiusCompatibility",
+        "Game.Water.PressureForm.MixedRadiusMomentum",
+        "Game.Water.PressureForm.OrbitalAngularMomentum",
+        "Game.Water.PressureForm.PostMergeMomentum",
+        "Game.Water.PressureForm.PostSplitMomentum",
+        "Game.Water.PressureForm.MixedResolutionContinuity",
+        "Game.Water.PressureForm.NeighborCoverage",
+        "Game.Water.PressureForm.IsolatedPatchMomentum",
+        "Game.Water.PressureForm.DeterministicReplay",
+        "Game.Water.PressureForm.PressureUnitsDiagnostic",
+        "Game.Water.PressureForm.FrameCost"
+      ],
+      "run_ids": [
+        "run-20261214-175225"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/SPH-PRESSURE-FORM-1.md",
+        "Reference/Game/Source/Game/Runes/water-gates.json"
+      ],
+      "decisive": "77/77 RESULT=0; antisymmetry and momentum conservation confirmed; NOT a claim of energy consistency or production readiness.",
+      "applicability_boundaries": "Internal force antisymmetry only; pressure energy/CFL/resolution remain open.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-WATER-2-LEDGER",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fluids/Water REST/SPH ledger",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "sph_liquid_rest_volume",
+        "sph_fluid_stepping"
+      ],
+      "representations": [
+        "rest_volume",
+        "active_sph_patch"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.SphLedgerDoubleAccumulation",
+        "Game.Water.SphLedgerLatentCycle",
+        "Game.Water.SphLedgerThawLatticeStep",
+        "Game.Water.CouplingFreezeSphToVolume",
+        "Game.Water.CouplingThawVolumeToSph",
+        "Game.Data.EnvironmentParity"
+      ],
+      "run_ids": [
+        "run-20261204-160717"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Runes/water-gates.json",
+        "Reference/Game/AGENTS.md"
+      ],
+      "decisive": "33/33 RESULT=0; double accumulator 800000 kg + 512*0.008 kg exact; latent cycle +/-1050048 J; thaw 3 kg -> 375 lattice grains.",
+      "applicability_boundaries": "Water only; later known-red tests exist at de595b56; not general phase/fluid simulation; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-REST-THERMAL-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fluids/REST thermal",
+      "status": "PASS_SCOPED",
+      "source_commit": "3ce48bee",
+      "configuration": "UE 5.8 GameEditor automation, homogeneous single-phase water scope",
+      "processes": [
+        "sph_liquid_rest_volume"
+      ],
+      "representations": [
+        "rest_volume"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.RestThermal.Continuity",
+        "Game.Water.RestThermal.Latent",
+        "Game.Water.RestThermal.Front",
+        "Game.Water.SphRepresentationIntegrity",
+        "Game.Water.SphLedgerLatentCycle",
+        "Game.Water.SphSleepFullPath",
+        "Game.Terrain.LakeSleepReturnsMass"
+      ],
+      "run_ids": [
+        "run-20261213-163603",
+        "run-20261213-163121"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Runes/water-gates.json",
+        "Reference/Game/docs/AM-03-ENERGY-1.md"
+      ],
+      "decisive": "23/23 RESULT=0 at 3ce48bee within homogeneous single-phase water scope; REST1 independent state sum 1012.08004807 J; maxDM=0 kg; maxDQ<=6.8e-13 J.",
+      "applicability_boundaries": "Homogeneous single-phase water only; whole-lake cast residual +4194304 J observed; freeze/thaw external phase transaction; known-red tests at de595b56; no RHI/throughput claim.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-AM-03-ENERGY-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fluids/Energy ledger",
+      "status": "PASS_SCOPED",
+      "source_commit": "6756ff05",
+      "configuration": "UE 5.8 GameEditor Development Win64, NullRHI",
+      "processes": [
+        "sph_liquid_rest_volume",
+        "sph_fluid_stepping"
+      ],
+      "representations": [
+        "rest_volume",
+        "active_sph_patch"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.Energy.PhaseBalance",
+        "Game.Water.Energy.Admission",
+        "Game.Water.Energy.RestResidual",
+        "Game.Water.Production.MovingFreeze",
+        "Game.Water.SphSleepFullPath"
+      ],
+      "run_ids": [
+        "run-20261214-164507",
+        "run-20261214-162952",
+        "run-20261214-163525"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/AM-03-ENERGY-1.md",
+        "Reference/Game/Source/Game/Runes/water-gates.json"
+      ],
+      "decisive": "48/48 RESULT=0; PhaseBalance maxCycleError=0 J for 4096 cycles; MovingFreeze K=0.4917248746 J preserved; whole lake Cast residual +4194304 J documented.",
+      "applicability_boundaries": "Resolved ice cells and homogeneous transition only; no general merge energy or global stepping; production stepping disabled.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-WATER-3A",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fluids/VFX presentation counters",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "sph_liquid_rest_volume"
+      ],
+      "representations": [
+        "rest_volume",
+        "active_sph_patch"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.VfxRestSilent",
+        "Game.Water.VfxImpactSplashCounted",
+        "Game.Water.VfxCoarsenZeroMass",
+        "Game.Water.VfxCapIndependent",
+        "Game.Water.VfxFreezeThawEvents"
+      ],
+      "run_ids": [
+        "run-20261207-115335"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Runes/water-gates.json"
+      ],
+      "decisive": "14/14 RESULT=0; VFX counters zero ledger mass; splash pool cap 3000 independent of SPH caps.",
+      "applicability_boundaries": "Presentation counters only; Niagara untouched; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-SPH-NEIGHBOR-2",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fluids/SPH neighbor search",
+      "status": "PASS_SCOPED",
+      "source_commit": "29daac20",
+      "configuration": "UE 5.8 GameEditor Development NullRHI",
+      "processes": [
+        "sph_fluid_stepping"
+      ],
+      "representations": [
+        "active_sph_patch"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.SphNeighbor.*"
+      ],
+      "run_ids": [
+        "run-20261214-171656"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/SPH-NEIGHBOR-2.md",
+        "Reference/Game/docs/SPH-NEIGHBOR-2.csv",
+        "Reference/Game/Source/Game/Runes/water-gates.json"
+      ],
+      "decisive": "56/56 RESULT=0; deterministic neighbor grid ordering and no result-changing split; 512 grains wake 2616320 candidate visits.",
+      "applicability_boundaries": "Neighbor search only; not pressure energy or production stepping acceptance; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-PENDING-PROGRESS-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Adaptive work / PENDING continuation",
+      "status": "PASS_SCOPED",
+      "source_commit": "d851369e",
+      "configuration": "UE 5.8 GameEditor Development NullRHI",
+      "processes": [
+        "adaptive_sleep_wake_governor"
+      ],
+      "representations": [
+        "active_sph_patch"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.Pending.StaticPrefixProgress",
+        "Game.Water.Pending.ContinuousChurn",
+        "Game.Water.Pending.DenseCompatible",
+        "Game.Water.Pending.CompleteNoPair",
+        "Game.Water.Pending.MutationInvalidation",
+        "Game.Water.Pending.StructuralMutation",
+        "Game.Water.Pending.Determinism",
+        "Game.Water.Pending.SearchStateIsolation",
+        "Game.Water.Pending.FrameAccumulation"
+      ],
+      "run_ids": [
+        "run-20261214-172909"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/PENDING-PROGRESS-1.md",
+        "Reference/Game/Source/Game/Runes/water-gates.json"
+      ],
+      "decisive": "65/65 RESULT=0; repeated static requests and tested churn only; complete 262144 visits, 130816 refusals; eight calls median 1935.35 us.",
+      "applicability_boundaries": "Repeated static requests and tested churn; no universal frame budget or arbitrary churn guarantee.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-AM-01",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Adaptive/merge",
+      "status": "PASS_SCOPED",
+      "source_commit": "5bf7a233",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "adaptive_sleep_wake_governor"
+      ],
+      "representations": [
+        "active_sph_patch",
+        "rest_volume"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.SphRepresentationIntegrity",
+        "Game.Water.SphMergeConserves",
+        "Game.Water.SphMergedDensityVolumeWeighted",
+        "Game.Water.SphResolutionBoundaryContinuity"
+      ],
+      "run_ids": [
+        "run-20261213-155807"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Runes/water-gates.json"
+      ],
+      "decisive": "10/10 RESULT=0; MergePair conserves mass/reference volume/impulse; merged density volume-weighted; separate diagnostics thermal continuity/cap locality remained open.",
+      "applicability_boundaries": "MergePair only; not thermal continuity or general collective dynamics; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-AM-03A",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Adaptive/safe coarsening",
+      "status": "PASS_SCOPED",
+      "source_commit": "2f451b1c",
+      "configuration": "UE 5.8 GameEditor automation, LOG-50",
+      "processes": [
+        "adaptive_sleep_wake_governor"
+      ],
+      "representations": [
+        "active_sph_patch"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.SafeCoarsen.Contracts",
+        "Game.Water.SafeCoarsen.Cost",
+        "Game.Water.SafeCoarsen.Admission",
+        "Game.SimLoad.GovCapsCompatible",
+        "Game.SimLoad.GovCapsMassConserved"
+      ],
+      "run_ids": [
+        "run-20261213-173502",
+        "run-20261213-171929"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/AM-03A.md",
+        "Reference/Game/Source/Game/Runes/water-gates.json"
+      ],
+      "decisive": "32/32 RESULT=0 under LOG-50; admission hard cap 4096 refusals=4; governor cap compatibility verified; initial attempt 16 contract errors disclosed.",
+      "applicability_boundaries": "Scoped to LOG-50 and tested admission/cost fixtures; aggregate work/progress remains AM-03B; no universal frame budget.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-AM-02",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Persistence/restore",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation TerraLab copper line",
+      "processes": [
+        "persistence_material_body"
+      ],
+      "representations": [
+        "persistent_zone"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Game.World.TerraRestore.CopperSliceRoundTrip"
+      ],
+      "run_ids": [
+        "reference: AM-02 / WORLD-SAVE-1 in world-gates.json"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/NEXT.md",
+        "Reference/Game/Source/Game/World/world-gates.json",
+        "Reference/Game/Source/Game/World/TerraWorldRestoreTests.cpp"
+      ],
+      "decisive": "Accepted only for copper line TerraLab; preserved CopperSliceRoundTrip regression after SetMolten -> SLICE boundary.",
+      "applicability_boundaries": "Not arbitrary materials, liquids, fields or volume planet; no general persistence format in SPF.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-ZONE-PERSISTENCE",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "World zone persistence",
+      "status": "HISTORICAL_REFERENCE",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "persistence_material_body"
+      ],
+      "representations": [
+        "persistent_zone"
+      ],
+      "materials": [],
+      "test_names": [
+        "Game.World.ZoneBodyStateRoundTrip",
+        "Game.World.TerraRestore.ShardLifeAfterBirth",
+        "Game.World.TerraRestore.SlotStatuses"
+      ],
+      "run_ids": [],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/World/ZonePersistenceTests.cpp",
+        "Reference/Game/Source/Game/World/TerraWorldRestoreTests.cpp"
+      ],
+      "decisive": "Reference tests present in source copy; not re-run in SPF; known schema work remains in HUMAN-QUEUE.",
+      "applicability_boundaries": "Reference only; not general persistence proof.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-TERRAIN-SUPPORT-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Terrain/physical support",
+      "status": "BLOCKED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation NullRHI; base 7c610885, snapshot aa5f2536",
+      "processes": [
+        "terrain_procedural_chunk"
+      ],
+      "representations": [
+        "terrain_chunk",
+        "rigid_body_material_state"
+      ],
+      "materials": [],
+      "test_names": [
+        "Game.Terrain.Support.ActiveBodyOutsideNear",
+        "Game.Terrain.Support.SleepingBodyOutsideNear",
+        "Game.Terrain.Support.WakeWithSupport",
+        "Game.Terrain.Support.CrossChunkSupport",
+        "Game.Terrain.Support.MultipleBodies",
+        "Game.Terrain.Support.SupportRelease",
+        "Game.Terrain.Support.TerrainBudget",
+        "Game.Terrain.Support.ReplayAndRegression"
+      ],
+      "run_ids": [
+        "run-20261215-205414",
+        "run-20261215-205931",
+        "run-20261215-210243",
+        "run-20261215-211541",
+        "run-20261215-211705"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+        "Reference/Game/Source/Game/Terrain/StTerrainSupportTests.cpp",
+        "Reference/Game/Source/Game/Terrain/StTerrainWorld.cpp"
+      ],
+      "decisive": "6/8 support tests pass, 81/81 old terrain regression pass; SleepingBodyOutsideNear awakeSeen=1 both swap orders; maxObservedCollision=41>40; maxSupportBuildMs=1.805 NullRHI; RHI acceptance not performed.",
+      "applicability_boundaries": "Experimental heuristic velocity*1.0s+100cm; 40 chunks/45000 verts project-specific; not universal contract; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-LAKE-CONTACT-1A",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Terrain/lake contact",
+      "status": "BLOCKED_CONTINUOUS_SUPPORT",
+      "source_commit": "52659029",
+      "configuration": "UE 5.8 GameEditor automation + RHI PIE L_TerraLab",
+      "processes": [
+        "terrain_procedural_chunk"
+      ],
+      "representations": [
+        "terrain_chunk"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Terrain.LakeContact.DryTerrainSupport",
+        "Game.Terrain.LakeContact.StableLakeBedSupport",
+        "Game.Terrain.LakeContact.FocusCollisionReadiness",
+        "Game.Terrain.LakeContact.ExistingSupportContinuity",
+        "Game.Terrain.LakeContact.LiquidSurfaceNonBlocking",
+        "Game.Terrain.LakeContact.TerrainBudget"
+      ],
+      "run_ids": [
+        "run-20261215-193802",
+        "run-20261215-193935",
+        "run-20261215-194055"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+      ],
+      "decisive": "15/15 scenario tests, 81/81 terrain regression; RHI walk/body contact verified with RescueCount=0 and real bed, but Near-entry readiness walk 0.53s/jump 2.34s, backlog pendingMax=334, outside-Near cube falls 25.0 -> -1857.0; not accepted continuous support.",
+      "applicability_boundaries": "Limited walk/body scenario; continuous support gaps remain; high-speed tunneling separate blocker; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-LAKE-CONTACT-TUNNEL-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Terrain/lake contact tunneling",
+      "status": "BLOCKED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation run-20261215-181215",
+      "processes": [
+        "terrain_procedural_chunk"
+      ],
+      "representations": [
+        "terrain_chunk",
+        "rigid_body_material_state"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "LAKE-CONTACT-TUNNEL-1 fixture recorded in terrain-gates.json"
+      ],
+      "run_ids": [
+        "run-20261215-181215"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+      ],
+      "decisive": "50 cm cube at lake z=+250 vz=-800 at 30fps finalZ=-15789.3 below bed -595.7; slow vz=-100 at 60fps settles -570.7; CCD not proven.",
+      "applicability_boundaries": "Root cause unisolated; no CCD or step change attempted; separate from bed-support gate.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-GEN-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Terrain deterministic chunk",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "terrain_procedural_chunk"
+      ],
+      "representations": [
+        "terrain_chunk"
+      ],
+      "materials": [],
+      "test_names": [
+        "Game.Terrain.ChunkDeterminism",
+        "Game.Terrain.ChunkSeam",
+        "Game.Terrain.ChunkWaterDescriptors",
+        "Game.Terrain.ChunkMeshValid"
+      ],
+      "run_ids": [
+        "run-20261207-120017"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+      ],
+      "decisive": "4/4 RESULT=0; HashChunk Seed=1337 Coord=(0,0)=14728171355113804687; deterministic heightfield, FNV hash, water descriptors, PMC collision.",
+      "applicability_boundaries": "Chunk generation only; not support/volume planet; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-GEN-2B",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Terrain LOD",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "terrain_procedural_chunk"
+      ],
+      "representations": [
+        "terrain_chunk"
+      ],
+      "materials": [],
+      "test_names": [
+        "Game.Terrain.LodClassify",
+        "Game.Terrain.LodBudget",
+        "Game.Terrain.LodSeamNoCracks",
+        "Game.Terrain.LodDeterminism"
+      ],
+      "run_ids": [
+        "run-20261207-122039"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+      ],
+      "decisive": "7/7 RESULT=0; Near=25 Mid=168 Far=668 chunks, 37533 verts; seam maxGap 0.0 cm.",
+      "applicability_boundaries": "LOD tests only; collision support residency later blocked; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-GEN-2M",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Terrain lake integration",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "terrain_procedural_chunk",
+        "sph_liquid_rest_volume"
+      ],
+      "representations": [
+        "terrain_chunk",
+        "rest_volume"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Terrain.LabLakeActorPresent",
+        "Game.Terrain.LabLakeWakesOnBody",
+        "Game.Terrain.LabRescueFromVoid",
+        "Game.Terrain.LabNoRescueOnGround"
+      ],
+      "run_ids": [
+        "GEN-2m gate evidence in terrain-gates.json"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+      ],
+      "decisive": "9/9 pass per terrain-gates GEN-2m; lake volume wired to LabGameMode; later LAKE-CONTACT/TERRAIN-SUPPORT blockers remain.",
+      "applicability_boundaries": "Scoped scenario; not continuous support; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-THERMO-2",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Materials/thermodynamics",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "thermal_conduction_contact",
+        "combustion"
+      ],
+      "representations": [
+        "rigid_body_material_state",
+        "lumped_material_state"
+      ],
+      "materials": [
+        "Iron",
+        "Wolframite",
+        "Water"
+      ],
+      "test_names": [
+        "THERMO-2 suite (62/62)",
+        "Game.Materials.ThermalShock",
+        "Game.Materials.Enthalpy.*"
+      ],
+      "run_ids": [
+        "run-20261201-135016"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/archive/STATUS-2026-12-07.md",
+        "Reference/Game/Source/Game/Materials/MaterialEnthalpyTests.cpp"
+      ],
+      "decisive": "62/62 RESULT=0; Thermals/enthalpy/contact graph; FIELD-MATRIX later blocked thermal defects on t_melt=0/t_boil=0; reference only for SPF core.",
+      "applicability_boundaries": "Terra UE implementation, not SPF adapted code; historical defects/regressions exist; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-FI1-FI2",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Materials/contact thermal + reactions",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "thermal_conduction_contact",
+        "combustion"
+      ],
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "materials": [],
+      "test_names": [
+        "Game.Materials.ContactGraph.HeatFlowsThroughActualContact",
+        "Game.Materials.ContactGraph.NoTransferWithoutContact",
+        "Game.Materials.ContactGraph.ContactEndsOnSeparation",
+        "Game.Materials.ContactGraph.NoDuplicatePairsAndCleanTeardown",
+        "Game.Materials.HeatSpreads",
+        "Game.Materials.ContactOxidation",
+        "Game.Materials.Enthalpy.ExchangeConservesEnergy"
+      ],
+      "run_ids": [
+        "reference: field-gates.json / mat-gates.json"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Materials/field-gates.json",
+        "Reference/Game/Source/Game/Materials/mat-gates.json"
+      ],
+      "decisive": "Historical reference tests in Terra; not ported to SPF core and not re-run in SPF.",
+      "applicability_boundaries": "Reference only; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-SLICE-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Solids/SLICE geometry",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "slice_plane_cut"
+      ],
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "materials": [],
+      "test_names": [
+        "SLICE-1 pure plane-cut math 12/12"
+      ],
+      "run_ids": [
+        "run-20261130-204315"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/archive/STATUS-2026-12-07.md",
+        "Reference/Game/Source/Game/Levels/level-gates.json"
+      ],
+      "decisive": "12/12 pure plane-cut math; cap/volume/centroid/surface area/watertightness/kerf chips/effective rho-cp.",
+      "applicability_boundaries": "Terra reference; not ported to SPF; owner acceptance separate; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-SLICE-5",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Solids/SLICE + field integrator",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation/RHI PIE MaterialLab",
+      "processes": [
+        "slice_plane_cut"
+      ],
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "materials": [],
+      "test_names": [
+        "SLICE-5 suite 38/38"
+      ],
+      "run_ids": [
+        "run-20261201-123814"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/archive/STATUS-2026-12-07.md",
+        "Reference/Game/Source/Game/Levels/level-gates.json"
+      ],
+      "decisive": "38/38; nested-convex structured field integrator; RHI PIE pieces=2 chips=8 gc=0, camera proof screenshot; owner acceptance pending.",
+      "applicability_boundaries": "Terra reference; not ported to SPF; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-SLICE-GRAZE-2",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Solids/SLICE grazing/cap",
+      "status": "PASS_CODE_ONLY_RHI_BLOCKED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "slice_plane_cut"
+      ],
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "materials": [],
+      "test_names": [
+        "SLICE-GRAZE-2 54/54"
+      ],
+      "run_ids": [
+        "run-20261202-150555"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/archive/STATUS-2026-12-07.md",
+        "Reference/Game/Source/Game/Levels/level-gates.json"
+      ],
+      "decisive": "54/54 code; exact V_kerf remainder; grazing <0.1% volume part goes whole, kerf 0; RHI blocked.",
+      "applicability_boundaries": "Code pass only in Terra; not ported to SPF; RHI acceptance blocked in source.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-TERRA-GRAVITY",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fields/gravity",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "field_gravity_cosmic"
+      ],
+      "representations": [
+        "field_region"
+      ],
+      "materials": [],
+      "test_names": [
+        "Game.Terrain.CompetingHorizons",
+        "Game.Runes.WellMassAndExit",
+        "Game.Runes.WellPhaseClock",
+        "Game.Levels.GravityTidalTears"
+      ],
+      "run_ids": [
+        "run-20261213-112618"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+        "Reference/Game/Source/Game/Levels/level-gates.json"
+      ],
+      "decisive": "92/92 RESULT=0; gravity well mass/exit/phase clock and tidal tear fixed-step decay separately verified.",
+      "applicability_boundaries": "Terra fixtures; not ported to SPF; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-TERRA-COSMIC",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fields/cosmic",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation via RuneMatrix",
+      "processes": [
+        "field_gravity_cosmic"
+      ],
+      "representations": [
+        "field_region"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Game.Terrain.StellarBulk",
+        "Game.Terrain.CatalogHorizon",
+        "Game.Runes.Physics.TimeStopAtHorizon"
+      ],
+      "run_ids": [
+        "run-20261212-224056"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+      ],
+      "decisive": "58/58; stellar bulk Copper star 1285366400 J nova 171863296 J; no duplicate deposit; automation only no PIE input proof.",
+      "applicability_boundaries": "Terra reference; not ported to SPF; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-TERRA-THERMAL-CHAIN",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fields+thermal chain",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "field_gravity_cosmic",
+        "thermal_conduction_contact"
+      ],
+      "representations": [
+        "field_region",
+        "rigid_body_material_state"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Terrain.StellarNeighbors",
+        "Game.Terrain.GradientSlice",
+        "Game.Terrain.HotLakeContact",
+        "Game.Terrain.ChipQuench",
+        "Game.Materials.ExpansionPair"
+      ],
+      "run_ids": [
+        "run-20261213-110028"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+      ],
+      "decisive": "75/75; 512736480 J conserved GradientSlice; ChipQuench debit=credit 13081.125 J; automation only no PIE performance claim.",
+      "applicability_boundaries": "Terra reference; not ported to SPF; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-TERRA-PHASE-MECHANICS",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Thermal phase mechanics",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "thermal_phase_transition_fusion",
+        "slice_plane_cut"
+      ],
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "materials": [
+        "Copper",
+        "Acacia"
+      ],
+      "test_names": [
+        "Game.Terrain.PhaseMechanics",
+        "Game.Materials.ThermalShock",
+        "Game.Levels.SliceMaterialMemory",
+        "Game.Terrain.CatalogRadiation"
+      ],
+      "run_ids": [
+        "run-20261213-105028"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+      ],
+      "decisive": "68/68; phase guard Copper/Acacia solid=0.000; SLICE rejects both, cuts after cooling; no liquid flow/gas transport tested.",
+      "applicability_boundaries": "Terra reference; liquid flow/gas transport not tested; not ported to SPF; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-WATER-2",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fluids/SPH coupling facade",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "sph_fluid_stepping",
+        "sph_liquid_rest_volume"
+      ],
+      "representations": [
+        "active_sph_patch",
+        "rest_volume"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.SphBoundaryNoLeak",
+        "Game.Water.SphMergedDensityVolumeWeighted",
+        "Game.Water.CouplingRhoSingleSource",
+        "Game.Water.CouplingWakeOnBody",
+        "Game.Water.CouplingWakeOnField",
+        "Game.Water.CouplingFreezeSphToVolume",
+        "Game.Water.CouplingBuoyancyStableAcrossMerge",
+        "Game.Water.SphResolutionBoundaryContinuity",
+        "Game.Water.CouplingSleepMergeInWorld"
+      ],
+      "run_ids": [
+        "run-20261203-190320",
+        "run-20261203-190445"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Runes/water-gates.json",
+        "Reference/Game/AGENTS.md"
+      ],
+      "decisive": "WATER-2 9 new tests + 19 regression green; coupling facade; later REST/SPH gates opened.",
+      "applicability_boundaries": "Water scope; superseded/extended by later LEDGER/STAB/SPH pressure blockers; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-WATER-2-STAB",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Fluids/REST sleep conservation",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "sph_liquid_rest_volume"
+      ],
+      "representations": [
+        "rest_volume"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Game.Water.SphBoundaryNoLeak",
+        "Game.Water.SphSleepFullPath"
+      ],
+      "run_ids": [
+        "run-20261204-142934"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Runes/water-gates.json",
+        "Reference/Game/AGENTS.md"
+      ],
+      "decisive": "29/29 RESULT=0; sleep drains grains into REST volume; global conservation Sum(particles)+(Vol1-Vol0)==Mass0; 512/512 slept.",
+      "applicability_boundaries": "Test-only reformulation at that commit; later known-red REST tests at de595b56; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-SLICE-GRAZE-1",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Solids/SLICE grazing/cap",
+      "status": "BLOCKED_ANTI_LOOP",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "slice_plane_cut"
+      ],
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "materials": [],
+      "test_names": [
+        "SLICE-GRAZE-1 52/54"
+      ],
+      "run_ids": [
+        "run-20261202-141549"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/archive/STATUS-2026-12-07.md",
+        "Reference/Game/Source/Game/Levels/level-gates.json"
+      ],
+      "decisive": "Root: cap sorted around cut point P outside thin part section -> self-crossing fan/inverted cap; fix moved to section centroid + graze fallback; one grazing cube tolerance failure remained and was stopped per anti-loop, later resolved in SLICE-GRAZE-2.",
+      "applicability_boundaries": "Historical attempt; superseded by SLICE-GRAZE-2 for code portion; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-FI2-CONTACT-OXIDATION",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Materials/contact oxidation",
+      "status": "PASS_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 GameEditor automation",
+      "processes": [
+        "combustion",
+        "thermal_conduction_contact"
+      ],
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "materials": [],
+      "test_names": [
+        "Game.Materials.ContactOxidation",
+        "Game.Materials.ContactGraph.HeatFlowsThroughActualContact"
+      ],
+      "run_ids": [
+        "reference: mat-gates.json / field-gates.json"
+      ],
+      "evidence_paths": [
+        "Reference/Game/Source/Game/Materials/field-gates.json",
+        "Reference/Game/Source/Game/Materials/mat-gates.json"
+      ],
+      "decisive": "Historical reference test entries for contact oxidation/heat graph; not ported to SPF.",
+      "applicability_boundaries": "Terra UE contact graph; not current SPF verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "HIST-FRACTURE-GC-CANDIDATES",
+      "kind": "HISTORICAL_TERRA_RESULT",
+      "subsystem": "Solids/fracture + PIE diagnostics",
+      "status": "HISTORICAL_OBSERVED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "configuration": "UE 5.8 / Chaos RHI-PIE diagnostics",
+      "processes": [
+        "fracture_geometry"
+      ],
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "materials": [],
+      "test_names": [
+        "PIE-CLAW-DIAG-20261130 observations",
+        "FragmentBound run-20261123-001333"
+      ],
+      "run_ids": [
+        "run-20261123-001333"
+      ],
+      "evidence_paths": [
+        "Reference/Game/docs/PIE-CLAW-DIAG-20261130.md",
+        "Reference/AGENTS.md"
+      ],
+      "decisive": "Runtime GC fragments pass flags but do not render/displace in RHI-PIE; candidates render data/scene proxy, ClusterGroupIndex holding leaves kinematic, crumble rootBroken not releasing dynamic particles; cut path owner decision = SLICE, GC for shatter only.",
+      "applicability_boundaries": "Historical source research; not ported to SPF; no SPF fracture verification.",
+      "transferable_to_spf": false
+    },
+    {
+      "id": "SPF-CATALOG-INTEGRITY",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Matter/material catalog",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Python 3.14 stdlib + standalone C++ CSV loader",
+      "representations": [
+        "material_catalog"
+      ],
+      "processes": [],
+      "materials": [],
+      "test_names": [
+        "Tests/test_catalog.py",
+        "Tests/test_experiment_oracle.py",
+        "spf_core_tests catalog_water_loaded"
+      ],
+      "run_ids": [
+        "2026-12-18T10:44:54.796838+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/catalog-integrity.json",
+        "Data/Materials/catalog-metadata.json",
+        "Tests/test_catalog.py"
+      ],
+      "decisive": "rows=5286 raw_rows=5286 unique_ids=5286 sha256=4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69; all rows paginated, fields compared to independent CSV reader, no silent loss.",
+      "applicability_boundaries": "Catalog data integrity and query behavior only; does not assert physical accuracy of source catalog values.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-CORE-TESTS",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermodynamics/material state (C++ core)",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Windows x64 MSVC 19.51 Release CMake C++17; spf_core_tests.exe",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_single_phase_heating",
+        "thermal_phase_transition_fusion",
+        "thermal_phase_transition_boiling"
+      ],
+      "materials": [
+        "Water",
+        "Copper",
+        "Granite",
+        "Quartz",
+        "Iron"
+      ],
+      "test_names": [
+        "water_freezes_to_263.15K_solid",
+        "water_melts_back_to_300K_liquid",
+        "freeze_melt_roundtrip_conserves_internal_energy",
+        "boiling_plateau_stays_liquid_at_373.15K",
+        "steam_heats_to_378.15K_gas",
+        "catalog_water_loaded",
+        "catalog_water_300K_plus_42170J_is_310K",
+        "catalog_water_fusion_plateau_270K_plus_10000J",
+        "catalog_water_freezes_and_energy_clamps",
+        "catalog_single_phase_Copper",
+        "catalog_single_phase_Granite",
+        "catalog_single_phase_Quartz",
+        "catalog_single_phase_Iron",
+        "catalog_copper_loaded",
+        "catalog_copper_fusion_plateau_partial",
+        "catalog_copper_liquid_after_full_fusion_and_no_boil_plateau"
+      ],
+      "run_ids": [
+        "2026-12-18T10:44:54.945922+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/cpp-core-tests.txt",
+        "Evidence/cpp-core-tests.json",
+        "Core/tests/test_thermal.cpp"
+      ],
+      "decisive": "passed=16 failed=0; ALL TESTS PASSED output in Evidence/cpp-core-tests.txt",
+      "applicability_boundaries": "Adapted MaterialProfile formulas with UE-independent types; source parity water invariants + catalog rows; not UE runtime verified.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-CORE-SELFTEST",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermodynamics/material state CLI self-test",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "spf-core.exe selftest --csv Data/Materials/materials.csv",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_single_phase_heating",
+        "thermal_phase_transition_fusion"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "catalog_water_loaded",
+        "water_single_phase_300K_plus_42170J_to_310K",
+        "water_fusion_plateau_270K_plus_10000J",
+        "water_freeze_melt_reversible"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:34.478249+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/cpp-core-selftest.json",
+        "Core/cli/main.cpp"
+      ],
+      "decisive": "passed=4 failed=0",
+      "applicability_boundaries": "Lumped thermal core self-test only; not a full physics validation.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-ORACLE-REPORT",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermodynamics / experiments vs independent oracle",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "compiled C++ core CLI vs independent double-precision Python closed-form oracle",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_single_phase_heating",
+        "thermal_phase_transition_fusion",
+        "thermal_phase_transition_boiling"
+      ],
+      "materials": [
+        "Copper",
+        "Granite",
+        "Quartz",
+        "Water"
+      ],
+      "test_names": [
+        "thermal_copper_single_phase",
+        "thermal_granite_single_phase",
+        "thermal_quartz_single_phase",
+        "thermal_water_single_phase",
+        "thermal_water_fusion_partial",
+        "thermal_water_melt_full",
+        "thermal_water_boiling_plateau",
+        "thermal_copper_fusion_partial",
+        "thermal_copper_melt_full"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:18.265217+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/oracle-experiments.json",
+        "Core/python/spf/oracle.py",
+        "Tests/test_experiment_oracle.py"
+      ],
+      "decisive": "experiments=9 verified=9; tolerances documented in oracle_check",
+      "applicability_boundaries": "Adapted lumped thermal algorithm only; independent oracle uses same documented contract/data mapping; not a claim for unimplemented processes.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EXP-WATER-FUSION",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermodynamics/phase transition experiment",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "isolated spf-core experiment + independent oracle",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_phase_transition_fusion"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "thermal_water_fusion_partial"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:18.265217+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/oracle-experiments.json",
+        "Data/Knowledge/experiments.json"
+      ],
+      "decisive": "T_after=273 K phase=Solid solid_fraction=0.990431845 energy_residual_J=0 oracle_pass=True",
+      "applicability_boundaries": "Catalog row values; adapted lumped thermal core; not UE runtime verification; decomposition/boiling omitted behavior documented.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EXP-WATER-MELT",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermodynamics/phase transition experiment",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "isolated spf-core experiment + independent oracle",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_phase_transition_fusion"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "thermal_water_melt_full"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:18.265217+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/oracle-experiments.json",
+        "Data/Knowledge/experiments.json"
+      ],
+      "decisive": "T_after=283.275787 K phase=Liquid solid_fraction=0 energy_residual_J=0 oracle_pass=True",
+      "applicability_boundaries": "Catalog row values; adapted lumped thermal core; not UE runtime verification; decomposition/boiling omitted behavior documented.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EXP-WATER-BOIL",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermodynamics/phase transition experiment",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "isolated spf-core experiment + independent oracle",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_phase_transition_boiling"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "thermal_water_boiling_plateau"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:18.265217+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/oracle-experiments.json",
+        "Data/Knowledge/experiments.json"
+      ],
+      "decisive": "T_after=373 K phase=Liquid solid_fraction=0 energy_residual_J=0 oracle_pass=True",
+      "applicability_boundaries": "Catalog row values; adapted lumped thermal core; not UE runtime verification; decomposition/boiling omitted behavior documented.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EXP-COPPER-MELT",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermodynamics/phase transition experiment",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "isolated spf-core experiment + independent oracle",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_phase_transition_fusion"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "thermal_copper_fusion_partial"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:18.265217+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/oracle-experiments.json",
+        "Data/Knowledge/experiments.json"
+      ],
+      "decisive": "T_after=1358 K phase=Solid solid_fraction=0.5 energy_residual_J=0 oracle_pass=True",
+      "applicability_boundaries": "Catalog row values; adapted lumped thermal core; not UE runtime verification; decomposition/boiling omitted behavior documented.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-MCP-PROTOCOL",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "MCP transport and tools",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Python 3.14 + mcp==1.30.0 stdio server; raw newline JSON-RPC + official SDK client",
+      "representations": [],
+      "processes": [],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_mcp_protocol.py",
+        "Tests/test_mcp_sdk_client.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:32.830128+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/mcp-protocol.json",
+        "Evidence/mcp-protocol-transcript.json",
+        "MCP/Server/server.py"
+      ],
+      "decisive": "steps=['initialize', 'notifications/initialized', 'tools/list', 'tools/call(multiple)', 'stdin EOF -> process exit'] exit_code=0 tool_count=21 required_tools_present=True",
+      "applicability_boundaries": "Protocol/tool roundtrip verified in raw/SDK and in real OpenCode Desktop CLI v2.4.5 independent session (see Evidence/opencode-client.json); not a GUI session and not a claim for other clients/versions. Tool baseline 18 preserved; current server exposes 21 tools including material_property_evaluate, material_property_list, physics_snapshot.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-ISOLATION",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Provenance/source isolation",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "git ls-tree/cat-file/rev-parse/status read-only + filesystem link check",
+      "representations": [],
+      "processes": [],
+      "materials": [],
+      "test_names": [
+        "Tools/verify_reference.py",
+        "Tools/verify_isolation.py",
+        "Tools/check_provenance.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:34.478249+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/isolation-check.json",
+        "Evidence/reference-verification.json",
+        "Evidence/isolation-baseline.json"
+      ],
+      "decisive": "ref_files_verified=898/898 symlinks=0 hardlinks=0 snapshot_tree_ok=True",
+      "applicability_boundaries": "Isolation/content verification only; parallel agents may legitimately change source HEAD/status.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-REPRESENTATION-PROTOTYPE",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Adaptive matter / representation mapping and physical residency prototype",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone C++17 policy prototype + independent Python region oracle; no UE/Chaos dependency",
+      "representations": [
+        "mechanical",
+        "collision",
+        "visual",
+        "thermal",
+        "physical_residency_policy"
+      ],
+      "processes": [
+        "representation_mapping_control",
+        "physical_residency_planning",
+        "dirty_volume_localization"
+      ],
+      "materials": [
+        "Copper",
+        "Granite",
+        "Water"
+      ],
+      "test_names": [
+        "stable_matter_identity_across_visual_lod_change",
+        "matter_survives_visual_removal_and_thermal_mapping",
+        "visual_lod_change_does_not_swap_physical_support_collider",
+        "predictive_physical_region_uses_velocity_and_prep_time",
+        "player_distance_only_baseline_misses_required_support",
+        "persistent_material_region_survives_visual_exit",
+        "budget_hard_cap_no_transient_overshoot_and_required_retained",
+        "dirty_volume_localization_and_deterministic_propagation",
+        "SPF-REP-INDEPENDENT-PYTHON-REGION-ORACLE"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:34.478249+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/representation-prototype.json",
+        "Evidence/representation-prototype-tests.txt",
+        "Core/tests/test_representation.cpp",
+        "Tests/test_representation_prototype.py"
+      ],
+      "decisive": "checks=True oracle=True visual_change_collider_mutations=0 peak_support=2/2 predictive_preloads_used=1 persistent_hash_stable=1 dirty_first_second=9/0 benchmark_us_per_tick=30.6722",
+      "applicability_boundaries": "Isolated policy/control prototype only; NOT a physics solver; NOT UE/Chaos runtime verification; Chaos collider-swap wake remains engine-level risk; TerraLab 40/45000 limits are project inputs; ~30 us/tick is synthetic C++ benchmark not RHI/FPS.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EXTERNAL-TECH-RESEARCH",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "External technology research / selective reuse registry",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Read-only web/GitHub/docs/license research on 2026-12-15; no external code/data copied; no commercial SDK connected",
+      "representations": [],
+      "processes": [],
+      "materials": [],
+      "test_names": [
+        "Tests/test_references.py",
+        "Tests/test_knowledge.py",
+        "Tests/test_mcp_protocol.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:04.986005+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/external-tech-research.json",
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md",
+        "SPF-REPRESENTATION-MAPPING.md",
+        "SPF-SOLVER-COUPLING.md",
+        "SPF-PHYSICAL-RESIDENCY.md",
+        "SPF-SPH-REFERENCE-PLAN.md",
+        "SPF-MATERIAL-FUNCTIONS.md",
+        "SPF-ADAPTIVE-INDICATORS.md"
+      ],
+      "decisive": "technologies=26 status_counts={'REFERENCE_ONLY': 21, 'ALREADY_IMPLEMENTED': 0, 'ADAPTATION_CANDIDATE': 2, 'REUSE_CANDIDATE': 0, 'PROTOTYPED': 3, 'VERIFIED': 0, 'REJECTED': 0} code_copied=False commercial_sdks_connected=False prototype=SPF-REP-1",
+      "applicability_boundaries": "Research/registry only; statuses are not blanket endorsements; licenses require owner/legal review before any reuse; GDC talk principles only; no SOFA/Genesis/AGX/PySPH/DualSPHysics/COMSOL/MOOSE/Newton/Noita code copied.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-REFERENCE-TOOLS",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "MCP/CLI external reference registry tools",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "MCP tools physics_reference_search / physics_reference_inspect + CLI reference search/inspect (category filter added)",
+      "representations": [],
+      "processes": [],
+      "materials": [],
+      "test_names": [
+        "Tests/test_references.py",
+        "Tests/test_mcp_protocol.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:34.478249+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/mcp-protocol.json",
+        "Core/python/spf/references.py",
+        "MCP/Server/server.py"
+      ],
+      "decisive": "physics_reference_search returns filtered/paginated registry; physics_reference_inspect returns full technology+obligations+prototype link; protocol smoke call verified",
+      "applicability_boundaries": "Read-only registry access; no external network calls or arbitrary shell/file access from MCP.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-UE-PLUGIN",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Unreal Engine plugin",
+      "status": "RUNTIME_VERIFIED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "UE 5.8 plugin source + isolated test project",
+      "representations": [
+        "material_catalog"
+      ],
+      "processes": [],
+      "materials": [],
+      "test_names": [
+        "Tools/build_ue_plugin.ps1"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:34.098891+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/ue-plugin.json",
+        "Evidence/ue-build-attempts.json",
+        "Unreal/Plugins/SangiusPhysics/SangiusPhysics.uplugin"
+      ],
+      "decisive": "level=RUNTIME_VERIFIED; thermal_solver_bridge=IMPLEMENTED_RUNTIME_VERIFIED_NATIVE_THERMAL_BRIDGE; automation_tests=IMPLEMENTED_AND_PASSED (catalog parity + thermal bridge parity 23/23); RUNTIME_VERIFIED in isolated SangiusPhysicsTest project: compiled plugin DLLs, UE editor/commandlet loaded both modules, catalog parity passed (5286 rows) and native canonical thermal bridge automation SangiusPhysics.ThermalBridge.Parity passed 23/23 parity scenarios; direct native API only, no Chaos/SPH/fields bridge, no packaged runtime, no editor panel",
+      "applicability_boundaries": "Catalog loader + canonical staged Core thermal bridge native API runtime-verified in isolated SangiusPhysicsTest nullrhi commandlet automation; no Chaos/SPH/fields bridge, no packaged runtime verification, no Blueprint invocation claim, no editor panel.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-MATERIAL-FUNCTIONS",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Material property-function evaluator (C++ + versioned JSON extension)",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone C++17 single evaluator + JSON schema 1.0 extension + independent Python oracle; CLI/MCP tools; catalog untouched",
+      "representations": [
+        "lumped_material_state",
+        "material_property_function"
+      ],
+      "processes": [
+        "constant_catalog_property",
+        "constant_property",
+        "tabulated_property",
+        "temperature_dependent_property",
+        "piecewise_property",
+        "phase_dependent_property",
+        "composition_dependent_property",
+        "damage_dependent_property"
+      ],
+      "materials": [
+        "Copper",
+        "Water"
+      ],
+      "test_names": [
+        "Tests/test_material_functions.py",
+        "Core/tests/test_property_functions.cpp"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:19.271654+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/material-functions.json",
+        "Evidence/property-functions-tests.txt",
+        "Data/MaterialFunctions/property_functions.json",
+        "Core/tests/test_property_functions.cpp",
+        "Core/python/spf/material_functions_oracle.py"
+      ],
+      "decisive": "cpp_passed=39 cpp_failed=0 extension_version=1.0.0 function_count=4 catalog_unchanged=True production_constant_oracle=True fixture_clamp_oracle=True fixture_composition_oracle=True",
+      "applicability_boundaries": "Core-verified single property evaluator only; production extension is catalog-derived constants/phase table; no invented temperature curves; synthetic families are Tests/fixtures only; no UE runtime or second physics engine claim; catalog 5286 rows/38 columns untouched.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-SPH-REFERENCE-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "SPH reference benchmark corpus and independent analytic oracles",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Python reference harness + Data/Reference/sph_reference_cases.json; no production SPH stepping or code changes",
+      "representations": [
+        "reference_benchmark_corpus"
+      ],
+      "processes": [
+        "sph_reference_benchmarks"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "two_particle_interaction",
+        "uniform_lattice",
+        "compressed_lattice",
+        "mixed_resolution_interface",
+        "free_expansion",
+        "hydrostatic_column",
+        "dam_break",
+        "solid_boundary_contact"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:19.336821+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/sph-reference.json",
+        "Data/Reference/sph_reference_cases.json",
+        "Core/python/spf/sph_reference.py",
+        "Tests/test_sph_reference.py"
+      ],
+      "decisive": "cases=8 passed=8 failed=0 production_sph_stepping=OFF code_changes_to_production_sph=False clears_blockers=[]",
+      "applicability_boundaries": "Reference/research corpus only; reduced 1D/invariant cases are labeled; not full 3D SPH validation; production SPH stepping remains OFF; SPH-PRESSURE-SI-1 BLOCKED and all Terra blockers/known-red REST tests preserved; no claim of resolving SPH-PRESSURE-ENERGY-1.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-SPH-PRESSURE-ENERGY-REFERENCE-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "SPH pressure-work/energy independent conservative reference solver and benchmark corpus",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Independent Python double-precision SI reference solver + predeclared 10-case corpus A-J; no production SPH/C++/Terra changes",
+      "representations": [
+        "reference_pressure_energy_corpus"
+      ],
+      "processes": [
+        "sph_pressure_energy_reference"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "A_two_particle_force_energy",
+        "B_uniform_periodic_lattice",
+        "C_compressed_acoustic_lattice",
+        "D_mixed_resolution_interface",
+        "E_closed_free_expansion",
+        "F_hydrostatic_column_reduced",
+        "G_dam_break_reduced_block",
+        "H_solid_boundary_contact",
+        "I_cfl_scheduler",
+        "J_validity_and_refusal",
+        "Tests/test_sph_pressure_energy.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:26.497832+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/sph-pressure-energy-reference.json",
+        "Data/Reference/sph_pressure_energy_cases.json",
+        "Core/python/spf/sph_pressure_energy.py",
+        "Core/python/spf/sph_pressure_energy_suite.py",
+        "SPF-SPH-PRESSURE-ENERGY-REFERENCE-1.md",
+        "Tests/test_sph_pressure_energy.py"
+      ],
+      "decisive": "cases=10 passed=10 failed=0 classification=RESEARCH_ONLY production_sph_stepping=OFF code_changes_to_production_sph=False clears_blockers=[]",
+      "applicability_boundaries": "RESEARCH_ONLY reference/reference run: fixed-H candidate vs legacy/common-H formulation comparison with predeclared tolerances; reduced hydrostatic/dam-break/contact fixtures labeled; mixed-resolution pressure continuity remains open; production SPH stepping OFF; SPH-PRESSURE-SI-1/ENERGY-1/CFL/resolution/REST/AM-03B blockers and known-red REST tests preserved; no production code change.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-SPH-MIXED-RESOLUTION-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "SPH mixed-resolution bounded reference selection (controls + two candidates) and safe uniform-patch policy",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Independent brute-force double-precision Python reference solver + predeclared spec; production SPH/Terra unchanged",
+      "representations": [
+        "mixed_resolution_reference_selection",
+        "uniform_patch_policy_reference"
+      ],
+      "processes": [
+        "sph_mixed_resolution_reference"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Tests/test_sph_mixed_resolution.py",
+        "CLI/MCP physics_test(suite=sph_mixed_resolution)"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:38.803369+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/sph-mixed-resolution.json",
+        "Data/Reference/sph_mixed_resolution_spec.json",
+        "Core/python/spf/sph_mixed_resolution.py",
+        "SPF-SPH-MIXED-RESOLUTION-1.md",
+        "Tests/test_sph_mixed_resolution.py"
+      ],
+      "decisive": "research_execution_status=PASS mixed_resolution_support=MIXED_RESOLUTION_UNSUPPORTED candidate_acceptance=None production_integration=NOT_STARTED_OFF production_sph_stepping=OFF clears_blockers=[] candidate_quality={'C1_symmetric_pair_support_conservative': 'FAIL', 'C2_uniform_patch_policy_fixed_h': 'PASS_UNIFORM_SCOPE_ONLY_MIXED_REFUSED'}",
+      "applicability_boundaries": "RESEARCH_ONLY bounded reference selection: controls R0/R1 and candidates C1/C2 compared on predeclared corpus; C1 conservative but fails declared mixed-interface density/pressure/spurious-acceleration thresholds; C2 uniform-patch policy explicitly refuses mixed-support interaction (PASS_UNIFORM_SCOPE_ONLY_MIXED_REFUSED); outcome MIXED_RESOLUTION_UNSUPPORTED + safe uniform-patch policy reference; production integration NOT_STARTED_OFF; production SPH/Terra unchanged; blockers preserved; brute-force performance not production speed/FPS; no self-accept.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-SPH-UNIFORM-PATCH-POLICY-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "SPH uniform-patch reference policy (state, kinematic interval forecast, atomic transition evaluator)",
+      "status": "VERIFIED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Pure deterministic Python reference evaluator + independent brute-force oracle comparison; no world mutation/production scheduler",
+      "representations": [
+        "uniform_patch_policy_reference"
+      ],
+      "processes": [
+        "sph_uniform_patch_policy_reference"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Tests/test_sph_uniform_patch_policy.py",
+        "CLI/MCP physics_test(suite=sph_uniform_patch_policy)"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:39.306881+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/sph-uniform-patch-policy.json",
+        "Data/Reference/sph_uniform_patch_policy_spec.json",
+        "Core/python/spf/sph_uniform_patch_policy.py",
+        "SPF-SPH-UNIFORM-PATCH-POLICY-1.md",
+        "Tests/test_sph_uniform_patch_policy.py"
+      ],
+      "decisive": "UNIFORM_PATCH_REFERENCE_POLICY=VERIFIED MIXED_RESOLUTION_SUPPORT=MIXED_RESOLUTION_UNSUPPORTED CANDIDATE_ACCEPTANCE=NONE_ACCEPTED PRODUCTION_INTEGRATION=NOT_STARTED_OFF PRODUCTION_SPH_STEPPING=OFF ACTUATOR_GRANT=NONE_IN_THIS_GATE automatic_actuator=False matrix_passed=14/14",
+      "applicability_boundaries": "Reference policy only (UNIFORM_PATCH_REFERENCE_POLICY=VERIFIED if all checks pass): physical resolution class derived from H_i=2r_i, patch ID ignored; strict compact-support overlap d<max(H_i,H_j); exact linear-velocity interval forecast for constant support and conservative upper-bound for declared linear H(t); fail-closed on insufficient/unsupported data; atomic transition refusal; split/merge exact M/P/L and separate pressure/energy jump with compensation_J=0 and safe_for_automatic_adaptation=false (no physical cutting/adaptation law). MIXED_RESOLUTION_SUPPORT=MIXED_RESOLUTION_UNSUPPORTED; CANDIDATE_ACCEPTANCE=NONE_ACCEPTED; PRODUCTION_INTEGRATION=NOT_STARTED_OFF; production SPH stepping OFF; local statuses not canonical SPF-SAR-2.0 enum; SAR migration PARTIAL/SAR_SCHEMA_MATCH not claimed; no actuator; no Game/SAR changes.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-MATTER-SEPARATION-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Reference SLICE partition of closed convex polyhedra + piecewise-homogeneous material/state transfer + technology scout",
+      "status": "VERIFIED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Pure Python double-precision reference convex half-space clipper + signed-tetrahedra mass/inertia + convex region intersections; no UE/Game/SAR dependency",
+      "representations": [
+        "convex_slice_reference",
+        "piecewise_material_regions"
+      ],
+      "processes": [
+        "matter_separation_reference"
+      ],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_matter_separation.py",
+        "CLI/MCP physics_test(suite=matter_separation)"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:43.614455+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/matter-separation.json",
+        "Data/Reference/matter_separation_spec.json",
+        "Core/python/spf/matter_separation.py",
+        "SPF-MATTER-SEPARATION-1.md",
+        "Tests/test_matter_separation.py",
+        "Tools/matter_separation_tech_probe.py"
+      ],
+      "decisive": "MATTER_SEPARATION_REFERENCE=VERIFIED GEOMETRY_SCOPE=CLOSED_CONVEX_POLYHEDRON_FLAT_PLANE_NO_KERF; homogeneous or piecewise-homogeneous convex volumetric regions MATERIAL_STATE_TRANSFER=VERIFIED_IN_DECLARED_SCOPE PHYSICAL_CUTTING_LAW=NOT_MODELED TECHNOLOGY_SCOUT=EXECUTED GENERAL_MESH_BACKEND=EXPERIMENTAL UE_SPEEDUP=NOT_MEASURED PRODUCTION_INTEGRATION=NOT_STARTED_OFF production_sph_stepping=OFF",
+      "applicability_boundaries": "Reference geometric partition only: closed convex polyhedron flat plane cut no kerf, homogeneous or piecewise-homogeneous convex regions, exact M/V/COM/full inertia/P/L/K/internal accounting, deterministic IDs/lineage, atomic refusals. Physical cutting law/heat/surface energy/kerf/plastic deformation NOT_MODELED; concave/multi-component explicitly unsupported in core with bounded probes only; technology scout executed with rational/component/signed-tetra probes; Manifold/CGAL/OpenVDB/Shewchuk code not installed/copied, license review recorded; no UE/Game/SAR/production integration; UE_SPEEDUP NOT_MEASURED; ACTUATOR_GRANT NONE_IN_THIS_GATE.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-SAR-CONTRACT-HARDENING-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Normative SPF <-> SAR v2.1 contract hardening (strict JSON, authority, locality/epoch, lifecycle, accounting/overcommit, mandatory admission, outputs) + independent semantic reference",
+      "status": "SPF_CONTRACT_HARDENED_LOCAL",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "JSON Schema Draft 2020-12 v2.1 + separate typed result schema + strict RFC-compatible JSON parser + independent deterministic Python reference state machine; contract-only no actuator",
+      "representations": [
+        "sar_wire_contract_v2_1",
+        "strict_json_domain",
+        "migration_packet_v2_1"
+      ],
+      "processes": [
+        "sar_contract_hardening_reference"
+      ],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Tests/test_sar_contract_hardening.py",
+        "CLI/MCP physics_test(suite=sar_contract_hardening)"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:04.982683+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/sar-contract-hardening.json",
+        "Integration/SAR/spf-sar-contract.v2.1.schema.json",
+        "Integration/SAR/spf-sar-operation-result.v2.1.schema.json",
+        "Integration/SAR/spf-sar-semantic-spec.v2.1.json",
+        "Integration/SAR/spf-sar-migration-packet.v2.1.json",
+        "Integration/SAR/v2.1/fixture-manifest.json",
+        "Integration/SAR/v2.1/behavioral-scenarios.json",
+        "Integration/SAR/v2.1/trace-matrix.json",
+        "SPF-SAR-CONTRACT-HARDENING-1.md",
+        "Tests/test_sar_contract_hardening.py",
+        "Tools/build_sar_contract_v21.py"
+      ],
+      "decisive": "status=SPF_CONTRACT_HARDENED_LOCAL contract_version=SPF-SAR-2.1 fixtures=50 behavioral=23/23 findings=['D-01', 'D-02', 'D-03', 'D-04', 'D-05', 'D-06', 'D-07', 'D-08', 'D-09', 'D-10', 'D-11', 'D-12', 'D-13', 'D-14'] legacy_v1_errors=2 migration=PASS sar_schema_match=False runtime_integration=False actuator_grant=NONE_IN_THIS_GATE",
+      "applicability_boundaries": "Contract-only local hardening in SPF: v1.0 and pinned v2.0 immutable; v2.1 explicit version with strict UTF-8 JSON parser, safe integer domain, trusted sender/authority/provider environment table, strict op->message_type, full locality/epoch and recovery, transaction ID replay/conflict, immutable terminal lifecycle, derived overcommit and truthful actual overcommit, mandatory wire refusal, MEMORY/MB only accounting, separate result schema and all outputs validated. SAR remediation remains SAR-owned; no SAR/Game/UE changes, no runtime trust/auth, no concurrency/crash guarantee, no actuator, no SAR_SCHEMA_MATCH claim; D-01..D-14 trace matrix/handoff provided.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-MATTER-SEPARATION-CORE-PORT-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "C++17 independent SPF core port of verified convex SLICE partition/reference ledger",
+      "status": "VERIFIED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone C++17 spf_core lib + JSON-lines native driver + native acceptance tests + Python differential parity harness/benchmark; no UE/Game/SAR dependency",
+      "representations": [
+        "convex_slice_cpp_core",
+        "piecewise_material_regions",
+        "reference_ledger"
+      ],
+      "processes": [
+        "matter_separation_cpp_core"
+      ],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "Core/tests/test_matter_separation.cpp",
+        "Tests/test_matter_separation_core_port.py",
+        "Tools/matter_separation_core_parity.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:49:07.956028+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/matter-separation-core-port.json",
+        "Evidence/matter-separation-core-benchmark-raw.json",
+        "Evidence/matter-separation-core-native-tests.txt",
+        "Evidence/matter-separation-core-debug-tests.txt",
+        "Data/Reference/matter_separation_core_port_spec.json",
+        "Data/Reference/matter_separation_core_corpus.json",
+        "Core/include/spf/MatterSeparation.h",
+        "Core/src/MatterSeparation.cpp",
+        "Core/cli/matter_separation_driver.cpp",
+        "Core/tests/test_matter_separation.cpp",
+        "Tools/build_matter_separation_core_corpus.py",
+        "Tools/matter_separation_core_parity.py",
+        "Tools/matter_separation_core_benchmark.py",
+        "Tools/run_matter_separation_core_gate.py",
+        "SPF-MATTER-SEPARATION-CORE-PORT-1.md"
+      ],
+      "decisive": "CORE_PORT=VERIFIED native_pass=72 debug_pass=72 parity=PASS cases=176 partition_ok=137 non_partition=39 mismatches=0 max_err_tol_ratio=0.49203696672606156 benchmark=MEASURED sanitizer=NOT_RUN",
+      "applicability_boundaries": "Standalone C++17 reference core port only: closed convex single-component polyhedra flat-plane cut no kerf + homogeneous/piecewise-homogeneous convex regions; Python reference remains independent oracle; exact IDs/lineage/ledger semantics; physical cutting law NOT_MODELED; compensation_J=0; sanitizer NOT_RUN (MSVC baseline); no UE/Game/SAR/production integration; UE_SPEEDUP=NOT_MEASURED; no actuator; reference spec unchanged; prior Uniform Patch gate unchanged.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-ELECTROSTATIC-REFERENCE-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic foundation Gate A: stationary point charges in vacuum/homogeneous linear isotropic dielectric",
+      "status": "VERIFIED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 fast path/driver; SI units; no UE/Game/SAR/production integration",
+      "representations": [
+        "electrostatic_point_charge_model"
+      ],
+      "processes": [
+        "electrostatic_potential_field_forces_energy_work"
+      ],
+      "materials": [],
+      "test_names": [
+        "Tests/test_electrostatics.py",
+        "Core/tests/test_electrostatics.cpp",
+        "Tools/run_electrostatics_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:55.798402+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-electrostatic-reference-1.json",
+        "Evidence/spf-electrostatic-benchmark-raw.json",
+        "Evidence/spf-electrostatic-corpus.json",
+        "Data/Reference/spf_electrostatic_reference_spec.json",
+        "SPF-ELECTROSTATIC-REFERENCE-1.md",
+        "Core/python/spf/electrostatics.py",
+        "Core/python/spf/electrostatics_suite.py",
+        "Core/include/spf/Electrostatics.h",
+        "Core/src/Electrostatics.cpp",
+        "Core/cli/electrostatics_driver.cpp",
+        "Core/tests/test_electrostatics.cpp"
+      ],
+      "decisive": "status=VERIFIED REFERENCE_VERIFIED_SCOPED=VERIFIED NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED parity_cases=40 mismatch=0 numeric_checks=162 max_error_to_tolerance=4.056474096376002e-06 negative_controls=12/12",
+      "applicability_boundaries": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED only for stationary point charges with separated noncoincident sources (> near_field_radius_m; explicit refusal, no clipping), vacuum or homogeneous linear isotropic positive epsilon_r, potential gauge phi(inf)=0; self-force/self-energy excluded; no conductors, surface redistribution, breakdown, ionization, radiation, nonlinear/anisotropic/inhomogeneous media or finite-size regularization; not full electromagnetism; no production/UE/Game/SAR integration; flags OFF/EXPERIMENTAL preserved.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-MAGNETOSTATIC-REFERENCE-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic foundation Gate B: far-field dipoles, closed polyline loops, weak linear induced dipole, linear inductance convention",
+      "status": "VERIFIED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 fast path/driver; SI units; separate capability matrix; no UE/Game/SAR/production integration",
+      "representations": [
+        "magnetostatic_dipole_loop_induced_model"
+      ],
+      "processes": [
+        "magnetostatic_fields_pair_forces_torques_energy_loops",
+        "weak_linear_induced_dipole",
+        "inductance_held_current_held_flux"
+      ],
+      "materials": [],
+      "test_names": [
+        "Tests/test_magnetostatics.py",
+        "Core/tests/test_magnetostatics.cpp",
+        "Tools/run_magnetostatic_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:51:04.233352+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-magnetostatic-reference-1.json",
+        "Evidence/spf-magnetostatic-benchmark-raw.json",
+        "Evidence/spf-magnetostatic-corpus.json",
+        "Evidence/spf-em-technology-scout.json",
+        "Data/Reference/spf_magnetostatic_reference_spec.json",
+        "SPF-MAGNETOSTATIC-REFERENCE-1.md",
+        "Core/python/spf/magnetostatics.py",
+        "Core/python/spf/magnetostatics_suite.py",
+        "Core/include/spf/Magnetostatics.h",
+        "Core/src/Magnetostatics.cpp",
+        "Core/cli/magnetostatics_driver.cpp",
+        "Core/tests/test_magnetostatics.cpp"
+      ],
+      "decisive": "status=VERIFIED REFERENCE_VERIFIED_SCOPED=VERIFIED NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED parity_cases=36 mismatch=0 numeric_checks=300 max_error_to_tolerance=1.6923735209876128e-12 negative_controls=15/15",
+      "applicability_boundaries": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED only per separate capability matrix: ideal point dipoles far-field only (r > near_field_radius_m and > 5*characteristic_size_m when size given); closed finite polyline wire loops analytic Biot-Savart with wire-radius refusal; single weak linear induced dipole in prescribed field with explicit chi/alpha and linear limit; linear inductance held-current/held-flux source convention; uniform magnetization/split probes reference-only. Finite magnets, nonlinear/hysteresis/saturation model, mutual induced moments, magnetic monopoles, blanket magnetic moment/field-energy conservation across cuts, electrodynamics and production cutting law are unsupported/NOT_MODELED; Magpylib comparison NOT_RUN (not installed); no production/UE/Game/SAR integration.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-DC-CIRCUIT-ELECTROTHERMAL-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic foundation Gate C: lumped DC circuit graph + Joule heating/thermal coupling",
+      "status": "VERIFIED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 dense MNA fast path/driver/native tests; explicit conductor fixtures; existing verified thermal API cumulative adapter and FThermalSession/ApplyThermalEnergy native coupling; no UE/Game/SAR/production integration",
+      "representations": [
+        "lumped_dc_circuit_graph",
+        "conductor_resistance_fixture",
+        "coupled_joule_thermal_ledger"
+      ],
+      "processes": [
+        "dc_mna_solve",
+        "joule_heating_to_thermal_api",
+        "variable_R_T_coupling",
+        "topology_sever_revision"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_circuits.py",
+        "Core/tests/test_circuit.cpp",
+        "Tools/run_circuit_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:51:09.289835+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-dc-circuit-electrothermal-1.json",
+        "Evidence/spf-dc-circuit-benchmark-raw.json",
+        "Evidence/spf-dc-circuit-corpus.json",
+        "Evidence/spf-em-technology-scout.json",
+        "Data/Reference/spf_dc_circuit_electrothermal_spec.json",
+        "SPF-DC-CIRCUIT-ELECTROTHERMAL-1.md",
+        "Core/python/spf/circuits.py",
+        "Core/python/spf/circuits_suite.py",
+        "Core/include/spf/Circuits.h",
+        "Core/src/Circuits.cpp",
+        "Core/cli/circuit_driver.cpp",
+        "Core/tests/test_circuit.cpp"
+      ],
+      "decisive": "status=VERIFIED REFERENCE_VERIFIED_SCOPED=VERIFIED NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED parity_cases=32 mismatch=0 numeric_checks=501 max_error_to_tolerance=7.098329028572428e-06 negative_controls=15/15",
+      "applicability_boundaries": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED only for bounded lumped DC graph of passive linear resistors and ideal DC voltage/current sources (explicit external authority, no finite source storage), dense MNA, one deterministic reference per independent component, KCL/KVL/power balance residuals, explicit rho_e/alpha fixtures only (catalogue elec is catalog class not SI; electrical properties UNKNOWN). Joule heat couples via explicit ledger to existing verified thermal API (C++ stateful FThermalSession/ApplyThermalEnergy native test; Python cumulative adapter over spf-core run_thermal), first-order staggered explicit step with stability index <=1 and valid-range refusal/no clamp, idempotent request journal/conflict/rollback, reference-only sever/revision. RLC/AC/full Maxwell/motors/arcs/semiconductors/breakdown/electrochemistry/spatial heat transport/soft thermal losses are excluded; optional RC transient deferred; ngspice comparator NOT_RUN (not installed); no production topology integration/cutting law.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EM-INDUCTION-REFERENCE-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic Pack 2 Gate E1: lumped induction, Faraday-Lenz/motional EMF, RL/coupled coils, variable-L energy ledger",
+      "status": "VERIFIED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 dense trapezoidal fast path/driver/native tests Release+Debug; SPD L(t), diagonal R>=0, prescribed external flux, staged Joule heat to existing thermal sinks; no UE/Game/SAR/production integration",
+      "representations": [
+        "lumped_induction_circuit",
+        "faraday_lenz_open_circuit"
+      ],
+      "processes": [
+        "induction_faraday_lenz",
+        "rl_step_decay",
+        "coupled_coils_trapezoidal",
+        "variable_L_mechanical_energy"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_induction.py",
+        "Core/tests/test_induction.cpp",
+        "Tools/run_induction_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:51:19.428656+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-em-induction-reference-1.json",
+        "Evidence/spf-em-induction-benchmark-raw.json",
+        "Evidence/spf-em-induction-corpus.json",
+        "Evidence/spf-em-pack2-preflight.json",
+        "Data/Reference/spf_em_induction_reference_spec.json",
+        "SPF-EM-INDUCTION-REFERENCE-1.md",
+        "Core/python/spf/induction.py",
+        "Core/python/spf/induction_suite.py",
+        "Core/include/spf/Induction.h",
+        "Core/src/Induction.cpp",
+        "Core/cli/induction_driver.cpp",
+        "Core/tests/test_induction.cpp"
+      ],
+      "decisive": "status=VERIFIED REFERENCE_VERIFIED_SCOPED=VERIFIED NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED parity_cases=52 valid=40 refusals=12 mismatch=0 numeric_checks=2277 max_error_to_tolerance=3.51753829584208e-07",
+      "applicability_boundaries": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED only for lumped linear quasistatic inductive circuits with SPD L(t), diagonal passive R>=0, prescribed flux linkage, implicit flux-linkage trapezoidal step and explicit energy ledger; Faraday-Lenz/open-circuit EMF and motional sliding/rotating contour analytic; coupled coils full symmetric eigen validation; lossless R=0 no fictitious dissipation; variable-L prescribed-motion/external-flux split; staged thermal heat once per request with existing thermal sink and atomic rollback; revision/idempotency/conflict/stale; no spatial Maxwell/eddy/hysteresis/free mechanical dynamics (E2 deferred); ngspice comparator NOT_RUN (not installed); no production/UE/Game/SAR integration.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EM-ELECTROMECHANICAL-COUPLING-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic Pack 2 Gate E2: single-loop/one-coordinate reversible motor-generator coupling, prescribed/free RK4, energy/momentum/thermal",
+      "status": "VERIFIED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 Release/Debug RK4 fast path/driver/native tests; rotation sinusoidal flux/reluctance and translation linear flux/inductance; free/prescribed modes; staged thermal sink; no UE/Game/SAR/production integration",
+      "representations": [
+        "lumped_electromechanical_coupling"
+      ],
+      "processes": [
+        "motor_generator_electromechanical_coupling",
+        "prescribed_open_circuit_emf"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_electromechanical.py",
+        "Core/tests/test_electromechanical.cpp",
+        "Tools/run_electromechanical_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:51:31.638361+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-em-electromechanical-coupling-1.json",
+        "Evidence/spf-em-electromechanical-benchmark-raw.json",
+        "Evidence/spf-em-electromechanical-corpus.json",
+        "Evidence/spf-em-induction-reference-1.json",
+        "Data/Reference/spf_em_electromechanical_coupling_spec.json",
+        "SPF-EM-ELECTROMECHANICAL-COUPLING-1.md",
+        "Core/python/spf/electromechanical.py",
+        "Core/python/spf/electromechanical_suite.py",
+        "Core/include/spf/Electromechanical.h",
+        "Core/src/Electromechanical.cpp",
+        "Core/cli/electromechanical_driver.cpp",
+        "Core/tests/test_electromechanical.cpp"
+      ],
+      "decisive": "status=VERIFIED REFERENCE_VERIFIED_SCOPED=VERIFIED NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED parity_cases=52 mismatch=0 numeric_checks=9220 max_error_to_tolerance=0.0",
+      "applicability_boundaries": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED only for bounded single lumped electrical loop coupled to one mechanical coordinate (rotation sinusoidal flux/reluctance or translation linear flux/inductance), free RK4 rotor/slider or prescribed constant-speed trajectory, explicit static external field reservoir/anchored holder reaction, finite inertia/mass, bounds/speed/dt/L refusals, energy ledger W_source+external_mechanical_work_input=Delta Wmag+Delta K+Q_coil+Q_load compensation 0, staged thermal coil heat once with existing verified thermal sink and load heat separate, replay/conflict/stale/atomic rollback; arbitrary machines/gears/field mesh/saturation/hysteresis/finite battery/spatial Maxwell/eddy/radiation excluded; ngspice NOT_RUN; no production/UE/Game/SAR integration.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EM-EDDY-CURRENT-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic bounded engineering gate SPF-EM-EDDY-CURRENT-1: lumped single shorted loop, exact exponential EMF step, induction heating/braking, energy/thermal staging",
+      "status": "VERIFIED_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 Release/Debug exact exponential kernel/driver/native tests; constant L>0, R_coil/R_load>=0; prescribed time flux or prescribed motion; existing verified thermal sink; no UE/Game/SAR/production integration",
+      "representations": [
+        "lumped_shorted_loop_eddy_current",
+        "induction_heating_braking"
+      ],
+      "processes": [
+        "lumped_eddy_current_exact_step",
+        "induction_heating_braking_energy_ledger",
+        "thermal_sink_joule_staging"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_eddy_current.py",
+        "Core/tests/test_eddy_current.cpp",
+        "Tools/run_eddy_current_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:52:06.088223+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-em-eddy-current-1.json",
+        "Evidence/spf-em-eddy-current-benchmark-raw.json",
+        "Evidence/spf-em-eddy-current-corpus.json",
+        "Evidence/spf-em-eddy-current-preflight.json",
+        "Evidence/spf-em-eddy-current-evidence-manifest.json",
+        "Data/Reference/spf_em_eddy_current_spec.json",
+        "SPF-EM-EDDY-CURRENT-1.md",
+        "Core/python/spf/eddy_current.py",
+        "Core/python/spf/eddy_current_suite.py",
+        "Core/include/spf/EddyCurrent.h",
+        "Core/src/EddyCurrent.cpp",
+        "Core/cli/eddy_current_driver.cpp",
+        "Core/tests/test_eddy_current.cpp"
+      ],
+      "decisive": "status=VERIFIED LUMPED_EDDY_CURRENT_REFERENCE=VERIFIED_SCOPED LUMPED_EDDY_CURRENT_NATIVE_PARITY=VERIFIED_SCOPED INDUCTION_HEATING_BRAKING=VERIFIED_LUMPED_SCOPE SPATIAL_EDDY_CURRENT=NOT_MODELED parity_cases=52 mismatch=0 numeric_checks=8018 max_error_to_tolerance=0.0",
+      "applicability_boundaries": "VERIFIED_SCOPED lumped shorted-loop only: constant L>0, R_coil>=0 plus optional separate R_load>=0, prescribed flux constant/ramp/sinusoid or prescribed constant-speed translation/rotation with explicit lambda_ext(q), exact exponential piecewise-constant-EMF step, Q_coil staged once to existing verified thermal sink and Q_load separate, energy ledger compensation 0, replay/conflict/stale/atomic rollback; free coordinate delegated to existing verified E2; spatial eddy/plate/FEM/skin-depth/proximity/nonlinear material/R(T) feedback/finite battery excluded; SPATIAL_EDDY_CURRENT=NOT_MODELED; no production/UE/Game/SAR integration, no broad overall eddy-current physics PASS; ngspice NOT_RUN_NOT_INSTALLED.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EM-FINITE-MAGNET-REFERENCE-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic Pack 3 Gate A: bounded uniform prescribed finite cylinder/cuboid magnets field + fixed-M pair energy/force/torque",
+      "status": "VERIFIED_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 Release/Debug deterministic GL surface-charge quadrature kernel/driver/native tests and in-process bench; explicit proper pose; fixed prescribed-M only; no UE/Game/SAR/production integration",
+      "representations": [
+        "finite_uniform_prescribed_magnet_field",
+        "fixed_magnet_pair_interaction_energy_force_torque"
+      ],
+      "processes": [
+        "finite_magnet_field_query",
+        "finite_magnet_pair_interaction",
+        "pack3_remediation_diagnostics"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_finite_magnet.py",
+        "Tests/test_pack3_remediation.py",
+        "Core/tests/test_finite_magnet.cpp",
+        "Tools/run_finite_magnet_gate.py",
+        "Tools/run_pack3_remediation_diag.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:52:53.063250+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-em-finite-magnet-reference-1.json",
+        "Evidence/spf-em-finite-magnet-benchmark-raw.json",
+        "Evidence/spf-em-finite-magnet-corpus.json",
+        "Evidence/spf-em-pack3-preflight.json",
+        "Evidence/spf-em-pack3-evidence-manifest.json",
+        "Evidence/spf-em-pack3-remediation-diagnostic.json",
+        "Data/Reference/spf_em_finite_magnet_spec.json",
+        "SPF-EM-FINITE-MAGNET-REFERENCE-1.md",
+        "Core/python/spf/finite_magnet.py",
+        "Core/python/spf/finite_magnet_suite.py",
+        "Core/include/spf/FiniteMagnet.h",
+        "Core/src/FiniteMagnet.cpp",
+        "Core/cli/finite_magnet_driver.cpp",
+        "Core/tests/test_finite_magnet.cpp"
+      ],
+      "decisive": "status=VERIFIED FINITE_MAGNET_FIELD_REFERENCE=VERIFIED_SCOPED FINITE_MAGNET_FIELD_NATIVE_PARITY=VERIFIED_SCOPED FINITE_MAGNET_PAIR_FORCE_TORQUE_ENERGY=VERIFIED_SCOPED INDUCED_RESPONSE=NOT_MODELED_SEPARATE_GATE_B parity_cases=52 mismatch=0 numeric_checks=628 max_error_to_tolerance=1.2402200478721749e-05",
+      "applicability_boundaries": "VERIFIED_SCOPED field + fixed prescribed-M pair energy/force/torque only for uniform cylinder/cuboid magnets in vacuum with explicit dimensions/M/pose; equivalent surface magnetic-charge quadrature (no physical monopoles), near-boundary band refused, conservative bounding-sphere separated pair domain, action-reaction/torque balance and energy finite differences; interior away boundary B=mu0(H+M), exterior B=mu0H; self energy/holder work separated; cut/state transfer refused; forced near-contact refused; no far-field switch/conservative error bound NOT_PROVEN; induced material response/demagnetization/hysteresis NOT_MODELED separate Gate B; Magpylib NOT_RUN_NOT_INSTALLED; no production/UE/Game/SAR integration.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic Pack 3 Gate B: bounded scalar reversible linear/tanh and passive play-stop hysteresis material response with explicit N/V/fixed-T fixture",
+      "status": "VERIFIED_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 Release/Debug scalar constitutive kernel/driver/native tests and in-process bench; explicit fixed-T parameter fixtures; existing verified thermal sink staging Python-only state orchestration; no catalog/Curie/vector/FEM/production integration",
+      "representations": [
+        "reversible_scalar_magnetic_material",
+        "passive_play_hysteresis_material_state"
+      ],
+      "processes": [
+        "reversible_linear_tanh_demag_solve",
+        "passive_play_stop_hysteresis_energy_dissipation",
+        "thermal_staging_hysteresis_dissipation"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_magnetic_materials.py",
+        "Core/tests/test_magnetic_materials.cpp",
+        "Tools/run_magnetic_materials_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:53:38.983690+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-em-magnetic-material-response-1.json",
+        "Evidence/spf-em-magnetic-material-response-benchmark-raw.json",
+        "Evidence/spf-em-magnetic-material-response-corpus.json",
+        "Data/Reference/spf_em_magnetic_material_response_spec.json",
+        "SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1.md",
+        "Core/python/spf/magnetic_materials.py",
+        "Core/python/spf/magnetic_materials_suite.py",
+        "Core/include/spf/MagneticMaterials.h",
+        "Core/src/MagneticMaterials.cpp",
+        "Core/cli/magnetic_materials_driver.cpp",
+        "Core/tests/test_magnetic_materials.cpp"
+      ],
+      "decisive": "status=VERIFIED REVERSIBLE_MAGNETIC_MATERIAL_RESPONSE=VERIFIED_SCOPED PASSIVE_PLAY_HYSTERESIS=VERIFIED_SCOPED MAGNETIC_MATERIAL_NATIVE_PARITY=VERIFIED_SCOPED parity_cases=52 mismatch=0 numeric_checks=2778 max_error_to_tolerance=2.1253456877532417e-09",
+      "applicability_boundaries": "VERIFIED_SCOPED scalar/collinear homogeneous material with explicit N in [0,1], V>0, H_int=H_applied-N*M, B=mu0(H_int+M), reversible linear/tanh and passive Prandtl-Ishlinskii stop/play hysteresis with exact stored energy 0.5mu0 sum w y^2, demag energy 0.5mu0 N M^2, nonnegative dissipation mu0 sum w r |dy|, implicit monotone demag solve, energy/work/cycle H_int dB accounting compensation 0, thermal heat staged once to existing verified thermal sink/replay/conflict/stale/rollback; fixed explicit temperature range only; catalog magnetic parameters unknown/refused; Curie/temperature-dependent free energy/magnetocaloric NOT_MODELED; vector/domain/micromagnetic/FEM NOT_IMPLEMENTED; finite magnet coupling/cut/state transfer refused; Jiles-Atherton/Preisach fitting NOT_ADOPTED; no production/UE/Game/SAR integration.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EM-RLC-DYNAMICS-REFERENCE-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic Pack 4 Gate A: bounded series RC/RL/RLC lumped transients with exact event splitting, independent work/heat ledger, lossless LC, Python state/thermal staging",
+      "status": "VERIFIED_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 Release/Debug numeric kernel/driver/tests/bench; Python-only state journal + existing verified thermal sink staging; no arbitrary topology/MNA/DAE/switches/spatial Maxwell/production integration",
+      "representations": [
+        "lumped_rc_rl_rlc_transient"
+      ],
+      "processes": [
+        "rc_charge_discharge",
+        "rl_step_decay",
+        "series_rlc_transient",
+        "lossless_lc_exchange",
+        "resistive_joule_heat"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_rlc.py",
+        "Core/tests/test_rlc.cpp",
+        "Tools/run_rlc_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:54:38.083246+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-em-rlc-dynamics-1.json",
+        "Evidence/spf-em-rlc-dynamics-benchmark-raw.json",
+        "Evidence/spf-em-rlc-dynamics-corpus.json",
+        "Data/Reference/spf_em_rlc_dynamics_spec.json",
+        "SPF-EM-RLC-DYNAMICS-REFERENCE-1.md",
+        "Core/python/spf/rlc.py",
+        "Core/python/spf/rlc_suite.py",
+        "Core/include/spf/RLC.h",
+        "Core/src/RLC.cpp",
+        "Core/cli/rlc_driver.cpp",
+        "Core/cli/rlc_bench.cpp",
+        "Core/tests/test_rlc.cpp"
+      ],
+      "decisive": "status=VERIFIED RLC_REFERENCE=VERIFIED_SCOPED RLC_NATIVE_PARITY=VERIFIED_SCOPED RLC_THERMAL_JOURNAL=VERIFIED_SCOPED_PYTHON RLC_NATIVE_TRANSACTION_PARITY=NOT_CLAIMED parity_cases=52 mismatch=0 numeric_checks=2760 max_error_to_tolerance=0.0",
+      "applicability_boundaries": "VERIFIED_SCOPED bounded single-source lumped series RC/RL/RLC with prescribed piecewise-constant voltage source exact event split, q [C], i [A], flux L*i, exact 2x2/monomial matrix transitions, R=0 lossless exact Q=0, independent W_source/Q integrals and coil/load split, residual checked compensation 0, Python-only state journal/replay/conflict/stale/atomic thermal failure rollback and existing verified thermal sink staging; RLC_NATIVE_TRANSACTION_PARITY NOT_CLAIMED; arbitrary MNA/DAE/switches/semiconductors/topology jumps/spatial Maxwell not modeled; ngspice NOT_RUN_NOT_INSTALLED; no production/UE/Game/SAR integration.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-EM-FINITE-ENERGY-STORAGE-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Electromagnetic Pack 4 Gate B: bounded discharge-only finite energy reservoir coupled to resistor/RC/RL/RLC, exact depletion event split/atomic rollback, Python state journal/thermal",
+      "status": "VERIFIED_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 Release/Debug numeric kernel/driver/tests/bench; Python-only state journal + existing verified thermal sink staging; no battery chemistry/SoC/recharge/E2 motor coupling; no production/UE/Game/SAR integration",
+      "representations": [
+        "finite_discharge_only_energy_reservoir",
+        "gate_a_series_rc_rl_rlc_load"
+      ],
+      "processes": [
+        "finite_reservoir_resistor_discharge",
+        "finite_reservoir_rc_rl_rlc_coupling",
+        "depletion_event_split_or_atomic_rollback",
+        "source_internal_joule_heat"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_finite_storage.py",
+        "Core/tests/test_finite_storage.cpp",
+        "Tools/run_finite_storage_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:55:46.215059+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-em-finite-energy-storage-1.json",
+        "Evidence/spf-em-finite-energy-storage-benchmark-raw.json",
+        "Evidence/spf-em-finite-energy-storage-corpus.json",
+        "Data/Reference/spf_em_finite_energy_storage_spec.json",
+        "SPF-EM-FINITE-ENERGY-STORAGE-1.md",
+        "Core/python/spf/finite_storage.py",
+        "Core/python/spf/finite_storage_suite.py",
+        "Core/include/spf/FiniteStorage.h",
+        "Core/src/FiniteStorage.cpp",
+        "Core/cli/finite_storage_driver.cpp",
+        "Core/cli/finite_storage_bench.cpp",
+        "Core/tests/test_finite_storage.cpp"
+      ],
+      "decisive": "status=VERIFIED FINITE_ENERGY_STORAGE_REFERENCE=VERIFIED_SCOPED FINITE_ENERGY_STORAGE_NATIVE_PARITY=VERIFIED_SCOPED FINITE_ENERGY_STORAGE_STATE_JOURNAL=VERIFIED_SCOPED_PYTHON FINITE_ENERGY_STORAGE_NATIVE_TRANSACTION_PARITY=NOT_CLAIMED parity_cases=52 mismatch=0 numeric_checks=2221 max_error_to_tolerance=0.0",
+      "applicability_boundaries": "VERIFIED_SCOPED bounded discharge-only finite electrical reservoir E_available/E_capacity, constant V_oc + R_int, i_max/P_terminal limits, coupled resistor/RC/RL/RLC; exact resistor depletion event split with terminal zero state or atomic rollback refusal with admissible bound; RC/RL/RLC and RLC overdamped/critical zero-initial only; no free clamp; full closed ledger delta E_res + delta U + Q_internal + Q_coil + Q_load=0 terminal work not double counted compensation 0; Python-only state journal/thermal sink Q_internal staged once; battery chemistry/SoC/recharge/E2 motor coupling NOT_RUN or refused; native transaction parity NOT_CLAIMED; ngspice NOT_RUN_NOT_INSTALLED; no production/UE/Game/SAR integration.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-SPATIAL-THERMAL-CONDUCTION-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Pack 5-7 Gate A: bounded finite control-volume thermal conduction graph (1D slab/small orthogonal 2D), symmetric conductance edges, flux/temp/Dirichlet external reservoir ledger, existing verified enthalpy/phase model, Python state journal",
+      "status": "VERIFIED_SCOPED",
+      "source_commit": "d737d47a310926d629fcc4bb116c65addcd1e052",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 Release/Debug typed kernel/driver/tests/bench; explicit constant-C fixture or existing verified enthalpy/phase model; Python-only state journal/topology revision; no arbitrary FEM/CFD/mixed SPH/production/UE integration",
+      "representations": [
+        "finite_control_volume_thermal_graph"
+      ],
+      "processes": [
+        "thermal_conduction_edges",
+        "insulated_flux_prescribed_temperature_dirichlet_boundaries",
+        "phase_enthalpy_plateau"
+      ],
+      "materials": [
+        "Copper",
+        "Water"
+      ],
+      "test_names": [
+        "Tests/test_spatial_thermal.py",
+        "Core/tests/test_spatial_thermal.cpp",
+        "Tools/run_spatial_thermal_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:57:36.623565+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-spatial-thermal-conduction-1.json",
+        "Evidence/spf-spatial-thermal-conduction-benchmark-raw.json",
+        "Evidence/spf-spatial-thermal-conduction-corpus.json",
+        "Data/Reference/spf_spatial_thermal_conduction_spec.json",
+        "SPF-SPATIAL-THERMAL-CONDUCTION-1.md",
+        "Core/python/spf/spatial_thermal.py",
+        "Core/python/spf/spatial_thermal_suite.py",
+        "Core/include/spf/SpatialThermal.h",
+        "Core/src/SpatialThermal.cpp",
+        "Core/cli/spatial_thermal_driver.cpp",
+        "Core/cli/spatial_thermal_bench.cpp",
+        "Core/tests/test_spatial_thermal.cpp"
+      ],
+      "decisive": "status=VERIFIED SPATIAL_THERMAL_CONDUCTION_REFERENCE=VERIFIED_SCOPED SPATIAL_THERMAL_CONDUCTION_NATIVE_PARITY=VERIFIED_SCOPED THERMAL_GRAPH_STATE_JOURNAL=VERIFIED_SCOPED_PYTHON parity_cases=52 mismatch=0 numeric_checks=1012 max_error_to_tolerance=0.004233284430070357",
+      "applicability_boundaries": "VERIFIED_SCOPED bounded finite control-volume graph only (1D slab/small orthogonal 2D examples, not arbitrary FEM/CFD); explicit symmetric conductance edges via explicit G or series half-cell geometry/contact/k; zero G insulated; constant-C explicit fixture or existing verified thermal enthalpy/phase model (no duplicated latent heat; clamp/out-of-range refused); flux/prescribed-temperature/Dirichlet external reservoir ledger source once residual checked compensation 0; conservative explicit substep stability estimate/auto substeps/budget refusal; Python-only state journal/topology revision/rollback; homogeneous conservative split guard only; mixed-resolution SPH MIXED_RESOLUTION_UNSUPPORTED; no production/UE/Game/SAR integration.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Pack 5-7 Gate B: native typed stateful facade/coupled finite-source E2 slider/thermal staging/snapshots/hysteresis/RLC/conduction transactions",
+      "status": "VERIFIED_SCOPED",
+      "source_commit": "37e777aeda037f182b985b2f0f29a46fe9edd7f3",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone Python reference + MSVC C++17 Release/Debug native stateful facade; no production/UE/Game/SAR integration",
+      "representations": [
+        "native_stateful_transaction"
+      ],
+      "processes": [
+        "prepare_commit_abort_transaction",
+        "coupled_finite_source_e2_slider",
+        "thermal_joule_staging",
+        "snapshot_roundtrip_restart"
+      ],
+      "materials": [
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_stateful_facade.py",
+        "Core/tests/test_stateful_facade.cpp",
+        "Tools/run_stateful_facade_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T09:08:14.745690+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-coupled-native-state-transactions-1.json",
+        "Evidence/spf-coupled-native-state-transactions-benchmark-raw.json",
+        "Evidence/spf-coupled-native-state-transactions-corpus.json",
+        "Data/Reference/spf_coupled_native_state_transactions_spec.json",
+        "SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1.md"
+      ],
+      "decisive": "native stateful facade and coupled finite-source E2 slider parity scoped verified; snapshot roundtrip/restart; no production/UE/Game/SAR",
+      "applicability_boundaries": "Bounded facade/conduction constant-C native transaction/coupled translational reluctance slider only; verified-material conduction native stateful NOT_CLAIMED; prescribed external field closed NOT_CLAIMED; Chaos inertia mismatch documented contract only; no production/UE/Game/SAR.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-INTEGRATION-READINESS-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Pack 5-7 Gate C: public C++17 consumer/CMake install-export, state/snapshot contracts, TerraLab handoff, boundaries, performance extract, archive/verify freeze",
+      "status": "VERIFIED",
+      "source_commit": "7b8a8d79edf616a963dea2d266817f728838c3b2",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone SPF public C++17 spf::core consumer (MSVC Release+Debug), Python reference/tests, no UE/Game/SAR runtime integration",
+      "representations": [
+        "native_stateful_transaction",
+        "spf_state_v1_snapshot"
+      ],
+      "processes": [
+        "public_cmake_consumer",
+        "state_transaction_contract",
+        "archive_reproducibility",
+        "terralab_handoff"
+      ],
+      "materials": [
+        "Copper",
+        "Water"
+      ],
+      "test_names": [
+        "Tests/test_integration_readiness.py",
+        "Core/tests/test_integration_contract.cpp",
+        "Integration/TerraLab/consumer/main.cpp",
+        "Tools/run_integration_readiness_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:21:53.966939+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-integration-readiness-1.json",
+        "Evidence/spf-integration-readiness-consumer-benchmark-raw.json",
+        "Evidence/spf-integration-readiness-gate-c-preflight.json",
+        "Integration/TerraLab/manifest.json",
+        "SPF-INTEGRATION-READINESS-1.md"
+      ],
+      "decisive": "public consumer Release/Debug 28/28 each; native Release 438 unique (Debug 366 separate); ASan contract+consumer PASS, UBSan NOT_RUN exact link mismatch; archive twice + offline consumer build PASS; local candidate ready pending independent review; no production/UE/Game/SAR integration",
+      "applicability_boundaries": "Frozen Gate C handoff only; native constant-C conduction transaction; verified-material native stateful NOT_CLAIMED; external field closed REFUSED; Chaos inertia documented open; SAR 10 decisions unresolved/no v2.2/no actuator; no live integration; independent review PENDING.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-UE-RUNTIME-VALIDATION-1-RUNTIME",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "SPF-UE-RUNTIME-VALIDATION-1 R1 real UE 5.8.4 / D3D12 isolated runtime validation (PARTIAL scoped)",
+      "status": "PARTIAL_RUNTIME_VERIFIED_SCOPED",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Isolated disposable SPF-UE-Lab host (owner slot allocated); real UE 5.8.4 Development Editor build, staged canonical SPF Core exact-byte adapter via spf::ComputeCut/ValidateProposal, 4/4 NullRHI automation, real D3D12 windowed game run on RTX 3060 5944MB, collision/Chaos simulation, 5+30 benchmarks, 600-cycle stability; no production integration",
+      "representations": [
+        "ue_spf_matter_lab_adapter",
+        "procedural_mesh_convex_collision",
+        "real_d3d12_interactive_demo"
+      ],
+      "processes": [
+        "matter_separation_cut_ue_runtime"
+      ],
+      "materials": [
+        "Water",
+        "Copper",
+        "Granite",
+        "Quartz"
+      ],
+      "test_names": [
+        "SangiusPhysics.Lab.CoreIdentity",
+        "SangiusPhysics.Lab.CubeCutParity",
+        "SangiusPhysics.Lab.PiecewiseRigidRepeated",
+        "SangiusPhysics.Lab.NegativeControls",
+        "Tests/test_spf_ue_runtime_validation_runtime.py"
+      ],
+      "run_ids": [
+        "2026-12-16T05:09:04.407622+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-ue-runtime-validation-1-runtime.json",
+        "Evidence/spf-ue-runtime-validation-benchmark-raw.json",
+        "Evidence/spf-ue-runtime-validation-runtime-manifest.json",
+        "Evidence/ue-runtime-validation-automation-5.log",
+        "Evidence/ue-runtime-validation-rhi-game-4.log",
+        "Evidence/ue-runtime-validation-rhi-negcollision.log",
+        "Evidence/ue-runtime-validation-rhi-bench.log",
+        "Evidence/ue-runtime-validation-rhi-stability.log",
+        "Evidence/ue-runtime-validation-before.png",
+        "Evidence/ue-runtime-validation-after-cut.png",
+        "SPF-UE-RUNTIME-VALIDATION-1-RUNTIME.md",
+        "SPF-UE-RUNTIME-VALIDATION-1-R0-RATIFICATION.md",
+        "Unreal/SPF-UE-Lab/docs/HOST-BUILD-AND-RUN.md",
+        "Tests/test_spf_ue_runtime_validation_runtime.py"
+      ],
+      "decisive": "status=PARTIAL_RUNTIME_VERIFIED_SCOPED overall=PARTIAL_RUNTIME_VERIFIED_SCOPED UE_CORE_RUNTIME_VERIFIED_SCOPED=NOT_AWARDED_PARTIAL_SCOPE UE_BUILD=PASS UE_REAL_RHI_RUN=PASS UE_COLLISION=PASS UE_MATERIAL_INVARIANTS=PARTIAL UE_STABILITY=PASS UE_OPTIONAL_BACKEND=NOT_RUN UE_PACKAGE=NOT_RUN",
+      "applicability_boundaries": "PARTIAL_RUNTIME_VERIFIED_SCOPED only (not UE_CORE_RUNTIME_VERIFIED_SCOPED): real UE 5.8.4 D3D12 run and collision/sim/mass/COM readback work, but exact full inertia tensor handoff via public Chaos API is unavailable/measured mismatch, full in-UE free-motion conservation readback and complete performance telemetry not measured; optional backend UE integration, thermal, SPH diagnostic, uniform patch, package, UE adapter sanitizer remain NOT_RUN; owner ratification PENDING; no production integration/SPH stepping/SAR actuator; GENERAL_MESH_BACKEND=EXPERIMENTAL, PHYSICAL_CUTTING_LAW=NOT_MODELED, UE_SPEEDUP=NOT_MEASURED, SAR_SCHEMA_MATCH=false, SAR_migration=PARTIAL, runtime_integration=false, ACTUATOR_GRANT=NONE_IN_THIS_GATE, automatic_actuator=false; Game/SAR/WMS read-only untouched.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-UE-RUNTIME-VALIDATION-1-R0-R1-PREP",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "SPF-UE-RUNTIME-VALIDATION-1 R0 limited-scope ratification + R1 isolated UE harness preparation (BLOCKED_OWNER_SLOT)",
+      "status": "BLOCKED_OWNER_SLOT",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "R0 ratified local bounded optional homogeneous adoption at 5128b6d; R1 light preparation only, isolated SPF-UE-Lab host, no UE build/shader/editor/PIE/D3D12/benchmark executed; owner slot not allocated",
+      "representations": [
+        "ue_test_host_template",
+        "native_spf_core_staged_adapter_source_only",
+        "owner_decision_packet"
+      ],
+      "processes": [
+        "spf_ue_runtime_validation_preparation"
+      ],
+      "materials": [
+        "Water",
+        "Copper",
+        "Granite",
+        "Quartz"
+      ],
+      "test_names": [
+        "Tests/test_spf_ue_runtime_validation_prep.py",
+        "Tools/run_spf_ue_runtime_validation_r0_gate.py",
+        "Tools/run_spf_ue_runtime_validation_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-16T04:23:00.326590+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/spf-ue-runtime-validation-1.json",
+        "Evidence/spf-ue-runtime-validation-manifest.json",
+        "Evidence/spf-ue-runtime-validation-r0-ratification.json",
+        "Data/Reference/spf_ue_runtime_validation_spec.json",
+        "Evidence/spf-sar-owner-decision-packet.json",
+        "SPF-SAR-OWNER-DECISION-PACKET-1.md",
+        "SPF-UE-RUNTIME-VALIDATION-1.md",
+        "SPF-UE-RUNTIME-VALIDATION-1-R0-RATIFICATION.md",
+        "Unreal/SPF-UE-Lab/docs/HOST-BUILD-AND-RUN.md",
+        "Tests/test_spf_ue_runtime_validation_prep.py"
+      ],
+      "decisive": "R0=R0_SCOPE_RATIFIED_LOCAL R0_commit=5128b6dae5fc4d0a18c5dc225128e23d07cbd25c R1=BLOCKED_OWNER_SLOT owner_slot=BLOCKED_OWNER_SLOT UE_CORE_RUNTIME_VERIFIED_SCOPED=NOT_ACHIEVED_BLOCKED_OWNER_SLOT UE_BUILD=BLOCKED_OWNER_SLOT SPF_NATIVE_REGRESSION=PASS SANITIZERS=PARTIAL ISOLATION=PASS NEW_SPF_PIN=None",
+      "applicability_boundaries": "R0_SCOPE_RATIFIED_LOCAL strict bounded scope at 4ccfd92/5128b6d; R1 BLOCKED_OWNER_SLOT; no UE build/run; prepared host source-only/uncompiled is NOT UE PASS; no fake screenshots/timings; all UE execution statuses BLOCKED_OWNER_SLOT/NOT_RUN; owner decision packet read-only from register (10 policy decisions + F-01/03/08 separate), no register change/new pin; SPF-SAR-2.1 pin 4333410 unchanged; SAR_SCHEMA_MATCH=false, SAR_migration=PARTIAL, runtime_integration=false; PRODUCTION_INTEGRATION=NOT_STARTED_OFF, PRODUCTION_SPH_STEPPING=OFF, MIXED_RESOLUTION_SUPPORT=MIXED_RESOLUTION_UNSUPPORTED, PHYSICAL_CUTTING_LAW=NOT_MODELED, UE_SPEEDUP=NOT_MEASURED, ACTUATOR_GRANT=NONE_IN_THIS_GATE, automatic_actuator=false, GENERAL_MESH_BACKEND=EXPERIMENTAL; Game/SAR/WMS/ARS/WGS read-only untouched.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Optional homogeneous general-mesh backend adoption readiness (OFF-default C++ adapter/library/driver/tests, pinned Manifold cache, B0 remediation)",
+      "status": "BACKEND_HOMOGENEOUS_ADOPTION_READY_LOCAL",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Bounded SPF-only opt-in adoption readiness; parent A blocked commit 24e374c; optional OFF-default Core CMake target with explicit verified local cache; no production/UE/Game/SAR integration; no mandatory dependency",
+      "representations": [
+        "functional_geometry_adapter",
+        "homogeneous_constant_state_transfer_boundary",
+        "local_reference_ledger"
+      ],
+      "processes": [
+        "matter_separation_backend_adoption"
+      ],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_matter_separation_backend_homogeneous_adoption.py",
+        "Core/tests/test_matter_separation_backend.cpp",
+        "Tests/test_matter_separation_backend_boundary.py",
+        "Tools/run_matter_separation_backend_adoption_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:50:15.780680+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/matter-separation-backend-homogeneous-adoption.json",
+        "Evidence/matter-separation-backend-adoption-build.json",
+        "Evidence/matter-separation-backend-sanitizers.json",
+        "Evidence/matter-separation-backend-adoption-benchmark-raw.json",
+        "Evidence/matter-separation-backend-adoption-issues.json",
+        "Data/Reference/matter_separation_backend_homogeneous_adoption_spec.json",
+        "Core/include/spf/MatterSeparationBackend.h",
+        "Core/src/MatterSeparationBackend.cpp",
+        "Core/cli/matter_separation_backend_driver.cpp",
+        "Core/tests/test_matter_separation_backend.cpp",
+        "Tools/build_matter_separation_backend_optional.py",
+        "Tools/run_matter_separation_backend_sanitizers.py",
+        "Tools/matter_separation_backend_adoption_benchmark.py",
+        "Tools/run_matter_separation_backend_adoption_gate.py",
+        "SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1.md",
+        "Tests/test_matter_separation_backend_homogeneous_adoption.py"
+      ],
+      "decisive": "status=BACKEND_HOMOGENEOUS_ADOPTION_READY_LOCAL BACKEND_HOMOGENEOUS_ADOPTION_READY_LOCAL=YES_LOCAL_SCOPED_OWNER_RATIFICATION_PENDING checks_pass=True failures=[] build=BUILT_VERIFIED sanitizers=PASS benchmark=MEASURED integrated_82=PASS issue_ids=['B-ISSUE-01', 'B-ISSUE-02', 'B-ISSUE-03', 'B-ISSUE-04', 'B-ISSUE-05', 'B-ISSUE-06'] UE_SPEEDUP=NOT_MEASURED",
+      "applicability_boundaries": "BOUNDED OPT-IN ADOPTION READINESS LOCAL ONLY; owner scope ratification pending; GENERAL_MESH_BACKEND=EXPERIMENTAL; optional C++ adapter geometry split only; homogeneous constant-state physical transfer in SPF boundary layer with independent signed-tetra oracle; heterogeneous non-convex physical transfer refused; geometry-only distinct/no transfer; no production/UE/Game/SAR integration; PHYSICAL_CUTTING_LAW=NOT_MODELED, compensation_J=0; PRODUCTION_INTEGRATION=NOT_STARTED_OFF; PRODUCTION_SPH_STEPPING=OFF; MIXED_RESOLUTION_SUPPORT=MIXED_RESOLUTION_UNSUPPORTED; ACTUATOR_GRANT=NONE_IN_THIS_GATE; automatic_actuator=false; SAR_migration=PARTIAL; SAR_SCHEMA_MATCH=false; runtime_integration=false. Sanitizers ASan/UBSan-trap listed targets/bounded probes only; upstream C4244 recorded no suppression; historical core memory metric fixed with labeled new evidence; dependency A remains BLOCKED_OWNER_DECISION.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-SAR-CONTRACT-NORMATIVE-REMEDIATION-2",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "SPF <-> SAR normative remediation decision gate (independent re-audit F-01..F-13 / D-01..D-14)",
+      "status": "BLOCKED_OWNER_DECISION",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "SPF-only preflight/reproduction/decision register; audit manifest verified; pinned v2.1 reference; no SAR code executed or modified; no normative publication",
+      "representations": [
+        "sar_normative_decision_register",
+        "pinned_spf_sar_2_1_reference"
+      ],
+      "processes": [
+        "sar_contract_normative_remediation_decision"
+      ],
+      "materials": [],
+      "test_names": [
+        "Tests/test_sar_contract_normative_remediation_2.py",
+        "Tools/run_sar_contract_normative_remediation_gate.py"
+      ],
+      "run_ids": [
+        "2026-12-16T02:26:14.723271+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/sar-contract-normative-remediation-2.json",
+        "Data/Reference/sar_contract_normative_remediation_spec.json",
+        "Integration/SAR/spf-sar-normative-decision-register-2.json",
+        "SPF-SAR-CONTRACT-NORMATIVE-REMEDIATION-2.md",
+        "Tests/test_sar_contract_normative_remediation_2.py",
+        "Tools/run_sar_contract_normative_remediation_gate.py"
+      ],
+      "decisive": "status=BLOCKED_OWNER_DECISION audit_manifest=VERIFIED owner_decisions_required=['F-02', 'F-04', 'F-05', 'F-06', 'F-07', 'F-09', 'F-10', 'F-11', 'F-12', 'F-13'] NEW_SPF_PIN=None NEW_SPF_TAG=None SAR_SCHEMA_MATCH=False SAR_migration=PARTIAL",
+      "applicability_boundaries": "BLOCKED_OWNER_DECISION: no v2.2 schema/spec/reference/fixtures/tag published; historical v1/v2/v2.1 immutable; 10 normative decisions require owner resolution (F-02,F-04,F-05,F-06,F-07,F-09,F-10,F-11,F-12,F-13); F-01/F-03/F-08 are defect/clarification items; SAR implementation and independent re-audit remain separate; SAR_SCHEMA_MATCH=false, SAR_migration=PARTIAL, runtime_integration=false, actuator_grant=NONE_IN_THIS_GATE, automatic_actuator=false.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Bounded general-mesh backend boundary research (Manifold v4.0.0 optional probe, Shewchuk orient3d predicate probe, independent Fraction oracles, physical-transfer barrier)",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Standalone research gate; optional isolated Manifold v4.0.0 (Apache-2.0) static probe Release+Debug in temp cache + public-domain Shewchuk predicates.c clang-cl /fp:precise orient3d probe; default SPF build offline/unmodified; no production integration",
+      "representations": [
+        "general_closed_oriented_2manifold_mesh",
+        "homogeneous_constant_state_candidate",
+        "shewchuk_orient3d_sign_classification"
+      ],
+      "processes": [
+        "matter_separation_backend_boundary_research"
+      ],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_matter_separation_backend_boundary.py",
+        "Tools/run_matter_separation_backend_gate.py",
+        "Tools/matter_separation_core_parity.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:49:59.052812+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/matter-separation-backend-boundary.json",
+        "Evidence/matter-separation-backend-benchmark-raw.json",
+        "Evidence/matter-separation-backend-manifold-build.json",
+        "Evidence/matter-separation-backend-shewchuk-build.json",
+        "Data/Reference/matter_separation_backend_boundary_spec.json",
+        "Data/Reference/matter_separation_backend_corpus.json",
+        "Experiments/MatterSeparationBackend/PROVENANCE.md",
+        "Core/python/spf/matter_separation_backend_boundary.py",
+        "Tools/build_matter_separation_backend_corpus.py",
+        "Tools/build_manifold_backend_probe.py",
+        "Tools/build_shewchuk_backend_probe.py",
+        "Tools/run_matter_separation_backend_gate.py",
+        "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1.md",
+        "Tests/test_matter_separation_backend_boundary.py"
+      ],
+      "decisive": "RESEARCH_EXECUTED=PASS GEOMETRY_BACKEND_CANDIDATE=PASSED_BOUNDED_PROBE MATERIAL_TRANSFER_CANDIDATE=HOMOGENEOUS_SCOPE_VERIFIED_BOUNDED CANDIDATE_ACCEPTANCE=HOMOGENEOUS_BOUNDED corpus=82 mismatches=0 worst_ratio=0.0004193338384861356 shewchuk=PASS_CLASSIFICATION_ONLY asan=PASS ubsan=NOT_RUN UE_SPEEDUP=NOT_MEASURED",
+      "applicability_boundaries": "Standalone bounded research only: closed oriented 2-manifold triangle meshes within declared budgets, geometry-only probe; homogeneous constant-state physical transfer candidate only in local reference ledger; heterogeneous non-convex physical transfer explicitly REFUSED (geometry-only allowed with unverified/not-transferred provenance); Manifold vertex properties/faceID/runOriginalID are surface/provenance only not volumetric material regions; Shewchuk exact predicate only classifies orient3d sign, not construction/caps/volume/transfer; CGAL comparative-only not copied/embedded, OpenVDB future note only; GENERAL_MESH_BACKEND remains EXPERIMENTAL; PHYSICAL_CUTTING_LAW=NOT_MODELED; PRODUCTION_INTEGRATION=NOT_STARTED_OFF; PRODUCTION_SPH_STEPPING=OFF; MIXED_RESOLUTION_SUPPORT=MIXED_RESOLUTION_UNSUPPORTED; ACTUATOR_GRANT=NONE_IN_THIS_GATE; automatic_actuator=false; SAR_migration=PARTIAL; SAR_SCHEMA_MATCH=false; ASan only isolated Shewchuk probe, UBSan NOT_RUN reason; no UE/FPS claim.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-INTEGRATION-AUDITS-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermal-bridge staging/revision audit + SAR read-only compatibility audit",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Read-only source/filesystem/git inspection; no bridge or SAR modification",
+      "representations": [
+        "thermal_snapshot_contract",
+        "sar_interface_contract"
+      ],
+      "processes": [],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "Tests/test_sph_pressure_energy.py::IntegrationAuditTests"
+      ],
+      "run_ids": [
+        "2026-12-18T10:57:58.055753+00:00",
+        "2026-12-18T10:58:02.919685+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/thermal-bridge-audit.json",
+        "Evidence/sar-compatibility-audit.json",
+        "Evidence/core-staging.json"
+      ],
+      "decisive": "staged_entries=7 sync_check=0 direct_ubt_bypasses=True revision=source_commit:catalog_row fnv1a64=fnv1a64 sar_head=20b3162ca1ce sar_verdict=PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION fixture_enum_errors=2",
+      "applicability_boundaries": "Audit only: records direct-UBT staging-check bypass and revision-hash limitations as known issues; SAR observed read-only (external head recorded in Evidence/sar-compatibility-audit.json; moved during gate) with external worktree changes; SPF fixture/schema cost-status enum defect registered for separate gate; mandatory support invariant preserved; no runtime integration or actuator.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-THERMAL-SNAPSHOT-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermal snapshot/replay contract (Model/State/Solver + checksum)",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Compiled C++ thermal core snapshot command + independent Python canonicalization/FNV-1a64 check + oracle + MCP tool",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "apply_thermal_energy",
+        "snapshot_replay"
+      ],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_thermal_contract.py",
+        "Tests/test_mcp_protocol.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:57:57.753430+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/thermal-snapshot.json",
+        "Core/cli/main.cpp",
+        "Core/python/spf/experiments.py",
+        "Tests/test_thermal_contract.py"
+      ],
+      "decisive": "schema=1.0 water_replay_verified=True water_checksums=['66315524ac452d13', '66315524ac452d13'] copper_checksum=de929e7120b4cd5e cooling_clamp=CLAMPED_AT_ZERO_ENERGY cpp_snapshot_tests=28/0",
+      "applicability_boundaries": "Lumped thermal float32 solver contract only; FNV-1a64 is change detection for deterministic recomputation, not cryptographic security or cross-platform bitwise determinism proof; no UE runtime claim.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-CLIENT-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Real OpenCode MCP client integration",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "OpenCode Desktop CLI v2.4.5 --standalone, project-local opencode.json launching isolated venv, model deepseek/deepseek-flash",
+      "representations": [],
+      "processes": [],
+      "materials": [
+        "Water"
+      ],
+      "test_names": [
+        "independent OpenCode onboarding session",
+        "Tests/test_client_config.py"
+      ],
+      "run_ids": [
+        "2026-12-15T18:30:00+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/opencode-client.json",
+        "Evidence/opencode-onboarding-session.jsonl",
+        "MCP/OpenCode/opencode.json"
+      ],
+      "decisive": "tool_calls=14 sessions=['ses_d85069e0fffeluTl2AY0K7rUU0'] final={'version': '0.1.0', 'tool_count': 18, 'water_sph_status': 'BLOCKED', 'blocker_or_reason': 'Production stepping is disabled; SPH-PRESSURE-SI-1 is BLOCKED; algorithm_not_implemented_in_environment; also SPH-PRESSURE-ENERGY-1, SPH-CFL-INSUFFICIENT, SPH-RESOLUTION-CONSISTENCY-1 OPEN'} schema_baseline_tools_18=True",
+      "applicability_boundaries": "Real isolated CLI agent session via project-local config; no global config/credentials modified; 18 baseline tools were visible at capture time before later additive tools; not a GUI test and not a general client compatibility guarantee.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-REP-3D-RESEARCH",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Representation/residency 3D research (dormant, persistent, multi-body fairness)",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Independent Python research model; no C++/UE/Chaos integration",
+      "representations": [
+        "3d_residency_research",
+        "dormant_body_support",
+        "persistent_material_identity"
+      ],
+      "processes": [
+        "representation_residency_3d_research",
+        "required_cell_budget_fairness"
+      ],
+      "materials": [],
+      "test_names": [
+        "Tests/test_representation_3d_research.py",
+        "SPF-REP-3D-RESEARCH"
+      ],
+      "run_ids": [
+        "2026-12-18T10:57:57.756936+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/representation-3d-research.json",
+        "Core/python/spf/representation_3d.py",
+        "Tests/test_representation_3d_research.py",
+        "SPF-REPRESENTATION-3D-RESEARCH.md"
+      ],
+      "decisive": "checks_pass=True scope=RESEARCH_ONLY production_gate_cleared=None protected_invariant=True mandatory_over_cap=REFUSED fifo_optional_max_starvation=51 fifo_optional_granted=20 aging_optional_max_starvation=3 aging_optional_granted=80",
+      "applicability_boundaries": "Research model only; not integrated into C++ SPF-REP-1, not a solver, not UE/Chaos verification; no production gate cleared; Chaos collider-swap wake/A1 still unverified; no performance claim.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-CORE-STAGING",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Canonical Core -> UE generated staging hash correspondence",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Tools/sync_spf_core_to_ue.py --write/--check; UBT compiles exact-byte staged Core thermal TUs in SangiusPhysicsRuntime",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_single_phase_heating",
+        "thermal_phase_transition_fusion",
+        "thermal_phase_transition_boiling"
+      ],
+      "materials": [],
+      "test_names": [
+        "Tools/sync_spf_core_to_ue.py --check",
+        "Tests/test_core_staging.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:57:57.878557+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/core-staging.json",
+        "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Private/SangiusCoreStaging/STAGING-MANIFEST.json",
+        "Tools/sync_spf_core_to_ue.py"
+      ],
+      "decisive": "checked=7 returncode=0 status=PASS",
+      "applicability_boundaries": "Build/source-correspondence gate only: exact staged copies of canonical Core thermal TUs are compiled by UBT; fail-on-drift before every build. No formula duplication; no claim for other Core modules or packaged runtime.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-THERMAL-BRIDGE-PARITY",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Thermal bridge parity corpus (CLI/MCP/Python API/independent oracle)",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Canonical Core CLI snapshot/restore + real MCP stdio server + Python access layer + independent Python closed-form oracle; shared explicit corpus",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_single_phase_heating",
+        "thermal_phase_transition_fusion",
+        "thermal_phase_transition_boiling",
+        "thermal_snapshot_restore_replay"
+      ],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "Tools/build_thermal_bridge_parity.py",
+        "copper_heating_single_phase",
+        "water_heating_liquid",
+        "water_fusion_plateau_partial",
+        "copper_fusion_plateau_partial",
+        "water_full_fusion_liquid",
+        "water_boiling_plateau",
+        "water_vaporization_complete",
+        "copper_cooling_single_phase",
+        "copper_missing_boil_data",
+        "water_cooling_clamp_excess",
+        "water_roundtrip",
+        "snapshot_water_partial_restore_apply",
+        "invalid_mass_zero",
+        "invalid_mass_negative",
+        "invalid_mass_nan",
+        "invalid_mass_inf",
+        "invalid_mass_too_large",
+        "invalid_t_negative",
+        "invalid_t_nan",
+        "invalid_heat_nan",
+        "invalid_heat_inf",
+        "invalid_heat_overflow",
+        "unknown_material"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:34.478249+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/thermal-bridge-parity.json",
+        "Data/Reference/thermal_bridge_parity_cases.json",
+        "Data/Reference/thermal_bridge_parity_cases.tsv",
+        "Data/Reference/thermal_bridge_stale_revision_snapshot.json",
+        "Data/Reference/thermal_bridge_tampered_snapshot.json"
+      ],
+      "decisive": "scenarios=23 passed=23 failed=[] mcp_tool_calls=25 stale_revision_error=STALE_MATERIAL_REVISION",
+      "applicability_boundaries": "Parity corpus for lumped thermal state only; tolerances declared (T max 0.05K/1e-5 rel, solid fraction 1e-3 abs, energy 1e-4 rel); NaN/Inf MCP wire uses sentinel strings (JSON has no non-finite numbers); FNV-1a64 is canonical change detection not cryptographic integrity; not UE runtime (separate UE automation evidence).",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-THERMAL-BRIDGE-UE",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "Unreal native thermal bridge parity (isolated SangiusPhysicsTest)",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "UE 5.8 UnrealEditor-Cmd -nullrhi commandlet automation over SangiusPhysicsTest project; FSangiusThermalBridge compiled with canonical staged Core TUs",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_single_phase_heating",
+        "thermal_phase_transition_fusion",
+        "thermal_phase_transition_boiling",
+        "thermal_snapshot_restore_replay"
+      ],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "SangiusPhysics.ThermalBridge.Parity",
+        "SangiusPhysics.Catalog.CanonicalCsvParity"
+      ],
+      "run_ids": [
+        "2026-12-16T00:40:00+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/thermal-bridge-ue.json",
+        "Evidence/ue-automation.json",
+        "Evidence/logs/ue-automation-20261216-010826.log",
+        "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Public/SangiusThermalBridge.h",
+        "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Private/SangiusThermalBridge.cpp",
+        "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Private/SangiusPhysicsAutomationTests.cpp"
+      ],
+      "decisive": "cases=23 passed=23 elapsed_ms=1553.588 catalog_test=True thermal_test=True exit_zero=True",
+      "applicability_boundaries": "Isolated nullrhi UE editor/commandlet automation only; native C++ API, not Blueprint invocation, not packaged runtime, not PIE/RHI visual proof, no Chaos/SPH/fields bridge, no editor panel. Parity corpus Water/Copper covers phases/plateau/clamp/roundtrip/snapshot/restore/replay/invalid/stale revision/tamper/instance isolation.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-SAR-INTERFACE-CONTRACT",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "SPF <-> SAR physical admissibility / safe adaptation contract",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "Versioned JSON Schema 1.0 + fixture + protected-support regression invariant; contract only, no actuator",
+      "representations": [
+        "residency_policy_contract",
+        "thermal_bridge_operation_contract"
+      ],
+      "processes": [
+        "sar_physical_admission_contract"
+      ],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_sar_interface.py",
+        "protected_support_invariant_fixture"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:04.984357+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/sar-interface-contract.json",
+        "Integration/SAR/spf-sar-interface.schema.json",
+        "Integration/SAR/spf-sar-interface.fixture.json",
+        "SPF-SAR-INTERFACE.md"
+      ],
+      "decisive": "schema=1.0 actuator_grant=NONE_IN_THIS_GATE mandatory_over_cap=REFUSED reason=MANDATORY_REQUIRED_OVER_HARD_CAP unsatisfied_required=60",
+      "applicability_boundaries": "Legacy v1.0 contract/fixture only; no SAR runtime integration, no automatic physics actuator; SAR observed READ-ONLY (pinned head recorded in Evidence/sar-compatibility-audit.json; external worktree changes) and was not modified; legacy v1.0 fixture cost-status enum defect reproduced and left immutable; canonical v2.0 supersedes in SPF-SAR-CONTRACT-1 (Evidence/sar-contract-v2.json, SAR_SCHEMA_MATCH not claimed); residency policy not duplicated in SAR; protected mandatory support never aged/rotated/released; over-cap mandatory set explicitly REFUSED.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-SAR-CONTRACT-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "SPF <-> SAR canonical wire contract v2.0, real JSON-Schema fixtures, behavioral state machine and migration packet",
+      "status": "CONTRACT_VERIFIED_IN_SPF",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "JSON Schema Draft 2020-12 + jsonschema==4.26.0 (MIT, pinned) real validator + independent Python behavioral state machine; contract-only no actuator",
+      "representations": [
+        "sar_wire_contract_v2",
+        "migration_packet"
+      ],
+      "processes": [
+        "sar_physical_admission_contract_v2"
+      ],
+      "materials": [
+        "Water",
+        "Copper"
+      ],
+      "test_names": [
+        "Tests/test_sar_contract.py",
+        "Tests/test_sar_interface.py"
+      ],
+      "run_ids": [
+        "2026-12-18T10:58:03.477818+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/sar-contract-v2.json",
+        "Integration/SAR/spf-sar-contract.v2.schema.json",
+        "Integration/SAR/spf-sar-migration-packet.json",
+        "Integration/SAR/v2/fixture-manifest.json",
+        "Integration/SAR/v2/behavioral-scenarios.json",
+        "SPF-SAR-INTERFACE.md",
+        "Core/python/spf/sar_contract.py",
+        "Tests/test_sar_contract.py"
+      ],
+      "decisive": "status=CONTRACT_VERIFIED_IN_SPF contract_version=SPF-SAR-2.0 legacy_v1_errors=2 fixtures=26 positive=10 negative=16 behavioral=14/14 migration=PASS sar_schema_match=False runtime_integration=False actuator_grant=NONE_IN_THIS_GATE",
+      "applicability_boundaries": "Contract/fixture verification in SPF only (CONTRACT_VERIFIED_IN_SPF); PARTIAL migration packet; SAR_SCHEMA_MATCH NOT claimed and SAR adapter migration/test remains SAR's own future session; SAR read-only untouched; legacy v1.0 fixture defect reproduced and left immutable, v2 supersedes; no runtime bridge, no automatic physics actuator, no Game/UE/SPH solver changes; jsonschema MIT pinned test-only dependency.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    },
+    {
+      "id": "SPF-CLIENT-ONBOARDING-FULL-1",
+      "kind": "CURRENT_SPF_RESULT",
+      "subsystem": "OpenCode client full onboarding through real 21-tool MCP server",
+      "status": "PASS",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "spf_version": "0.1.0",
+      "configuration": "OpenCode Desktop CLI v2.4.5 --standalone, isolated temp project-local config, model deepseek/deepseek-flash",
+      "representations": [
+        "lumped_material_state"
+      ],
+      "processes": [
+        "thermal_single_phase_heating",
+        "thermal_phase_transition_fusion",
+        "thermal_snapshot_restore_replay",
+        "material_property_evaluation"
+      ],
+      "materials": [
+        "Water",
+        "Copper",
+        "Granite"
+      ],
+      "test_names": [
+        "independent OpenCode full onboarding session",
+        "Tests/test_mcp_protocol.py",
+        "Tests/test_client_config.py"
+      ],
+      "run_ids": [
+        "2026-12-16T00:30:00+00:00"
+      ],
+      "evidence_paths": [
+        "Evidence/opencode-full-onboarding.json",
+        "Evidence/opencode-full-onboarding-session.jsonl",
+        "Evidence/opencode-client.json"
+      ],
+      "decisive": "sessions=['ses_d84a757c2ffeLiR9bzP3zS6y4X'] tool_turns=9 referenced_mcp_tools=13 final={'materials': {'water_found': True, 'copper_found': True, 'granite_found': True}, 'units': {'density': 'kg/m^3', 'specific_heat_solid': 'J/(kg*K)'}, 'copper_t_boil_missing': True, 'water_sph': {'availability': 'BLOCKED', 'implementation_status': 'NOT_IMPLEMENTED', 'blocker_ids': ['SPH-PRESSURE-SI-1', 'SPH-PRESSURE-ENERGY-1', 'SPH-CFL-INSUFFICIENT', 'SPH-RESOLUTION-CONSISTENCY-1']}, 'contract': {'subsystem': 'Thermodynamics / lumped material state', 'status': 'CURRENT_CORE_CONTRACT'}, 'experiment': {'status': 'OK', 'phase': 'Solid', 'solid_fraction': 0.990431845, 'temperature_K': 273, 'applied_heat_J': 10000, 'energy_conserved': True, 'verified': True, 'oracle_pass': True}, 'properties': {'water_cp_liquid': 4217, 'water_cp_liquid_unit': 'J/(kg*K)', 'copper_kth': 401, 'copper_kth_unit': 'W/(m*K)'}, 'snapshot': {'checksum': '66315524ac452d13', 'restore_verified': True, 'restore_replay_verified': True, 'final_temperature_K': 310.237122, 'step_ledger_status': 'CONSERVED'}, 'blockers': ['SPH-PRESSURE-SI-1', 'SPH-PRESSURE-ENERGY-1', 'SPH-CFL-INSUFFICIENT', 'SPH-RESOLUTION-CONSISTENCY-1', 'REST-THERMAL-SCOPE', 'AM-03B'], 'evidence_ids': ['SPF-SPH-REFERENCE-1'], 'registry': {'search_total': 4, 'sofa_status': 'PROTOTYPED', 'sofa_license': 'LGPL-2.1', 'sofa_code_copied': False}, 'describe': {'version': '0.1.0', 'source_commit': 'de595b56cc575e41d6549271fbfd3178204b9417'}}",
+      "applicability_boundaries": "Real isolated OpenCode CLI session exercising materials/units/capabilities/contract/experiment/property/snapshot restore+replay/evidence/blockers/registry/describe; not GUI, no credentials copied, no global config modified; protocol tests separately call all 21 advertised tools with valid/structured scenarios. Client availability is not a substitute for UE gate.",
+      "transferable_to_spf": true,
+      "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+    }
+  ]
+}

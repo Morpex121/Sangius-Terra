@@ -1,0 +1,151 @@
+{
+ "base_status": "original tests must pass separately (see raw/results.json)",
+ "killed": 13,
+ "mutations": [
+  {
+   "diff": "--- original/geometry.py\n+++ M01_drop_chips/geometry.py\n@@ -244,3 +244,3 @@\n         \"retained_mass_kg\": m_a[\"mass\"],\n-        \"chips_mass_kg\": m_b[\"mass\"],\n+        \"chips_mass_kg\": 0.0,\n         \"sink_mass_kg\": 0.0,\n",
+   "file": "geometry.py",
+   "id": "M01_drop_chips",
+   "mutation": "mass loss: chips dropped from removal ledger",
+   "observed_error": "AssertionError('mass closure residual 1349.9999999999998')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E01_GEOMETRY"
+  },
+  {
+   "diff": "--- original/transaction.py\n+++ M02_double_spend/transaction.py\n@@ -123,3 +123,3 @@\n                     amount = float(op[\"amount\"])\n-                    src.setdefault(\"resources\", {})[key] = float(src[\"resources\"].get(key, 0.0)) - amount\n+                    src.setdefault(\"resources\", {})[key] = float(src[\"resources\"].get(key, 0.0)) - 2.0 * amount\n                 elif kind == \"split\":\n",
+   "file": "transaction.py",
+   "id": "M02_double_spend",
+   "mutation": "double resource spend",
+   "observed_error": "AssertionError('resource double spend?')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E10_TRANSACTIONS"
+  },
+  {
+   "diff": "--- original/thermal.py\n+++ M03_heat_sign/thermal.py\n@@ -123,3 +123,3 @@\n         dh_out = (q_out / (mass_kg * (steps - steps // 2))) if i >= steps // 2 else 0.0\n-        h = h + dh_in - dh_out\n+        h = h + dh_in + dh_out\n         if h < material.enthalpy(250.0):\n",
+   "file": "thermal.py",
+   "id": "M03_heat_sign",
+   "mutation": "wrong sign of removed heat",
+   "observed_error": "AssertionError(\"energy ledger {'external_heat_J': 1200000.0, 'removed_heat_J': 400000.0, 'net_enthalpy_J': 1600000.0, 'residual_J': -800000.0}\")",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E03_THERMAL"
+  },
+  {
+   "diff": "--- original/mixing.py\n+++ M04_fraction_blend/mixing.py\n@@ -38,3 +38,3 @@\n         for name, w in sp.items():\n-            element_mass[name] = element_mass.get(name, 0.0) + blended_m * float(w)\n+            element_mass[name] = element_mass.get(name, 0.0) + seg_m * float(w)\n             element_mass_seg[name] = element_mass_seg.get(name, 0.0) + seg_m * float(w)\n",
+   "file": "mixing.py",
+   "id": "M04_fraction_blend",
+   "mutation": "wrong composition fraction",
+   "observed_error": "AssertionError('species_mass_balance_violated')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E05_MIXING"
+  },
+  {
+   "diff": "--- original/composite.py\n+++ M05_no_parallel_axis/composite.py\n@@ -42,3 +42,3 @@\n         I_origin[1][1] += own[1][1] + m * (c[0] * c[0] + c[2] * c[2])\n-        I_origin[2][2] += own[2][2] + m * (c[0] * c[0] + c[1] * c[1])\n+        I_origin[2][2] += own[2][2]\n         I_origin[0][1] -= m * c[0] * c[1]\n",
+   "file": "composite.py",
+   "id": "M05_no_parallel_axis",
+   "mutation": "missing parallel-axis term",
+   "observed_error": "AssertionError('parallel-axis inertia')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E08_COMPOSITE"
+  },
+  {
+   "diff": "--- original/joining.py\n+++ M06_interface_energy/joining.py\n@@ -67,3 +67,3 @@\n     ledger = {\"input_work_J\": stored_J + dissipated_J, \"stored_J\": stored_J,\n-              \"dissipated_J\": dissipated_J, \"interface_energy_J\": stored_J + dissipated_J}\n+              \"dissipated_J\": dissipated_J, \"interface_energy_J\": 0.0}\n     ledger[\"residual_J\"] = ledger[\"input_work_J\"] - ledger[\"stored_J\"] - ledger[\"dissipated_J\"]\n",
+   "file": "joining.py",
+   "id": "M06_interface_energy",
+   "mutation": "interface energy omitted from ledger",
+   "observed_error": "AssertionError('interface energy must be accounted')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E06_JOINING"
+  },
+  {
+   "diff": "--- original/transaction.py\n+++ M07_repeat_commit/transaction.py\n@@ -89,4 +89,3 @@\n         tx_id = str(proposal[\"tx_id\"])\n-        if tx_id in self.applied:\n-            # WMS-01C: repeated event is idempotent by tx id (no double spend).\n+        if False:\n             return {\"status\": \"duplicate\", \"result\": self.applied[tx_id]}\n",
+   "file": "transaction.py",
+   "id": "M07_repeat_commit",
+   "mutation": "repeated commit not idempotent",
+   "observed_error": "StaleGenerationError('stale_generation_at_commit')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E10_TRANSACTIONS"
+  },
+  {
+   "diff": "--- original/transaction.py\n+++ M08_stale_accept/transaction.py\n@@ -81,3 +81,3 @@\n         ent = self.store.entities[source_id]\n-        if int(ent[\"generation\"]) != expected_generation:\n+        if False:\n             raise StaleGenerationError(\"stale_generation\")\n",
+   "file": "transaction.py",
+   "id": "M08_stale_accept",
+   "mutation": "stale generation accepted at propose",
+   "observed_error": "AssertionError('stale generation accepted')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E10_TRANSACTIONS"
+  },
+  {
+   "diff": "--- original/graph.py\n+++ M09_dag_cycle/graph.py\n@@ -57,3 +57,3 @@\n                     queue.sort()\n-        if len(order) != len(self.ops):\n+        if False:\n             raise ProcessGraphError(\"process_graph_cycle\")\n",
+   "file": "graph.py",
+   "id": "M09_dag_cycle",
+   "mutation": "DAG cycle/order validation disabled",
+   "observed_error": "AssertionError('cycle not detected')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E09_PROCESS_GRAPH"
+  },
+  {
+   "diff": "--- original/adaptive.py\n+++ M10_coarse_history/adaptive.py\n@@ -60,3 +60,3 @@\n                     \"internal_var_max\": max(internal_before),\n-                    \"fine_cells\": copy.deepcopy(cells)},\n+                    \"fine_cells\": []},\n         \"equivalence_reference\": [float(c.get(\"internal_var\", 0.0)) for c in cells],\n",
+   "file": "adaptive.py",
+   "id": "M10_coarse_history",
+   "mutation": "history/internal variable distribution lost on coarse transition",
+   "observed_error": "AssertionError('coarse transition lost fine history/internal variable')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E11_ADAPTIVE"
+  },
+  {
+   "diff": "--- original/geometry.py\n+++ M11_cm_m_conversion/geometry.py\n@@ -258,3 +258,3 @@\n def analytic_cylinder_volume(radius: float, height: float) -> float:\n-    return math.pi * radius * radius * height\n+    return math.pi * (radius * 100.0) * (radius * 100.0) * height\n \n",
+   "file": "geometry.py",
+   "id": "M11_cm_m_conversion",
+   "mutation": "cm/m conversion error",
+   "observed_error": "AssertionError('cylinder error 1.0006964895249093')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E01_GEOMETRY"
+  },
+  {
+   "diff": "--- original/composite.py\n+++ M12_hardcoded_quality/composite.py\n@@ -50,3 +50,3 @@\n         mat = p[\"material\"]\n-        yield_strengths.append(mat[\"yield0_Pa\"] + mat[\"H_Pa\"] * float(p[\"alpha_plastic\"]))\n+        yield_strengths.append(250e6)\n     if total_m <= 0.0:\n",
+   "file": "composite.py",
+   "id": "M12_hardcoded_quality",
+   "mutation": "hardcoded material quality ignores history",
+   "observed_error": "AssertionError('history must change strength')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E08_COMPOSITE"
+  },
+  {
+   "diff": "--- original/transaction.py\n+++ M13_skip_rollback/transaction.py\n@@ -161,3 +161,3 @@\n         except Exception as exc:\n-            if not skip_rollback:\n+            if False:\n                 self.store.entities = snapshot[\"entities\"]\n",
+   "file": "transaction.py",
+   "id": "M13_skip_rollback",
+   "mutation": "rollback skipped after failed transaction",
+   "observed_error": "AssertionError('rollback failed after reserve')",
+   "returncode": 1,
+   "source_restored": true,
+   "status": "KILLED",
+   "test": "E10_TRANSACTIONS"
+  }
+ ],
+ "survived": 0,
+ "total": 13
+}

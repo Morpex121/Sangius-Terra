@@ -1,0 +1,127 @@
+{
+  "checks": [
+    {
+      "detail": 3,
+      "name": "budget_respected",
+      "ok": true
+    },
+    {
+      "detail": 1,
+      "name": "backlog_preserved_on_starvation",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "continuation_token_nonempty",
+      "ok": true
+    },
+    {
+      "detail": {
+        "obj:2": null
+      },
+      "name": "starved_item_returned",
+      "ok": true
+    },
+    {
+      "detail": {
+        "backlog": 0,
+        "committed": {
+          "obj:1": "fine",
+          "obj:3": "coarse"
+        },
+        "digest": "3d3e025c0df54222d5cbb59fb341f50f872cde76be7f2390ef84d2b5f7c50f88",
+        "returned": {},
+        "spent": 0
+      },
+      "name": "stale_plan_not_committed",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "planner_state_bounded",
+      "ok": true
+    },
+    {
+      "detail": {
+        "advisory_only": true,
+        "no_actuator": true,
+        "starved": true,
+        "would_spend": 3
+      },
+      "name": "sar_observe_only",
+      "ok": true
+    },
+    {
+      "detail": {
+        "a": "d1d08b5ce1129b241488bfeca7baf60fbe1dabb997c1b57dab2c6bfad933315c",
+        "b": "d1d08b5ce1129b241488bfeca7baf60fbe1dabb997c1b57dab2c6bfad933315c"
+      },
+      "name": "deterministic_under_order",
+      "ok": true
+    },
+    {
+      "detail": {
+        "backlog": 2,
+        "committed": {
+          "obj:3": "coarse"
+        },
+        "digest": "51cac1ba8cf6fa7c79a72aa0c073c050c886e279a258793468101f6b5e1fdf90",
+        "returned": {
+          "obj:1": null,
+          "obj:2": null
+        },
+        "spent": 1
+      },
+      "name": "fallback_coarse_when_budget_1",
+      "ok": true
+    }
+  ],
+  "id": "E15",
+  "inputs": {
+    "budget": 3
+  },
+  "mutations_observed": [],
+  "name": "ARS/SAR budget starvation, bounded backlog, stale plan, determinism",
+  "oracle": {
+    "budget": "committed cost <= budget; remainder retained with token",
+    "order": "canonical (priority,cost,id) sorted",
+    "sar": "advisory only, no state mutation"
+  },
+  "outputs": {
+    "order_a": "d1d08b5ce1129b241488bfeca7baf60fbe1dabb997c1b57dab2c6bfad933315c",
+    "order_b": "d1d08b5ce1129b241488bfeca7baf60fbe1dabb997c1b57dab2c6bfad933315c",
+    "sar": {
+      "advisory_only": true,
+      "no_actuator": true,
+      "starved": true,
+      "would_spend": 3
+    },
+    "tick1": {
+      "backlog": 1,
+      "committed": {
+        "obj:1": "fine",
+        "obj:3": "coarse"
+      },
+      "digest": "d1d08b5ce1129b241488bfeca7baf60fbe1dabb997c1b57dab2c6bfad933315c",
+      "returned": {
+        "obj:2": null
+      },
+      "spent": 3
+    },
+    "tick2": {
+      "backlog": 0,
+      "committed": {
+        "obj:1": "fine",
+        "obj:3": "coarse"
+      },
+      "digest": "3d3e025c0df54222d5cbb59fb341f50f872cde76be7f2390ef84d2b5f7c50f88",
+      "returned": {},
+      "spent": 0
+    },
+    "token1": "1536b3b5ad09bdae9c30987e170f531c24d40278b6de866da3ed0f8bdb504a10"
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:ArPlanner",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

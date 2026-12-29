@@ -1,0 +1,436 @@
+{
+  "schema_version": "1.0",
+  "contract_version": "SPF-SAR-2.1",
+  "schema_version_target": "2.1",
+  "gate": "SPF-SAR-CONTRACT-HARDENING-1",
+  "status": "NORMATIVE_LOCAL_HARDENED_PENDING_SAR_ADOPTION",
+  "authority": {
+    "physical_authority": "SPF",
+    "budget_authority": "SAR",
+    "authority_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false
+  },
+  "enforcement_layers": {
+    "strict_json_parser": "Core/python/spf/sar_contract_v21.py::strict_parse_json / validate_python_object",
+    "json_schema_v2_1": "Integration/SAR/spf-sar-contract.v2.1.schema.json (Draft 2020-12, real jsonschema 4.26.0)",
+    "result_schema_v2_1": "Integration/SAR/spf-sar-operation-result.v2.1.schema.json",
+    "reference_state_machine": "Core/python/spf/sar_contract_v21.py::ContractSession (independent reference; not copied from SAR)"
+  },
+  "operation_message_type_table": {
+    "submit_offer": "OFFER",
+    "submit_ack": "ACK",
+    "reconcile": "RECONCILE",
+    "cancel_offer": "CANCEL",
+    "expire_offer": "EXPIRE",
+    "apply_capacity_shrink": "CAPACITY_SHRINK",
+    "declare_contract": "CONTRACT_DECLARATION"
+  },
+  "trusted_owner_table": {
+    "CONTRACT_DECLARATION": [
+      {
+        "owner_id": "spf_contract_authority",
+        "owner_role": "SPF"
+      }
+    ],
+    "OFFER": [
+      {
+        "owner_id": "spf_owner",
+        "owner_role": "SPF"
+      }
+    ],
+    "DECISION": [
+      {
+        "owner_id": "spf_authority",
+        "owner_role": "SPF"
+      }
+    ],
+    "ACK": [
+      {
+        "owner_id": "spf_applier",
+        "owner_role": "SPF"
+      }
+    ],
+    "RECONCILE": [
+      {
+        "owner_id": "spf_authority",
+        "owner_role": "SPF",
+        "authoritative_provider": "SPF"
+      },
+      {
+        "owner_id": "ue_chaos_authority",
+        "owner_role": "UE_CHAOS",
+        "authoritative_provider": "UE_CHAOS"
+      }
+    ],
+    "CANCEL": [
+      {
+        "owner_id": "spf_owner",
+        "owner_role": "SPF"
+      }
+    ],
+    "EXPIRE": [
+      {
+        "owner_id": "spf_authority",
+        "owner_role": "SPF"
+      }
+    ],
+    "CAPACITY_SHRINK": [
+      {
+        "owner_id": "sar_budget_authority",
+        "owner_role": "SAR"
+      }
+    ]
+  },
+  "provider_environment_table": {
+    "SPF": {
+      "measurement_status": "MEASURED_STANDALONE",
+      "environment": "STANDALONE",
+      "owner_role": "SPF"
+    },
+    "UE_CHAOS": {
+      "measurement_status": "MEASURED_UE",
+      "environment": "UE_RUNTIME",
+      "owner_role": "UE_CHAOS"
+    }
+  },
+  "lifecycle_transitions": [
+    {
+      "from": "REQUESTED",
+      "operation": "reserve_offer",
+      "to": "RESERVED",
+      "guard": "budget fit and not overcommitted"
+    },
+    {
+      "from": "RESERVED",
+      "operation": "mark_pending",
+      "to": "PENDING",
+      "guard": "trusted local SPF transition"
+    },
+    {
+      "from": "RESERVED",
+      "operation": "submit_ack APPLIED",
+      "to": "APPLIED_ACK_AWAITING_RECONCILE",
+      "guard": "trusted SPF applier, transaction/locality/epoch match"
+    },
+    {
+      "from": "PENDING",
+      "operation": "submit_ack APPLIED",
+      "to": "APPLIED_ACK_AWAITING_RECONCILE",
+      "guard": "trusted SPF applier, transaction/locality/epoch match"
+    },
+    {
+      "from": "RESERVED/PENDING",
+      "operation": "submit_ack FAILED/REFUSED",
+      "to": "FAILED/REFUSED",
+      "guard": "releases unexecuted reservation only; mandatory support retained and failed requirements recorded"
+    },
+    {
+      "from": "APPLIED_ACK_AWAITING_RECONCILE",
+      "operation": "reconcile",
+      "to": "APPLIED_RECONCILED",
+      "guard": "authoritative measured provider/env, exact transaction match, no double credit; truthful overcommit flag if over cap"
+    },
+    {
+      "from": "REQUESTED/RESERVED/PENDING",
+      "operation": "cancel_offer",
+      "to": "CANCELLED",
+      "guard": "optional only, offer owner trusted match, releases reservation"
+    },
+    {
+      "from": "REQUESTED/RESERVED/PENDING",
+      "operation": "expire_offer",
+      "to": "EXPIRED",
+      "guard": "optional only, trusted SPF expiry authority, releases reservation"
+    },
+    {
+      "from": "terminal",
+      "operation": "any new transition",
+      "to": "same terminal",
+      "guard": "rejected ALREADY_TERMINAL; exact replay of original accepted ID is DUPLICATE_NOOP only"
+    }
+  ],
+  "terminal_states": [
+    "APPLIED_RECONCILED",
+    "FAILED",
+    "CANCELLED",
+    "EXPIRED",
+    "REFUSED",
+    "UNRESOLVED"
+  ],
+  "ambiguity_resolutions": {
+    "A-01_ack_in_reserved": "Explicitly allowed: ACK APPLIED/FAILED/REFUSED may arrive while offer is RESERVED or PENDING; from REQUESTED refused ACK_NOT_EXPECTED_IN_STATE; terminal/stale late ACK refused.",
+    "A-02_mandatory_failed_ack": "Mandatory offer failed/refused ACK releases only the unexecuted operation's provisional reservation; existing physical/protected support is never released (protected_support_released=false, mandatory_admitted unchanged) and failed mandatory requirements are recorded explicitly in ledger failed_mandatory_requirements; no credit.",
+    "A-03_provider_environment": "SPF -> MEASURED_STANDALONE + STANDALONE; UE_CHAOS -> MEASURED_UE + UE_RUNTIME; owner_role must equal authoritative_provider; mismatches refused no credit.",
+    "A-04_current_committed": "CAPACITY_SHRINK.current_committed includes active pending reservations and must equal committed_steady + pending_reserved_total exactly; mismatch CURRENT_COMMITTED_MISMATCH. CAPACITY_SHRINK locality is resource-domain locality, not body locality.",
+    "A-05_output_schemas": "Operation results have separate strict schema; DECISION/CAPACITY_SHRINK wire outputs validated against main schema; no diagnostic object masquerades as wire message.",
+    "A-06_resource_dimensions": "Supported ledger dimension is MEMORY/MB only; unsupported CPU/GPU/other kinds or units in accounting phases fail closed; estimated/theoretical descriptive components are not credited.",
+    "A-07_concurrency_crash": "Reference ledger is sequential single-threaded in-process; thread-safety, crash consistency and production atomicity are explicitly excluded/not claimed. UE shadow legacy adapter remains unchanged and not connected to v2/v2.1.",
+    "A-08_legacy_shadow": "Unreal legacy legacy SpfContract/SpfScenario shadow adapter is outside this contract-only gate; no runtime bridge/actuator claimed."
+  },
+  "strict_json_policy": {
+    "encoding": "UTF-8 strict, no BOM",
+    "duplicate_keys": "reject at any depth (DUPLICATE_JSON_KEY)",
+    "nonfinite_literals": "reject NaN/Infinity (NONFINITE_NUMBER)",
+    "surrogates": "reject lone/invalid surrogates (LONE_SURROGATE)",
+    "numeric_domain": {
+      "integer_range_signed": [
+        -9007199254740991,
+        9007199254740991
+      ],
+      "integer_range_unsigned": [
+        0,
+        9007199254740991
+      ],
+      "out_of_range": "INTEGER_OUT_OF_SAFE_RANGE (9007199254740993 explicitly rejected; 9007199254740991 exact roundtrip)",
+      "non_integer": "finite IEEE-754 binary64; nonfinite/overflow rejected; accounting quantities must be integer-valued",
+      "resource_fractional": "FRACTIONAL_RESOURCE_UNSUPPORTED for accounting vectors",
+      "equality": "exact numeric equality after canonical normalization (integral floats normalized to int); no hidden epsilon"
+    },
+    "limits": {
+      "max_document_bytes": 1048576,
+      "max_depth": 64
+    }
+  },
+  "rules": [
+    {
+      "id": "A-01",
+      "area": "boundary",
+      "rule": "Every external entrypoint (raw JSON lines CLI and Python wire boundary) MUST run strict JSON parse, v2.1 JSON Schema validation and semantic validation before any ledger mutation. Internal helper methods are not public wire boundaries.",
+      "enforced_by": "reference apply_wire; SAR executable conformance C-01",
+      "input_context": "raw JSON bytes/text/dict + trusted session identity",
+      "expected_result": "REFUSED/REJECTED before mutation, no ledger change"
+    },
+    {
+      "id": "A-02",
+      "area": "boundary",
+      "rule": "Operation -> message_type is an exact table: submit_offer=OFFER, submit_ack=ACK, reconcile=RECONCILE, cancel_offer=CANCEL, expire_offer=EXPIRE, apply_capacity_shrink=CAPACITY_SHRINK, declare_contract=CONTRACT_DECLARATION. Any other pair is OP_MESSAGE_TYPE_MISMATCH.",
+      "enforced_by": "semantic layer route guard",
+      "input_context": "operation name + parsed message_type",
+      "expected_result": "REFUSED OP_MESSAGE_TYPE_MISMATCH, no mutation"
+    },
+    {
+      "id": "A-03",
+      "area": "outputs",
+      "rule": "Every canonical mutation output is validated: operation results against spf-sar-operation-result.v2.1.schema.json; DECISION/CAPACITY_SHRINK wire_output against main v2.1 schema. Diagnostic results are separate typed objects and never masqueraded as wire messages.",
+      "enforced_by": "result schema + main schema validation in reference gate",
+      "input_context": "result/wire_output object",
+      "expected_result": "schema valid; invalid output is a gate failure"
+    },
+    {
+      "id": "B-01",
+      "area": "authority",
+      "rule": "Payload owner must equal trusted session context identity and identity/role must be allowed for that message_type: CONTRACT_DECLARATION/SPF spf_contract_authority; OFFER/SPF spf_owner; DECISION/SPF spf_authority; ACK/SPF spf_applier; RECONCILE/SPF spf_authority or UE_CHAOS ue_chaos_authority; CANCEL/SPF spf_owner; EXPIRE/SPF spf_authority; CAPACITY_SHRINK/SAR sar_budget_authority. owner_id string alone never proves authority; runtime session authentication is a future runtime boundary and is not implemented here.",
+      "enforced_by": "semantic layer authority table",
+      "input_context": "payload.owner + trusted sender identity",
+      "expected_result": "REFUSED UNTRUSTED_SESSION_IDENTITY / OWNER_TRUSTED_CONTEXT_MISMATCH / OWNER_NOT_ALLOWED_FOR_MESSAGE_TYPE"
+    },
+    {
+      "id": "B-02",
+      "area": "authority",
+      "rule": "Authority block must keep physical_authority=SPF, budget_authority=SAR, authority_grant=NONE_IN_THIS_GATE, automatic_actuator=false. SPF/SAR/UE_CHAOS roles cannot be self-assigned; CAPACITY_SHRINK is SAR_BUDGET domain only and physical_caps_modified=false.",
+      "enforced_by": "schema consts + semantic layer",
+      "input_context": "authority/owner/capacity_domain fields",
+      "expected_result": "SCHEMA_VALIDATION_FAILED or REFUSED AUTHORITY_FIELD_INVALID"
+    },
+    {
+      "id": "B-03",
+      "area": "authority",
+      "rule": "ACK is an execution report and never credits resource. ACK owner must be trusted SPF applier for the bound offer/transaction. RECONCILE owner_role must equal authoritative_provider and owner_id must be trusted for that provider.",
+      "enforced_by": "semantic layer",
+      "input_context": "ACK/RECONCILE owner, provider, offer binding",
+      "expected_result": "REFUSED NON_AUTHORITATIVE_MEASUREMENT / RECONCILE_PROVIDER_OWNER_ROLE_MISMATCH"
+    },
+    {
+      "id": "B-04",
+      "area": "authority",
+      "rule": "Only authoritative measured source for the environment may credit: provider SPF -> MEASURED_STANDALONE + environment STANDALONE; provider UE_CHAOS -> MEASURED_UE + environment UE_RUNTIME. Estimates/theoretical/NOT_MEASURED/UNKNOWN/APPLICABLE never credit; NOT_MEASURED is not 0.",
+      "enforced_by": "semantic layer provider/environment table",
+      "input_context": "RECONCILE authoritative_provider + measured_* components",
+      "expected_result": "REFUSED PROVIDER_ENVIRONMENT_MISMATCH / NON_AUTHORITATIVE_MEASUREMENT, no credit"
+    },
+    {
+      "id": "B-05",
+      "area": "authority",
+      "rule": "CANCEL requires trusted owner identity equal to offer owner and requested_by_owner_id; EXPIRE may be initiated only by trusted SPF expiry authority; mandatory support is never cancellable or expirable.",
+      "enforced_by": "semantic layer lifecycle guard",
+      "input_context": "CANCEL/EXPIRE owner, requested_by_owner_id, offer state/flags",
+      "expected_result": "REFUSED OWNER_CONFLICT_CANCEL_REFUSED / MANDATORY_SUPPORT_NOT_CANCELLABLE / MANDATORY_SUPPORT_NOT_EXPIRABLE"
+    },
+    {
+      "id": "C-01",
+      "area": "locality",
+      "rule": "Transaction-bound messages (OFFER/ACK/RECONCILE/CANCEL/EXPIRE/locality inside offer) compare full locality to trusted current transaction locality: exact scope, world_id, region_id, coordinate_system, coordinate_system_version, representation_ids as order-insensitive unique set, count, and ids as order-insensitive unique set. Any mismatch fails closed.",
+      "enforced_by": "semantic layer locality validator",
+      "input_context": "message.locality vs trusted expected locality",
+      "expected_result": "REFUSED LOCALITY_MISMATCH_<FIELD>"
+    },
+    {
+      "id": "C-02",
+      "area": "locality",
+      "rule": "Scope/count/ids consistency: count must equal expected count; if ids is present len(ids)==count and sorted set equality; CELL/BODY/SINGLE_MATERIAL require non-empty ids; ids order is canonicalized only for comparison. scope must equal expected scope (e.g., CELL vs REGION refused).",
+      "enforced_by": "schema + semantic layer",
+      "input_context": "locality.scope/count/ids with expected",
+      "expected_result": "REFUSED LOCALITY_MISMATCH_SCOPE/COUNT/IDS"
+    },
+    {
+      "id": "C-03",
+      "area": "locality",
+      "rule": "CAPACITY_SHRINK is a resource-domain capacity notice, not a body-bound transaction message: it compares locality to trusted declared budget-domain locality (may be WORLD/REGION domain scope) and is not forced to equal a body scope. Wrong domain locality still fails closed.",
+      "enforced_by": "semantic layer domain locality",
+      "input_context": "CAPACITY_SHRINK.locality vs trusted domain locality",
+      "expected_result": "REFUSED LOCALITY_MISMATCH_<FIELD> or accepted domain notice"
+    },
+    {
+      "id": "C-04",
+      "area": "epoch",
+      "rule": "Full validity_epoch (epoch, generation, state_revision, material/model/solver/representation/capability revisions) must equal trusted current epoch on every message type including CANCEL/EXPIRE/CAPACITY_SHRINK. Trusted SPF context owns current epoch; payload never updates it. Missing/stale/mismatch refused no mutation.",
+      "enforced_by": "semantic layer epoch validator",
+      "input_context": "message.validity_epoch vs trusted expected_epoch",
+      "expected_result": "REFUSED MISSING_VALIDITY_EPOCH_REVISION_<FIELD> / STALE_VALIDITY_EPOCH_OR_REVISION_<FIELD>"
+    },
+    {
+      "id": "C-05",
+      "area": "epoch",
+      "rule": "Recovery after epoch change: trusted SPF authority may perform refresh_epoch (monotonic generation/revision) without dropping offers/reservations; stale messages remain refused, and legitimate cancel/expire/reconcile/ack must be reissued under the new current epoch. No physical confirmation is invented.",
+      "enforced_by": "semantic layer trusted refresh_epoch + reissued messages",
+      "input_context": "refresh_epoch(new_epoch) trusted + new messages",
+      "expected_result": "REFUSED stale before refresh; ACCEPTED after trusted refresh + reissue, obligations preserved"
+    },
+    {
+      "id": "D-01",
+      "area": "transaction",
+      "rule": "Stable IDs bind offer_id/transaction_id/decision_id/ack_id/reconcile_id/cancel_id/expiry_id/notice_id plus owner, locality and epoch. offer_id unique per session; one offer_id has one transaction_id. ACK/RECONCILE/CANCEL/EXPIRE must match offer_id and transaction_id of the bound offer.",
+      "enforced_by": "semantic layer identity bindings",
+      "input_context": "IDs and bound offer record",
+      "expected_result": "REFUSED TRANSACTION_ID_MISMATCH / UNKNOWN_OFFER / ID_CONFLICT_CHANGED_PAYLOAD"
+    },
+    {
+      "id": "D-02",
+      "area": "transaction",
+      "rule": "Exact replay of an accepted message ID with identical canonical semantic fingerprint returns DUPLICATE_NOOP/same result with zero state mutation. Same ID with changed payload or owner is ID_CONFLICT_CHANGED_PAYLOAD refused no mutation. Fingerprint includes canonical number normalization and full semantic payload including owner/locality/epoch.",
+      "enforced_by": "semantic layer fingerprint/idempotency store",
+      "input_context": "ID + canonical fingerprint vs stored",
+      "expected_result": "DUPLICATE_NOOP (no mutation) / REFUSED ID_CONFLICT_CHANGED_PAYLOAD"
+    },
+    {
+      "id": "D-03",
+      "area": "transaction",
+      "rule": "notice_id is tracked in the same replay/conflict namespace: duplicate exact notice is no-op; duplicate notice_id with changed new_cap/current_committed/owner/epoch is conflict refused, capacity unchanged.",
+      "enforced_by": "semantic layer notice_id store",
+      "input_context": "CAPACITY_SHRINK notice_id + fingerprint",
+      "expected_result": "DUPLICATE_NOOP or REFUSED ID_CONFLICT_CHANGED_PAYLOAD"
+    },
+    {
+      "id": "E-01",
+      "area": "lifecycle",
+      "rule": "Legal transitions: REQUESTED->RESERVED on reserve; RESERVED->PENDING on mark_pending; RESERVED or PENDING -> APPLIED_ACK_AWAITING_RECONCILE on ACK APPLIED; RESERVED or PENDING -> FAILED/REFUSED on ACK FAILED/REFUSED; APPLIED_ACK_AWAITING_RECONCILE -> APPLIED_RECONCILED on valid RECONCILE; REQUESTED/RESERVED/PENDING -> CANCELLED (optional owner cancel); REQUESTED/RESERVED/PENDING -> EXPIRED (optional trusted expiry). ACK in RESERVED is explicitly allowed (not ambiguous).",
+      "enforced_by": "semantic layer transition table",
+      "input_context": "message + offer lifecycle_state",
+      "expected_result": "ACCEPTED transition with exact state/mutation or REFUSED state guard"
+    },
+    {
+      "id": "E-02",
+      "area": "lifecycle",
+      "rule": "Terminal states APPLIED_RECONCILED, FAILED, CANCELLED, EXPIRED, REFUSED, UNRESOLVED are immutable: new CANCEL/EXPIRE/ACK/RECONCILE cannot reopen or overwrite them. Exact replay of original accepted message ID returns DUPLICATE_NOOP without state change. Late ACK after terminal is rejected, no credit.",
+      "enforced_by": "semantic layer terminal guard + replay",
+      "input_context": "terminal offer + new message",
+      "expected_result": "REFUSED ALREADY_TERMINAL / LATE_ACK_AFTER_TERMINAL_STATE; no mutation"
+    },
+    {
+      "id": "E-03",
+      "area": "lifecycle",
+      "rule": "Failed/refused ACK is not credit; it releases reservation of the unexecuted operation only. For mandatory offers it never releases existing physical/protected support: state becomes FAILED/REFUSED, protected_support_released=false, mandatory_admitted preserved, and failed mandatory requirements are explicitly recorded in ledger failed_mandatory_requirements.",
+      "enforced_by": "semantic layer mandatory failed ACK handler",
+      "input_context": "mandatory offer + ACK FAILED/REFUSED",
+      "expected_result": "ACCEPTED failure state, reservation released, existing support retained, unsatisfied mandatory recorded, no credit"
+    },
+    {
+      "id": "F-01",
+      "area": "accounting",
+      "rule": "Supported ledger dimension is exactly MEMORY/MB in v2.1. Accounting vectors (temporary_peak, old_resource_release, new_resource_resident, measured_release/new/savings, new_cap, current_committed, hard resource caps used for accounting) containing unsupported kind/unit (e.g. CPU_TIME, GPU_TIME, GB) fail closed UNSUPPORTED_RESOURCE_DIMENSION; they are never silently ignored or summed. Descriptive estimated/theoretical may carry other kinds but are never credited or treated as supported accounting.",
+      "enforced_by": "semantic layer accounting validator",
+      "input_context": "resource vectors/caps",
+      "expected_result": "REFUSED UNSUPPORTED_RESOURCE_DIMENSION or explicit accounted_dimensions=['MEMORY/MB']"
+    },
+    {
+      "id": "F-02",
+      "area": "accounting",
+      "rule": "Accounting quantities are non-negative finite integer-valued numbers (800 and 800.0 are numerically equal and normalized to 800; fractional e.g. 0.5 fails FRACTIONAL_RESOURCE_UNSUPPORTED). No hidden epsilon: all accounting comparisons and sums are exact integers. Non-accounting fractional costs follow finite binary64 parse domain and canonical numeric equality/fingerprint only.",
+      "enforced_by": "strict parser + semantic accounting validator",
+      "input_context": "resource component value",
+      "expected_result": "REFUSED FRACTIONAL_RESOURCE_UNSUPPORTED / NEGATIVE_OR_INVALID_RESOURCE_VALUE"
+    },
+    {
+      "id": "F-03",
+      "area": "accounting",
+      "rule": "Ledger formula: pending_reserved_total = sum(reserved_peak) of offers in RESERVED/PENDING/APPLIED_ACK_AWAITING_RECONCILE; committed_total=committed_steady; available=cap-committed_steady-pending_reserved_total; peak_observed=max(historical_peak, committed_steady+pending_reserved_total). Reserve allowed only if matched reservation fits; overcommitted is derived as committed_steady+pending_reserved_total > cap, recomputed after every mutation (no sticky flag).",
+      "enforced_by": "semantic layer derived accounting",
+      "input_context": "session ledger state",
+      "expected_result": "deterministic ledger numbers; overcommitted derived"
+    },
+    {
+      "id": "F-04",
+      "area": "accounting",
+      "rule": "current_committed in CAPACITY_SHRINK is authoritative total committed including active pending reserves: it must equal committed_steady + pending_reserved_total exactly at current epoch; mismatch fails closed no mutation. Overlap/reservation accounting is deterministic sequential single-threaded in-process; concurrent/crash consistency is outside this gate.",
+      "enforced_by": "semantic layer shrink guard",
+      "input_context": "CAPACITY_SHRINK.current_committed vs ledger",
+      "expected_result": "ACCEPTED if equal; REFUSED CURRENT_COMMITTED_MISMATCH otherwise"
+    },
+    {
+      "id": "G-01",
+      "area": "overcommit",
+      "rule": "CAPACITY_SHRINK must be SAR budget domain, new_cap <= current cap, forced_deallocation_allowed=false, new_allocations_allowed_when_overcommitted=false. Overcommit never forces deallocation; new offers/reserves rejected while derived overcommitted. After any safe release (cancel/expire/failed ACK/reservation release) derived overcommit clears iff committed_steady+pending_reserved_total <= cap.",
+      "enforced_by": "semantic layer shrink + recompute",
+      "input_context": "shrink/release mutations",
+      "expected_result": "UNRESOLVED/ACCEPTED explicit overcommit; cleared on recovery; new allocation allowed when within cap"
+    },
+    {
+      "id": "G-02",
+      "area": "overcommit",
+      "rule": "Authoritative measured ACTUAL usage above cap on RECONCILE is truthful observed data: it is accepted, not discarded and not reported under-cap. Ledger committed becomes committed-release+new, overcommitted=true with reason AUTHORITATIVE_ACTUAL_OVER_CAP, peak_observed updated, result/decision status ACCEPTED_OVERCOMMITTED_TRUTHFUL/UNRESOLVED, new allocations forbidden; recovery only when later valid mutation satisfies formula. Non-authoritative/invalid measurements are refused with no mutation and never override actuals.",
+      "enforced_by": "semantic layer reconcile overcommit policy",
+      "input_context": "valid authoritative RECONCILE vs invalid/non-authoritative",
+      "expected_result": "valid truthful overcommit accepted with flag; invalid refused no mutation"
+    },
+    {
+      "id": "H-01",
+      "area": "mandatory",
+      "rule": "Mandatory admission runs on the real wire path. Required/admitted data comes from trusted SPF context (read-only mandatory required ids/count/cap), not payload flags. If mandatory_required > cap: mandatory OFFER is explicitly REFUSED MANDATORY_REQUIRED_OVER_HARD_CAP with all required unsatisfied, zero optional admitted, no offer/reservation/caps mutation; optional offers/reservations refused OPTIONAL_REQUIRES_MANDATORY_SUPPORT_ADMITTED. Existing mandatory support is never force-released.",
+      "enforced_by": "semantic layer submit_offer/reserve mandatory gate",
+      "input_context": "trusted mandatory_required/admitted + OFFER",
+      "expected_result": "REFUSED explicit unsatisfied list/zero optional/no reserve; positive under-cap admitted"
+    },
+    {
+      "id": "H-02",
+      "area": "mandatory",
+      "rule": "scope=MANDATORY_SUPPORT iff mandatory_support=true; optional scopes require false. Mismatch refused (schema+semantic). Mandatory offers cannot be cancelled or expired. Mandatory reserve peak overflow yields UNRESOLVED_MANDATORY_SUPPORT_CONFLICT_OLD_SUPPORT_RETAINED with old support retained and no forced release.",
+      "enforced_by": "schema conditional + semantic layer",
+      "input_context": "OFFER scope/mandatory_support/reserve conflict",
+      "expected_result": "SCHEMA_VALIDATION_FAILED or REFUSED/UNRESOLVED explicit"
+    },
+    {
+      "id": "I-01",
+      "area": "strict_json",
+      "rule": "Strict RFC-compatible UTF-8 JSON only: no BOM, valid UTF-8, no invalid/lone surrogates, no duplicate keys at any depth, no NaN/Infinity/nonfinite, no overflow to null, no trailing data, max depth 64, max document bytes 1048576, canonical numbers only (no leading zero/trailing dot). Every rejection is explicit typed parser error before schema/mutation.",
+      "enforced_by": "strict_json_parser",
+      "input_context": "raw bytes/text or Python object",
+      "expected_result": "REJECTED_EXPLICIT with parser error code (INVALID_UTF8/UTF8_BOM_NOT_ALLOWED/DUPLICATE_JSON_KEY/NONFINITE_NUMBER/LONE_SURROGATE/JSON_SYNTAX_ERROR/TRAILING_DATA/JSON_DEPTH_EXCEEDED/INTEGER_OUT_OF_SAFE_RANGE)"
+    },
+    {
+      "id": "I-02",
+      "area": "strict_json",
+      "rule": "Integer domain is signed/unsigned safe JSON integers within [0, 9007199254740991] for unsigned fields/[-9007199254740991, 9007199254740991] generally; token 9007199254740993 is explicitly rejected INTEGER_OUT_OF_SAFE_RANGE rather than rounded; max safe 9007199254740991 roundtrips exactly in canonical outputs. Nonfinite Python floats in dict inputs are rejected NONFINITE_NUMBER; canonical encode uses allow_nan=false.",
+      "enforced_by": "strict_json_parser + numeric domain validator",
+      "input_context": "integer/number tokens and Python dict numeric values",
+      "expected_result": "explicit rejection or exact roundtrip; no silent rounding/coercion"
+    },
+    {
+      "id": "I-03",
+      "area": "strict_json",
+      "rule": "Fractional resource accounting values policy: only integer-valued numbers accepted (800.0 equivalent to 800) for MEMORY/MB ledger quantities; fractional values refused. Equality of payload fingerprints uses canonical numeric normalization (integral floats normalized; finite short roundtrip otherwise) and exact field equality, no hidden epsilon.",
+      "enforced_by": "semantic accounting validator + fingerprint canonicalization",
+      "input_context": "resource values / replay payloads",
+      "expected_result": "REFUSED FRACTIONAL_RESOURCE_UNSUPPORTED or canonical replay equality/conflict"
+    }
+  ]
+}

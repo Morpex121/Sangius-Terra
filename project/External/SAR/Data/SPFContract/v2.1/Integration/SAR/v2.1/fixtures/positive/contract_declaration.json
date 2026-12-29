@@ -1,0 +1,96 @@
+{
+  "schema_version": "2.1",
+  "contract_version": "SPF-SAR-2.1",
+  "message_type": "CONTRACT_DECLARATION",
+  "message_id": "msg_decl_1",
+  "created_at_ms": 50,
+  "owner": {
+    "owner_id": "spf_contract_authority",
+    "owner_role": "SPF"
+  },
+  "authority": {
+    "physical_authority": "SPF",
+    "budget_authority": "SAR",
+    "authority_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false
+  },
+  "validity_epoch": {
+    "epoch": "epoch-2026-12-16-v21",
+    "generation": 3,
+    "state_revision": 7,
+    "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+    "model_revision": "spf-model-0.1.0",
+    "solver_revision": "spf-core-0.1.0",
+    "representation_revision": "physical-residency-1",
+    "capability_revision": "core-capabilities-1.0"
+  },
+  "locality": {
+    "scope": "WORLD",
+    "world_id": "sangius_terra",
+    "region_id": null,
+    "coordinate_system": "SPF_WORLD",
+    "coordinate_system_version": "v1",
+    "representation_ids": [
+      "physical_support",
+      "thermal",
+      "visual"
+    ],
+    "count": 1
+  },
+  "version_negotiation": {
+    "supported_versions": [
+      "2.1"
+    ],
+    "minimum_required_version": "2.1",
+    "unsupported_version_behavior": "REJECT_EXPLICIT",
+    "silent_downgrade_allowed": false
+  },
+  "hard_resource_caps": [
+    {
+      "resource_kind": "MEMORY",
+      "unit": "MB",
+      "value": 6144,
+      "read_only_physical_cap": true,
+      "note": "Project fixture/budget input, not a universal SPF law."
+    },
+    {
+      "resource_kind": "WORK_UNITS",
+      "unit": "chunks",
+      "value": 40,
+      "read_only_physical_cap": true,
+      "note": "Project fixture required support cap; optional-only aging."
+    }
+  ],
+  "soft_targets": [
+    {
+      "resource_kind": "CPU_TIME",
+      "unit": "ms",
+      "value": 33.3,
+      "source": "SAR_BUDGET_OFFER",
+      "is_hard_limit": false
+    },
+    {
+      "resource_kind": "MEMORY",
+      "unit": "MB",
+      "value": 6144,
+      "source": "SPF_POLICY",
+      "is_hard_limit": false
+    }
+  ],
+  "protected_support_policy": {
+    "mandatory_support_never_rotated": true,
+    "mandatory_support_never_released": true,
+    "optional_aging_policy": "OPTIONAL_PRELOAD_ONLY_NEVER_REQUIRED",
+    "mandatory_over_cap_behavior": "REFUSE_EXPLICITLY_REPORT_ALL_REQUIRED_UNSATISFIED",
+    "optional_requires_mandatory_admitted": true
+  },
+  "lifecycle_policy": {
+    "ack_is_not_reconciliation": true,
+    "pending_or_ack_credits_resource": false,
+    "reconcile_requires_authoritative_provider": true,
+    "duplicate_ids_idempotent_no_extra_credit": true,
+    "theoretical_cost_not_credited": true,
+    "overcommitted_shrink_forbids_forced_deallocation_and_new_allocations": true,
+    "late_ack_and_cancel_rejected": true
+  }
+}

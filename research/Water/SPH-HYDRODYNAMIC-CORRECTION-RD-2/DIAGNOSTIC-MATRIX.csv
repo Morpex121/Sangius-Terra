@@ -1,0 +1,12 @@
+item,variants,metric,target,status,evidence
+kernel_integral_cubic,cubic h=dx,0.9999999999999999,|I-1|<=1e-4,PASS_SCOPED,evidence/diagnostics.json#kernel
+kernel_lattice_bias,poly6 vs cubic,poly6=1.009775;cubic=0.999972,cubic |bias|<=1e-4,PASS_SCOPED,evidence/diagnostics.json#kernel
+zeroth_moment,cubic,0.9999724660910427,err<=5e-3,PASS_SCOPED,evidence/diagnostics.json#kernel
+first_moment_gradient,cubic,0.03471319724317057,<=1e-2,PARTIAL,evidence/diagnostics.json#kernel
+pressure_pair_symmetry_diff_mass,standard/r0;mixed_h,net=0;r0net=0;mixed_refused=True,net<=1e-12 and mixed refused,PASS_SCOPED,evidence/diagnostics.json#pressure_symmetry
+free_surface_no_tension,baseline/unclamped/candidate,base_neg=26;unclamped_neg=27;cand_neg=0,candidate negative P count=0,PASS_SCOPED,evidence/diagnostics.json#free_surface_pressure
+eos_B_sweep,2000/20000/45000/200000,"B=2000:rhoR=1.1233,pRatio=1.0676,vmax=1.49;B=20000:rhoR=1.0162,pRatio=1.0082,vmax=0.69;B=45000:rhoR=1.0073,pRatio=1.0037,vmax=0.26;B=200000:rhoR=1.0017,pRatio=1.0008,vmax=0.04",B=45000 by cs>=10sqrt(gH); density variation <1.5%,PASS_SCOPED,evidence/diagnostics.json#eos_b_sweep
+viscosity_alpha_sweep,0/0.01/0.05/0.1,"a=0.0:keRatio=1.0003,diss=0;a=0.01:keRatio=0.7373,diss=0.000172;a=0.05:keRatio=0.4757,diss=0.000349;a=0.1:keRatio=0.4059,diss=0.000396",KE decay monotone with alpha,PASS_SCOPED,evidence/diagnostics.json#viscosity_alpha_sweep
+integrator_cfl,euler/verlet,"euler:vmax=0.126,cfl_max=1.000,audit=True;verlet:vmax=0.126,cfl_max=1.000,audit=True",CFL ratio<=1 and finite,PASS_SCOPED,evidence/diagnostics.json#integrator_cfl
+initial_relaxation,uniform_zero_pressure vs hydrostatic_spacing,uniform:vmax=5.30;hydro:vmax=0.12,"documented transient, no fitting",PASS_SCOPED,evidence/diagnostics.json#relaxation
+neighbor_completeness_wall_ledger,kdtree vs brute; wall impulse,pair_equal=True;rho_diff=0;wall_closure=2.78e-17,mismatch 0 and closure<=1e-9,PASS_SCOPED,evidence/diagnostics.json#neighbor_wall

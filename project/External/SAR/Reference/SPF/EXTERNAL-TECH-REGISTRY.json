@@ -1,0 +1,434 @@
+{
+  "schema_version": "1.0",
+  "generated_at_utc": "2026-12-15T17:40:00+00:00",
+  "gate": "SPF-EXTERNAL-TECH-1",
+  "note": "External technology research and selective reuse registry. No external code was copied into SPF in this gate. Licenses were checked via repository metadata/license files/docs; legal obligations are recorded, not resolved as legal advice.",
+  "status_legend": {
+    "REFERENCE_ONLY": "Studied as reference/architecture; no integration planned or approved yet",
+    "ALREADY_IMPLEMENTED": "SPF already has an equivalent capability (with evidence)",
+    "ADAPTATION_CANDIDATE": "Proposed adaptation documented; not prototyped yet",
+    "REUSE_CANDIDATE": "Candidate for direct reuse after license/owner decision; not adopted yet",
+    "PROTOTYPED": "An independent isolated SPF prototype implements the relevant principle with independent tests",
+    "VERIFIED": "Verified in SPF runtime/integration scope; none of the external technologies are marked VERIFIED here",
+    "REJECTED": "Rejected for SPF"
+  },
+  "technologies": [
+    {
+      "id": "sofa",
+      "name": "SOFA Framework — Multi-Model Representation / Mapping / Topology",
+      "source_urls": [
+        "https://sofa-framework.github.io/doc/simulation-principles/multi-model-representation/mapping/",
+        "https://sofa-framework.github.io/doc/simulation-principles/topology/",
+        "https://github.com/sofa-framework/sofa"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "7fe496ad5cfddb2b67e00e649a0aac9859a808f7",
+        "observed_at_utc": "2026-12-15",
+        "docs_source": "sofa-framework.github.io/doc"
+      },
+      "license": {
+        "name": "LGPL-2.1",
+        "spdx": "LGPL-2.1",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "LGPL-2.1; no SOFA code copied; any future linking/copying requires license-compatibility review and owner decision",
+        "code_copied": false
+      },
+      "relevant_algorithm": "Separate mechanical, visual and collision models can use different topologies; mappings compute correspondence via local/barycentric coordinates, map kinematics p=J(q), v_p=J v_q and project forces back with the virtual-work transpose f_q=J^T f_p; linear/nonlinear mappings; topological mappings between hierarchical topologies; dynamic topology modifiers.",
+      "existing_spf_equivalent": "SPF has architecture guides (Data/Guides/REPRESENTATION_GUIDE.md, MATTER_CONTRACT.md) and contract entries, but no multi-representation mapping runtime yet.",
+      "proposed_adaptation": "Stable Matter Identity plus explicit Mechanical/Collision/Visual/Thermal representation slots, topology revisions and mapping expressions; visual LOD changes only mutate the Visual representation and never recreate physical support colliders while support is required. Prototype implements identity/slot mapping and residency decoupling (SPF-REP-1).",
+      "expected_gameplay_benefit": "Visual detail and LOD can change without collapsing physical support, destroying persistent edits or causing collider-swap wake side effects; enables separate detailed visuals and robust collision/support.",
+      "expected_performance_benefit": "Visual geometry budget is decoupled from physical collision budget; mapping updates touch only changed representations; prototype residency plan/apply measured ~65 us/tick in final evidence (tens of us/tick synthetic) in C++ synthetic scenario (not RHI/FPS evidence).",
+      "integration_cost": "Low for concept/prototype (done); high for a real SOFA runtime or generic FEM mapping integration in UE/Chaos, plus LGPL review.",
+      "known_limitations": [
+        "SOFA mappings are not automatically compatible with Unreal/Chaos contact and sleep lifecycle.",
+        "Barycentric/FEM mappings assume compatible topology/material models; SPF current matter is lumped/volumetric future.",
+        "No SOFA source code was copied or linked due to LGPL obligations."
+      ],
+      "verification_requirements": [
+        "Isolated C++ policy prototype tests (done: Evidence/representation-prototype.json).",
+        "Independent Python oracle for example region plan (done in Tests/test_representation_prototype.py).",
+        "UE/Chaos runtime verification for candidate A1 collider identity (not done; TERRAIN-SUPPORT-1 remains BLOCKED).",
+        "Any future SOFA code reuse requires license analysis and owner approval."
+      ],
+      "status": "PROTOTYPED",
+      "code_copied": false,
+      "attribution": "Concepts attributed to SOFA Framework documentation (sofa-framework/sofa, LGPL-2.1). SPF prototype is an independent implementation of general multi-representation mapping/residency principles, not a copy of SOFA code.",
+      "spf_artifacts": ["SPF-REPRESENTATION-MAPPING.md", "Core/include/spf/RepresentationMapping.h", "Core/src/RepresentationMapping.cpp", "Tests/test_representation_prototype.py", "Evidence/representation-prototype.json"],
+      "prototype_refs": ["SPF-REP-1"]
+    },
+    {
+      "id": "genesis",
+      "name": "Genesis — Multi-Solver Coupling",
+      "source_urls": [
+        "https://genesis-world.readthedocs.io/en/latest/user_guide/physics/coupling/index.html",
+        "https://github.com/Genesis-Embodied-AI/genesis-world"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "d944444e32759a0656cc53868289f74e1bc7d3d6",
+        "observed_at_utc": "2026-12-15",
+        "release_note_from_commit": "Update release v1.6.0"
+      },
+      "license": {
+        "name": "Apache License 2.0",
+        "spdx": "Apache-2.0",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "Apache-2.0 NOTICE/attribution if code reused; no code copied",
+        "code_copied": false
+      },
+      "relevant_algorithm": "Solvers advance independently within a timestep; one scene coupler reconciles pairs owned by different solvers by detecting cross-solver contact and exchanging forces/state. Legacy coupler is impulse-based with coup_softness, coup_restitution, coup_friction; pair flags rigid_mpm/rigid_sph/rigid_pbd/rigid_fem/mpm_sph/mpm_pbd/fem_mpm/fem_sph. SAP coupler is semi-analytic primal (from Drake) for rigid-FEM with implicit FEM; IPC coupler is barrier-based and requires libuipc. Disabling unused pairs avoids running contact kernels every substep.",
+      "existing_spf_equivalent": "No SPF coupler or multi-solver runtime. SPF currently has one verified standalone thermal core; fields/SPH/terrain are reference-only/blocked. SPF explicitly forbids two independent solvers controlling one body.",
+      "proposed_adaptation": "Document an SPF Coupler architecture (state owners, exchange quantities, publication timing, conservation ledgers) without implementing a global coupler yet. Coupler would route impulses/work/heat/charge between owners, never own solver state or integrate motion itself. Prototype not implemented; need demonstrated multi-solver need first.",
+      "expected_gameplay_benefit": "Future physically consistent interactions: Chaos rigid bodies with SPH water/terrain, thermal state transferred on contact, fields acting on matter, adaptive representations reacting to wakes/events.",
+      "expected_performance_benefit": "Explicit pair matrix avoids cross-solver kernels for inactive pairs; event/local coupling only for active regions; cost model exposed before enabling any pair.",
+      "integration_cost": "High: data model mapping, synchronization timing, impulse/energy/charge balance, choosing ownership, testing unsupported pairs; Genesis relies on Python solver ecosystem not used by SPF.",
+      "known_limitations": [
+        "Genesis coupler supports a specific enumerated pair table; unsupported pairs pass through or require another approach.",
+        "Coupler synchronization cost scales with active cross-solver contacts/substeps.",
+        "SAP requires implicit FEM; IPC requires libuipc; neither is available/adopted in SPF/UE.",
+        "Not compatible with Chaos out of the box; Chaos owns native contacts and sleep/wake."
+      ],
+      "verification_requirements": [
+        "Demonstrated need for a global coupler with at least two real solvers in SPF.",
+        "Per-pair exchange contract and conservation oracle (mass/impulse/work/heat/charge).",
+        "Deterministic replay and cost measurements before enabling pair.",
+        "No coupler implementation before necessity/boundaries are proven."
+      ],
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "attribution": "Concepts attributed to Genesis documentation/repository (Apache-2.0).",
+      "spf_artifacts": ["SPF-SOLVER-COUPLING.md"],
+      "prototype_refs": []
+    },
+    {
+      "id": "agx-dynamics",
+      "name": "AGX Dynamics for Unreal — Physical Terrain Residency / Terrain Paging",
+      "source_urls": [
+        "https://us.download.algoryx.se/AGXUnreal/documentation/current/terrain.html",
+        "https://us.download.algoryx.se/AGXUnreal/documentation/current/licensing.html"
+      ],
+      "version_or_commit": {
+        "docs_version": "2.4.0",
+        "observed_at_utc": "2026-12-15",
+        "kind": "commercial documentation; no repository commit"
+      },
+      "license": {
+        "name": "Commercial proprietary (Algoryx)",
+        "spdx": null,
+        "source": "AGXUnreal licensing.html",
+        "commercial": true,
+        "obligations": "Requires valid per-installation/executable license (legacy agx.lic or service agx.lfx/agx.rtlfx); license files must never be distributed. Do not connect AGX SDK without owner decision. No code/data copied.",
+        "code_copied": false
+      },
+      "relevant_algorithm": "Terrain Pager tracks Shovels and Rigid Bodies; each tracked object has Required Radius (tile must exist when reaching edge of previous tile) and Preload Radius (prepares next tile in background when leaving current tile). Tile Size/Overlap trade load time vs memory; tile creation may briefly block Step Forward due to synchronization; Terrain Material Patches persist local inhomogeneous material; Movable Terrain supports runtime solid-to-dynamic conversion and separate visual/collision/bed meshes with independent LOD; terrain edits preserved via displacement map/runtime states.",
+      "existing_spf_equivalent": "SPF/Terra terrain reference has focus-based chunk LOD and experimental TERRAIN-SUPPORT-1 collision-only proxies (17x17=289 verts, 40/45000 TerraLab limits), but support/visual residency is coupled and TERRAIN-SUPPORT-1 is BLOCKED after two collider-swap attempts; continuous support gap remains.",
+      "proposed_adaptation": "Required Physical Region (from tracked supporting bodies, not player distance alone), Predictive Physical Region (swept by velocity over collision prepare time + safety margin), Persistent Material Region (modified terrain cells preserved independent of visual/support residency), Visual Region (player/LOD). Independent hard support budget; no instant over-cap allocation; visual representation changes never swap physical support collider identity. Prototype SPF-REP-1 implements this policy.",
+      "expected_gameplay_benefit": "Bodies, debris and lake objects keep physical support when visual LOD changes or player moves; preloaded support prevents fall-through gaps; local terrain edits/thermal state persist and reactivate locally.",
+      "expected_performance_benefit": "Load support only for physically required/predictive/persistent regions; separate visual and collision budgets; preloading spreads tile preparation ahead of arrival instead of spikes; prototype measured ~65 us/tick in final evidence (tens of us/tick synthetic) for 500 ticks synthetic policy scenario (not UE/RHI timing).",
+      "integration_cost": "Medium for controller/region policy (prototype done in standalone C++); high if adopting commercial AGX SDK; UE/Chaos adapter + collision lifecycle verification required.",
+      "known_limitations": [
+        "Commercial license; AGX SDK must not be connected without owner decision.",
+        "Required/Preload radius values are policy/heuristic; no universal physics guarantee; tile creation still has synchronization cost.",
+        "Policy prototype cannot prove Chaos won't wake dormant bodies on real collider changes; A1 still needs UE verification.",
+        "Project limits 40 collision chunks / 45000 visual vertices are not universal SPF laws."
+      ],
+      "verification_requirements": [
+        "Isolated policy tests/oracle (done).",
+        "UE/Chaos runtime test for collider identity/predictive residency/wake behavior (not done; requires editor/build availability and owner decision).",
+        "Measurement of transient vs steady allocations; RHI frame measurement if applied in game."
+      ],
+      "status": "PROTOTYPED",
+      "code_copied": false,
+      "attribution": "Concepts attributed to AGX Dynamics for Unreal 2.4.0 documentation (Algoryx). SPF prototype is independent policy code; no AGX SDK/code/data used.",
+      "spf_artifacts": ["SPF-PHYSICAL-RESIDENCY.md", "Core/include/spf/RepresentationMapping.h", "Core/src/RepresentationMapping.cpp", "Evidence/representation-prototype.json"],
+      "prototype_refs": ["SPF-REP-1"]
+    },
+    {
+      "id": "pysph",
+      "name": "PySPH — Fluid Reference Models / SPH Equations",
+      "source_urls": [
+        "https://pysph.readthedocs.io/en/main/design/overview.html",
+        "https://pysph.readthedocs.io/en/main/reference/equations.html",
+        "https://github.com/pypr/pysph"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "1cd3dea9cfaac7d9f1bda2a2491ce4b42a31dbe5",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "BSD 3-Clause (unless individual directories specify another LICENSE.txt)",
+        "spdx": "BSD-3-Clause",
+        "source": "raw LICENSE.txt; GitHub API reported NOASSERTION because license is per-directory",
+        "commercial": false,
+        "obligations": "Retain copyright/conditions/disclaimer if code reused; per-file license check required; no code copied",
+        "code_copied": false
+      },
+      "relevant_algorithm": "WCSPH weak formulation: Tait EOS p=(c0^2 rho0/gamma)((rho/rho0)^gamma-1); continuity d rho/dt = sum m_b (v_b-v_a)·grad W; momentum -sum m_b (p_a/rho_a^2+p_b/rho_b^2) grad W; summation density rho=sum m_b W; predictor-corrector integration; dynamic boundary condition particles; Monaghan artificial viscosity; delta-SPH density diffusion; XSPH position correction; variable smoothing length h=hdx*(m/rho)^(1/d) requiring neighbor rebuild; adaptive dt from dt_cfl/dt_force/dt_visc; transport-velocity formulation and ghost-wall BC.",
+      "existing_spf_equivalent": "Reference WaterSphCore/neighbors/coarsen in Reference/ (not in SPF Core): Tait EOS, Poly6 kernel, variable radii, neighbor grid, CFL substeps, sleep/wake/coarsening. Production SPH stepping disabled; SPH-PRESSURE-SI-1 BLOCKED; energy/CFL/resolution/REST blockers open.",
+      "proposed_adaptation": "Use as reference formulation/benchmark source only. Build SPF pressure-energy consistency benchmark plan (8 cases: two-particle, uniform lattice, compressed lattice, mixed-resolution interface, free expansion, hydrostatic column, dam break, solid boundary contact) with independent oracles; compare candidate pressure/work formulations without mixing incompatible pieces.",
+      "expected_gameplay_benefit": "Eventually stable, energy-consistent water/lake/fluid gameplay without hidden stabilization artifacts; trustworthy SPH wake/REST transitions.",
+      "expected_performance_benefit": "Better CFL/neighbor/coarsening choices reduce wasted substeps and costly interacting workloads; avoid repeated failed formulation tuning.",
+      "integration_cost": "Medium for reference benchmark; high for production SPH port. No production stepping until physical gates pass.",
+      "known_limitations": [
+        "Formulations are not mix-and-match: Tait EOS, continuity, delta-SPH, XSPH, transport velocity and boundary models have compatibility assumptions.",
+        "PySPH is Python/Cython framework; not adopted as dependency.",
+        "No numerical stabilization may hide pressure-work/energy non-conservation.",
+        "Existing SPF WaterSphCore has known blockers that a reference benchmark must expose, not mask."
+      ],
+      "verification_requirements": [
+        "Pressure/energy consistency oracle with dt->0 convergence and conservative work test.",
+        "Variable-resolution/variable-h consistency tests.",
+        "Boundary and hydrostatic tests with independent analytic oracles.",
+        "Separate gate approval before any production SPH stepping."
+      ],
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "attribution": "Concepts attributed to PySPH documentation/repository (BSD-3-Clause).",
+      "spf_artifacts": ["SPF-SPH-REFERENCE-PLAN.md"],
+      "prototype_refs": []
+    },
+    {
+      "id": "dualsphysics",
+      "name": "DualSPHysics — WCSPH Formulation Reference",
+      "source_urls": [
+        "https://github.com/DualSPHysics/DualSPHysics/wiki/3.-SPH-formulation",
+        "https://github.com/DualSPHysics/DualSPHysics"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "92c27e03c0fdcd082c306915934cf25194886f67",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "LGPL-2.1",
+        "spdx": "LGPL-2.1",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "LGPL-2.1; no code copied; reuse requires license-compatibility review and owner decision",
+        "code_copied": false
+      },
+      "relevant_algorithm": "Weakly compressible SPH with cubic/quintic kernels, Tait EOS, continuity and momentum equations, Monaghan artificial viscosity, laminar viscosity/SPS, delta-SPH/delta-plus density diffusion, Fickian particle shifting with free-surface correction, Verlet or symplectic position Verlet time integration, variable dt from CFL/force/viscous limits, Dynamic Boundary Condition (DBC) and modified DBC ghost-node extrapolation, fluid-driven rigid objects via summed fluid forces.",
+      "existing_spf_equivalent": "Reference WaterSphCore/Neighbors in Reference/ (Tait EOS, Poly6, boundaries, CFL, sleep/wake) with production SPH disabled and open blockers; no DualSPHysics code.",
+      "proposed_adaptation": "Reference comparison of boundary conditions, CFL components, integration schemes and density diffusion for the SPF pressure-energy benchmark plan. Do not copy formulas into WaterSphCore without compatibility proof and independent tests.",
+      "expected_gameplay_benefit": "Better solid-boundary/lake-bed behavior, less particle noise/sticking, physically plausible free-surface flows once SPH gate is unblocked.",
+      "expected_performance_benefit": "Guidance for stable time-step selection and boundary handling; avoid costly over-substepping or unstable stabilization overhead.",
+      "integration_cost": "High for code reuse (LGPL + C++/CUDA/OpenMP), low for formula/reference study.",
+      "known_limitations": [
+        "LGPL-2.1 obligations if any code is linked/copied.",
+        "DBC/mDBC and delta-SPH assumptions must not be mixed with other formulations blindly.",
+        "Wiki formulas are documentation, not an oracle; code not copied."
+      ],
+      "verification_requirements": [
+        "Independent benchmark oracle in SPF before adopting any scheme.",
+        "License review before any code reuse.",
+        "Keep production SPH stepping disabled until physical gate passes."
+      ],
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "attribution": "Concepts attributed to DualSPHysics documentation/repository (LGPL-2.1).",
+      "spf_artifacts": ["SPF-SPH-REFERENCE-PLAN.md"],
+      "prototype_refs": []
+    },
+    {
+      "id": "comsol-material-library",
+      "name": "COMSOL Material Library — Computed Material Property Architecture",
+      "source_urls": ["https://www.comsol.com/material-library"],
+      "version_or_commit": {
+        "observed_at_utc": "2026-12-15",
+        "kind": "commercial product web page; no version/commit",
+        "published_scale": "20,706 materials; up to 50 key property functions; 240,449 property datasets"
+      },
+      "license": {
+        "name": "Commercial proprietary (COMSOL)",
+        "spdx": null,
+        "source": "COMSOL product/licensing terms",
+        "commercial": true,
+        "obligations": "Closed commercial product/data; do not copy data or code. Only public architecture ideas studied. No data/code copied.",
+        "code_copied": false
+      },
+      "relevant_algorithm": "Material property functions with variables (most often temperature), up to 50 key properties per material, phases/variants, many properties implemented as piecewise polynomial functions, references and accuracy notes attached to datasets, browser/inspection and model-level customization.",
+      "existing_spf_equivalent": "SPF catalog has 5286 committed material rows with scalar constants, schema/metadata, missing-parameter policy, unit/provenance tracking; no property-function evaluator yet.",
+      "proposed_adaptation": "Define an SPF PropertyFunction schema supporting Constant, Tabulated, Piecewise, TemperatureDependent, PhaseDependent, CompositionDependent and DamageDependent functions, each with units, input domain, valid range, provenance, uncertainty, interpolation policy, extrapolation policy and required state variables. Existing scalar rows remain usable as constant functions; do not replace catalog or invent missing dependencies.",
+      "expected_gameplay_benefit": "Physically believable temperature/phase/composition/damage-dependent material response without hardcoding ad hoc formulas; traceable material behavior for spells, fire, freezing and fracture.",
+      "expected_performance_benefit": "On-demand/lazy property evaluation and active-property skipping (MOOSE pattern) avoid computing unused functions; constant properties keep zero-overhead fast path.",
+      "integration_cost": "Medium for schema/evaluator/tests; high for authoring real data and uncertainty provenance.",
+      "known_limitations": [
+        "COMSOL library data and code are closed and cannot be copied or used as SPF data source.",
+        "Existing catalog has no explicit uncertainty or temperature-dependence table; absent dependencies must remain DATA_MISSING, not invented.",
+        "Property functions must respect phase/domain boundaries and extrapolation policy; no silent extrapolation."
+      ],
+      "verification_requirements": [
+        "Schema validation tests and deterministic evaluator tests with independent analytic oracles.",
+        "Ensure all 5286 existing materials remain readable as constant-property baseline.",
+        "Provenance/uncertainty checks for any newly authored function; owner data approval."
+      ],
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "attribution": "Architecture concepts observed from public COMSOL Material Library product page; no COMSOL data or code used.",
+      "spf_artifacts": ["SPF-MATERIAL-FUNCTIONS.md"],
+      "prototype_refs": []
+    },
+    {
+      "id": "moose",
+      "name": "MOOSE Framework — Materials / Adaptivity Indicators & Markers",
+      "source_urls": [
+        "https://mooseframework.inl.gov/moose/syntax/Materials/",
+        "https://mooseframework.inl.gov/moose/syntax/Adaptivity/",
+        "https://github.com/idaholab/moose"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "ea725dfde346c39c06a4b3afd7daee7cdf9dc57f",
+        "default_branch": "next",
+        "observed_at_utc": "2026-12-15",
+        "docs_mirror": "raw GitHub framework/doc/content/syntax/Materials,Adaptivity"
+      },
+      "license": {
+        "name": "LGPL-2.1",
+        "spdx": "LGPL-2.1",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "LGPL-2.1; no code copied; reuse requires license-compatibility review and owner decision",
+        "code_copied": false
+      },
+      "relevant_algorithm": "Material objects produce named properties consumed by kernels/BCs/materials (producer/consumer, on-demand evaluation, computeQpProperties, automatic-differentiation property variants, optional properties, isPropertyActive skip, stateful old/older properties, material dependency sorting and cyclic-dependency error, interface/discrete materials). Adaptivity: Indicator objects compute error measurements; Marker objects map them to MarkerValue states DONT_MARK/COARSEN/DO_NOTHING/REFINE; h/p/hp refinement cycles and intervals.",
+      "existing_spf_equivalent": "SPF has catalog/capability/knowledge system and thermal state property formulas, but no general computed-property registry or adaptive indicator/marker runtime.",
+      "proposed_adaptation": "Apply property-function metadata and on-demand producer/consumer pattern to SPF-MATERIAL-FUNCTIONS. Separate adaptive indicators into A physical significance/approximation error, B perceptual significance, C computational cost; markers choose refine/coarsen/hold/refuse; budget shortage never overrides physical invariants. See SPF-MATERIAL-FUNCTIONS.md and SPF-ADAPTIVE-INDICATORS.md.",
+      "expected_gameplay_benefit": "Materials stay self-consistent while properties vary with state; adaptive simulation focuses detail on physically and perceptually important regions without breaking conservation or support.",
+      "expected_performance_benefit": "On-demand property computation and skipping inactive properties; coarsening low-error/low-significance regions; bounded active work (dirty volumes/localization).",
+      "integration_cost": "Medium design/adaptation; high if adopting MOOSE FEM framework (not relevant to game). LGPL review before any code reuse.",
+      "known_limitations": [
+        "MOOSE targets FEM/finite-volume multiphysics; SPF is game material/representation framework.",
+        "Indicators measure numerical error in FE sense; SPF must also represent perceptual significance and cost without conflating them with physics error.",
+        "No MOOSE code copied; LGPL-2.1."
+      ],
+      "verification_requirements": [
+        "Schema/evaluator oracles for property functions.",
+        "Adaptivity invariant tests: no conservation violation under coarsening; budget refusal explicit.",
+        "Deterministic marker decisions and cost measurements."
+      ],
+      "status": "ADAPTATION_CANDIDATE",
+      "code_copied": false,
+      "attribution": "Concepts attributed to MOOSE documentation/repository (LGPL-2.1).",
+      "spf_artifacts": ["SPF-MATERIAL-FUNCTIONS.md", "SPF-ADAPTIVE-INDICATORS.md"],
+      "prototype_refs": []
+    },
+    {
+      "id": "newton",
+      "name": "Newton Physics — Model / State / Solver Architecture",
+      "source_urls": [
+        "https://newton-physics.github.io/newton/stable/",
+        "https://github.com/newton-physics/newton"
+      ],
+      "version_or_commit": {
+        "docs_version": "1.9.0",
+        "repo_default_branch_head_observed": "b2b2f858020e2316fe596be001ee43a1042f97e5",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Apache License 2.0 (code); documentation CC-BY-4.0",
+        "spdx": "Apache-2.0",
+        "source": "GitHub API license field; docs footer",
+        "commercial": false,
+        "obligations": "Apache-2.0 attribution/NOTICE + doc CC-BY-4.0 attribution if copied; no code/docs copied; NVIDIA Warp is a dependency of Newton, not adopted",
+        "code_copied": false
+      },
+      "relevant_algorithm": "Model (physical structure/params/config), State (dynamic positions/velocities/etc.), SolverBase (step/state/contacts/control), Contacts from CollisionPipeline, Control, optional solver observables; multiple solvers share one scene model; coupled solvers split a step and exchange forces/poses/constraints; determinism modes with explicit costs and caveats; GPU acceleration via NVIDIA Warp.",
+      "existing_spf_equivalent": "SPF thermal slice has catalog/model data, FMaterialProfile state and CLI algorithm; no unified State/SolverBase interface, snapshots/replay registry, or multi-solver coupling. Evidence registry provides result provenance.",
+      "proposed_adaptation": "Adopt Model/State/Solver boundary conceptually for SPF Core: immutable model/material data, explicit serializable state snapshots, solver adapters, independent replay/comparison harness. Do not make NVIDIA Warp/GPU mandatory. Record determinism/cost caveats in contracts before any solver port.",
+      "expected_gameplay_benefit": "Cleaner solver replaceability and reproducible debugging/replays of physical scenarios; lower risk when porting SPH/fields/terrain solvers later.",
+      "expected_performance_benefit": "Allows optional accelerator backends without forcing them; snapshots enable cheap regression comparisons and local state restore; avoids global infrastructure rewrite.",
+      "integration_cost": "Low-medium conceptual for SPF thermal/core interfaces; high only if adopting Newton/Warp runtime (not recommended).",
+      "known_limitations": [
+        "Newton is built on NVIDIA Warp; SPF does not adopt Warp as dependency without proven need.",
+        "GPU nondeterminism and deterministic-mode costs are documented; coupled solvers are not bitwise deterministic.",
+        "Newton is robotics/research oriented, not an Unreal/Chaos replacement."
+      ],
+      "verification_requirements": [
+        "Define snapshot schema + deterministic replay tests for SPF thermal core before porting more solvers.",
+        "Measure snapshot/replay overhead.",
+        "Do not add Warp/GPU dependency without owner/proof."
+      ],
+      "status": "ADAPTATION_CANDIDATE",
+      "code_copied": false,
+      "attribution": "Concepts attributed to Newton documentation/repository (Apache-2.0 code, CC-BY-4.0 docs).",
+      "spf_artifacts": ["SPF-SOLVER-COUPLING.md", "SPF-EXTERNAL-TECH-COMPARISON.md"],
+      "prototype_refs": []
+    },
+    {
+      "id": "noita",
+      "name": "Noita — Localized Continuous World Simulation (GDC 2019 talk)",
+      "source_urls": ["https://www.gdcvault.com/play/1025695/Exploring-the-Tech-and-Design"],
+      "version_or_commit": {
+        "kind": "GDC 2019 Independent Games Summit talk",
+        "speaker": "Petri Purho (Nolla Games)",
+        "observed_at_utc": "2026-12-15",
+        "source_page_abstract": "Scaling falling-sand simulation to large continuous worlds and integrating destructible rigid-body physics for emergent gameplay."
+      },
+      "license": {
+        "name": "Talk/content copyright GDC/Informa/Nolla Games; no source code license",
+        "spdx": null,
+        "source": "GDC Vault session page",
+        "commercial": false,
+        "obligations": "No code/data copied. Use only general localization principles described in talk/task brief; no falling-sand implementation copied.",
+        "code_copied": false
+      },
+      "relevant_algorithm": "Chunk-based simulation over large continuous worlds, dirty rectangles/volumes for changed regions, local activation instead of simulating everything, spatial scheduling and parallel processing, emergent physics gameplay. Specific chunk/dirty-rectangle details come from the talk/task brief; the public GDC page abstract confirms large continuous worlds and destructible rigid body integration.",
+      "existing_spf_equivalent": "SPF/Terra terrain reference has chunk LOD, focus rebuild queue and budgeted work, but no dirty-volume/material-localization controller in SPF Core.",
+      "proposed_adaptation": "Adapt localization principles to 3D matter: dirty volumes, active regions, dependency propagation, spatial work queues, cross-chunk interactions, deterministic processing where required. Prototype SPF-REP-1 implements dirty cell set, 3x3 dependency propagation, deterministic sorted work order and bounded recompute; no falling-sand cellular physics and no replacement of volumetric matter model.",
+      "expected_gameplay_benefit": "Large editable world with localized heat/cut/freeze/terrain edits reacting only where needed; emergent interactions stay performant.",
+      "expected_performance_benefit": "Work proportional to dirty/active regions rather than whole world; prototype recomputed 9 cells for one dirty+radius-1 edit and 0 on repeated tick; dirty dispatch ~1 us/call in final evidence over 20k persistent cells synthetic C++ benchmark (not game frame timing).",
+      "integration_cost": "Low-medium: scheduler/dirty-set concept; integration with terrain/thermal/fields later needs cross-chunk dependency contracts.",
+      "known_limitations": [
+        "Noita is 2D falling-sand cellular; SPF must not switch to falling-sand or replace volumetric material model with voxel particles.",
+        "GDC Vault full video details were not extracted; only public abstract and brief-stated principles used.",
+        "Dirty-region approach does not by itself solve physics conservation; solvers still own invariants."
+      ],
+      "verification_requirements": [
+        "Isolated dirty-volume tests/oracle (done in prototype).",
+        "Cross-chunk dependency tests and deterministic ordering (prototype covers basic propagation).",
+        "Game-scale performance measurement in UE/RHI later."
+      ],
+      "status": "PROTOTYPED",
+      "code_copied": false,
+      "attribution": "Localization principles attributed to Petri Purho, 'Exploring the Tech and Design of Noita', GDC 2019. SPF prototype is independent policy code, not a copy of Noita code.",
+      "spf_artifacts": ["SPF-ADAPTIVE-INDICATORS.md", "Core/include/spf/RepresentationMapping.h", "Core/src/RepresentationMapping.cpp", "Evidence/representation-prototype.json"],
+      "prototype_refs": ["SPF-REP-1"]
+    }
+  ],
+  "prototype": {
+    "id": "SPF-REP-1",
+    "selected_direction": "independent management of physical representations / physical residency policy (preferred candidate chosen because SPF Core has no representation controller yet and TERRAIN-SUPPORT-1/Chaos collider-swap lifecycle is an active blocker; SPH pressure-energy reference benchmark remains a documented plan only because SPF has no SPH core solver and mixing formulations is high risk).",
+    "title": "Stable Matter Identity + Representation Mapping + Physical Residency Policy Prototype",
+    "status": "PROTOTYPED",
+    "implementation_paths": ["Core/include/spf/RepresentationMapping.h", "Core/src/RepresentationMapping.cpp", "Core/cli/main.cpp", "Core/tests/test_representation.cpp", "Core/python/spf/representation.py"],
+    "test_command": "Core/bin/spf_representation_tests.exe; python CLI/spf.py representation; python -m unittest Tests/test_representation_prototype.py",
+    "independent_oracle": "Core/python/spf/representation.py recalculates example region plan independently and checks invariants/budget policies.",
+    "scope": "Policy/control prototype only; no physics solver; no UE/Chaos binding; Chaos collider-swap wake remains engine-level risk and candidate A1 requires independent UE verification.",
+    "tests": [
+      "stable_matter_identity_across_visual_lod_change",
+      "matter_survives_visual_removal_and_thermal_mapping",
+      "visual_lod_change_does_not_swap_physical_support_collider",
+      "predictive_physical_region_uses_velocity_and_prep_time",
+      "player_distance_only_baseline_misses_required_support",
+      "persistent_material_region_survives_visual_exit",
+      "budget_hard_cap_no_transient_overshoot_and_required_retained",
+      "dirty_volume_localization_and_deterministic_propagation"
+    ],
+    "evidence_path": "Evidence/representation-prototype.json"
+  },
+  "summary": {
+    "technology_count": 9,
+    "status_counts": {
+      "PROTOTYPED": 3,
+      "ADAPTATION_CANDIDATE": 2,
+      "REFERENCE_ONLY": 4,
+      "REUSE_CANDIDATE": 0,
+      "ALREADY_IMPLEMENTED": 0,
+      "VERIFIED": 0,
+      "REJECTED": 0
+    },
+    "code_copied_from_external_projects": false,
+    "commercial_sdks_connected": false,
+    "gpl_lgpl_code_used": false
+  }
+}

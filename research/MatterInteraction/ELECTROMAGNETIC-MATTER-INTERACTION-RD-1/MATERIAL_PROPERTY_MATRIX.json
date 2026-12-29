@@ -1,0 +1,87 @@
+{
+  "id": "ELECTROMAGNETIC-MATTER-INTERACTION-RD-1",
+  "catalog_rows_audited": 5286,
+  "catalog_path": "Game/docs/data/materials.csv",
+  "note": "No catalog values were invented or edited. Missing properties are UNSUPPORTED; proxies are explicit and default-OFF.",
+  "properties": [
+    {
+      "name": "electrical_conductivity_sigma",
+      "si_unit": "S/m",
+      "existing_source": "materials.csv column 'elec' (0..108, 36 unique, 557 nonzero; game-scale); FMaterialProfile::ElectricalConductivity; EMNetwork interprets as game-scale S/m",
+      "status": "GAMEPLAY_PROXY_ONLY",
+      "temperature_dependence": "UNSUPPORTED (no column); code uses oxidation multiplier only",
+      "phase_dependence": "PROXY: EMNetwork PhaseFactor water+solid 1e-6, else 1; no per-material phase curve",
+      "new_slice_usage": "explicit unit-tagged adapter converts game-scale to SI only for alpha gameplay fixtures; SI experiments use synthetic SI fixtures; production catalog not claimed SI",
+      "risk": "unit conflation RC-01; no T dependence RC-08"
+    },
+    {
+      "name": "relative_permittivity_eps_r",
+      "si_unit": "dimensionless",
+      "existing_source": "NOT in catalog; hard-coded class table EMNetworkSubsystem.cpp RelativePermittivity: water 80, ice 3, stone 6, wood 2, metal 1, default 1",
+      "status": "UNSUPPORTED_IN_DATA; CLASS_PROXY_IN_CODE",
+      "temperature_dependence": "UNSUPPORTED",
+      "phase_dependence": "PROXY: water liquid 80 vs solid 3; steam falls to 1",
+      "new_slice_usage": "class proxy allowed only with explicit PROXY flag; no invented per-row values",
+      "risk": "unknown materials collapse to 1"
+    },
+    {
+      "name": "magnetic_permeability_mu_r",
+      "si_unit": "dimensionless",
+      "existing_source": "NOT in catalog; no field in FMaterialProfile; bIsMagnetic bool only; MagnetizationLevel gameplay scalar",
+      "status": "UNSUPPORTED",
+      "temperature_dependence": "UNSUPPORTED",
+      "phase_dependence": "UNSUPPORTED",
+      "new_slice_usage": "linear mu_r=1 for non-magnetic; synthetic mu_r fixtures only in E05; nonlinear B-H NOT_RUN until validated data exists",
+      "risk": "do not treat all iron identical; hysteresis only with explicit data/dissipation"
+    },
+    {
+      "name": "dielectric_strength",
+      "si_unit": "V/m required for breakdown",
+      "existing_source": "materials.csv column 'dielectric_strength' 0.05..19.99 (all 5286 rows); FMaterialProfile::DielectricStrength stored but never read by physics",
+      "status": "DATA_GAME_SCALE_UNUSED",
+      "temperature_dependence": "UNSUPPORTED",
+      "new_slice_usage": "E10 threshold channel is GAMEPLAY_ABSTRACT using synthetic E_bd; do not interpret catalog numbers as V/m",
+      "risk": "misleading name; unused column"
+    },
+    {
+      "name": "magnetic_susceptibility_BH",
+      "si_unit": "A/m, T",
+      "existing_source": "absent",
+      "status": "UNSUPPORTED",
+      "new_slice_usage": "NOT_RUN; negative control rejects invalid non-monotone curves",
+      "risk": "no validated B-H data"
+    },
+    {
+      "name": "carrier_species_and_electrolyte_properties",
+      "si_unit": "mol/m3, m2/s, charge number z",
+      "existing_source": "absent; humidity scalar global for EM network and per-body profile humidity field only",
+      "status": "UNSUPPORTED",
+      "new_slice_usage": "E09 uses synthetic dilute electrolyte D,z; no real reaction claims; MatterReactionCore owns chemistry",
+      "risk": "not all liquids conduct; do not collapse electrolyte into conductivity scalar silently"
+    },
+    {
+      "name": "charge_density_and_species_state",
+      "si_unit": "C/m3, mol/m3",
+      "existing_source": "FieldState.Charge gameplay scalar; URunePhysicsComponent::StoredCharge gameplay units; WMS mirror; no rho_free/rho_bound",
+      "status": "GAMEPLAY_SCALAR_ONLY",
+      "new_slice_usage": "EM_CONTRACT separates free/bound charge, rho, J; owner migration required",
+      "risk": "double ownership RC-05"
+    },
+    {
+      "name": "thermal_coupling",
+      "si_unit": "J/kg, J/(kg K), K",
+      "existing_source": "catalog specific_heat_*, latent_*, t_melt; MaterialProfile enthalpy model",
+      "status": "EXISTING_PARTIAL",
+      "new_slice_usage": "reuse MaterialThermalCore/ApplyHeatEnergy via atomic Joule plan; do not duplicate heat paths",
+      "risk": "legacy float/double thermal discrepancy noted in task; do not claim closed"
+    },
+    {
+      "name": "magnetic_oxide_oxidation",
+      "si_unit": "dimensionless 0..1",
+      "existing_source": "MaterialProfile OxidationLevel; GetEffectiveConductivity = sigma*(1-clamp(ox))",
+      "status": "EXISTING_GAMEPLAY_MODIFIER",
+      "new_slice_usage": "kept default path; not a substitute for temperature/species law",
+      "risk": "linear oxidation proxy only"
+    }
+  ]
+}

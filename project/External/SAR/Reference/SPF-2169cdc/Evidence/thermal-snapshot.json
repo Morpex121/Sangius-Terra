@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "cpp_snapshot_tests_returncode": 0,
+  "cpp_snapshot_tests_passed": 28,
+  "cpp_snapshot_tests_failed": 0,
+  "cpp_snapshot_tests_path": "Evidence/thermal-snapshot-tests.txt",
+  "cpp_snapshot_test_names": [
+    "PASS build_water_partial_snapshot",
+    "PASS snapshot_status_ok",
+    "PASS snapshot_checksum_verifies",
+    "PASS snapshot_partial_fusion_distinct_from_legacy_phase",
+    "PASS snapshot_ledger_no_unapplied_for_normal_heat",
+    "PASS snapshot_revision_id",
+    "PASS parse_snapshot_json",
+    "PASS parsed_equals_serialized_checksum",
+    "PASS restore_session_from_snapshot",
+    "PASS read_restored_state",
+    "PASS replay_snapshot_matches",
+    "PASS apply_signed_energy_after_restore",
+    "PASS continuation_solid_fraction_decreases",
+    "PASS continuation_ledger_conserved",
+    "PASS fresh_two_step_energy_compare",
+    "PASS restored_continuation_matches_fresh_energy",
+    "PASS apply_nan_rejected",
+    "PASS apply_overflow_rejected",
+    "PASS failed_apply_did_not_mutate_state",
+    "PASS init_cool_session",
+    "PASS cooling_clamp_ledger",
+    "PASS invalid_mass_rejected",
+    "PASS unknown_material_rejected",
+    "PASS overflow_heat_rejected",
+    "PASS independent_instances",
+    "PASS tampered_snapshot_checksum_fails",
+    "PASS stale_revision_snapshot_checksum_valid",
+    "PASS stale_material_revision_rejected"
+  ],
+  "generated_at_utc": "2026-12-15T20:42:36.647260+00:00",
+  "gate": "SPF-THERMAL-SNAPSHOT-1",
+  "schema_version": "1.0",
+  "water_replay": {
+    "deterministic": true,
+    "checksums": [
+      "66315524ac452d13",
+      "66315524ac452d13"
+    ],
+    "oracle_pass_all": true,
+    "checksum_verified_all": true,
+    "verified": true
+  },
+  "copper_snapshot": {
+    "checksum": {
+      "algorithm": "fnv1a64",
+      "value": "de929e7120b4cd5e",
+      "canonical_format": "spf-thermal-snapshot-v1"
+    },
+    "checksum_verification": {
+      "pass": true,
+      "algorithm": "fnv1a64",
+      "expected": "de929e7120b4cd5e",
+      "actual": "de929e7120b4cd5e",
+      "canonical": "spf-thermal-snapshot-v1;model=lumped_material_state;material=Copper;row=414;solver=adapted_material_profile_enthalpy;solver_version=0.1.0;source_commit=de595b56cc575e41d6549271fbfd3178204b9417;mass=3f800000;t0=43960000;heat=472da200;t_before=43960000;e_before=48823980;phase_before=0;solid_before=3f800000;applied=472da200;t_after=43af0000;e_after=4897edc0;phase_after=0;solid_after=3f800000"
+    },
+    "oracle_pass": true,
+    "solver": {
+      "solver_id": "adapted_material_profile_enthalpy",
+      "solver_version": "0.1.0",
+      "algorithm": "adapted_material_profile_enthalpy",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "numeric_domain": "float32"
+    },
+    "material_revision": {
+      "catalog_source_path": "Game/docs/data/materials.csv",
+      "catalog_path_used": "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\Data\\Materials\\materials.csv",
+      "catalog_row": 414,
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "revision_id": "de595b56cc575e41d6549271fbfd3178204b9417:414"
+    }
+  },
+  "edge_audit": {
+    "cooling_clamp_ledger_status": "CLAMPED_AT_ZERO_ENERGY",
+    "cooling_clamp_requested_conserved": false,
+    "huge_heat_structured_error": "tested in Tests/test_thermal_contract.py (INVALID_INPUT / CLI NUMERIC_OVERFLOW)"
+  },
+  "scope_note": "Lumped thermal float32 solver snapshot/checksum (FNV-1a64 change detection, not cryptographic or cross-platform bitwise determinism proof); core-verified only."
+}

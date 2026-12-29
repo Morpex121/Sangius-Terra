@@ -1,0 +1,160 @@
+{
+  "package": "TERRALAB-FIELD-MATTER-COUPLING-RD-2",
+  "baseline_commit": "2c3a6fe7e667dfa88deefd43e71a166599a671a8",
+  "rd1_catalog": "Game/docs/TERRALAB-RUNE-EMERGENCE-RD-1/EXPERIMENT-CATALOG.json (30 кандидатов)",
+  "disclaimer": "Переоценка RD-1. Низкий риск ≠ runtime PASS. UE-прогоны не выполнялись; за Codex после разрешения владельца. Не выдуманы работающие насосы/автоматика/память/левитация.",
+  "rd1_reassessment_summary": {
+    "total_rd1": 30,
+    "all_30_bucketed": true,
+    "ready_existing_runtime": ["EXP-01", "EXP-02", "EXP-03", "EXP-08", "EXP-12", "EXP-14", "EXP-15", "EXP-16", "EXP-17", "EXP-18", "EXP-22", "EXP-24", "EXP-25", "EXP-26", "EXP-27", "EXP-28", "EXP-29"],
+    "needs_instrumentation": ["EXP-04", "EXP-19", "EXP-20", "EXP-21", "EXP-30"],
+    "needs_owner_decision": ["EXP-09", "EXP-10", "EXP-11", "EXP-13", "EXP-23"],
+    "blocked_subsystem": ["EXP-05", "EXP-06", "EXP-07"],
+    "bucket_note": "17 ready + 5 needs_instrumentation + 5 needs_owner_decision + 3 blocked = 30. EXP-03 поджиг/EXP-08 пресс Гебо/EXP-25 теплоперенос/EXP-26 окисление/EXP-27 spread — реализованные механизмы (FI1/FI2/FI3 green, Gebo gravity status, contact exchange). EXP-25 НЕ тепловой двигатель; EXP-24 НЕ термостат (см. deep_dives).",
+    "rd2_corrections": [
+      "EXP-25 'контактный тепловой двигатель' — НЕ тепловой двигатель: перенос тепла A→B без доказанного преобразования в работу (ENERGY-FEEDBACK §4). Переименован в 'контактный теплоперенос'.",
+      "EXP-24 'термостат Баланса' — Balance НЕ термостат: регулирует нормированный LifeForce/DeathForce/Entropy к 0.5, НЕ температуру (reference-модель подтверждает). Это регулятор нормированного канала.",
+      "EXP-05/20/21 EM: сеть/Джоуль gate-verified (em-gates EM1/2/3 pass), но полевые каналы island; полный путь молния→плавление не принят.",
+      "EXP-06/07 вода: MakeWaterProfile drift от CSV (latent_fusion 334000 vs 350016) + SPH stepping OFF — заблокированы."
+    ]
+  },
+  "deep_dives": [
+    {
+      "id": "EXP-01",
+      "title": "Термошоковый пресс",
+      "scheme": {"runes": ["Fehu", "Isa", "Fehu"], "repeat": 5, "magnitudes": [1, 1, 1], "cast_speed": "Ritual", "chain_length": 15},
+      "source_path": "RuneMatrix.cpp ApplyChainInternal (шок peak−trough) → RuneEffectSolver.cpp BuildEffectPackage → RunePhysicsComponent.cpp:274 ApplyThermalShock → FractureGC",
+      "inputs": "цепь 15 рун, env Stone (brittleness 0.8, threshold 50)",
+      "outputs": "ThermalShock 2700, bFractured true, осколки source-mesh",
+      "measurements": "FRuneCastOutcome.bDamageApplied, IMPACTFRACTURE/UNIVFRACTURE лог, число осколков, LastImpactEnergyJ",
+      "energy_balance": "источник: Cast-инъекция (энтальпия); стоки: энергия разрушения, релаксация осколков; шок — функционал пути, не джоули",
+      "negative_controls": ["Water (brittleness 0) не fracture", "чистый Fehu×15 не запрашивает шок (нет смежности Fehu-Isa)"],
+      "dependencies": ["RuneMatrix", "FractureGC", "SliceRouter", "ActiveBodyBudget≤350"],
+      "limits": "бюджет fracture-каскада; осколки ≤64 вершины/часть",
+      "minimal_next_gate": "RD2-G1: fracture Stone + отрицательный Water, 0 новых Error",
+      "status": "READY_EXISTING_RUNTIME"
+    },
+    {
+      "id": "EXP-25",
+      "title": "Контактный теплоперенос (НЕ тепловой двигатель)",
+      "scheme": {"runes": ["Fehu"], "repeat": 4, "magnitudes": [3, 3, 3, 3], "cast_speed": "Cast", "setup": "A горячее, B холодное, контакт"},
+      "source_path": "RuneEffectSolver.cpp:201 ComputeHeatExchange (E=0.1·min(cond)·ΔT·dt) → ThermalPropagationSubsystem (граф контактов PreSolve) → ApplyContactHeatDelta",
+      "inputs": "нагрев A, контакт A-B, разные conductivity",
+      "outputs": "T_A↓ T_B↑, контактный перенос, residual пары",
+      "measurements": "GetContactEdges, GetContactFeedStats, T_A/T_B, FRuneContactHeatDiagnostics residual",
+      "energy_balance": "источник: Cast в A; перенос A→B в gameplay-единицах (НЕ джоули); стоки: релаксация обоих к ambient; работа НЕ производится",
+      "negative_controls": ["разрыв контакта останавливает перенос", "min-проводимость ограничивает скорость (диэлектрик медленно)"],
+      "dependencies": ["ThermalPropagationSubsystem", "граф контактов Chaos", "MaterialProfile conductivity"],
+      "limits": "gameplay-единицы, не джоули; не заявлять замкнутость; НЕ тепловой двигатель (нет heat→work)",
+      "minimal_next_gate": "RD2-G2: перенос A→B + residual + остановка при разрыве контакта",
+      "status": "READY_EXISTING_RUNTIME"
+    },
+    {
+      "id": "EXP-24",
+      "title": "Регулятор Баланса (НЕ термостат)",
+      "scheme": {"runes": ["Balance"], "repeat": 5, "magnitudes": [1, 1, 1, 1, 1], "cast_speed": "Cast"},
+      "source_path": "RuneEffects.cpp ApplyBalance ((0.5−X)·0.5·M для LF/DF/Ent) → RuneMatrix.ApplyChainInternal",
+      "inputs": "тело с LF/DF/Ent ≠ 0.5 (например LF 0.9)",
+      "outputs": "LF/DF/Ent → 0.5 (фикс-точка); T НЕ регулируется",
+      "measurements": "LifeForce/DeathForce/Entropy до/после; reference-модель feedback_reference.json (T не стабилизируется)",
+      "energy_balance": "источник: магическая работа балансировки; стоки: нет; релаксация — состояние, не энергия",
+      "negative_controls": ["Balance в фикс-точке 0.5 — no-op", "Balance не меняет T (не термостат)", "порядок с Uruz/Thanatos значим"],
+      "dependencies": ["RuneEffects ApplyBalance"],
+      "limits": "регулирует нормированный канал, НЕ температуру; порядко-зависим",
+      "minimal_next_gate": "RD2-G3: сходимость LF→0.5 + подтверждение T не регулируется",
+      "status": "READY_EXISTING_RUNTIME"
+    },
+    {
+      "id": "EXP-12",
+      "title": "Ракетные салазки",
+      "scheme": {"runes": ["Raidho", "Raidho", "Fehu"], "repeat": 5, "magnitudes": [1, 1, 1], "cast_speed": "Ritual", "chain_length": 15},
+      "source_path": "RuneMatrix.cpp тройка RaidhoRaidhoFehu (Vx+120) + velocity-feedback → BuildEffectPackage (кап 30 м/с) → RunePhysicsComponent.cpp:382 ApplyKinetics (AddImpulse velChange)",
+      "inputs": "симулирующее тело, v=0",
+      "outputs": "скорость до капа 30 м/с, импульс кг·м/с",
+      "measurements": "bImpulseApplied, LastMomentumDiagnostics, скорость, IMPACTFRACTURE при ударе",
+      "energy_balance": "источник: магическая кинетическая работа ½m·Δv² (RuneCastEnergyCostJ Motion); стоки: трение, удар",
+      "negative_controls": ["несимулирующее тело → bUnsupportedKinetics", "порядок FehuRaidho даёт меньшую V (асимметрия)"],
+      "dependencies": ["RuneMatrix triples", "ApplyKinetics", "impact gate"],
+      "limits": "кап 30 м/с; удар может разрушить тело",
+      "minimal_next_gate": "RD2-G1: скорость→кап + импульс наблюдаем + unsupported на статике",
+      "status": "READY_EXISTING_RUNTIME"
+    },
+    {
+      "id": "EXP-19",
+      "title": "Термометр памяти (запись; replay — пробел)",
+      "scheme": {"runes": ["Mannaz"], "repeat": 1, "magnitudes": [1], "cast_speed": "Impulse"},
+      "source_path": "RuneEffectSolver.cpp MemoryDelta=max(0,ΔMemory) → RunePhysicsComponent.cpp:364 ApplyMemory (EchoTemperatureK=T, MemoryEchoLevel+=Δ)",
+      "inputs": "нагретое тело T≠ambient",
+      "outputs": "EchoTemperatureK снимок T, MemoryEchoLevel>0; replay НЕ реализован",
+      "measurements": "GetMemoryEchoLevel, EchoTemperatureK, bMemoryApplied",
+      "energy_balance": "источник: магическая энергия памяти; стоки: нет; эхо — информация, не энергия",
+      "negative_controls": ["отрицательная Memory не записывается (positive-part)", "replay потребляется только тестом (SchoolMemoryEcho)"],
+      "dependencies": ["ApplyMemory", "Casting/Snapshot (частично)"],
+      "limits": "replay UNSUPPORTED (канон §6 «эхо через Casting/Snapshot» не реализован полностью)",
+      "minimal_next_gate": "RD2-G3: запись эха T снимка; replay — отдельное решение владельца",
+      "status": "NEEDS_INSTRUMENTATION"
+    }
+  ],
+  "new_environment_driven_applications": [
+    {
+      "id": "NEW-01",
+      "title": "Градиентный раскол гранита (среда: tensile + градиент)",
+      "arises_from": "взаимодействие со средой (поверхностный нагрев + tensile_strength материала), НЕ специальная комбинация рун",
+      "scheme": {"runes": ["Fehu"], "repeat": 4, "magnitudes": [3, 3, 3, 3], "cast_speed": "Cast", "target": "Granite с tensile-данными"},
+      "source_path": "ThermalPropagationSubsystem (σ=E·α·ΔT) → MaterialStateComponent.bThermalShock → RunePhysicsComponent.cpp:855 TickFixedStep → ApplyFractureStress",
+      "mechanism": "неравномерный нагрев surface/core → термическое напряжение > tensile_strength → fracture; равномерный нагрев (σ=0) не fracture",
+      "observable": "GetThermalShockStressPa, bThermalShock, UNIVFRACTURE",
+      "negative_control": "равномерный объёмный нагрев не fracture; тело без tensile-данных не решает",
+      "falsification": "fracture при равномерном нагреве или без tensile → D2 контракт нарушен",
+      "energy_balance": "источник Cast; стоки: теплопроводность в core, релаксация, fracture",
+      "dependencies": ["ThermalPropagationSubsystem", "materials.csv tensile_strength", "MaterialStateComponent"],
+      "status": "IMPLEMENTED (зависит от данных материала)",
+      "minimal_next_gate": "RD2-G2: градиентный fracture Granite + отрицательный равномерный"
+    },
+    {
+      "id": "NEW-02",
+      "title": "Контактный тепловой каскад (среда: топология графа)",
+      "arises_from": "топология графа контактов (A-B-C), НЕ специальная комбинация",
+      "scheme": {"runes": ["Fehu"], "repeat": 6, "magnitudes": [2, 2, 2, 2, 2, 2], "cast_speed": "Cast", "setup": "цепочка тел A-B-C в контакте, поджиг A"},
+      "source_path": "ThermalPropagationSubsystem PropagateHeat по GetContactEdges → FireSpreads (FI3) → burnout",
+      "mechanism": "огонь/тепло распространяется по рёбрам графа A→B→C; разрыв ребра останавливает",
+      "observable": "bIsBurning A/B/C, RemainingFuelSeconds, GetContactEdges, распространение",
+      "negative_control": "разрыв контакта A-B останавливает spread на B; Water-контакт тушит",
+      "falsification": "spread без контактного ребра → граф-контракт нарушен",
+      "energy_balance": "источник Cast + хим. горение; стоки burnout/релаксация; VFX масса 0",
+      "dependencies": ["ThermalPropagationSubsystem", "Chem combustion", "граф контактов"],
+      "status": "IMPLEMENTED (FI3 green)",
+      "minimal_next_gate": "RD2-G2: каскад A→B→C + остановка при разрыве"
+    },
+    {
+      "id": "NEW-03",
+      "title": "Влажностный селектор горения (среда: humidity)",
+      "arises_from": "влажность среды меняет EffectiveHeatCapacity, НЕ специальная комбинация",
+      "scheme": {"runes": ["Fehu"], "repeat": 6, "magnitudes": [2, 2, 2, 2, 2, 2], "cast_speed": "Cast", "setup": "два дерева: сухое (hum 0) и влажное (hum 1)"},
+      "source_path": "RuneEffectSolver.cpp:150 EffectiveHeatCapacity=HC×(1+humidity) → энтальпия → T≥450K только сухого",
+      "mechanism": "влажное дерево греется вдвое медленнее (HC×2); одинаковый каст поджигает сухое, не влажное",
+      "observable": "TemperatureDelta (делится пополам), bIsBurning сухого vs влажного",
+      "negative_control": "влажное дерево не поджигается тем же кастом; влажность применяется один раз (F2a)",
+      "falsification": "если влажность не делит dT или применяется дважды → F2a нарушен",
+      "energy_balance": "источник Cast; сток релаксация; джоули через энтальпию с массой",
+      "dependencies": ["RuneEffectSolver humidity", "MaterialProfile enthalpy", "Chem ignition"],
+      "status": "IMPLEMENTED",
+      "minimal_next_gate": "RD2-G2: поджиг сухого + отрицательный влажного + dT×0.5"
+    }
+  ],
+  "rd1_demo_evaluation": {
+    "evaluated": ["EXP-01", "EXP-15", "EXP-14", "EXP-17", "EXP-18", "EXP-28"],
+    "criteria": ["доказанность", "наблюдаемость", "интеграционный риск", "убедительность демонстрации", "причинная ясность"],
+    "scores": {
+      "EXP-01": {"proof": "high (канон [Fehu,Isa] ломает камень)", "observability": "high (осколки видимы)", "risk": "low", "convincing": "high"},
+      "EXP-15": {"proof": "high (TimeRate clamp, SchoolTimeDilation)", "observability": "high (dilation 0, процессы стоят)", "risk": "low", "convincing": "high"},
+      "EXP-14": {"proof": "high (SchoolSpaceBlink)", "observability": "high (телепорт 10м видим)", "risk": "low", "convincing": "high"},
+      "EXP-17": {"proof": "high (SchoolNatureRegen)", "observability": "medium (числа HP)", "risk": "low", "convincing": "medium"},
+      "EXP-18": {"proof": "high (SchoolDeathNecrosis+SchoolBloodLifesteal)", "observability": "high (урон цели + лечение кастера, два тела)", "risk": "low", "convincing": "high"},
+      "EXP-28": {"proof": "high (ResonanceComponent Void)", "observability": "medium (нужно много кастов, событие Безмолвного)", "risk": "low", "convincing": "medium"}
+    },
+    "selected_for_codex_ue_check": ["EXP-01", "EXP-15", "EXP-14", "EXP-18"],
+    "selection_rationale": "4 наиболее убедительные: видимый причинный исход (осколки/остановка времени/телепорт/некроз+вампиризм), низкий риск, высокое покрытие тестами. EXP-17/EXP-28 — запасные (наблюдаемость через числа/событие). Низкий риск НЕ равен runtime PASS; UE-прогон за Codex после разрешения владельца.",
+    "alternates": ["EXP-17", "EXP-28"]
+  }
+}

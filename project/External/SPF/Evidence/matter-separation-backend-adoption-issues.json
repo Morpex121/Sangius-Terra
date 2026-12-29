@@ -1,0 +1,258 @@
+{
+  "gate": "SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1",
+  "generated_at_utc": "2026-12-16T12:07:10.048166+00:00",
+  "status": "ISSUES_TRACKED_AND_REMEDIATED_SCOPED",
+  "issue_count": 6,
+  "issues": [
+    {
+      "id": "B-ISSUE-01",
+      "title": "Sanitizer coverage gaps (ASan isolated Shewchuk smoke only; core/backend ASan/UBSan NOT_RUN)",
+      "ownership": "SPF",
+      "severity": "HIGH_QUALITY_GAP",
+      "reproduced_before": {
+        "prior_backend_gate_asan": "PASS",
+        "prior_backend_gate_asan_scope": "isolated Shewchuk predicates.c + orient3d probe (valid + exact-zero + near-coplanar smoke inputs); upstream Manifold static library and Python harness not ASan-instrumented",
+        "prior_backend_gate_ubsan": "NOT_RUN",
+        "prior_core_port_sanitizer": {
+          "status": "NOT_RUN",
+          "asan": "NOT_RUN",
+          "ubsan": "NOT_RUN",
+          "reason": "Baseline project toolchain is MSVC 19.51 x64 via CMake Visual Studio generator; no ASan/UBSan configuration/runtime was available or invoked in this gate (UBSan is not offered by MSVC). Not claimed PASS; Debug+Release builds and native tests were run, memory-safety sanitizer coverage remains NOT_RUN."
+        }
+      },
+      "fix_after": {
+        "status": "PASS",
+        "targets": {
+          "core_matter_separation_asan": "PASS",
+          "core_matter_separation_ubsan_trap": "PASS",
+          "optional_backend_manifold_asan": "PASS",
+          "optional_backend_manifold_ubsan_trap": "PASS"
+        },
+        "coverage_summary": {
+          "core_matter_separation_cpp_driver_tests": "PASS",
+          "core_matter_separation_cpp_driver_tests_ubsan_trap": "PASS",
+          "manifold_source_plus_optional_adapter_driver_tests_asan": "PASS",
+          "manifold_source_plus_optional_adapter_driver_tests_ubsan_trap": "PASS",
+          "limitations": "Sanitizer targets cover stated TUs and bounded smoke/malformed probes, not exhaustive fuzzing, not thermal/other unrelated core TUs, not UE runtime, not production safety; tests are not coverage %."
+        },
+        "manifold_instrumented_scope": "Manifold v4.0.0 24 src/*.cpp compiled from pinned source with same sanitizer flags + adapter + driver + tests; not uninstrumented MSVC manifold.lib"
+      },
+      "tests": [
+        "Tools/run_matter_separation_backend_sanitizers.py",
+        "native tests under ASan/UBSan-trap",
+        "driver smoke + bounded malformed probes"
+      ],
+      "remaining_limitations": "Sanitizer coverage is by listed TUs/targets and bounded probes, not exhaustive fuzzing, not unrelated thermal/UE code, not production safety certification; not a coverage percentage claim.",
+      "status": "FIXED_VERIFIED_SCOPED"
+    },
+    {
+      "id": "B-ISSUE-02",
+      "title": "Upstream C4244 warning manifold/math.h:174 uint64_t -> uint32_t",
+      "ownership": "UPSTREAM_MANIFOLD_MITIGATED_AT_ADAPTER",
+      "severity": "LOW_ANALYZED",
+      "reproduced_before": {
+        "header_sha256": "fa1a70c4476673713368f796eea45475f8cd387873cff3b15d1d0a72d65c663b",
+        "line_174": "lx = xx;",
+        "prior_probe_warning_count_release_debug": [
+          1,
+          1
+        ]
+      },
+      "analysis": "Upstream inline double acos(double x) decomposes IEEE-754 double bits via uint64_t xx; hx = xx >> 32; lx = xx; lx is uint32_t intended to hold low 32 bits. Conversion is modulo 2^32 truncation; supported backend geometry operations do not call upstream acos helper directly; local adapter has no C4244 warnings after checked conversions were added.",
+      "fix_after": {
+        "build_compiler_warning_count": 1,
+        "sample": [
+          "C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\source\\include\\manifold\\math.h(174,10): warning C4244: =: преобразование \"uint64_t\" в \"uint32_t\", возможна потеря данных [C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-backend-adoption-builds\\opt-release\\spf_matter_separation_backend.vcxproj]"
+        ],
+        "local_adapter_checked_conversions": "CheckedInt/ToU64 added for numProp/NumVert/NumTri/components/vector index conversions; local warnings eliminated; upstream warning remains visible (no suppression/patch)."
+      },
+      "tests": [
+        "optional Release+Debug builds warning capture",
+        "C++ optional backend tests",
+        "C++ sanitizer builds"
+      ],
+      "remaining_limitations": "Upstream warning remains visible by design; no upstream patch/suppression; upstream acos helper correctness not independently re-proven beyond source line analysis; block only if future supported path uses affected helper incorrectly.",
+      "status": "MITIGATED_UPSTREAM_WARNING_RECORDED"
+    },
+    {
+      "id": "B-ISSUE-03",
+      "title": "Historical core benchmark memory metric inconsistency: one driver process reported cumulative peak WS for all fixtures",
+      "ownership": "SPF",
+      "severity": "MEDIUM_EVIDENCE_QUALITY",
+      "reproduced_before": {
+        "path": "Evidence/matter-separation-core-benchmark-raw-pre-B.json",
+        "sha256": "d082ee66a81e1e905219b4b513a8778257336b88abfb142af6080bc035cadb6c",
+        "per_fixture_peak_ws_bytes": {
+          "prism_4_sides": 6127616,
+          "prism_16_sides": 6270976,
+          "prism_64_sides": 6537216,
+          "piecewise_regions_16": 6537216,
+          "sequential_two_cuts_16": 6537216
+        },
+        "defect": "Single driver bench process ran all five fixtures sequentially; GetProcessMemoryInfo peak at each result was global process peak, so later fixtures shared cumulative max (e.g. 6537216 repeated); not per-fixture memory."
+      },
+      "fix_after": {
+        "script": "Tools/matter_separation_core_benchmark.py",
+        "change": "Fresh isolated driver process per fixture for C++ bench; per-fixture process peak WS in new raw evidence; historical raw preserved in git and pre-B labeled snapshot; not retrospectively rewritten.",
+        "new_raw_sha256": "fa31da36816ce4ae15f95b262bcfce73cedd38261aef5f5c00764c6913a68283",
+        "new_per_fixture_peak_ws_bytes": {
+          "prism_4_sides": 4665344,
+          "prism_16_sides": 4878336,
+          "prism_64_sides": 5603328,
+          "piecewise_regions_16": 5193728,
+          "sequential_two_cuts_16": 4939776
+        },
+        "adoption_benchmark_memory_note": [
+          {
+            "fixture": "prism_4_sides",
+            "legacy_core_post_per_fixture_peak_ws_bytes": 4665344,
+            "integrated_driver_isolated_peak_ws_bytes": 3932160,
+            "note": "both C++ process-level GetProcessMemoryInfo values, like-for-like metric labeled; different binaries/stages; not per-heap"
+          },
+          {
+            "fixture": "prism_16_sides",
+            "legacy_core_post_per_fixture_peak_ws_bytes": 4878336,
+            "integrated_driver_isolated_peak_ws_bytes": 3985408,
+            "note": "both C++ process-level GetProcessMemoryInfo values, like-for-like metric labeled; different binaries/stages; not per-heap"
+          },
+          {
+            "fixture": "prism_64_sides",
+            "legacy_core_post_per_fixture_peak_ws_bytes": 5603328,
+            "integrated_driver_isolated_peak_ws_bytes": 4235264,
+            "note": "both C++ process-level GetProcessMemoryInfo values, like-for-like metric labeled; different binaries/stages; not per-heap"
+          },
+          {
+            "fixture": "piecewise_regions_16",
+            "legacy_core_post_per_fixture_peak_ws_bytes": 5193728,
+            "integrated_driver_isolated_peak_ws_bytes": 3993600,
+            "note": "both C++ process-level GetProcessMemoryInfo values, like-for-like metric labeled; different binaries/stages; not per-heap"
+          },
+          {
+            "fixture": "sequential_two_cuts_16",
+            "legacy_core_post_per_fixture_peak_ws_bytes": 4939776,
+            "integrated_driver_isolated_peak_ws_bytes": 3977216,
+            "note": "both C++ process-level GetProcessMemoryInfo values, like-for-like metric labeled; different binaries/stages; not per-heap"
+          }
+        ]
+      },
+      "tests": [
+        "core gate benchmark generated post-fix raw",
+        "adoption benchmark per-fixture WS same metric C++ paths",
+        "pre-B snapshot hash recorded"
+      ],
+      "remaining_limitations": "GetProcessMemoryInfo is process-level peak working set, not per-operation heap accounting; Python tracemalloc remains approximate separate metric and is not compared as a ratio.",
+      "status": "FIXED_LABELED_NEW_EVIDENCE"
+    },
+    {
+      "id": "B-ISSUE-04",
+      "title": "No actual optional integrated build path (previous gate only isolated temp probe CMake)",
+      "ownership": "SPF",
+      "severity": "HIGH_ADOPTION_BLOCKER",
+      "reproduced_before": {
+        "prior_gate": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1",
+        "path": "Experiments/MatterSeparationBackend/CMakeLists.txt (temp probe executable only, not Core build option)",
+        "prior_evidence": "Evidence/matter-separation-backend-manifold-build.json"
+      },
+      "fix_after": {
+        "core_option": "SPF_ENABLE_MATTER_SEPARATION_BACKEND (default OFF)",
+        "dependency_variables": [
+          "SPF_MATTER_BACKEND_MANIFOLD_SOURCE_DIR",
+          "SPF_MATTER_BACKEND_MANIFOLD_LIBRARY"
+        ],
+        "public_header": "Core/include/spf/MatterSeparationBackend.h",
+        "library": "Core/src/MatterSeparationBackend.cpp",
+        "driver": "Core/cli/matter_separation_backend_driver.cpp",
+        "native_tests": "Core/tests/test_matter_separation_backend.cpp",
+        "build_evidence_status": "BUILT_VERIFIED",
+        "default_offline_build": "PASS",
+        "optional_configs": {
+          "Release": "BUILT",
+          "Debug": "BUILT"
+        }
+      },
+      "tests": [
+        "Tools/build_matter_separation_backend_optional.py",
+        "missing/invalid deps clear failures",
+        "Release+Debug optional build/tests/smoke",
+        "default fresh offline build without dependency"
+      ],
+      "remaining_limitations": "Optional adapter remains OFF by default and geometry-adapter only; homogeneous physical transfer/provenance remains SPF Python boundary layer with independent oracle; no production/UE/Game/SAR integration; owner ratification pending; optional build requires local verified cache (no implicit network).",
+      "status": "FIXED_VERIFIED_SCOPED"
+    },
+    {
+      "id": "B-ISSUE-05",
+      "title": "Adapter-boundary invariant/refusal/replay test coverage insufficient for adoption readiness",
+      "ownership": "SPF",
+      "severity": "MEDIUM_COVERAGE_GAP",
+      "reproduced_before": {
+        "prior_gate": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1",
+        "prior_corpus_cases": 82,
+        "prior_negative_controls": 9,
+        "gap": "no integrated-driver 82-corpus run, no seeded 20261219 adoption transformations, limited unavailable/output-failure/budget/repeated/reversed/cavity/velocity-origin checks, ledger changed payload did not expose explicit conflict field"
+      },
+      "fix_after": {
+        "integrated_82_corpus": {
+          "status": "PASS",
+          "case_count": 82,
+          "valid_cases_passed": 53,
+          "refusal_cases_passed": 29,
+          "ledger_replay_passed": 53,
+          "atomic_refusals_passed": 29,
+          "mismatch_count": 0,
+          "max_error_to_tolerance_ratio": 0.0004193338384861356
+        },
+        "original_82_corpus_old_probe": {
+          "status": "PASS",
+          "case_count": 82,
+          "valid_cases_passed": 53,
+          "refusal_cases_passed": 29,
+          "mismatch_count": 0
+        },
+        "original_9_negative_controls": {
+          "baseline_valid_recheck_no_errors": true,
+          "material_swap": true,
+          "component_drop": true,
+          "compensating_overlap_gap_preserve_sum": true,
+          "wrong_frame_inertia_com": true,
+          "duplicated_energy": true,
+          "wrong_temperature": true,
+          "altered_replay_preserves_original": true,
+          "false_success": true,
+          "all_detected": true
+        },
+        "new_seeded_cases_seed": 20261219,
+        "new_seeded_cases": 12,
+        "new_tests": "Tests/test_matter_separation_backend_homogeneous_adoption.py",
+        "ledger_conflict": "LocalReferenceLedger now stores deterministic proposal fingerprint; exact replay idempotent; changed payload returns conflict=True committed=False reason=ID_CONFLICT_CHANGED_PAYLOAD preserving original entry."
+      },
+      "tests": [
+        "integrated driver 82 corpus exact/tolerance oracle",
+        "12 seeded metamorphic cases",
+        "nonzero rotation/shifted origin/cavity/repeated split/reversed plane",
+        "heterogeneous refusal + geometry-only indistinguishable provenance",
+        "invalid topology/unavailable dependency/budget/output-validation injection/malformed protocol",
+        "deterministic repeat + ledger exact/conflict replay"
+      ],
+      "remaining_limitations": "Heterogeneous non-convex physical transfer remains explicitly refused (not implemented); geometry-only does not transfer state; general mesh backend remains EXPERIMENTAL; no arbitrary fracture/cutting law/UE runtime.",
+      "status": "FIXED_VERIFIED_SCOPED"
+    },
+    {
+      "id": "B-ISSUE-06",
+      "title": "Backend self-intersection pre-check false positive on valid 64-sided prism coplanar cap triangulation",
+      "ownership": "SPF",
+      "severity": "MEDIUM_BACKEND_DEFECT",
+      "reproduced_before": {
+        "fixture": "prism_64_sides from core benchmark (make_prism(64))",
+        "driver_raw_status": "NoError (Manifold split valid)",
+        "backend_status": "REFUSED_SELF_INTERSECTION while validating second-side output",
+        "root_cause": "_segment_triangle_intersect used fixed abs(det) <= 1e-18; coplanar cap triangles had det ~1e-17 roundoff and were falsely reported as crossing; detector is declared non-coplanar only."
+      },
+      "fix_after": {
+        "change": "Relative determinant scale check abs(det) <= 1e-12 * norm(d)*norm(e1)*norm(e2) skips coplanar/parallel pairs; non-coplanar overlap/self-intersection negative controls remain refused.",
+        "tests": "prism_64 boundary geometry and physical PASS; 82 corpus refusals still pass; C++ native tests; overlap self-intersection corpus negative control preserved."
+      },
+      "remaining_limitations": "Bounded non-coplanar self-intersection pre-check (<=1024 triangles); deliberately does not exhaustively detect coplanar overlapping faces; Manifold/library topology validation remains additional layer; arbitrary near-degenerate intersections not exhaustively proven.",
+      "status": "FIXED_BOUNDED_WITH_NEGATIVE_CONTROL"
+    }
+  ]
+}

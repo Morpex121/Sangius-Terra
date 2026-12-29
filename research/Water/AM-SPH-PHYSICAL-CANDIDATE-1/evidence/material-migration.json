@@ -1,0 +1,237 @@
+{
+  "gate": "AM-SPH-PHYSICAL-CANDIDATE-1/MATERIAL-MIGRATION-CONTRACT",
+  "classification": "CONTRACT_PROPOSAL_ONLY",
+  "catalog_commit": "d737d47a310926d629fcc4bb116c65addcd1e052",
+  "contract_version": "water-profile-contract.v1",
+  "catalog_hashes": {
+    "normalized_lf_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+    "game_raw_sha256": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1"
+  },
+  "fingerprints": {
+    "water.legacy_make_v1": "f84fd49ca14d5498846f421543af8dc0c28fab9f6f7d52b878b838af316d7080",
+    "water.catalog_v1": "7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9"
+  },
+  "values": {
+    "legacy": {
+      "density_kg_m3": 1000.0,
+      "cp_solid_JkgK": 2090.0,
+      "cp_liquid_JkgK": 4217.0,
+      "cp_gas_JkgK": 2020.0,
+      "kth_WmK": 0.6,
+      "t_melt_K": 273.15,
+      "t_boil_K": 373.15,
+      "latent_fusion_Jkg": 334000.0,
+      "latent_vaporization_Jkg": 2260000.0
+    },
+    "catalog": {
+      "density_kg_m3": 1000.0,
+      "cp_solid_JkgK": 2217.0,
+      "cp_liquid_JkgK": 4217.0,
+      "cp_gas_JkgK": 2067.0,
+      "kth_WmK": 0.6,
+      "t_melt_K": 273.0,
+      "t_boil_K": 373.0,
+      "latent_fusion_Jkg": 350016.0,
+      "latent_vaporization_Jkg": 2350080.0
+    }
+  },
+  "tests": {
+    "catalog_provenance": {
+      "pass": true,
+      "detail": {
+        "logical_record": 3400,
+        "norm_sha": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+        "values": {
+          "density_kg_m3": 1000.0,
+          "cp_solid_JkgK": 2217.0,
+          "cp_liquid_JkgK": 4217.0,
+          "cp_gas_JkgK": 2067.0,
+          "kth_WmK": 0.6,
+          "t_melt_K": 273.0,
+          "t_boil_K": 373.0,
+          "latent_fusion_Jkg": 350016.0,
+          "latent_vaporization_Jkg": 2350080.0
+        }
+      }
+    },
+    "catalog_resolve_ok": {
+      "pass": true,
+      "detail": {
+        "status": "OK",
+        "profile": {
+          "contract_version": "water-profile-contract.v1",
+          "profile_version": "water.catalog_v1",
+          "values": {
+            "density_kg_m3": 1000.0,
+            "cp_solid_JkgK": 2217.0,
+            "cp_liquid_JkgK": 4217.0,
+            "cp_gas_JkgK": 2067.0,
+            "kth_WmK": 0.6,
+            "t_melt_K": 273.0,
+            "t_boil_K": 373.0,
+            "latent_fusion_Jkg": 350016.0,
+            "latent_vaporization_Jkg": 2350080.0
+          },
+          "fingerprint_sha256": "7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+          "provenance": {
+            "kind": "SPF_MATERIAL_CATALOG",
+            "row_id": "Water",
+            "commit": "d737d47a310926d629fcc4bb116c65addcd1e052",
+            "logical_record": 3400,
+            "normalized_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69"
+          }
+        }
+      }
+    },
+    "unknown_version_refused": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "UNSUPPORTED_PROFILE_VERSION"
+      }
+    },
+    "provenance_mismatch_refused": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "PROVENANCE_MISMATCH"
+      }
+    },
+    "fingerprint_mismatch_refused": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "FINGERPRINT_MISMATCH"
+      }
+    },
+    "legacy_new_state_refused": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "LEGACY_PROFILE_NOT_FOR_NEW_STATE"
+      }
+    },
+    "unversioned_load_requires_explicit": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "LEGACY_REQUIRES_EXPLICIT_MIGRATION"
+      }
+    },
+    "legacy_replay_only": {
+      "pass": true,
+      "detail": {
+        "status": "LEGACY_REPLAY_ONLY",
+        "action": "REPLAY_WITH_LEGACY_MAKE_V1",
+        "profile_version": "water.legacy_make_v1",
+        "profile_fingerprint": "f84fd49ca14d5498846f421543af8dc0c28fab9f6f7d52b878b838af316d7080",
+        "note": "historical state read with legacy fingerprint; new states must use water.catalog_v1"
+      }
+    },
+    "migration_default_refuses_energy_shift": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "MIGRATION_REQUIRES_ENERGY_SHIFT_DECISION",
+        "delta_enthalpy_J": 166485.4999999993,
+        "delta_enthalpy_J_per_kg": 16648.54999999993,
+        "options": [
+          "accept_energy_shift_with_owner_decision_ref",
+          "preserve_energy",
+          "keep_legacy_replay"
+        ]
+      }
+    },
+    "migration_delta_expected": {
+      "pass": true,
+      "detail": {
+        "delta_enthalpy_J_10kg_300K": 166485.4999999993
+      }
+    },
+    "migration_explicit_energy_shift": {
+      "pass": true,
+      "detail": {
+        "status": "MIGRATED",
+        "policy": "ACCEPT_ENERGY_SHIFT",
+        "profile_version": "water.catalog_v1",
+        "profile_fingerprint": "7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "before": {
+          "phase": "Liquid",
+          "temperature_K": 300.0,
+          "mass_kg": 10.0,
+          "enthalpy_Jkg": 447226.45000000007
+        },
+        "after": {
+          "phase": "Liquid",
+          "temperature_K": 300.0,
+          "mass_kg": 10.0,
+          "enthalpy_Jkg": 463875.0,
+          "internal_energy_J": 10166485.5
+        },
+        "delta_enthalpy_J": 166485.4999999993,
+        "ledger_entry": {
+          "event": "PROFILE_MIGRATION_ENTHALPY_ADJUSTMENT",
+          "delta_J": 166485.4999999993
+        },
+        "receipt": {
+          "profile_version": "water.catalog_v1",
+          "profile_fingerprint": "7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+          "before_version": "LEGACY_UNVERSIONED",
+          "before_fingerprint": "f84fd49ca14d5498846f421543af8dc0c28fab9f6f7d52b878b838af316d7080",
+          "delta_enthalpy_J": 166485.4999999993,
+          "owner_decision_ref": "OWNER-DECISION-TEST",
+          "phase": "Liquid",
+          "temperature_K": 300.0,
+          "mass_kg": 10.0,
+          "receipt_sha256": "41749ff2be519ded739d85262ae253b74c73e5f4084a42d9c10eef45ced41c49"
+        },
+        "input_mutated": false
+      }
+    },
+    "migrated_state_idempotent": {
+      "pass": true,
+      "detail": {
+        "status": "UNCHANGED_IDEMPOTENT",
+        "profile_version": "water.catalog_v1",
+        "profile_fingerprint": "7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9"
+      }
+    },
+    "preserve_energy_policy": {
+      "pass": true,
+      "detail": {
+        "status": "MIGRATED",
+        "policy": "PRESERVE_ENERGY",
+        "profile_version": "water.catalog_v1",
+        "profile_fingerprint": "7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "before": {
+          "phase": "Liquid",
+          "temperature_K": 300.0,
+          "mass_kg": 10.0,
+          "enthalpy_Jkg": 447226.45000000007
+        },
+        "after": {
+          "phase": "Liquid",
+          "temperature_K": 296.05203936447714,
+          "mass_kg": 10.0,
+          "enthalpy_Jkg": 447226.45000000007
+        },
+        "delta_temperature_K": -3.947960635522861,
+        "delta_enthalpy_J": 0.0,
+        "input_mutated": false
+      }
+    },
+    "preserve_energy_boundary_refusal": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "MIGRATION_PHASE_BOUNDARY_UNSAFE",
+        "requested_T_K": 269.21203936447716,
+        "phase_bounds_K": [
+          273.0,
+          373.0
+        ]
+      }
+    }
+  },
+  "all_pass": true
+}

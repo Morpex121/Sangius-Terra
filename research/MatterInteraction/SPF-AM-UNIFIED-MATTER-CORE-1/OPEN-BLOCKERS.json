@@ -1,0 +1,105 @@
+{
+  "package": "SPF-AM-UNIFIED-MATTER-CORE-1",
+  "status_legend": ["PASS_SCOPED", "PARTIAL", "FAIL", "BLOCKED", "NOT_RUN"],
+  "independent_review": "REVIEW_PENDING",
+  "production_ready": false,
+  "ue_ubt_gpu_monolith_run": false,
+  "blockers": [
+    {
+      "id": "BLK-PROPERTY-SOURCE-SPLIT",
+      "severity": "HIGH",
+      "status": "BLOCKED_OWNER_DECISION",
+      "summary": "Water property split: approved CSV (cp_s 2217, cp_g 2067, Tm 273, Tb 373, Lf 350016, Lv 2350080) vs legacy MakeWaterProfile (cp_s 2090, cp_g 2020, Tm/Tb 273.15/373.15, Lf 334000, Lv 2260000) vs EnvNorm vs WaterSph pin; MakeAirProfile duplicates legacy Water constants.",
+      "evidence": ["PROPERTY-SOURCE-SPLIT.md", "evidence/gate-ab.json", "evidence/gate-c.json"],
+      "needed": "owner ratification of canonical Water row/variant and migration policy; implementation separate gate."
+    },
+    {
+      "id": "BLK-INITIAL-STATE-READ",
+      "severity": "HIGH",
+      "status": "BLOCKED_OWNER_NEXT_GATE",
+      "summary": "Baseline master FMaterialProfile defaults: Liquid at 293 K can read Phase=Solid, SolidFraction=1, InternalEnergy_J=0 before lazy AddHeatEnergy; silent clamps for mass/h/T and silent fallback cp. External R3 reports basin fixed via PrepareBasin, non-water raw zero energy still not literally interpretable.",
+      "evidence": ["evidence/gate-ab.json", "evidence/gate-c.json", "PROPERTY-SOURCE-SPLIT.md"],
+      "needed": "explicit initialization/refusal contract and UE regression tests in a future UE slot."
+    },
+    {
+      "id": "BLK-COPPER-TBOIL",
+      "severity": "MEDIUM",
+      "status": "BLOCKED_OWNER_DECISION",
+      "summary": "Baseline CSV Copper t_boil=0 (boiling branch disabled) while external R3 PROPERTY-AUTHORITY expects 3134 K; do not substitute silently.",
+      "evidence": ["PROPERTY-SOURCE-SPLIT.md", "AUTHORITY-MATRIX.csv A01"],
+      "needed": "owner/data reconciliation decision."
+    },
+    {
+      "id": "BLK-UE-SLOT",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "summary": "No UE/UBT/Editor/RHI/GPU/Monolith run in this session (no owner lease/slot); all UE evidence is historical/external only.",
+      "evidence": ["REPORT.md", "evidence/summary.json"],
+      "needed": "exclusive UE 5.8 slot + owner grant for GameEditor build and automation."
+    },
+    {
+      "id": "BLK-SPH-PRODUCTION",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "summary": "AM/SPH frozen candidate with open blockers: SPH-PRESSURE-SI-1 BLOCKED, mixed resolution UNSUPPORTED, REST non-termination, R0 power defect, merge/split Uc jump, CFL under-resolution; production SPH stepping OFF.",
+      "evidence": ["Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/REPORT.md", "AM-SPH candidate at de40b0c4"],
+      "needed": "owner model/integrator bundle decision + UE re-baseline."
+    },
+    {
+      "id": "BLK-WMS-WATER-PROVIDER",
+      "severity": "HIGH",
+      "status": "BLOCKED",
+      "summary": "WMS_INTEGRATION_READY_BLOCKED; water provider/quiescence contract absent; confirmed scope not universal persistence; current candidate blocked review; never rewrite WMS tree IDs.",
+      "evidence": ["STATE-CONTRACT-CANDIDATE.md", "evidence/gate-f.json"],
+      "needed": "ratify water provider schema/quiescence and recovery semantics separately."
+    },
+    {
+      "id": "BLK-ARS-SAR-BRIDGES",
+      "severity": "MEDIUM",
+      "status": "BLOCKED",
+      "summary": "ARS representation frozen with open blockers/external contracts NOT_VERIFIED; SAR observe-only local remediation SAR_SCHEMA_MATCH=false actuator_grant=NONE; no runtime bridges/actuators.",
+      "evidence": ["STATE-CONTRACT-CANDIDATE.md", "evidence/gate-f.json"],
+      "needed": "owner/central integration of read-only visual snapshot and telemetry/budget proposals."
+    },
+    {
+      "id": "BLK-SMS-FRACTURE-OBJECTIVITY",
+      "severity": "HIGH",
+      "status": "BLOCKED_REVIEW_PENDING",
+      "summary": "SMS-RD1-RD2-REMEDIATION-1 is REMEDIATION_CANDIDATE_LOCAL / REVIEW_PENDING; Gate B FAIL (PD NOT_REACHED, FEM FAIL), Gate C FAIL, D/E/F PARTIAL; fracture objectivity open; no solver selected.",
+      "evidence": ["evidence/gate-d.json", "evidence/gate-f.json"],
+      "needed": "independent review and future physics study; do not treat as production solver."
+    },
+    {
+      "id": "BLK-RUNE-QUEUE-RESONANCE-DT",
+      "severity": "MEDIUM",
+      "status": "PARTIAL",
+      "summary": "Field composition parity for Fehu/Isa/Raidho verified; R2 observation explained by grouping+material enthalpy. Queue/target routing (Raidho/Claw effects), full resonance separation across all phases/timings, dt-dependent contact/secondary +20K spread and cause journal not modeled end-to-end here.",
+      "evidence": ["RUNE-CAUSE-MATRIX.csv", "evidence/gate-e.json", "external R2/R3 audit read-only"],
+      "needed": "separate cause-journal / queue instrumentation gate; do not invent 44 rune effects."
+    },
+    {
+      "id": "BLK-PRESSURE-PV-MODEL",
+      "severity": "LOW",
+      "status": "NOT_MODELED",
+      "summary": "Candidate core stores enthalpy-like H_ref at constant pressure; pV work and pressure-dependent properties are NOT_MODELED (no valid EOS supplied). U and H distinguished conceptually, reported explicitly.",
+      "evidence": ["SPEC.md section 2", "STATE-CONTRACT-CANDIDATE.md"],
+      "needed": "separate valid EOS/compressible model gate if required."
+    },
+    {
+      "id": "BLK-MCS-STRENGTH-CHEMISTRY",
+      "severity": "LOW",
+      "status": "NOT_CLAIMED",
+      "summary": "MCS interface synthetic bond kinds CONTACT/BOND/SEPARATE with strength=NOT_MODELED; mechanical join is not mixing/chemical reaction; chemical/mixing model not in scope.",
+      "evidence": ["evidence/gate-d.json", "STATE-CONTRACT-CANDIDATE.md"],
+      "needed": "future MCS chemistry/mixing contract."
+    },
+    {
+      "id": "BLK-INDEPENDENT-REVIEW",
+      "severity": "MEDIUM",
+      "status": "REVIEW_PENDING",
+      "summary": "Self-check only; no independent review of exact final commit; no owner acceptance; no contract ratification.",
+      "evidence": ["manifest.json", "HANDOFF-COMMIT.txt"],
+      "needed": "fresh independent read-only review after exact commit."
+    }
+  ]
+}

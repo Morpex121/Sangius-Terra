@@ -1,0 +1,87 @@
+cmd: C:\Python314\python.exe -B test_mcp_protocol.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests
+exit: 1
+seconds: 3.6
+---
+sar-mcp: starting sangius-adaptive-runtime MCP server v0.1.0
+sar-mcp: Processing request of type ListToolsRequest
+sar-mcp: Processing request of type CallToolRequest
+sar-mcp: tool simload_list_profiles error: core binary missing: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\bin\sar-core
+EFC:\Python314\Lib\subprocess.py:1139: ResourceWarning: subprocess 12428 is still running
+  _warn("subprocess %s is still running" % self.pid,
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python314\Lib\unittest\case.py:668: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='utf-8'>
+  with outcome.testPartExecutor(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python314\Lib\unittest\case.py:668: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>
+  with outcome.testPartExecutor(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Python314\Lib\unittest\case.py:668: ResourceWarning: unclosed file <_io.TextIOWrapper name=4 encoding='utf-8'>
+  with outcome.testPartExecutor(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+
+======================================================================
+ERROR: test_official_sdk_client (__main__.TestMcpOfficialSdkClient.test_official_sdk_client)
+----------------------------------------------------------------------
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_mcp_protocol.py", line 97, in test_official_sdk_client
+  |     asyncio.run(run())
+  |     ~~~~~~~~~~~^^^^^^^
+  |   File "C:\Python314\Lib\asyncio\runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "C:\Python314\Lib\asyncio\runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "C:\Python314\Lib\asyncio\base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_mcp_protocol.py", line 78, in run
+  |     async with stdio_client(params) as (read, write):
+  |                ~~~~~~~~~~~~^^^^^^^^
+  |   File "C:\Python314\Lib\contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "C:\Users\Hasee\AppData\Roaming\Python\Python314\site-packages\mcp\client\stdio\__init__.py", line 183, in stdio_client
+  |     anyio.create_task_group() as tg,
+  |     ~~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "C:\Python314\Lib\site-packages\anyio\_backends\_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  |         "unhandled errors in a TaskGroup", self._exceptions
+  |     ) from None
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "C:\Users\Hasee\AppData\Roaming\Python\Python314\site-packages\mcp\client\stdio\__init__.py", line 189, in stdio_client
+    |     yield read_stream, write_stream
+    |   File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_mcp_protocol.py", line 79, in run
+    |     async with ClientSession(read, write) as session:
+    |                ~~~~~~~~~~~~~^^^^^^^^^^^^^
+    |   File "C:\Users\Hasee\AppData\Roaming\Python\Python314\site-packages\mcp\shared\session.py", line 238, in __aexit__
+    |     return await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Python314\Lib\site-packages\anyio\_backends\_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    |         "unhandled errors in a TaskGroup", self._exceptions
+    |     ) from None
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_mcp_protocol.py", line 88, in run
+      |     self.assertEqual(len(data["profiles"]), 3)
+      |                          ~~~~^^^^^^^^^^^^
+      | KeyError: 'profiles'
+      +------------------------------------
+
+======================================================================
+FAIL: test_raw_initialize_tools_eof (__main__.TestMcpRawProtocol.test_raw_initialize_tools_eof)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_mcp_protocol.py", line 60, in test_raw_initialize_tools_eof
+    self.assertTrue(d4.get("ok"), d4.get("error"))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None is not true : core binary missing: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\bin\sar-core
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.280s
+
+FAILED (failures=1, errors=1)

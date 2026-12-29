@@ -1,0 +1,2158 @@
+{
+  "builds": {
+    "base": {
+      "order_seed": 20261221,
+      "input_seed": 169324910,
+      "samples": 30,
+      "warmup": 5,
+      "tests": 74,
+      "compiler": "Clang 23.1.1 (https://github.com/llvm/llvm-project 6dfe1677ab8dffbc6ec13d53a1e0215d75147689)",
+      "fast_math": 0,
+      "opt": 1,
+      "avx2": 1,
+      "fma": 1,
+      "f16c": 1
+    },
+    "o3": {
+      "order_seed": 20261221,
+      "input_seed": 169328210,
+      "samples": 30,
+      "warmup": 5,
+      "tests": 74,
+      "compiler": "Clang 23.1.1 (https://github.com/llvm/llvm-project 6dfe1677ab8dffbc6ec13d53a1e0215d75147689)",
+      "fast_math": 0,
+      "opt": 1,
+      "avx2": 1,
+      "fma": 1,
+      "f16c": 1
+    },
+    "fast": {
+      "order_seed": 20261221,
+      "input_seed": 169300182,
+      "samples": 30,
+      "warmup": 5,
+      "tests": 74,
+      "compiler": "Clang 23.1.1 (https://github.com/llvm/llvm-project 6dfe1677ab8dffbc6ec13d53a1e0215d75147689)",
+      "fast_math": 1,
+      "opt": 1,
+      "avx2": 1,
+      "fma": 1,
+      "f16c": 1
+    }
+  },
+  "accuracy": {
+    "base": {
+      "chain_inputs": [
+        94811,
+        59552,
+        80308,
+        18496,
+        84184
+      ],
+      "row_scale": 1.6991657575733683,
+      "exact_hex_ok": true,
+      "normalized_oracle": 1.0000000000000004,
+      "normalized_fp64_rel": 4.440892098500624e-16,
+      "normalized_fp32_rel": 4.440892098500624e-16,
+      "normalized_fp16_oracle": 0.9990234375,
+      "normalized_fp16_rel": 5.004887999639002e-10,
+      "normalized_bf16_oracle": 1.0078125,
+      "normalized_bf16_rel": 0.007751937984496124,
+      "fixed": {
+        "q10": {
+          "got": 10,
+          "oracle": 10,
+          "ok": true,
+          "product_check": 0.05920000000000003
+        },
+        "q100": {
+          "got": 99,
+          "oracle": 99,
+          "ok": true,
+          "product_check": 0.01964382320000002
+        },
+        "q1000": {
+          "got": 1000,
+          "oracle": 1000,
+          "ok": true,
+          "product_check": 0.0007494641163999782
+        }
+      },
+      "rsqrt_cpp_max_rel": [
+        0.0338521467,
+        0.00173835839,
+        4.53653204e-06
+      ],
+      "rsqrt_py_max_rel": {
+        "0": 0.034289000828258545,
+        "1": 0.0017493669545706686,
+        "2": 4.614673608056901e-06
+      },
+      "rsqrt_cpp_worst": [
+        1.99871964e-30,
+        1.99871964e-30,
+        5.0905759e-28
+      ],
+      "rsqrt_special_bad": [
+        4,
+        3,
+        3
+      ],
+      "reduction": {
+        "exact": 1.999999,
+        "naive": 1.9999989999177334,
+        "kahan": 1.9999989999999999,
+        "neumaier": 1.9999989999999999,
+        "pairwise": 1.9999989999999992
+      },
+      "reduction_naive_err": 8.22666379463044e-11,
+      "reduction_kahan_err": 2.220446049250313e-16,
+      "reduction_neumaier_err": 2.220446049250313e-16,
+      "reduction_pairwise_err": 8.881784197001252e-16,
+      "rsqrt_unguarded_special_bad": [
+        4,
+        3,
+        3
+      ]
+    },
+    "o3": {
+      "chain_inputs": [
+        61157,
+        49547,
+        91206,
+        92952,
+        47175
+      ],
+      "row_scale": 1.5251356794566477,
+      "exact_hex_ok": true,
+      "normalized_oracle": 1.0,
+      "normalized_fp64_rel": 6.661338147750939e-16,
+      "normalized_fp32_rel": 1.199999999368373e-07,
+      "normalized_fp16_oracle": 1.0009765625,
+      "normalized_fp16_rel": 2.497560960430902e-09,
+      "normalized_bf16_oracle": 0.9921875,
+      "normalized_bf16_rel": 0.015748031496062992,
+      "fixed": {
+        "q10": {
+          "got": 10,
+          "oracle": 10,
+          "ok": true,
+          "product_check": 0.012159999999999949
+        },
+        "q100": {
+          "got": 102,
+          "oracle": 102,
+          "ok": true,
+          "product_check": 0.004458924799999986
+        },
+        "q1000": {
+          "got": 1000,
+          "oracle": 1000,
+          "ok": true,
+          "product_check": 0.0003124876668560983
+        }
+      },
+      "rsqrt_cpp_max_rel": [
+        0.0338521467,
+        0.00173835839,
+        4.53653204e-06
+      ],
+      "rsqrt_py_max_rel": {
+        "0": 0.034289000828258545,
+        "1": 0.0017493669545706686,
+        "2": 4.614673608056901e-06
+      },
+      "rsqrt_cpp_worst": [
+        1.99871964e-30,
+        1.99871964e-30,
+        5.0905759e-28
+      ],
+      "rsqrt_special_bad": [
+        4,
+        3,
+        3
+      ],
+      "reduction": {
+        "exact": 1.999999,
+        "naive": 1.9999989999177334,
+        "kahan": 1.9999989999999999,
+        "neumaier": 1.9999989999999999,
+        "pairwise": 1.9999989999999992
+      },
+      "reduction_naive_err": 8.22666379463044e-11,
+      "reduction_kahan_err": 2.220446049250313e-16,
+      "reduction_neumaier_err": 2.220446049250313e-16,
+      "reduction_pairwise_err": 8.881784197001252e-16,
+      "rsqrt_unguarded_special_bad": [
+        4,
+        3,
+        3
+      ]
+    },
+    "fast": {
+      "chain_inputs": [
+        90736,
+        30190,
+        97258,
+        28511,
+        53892
+      ],
+      "row_scale": 1.8948683169842035,
+      "exact_hex_ok": true,
+      "normalized_oracle": 1.0,
+      "normalized_fp64_rel": 4.440892098500626e-16,
+      "normalized_fp32_rel": 0.0,
+      "normalized_fp16_oracle": 1.0009765625,
+      "normalized_fp16_rel": 2.497560960430902e-09,
+      "normalized_bf16_oracle": 0.99609375,
+      "normalized_bf16_rel": 0.00392156862745098,
+      "fixed": {
+        "q10": {
+          "got": 9,
+          "oracle": 9,
+          "ok": true,
+          "product_check": 0.08199999999999996
+        },
+        "q100": {
+          "got": 99,
+          "oracle": 99,
+          "ok": true,
+          "product_check": 0.006392051199999971
+        },
+        "q1000": {
+          "got": 999,
+          "oracle": 999,
+          "ok": true,
+          "product_check": 0.000882093481839985
+        }
+      },
+      "rsqrt_cpp_max_rel": [
+        0.0338521467,
+        0.00173826351,
+        4.53653203e-06
+      ],
+      "rsqrt_py_max_rel": {
+        "0": 0.034289000828258545,
+        "1": 0.0017493669545706686,
+        "2": 4.614673608056901e-06
+      },
+      "rsqrt_cpp_worst": [
+        1.99871964e-30,
+        1.99871964e-30,
+        5.0905759e-28
+      ],
+      "rsqrt_special_bad": [
+        2,
+        2,
+        2
+      ],
+      "reduction": {
+        "exact": 1.999999,
+        "naive": 1.9999989999954861,
+        "kahan": 1.9999989999954861,
+        "neumaier": 1.9999989999954861,
+        "pairwise": 1.9999990000000005
+      },
+      "reduction_naive_err": 4.5139447735209615e-12,
+      "reduction_kahan_err": 4.5139447735209615e-12,
+      "reduction_neumaier_err": 4.5139447735209615e-12,
+      "reduction_pairwise_err": 4.440892098500626e-16,
+      "rsqrt_unguarded_special_bad": [
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "reproduce_targets": {
+    "FP64": {
+      "rd1_target_ns": 6.03,
+      "rd2_ns_per_chain": 5.035125,
+      "ratio_rd2_over_rd1": 0.8350124378109453
+    },
+    "FP32": {
+      "rd1_target_ns": 6.03,
+      "rd2_ns_per_chain": 5.034675,
+      "ratio_rd2_over_rd1": 0.8349378109452736
+    },
+    "FIXED_Q1000": {
+      "rd1_target_ns": 13.0,
+      "rd2_ns_per_chain": 36.9377,
+      "ratio_rd2_over_rd1": 2.8413615384615385
+    },
+    "FP16_emulated": {
+      "rd1_target_ns": 25.3,
+      "rd2_ns_per_chain": 21.23025,
+      "ratio_rd2_over_rd1": 0.8391403162055336
+    },
+    "one_vs_16_decimal_ratio": 1.0000297576241512,
+    "int128_corrected_ns_per_chain": 5.280675,
+    "int128_rd1_suspicious_ns": 1.47,
+    "int128_anomaly_resolved": true,
+    "fast_math_max_chain_speedup": 6.64227052343415,
+    "fast_math_chain_speedups": [
+      [
+        "chain5_latency",
+        "FP32",
+        6.64
+      ],
+      [
+        "chain5_latency_1decimal",
+        "FP64",
+        6.37
+      ],
+      [
+        "chain5_latency",
+        "FP64",
+        6.35
+      ],
+      [
+        "chain5_latency_16decimal",
+        "FP64",
+        6.34
+      ],
+      [
+        "chain5_latency",
+        "BF16_emulated",
+        1.0
+      ]
+    ],
+    "uint64_modular_ns": 1.510175
+  },
+  "speedups_build": [
+    {
+      "build": "o3",
+      "bench": "reduction_sum_N1e6",
+      "rep": "FP64_naive",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "1.0 + 999999*1e-6; ns/element",
+      "base_p50_ns": 1063600,
+      "cand_p50_ns": 1060850,
+      "speedup": 1.0025922609228448
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_add",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 19450,
+      "cand_p50_ns": 16600,
+      "speedup": 1.1716867469879517
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_fma",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 19250,
+      "cand_p50_ns": 16700,
+      "speedup": 1.152694610778443
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "BF16_emulated",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "bf16 round after each op",
+      "base_p50_ns": 14470100,
+      "cand_p50_ns": 14441850,
+      "speedup": 1.0019561205801195
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_array_L1",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 elements 4-lane",
+      "base_p50_ns": 35000,
+      "cand_p50_ns": 34400,
+      "speedup": 1.0174418604651163
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_array_large",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=262144 elements",
+      "base_p50_ns": 1075250,
+      "cand_p50_ns": 1074950,
+      "speedup": 1.0002790827480348
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_poly5",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1188200,
+      "cand_p50_ns": 1190450,
+      "speedup": 0.9981099584190852
+    },
+    {
+      "build": "o3",
+      "bench": "op_rsqrt",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "1/sqrt",
+      "base_p50_ns": 4629350,
+      "cand_p50_ns": 4626250,
+      "speedup": 1.0006700891650906
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_fma",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 8100,
+      "cand_p50_ns": 6400,
+      "speedup": 1.265625
+    },
+    {
+      "build": "o3",
+      "bench": "op_fma",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 35200,
+      "cand_p50_ns": 35100,
+      "speedup": 1.002849002849003
+    },
+    {
+      "build": "o3",
+      "bench": "layout_aos",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=4096 bodies central update ns/body",
+      "base_p50_ns": 1174500,
+      "cand_p50_ns": 1190200,
+      "speedup": 0.9868089396740044
+    },
+    {
+      "build": "o3",
+      "bench": "op_sqrt",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2106300,
+      "cand_p50_ns": 2107700,
+      "speedup": 0.9993357688475589
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "ns per 5-op chain; varying normalized multipliers",
+      "base_p50_ns": 10069350,
+      "cand_p50_ns": 10082650,
+      "speedup": 0.9986809023421422
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_rsqrt_newton2",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1205000,
+      "cand_p50_ns": 1197950,
+      "speedup": 1.0058850536332902
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "FP16_emulated",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "round after each op",
+      "base_p50_ns": 21230250,
+      "cand_p50_ns": 21252100,
+      "speedup": 0.9989718663096824
+    },
+    {
+      "build": "o3",
+      "bench": "layout_aosoa8",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=4096 block=8",
+      "base_p50_ns": 1184500,
+      "cand_p50_ns": 1199700,
+      "speedup": 0.987330165874802
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "INT128_wide",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "5x128-bit mul + >>64, varying multipliers, bounded",
+      "base_p50_ns": 10561350,
+      "cand_p50_ns": 10581800,
+      "speedup": 0.9980674365419872
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "FIXED_Q100",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Q=100 row-normalized factors integer div",
+      "base_p50_ns": 36992650,
+      "cand_p50_ns": 36941950,
+      "speedup": 1.0013724234914507
+    },
+    {
+      "build": "o3",
+      "bench": "op_fma",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2008700,
+      "cand_p50_ns": 2007950,
+      "speedup": 1.0003735152767748
+    },
+    {
+      "build": "o3",
+      "bench": "op_div",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 1380250,
+      "cand_p50_ns": 1379850,
+      "speedup": 1.0002898865818748
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "FIXED_Q1024_shift",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Q=1024 multiply+shift>>17",
+      "base_p50_ns": 6294200,
+      "cand_p50_ns": 6298800,
+      "speedup": 0.9992697021654918
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_rsqrt_newton1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 7400,
+      "cand_p50_ns": 7400,
+      "speedup": 1.0
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_clamp",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 6600,
+      "cand_p50_ns": 6600,
+      "speedup": 1.0
+    },
+    {
+      "build": "o3",
+      "bench": "op_add",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 4027000,
+      "cand_p50_ns": 4024250,
+      "speedup": 1.0006833571472946
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_rsqrt_newton2",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 8000,
+      "cand_p50_ns": 8000,
+      "speedup": 1.0
+    },
+    {
+      "build": "o3",
+      "bench": "op_mul",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 35100,
+      "cand_p50_ns": 35200,
+      "speedup": 0.9971590909090909
+    },
+    {
+      "build": "o3",
+      "bench": "op_mul",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 31100,
+      "cand_p50_ns": 31050,
+      "speedup": 1.001610305958132
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_fma",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1160350,
+      "cand_p50_ns": 1150700,
+      "speedup": 1.0083861997045276
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_mul",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 16550,
+      "cand_p50_ns": 27350,
+      "speedup": 0.6051188299817185
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_poly5",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 7800,
+      "cand_p50_ns": 11700,
+      "speedup": 0.6666666666666666
+    },
+    {
+      "build": "o3",
+      "bench": "reduction_sum_N1e6",
+      "rep": "FP64_pairwise",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 726450,
+      "cand_p50_ns": 708650,
+      "speedup": 1.0251181824596063
+    },
+    {
+      "build": "o3",
+      "bench": "reduction_sum_N1e6",
+      "rep": "FP64_neumaier",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 1562750,
+      "cand_p50_ns": 1586700,
+      "speedup": 0.9849057792903511
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_sqrt",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 7200,
+      "cand_p50_ns": 7300,
+      "speedup": 0.9863013698630136
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_rsqrt_newton2",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 43750,
+      "cand_p50_ns": 42200,
+      "speedup": 1.0367298578199051
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_mul",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 6200,
+      "cand_p50_ns": 6300,
+      "speedup": 0.9841269841269841
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_rsqrt_newton1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 34250,
+      "cand_p50_ns": 33800,
+      "speedup": 1.0133136094674555
+    },
+    {
+      "build": "o3",
+      "bench": "op_sqrt",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2858950,
+      "cand_p50_ns": 2859950,
+      "speedup": 0.9996503435374744
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "FIXED_Q1000",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Q=1000 row-normalized factors integer div",
+      "base_p50_ns": 36937700,
+      "cand_p50_ns": 36986100,
+      "speedup": 0.9986914002828089
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_array_L1",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024 elements; ns per element (5 muls)",
+      "base_p50_ns": 135400,
+      "cand_p50_ns": 136700,
+      "speedup": 0.9904901243599122
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_div",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1154650,
+      "cand_p50_ns": 1147000,
+      "speedup": 1.006669572798605
+    },
+    {
+      "build": "o3",
+      "bench": "op_add",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 31100,
+      "cand_p50_ns": 31000,
+      "speedup": 1.0032258064516129
+    },
+    {
+      "build": "o3",
+      "bench": "op_div",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 1760300,
+      "cand_p50_ns": 1756500,
+      "speedup": 1.002163393111301
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "FIXED_Q10",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Q=10 row-normalized factors integer div",
+      "base_p50_ns": 36986200,
+      "cand_p50_ns": 57597200,
+      "speedup": 0.6421527435361442
+    },
+    {
+      "build": "o3",
+      "bench": "op_add",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024 independent",
+      "base_p50_ns": 35400,
+      "cand_p50_ns": 35500,
+      "speedup": 0.9971830985915493
+    },
+    {
+      "build": "o3",
+      "bench": "widening_mul32x32_to_64",
+      "rep": "INT32_widen",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "N=65536 scalar 64-bit product",
+      "base_p50_ns": 104800,
+      "cand_p50_ns": 45950,
+      "speedup": 2.2807399347116433
+    },
+    {
+      "build": "o3",
+      "bench": "op_mul",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2007200,
+      "cand_p50_ns": 2009750,
+      "speedup": 0.9987311854708297
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_add",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 7950,
+      "cand_p50_ns": 6400,
+      "speedup": 1.2421875
+    },
+    {
+      "build": "o3",
+      "bench": "op_mul",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2009650,
+      "cand_p50_ns": 2010550,
+      "speedup": 0.9995523612941732
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_rsqrt_newton1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1187000,
+      "cand_p50_ns": 1171950,
+      "speedup": 1.0128418447886003
+    },
+    {
+      "build": "o3",
+      "bench": "widening_mul32x32_to_64",
+      "rep": "INT32_widen",
+      "mode": "throughput",
+      "isa": "AVX2_mul_epu32",
+      "note": "N=65536 even-lane widening (shift cost included)",
+      "base_p50_ns": 40900,
+      "cand_p50_ns": 35500,
+      "speedup": 1.152112676056338
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "UINT64_modular",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "modular wrap, no UB, not exact",
+      "base_p50_ns": 3020350,
+      "cand_p50_ns": 3025550,
+      "speedup": 0.998281304225678
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency_16decimal",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "16-decimal literals negative control",
+      "base_p50_ns": 10081450,
+      "cand_p50_ns": 10063600,
+      "speedup": 1.00177371914623
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_clamp",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1155350,
+      "cand_p50_ns": 1158000,
+      "speedup": 0.9977115716753022
+    },
+    {
+      "build": "o3",
+      "bench": "reduction_sum_N1e6",
+      "rep": "FP64_kahan",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 4081300,
+      "cand_p50_ns": 4076800,
+      "speedup": 1.0011038069073783
+    },
+    {
+      "build": "o3",
+      "bench": "op_fma",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2009050,
+      "cand_p50_ns": 2007700,
+      "speedup": 1.0006724112168153
+    },
+    {
+      "build": "o3",
+      "bench": "op_clamp",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 6031100,
+      "cand_p50_ns": 6042350,
+      "speedup": 0.998138141617086
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_poly5",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 31900,
+      "cand_p50_ns": 31850,
+      "speedup": 1.0015698587127158
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_array_L1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 elements 8-lane",
+      "base_p50_ns": 9600,
+      "cand_p50_ns": 9600,
+      "speedup": 1.0
+    },
+    {
+      "build": "o3",
+      "bench": "op_poly5",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Horner 5",
+      "base_p50_ns": 11082100,
+      "cand_p50_ns": 11100300,
+      "speedup": 0.9983604046737475
+    },
+    {
+      "build": "o3",
+      "bench": "op_add",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "dependent chain",
+      "base_p50_ns": 4016650,
+      "cand_p50_ns": 4030400,
+      "speedup": 0.9965884279475983
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_clamp",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 22100,
+      "cand_p50_ns": 16600,
+      "speedup": 1.3313253012048192
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_mul",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1161050,
+      "cand_p50_ns": 1154100,
+      "speedup": 1.0060220084914653
+    },
+    {
+      "build": "o3",
+      "bench": "layout_soa",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=4096",
+      "base_p50_ns": 1687100,
+      "cand_p50_ns": 1692200,
+      "speedup": 0.9969861718472993
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_array_L1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024 elements",
+      "base_p50_ns": 137400,
+      "cand_p50_ns": 178550,
+      "speedup": 0.7695323438812658
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_add",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1148050,
+      "cand_p50_ns": 1150350,
+      "speedup": 0.9980006085104534
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_array_large",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=262144 elements",
+      "base_p50_ns": 1110400,
+      "cand_p50_ns": 1109400,
+      "speedup": 1.0009013881377322
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_div",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 6300,
+      "cand_p50_ns": 6400,
+      "speedup": 0.984375
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_sqrt",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1171750,
+      "cand_p50_ns": 1169800,
+      "speedup": 1.0016669516156609
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_sqrt",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 18700,
+      "cand_p50_ns": 18600,
+      "speedup": 1.0053763440860215
+    },
+    {
+      "build": "o3",
+      "bench": "simd_op_div",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 16700,
+      "cand_p50_ns": 16600,
+      "speedup": 1.0060240963855422
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "ns per 5-op chain; varying normalized 5-digit multipliers",
+      "base_p50_ns": 10070250,
+      "cand_p50_ns": 10060900,
+      "speedup": 1.0009293403174666
+    },
+    {
+      "build": "o3",
+      "bench": "chain5_latency_1decimal",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "1-decimal literals negative control",
+      "base_p50_ns": 10081750,
+      "cand_p50_ns": 10071050,
+      "speedup": 1.00106245128363
+    },
+    {
+      "build": "o3",
+      "bench": "op_rsqrt",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "1/sqrt",
+      "base_p50_ns": 3490500,
+      "cand_p50_ns": 3492350,
+      "speedup": 0.9994702707346056
+    },
+    {
+      "build": "o3",
+      "bench": "op_fma",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 31000,
+      "cand_p50_ns": 31000,
+      "speedup": 1.0
+    },
+    {
+      "build": "fast",
+      "bench": "reduction_sum_N1e6",
+      "rep": "FP64_naive",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "1.0 + 999999*1e-6; ns/element",
+      "base_p50_ns": 1063600,
+      "cand_p50_ns": 256950,
+      "speedup": 4.139326717260167
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_add",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 19450,
+      "cand_p50_ns": 16600,
+      "speedup": 1.1716867469879517
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_fma",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 19250,
+      "cand_p50_ns": 16600,
+      "speedup": 1.1596385542168675
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "BF16_emulated",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "bf16 round after each op",
+      "base_p50_ns": 14470100,
+      "cand_p50_ns": 14464950,
+      "speedup": 1.0003560330315695
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_array_L1",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 elements 4-lane",
+      "base_p50_ns": 35000,
+      "cand_p50_ns": 64750,
+      "speedup": 0.5405405405405406
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_array_large",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=262144 elements",
+      "base_p50_ns": 1075250,
+      "cand_p50_ns": 500100,
+      "speedup": 2.1500699860027996
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_poly5",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1188200,
+      "cand_p50_ns": 1191450,
+      "speedup": 0.9972722313147845
+    },
+    {
+      "build": "fast",
+      "bench": "op_rsqrt",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "1/sqrt",
+      "base_p50_ns": 4629350,
+      "cand_p50_ns": 4525100,
+      "speedup": 1.0230381649024332
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_fma",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 8100,
+      "cand_p50_ns": 6400,
+      "speedup": 1.265625
+    },
+    {
+      "build": "fast",
+      "bench": "op_fma",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 35200,
+      "cand_p50_ns": 33000,
+      "speedup": 1.0666666666666667
+    },
+    {
+      "build": "fast",
+      "bench": "layout_aos",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=4096 bodies central update ns/body",
+      "base_p50_ns": 1174500,
+      "cand_p50_ns": 1057250,
+      "speedup": 1.1109009222038306
+    },
+    {
+      "build": "fast",
+      "bench": "op_sqrt",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2106300,
+      "cand_p50_ns": 2008750,
+      "speedup": 1.048562538892346
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "ns per 5-op chain; varying normalized multipliers",
+      "base_p50_ns": 10069350,
+      "cand_p50_ns": 1515950,
+      "speedup": 6.64227052343415
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_rsqrt_newton2",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1205000,
+      "cand_p50_ns": 1195700,
+      "speedup": 1.0077778707033538
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "FP16_emulated",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "round after each op",
+      "base_p50_ns": 21230250,
+      "cand_p50_ns": 21245250,
+      "speedup": 0.9992939598263141
+    },
+    {
+      "build": "fast",
+      "bench": "layout_aosoa8",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=4096 block=8",
+      "base_p50_ns": 1184500,
+      "cand_p50_ns": 1018800,
+      "speedup": 1.1626423243031017
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "INT128_wide",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "5x128-bit mul + >>64, varying multipliers, bounded",
+      "base_p50_ns": 10561350,
+      "cand_p50_ns": 10594550,
+      "speedup": 0.9968663133403495
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "FIXED_Q100",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Q=100 row-normalized factors integer div",
+      "base_p50_ns": 36992650,
+      "cand_p50_ns": 37022650,
+      "speedup": 0.9991896852332288
+    },
+    {
+      "build": "fast",
+      "bench": "op_fma",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2008700,
+      "cand_p50_ns": 125350,
+      "speedup": 16.02473075388911
+    },
+    {
+      "build": "fast",
+      "bench": "op_div",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 1380250,
+      "cand_p50_ns": 23700,
+      "speedup": 58.23839662447257
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "FIXED_Q1024_shift",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Q=1024 multiply+shift>>17",
+      "base_p50_ns": 6294200,
+      "cand_p50_ns": 6310000,
+      "speedup": 0.9974960380348653
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_rsqrt_newton1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 7400,
+      "cand_p50_ns": 7300,
+      "speedup": 1.0136986301369864
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_clamp",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 6600,
+      "cand_p50_ns": 6700,
+      "speedup": 0.9850746268656716
+    },
+    {
+      "build": "fast",
+      "bench": "op_add",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 4027000,
+      "cand_p50_ns": 250600,
+      "speedup": 16.069433359936152
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_rsqrt_newton2",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 8000,
+      "cand_p50_ns": 8200,
+      "speedup": 0.975609756097561
+    },
+    {
+      "build": "fast",
+      "bench": "op_mul",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 35100,
+      "cand_p50_ns": 31000,
+      "speedup": 1.132258064516129
+    },
+    {
+      "build": "fast",
+      "bench": "op_mul",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 31100,
+      "cand_p50_ns": 26900,
+      "speedup": 1.1561338289962826
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_fma",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1160350,
+      "cand_p50_ns": 1155350,
+      "speedup": 1.0043276929069114
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_mul",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 16550,
+      "cand_p50_ns": 16700,
+      "speedup": 0.9910179640718563
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_poly5",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 7800,
+      "cand_p50_ns": 7700,
+      "speedup": 1.0129870129870129
+    },
+    {
+      "build": "fast",
+      "bench": "reduction_sum_N1e6",
+      "rep": "FP64_pairwise",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 726450,
+      "cand_p50_ns": 513000,
+      "speedup": 1.4160818713450292
+    },
+    {
+      "build": "fast",
+      "bench": "reduction_sum_N1e6",
+      "rep": "FP64_neumaier",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 1562750,
+      "cand_p50_ns": 274100,
+      "speedup": 5.701386355344765
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_sqrt",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 7200,
+      "cand_p50_ns": 7300,
+      "speedup": 0.9863013698630136
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_rsqrt_newton2",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 43750,
+      "cand_p50_ns": 38400,
+      "speedup": 1.1393229166666667
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_mul",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 6200,
+      "cand_p50_ns": 6300,
+      "speedup": 0.9841269841269841
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_rsqrt_newton1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 34250,
+      "cand_p50_ns": 33000,
+      "speedup": 1.0378787878787878
+    },
+    {
+      "build": "fast",
+      "bench": "op_sqrt",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2858950,
+      "cand_p50_ns": 2762050,
+      "speedup": 1.0350826378957658
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "FIXED_Q1000",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Q=1000 row-normalized factors integer div",
+      "base_p50_ns": 36937700,
+      "cand_p50_ns": 37036800,
+      "speedup": 0.9973242828754104
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_array_L1",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024 elements; ns per element (5 muls)",
+      "base_p50_ns": 135400,
+      "cand_p50_ns": 64900,
+      "speedup": 2.086286594761171
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_div",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1154650,
+      "cand_p50_ns": 1151950,
+      "speedup": 1.0023438517296757
+    },
+    {
+      "build": "fast",
+      "bench": "op_add",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 31100,
+      "cand_p50_ns": 26900,
+      "speedup": 1.1561338289962826
+    },
+    {
+      "build": "fast",
+      "bench": "op_div",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 1760300,
+      "cand_p50_ns": 125400,
+      "speedup": 14.037480063795853
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "FIXED_Q10",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Q=10 row-normalized factors integer div",
+      "base_p50_ns": 36986200,
+      "cand_p50_ns": 36955200,
+      "speedup": 1.0008388535307615
+    },
+    {
+      "build": "fast",
+      "bench": "op_add",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024 independent",
+      "base_p50_ns": 35400,
+      "cand_p50_ns": 31100,
+      "speedup": 1.1382636655948553
+    },
+    {
+      "build": "fast",
+      "bench": "widening_mul32x32_to_64",
+      "rep": "INT32_widen",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "N=65536 scalar 64-bit product",
+      "base_p50_ns": 104800,
+      "cand_p50_ns": 66400,
+      "speedup": 1.5783132530120483
+    },
+    {
+      "build": "fast",
+      "bench": "op_mul",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2007200,
+      "cand_p50_ns": 213300,
+      "speedup": 9.410220346929208
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_add",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 7950,
+      "cand_p50_ns": 6400,
+      "speedup": 1.2421875
+    },
+    {
+      "build": "fast",
+      "bench": "op_mul",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2009650,
+      "cand_p50_ns": 125300,
+      "speedup": 16.038707102952912
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_rsqrt_newton1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1187000,
+      "cand_p50_ns": 1192550,
+      "speedup": 0.9953461070814641
+    },
+    {
+      "build": "fast",
+      "bench": "widening_mul32x32_to_64",
+      "rep": "INT32_widen",
+      "mode": "throughput",
+      "isa": "AVX2_mul_epu32",
+      "note": "N=65536 even-lane widening (shift cost included)",
+      "base_p50_ns": 40900,
+      "cand_p50_ns": 41400,
+      "speedup": 0.9879227053140096
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "UINT64_modular",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "modular wrap, no UB, not exact",
+      "base_p50_ns": 3020350,
+      "cand_p50_ns": 3031950,
+      "speedup": 0.9961740793878527
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency_16decimal",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "16-decimal literals negative control",
+      "base_p50_ns": 10081450,
+      "cand_p50_ns": 1589150,
+      "speedup": 6.343925998175125
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_clamp",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1155350,
+      "cand_p50_ns": 1156550,
+      "speedup": 0.9989624313691583
+    },
+    {
+      "build": "fast",
+      "bench": "reduction_sum_N1e6",
+      "rep": "FP64_kahan",
+      "mode": "throughput",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 4081300,
+      "cand_p50_ns": 226500,
+      "speedup": 18.01898454746137
+    },
+    {
+      "build": "fast",
+      "bench": "op_fma",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 2009050,
+      "cand_p50_ns": 215100,
+      "speedup": 9.340074384007439
+    },
+    {
+      "build": "fast",
+      "bench": "op_clamp",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "",
+      "base_p50_ns": 6031100,
+      "cand_p50_ns": 6034600,
+      "speedup": 0.9994200112683524
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_poly5",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 31900,
+      "cand_p50_ns": 22700,
+      "speedup": 1.4052863436123348
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_array_L1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 elements 8-lane",
+      "base_p50_ns": 9600,
+      "cand_p50_ns": 16850,
+      "speedup": 0.56973293768546
+    },
+    {
+      "build": "fast",
+      "bench": "op_poly5",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "Horner 5",
+      "base_p50_ns": 11082100,
+      "cand_p50_ns": 5046800,
+      "speedup": 2.1958666878021718
+    },
+    {
+      "build": "fast",
+      "bench": "op_add",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "dependent chain",
+      "base_p50_ns": 4016650,
+      "cand_p50_ns": 258900,
+      "speedup": 15.51429123213596
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_clamp",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 22100,
+      "cand_p50_ns": 16700,
+      "speedup": 1.3233532934131738
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_mul",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1161050,
+      "cand_p50_ns": 1146800,
+      "speedup": 1.0124258807115452
+    },
+    {
+      "build": "fast",
+      "bench": "layout_soa",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=4096",
+      "base_p50_ns": 1687100,
+      "cand_p50_ns": 1557400,
+      "speedup": 1.0832798253499423
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_array_L1",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024 elements",
+      "base_p50_ns": 137400,
+      "cand_p50_ns": 60150,
+      "speedup": 2.28428927680798
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_add",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1148050,
+      "cand_p50_ns": 1156400,
+      "speedup": 0.9927793151158769
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_array_large",
+      "rep": "FP64",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=262144 elements",
+      "base_p50_ns": 1110400,
+      "cand_p50_ns": 564300,
+      "speedup": 1.9677476519581782
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_div",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=1024 tail-safe unaligned",
+      "base_p50_ns": 6300,
+      "cand_p50_ns": 6400,
+      "speedup": 0.984375
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_sqrt",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "AVX2_explicit",
+      "note": "N=262144 tail-safe unaligned",
+      "base_p50_ns": 1171750,
+      "cand_p50_ns": 1169000,
+      "speedup": 1.0023524379811806
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_sqrt",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 18700,
+      "cand_p50_ns": 16600,
+      "speedup": 1.1265060240963856
+    },
+    {
+      "build": "fast",
+      "bench": "simd_op_div",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_ref",
+      "note": "N=1024 scalar reference (kind match)",
+      "base_p50_ns": 16700,
+      "cand_p50_ns": 16600,
+      "speedup": 1.0060240963855422
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "ns per 5-op chain; varying normalized 5-digit multipliers",
+      "base_p50_ns": 10070250,
+      "cand_p50_ns": 1586850,
+      "speedup": 6.346062954910672
+    },
+    {
+      "build": "fast",
+      "bench": "chain5_latency_1decimal",
+      "rep": "FP64",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "1-decimal literals negative control",
+      "base_p50_ns": 10081750,
+      "cand_p50_ns": 1583050,
+      "speedup": 6.36856068980765
+    },
+    {
+      "build": "fast",
+      "bench": "op_rsqrt",
+      "rep": "FP32",
+      "mode": "latency",
+      "isa": "scalar",
+      "note": "1/sqrt",
+      "base_p50_ns": 3490500,
+      "cand_p50_ns": 2080200,
+      "speedup": 1.6779636573406402
+    },
+    {
+      "build": "fast",
+      "bench": "op_fma",
+      "rep": "FP32",
+      "mode": "throughput",
+      "isa": "scalar_loop",
+      "note": "N=1024",
+      "base_p50_ns": 31000,
+      "cand_p50_ns": 28900,
+      "speedup": 1.0726643598615917
+    }
+  ],
+  "avx_vs_scalar_ops": [
+    {
+      "bench": "simd_op_poly5",
+      "note": "N=262144 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 1188200,
+      "scalar_p50_ns": 31900,
+      "speedup": 0.026847332098973237,
+      "avx_checksum": 13447288135601921019
+    },
+    {
+      "bench": "simd_op_fma",
+      "note": "N=1024 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 8100,
+      "scalar_p50_ns": 19250,
+      "speedup": 2.376543209876543,
+      "avx_checksum": 12048434292170444311
+    },
+    {
+      "bench": "simd_op_rsqrt_newton2",
+      "note": "N=262144 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 1205000,
+      "scalar_p50_ns": 43750,
+      "speedup": 0.03630705394190872,
+      "avx_checksum": 1079722367261845999
+    },
+    {
+      "bench": "simd_op_rsqrt_newton1",
+      "note": "N=1024 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 7400,
+      "scalar_p50_ns": 34250,
+      "speedup": 4.628378378378378,
+      "avx_checksum": 8267216876998735738
+    },
+    {
+      "bench": "simd_op_clamp",
+      "note": "N=1024 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 6600,
+      "scalar_p50_ns": 22100,
+      "speedup": 3.3484848484848486,
+      "avx_checksum": 1797248792776174597
+    },
+    {
+      "bench": "simd_op_rsqrt_newton2",
+      "note": "N=1024 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 8000,
+      "scalar_p50_ns": 43750,
+      "speedup": 5.46875,
+      "avx_checksum": 14629287417715879790
+    },
+    {
+      "bench": "simd_op_fma",
+      "note": "N=262144 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 1160350,
+      "scalar_p50_ns": 19250,
+      "speedup": 0.016589822036454517,
+      "avx_checksum": 13104277110888507177
+    },
+    {
+      "bench": "simd_op_poly5",
+      "note": "N=1024 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 7800,
+      "scalar_p50_ns": 31900,
+      "speedup": 4.089743589743589,
+      "avx_checksum": 16387742621233712147
+    },
+    {
+      "bench": "simd_op_sqrt",
+      "note": "N=1024 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 7200,
+      "scalar_p50_ns": 18700,
+      "speedup": 2.5972222222222223,
+      "avx_checksum": 14403973820135469885
+    },
+    {
+      "bench": "simd_op_mul",
+      "note": "N=1024 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 6200,
+      "scalar_p50_ns": 16550,
+      "speedup": 2.6693548387096775,
+      "avx_checksum": 6329180916237992224
+    },
+    {
+      "bench": "simd_op_div",
+      "note": "N=262144 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 1154650,
+      "scalar_p50_ns": 16700,
+      "speedup": 0.014463257264106006,
+      "avx_checksum": 10586141821247890320
+    },
+    {
+      "bench": "simd_op_add",
+      "note": "N=1024 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 7950,
+      "scalar_p50_ns": 19450,
+      "speedup": 2.4465408805031448,
+      "avx_checksum": 13365147938154153103
+    },
+    {
+      "bench": "simd_op_rsqrt_newton1",
+      "note": "N=262144 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 1187000,
+      "scalar_p50_ns": 34250,
+      "speedup": 0.02885425442291491,
+      "avx_checksum": 17025344422416737350
+    },
+    {
+      "bench": "simd_op_clamp",
+      "note": "N=262144 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 1155350,
+      "scalar_p50_ns": 22100,
+      "speedup": 0.019128402648548058,
+      "avx_checksum": 13664367884946457205
+    },
+    {
+      "bench": "simd_op_mul",
+      "note": "N=262144 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 1161050,
+      "scalar_p50_ns": 16550,
+      "speedup": 0.014254338745101416,
+      "avx_checksum": 18320030245341612112
+    },
+    {
+      "bench": "simd_op_add",
+      "note": "N=262144 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 1148050,
+      "scalar_p50_ns": 19450,
+      "speedup": 0.016941770828796655,
+      "avx_checksum": 4292969341099203882
+    },
+    {
+      "bench": "simd_op_div",
+      "note": "N=1024 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 6300,
+      "scalar_p50_ns": 16700,
+      "speedup": 2.6507936507936507,
+      "avx_checksum": 13823137704646664661
+    },
+    {
+      "bench": "simd_op_sqrt",
+      "note": "N=262144 tail-safe unaligned",
+      "isa": "AVX2_explicit",
+      "avx_p50_ns": 1171750,
+      "scalar_p50_ns": 18700,
+      "speedup": 0.01595903563046725,
+      "avx_checksum": 2638244916572995813
+    }
+  ],
+  "chain_array_simd": {
+    "FP64_N=1024": {
+      "scalar_ns_per_element": 2.06604004,
+      "avx_ns_per_element": 0.534057617,
+      "speedup": 3.8685714316850572
+    },
+    "FP32_N=1024": {
+      "scalar_ns_per_element": 2.09655762,
+      "avx_ns_per_element": 0.146484375,
+      "speedup": 14.3125000192
+    }
+  },
+  "layout_ns": {
+    "layout_aos": [
+      "FP64",
+      8.96072388,
+      1174500
+    ],
+    "layout_aosoa8": [
+      "FP64",
+      9.03701782,
+      1184500
+    ],
+    "layout_soa": [
+      "FP64",
+      12.8715515,
+      1687100
+    ]
+  },
+  "kernel_tests": {
+    "checks": 396,
+    "failures": 0,
+    "kinds": 7,
+    "sizes": [
+      0,
+      1,
+      7,
+      8,
+      9
+    ],
+    "deterministic_repeats": 3
+  }
+}

@@ -1,0 +1,849 @@
+{
+  "checks": [
+    {
+      "actual": {
+        "A_nom": 0.15,
+        "E": 30000000000.0,
+        "Gc": 300000.0,
+        "fem_h": [
+          0.05,
+          0.03,
+          0.02
+        ],
+        "lattice_dx": [
+          0.04,
+          0.025,
+          0.02
+        ],
+        "sigma0": 30000000.0
+      },
+      "detail": "",
+      "executed": true,
+      "expected": {
+        "A_nom": 0.15,
+        "E": 30000000000.0,
+        "Gc": 300000.0,
+        "fem_h": [
+          0.05,
+          0.03,
+          0.02
+        ],
+        "lattice_dx": [
+          0.04,
+          0.025,
+          0.02
+        ],
+        "sigma0": 30000000.0
+      },
+      "id": "B_original_E3_spec_restored",
+      "name": "B_original_E3_spec_restored",
+      "oracle": "locked RD1 SPEC.json exact fields",
+      "passed": true
+    },
+    {
+      "actual": {
+        "A_nom": 0.15,
+        "lattice_Gf_120_substitute": false,
+        "rows": [
+          {
+            "Gf_over_Gc": 0.6834401590229289,
+            "dx": 0.04,
+            "through": false
+          },
+          {
+            "Gf_over_Gc": 0.7670597718746816,
+            "dx": 0.025,
+            "through": false
+          },
+          {
+            "Gf_over_Gc": 0.8123498009019539,
+            "dx": 0.02,
+            "through": false
+          }
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "Gc=300000, Gc not 120; A_nom fixed 0.15; no post-hoc actual crack denominator",
+      "id": "B_E3_original_parameters_unchanged",
+      "name": "B_E3_original_parameters_unchanged",
+      "oracle": "independent parameter/geometry audit vs locked RD1 SPEC",
+      "passed": true
+    },
+    {
+      "actual": {
+        "Gf_over_Gc": [
+          0.6834401590229289,
+          0.7670597718746816,
+          0.8123498009019539
+        ],
+        "dx": [
+          0.04,
+          0.025,
+          0.02
+        ],
+        "n": 3
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "3 resolutions with full raw fields",
+      "id": "B_E3_lattice_all_resolutions_raw",
+      "name": "B_E3_lattice_all_resolutions_raw",
+      "oracle": "3 resolutions executed with independent bond log and energy buckets",
+      "passed": true
+    },
+    {
+      "actual": [
+        false,
+        false,
+        false
+      ],
+      "detail": "",
+      "executed": true,
+      "expected": "through_crack true for all 3 resolutions",
+      "id": "B_E3_lattice_through_crack_criterion",
+      "name": "B_E3_lattice_through_crack_criterion",
+      "oracle": "independent graph reachability left-to-right through active bonds",
+      "passed": false
+    },
+    {
+      "actual": {
+        "mean": 0.754283243933188,
+        "ratios": [
+          0.6834401590229289,
+          0.7670597718746816,
+          0.8123498009019539
+        ],
+        "spread": 0.17090349403339442
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "within 10% and spread<=0.10",
+      "id": "B_E3_lattice_gf_criterion",
+      "name": "B_E3_lattice_gf_criterion",
+      "oracle": "Gf = E_frac/A_nominal fixed 0.15; target |Gf/Gc-1|<=0.10 spread<=0.10",
+      "passed": false
+    },
+    {
+      "actual": {
+        "Gf_over_Gc": [
+          0.5464393792850692,
+          0.3873577883013592,
+          0.33399622411189855
+        ],
+        "h": [
+          null,
+          null,
+          null
+        ],
+        "n": 3
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "3 FEM resolutions with raw per h",
+      "id": "B_E3_fem_all_resolutions_raw",
+      "name": "B_E3_fem_all_resolutions_raw",
+      "oracle": "locked RD1 fem_fracture executed in disposable extracted commit",
+      "passed": true
+    },
+    {
+      "actual": [
+        false,
+        false,
+        false
+      ],
+      "detail": "",
+      "executed": true,
+      "expected": "through_crack true all",
+      "id": "B_E3_fem_through_crack_criterion",
+      "name": "B_E3_fem_through_crack_criterion",
+      "oracle": "locked FEM through_crack criterion for all 3 h",
+      "passed": false
+    },
+    {
+      "actual": {
+        "ratios": [
+          0.5464393792850692,
+          0.3873577883013592,
+          0.33399622411189855
+        ],
+        "spread": 0.5027076727902408
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "within 10% and spread<=0.10",
+      "id": "B_E3_fem_gf_criterion",
+      "name": "B_E3_fem_gf_criterion",
+      "oracle": "original FEM Gf/Gc 10% + spread criterion",
+      "passed": false
+    },
+    {
+      "actual": {
+        "coupon_rel_err": [
+          8.127218211010737e-08,
+          8.127218211010737e-08,
+          8.127218211010737e-08
+        ],
+        "overdrive_mut_rel_err": [
+          0.03750008127218211,
+          0.01875008127218211,
+          0.00937508127218211
+        ],
+        "substituted_for_E3": false
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "coupon finite & separate; E3 parameters remain Gc=300000; overdrive mutation changes coupon",
+      "id": "B_E3_supplemental_coupon_not_substitute",
+      "name": "B_E3_supplemental_coupon_not_substitute",
+      "oracle": "Gf=120 exponential coupon only supplementary unit test",
+      "passed": true
+    },
+    {
+      "actual": {
+        "graph_mismatches": 0,
+        "ok": true,
+        "voxel_mismatches": 0
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "0 mismatches",
+      "id": "B_E06_connectivity_independent_oracle",
+      "name": "B_E06_connectivity_independent_oracle",
+      "oracle": "independent BFS vs union-find partition equality graph+voxel",
+      "passed": true
+    },
+    {
+      "actual": {
+        "E0": [
+          730122.2106893355,
+          730122.2106893355,
+          730122.2106893355
+        ],
+        "breaks": [
+          66,
+          66,
+          66
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "real breaks in all dt runs",
+      "id": "B_HIGH04_real_pd_fracture",
+      "name": "B_HIGH04_real_pd_fracture",
+      "oracle": "2D triangular bond-based PD free-free dynamic fracture",
+      "passed": true
+    },
+    {
+      "actual": {
+        "dt": [
+          6.25e-08,
+          3.125e-08,
+          1.5625e-08
+        ],
+        "residual_J": [
+          22.13136883347761,
+          11.00929610687308,
+          5.492692152271047
+        ],
+        "residual_rel_E0": [
+          3.031186903981809e-05,
+          1.5078703189263061e-05,
+          7.522976389233787e-06
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "residual_rel <=1e-3 and strictly decreasing",
+      "id": "B_HIGH04_dt_refinement",
+      "name": "B_HIGH04_dt_refinement",
+      "oracle": "dt, dt/2, dt/4 convergence and residual <= 1e-3 E0",
+      "passed": true
+    },
+    {
+      "actual": {
+        "L_rel_drift": [
+          2.451593496112778e-13,
+          3.4965018534831875e-14,
+          7.350738289663787e-13
+        ],
+        "p_rel_drift": [
+          6.905569425448479e-13,
+          4.38437184514807e-13,
+          1.4038182602174024e-13
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "relative drift <=1e-9",
+      "id": "B_HIGH04_momentum_angular",
+      "name": "B_HIGH04_momentum_angular",
+      "oracle": "free-free W_ext=0 2D linear/angular momentum conservation",
+      "passed": true
+    },
+    {
+      "actual": {
+        "buckets": [
+          {
+            "E_frac": 31764.38823091011,
+            "KE": 471703.74590429635,
+            "U": 226676.2079229626
+          },
+          {
+            "E_frac": 31751.016982462694,
+            "KE": 471692.0809712044,
+            "U": 226690.12203177522
+          },
+          {
+            "E_frac": 31748.68423350217,
+            "KE": 471685.09162479424,
+            "U": 226693.92752319138
+          }
+        ],
+        "residual_rel_E0": [
+          3.031186903981809e-05,
+          1.5078703189263061e-05,
+          7.522976389233787e-06
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "residual_rel <=1e-3; buckets independent",
+      "id": "B_HIGH04_energy_closure_independent",
+      "name": "B_HIGH04_energy_closure_independent",
+      "oracle": "independent KE + bond potential + fracture bucket from per-bond log",
+      "passed": true
+    },
+    {
+      "actual": [
+        {
+          "independent": 66,
+          "reported": 66
+        },
+        {
+          "independent": 66,
+          "reported": 66
+        },
+        {
+          "independent": 66,
+          "reported": 66
+        }
+      ],
+      "detail": "",
+      "executed": true,
+      "expected": "all counts match",
+      "id": "B_HIGH04_independent_bond_count",
+      "name": "B_HIGH04_independent_bond_count",
+      "oracle": "reported broken bonds equals unique break-event log count",
+      "passed": true
+    },
+    {
+      "actual": {
+        "bAffinePass": false,
+        "cg_iters": 36,
+        "cg_rel_res": 9.498155872901111e-11,
+        "force_balance_free_rel": 2.3059500023823333e-10,
+        "mutation_flag": null,
+        "n_bonds": 7715,
+        "n_free_dofs": 814,
+        "n_nodes": 492,
+        "rigid_motion_force_rel": 5.400585876728765e-13,
+        "sxx_local": 0.9476078965315513,
+        "sxx_virial": 0.9445121129916274,
+        "syy_virial": 0.014538507993651952,
+        "total_internal_force_rel": 1.404117249877632e-15,
+        "u_rel_err": 0.14678653557769708
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "solver converged, force balance small; nonzero boundary error measured",
+      "id": "B_HIGH05_affine_boundary_error_measured",
+      "name": "B_HIGH05_affine_boundary_error_measured",
+      "oracle": "state-based PD affine patch solved with CG and force residual check",
+      "passed": true
+    },
+    {
+      "actual": {
+        "bAffinePass": false,
+        "sxx_virial": 0.9445121129916274,
+        "u_rel_err": 0.14678653557769708
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "true for pass; original native FAIL expected",
+      "id": "B_HIGH05_affine_pass_criterion",
+      "name": "B_HIGH05_affine_pass_criterion",
+      "oracle": "original HIGH05 affine criterion: URelErr<=1e-3 and |SxxVirial-1|<=0.05",
+      "passed": false
+    },
+    {
+      "actual": {
+        "L2_erfc_rel": 0.00019465963503887104,
+        "T_back_K": 293.1500088771751,
+        "alpha_used": 2.3e-05,
+        "dT_K": 100.0,
+        "diffusivity_m2s": 8.23045267489712e-05,
+        "first_element_syy_fem_Pa": -240298507.4626866,
+        "mutation_flag": null,
+        "oracle_plane_strain_yy_Pa": -240298507.4626866,
+        "stress_rel_err": 0.0
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "L2<=0.005, stress rel err<=1e-8, finite/negative",
+      "id": "B_HIGH06_thermal_oracle_independent",
+      "name": "B_HIGH06_thermal_oracle_independent",
+      "oracle": "1D implicit heat erfc L2 + independent 2D plane-strain Q4 thermoelastic FEM vs analytic",
+      "passed": true
+    },
+    {
+      "actual": {
+        "anisotropy": 1.1444444444444446,
+        "direct_differs_rel": 0.00888203789114218,
+        "dirs": [
+          {
+            "analytic_nc": 57.73502691896257,
+            "angle": 90.0,
+            "mean_nc": 57.22222222222223,
+            "rel_diff": 0.00888203789114218
+          },
+          {
+            "analytic_nc": 50.0,
+            "angle": 60.0,
+            "mean_nc": 50.0,
+            "rel_diff": 0.0
+          },
+          {
+            "analytic_nc": 57.73502691896257,
+            "angle": 30.0,
+            "mean_nc": 57.22222222222223,
+            "rel_diff": 0.00888203789114218
+          },
+          {
+            "analytic_nc": 50.0,
+            "angle": 0.0,
+            "mean_nc": 50.0,
+            "rel_diff": 0.0
+          }
+        ],
+        "max_rel_diff_analytic": 0.00888203789114218,
+        "vertical_90_nc": 57.22222222222223
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "vertical in range, anisotropy in range, direct agrees within 2% but not identical",
+      "id": "B_HIGH07_lattice_oracle_independent",
+      "name": "B_HIGH07_lattice_oracle_independent",
+      "oracle": "explicit segment crossing enumeration vs analytic formula from bond vectors",
+      "passed": true
+    },
+    {
+      "actual": {
+        "note": "full RD-2 30000-step dynamic state-based PD velocity-ledger kernel not ported",
+        "status": "PARTIAL_IMPLEMENTED_TEST_NOT_RUN"
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "partial kernel not ported and TEST_NOT_RUN; OPEN",
+      "id": "B_native_HIGH04_ledger_status_honest",
+      "name": "B_native_HIGH04_ledger_status_honest",
+      "oracle": "locked native SMS PORT_MATRIX HIGH-04 status/note read via git show",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "execution_status": "OK",
+  "extra": {
+    "E06": {
+      "graph_mismatches": 0,
+      "ok": true,
+      "voxel_mismatches": 0
+    },
+    "E3_fem": [
+      {
+        "A_nominal_m2": 0.15,
+        "E_diss_J": 24589.77206782812,
+        "G_f_over_Gc": 0.5464393792850692,
+        "Gc_target_J_m2": 300000.0,
+        "W_ext_J": 145314.76826257756,
+        "final_delta_m": 0.005946349147131436,
+        "ledger_residual_J": -6.726468719803961,
+        "ledger_residual_rel": 4.628895466185185e-05,
+        "model": "fem_crack_band",
+        "solver_limit_reached": true,
+        "through_crack": false
+      },
+      {
+        "A_nominal_m2": 0.15,
+        "E_diss_J": 17431.100473561164,
+        "G_f_over_Gc": 0.3873577883013592,
+        "Gc_target_J_m2": 300000.0,
+        "W_ext_J": 143525.69500590043,
+        "final_delta_m": 0.005823524934036987,
+        "ledger_residual_J": -1.1584151000133716,
+        "ledger_residual_rel": 8.071133882791847e-06,
+        "model": "fem_crack_band",
+        "solver_limit_reached": true,
+        "through_crack": false
+      },
+      {
+        "A_nominal_m2": 0.15,
+        "E_diss_J": 15029.830085035434,
+        "G_f_over_Gc": 0.33399622411189855,
+        "Gc_target_J_m2": 300000.0,
+        "W_ext_J": 157470.99244221306,
+        "final_delta_m": 0.006059070443950733,
+        "ledger_residual_J": -1.7591743368830066,
+        "ledger_residual_rel": 1.1171418364741486e-05,
+        "model": "fem_crack_band",
+        "solver_limit_reached": true,
+        "through_crack": false
+      }
+    ],
+    "E3_lattice": [
+      {
+        "A_nominal_m2": 0.15,
+        "E_frac_J": 30754.8071560318,
+        "G_f_nom_J_m2": 205032.04770687866,
+        "G_f_over_Gc": 0.6834401590229289,
+        "L0_m": 0.04,
+        "U_el_final_J": 6.860472819384968e-05,
+        "W_ext_J": 16148.678162081378,
+        "actual_broken_bond_length_sum_m": 0.19999999999999996,
+        "actual_ligament_area_m2": 0.19999999999999996,
+        "break_log_energy_mismatch_J": 3.637978807091713e-12,
+        "dx_m": 0.04,
+        "e_bond_J": 5203.252032520325,
+        "events": 2,
+        "independent_E_frac_from_break_log_J": 30754.807156031795,
+        "k_N_m": 25980762113.53316,
+        "ledger_residual_J": -14606.129062555148,
+        "ledger_residual_rel": 0.9044783056517728,
+        "model": "lattice",
+        "mutation_flag": null,
+        "n_bonds_broken": 5,
+        "n_bonds_initial": 369,
+        "n_c_per_m_vertical": 57.65625,
+        "n_nodes": 142,
+        "overdrive_excluded_J": 6.860472819384968e-05,
+        "s_c": 0.01582218632605567,
+        "solver_limit_reached": true,
+        "through_crack": false
+      },
+      {
+        "A_nominal_m2": 0.15,
+        "E_frac_J": 34517.68973436067,
+        "G_f_nom_J_m2": 230117.93156240447,
+        "G_f_over_Gc": 0.7670597718746816,
+        "L0_m": 0.025,
+        "U_el_final_J": 0.00045500514248599324,
+        "W_ext_J": 0.0,
+        "actual_broken_bond_length_sum_m": 0.19999999999999996,
+        "actual_ligament_area_m2": 0.19999999999999996,
+        "break_log_energy_mismatch_J": 7.275957614183426e-12,
+        "dx_m": 0.025,
+        "e_bond_J": 3252.032520325203,
+        "events": 1,
+        "independent_E_frac_from_break_log_J": 34517.689734360676,
+        "k_N_m": 25980762113.53316,
+        "ledger_residual_J": -34517.690189365814,
+        "ledger_residual_rel": 3.4517690189365814e+304,
+        "model": "lattice",
+        "mutation_flag": null,
+        "n_bonds_broken": 8,
+        "n_bonds_initial": 949,
+        "n_c_per_m_vertical": 92.25,
+        "n_nodes": 346,
+        "overdrive_excluded_J": 0.00045500514248599324,
+        "s_c": 0.020013658541562982,
+        "solver_limit_reached": true,
+        "through_crack": false
+      },
+      {
+        "A_nominal_m2": 0.15,
+        "E_frac_J": 36555.74104058792,
+        "G_f_nom_J_m2": 243704.94027058614,
+        "G_f_over_Gc": 0.8123498009019539,
+        "L0_m": 0.02,
+        "U_el_final_J": 0.0011803361832147818,
+        "W_ext_J": 0.0,
+        "actual_broken_bond_length_sum_m": 0.2,
+        "actual_ligament_area_m2": 0.2,
+        "break_log_energy_mismatch_J": 0.0,
+        "dx_m": 0.02,
+        "e_bond_J": 2601.6260162601625,
+        "events": 1,
+        "independent_E_frac_from_break_log_J": 36555.74104058792,
+        "k_N_m": 25980762113.53316,
+        "ledger_residual_J": -36555.742220924105,
+        "ledger_residual_rel": 3.6555742220924103e+304,
+        "model": "lattice",
+        "mutation_flag": null,
+        "n_bonds_broken": 10,
+        "n_bonds_initial": 1546,
+        "n_c_per_m_vertical": 115.3125,
+        "n_nodes": 553,
+        "overdrive_excluded_J": 0.0011803361832147818,
+        "s_c": 0.02237595048870206,
+        "solver_limit_reached": true,
+        "through_crack": false
+      }
+    ],
+    "HIGH04": [
+      {
+        "E0_J": 730122.2106893355,
+        "E_fracture_J": 31764.38823091011,
+        "KE_end_J": 471703.74590429635,
+        "KE_start_J": 730122.2106893355,
+        "L_end": 4.394531249998173,
+        "L_rel_drift": 2.451593496112778e-13,
+        "L_start": 4.39453124999925,
+        "T_end_s": 0.0002,
+        "U_bond_end_J": 226676.2079229626,
+        "W_ext_J": 0.0,
+        "bonds_broken": 66,
+        "bonds_per_cell": 18,
+        "dt_s": 6.25e-08,
+        "independent_bond_count": 66,
+        "k_N_m": 838089100.4365535,
+        "mass_kg": 1.3531646934131853,
+        "mutation_flag": null,
+        "n_bonds_active_initial": 7649,
+        "n_bonds_initial": 7715,
+        "n_nodes": 492,
+        "p_end": [
+          7.72069518583001e-12,
+          17.5781250000093
+        ],
+        "p_rel_drift": 6.905569425448479e-13,
+        "p_start": [
+          1.922962686383564e-14,
+          17.57812499999992
+        ],
+        "residual_J": 22.13136883347761,
+        "residual_rel_E0": 3.031186903981809e-05,
+        "steps": 3200
+      },
+      {
+        "E0_J": 730122.2106893355,
+        "E_fracture_J": 31751.016982462694,
+        "KE_end_J": 471692.0809712044,
+        "KE_start_J": 730122.2106893355,
+        "L_end": 4.394531249999404,
+        "L_rel_drift": 3.4965018534831875e-14,
+        "L_start": 4.39453124999925,
+        "T_end_s": 0.0002,
+        "U_bond_end_J": 226690.12203177522,
+        "W_ext_J": 0.0,
+        "bonds_broken": 66,
+        "bonds_per_cell": 18,
+        "dt_s": 3.125e-08,
+        "independent_bond_count": 66,
+        "k_N_m": 838089100.4365535,
+        "mass_kg": 1.3531646934131853,
+        "mutation_flag": null,
+        "n_bonds_active_initial": 7649,
+        "n_bonds_initial": 7715,
+        "n_nodes": 492,
+        "p_end": [
+          5.576591790512336e-13,
+          17.57812499999223
+        ],
+        "p_rel_drift": 4.38437184514807e-13,
+        "p_start": [
+          1.922962686383564e-14,
+          17.57812499999992
+        ],
+        "residual_J": 11.00929610687308,
+        "residual_rel_E0": 1.5078703189263061e-05,
+        "steps": 6400
+      },
+      {
+        "E0_J": 730122.2106893355,
+        "E_fracture_J": 31748.68423350217,
+        "KE_end_J": 471685.09162479424,
+        "KE_start_J": 730122.2106893355,
+        "L_end": 4.394531250002481,
+        "L_rel_drift": 7.350738289663787e-13,
+        "L_start": 4.39453124999925,
+        "T_end_s": 0.0002,
+        "U_bond_end_J": 226693.92752319138,
+        "W_ext_J": 0.0,
+        "bonds_broken": 66,
+        "bonds_per_cell": 18,
+        "dt_s": 1.5625e-08,
+        "independent_bond_count": 66,
+        "k_N_m": 838089100.4365535,
+        "mass_kg": 1.3531646934131853,
+        "mutation_flag": null,
+        "n_bonds_active_initial": 7649,
+        "n_bonds_initial": 7715,
+        "n_nodes": 492,
+        "p_end": [
+          1.2018516789897274e-13,
+          17.578125000002384
+        ],
+        "p_rel_drift": 1.4038182602174024e-13,
+        "p_start": [
+          1.922962686383564e-14,
+          17.57812499999992
+        ],
+        "residual_J": 5.492692152271047,
+        "residual_rel_E0": 7.522976389233787e-06,
+        "steps": 12800
+      }
+    ],
+    "HIGH05": {
+      "bAffinePass": false,
+      "cg_iters": 36,
+      "cg_rel_res": 9.498155872901111e-11,
+      "force_balance_free_rel": 2.3059500023823333e-10,
+      "mutation_flag": null,
+      "n_bonds": 7715,
+      "n_free_dofs": 814,
+      "n_nodes": 492,
+      "rigid_motion_force_rel": 5.400585876728765e-13,
+      "sxx_local": 0.9476078965315513,
+      "sxx_virial": 0.9445121129916274,
+      "syy_virial": 0.014538507993651952,
+      "total_internal_force_rel": 1.404117249877632e-15,
+      "u_rel_err": 0.14678653557769708
+    },
+    "HIGH06": {
+      "L2_erfc_rel": 0.00019465963503887104,
+      "T_back_K": 293.1500088771751,
+      "alpha_used": 2.3e-05,
+      "dT_K": 100.0,
+      "diffusivity_m2s": 8.23045267489712e-05,
+      "first_element_syy_fem_Pa": -240298507.4626866,
+      "mutation_flag": null,
+      "oracle_plane_strain_yy_Pa": -240298507.4626866,
+      "stress_rel_err": 0.0
+    },
+    "HIGH07": {
+      "anisotropy": 1.1444444444444446,
+      "direct_differs_rel": 0.00888203789114218,
+      "dirs": [
+        {
+          "analytic_nc": 57.73502691896257,
+          "angle": 90.0,
+          "mean_nc": 57.22222222222223,
+          "rel_diff": 0.00888203789114218
+        },
+        {
+          "analytic_nc": 50.0,
+          "angle": 60.0,
+          "mean_nc": 50.0,
+          "rel_diff": 0.0
+        },
+        {
+          "analytic_nc": 57.73502691896257,
+          "angle": 30.0,
+          "mean_nc": 57.22222222222223,
+          "rel_diff": 0.00888203789114218
+        },
+        {
+          "analytic_nc": 50.0,
+          "angle": 0.0,
+          "mean_nc": 50.0,
+          "rel_diff": 0.0
+        }
+      ],
+      "max_rel_diff_analytic": 0.00888203789114218,
+      "vertical_90_nc": 57.22222222222223
+    }
+  },
+  "gate_id": "B",
+  "mutations": [
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "B_E3_lattice_gf_criterion"
+      ],
+      "failure_kind": "check_failed",
+      "id": "B_M01_wrong_denominator",
+      "killed": true,
+      "reason": "actual broken bond length denominator changes Gf/Gc",
+      "target": "E3_lattice_Gf_fixed_Anominal"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "B_E3_lattice_gf_criterion"
+      ],
+      "failure_kind": "check_failed",
+      "id": "B_M02_overdrive_included",
+      "killed": true,
+      "reason": "adding U_el overdrive changes Gf/Gc bucket",
+      "target": "E3_Gf_from_Efrac_only"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "B_E3_lattice_all_resolutions_raw"
+      ],
+      "failure_kind": "check_failed",
+      "id": "B_M03_missing_bond_energy",
+      "killed": true,
+      "reason": "omitting a broken bond energy breaks independent log vs E_frac",
+      "target": "E3_independent_E_frac_from_break_log"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "B_HIGH04_energy_closure_independent"
+      ],
+      "failure_kind": "check_failed",
+      "id": "B_M04_wrong_force",
+      "killed": true,
+      "reason": "2x wrong force breaks energy/momentum closure",
+      "target": "HIGH04_PD_force_energy_momentum"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "B_HIGH05_affine_boundary_error_measured"
+      ],
+      "failure_kind": "check_failed",
+      "id": "B_M05_affine_substitution",
+      "killed": true,
+      "reason": "substituting affine field directly gives large free-node force residual",
+      "target": "HIGH05_force_residual"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "B_HIGH06_thermal_oracle_independent"
+      ],
+      "failure_kind": "check_failed",
+      "id": "B_M06_thermal_sign",
+      "killed": true,
+      "reason": "wrong thermal sign mismatches negative compressive FEM stress",
+      "target": "HIGH06_thermal_analytic_sign"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "B_HIGH04_independent_bond_count"
+      ],
+      "failure_kind": "check_failed",
+      "id": "B_M07_missing_bond",
+      "killed": true,
+      "reason": "silently missing bond changes break count/energy",
+      "target": "HIGH04_independent_bond_count"
+    }
+  ],
+  "name": "Structural physics E3/E06 and HIGH04-07 (F-AUD-02/03)",
+  "notes": "Original E3 and HIGH05 FAIL retained; HIGH04 native ledger OPEN; CPU reference only.",
+  "physical_verdict": "FAIL",
+  "run_id": "mr2-f0852063bf340216",
+  "schema": "master-remediation-2.result.v1",
+  "spec_version": "master-remediation-2.spec.v1"
+}

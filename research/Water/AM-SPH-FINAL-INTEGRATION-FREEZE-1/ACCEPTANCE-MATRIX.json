@@ -1,0 +1,43 @@
+{
+  "gate": "AM-SPH-FINAL-INTEGRATION-FREEZE-1",
+  "verdict": "AM_SPH_FROZEN_FOR_CENTRAL_INTEGRATION_WITH_OPEN_BLOCKERS",
+  "candidate_commit": "377004545ea54cff1089f810b3b72f3162b5c713",
+  "evidence_commit": "309547a2caaa01a210ac3a8f41757da8e7ddf495",
+  "production_sph_stepping": "OFF",
+  "automatic_actuator": "OFF",
+  "offline_acceptance": [
+    {"id": "T1_policy_refusals", "status": "PASS_OFFLINE", "evidence": "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/native-tests.json", "result": "mixed overlap atomic MIXED_RESOLUTION_UNSUPPORTED state unchanged; gap/boundary/invalid/near-coincident; mid-step gap-closing refusal atomic; tolerance group 5e-10 -> UNIFORM"},
+    {"id": "T2_kernel_eos", "status": "PASS_OFFLINE", "evidence": "native-tests.json", "result": "Poly6 integral 0.999999999999998; grad/FD 9.24e-11; dP/drho 7.76e-11; u' 3.59e-10"},
+    {"id": "T3_oracle_spf_parity", "status": "PASS_OFFLINE", "evidence": "evidence/oracle-parity.json; evidence/spf-parity.json", "result": "Python oracle max rel 1.45e-16; SPF committed C1 parity 6.07e-16..1.38e-15; SPF C2 policy 5/5; transition delta_U -0.407124104 J / pressure +20.59121333 Pa match"},
+    {"id": "T4_conservation", "status": "PASS_OFFLINE", "evidence": "native-tests.json", "result": "mass exact; momentum drift 3.58e-18; angular drift 7.09e-20"},
+    {"id": "T5_discrete_work", "status": "PASS_OFFLINE", "evidence": "native-tests.json; oracle-parity.json", "result": "C1 power residual 0 (normalized 9e-17 oracle); FD force vs -dU/dx 3.18e-10; R0 legacy normalized residual 4.277e-3"},
+    {"id": "T6_energy_convergence", "status": "PASS_OFFLINE", "evidence": "native-tests.json", "result": "dE [-2.619e-3,-1.347e-3,-0.683e-3] J; order 0.959/0.980; finest 6.83e-4 J <=1e-3; explicit Euler first order retained"},
+    {"id": "T7_local_cfl_legacy_control", "status": "PASS_OFFLINE_WITH_OPEN_INTEGRATOR_NOTE", "evidence": "native-tests.json; evidence/legacy-cfl-reproducer.json", "result": "accepted fixture start ratios <=0.8, post <=1; violent explicit CFL_POST_CHECK_FAILED; atomic budget refusal; legacy HMax/N-once violates 2.567/1.029"},
+    {"id": "T8_determinism", "status": "PASS_OFFLINE", "evidence": "native-tests.json", "result": "repeat/reversed input hash equal 9680591190837954884 and bitwise arrays equal"},
+    {"id": "T9_transitions_invariants", "status": "PASS_OFFLINE", "evidence": "native-tests.json; spf-parity.json", "result": "M/P/L exact allowed static merge/split; moving transverse merge refused invariant (L err 3.2e-5); mixed-neighbor merge refused; compensation=0"},
+    {"id": "T10_rest_research", "status": "EVIDENCE_ONLY_OPEN_BLOCKER", "evidence": "evidence/rest-research.json; evidence/rest-research-comparison.json; REST-TOPOLOGY-RESEARCH.md", "result": "gravity -9.8 m/s2, Ug nonzero; R0 bath 26/27 vmax 11.29 cm/s with viscosity, 24/27 vmax 221.75 cm/s without; candidate bath 27/27 vmax 0.9486 m/s, L-column 64/64 vmax 1.019 m/s; no dissipation model; no zeroing/tolerance change"},
+    {"id": "T11_uc_jump_diagnostic", "status": "PASS_DIAGNOSTIC_COMPENSATION_ZERO", "evidence": "native-tests.json; spf-parity.json", "result": "coarse<->8 fine split/merge delta_U +/-0.407124104 J, pressure jump +/-20.59121333 Pa, compensation=0, safe_for_automatic_adaptation=false"},
+    {"id": "contracts_material_migration", "status": "PASS_CONTRACT_PROPOSAL_14_OF_14", "evidence": "evidence/material-migration.json; contracts/MATERIAL-CATALOG-MIGRATION.md", "result": "SPF catalog target authority approved by owner; water.catalog_v1 fingerprint 7fafe215...; legacy f84fd49c...; explicit migration/receipt/energy-shift decision or preserve-energy; no silent replacement; implementation NOT started"},
+    {"id": "contracts_wms_water_provider", "status": "PASS_CONTRACT_PROPOSAL_21_OF_21", "evidence": "evidence/wms-contract.json; contracts/WMS-WATER-PROVIDER-CONTRACT.md", "result": "schema/semantic/session tests pass; architecture proposal accepted, NOT finally ratified; no WMS edit/runtime"},
+    {"id": "contracts_ars_visual_port", "status": "PASS_CONTRACT_PROPOSAL_19_OF_19", "evidence": "evidence/ars-contract.json; contracts/ARS-WATER-VISUAL-PORT-CONTRACT.md", "result": "read-only stable identity/version/invalidation/tombstone tests pass; architecture proposal accepted, NOT finally ratified; no ARS edit/runtime"},
+    {"id": "contracts_sar_telemetry_budget", "status": "PASS_CONTRACT_PROPOSAL_15_OF_15", "evidence": "evidence/sar-contract.json; contracts/SAR-AM-TELEMETRY-BUDGET-CONTRACT.md", "result": "SPF-SAR-2.1 vocabulary, MEMORY/MB only soft proposal mapped to SimLoadGovernor levels, cfl_override=false, actuator OFF; architecture proposal accepted, NOT finally ratified; no runtime bridge"},
+    {"id": "independent_review", "status": "ACCEPT_WITH_NOTES_NO_HIGH_MED", "evidence": "evidence/independent-review.md", "result": "round 1 BLOCKED on 69bcf67e remediated in 37700454; round 2 ACCEPT_WITH_NOTES on 37700454; LOW notes documented in manifest"}
+  ],
+  "owner_decisions": [
+    {"id": "OD1_candidate_37700454", "decision": "ACCEPTED_AS_OFFLINE_REFERENCE_BASIS_FOR_UE_PORT_NOT_PRODUCTION_ACCEPTANCE", "status": "recorded"},
+    {"id": "OD2_scope", "decision": "C1/C2 uniform-patch + local CFL approved; mixed-resolution unsupported", "status": "APPROVED_DIRECTION"},
+    {"id": "OD3_OPT_R2", "decision": "physical dissipation + thermal ledger approved as direction of separate future gate; implementation NOT started now", "status": "APPROVED_DIRECTION_ONLY"},
+    {"id": "OD4_uc_jump", "decision": "diagnostic report compensation=0 allowed; automatic transitions violating energy invariants forbidden", "status": "APPROVED_DIAGNOSTIC_ONLY"},
+    {"id": "OD5_material_catalog", "decision": "SPF material catalog target authority approved; explicit versioned historical-compatible migration required", "status": "APPROVED_DIRECTION_IMPLEMENTATION_PENDING"},
+    {"id": "OD6_contracts", "decision": "WMS/ARS/SAR accepted as architecture proposals for central integration; not finally ratified until current candidates of all sides verified", "status": "ARCHITECTURE_PROPOSAL_ACCEPTED_NOT_RATIFIED"},
+    {"id": "OD7_off", "decision": "production SPH stepping OFF; automatic actuator OFF; UE-port/heavy/merge/push/new production edits NOT allowed current gate", "status": "IN_FORCE"}
+  ],
+  "ue_port_gate_pending": [
+    {"id": "UE0_lease_slot", "status": "BLOCKED", "detail": "LEASE_BLOCKED: no exclusive UE/UBT/RHI/Monolith slot; must be granted separately; do not kill foreign processes"},
+    {"id": "UE1_port_default_off", "status": "NOT_IMPLEMENTED", "detail": "candidate C1/C2/local CFL port into WaterSphCore behind default-OFF flag; legacy R0 byte-identical"},
+    {"id": "UE2_tests_T1_T11", "status": "NOT_RUN", "detail": "proposed Game.Water.Candidate.* names; exact mapping in UE-REBASELINE-PLAN.md/Rebase commands"},
+    {"id": "UE3_legacy_regression", "status": "NOT_RUN", "detail": "existing SPH/rest/energy/terrain regression; affected mixed-H tests require owner-approved re-baseline; known-red REST preserved"},
+    {"id": "UE4_rhi_perf", "status": "NOT_RUN", "detail": "separate slot grant; no FPS claim from NullRHI"},
+    {"id": "UE5_independent_review", "status": "PENDING", "detail": "fresh exact-pin review after UE evidence; owner acceptance separate"}
+  ]
+}

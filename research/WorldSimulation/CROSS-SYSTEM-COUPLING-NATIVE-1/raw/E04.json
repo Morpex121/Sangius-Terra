@@ -1,0 +1,88 @@
+{
+  "checks": [
+    {
+      "detail": 349.80059581968464,
+      "name": "two_capacity_T1_matches_analytic",
+      "ok": true
+    },
+    {
+      "detail": 300.09970209015785,
+      "name": "two_capacity_T2_matches_analytic",
+      "ok": true
+    },
+    {
+      "detail": 2.9103830456733704e-11,
+      "name": "two_capacity_energy_conserved",
+      "ok": true
+    },
+    {
+      "detail": 316.6666666666667,
+      "name": "equilibrium_analytic",
+      "ok": true
+    },
+    {
+      "detail": 429.65,
+      "name": "phase_T_matches_oracle",
+      "ok": true
+    },
+    {
+      "detail": 1.0,
+      "name": "latent_fully_melted",
+      "ok": true
+    },
+    {
+      "detail": 500000.0,
+      "name": "phase_internal_energy_conserved",
+      "ok": true
+    },
+    {
+      "detail": 1,
+      "name": "ledger_has_heat_flow",
+      "ok": true
+    },
+    {
+      "detail": 36.00000000000001,
+      "name": "thermal_strain_work_one_commit",
+      "ok": true
+    }
+  ],
+  "id": "E04",
+  "inputs": {
+    "C1": 100.0,
+    "C2": 200.0,
+    "T1": 350.0,
+    "T2": 300.0,
+    "dt": 0.001,
+    "k": 2.0,
+    "steps": 200
+  },
+  "mutations_observed": [],
+  "name": "Thermal exchange, latent ledger, thermal strain work",
+  "oracle": {
+    "phase": "Q=sensible+latent+sensible; latent stored in separate ledger bucket",
+    "strain": "U=0.5 E (alpha dT)^2 V, work added exactly once",
+    "two_capacity": "T1=Teq+(T1-Teq)*exp(-k*(1/C1+1/C2)*t)"
+  },
+  "outputs": {
+    "analytic": {
+      "E": 95000.0,
+      "T1": 349.80059880179783,
+      "T2": 300.0997005991011,
+      "Teq": 316.6666666666667,
+      "dE": 0.0
+    },
+    "phase_T": 429.65,
+    "phase_internal_J": 500000.0,
+    "strain_energy_J": 36.00000000000001,
+    "two_capacity": {
+      "E": 95000.00000000003,
+      "T1": 349.80059581968464,
+      "T2": 300.09970209015785,
+      "dE": 2.9103830456733704e-11
+    }
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:two_capacity_model/PhaseState",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

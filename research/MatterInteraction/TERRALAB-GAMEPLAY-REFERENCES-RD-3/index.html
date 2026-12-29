@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TERRALAB-GAMEPLAY-REFERENCES-RD-3 — отчёт владельцу</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--ink:#e6e8ec;--mut:#9aa3b2;--acc:#6ea8fe;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--line:#262b36}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 18px 80px}
+  header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px}
+  h1{font-size:1.5rem;margin:0 0 6px}
+  h2{font-size:1.2rem;margin:34px 0 10px;color:var(--acc);border-left:3px solid var(--acc);padding-left:10px}
+  h3{font-size:1.02rem;margin:18px 0 6px}
+  p{margin:8px 0}
+  .sub{color:var(--mut);font-size:.92rem}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .badge{padding:3px 10px;border-radius:999px;font-size:.8rem;border:1px solid var(--line);background:var(--card)}
+  .b-ok{color:var(--ok);border-color:var(--ok)}
+  .b-warn{color:var(--warn);border-color:var(--warn)}
+  .b-bad{color:var(--bad);border-color:var(--bad)}
+  .b-acc{color:var(--acc);border-color:var(--acc)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0}
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#1d222c;color:var(--acc);font-weight:600;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  code{background:#0b0d12;padding:1px 5px;border-radius:4px;font-size:.85em;color:#c9d1d9}
+  ul{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:4px;border:1px solid var(--line);color:var(--mut);margin-right:4px}
+  .t-impl{color:var(--ok);border-color:var(--ok)}
+  .t-prop{color:var(--acc);border-color:var(--acc)}
+  .t-block{color:var(--bad);border-color:var(--bad)}
+  .t-isl{color:var(--warn);border-color:var(--warn)}
+  nav{position:sticky;top:0;background:rgba(15,17,21,.95);border-bottom:1px solid var(--line);padding:10px 0;margin:-24px -18px 20px;z-index:5}
+  nav .wrap{padding:0 18px;display:flex;flex-wrap:wrap;gap:6px}
+  nav a{color:var(--mut);text-decoration:none;font-size:.82rem;padding:3px 8px;border-radius:6px}
+  nav a:hover{color:var(--acc);background:var(--card)}
+  .kpi{display:flex;flex-wrap:wrap;gap:18px;margin:10px 0}
+  .kpi div{text-align:center}
+  .kpi b{display:block;font-size:1.5rem;color:var(--acc)}
+  .kpi span{font-size:.78rem;color:var(--mut)}
+  .note{font-size:.85rem;color:var(--mut);border-left:2px solid var(--warn);padding-left:10px;margin:10px 0}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--mut);font-size:.82rem}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a href="#summary">Сводка</a><a href="#answers">5 ответов</a><a href="#mechanics">Механики</a>
+  <a href="#cross">Сквозные</a><a href="#slices">Срезы</a><a href="#models">Модели</a>
+  <a href="#decisions">Решения</a><a href="#blockers">Блокеры</a><a href="#evidence">Источники</a><a href="#files">Файлы</a>
+</div></nav>
+<div class="wrap">
+<header>
+  <h1>TERRALAB-GAMEPLAY-REFERENCES-RD-3</h1>
+  <p class="sub">«Всюленная» / TerraLab / Adaptive Matter · исследование системного геймдизайна и инженерной применимости · 2026-12-19</p>
+  <div class="badges">
+    <span class="badge b-ok">RD_COMPLETE_SCOPED</span>
+    <span class="badge b-bad">Runtime NOT RUN</span>
+    <span class="badge b-bad">LLM inference NOT RUN (mock)</span>
+    <span class="badge b-acc">source-only + offline models</span>
+    <span class="badge">base 0d35d803 (RD-2 HEAD)</span>
+    <span class="badge">branch terralab/gameplay-references-rd-3</span>
+    <span class="badge b-ok">production diff: нет</span>
+  </div>
+  <p class="sub">Референсы: Sekiro · Bloodborne · Magicka · Zelda · Red Faction · собственная NPC-концепция.
+  Это <b>принципы</b>, не клоны. Наш мир: инженерная магия, физическая непрерывность, свобода решения,
+  самостоятельные действующие лица, последствия поступков.</p>
+</header>
+
+<section id="summary">
+<h2>Сводка</h2>
+<div class="kpi">
+  <div><b>19</b><span>механик (≥15)</span></div>
+  <div><b>6</b><span>сквозных сценариев (≥5)</span></div>
+  <div><b>3</b><span>playable slices</span></div>
+  <div><b>5</b><span>handoff-гейтов</span></div>
+  <div><b>30/30</b><span>оракулов моделей</span></div>
+  <div><b>18/18</b><span>мутаций обнаружено</span></div>
+  <div><b>37/37</b><span>RD-2 selftest перепроверен</span></div>
+</div>
+<div class="card">
+<p><b>Самые перспективные механики (усиливают друг друга):</b></p>
+<ul>
+  <li><b>Разрушение как инструмент маршрута</b> (D1 — уже production) + affordance-реестр (A3): ближайший observable опыт в TerraLab, низкий риск.</li>
+  <li><b>Честный цикл боя + «Перехват»</b> (B1/B2): оригинальная активная защита (устойчивость → обезвреживание, не posture-смерть), проверена offline; требует починки MISSING-швов.</li>
+  <li><b>Среда как часть уравнения</b> (C3, RD-2 IMPLEMENTED): термошок / контактный каскад / влажность → эмерджентность без рецептов; multi-solution задачи.</li>
+  <li><b>Летопись + субъективная память NPC</b> (E1/E2): авторитетные события отдельно от интерпретации, LLM только потребитель; проверено mock; нужен новый канон (OWNER).</li>
+  <li><b>Kairos-честность</b> (B5): найденный моделью контракт — event-accurate окна, иначе масштабирование времени меняет исход.</li>
+</ul>
+<p class="note">Изоляция: собственный worktree от RD-2 HEAD; чужие worktree не тронуты; центральная интеграция активна (блокер WMS.Runtime2.MovingClose, production OFF) — не вмешивались. UE/UBT/GPU/Monolith не запускались. Статусы подсистем не повышены (SPH/SAR/ARS/WMS/EM/Stellar OFF/island).</p>
+</div>
+</section>
+
+<section id="answers">
+<h2>Пять ответов владельцу</h2>
+<div class="grid">
+  <div class="card"><h3>1. Уже можно попробовать в TerraLab</h3>
+    <ul><li>Разрушаемая опора → смена маршрута (Slice 1)</li><li>Термошоковый пресс / градиентный раскол / контактный каскад / влажностный селектор (RD-2 IMPLEMENTED)</li><li>Multi-solution задачи: доступ / преграда / сохранение (≥3 штатных пути)</li><li>Прибор + журнал гипотез (предпросмотр пакета, нулевой риск ядра)</li><li>Blink / локальное время / импульс-салазки</li><li>Починка parkour-дефектов (air-jump cap, bind teleport, cost)</li></ul>
+  </div>
+  <div class="card"><h3>2. Ещё один небольшой гейт</h3>
+    <ul><li>Честный бой Slice 2 (цикл + Перехват + input + stagger + стамина + Kairos + среда). <b>Критично: OWNER D3 (Void) ДО G2</b></li><li>Граф опор D2 (OWNER D4) — для структурной эмерджентности (T4 BLOCKED до него)</li><li>LOG-09 A-phys импульсные переходы</li><li>MagicInjectionJBySource inheritance (D9)</li><li>Doc/code drift reconciliation (D8, docs-only)</li></ul>
+  </div>
+  <div class="card"><h3>3. Будущая большая RPG</h3>
+    <ul><li>NPC/память/последствия Slice 3 (G4 mock → G5 LLM); новый канон NPC authority (OWNER D6); этап 3 деревня</li><li>LLM inference (G5) — отдельная задача, BLOCKED до OWNER D7 + замеров RTX3060; mock сначала</li><li>Сценовая разрушаемость D3 (XL) после D1/D2 + OWNER D5</li><li>Планета/экосистема/сюжет (этапы 4-6), NPC-автономия, экономика</li><li>Navigation / runtime terrain deformation (MISSING, большие гейты)</li></ul>
+  </div>
+  <div class="card"><h3>4. Рекомендовано НЕ внедрять</h3>
+    <ul><li>Левитация Gebo / телепорт вместо физического действия</li><li>Полная Chaos-боёвка каждого удара</li><li>Копия posture/rally/кадров/оружия/персонажей/UI референсов</li><li>Меню 85k рецептов / система элементов Magicka</li><li>Тепловой двигатель / термостат Balance</li><li>Terrain deformation / navmesh / D3 в первых срезах</li><li>LLM-в-цикле-каждого-агента / всеведение / облако</li><li>Бесконечный scope (climbing/wall-run/большой framework)</li><li>WMS multibody / SPH / EM full / Stellar без гейта</li></ul>
+  </div>
+</div>
+<div class="card" style="border-color:var(--acc)">
+  <h3>5. Первое решение владельца (рекомендация)</h3>
+  <p><b>Принять Slice 1 (RD3-G1) «Разрушаемая опора и маршрут»</b> как первый связный опыт в TerraLab —
+  на существующих production-механизмах, малый affordance-реестр, observable, низкий риск, без нового канона.
+  Параллельно <b>D3 (Void-авторитет)</b> — критично ДО Slice 2; <b>D1/D2</b> (варианты траверсала/защиты) — для планирования.
+  D4/D6/D7 — later. Приёмка G1 — владелец + UE evidence за Codex с lease; агент не self-accept.</p>
+</div>
+</section>
+
+<section id="mechanics">
+<h2>Каталог механик (19)</h2>
+<div class="tbl"><table>
+<tr><th>ID</th><th>Иссл.</th><th>Механика</th><th>Статус</th><th>Модель</th></tr>
+<tr><td>M-A1</td><td>A</td><td>Affordance-траверсал: захваты как физические опоры</td><td><span class="tag t-prop">PROPOSED</span></td><td>—</td></tr>
+<tr><td>M-A2</td><td>A</td><td>Импульсные переходы locomotion по LOG-09</td><td><span class="tag t-prop">PROPOSED</span></td><td>—</td></tr>
+<tr><td>M-A3</td><td>A</td><td>Целостность маршрута при разрушении опоры (fail-closed)</td><td><span class="tag t-prop">PROPOSED</span></td><td>structure S2/S5/S7</td></tr>
+<tr><td>M-B1</td><td>B</td><td>Честный цикл: Знак→Решение→Контакт→Исход→Восстановление</td><td><span class="tag t-prop">PROPOSED</span></td><td>combat O1/O3/O6/O7</td></tr>
+<tr><td>M-B2</td><td>B</td><td>Активная защита «Перехват» (устойчивость→обезвреживание)</td><td><span class="tag t-prop">PROPOSED</span> <span class="tag t-block">OWNER D3</span></td><td>combat O2/O3/O4/O9/O10</td></tr>
+<tr><td>M-B3</td><td>B</td><td>Выгода за чтение, не за DPS</td><td><span class="tag t-prop">PROPOSED</span></td><td>combat SC1/SC8/SC10</td></tr>
+<tr><td>M-B4</td><td>B</td><td>Честные ресурсы: стамина (MISSING) + Void + резонанс</td><td><span class="tag t-prop">PROPOSED</span> <span class="tag t-block">OWNER D3</span></td><td>combat O9</td></tr>
+<tr><td>M-B5</td><td>B</td><td>Kairos-честность: event-accurate окна</td><td><span class="tag t-prop">PROPOSED</span></td><td>combat O5</td></tr>
+<tr><td>M-C1</td><td>C</td><td>Предпросмотр поля как гипотеза, не обещание</td><td><span class="tag t-prop">PROPOSED</span></td><td>—</td></tr>
+<tr><td>M-C2</td><td>C</td><td>Многовариантные физические задачи (≥3 решения)</td><td><span class="tag t-prop">PROPOSED</span></td><td>—</td></tr>
+<tr><td>M-C3</td><td>C</td><td>Среда — часть уравнения (термошок/каскад/влажность)</td><td><span class="tag t-impl">VERIFIED_SCOPED</span></td><td>RD-2 NEW-01/02/03</td></tr>
+<tr><td>M-C4</td><td>C</td><td>Прогрессия через знание: журнал гипотез (ship log)</td><td><span class="tag t-prop">PROPOSED</span></td><td>—</td></tr>
+<tr><td>M-D1</td><td>D</td><td>Функциональное разрушение ограниченных объектов</td><td><span class="tag t-impl">IMPLEMENTED</span></td><td>structure S1/S4/S9</td></tr>
+<tr><td>M-D2</td><td>D</td><td>Граф опор + несущая способность</td><td><span class="tag t-prop">PROPOSED</span> <span class="tag t-block">OWNER D4</span></td><td>structure S2/S5/S6/S8</td></tr>
+<tr><td>M-D3</td><td>D</td><td>Visual/authority + бюджеты сценовой разрушаемости</td><td><span class="tag t-prop">PROPOSED</span> <span class="tag t-block">OWNER D5</span></td><td>structure S3/S10</td></tr>
+<tr><td>M-E1</td><td>E</td><td>Авторитетная летопись (event ledger из швов)</td><td><span class="tag t-prop">PROPOSED</span> <span class="tag t-block">OWNER D6</span></td><td>npc N2/N4</td></tr>
+<tr><td>M-E2</td><td>E</td><td>Субъективная память NPC (наблюдение→убеждение→слух)</td><td><span class="tag t-prop">PROPOSED</span> <span class="tag t-block">OWNER D6</span></td><td>npc N1/N3/N6/N7/N8/N10</td></tr>
+<tr><td>M-E3</td><td>E</td><td>Валидируемый интерфейс намерений (LLM предлагает, сим применяет)</td><td><span class="tag t-prop">PROPOSED</span> <span class="tag t-block">OWNER D6</span></td><td>npc N5/N9</td></tr>
+<tr><td>M-E4</td><td>E</td><td>Bounded local inference на 6 GB VRAM</td><td><span class="tag t-block">BLOCKED</span> <span class="tag t-block">OWNER D7</span></td><td>npc N9 (mock)</td></tr>
+</table></div>
+<p class="sub">Полные записи (reference observation → principle → adaptation → code paths → oracle → negative control → excluded scope): <code>MECHANIC-CATALOG.json</code>.</p>
+</section>
+
+<section id="cross">
+<h2>Сквозные сценарии (6, одна авторитетная причина)</h2>
+<div class="tbl"><table>
+<tr><th>ID</th><th>Сценарий</th><th>Механики</th><th>Единая причина</th></tr>
+<tr><td>X1</td><td>Опора → маршрут → тактика → свидетель</td><td>D1·A3·B1·E1/E2</td><td>физическое разрушение тела-опоры</td></tr>
+<tr><td>X2</td><td>Термошок → fracture → каскад → слух</td><td>C3·D1·E2</td><td>каст-тепло → fracture → контактный граф</td></tr>
+<tr><td>X3</td><td>Kairos → окно → импульс → опора</td><td>C·B5/B2·D1·A3</td><td>локальный TimeRate + импульс</td></tr>
+<tr><td>X4</td><td>Gebo-колодец → траверсал → нагрузка → обрушение</td><td>C·A2·D2</td><td>локальная гравитация (down-only)</td></tr>
+<tr><td>X5</td><td>Намерение NPC → каст → летопись → убеждение</td><td>E3/E1/E2·C</td><td>авторитетное cast-событие</td></tr>
+<tr><td>X6</td><td>Эксперимент → журнал → память NPC → факт</td><td>C1/C4·E2</td><td>одно событие, три записи</td></tr>
+</table></div>
+<p class="sub">Dependency matrix 6×6 + альтернативы/состояния/интерфейсы/отказы/emergent-проверка/непринятые зависимости: <code>CROSS-SYSTEM-MATRIX.json</code>.</p>
+</section>
+
+<section id="slices">
+<h2>Playable slices (3)</h2>
+<div class="grid">
+  <div class="card"><h3>Slice 1 · TerraLab <span class="tag t-impl">S–M</span></h3>
+    <p><b>«Разрушаемая опора и маршрут»</b> — один связный опыт. Must-have: структура fixture, разрушение существующим методом, affordance-реестр (fail-closed), два маршрута, reset, прибор/журнал. Later: бой/NPC/D2. Reject: framework/navmesh/terrain/WMS multibody.</p>
+    <p class="sub">Зависимости: production SLICE/GC/grapple/observation. OWNER: не требуется. Oracle: structure S1/S2/S5/S7/S8 + UE evidence.</p></div>
+  <div class="card"><h3>Slice 2 · лаборатория <span class="tag t-prop">M–L</span></h3>
+    <p><b>«Честный перехват + разрушаемая среда»</b>. Must-have: Страж (3 намерения), Перехват, input, стамина, Kairos-окна, среда-взаимодействие. <b>OWNER D3 (Void) ДО G2.</b> Later: B-hybrid/анимации/D2. Reject: копия референсов/framework.</p>
+    <p class="sub">Зависимости: G1 принят. Oracle: combat O1–O10 + UE evidence.</p></div>
+  <div class="card"><h3>Slice 3 · RPG <span class="tag t-block">L–XL</span></h3>
+    <p><b>«NPC/память/системные последствия»</b> — только при предпосылках. Must-have: летопись, память, validator, perception, persistence, 2 сценария (mock без LLM). <b>OWNER D6.</b> Later: LLM inference (G5, OWNER D7), деревня/экономика. Reject: всеведение/LLM-авторитет/штамп NPC.</p>
+    <p class="sub">Зависимости: G1–G3 + OWNER D6/D7. Oracle: npc N1–N10 + UE evidence.</p></div>
+</div>
+<p class="sub">must-have/later/reject, зависимости, риск, условия принятия, что НЕ переносить: <code>PLAYABLE-SLICES.md</code>.</p>
+</section>
+
+<section id="models">
+<h2>Offline reference models (3)</h2>
+<div class="card">
+<p><span class="badge b-bad">HYPOTHETICAL_REFERENCE_MODELS_NOT_UE</span> Python 3.14.7 stdlib, детерминированы, seeds фиксированы. Числа PROPOSED, кроме CANON-ANCHORED (окно 0.5с, Void 0.01/импульс, non-depleting резонанс, pair-clock min/true-zero, kerf-остаток, 3-5 воспоминаний, retrieval-принцип E11).</p>
+<div class="tbl"><table>
+<tr><th>Модель</th><th>Оракулы</th><th>Мутации</th><th>Post-restore</th><th>Воспроизводимость</th></tr>
+<tr><td>combat_model.py («Перехват»)</td><td><b style="color:var(--ok)">10/10</b></td><td><b style="color:var(--ok)">6/6</b></td><td>0 сбоев</td><td>sha256 match</td></tr>
+<tr><td>npc_memory_model.py (летопись/память)</td><td><b style="color:var(--ok)">10/10</b></td><td><b style="color:var(--ok)">6/6</b></td><td>0 сбоев</td><td>sha256 match</td></tr>
+<tr><td>structure_model.py (граф опор)</td><td><b style="color:var(--ok)">10/10</b></td><td><b style="color:var(--ok)">6/6</b></td><td>0 сбоев</td><td>sha256 match</td></tr>
+</table></div>
+<p class="note">Найдено при отладке: без event-accurate субшагов грубый dt сдвигает контакт относительно ввода → Kairos меняет исход (нечестно). Зафиксировано как PROPOSED контракт интеграции (SPEC §1, M-B5). Масса структуры 1100→1100 кг (cascade), тел 10≤32. NPC: 3 свидетеля, слух деградирует, противоречие корректируется, restore идентичен.</p>
+<p class="sub">Запуск: <code>cd reference_models &amp;&amp; python run_all.py</code> → ALL: PASS. SPEC.md — предзаявленные оракулы; results/*.json.</p>
+</div>
+</section>
+
+<section id="decisions">
+<h2>Решения владельца (OWNER_RATIFICATION)</h2>
+<div class="tbl"><table>
+<tr><th>ID</th><th>Решение</th><th>Рекомендация</th><th>Когда</th></tr>
+<tr><td>D1</td><td>Вариант траверсала (A-min/A-phys/A-hybrid)</td><td>A-min → A-phys</td><td>Slice 1/2</td></tr>
+<tr><td>D2</td><td>Механизм защиты (Перехват/Инициатива/Riposte)</td><td>Перехват</td><td>Slice 2</td></tr>
+<tr><td><b>D3</b></td><td><b>Void-авторитет (таблица vs flat) + стамина</b></td><td>таблица 0.01/импульс</td><td><b>КРИТИЧНО ДО G2</b></td></tr>
+<tr><td>D4</td><td>Структурное разрушение / граф опор</td><td>D1 первым; D2 отдельный гейт</td><td>later</td></tr>
+<tr><td>D5</td><td>Бюджеты/coarsening/general governor (D3)</td><td>later после замеров</td><td>later</td></tr>
+<tr><td>D6</td><td>NPC authority/летопись/память/persistence/perception</td><td>принять для Slice 3 mock</td><td>Slice 3</td></tr>
+<tr><td>D7</td><td>LLM inference (модель/VRAM/гейт)</td><td>mock сначала; G5 после замеров</td><td>BLOCKED</td></tr>
+<tr><td>D8</td><td>Doc/code drift reconciliation</td><td>docs-only сессия</td><td>later</td></tr>
+<tr><td>D9</td><td>MagicInjectionJBySource inheritance</td><td>наследовать по mass share</td><td>G1/G2</td></tr>
+<tr><td>D10</td><td>WMS multibody gate</td><td>не расширять scoped</td><td>центральная</td></tr>
+<tr><td>D11</td><td>Наследие RD-2 (FB-01..13)</td><td>не переоткрывать</td><td>—</td></tr>
+</table></div>
+<p class="sub">Варианты/последствия/рекомендации: <code>OWNER-DECISIONS.md</code>. Агент не принимает эти решения сам.</p>
+</section>
+
+<section id="blockers">
+<h2>Блокеры / находки</h2>
+<div class="card">
+<ul>
+  <li><b>RB3-01/02 (HIGH):</b> combat-инфраструктура MISSING (стамина/input/sword-owner/stagger/телеграф); Void-авторитет drift — OWNER D3 ДО G2.</li>
+  <li><b>RB3-04/05 (HIGH):</b> NPC когниция/летопись/perception/persistence MISSING (OWNER D6); LLM inference MISSING/6GB не замерен (OWNER D7, G5 BLOCKED).</li>
+  <li><b>RB3-03:</b> affordance/структурный граф MISSING (D2 OWNER D4); island-wake not implemented.</li>
+  <li><b>RB3-06/07:</b> navigation после разрушения MISSING (AI unswept сквозь debris); runtime terrain deformation MISSING.</li>
+  <li><b>RB3-08:</b> MagicInjectionJBySource НЕ наследуется при fracture (находка аудита, D9).</li>
+  <li><b>RB3-09/10:</b> LOG-09 hardcoded mantle/dash; parkour cost defect (растит резонанс, не гейтится), бесконечные air-jumps, unbound teleport.</li>
+  <li><b>RB3-11:</b> event-accurate окна под TimeRate (PROPOSED контракт, найдено моделью).</li>
+  <li><b>RB3-12:</b> doc/code drift (бюджет 200 vs 350, stale Resonance header / CanonicalSpells:119 assertion).</li>
+</ul>
+<p class="sub">Наследие RD-2 (FB-01..13) и CENTRAL WMS.Runtime2.MovingClose — ссылается, не переоткрывается. Статусы подсистем не повышены. Полностью: <code>OPEN-BLOCKERS.json</code>.</p>
+</div>
+</section>
+
+<section id="evidence">
+<h2>Внешние источники (доступ AVAILABLE)</h2>
+<div class="tbl"><table>
+<tr><th>ID</th><th>Референс</th><th>Источник</th><th>Тип</th></tr>
+<tr><td>E01</td><td>Sekiro combat</td><td>gamedeveloper.com «How I Broke Sekiro» (Bycer 2019)</td><td>secondary analysis (fetched)</td></tr>
+<tr><td>E02</td><td>Sekiro official</td><td>Steam store description</td><td>primary marketing (fetched)</td></tr>
+<tr><td>E03</td><td>Sekiro traversal</td><td>интерпретация (слабые источники)</td><td>INFERRED, проверка записью</td></tr>
+<tr><td>E04</td><td>Bloodborne rally</td><td>tvtropes/академические (snippets)</td><td>secondary corroborated</td></tr>
+<tr><td>E05</td><td>Magicka</td><td>Wikipedia</td><td>secondary encyclopedic (fetched)</td></tr>
+<tr><td>E06</td><td>Zelda BotW</td><td>GDC 2017 vault (Fujibayashi/Dohta/Takizawa)</td><td>primary session page (fetched) + secondary content</td></tr>
+<tr><td>E07/E08</td><td>Red Faction GeoMod 1.0/2.0</td><td>redfactionwiki.com</td><td>secondary fan wiki (fetched)</td></tr>
+<tr><td>E09</td><td>Noita</td><td>sandlab.app history (cites GDC 2019 Purho)</td><td>secondary technical (fetched)</td></tr>
+<tr><td>E10</td><td>Outer Wilds</td><td>casestudies.chat (cites GDC 2020)</td><td>secondary synthesis (fetched)</td></tr>
+<tr><td>E11</td><td>Generative Agents</td><td>arXiv 2304.03442 (Park et al. 2023)</td><td>primary peer-reviewed (fetched, read)</td></tr>
+<tr><td>E12</td><td>Prey/Stationeers/Vintage/DF/Eco</td><td>внутреннее знание</td><td>INFERRED only</td></tr>
+</table></div>
+<p class="note">Ограничения: видео GDC не просматривались; tvtropes/fandom 403; Noita gdcvault direct не найден; Sekiro traversal / Bloodborne числа — вторичные/INFERRED. Проприетарный код не реконструировался, assets не извлекались. Даты доступа 2026-12-19. Полностью: <code>REFERENCE-EVIDENCE.json</code>.</p>
+</section>
+
+<section id="files">
+<h2>Deliverables</h2>
+<div class="card">
+<p><code>Game/docs/TERRALAB-GAMEPLAY-REFERENCES-RD-3/</code></p>
+<ul>
+  <li>REPORT.md · REFERENCE-EVIDENCE.json · MECHANIC-CATALOG.json (19)</li>
+  <li>MOVEMENT-COMBAT-RD.md (A+B) · RUNE-SYSTEMIC-PLAY-RD.md (C, 5 задач) · DESTRUCTION-RD.md (D, 3 уровня) · NPC-MEMORY-RD.md (E, 2 сценария)</li>
+  <li>CROSS-SYSTEM-MATRIX.json (6) · PLAYABLE-SLICES.md (3) · CODEX-HANDOFF.md (5 гейтов) · OWNER-DECISIONS.md (D1-D12)</li>
+  <li>OPEN-BLOCKERS.json · manifest.json (SHA-256) · index.html</li>
+  <li>reference_models/: SPEC.md · combat_model.py · npc_memory_model.py · structure_model.py · run_all.py · README.md · results/*.json</li>
+</ul>
+<p class="sub">Один атомарный docs/test-only commit; clean worktree; без merge/push. JSON валидны, хеши сверены. Независимое read-only review точного кандидата — отдельным агентом (статус в manifest.json).</p>
+</div>
+</section>
+
+<footer>
+  TERRALAB-GAMEPLAY-REFERENCES-RD-3 · RD_COMPLETE_SCOPED · Runtime NOT RUN · LLM inference NOT RUN (mock) ·
+  база 0d35d803 (RD-2 HEAD) · ветка terralab/gameplay-references-rd-3 · 2026-12-19.
+  Исследование, не production implementation. Внедрение — только после приёмки владельца, за Codex с lease.
+</footer>
+</div>
+</body>
+</html>

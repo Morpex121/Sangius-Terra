@@ -1,0 +1,43 @@
+cmd: C:\Python314\python.exe -B test_integration_readiness.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests
+exit: 1
+seconds: 0.5
+---
+.F...F
+======================================================================
+FAIL: test_manifest_validation_archive_and_evidence (__main__.IntegrationReadinessTests.test_manifest_validation_archive_and_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_integration_readiness.py", line 284, in test_manifest_validation_archive_and_evidence
+    self.assertTrue(p.is_file(), e["path"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Core/cmake/SangiusPhysicsCoreConfig.cmake.in
+
+======================================================================
+FAIL: test_spec_and_preflight_audit (__main__.IntegrationReadinessTests.test_spec_and_preflight_audit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_integration_readiness.py", line 102, in test_spec_and_preflight_audit
+    self.assertEqual(changed, [], f"baseline Evidence working bytes changed: {changed[:5]}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Evidence/isolation-baseline.json', 'Evid[378 chars]log'] != []
+
+First list contains 9 additional elements.
+First extra element 0:
+'Evidence/isolation-baseline.json'
+
++ []
+- ['Evidence/isolation-baseline.json',
+-  'Evidence/opencode-full-onboarding-session.jsonl',
+-  'Evidence/opencode-onboarding-session.jsonl',
+-  'Evidence/reference-copy.json',
+-  'Evidence/ue-runtime-validation-after-cut.png',
+-  'Evidence/ue-runtime-validation-before.png',
+-  'Evidence/ue-runtime-validation-negcollision-after.png',
+-  'Evidence/ue-runtime-validation-negcollision-before.png',
+-  'Evidence/ue-runtime-validation-rhi-stability.log'] : baseline Evidence working bytes changed: ['Evidence/isolation-baseline.json', 'Evidence/opencode-full-onboarding-session.jsonl', 'Evidence/opencode-onboarding-session.jsonl', 'Evidence/reference-copy.json', 'Evidence/ue-runtime-validation-after-cut.png']
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.322s
+
+FAILED (failures=2)

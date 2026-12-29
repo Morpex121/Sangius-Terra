@@ -1,0 +1,77 @@
+{
+  "build_sequence_after_independent_reaudit": [
+    "1 freeze audit and review Gate A-H evidence",
+    "2 compile coupling-native-3 source-only contracts in isolated build",
+    "3 port native fixes only after confirmed physical algorithms exist",
+    "4 owner decisions (WATER_PROFILE_OPEN, clock/portal, contracts)",
+    "5 real UE/GPU/runtime gates; default OFF remains until all pass"
+  ],
+  "nodes": {
+    "A": {
+      "deps": [],
+      "execution": "OK",
+      "physical": "PASS"
+    },
+    "B": {
+      "deps": [
+        "A"
+      ],
+      "execution": "OK",
+      "physical": "FAIL"
+    },
+    "C": {
+      "deps": [
+        "A"
+      ],
+      "execution": "OK",
+      "physical": "FAIL"
+    },
+    "D": {
+      "deps": [
+        "A"
+      ],
+      "execution": "OK",
+      "physical": "OWNER_DECISION_REQUIRED"
+    },
+    "E": {
+      "deps": [
+        "A"
+      ],
+      "execution": "OK",
+      "physical": "FAIL"
+    },
+    "F": {
+      "deps": [
+        "A"
+      ],
+      "execution": "OK",
+      "physical": "PASS"
+    },
+    "G": {
+      "deps": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "execution": "OK",
+      "physical": "NOT_RUN"
+    },
+    "H": {
+      "deps": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "execution": "OK",
+      "physical": "PASS"
+    }
+  },
+  "schema": "master-remediation-2.integration-dag.v1"
+}

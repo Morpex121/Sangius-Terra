@@ -1,0 +1,53 @@
+{
+ "id": "D3_load_coarsen_refine_fracture",
+ "status": "PASS",
+ "measured": {
+  "reference": {
+   "fractured": true,
+   "load_N": 650.0,
+   "member_id": "E0037",
+   "position_m": 1.875,
+   "refines": 0,
+   "dof": 64
+  },
+  "adaptive": {
+   "fractured": true,
+   "load_N": 650.0,
+   "member_id": "E0037",
+   "position_m": 1.875,
+   "refines": 1,
+   "dof": 22,
+   "load_rel_err": 0.0,
+   "wall_ms": 1.126800081692636
+  },
+  "dof_ratio": 0.34375,
+  "timing_ms": {
+   "fine": {
+    "p50": 1.6283000586554408,
+    "p95": 1.6787199769169092,
+    "repeat": 7
+   },
+   "adaptive": {
+    "p50": 1.113800099119544,
+    "p95": 1.1304799932986498,
+    "repeat": 7
+   },
+   "auto_refine_cascade": {
+    "p50": 1.117299951147288,
+    "p95": 1.141704962356016,
+    "repeat": 30
+   }
+  },
+  "percent_rule": "one refine event per 64-element chain on loading; static chain has no avalanche (weakest-link single fracture)"
+ },
+ "tolerance": {
+  "load_rel": 0.02,
+  "same_member_id": true,
+  "position_tol_m": 0.05,
+  "auto_refine_on_failure": true,
+  "coarse_dof_ratio": 0.5
+ },
+ "oracle": "brittle series chain: adaptive with auto-refine at residual strength matches fine reference",
+ "params": {},
+ "evidence": ""
+}

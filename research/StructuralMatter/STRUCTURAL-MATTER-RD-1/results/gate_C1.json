@@ -1,0 +1,151 @@
+{
+ "C1a_uniaxial": {
+  "id": "C1a_uniaxial",
+  "status": "PASS",
+  "measured": {
+   "tension_u_rel": 3.187554387107383e-15,
+   "tension_stress_err": 6.705522537231445e-15,
+   "tension_reaction_rel": 3.725290298461914e-15,
+   "compression_u_rel": 3.187554387107383e-15,
+   "compression_stress_err": 6.705522537231445e-15,
+   "compression_reaction_rel": 3.725290298461914e-15,
+   "scale_E_half_rel": 0.0,
+   "scale_sigma_half_rel": 0.0
+  },
+  "tolerance": {
+   "u_rel": 1e-10,
+   "stress_rel": 1e-10,
+   "reaction_rel": 1e-10,
+   "scaling_rel": 1e-12
+  },
+  "oracle": "u_x=sigma/E*x, uy=-nu*sigma/E*y, reaction=-sigma*A; linear scaling E/2->u*2, sigma/2->u/2",
+  "params": {},
+  "evidence": ""
+ },
+ "C1b_cantilever_tets_V1": {
+  "id": "C1b_cantilever_tets_V1",
+  "status": "FAIL",
+  "measured": {
+   "runs": [
+    {
+     "mesh": [
+      4,
+      2,
+      2
+     ],
+     "ntets": 96,
+     "tip": -3.1942346828298882e-06,
+     "abs_tip": 3.1942346828298882e-06,
+     "rel_err_vs_EB": 0.9650630581565481,
+     "rel_err_vs_Timoshenko": 0.965132618582476,
+     "reaction_rel": 1.1858958259836072e-11
+    },
+    {
+     "mesh": [
+      8,
+      2,
+      2
+     ],
+     "ntets": 192,
+     "tip": -1.0529971446799154e-05,
+     "abs_tip": 1.0529971446799154e-05,
+     "rel_err_vs_EB": 0.8848284373006343,
+     "rel_err_vs_Timoshenko": 0.8850577470951794,
+     "reaction_rel": 1.8963675074701315e-11
+    },
+    {
+     "mesh": [
+      16,
+      2,
+      2
+     ],
+     "ntets": 384,
+     "tip": -2.5825295192152878e-05,
+     "abs_tip": 2.5825295192152878e-05,
+     "rel_err_vs_EB": 0.7175358338358278,
+     "rel_err_vs_Timoshenko": 0.7180982278712247,
+     "reaction_rel": 5.2601478728320217e-11
+    }
+   ],
+   "monotone_error_decrease": true,
+   "euler_bernoulli": 9.14285714285714e-05,
+   "timoshenko": 9.16109714285714e-05,
+   "note": "linear tetrahedra exhibit bending locking; V1 tolerance not met at 16x2x2"
+  },
+  "tolerance": {
+   "finest_rel_err_vs_EB": 0.15,
+   "monotone": true
+  },
+  "oracle": "Euler-Bernoulli delta=P L^3/(3EI), Timoshenko + P L/(kappa G A), kappa=5/6",
+  "params": {},
+  "evidence": ""
+ },
+ "C1b_cantilever_beam_V2": {
+  "id": "C1b_cantilever_beam_V2",
+  "status": "PASS",
+  "measured": {
+   "runs": [
+    {
+     "n_el": 4,
+     "tip": -9.161097142857561e-05,
+     "abs_tip": 9.161097142857561e-05,
+     "timoshenko": 9.16109714285714e-05,
+     "rel_err_vs_Timoshenko": 4.600798222976692e-14,
+     "rel_err_vs_EB": 0.0019950000000460277
+    },
+    {
+     "n_el": 8,
+     "tip": -9.161097142854477e-05,
+     "abs_tip": 9.161097142854477e-05,
+     "timoshenko": 9.16109714285714e-05,
+     "rel_err_vs_Timoshenko": 2.906935211623537e-13,
+     "rel_err_vs_EB": 0.0019949999997086547
+    },
+    {
+     "n_el": 16,
+     "tip": -9.161097142864905e-05,
+     "abs_tip": 9.161097142864905e-05,
+     "timoshenko": 9.16109714285714e-05,
+     "rel_err_vs_Timoshenko": 8.476711838474742e-13,
+     "rel_err_vs_EB": 0.0019950000008492905
+    },
+    {
+     "n_el": 32,
+     "tip": -9.161097142838605e-05,
+     "abs_tip": 9.161097142838605e-05,
+     "timoshenko": 9.16109714285714e-05,
+     "rel_err_vs_Timoshenko": 2.02316773303631e-12,
+     "rel_err_vs_EB": 0.001994999997972724
+    }
+   ],
+   "euler_bernoulli": 9.14285714285714e-05,
+   "timoshenko": 9.16109714285714e-05
+  },
+  "tolerance": {
+   "finest_rel_err_vs_Timoshenko": 0.01
+  },
+  "oracle": "Timoshenko beam FE analytic tip deflection",
+  "params": {},
+  "evidence": ""
+ },
+ "C1c_mesh_convergence": {
+  "id": "C1c_mesh_convergence",
+  "status": "PASS",
+  "measured": {
+   "tet_errors": [
+    0.9650630581565481,
+    0.8848284373006343,
+    0.7175358338358278
+   ],
+   "tet_observed_order": 0.21378616529146943,
+   "beam_error_finest": 2.02316773303631e-12
+  },
+  "tolerance": {
+   "monotone_decrease": true,
+   "observed_order": ">0"
+  },
+  "oracle": "observed order p from e ~ h^p over tetra meshes (no pre-set p requirement)",
+  "params": {},
+  "evidence": ""
+ }
+}

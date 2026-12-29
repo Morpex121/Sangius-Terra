@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sangius.local/spf/sar-operation-result.v2.1.schema.json",
+  "title": "SPF-SAR-2.1 typed operation result (diagnostic reference output, NOT a wire message)",
+  "description": "Separately typed result/ledger diagnostics; never masqueraded as wire message. Canonical DECISION/CAPACITY_SHRINK wire outputs are validated against the main v2.1 schema in wire_output.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "reason",
+    "operation",
+    "message_type",
+    "side_effects",
+    "credits_resource",
+    "credit_applied",
+    "offer_id",
+    "transaction_id",
+    "lifecycle_state",
+    "reservation_released_mb",
+    "measured_savings_credited_mb",
+    "theoretical_cost_credited_mb",
+    "overcommitted",
+    "overcommit_reason",
+    "duplicate",
+    "physical_caps_modified",
+    "protected_support_released",
+    "automatic_actuator",
+    "accounted_dimensions",
+    "wire_output",
+    "details"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "ACCEPTED",
+        "REFUSED",
+        "REJECTED_EXPLICIT",
+        "UNRESOLVED",
+        "ACCEPTED_OVERCOMMITTED_TRUTHFUL",
+        "DUPLICATE_NOOP"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message_type": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "side_effects": {
+      "type": "boolean"
+    },
+    "credits_resource": {
+      "type": "boolean"
+    },
+    "credit_applied": {
+      "type": "boolean"
+    },
+    "offer_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "transaction_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lifecycle_state": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reservation_released_mb": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "measured_savings_credited_mb": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "theoretical_cost_credited_mb": {
+      "const": 0
+    },
+    "overcommitted": {
+      "type": "boolean"
+    },
+    "overcommit_reason": {
+      "type": "string"
+    },
+    "duplicate": {
+      "type": "boolean"
+    },
+    "physical_caps_modified": {
+      "const": false
+    },
+    "protected_support_released": {
+      "const": false
+    },
+    "automatic_actuator": {
+      "const": false
+    },
+    "accounted_dimensions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "wire_output": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "details": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "2.0",
+  "contract_version": "SPF-SAR-2.0",
+  "message_type": "RECONCILE",
+  "message_id": "msg_reconcile_A",
+  "created_at_ms": 160.0,
+  "owner": {
+    "owner_id": "spf_authority",
+    "owner_role": "SPF"
+  },
+  "authority": {
+    "physical_authority": "SPF",
+    "budget_authority": "SAR",
+    "authority_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false
+  },
+  "validity_epoch": {
+    "epoch": "epoch-2026-12-16-v2",
+    "generation": 3,
+    "state_revision": 7,
+    "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+    "model_revision": "spf-model-0.1.0",
+    "solver_revision": "spf-core-0.1.0",
+    "representation_revision": "physical-residency-1",
+    "capability_revision": "core-capabilities-1.0"
+  },
+  "locality": {
+    "scope": "REGION",
+    "world_id": "sangius_terra",
+    "region_id": "region_test",
+    "coordinate_system": "SPF_WORLD",
+    "coordinate_system_version": "v1",
+    "representation_ids": [
+      "physical_support",
+      "thermal",
+      "visual"
+    ],
+    "count": 1,
+    "ids": [
+      "cell_0001"
+    ]
+  },
+  "version_negotiation": {
+    "supported_versions": [
+      "2.0"
+    ],
+    "minimum_required_version": "2.0",
+    "unsupported_version_behavior": "REJECT_EXPLICIT",
+    "silent_downgrade_allowed": false
+  },
+  "reconcile_id": "rec_A1",
+  "offer_id": "offer_A",
+  "transaction_id": "txn_A",
+  "authoritative_provider": "SPF",
+  "measured_release": [
+    {
+      "kind": "MEMORY",
+      "unit": "MB",
+      "status": "NOT_MEASURED",
+      "value": null,
+      "confidence": null,
+      "sample_age_s": null,
+      "environment": "UE_RUNTIME",
+      "measurement_source": null
+    }
+  ],
+  "measured_new": [
+    {
+      "kind": "MEMORY",
+      "unit": "MB",
+      "status": "MEASURED_STANDALONE",
+      "value": 800.0,
+      "confidence": 0.95,
+      "sample_age_s": 0.1,
+      "environment": "STANDALONE",
+      "measurement_source": "authoritative_provider_sample"
+    }
+  ],
+  "measured_savings": [
+    {
+      "kind": "MEMORY",
+      "unit": "MB",
+      "status": "MEASURED_STANDALONE",
+      "value": 200.0,
+      "confidence": 0.95,
+      "sample_age_s": 0.1,
+      "environment": "STANDALONE",
+      "measurement_source": "authoritative_provider_sample"
+    }
+  ],
+  "theoretical_cost": [
+    {
+      "kind": "MEMORY",
+      "unit": "MB",
+      "status": "SYNTHETIC_ESTIMATE",
+      "value": 250.0,
+      "confidence": 0.4,
+      "sample_age_s": null,
+      "environment": "STANDALONE",
+      "measurement_source": "synthetic_model"
+    }
+  ],
+  "credits_resource": true,
+  "double_credit_allowed": false,
+  "lifecycle_state": "APPLIED_RECONCILED"
+}

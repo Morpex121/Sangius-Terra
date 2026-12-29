@@ -1,0 +1,124 @@
+{
+  "checks": [
+    {
+      "detail": "OK",
+      "name": "handoff_owner_to_owner",
+      "ok": true
+    },
+    {
+      "detail": "WRONG_OWNER",
+      "name": "wrong_owner_rejected",
+      "ok": true
+    },
+    {
+      "detail": "b6c5ecf6486aca574e3f878b0b48dbf66624d3ab2f2a7f51cc6b78484a4fadd6",
+      "name": "wrong_owner_no_state_change",
+      "ok": true
+    },
+    {
+      "detail": "OK",
+      "name": "correct_handoff_after_reject",
+      "ok": true
+    },
+    {
+      "detail": "OK",
+      "name": "remote_production",
+      "ok": true
+    },
+    {
+      "detail": 110.0,
+      "name": "remote_production_mass_conserved",
+      "ok": true
+    },
+    {
+      "detail": "NO_FREE_OUTPUT",
+      "name": "no_free_output",
+      "ok": true
+    },
+    {
+      "detail": "NOT_LOCAL",
+      "name": "remote_wrong_region_rejected",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "wgs_seed_determinism",
+      "ok": true
+    },
+    {
+      "detail": {
+        "R1": 1.0,
+        "R2": 0.5
+      },
+      "name": "local_clocks",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "journal_replay_objects_match",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "journal_replay_deterministic",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "crash_recovery_last_committed",
+      "ok": true
+    },
+    {
+      "detail": [
+        "OK",
+        "ALREADY_MATERIALIZED"
+      ],
+      "name": "no_double_materialization",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "worldsim_no_resource_creation",
+      "ok": true
+    }
+  ],
+  "id": "E14",
+  "inputs": {},
+  "mutations_observed": [],
+  "name": "WorldSim regional handoff, remote production, replay, clocks, WGS seed",
+  "oracle": {
+    "handoff": "owner-only transaction with generation",
+    "materialize": "at most once",
+    "production": "mass ledger closed",
+    "replay": "deterministic journal"
+  },
+  "outputs": {
+    "final_objects": {
+      "entity:crate-1": {
+        "generation": 1,
+        "mass_kg": 10.0,
+        "owner": "R2"
+      },
+      "entity:ingot-1": {
+        "generation": 0,
+        "mass_kg": 40.0,
+        "owner": "R2"
+      },
+      "entity:ore-1": {
+        "generation": 1,
+        "mass_kg": 60.0,
+        "owner": "R2"
+      }
+    },
+    "initial_hash": "538c6a2bf0ae02fa98ec4563fed4eff619725516c208b94b7222d4747e443148",
+    "journal_len": 3,
+    "materialized": [
+      "chunk:0,0"
+    ],
+    "wgs_seed_hash": "df56e8a4bd8f2d620fbbcc326761c48ab222aa788a91a151e6be7ebd57d7b86c"
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:WorldState/wgs_seed_hash",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

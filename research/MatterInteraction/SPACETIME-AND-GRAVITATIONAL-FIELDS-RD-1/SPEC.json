@@ -1,0 +1,293 @@
+{
+  "id": "SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1",
+  "spec_version": "1.0.0",
+  "frozen": true,
+  "frozen_note": "Thresholds below were written BEFORE running scripts/run_all.py. Changing them after results requires CHANGELOG.md and keeping old raw files; criteria must not be weakened retroactively.",
+  "base_commit": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "base_branch": "codex/central-integration-1",
+  "units": {"length": "m", "time": "s", "mass": "kg", "force": "N", "energy": "J", "potential": "J/kg", "tidal_tensor": "s^-2"},
+  "seed_default": 20261224,
+  "scenarios": {
+    "S01": {
+      "title": "uniform gravity, arbitrary orientation, zero g, analytic ballistic; local up; frame invariance",
+      "model_class": "PHYSICS_CLASSICAL_NEWTONIAN",
+      "G_standard_m_s2": 9.81,
+      "initial": {"x0_m": [1.0, -2.0, 0.5], "v0_m_s": [3.0, -1.5, 2.0]},
+      "fields_tested": [{"name": "zero_g", "a": [0, 0, 0]}, {"name": "down", "a": [0, 0, -9.81]}, {"name": "arbitrary", "a": [2.4, -3.1, 1.7]}],
+      "jerk_field_for_convergence": {"note": "uniform in space, time-varying a(t)=a0+j*t; constant-acceleration Verlet is exact for any dt, so O(dt^2) convergence is measured on the jerk-augmented uniform field with explicit midpoint RK2", "a0": [2.4, -3.1, 1.7], "j": [1.0, 0.5, -0.8]},
+      "integrator": "velocity Verlet kick-drift-kick for constant uniform field (exact); explicit midpoint RK2 for jerk convergence control",
+      "dt_coarse": 0.01, "refinements": 4, "T": 1.0,
+      "criteria": {
+        "finest_position_error_m_lt": 1e-4,
+        "constant_field_verlet_exact_err_lt": 1e-12,
+        "convergence_order_ge": 1.9,
+        "frame_rotation_translation_invariance_rel_lt": 1e-10,
+        "zero_g_drift_m_lt": 1e-12,
+        "local_up_alignment_cos_abs_err_lt": 1e-12,
+        "fallback_local_up_equals_world_up_err_lt": 1e-12
+      },
+      "oracle": "closed form x(t)=x0+v0*t+0.5*a*t^2; rotation/translation covariance checked independently",
+      "fail_modes": ["wrong gravity sign", "frame-dependent acceleration", "local up not normalised", "dt/2 not converging"],
+      "convergence_control": "Richardson order log2(err(dt)/err(dt/2))"
+    },
+    "S02": {
+      "title": "central softened-free potential, circular/elliptic orbit, energy/angular momentum, long-run drift; Verlet vs Euler vs direct",
+      "model_class": "PHYSICS_CLASSICAL_NEWTONIAN",
+      "mu_m3_s2": 3.986004418e14, "r0_m": 7.0e6, "softening_m": 0.0,
+      "periods": 20, "steps_per_period": 2000,
+      "criteria": {
+        "verlet_energy_rel_drift_lt": 1e-4,
+        "verlet_over_euler_energy_error_ratio_ge": 100.0,
+        "angular_momentum_rel_drift_lt": 1e-9,
+        "radius_rel_error_lt": 1e-3,
+        "symplectic_energy_bounded_no_secular_drift": true
+      },
+      "oracle": "analytic Kepler circular orbit r(t) with omega=sqrt(mu/r0^3); V_eff=0.5*v^2-mu/r",
+      "fail_modes": ["softening confused with physical radius", "explicit Euler secular energy growth", "singularity at r=0"],
+      "convergence_control": "dt/2 energy drift scaling"
+    },
+    "S03": {
+      "title": "N-body pair symmetry, COM/momentum, energy, two-body oracle, tree approximation error, deterministic order",
+      "model_class": "PHYSICS_CLASSICAL_NEWTONIAN",
+      "N": 64, "seed": 12345, "G": 1.0, "box_half_width": 10.0, "mass_range": [1.0, 10.0],
+      "dt": 1e-4, "steps": 200, "theta": 0.5,
+      "criteria": {
+        "pair_symmetry_rel_err_lt": 1e-13,
+        "com_drift_rel_lt": 1e-10,
+        "momentum_rel_drift_lt": 1e-10,
+        "energy_rel_drift_verlet_lt": 1e-4,
+        "two_body_oracle_rel_err_lt": 1e-3,
+        "tree_force_err_p50_lt": 0.02,
+        "tree_force_err_p95_lt": 0.08,
+        "tree_force_err_max_lt": 0.5,
+        "tree_determinism_bitwise": true
+      },
+      "oracle": "direct pairwise sum (independent of tree code); two-body analytic relative orbit; tree compared to direct",
+      "fail_modes": ["2-body claimed as N-body scaling proof", "asymmetric force pair", "nondeterministic traversal order", "theta too large"],
+      "convergence_control": "tree error vs theta in {0.3,0.5,0.8}"
+    },
+    "S04": {
+      "title": "tidal field: analytic Hessian, finite-difference oracle, relative acceleration of two probes, torque on extended body",
+      "model_class": "PHYSICS_CLASSICAL_NEWTONIAN",
+      "mu_m3_s2": 1.0, "softening_eps_m": 0.05, "probe_r_m": 1.0, "probe_dr_m": 1e-4,
+      "fd_h_m": 1e-4, "dumbbell_length_m": 0.02, "dumbbell_theta_rad": 0.7, "dumbbell_mass_kg": 1.0,
+      "criteria": {
+        "hessian_vs_fd_rel_err_lt": 1e-5,
+        "relative_accel_vs_T_dx_rel_err_lt": 1e-3,
+        "softened_trace_rel_err_lt": 1e-6,
+        "dumbbell_torque_rel_err_lt": 1e-3,
+        "eps_zero_trace_abs_lt": 1e-6
+      },
+      "oracle": "central finite-difference of independent acceleration expansion; closed-form torque tau=3*mu*m*l^2/(4*d^3)*sin(theta)*cos(theta)",
+      "sms_note": "SMS load mapping proposed only; no repeated damage; E3/HIGH-04 stay open",
+      "fail_modes": ["missing tidal term", "wrong Hessian sign", "softening counted as trace-free", "double damage deposit"]
+    },
+    "S05": {
+      "title": "superposition and field work: conservative closed loop, nonconservative manufactured field, moving source reservoir, no double deposit",
+      "model_class": "PHYSICS_CLASSICAL_NEWTONIAN",
+      "mu_m3_s2": 1.0, "loop_radius_m": 2.0, "loop_samples": 4096, "noncons_k": 0.7,
+      "criteria": {
+        "conservative_loop_work_abs_lt": 1e-6,
+        "conservative_work_convergence_order_ge": 3.0,
+        "nonconservative_work_rel_err_lt": 1e-3,
+        "moving_source_reservoir_residual_lt": 1e-9,
+        "double_deposit_events_eq_0": 0,
+        "superposition_vs_sum_rel_err_lt": 1e-12
+      },
+      "oracle": "closed form loop work for point potential; analytic circulation W=2*pi*k*R^2 for manufactured vortex-like force (-k*y, k*x, 0); ledger sum",
+      "fail_modes": ["arbitrary field assumed conservative", "missing external work", "double deposit", "vortex field claimed conservative"]
+    },
+    "S06": {
+      "title": "adaptive gravity: direct vs tree vs analytic/grid patches, same error budget; far-field error, boundary, hysteresis, cache invalidation, scaling",
+      "model_class": "PHYSICS_CLASSICAL_NEWTONIAN",
+      "N_sweep": [64, 128, 256, 512], "seed": 777, "G": 1.0,
+      "theta_budget": {"theta": 0.5, "p50_max": 0.02, "p95_max": 0.08, "max_max": 0.5},
+      "analytic_patch": {"far_radius_factor": 4.0, "monopole_rel_err_p95_max": 0.01},
+      "hysteresis": {"max_switches_per_crossing": 2},
+      "criteria": {
+        "tree_within_budget_at_theta_0_5": true,
+        "analytic_far_field_within_budget": true,
+        "cache_invalidation_changes_result": true,
+        "moving_source_tracked": true,
+        "bounded_backlog": true,
+        "deterministic_order": true,
+        "tree_scaling_growth_slope_lt": 1.5,
+        "direct_scaling_growth_slope_lt": 2.3,
+        "worst_case_finite": true
+      },
+      "oracle": "direct O(N^2) reference and analytic monopole bound; operation counters independent of wall clock; Python CPU timing only, not C++/GPU",
+      "fail_modes": ["O(N^2) production fallback without budget", "boundary discontinuity", "stale cache after source move", "hysteresis oscillation"]
+    },
+    "S07": {
+      "title": "local clock: piecewise/smooth rates, analytic tau integral, event ordering, freeze, save/load replay",
+      "model_class": "FICTIONAL_LAW_CLOCK_RATE_MAP",
+      "piecewise": [{"T0": 0.0, "T1": 1.0, "r": 0.0}, {"T0": 1.0, "T1": 2.0, "r": 0.1}, {"T0": 2.0, "T1": 3.0, "r": 1.0}, {"T0": 3.0, "T1": 4.0, "r": 5.0}],
+      "dt": 1e-4,
+      "smooth": {"T_end": 4.0, "formula": "r(T)=0.5+0.5*sin(pi*T/2)", "tau_analytic": 2.0},
+      "criteria": {
+        "piecewise_tau_err_lt": 1e-9,
+        "smooth_tau_err_lt": 1e-5,
+        "no_negative_tau": true,
+        "equal_timestamp_order_deterministic": true,
+        "save_load_replay_bitwise": true,
+        "no_skipped_events": true,
+        "no_duplicate_events": true,
+        "freeze_no_division_by_zero": true,
+        "rate_lt_0_rejected_atomic": true,
+        "dt_le_0_rejected_atomic": true
+      },
+      "oracle": "analytic integral sum(r*dt) piecewise; analytic smooth integral; event multiset expected count",
+      "fail_modes": ["GlobalTimeDilation assumed local time", "negative dt for reverse time", "freeze division by zero", "unordered equal timestamps"]
+    },
+    "S08": {
+      "title": "coupled local processes: decay/react/oscillator in clock domains; boundary policies A and B; freeze/unfreeze ledger",
+      "model_class": "FICTIONAL_LAW_CLOCK_RATE_MAP + PHYSICS_THERMAL_CONDUCTION",
+      "decay_tau_s": 2.0, "reaction_k_per_s": 0.3, "osc_omega": 2.0, "T_global": 20.0, "dt": 1e-3,
+      "rates": {"A": 1.0, "B": 0.1},
+      "criteria": {
+        "decay_vs_analytic_rel_err_lt": 1e-3,
+        "reaction_vs_analytic_rel_err_lt": 1e-3,
+        "oscillator_energy_rel_drift_lt": 1e-5,
+        "domain_B_progress_is_r_B_times_A_lt": 1e-6,
+        "policy_A_conservation_residual_lt": 1e-9,
+        "policy_B_ledger_residual_lt": 1e-9,
+        "freeze_unfreeze_cycle_energy_residual_lt": 1e-9,
+        "policy_B_deferred_backlog_bounded": true
+      },
+      "oracle": "closed form exp decay, exp reaction, harmonic energy; independent ledger accounting",
+      "fail_modes": ["free energy from freeze/unfreeze", "exchange rate not min at boundary", "divided by zero at r=0"]
+    },
+    "S09": {
+      "title": "moving frozen boundary: partial overlap, deferred impulse/heat/species, generation, exactly-once, thaw, rollback, bounded backlog",
+      "model_class": "FICTIONAL_LAW_CLOCK_RATE_MAP",
+      "boundary_T0": 2.0, "boundary_speed_m_s": 0.5, "T_end": 6.0, "dt": 0.01,
+      "backlog_cap": 16,
+      "criteria": {
+        "exactly_once_delivery": true,
+        "stale_generation_rejected": true,
+        "rollback_state_bitwise": true,
+        "backlog_bounded": true,
+        "mass_energy_species_conserved_residual_lt": 1e-9,
+        "observer_collision_note_present": true
+      },
+      "oracle": "event balance equations (produced == delivered + pending; mass before == inside + outside + pending + reservoir)",
+      "fail_modes": ["lost deferred impulse on thaw", "double delivery", "stale generation applied", "unbounded backlog", "character immunity added"]
+    },
+    "S10": {
+      "title": "rigid portal: isometry transform, roundtrip, mass/momentum/angular momentum, moving-frame work, CCD crossing exactly once, cycle, handedness",
+      "model_class": "PHYSICS_RELATIVITY_WEAK_FIELD_NOTE + FICTIONAL_LAW_PORTAL",
+      "portal_velocity_m_s": [0.3, -0.2, 0.1], "R": [[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]], "t": [5.0, 2.0, -1.0],
+      "speeds_m_s": [1.0, 30.0, 300.0], "dt": 0.16,
+      "criteria": {
+        "roundtrip_pos_rel_err_lt": 1e-12,
+        "roundtrip_vel_rel_err_lt": 1e-12,
+        "mass_conserved": true,
+        "static_isometry_energy_rel_err_lt": 1e-12,
+        "momentum_mapped_rel_err_lt": 1e-12,
+        "moving_portal_work_ledger_residual_lt": 1e-12,
+        "crossing_exactly_once_high_speed": true,
+        "cycle_returns_original": true,
+        "handedness_det_neg_rejected": true,
+        "invalid_transform_rejected_atomic": true,
+        "object_count_unchanged": true
+      },
+      "oracle": "group identities R^T R=I, det=+1; energy/momentum algebra; swept segment analytic intersection time",
+      "fail_modes": ["mirror transform accepted", "velocity not rotated", "moving portal work unaccounted", "tunneling missed crossing", "double-spawn object", "nonfinite transform"]
+    },
+    "S11": {
+      "title": "non-isometric affine chart/metric: Jacobian, volume/flux transform, distance/gradient, roundtrip, degenerate Jacobian rejection, coordinate vs physical",
+      "model_class": "PHYSICS_DIFFERENTIAL_GEOMETRY_GENERALIZED_CHART (NOT relativistic metric)",
+      "A": [[2.0, 0.3, 0.0], [0.0, 1.5, 0.0], [0.0, 0.0, 0.5]],
+      "b": [1.0, -2.0, 0.5],
+      "criteria": {
+        "roundtrip_pos_rel_err_lt": 1e-12,
+        "volume_scale_rel_err_lt": 1e-12,
+        "density_transform_rel_err_lt": 1e-12,
+        "gradient_transform_rel_err_lt": 1e-10,
+        "degenerate_jacobian_rejected": true,
+        "coordinate_vs_physical_distinguished": true
+      },
+      "oracle": "analytic inverse A^-1, det=1.5, gradient transform A^-T; independent measure change",
+      "fail_modes": ["distance wrongly assumed preserved", "degenerate Jacobian accepted", "coordinate relabeling claimed as gravity", "volume scale ignored"]
+    },
+    "S12": {
+      "title": "topology change: region adjacency graph, cut/reconnect transaction, stale generation, atomic rollback, disconnected persistence, finite traversal, deterministic order",
+      "model_class": "FICTIONAL_LAW_TOPOLOGY_TRANSACTION",
+      "regions": ["A", "B", "C"], "criteria": {
+        "atomic_rollback_bitwise": true,
+        "stale_generation_rejected": true,
+        "mass_conserved_in_cut_residual_lt": 1e-12,
+        "disconnected_region_persists_save_load": true,
+        "finite_traversal_steps_lt": 1000,
+        "deterministic_event_order": true,
+        "nonconvex_volume_marked_OPEN": true
+      },
+      "oracle": "graph adjacency invariants, mass balance, event-id multiset",
+      "fail_modes": ["hidden matter deletion", "stale generation applied", "non-atomic partial cut", "infinite portal loop"]
+    },
+    "S13": {
+      "title": "extreme field proxy: finite softened potential, steep gradient, tidal load, adaptive substeps, capture boundary with reservoir, finite values",
+      "model_class": "FICTIONAL_LAW_EXTREME_FIELD_PROXY (NOT GR HORIZON)",
+      "mu_m3_s2": 1.0, "softening_eps_m": 0.1, "capture_radius_m": 0.05,
+      "r_outside_min_m": 1.0, "r_max_m": 100.0, "dt": 0.01, "max_substeps": 64,
+      "criteria": {
+        "potential_finite_everywhere": true,
+        "outside_softening_vs_point_rel_err_lt": 0.01,
+        "adaptive_substeps_bounded": true,
+        "capture_reservoir_mass_residual_lt": 1e-12,
+        "energy_ledger_residual_rel_lt": 1e-6,
+        "no_nan_inf": true,
+        "fictional_law_label_present": true
+      },
+      "oracle": "analytic softened point mass outside capture; closed-form integral for infall work/energy; conservation ledger",
+      "fail_modes": ["singularity in core", "mass deletion", "unbounded substep", "proxy claimed as physical horizon"]
+    },
+    "S14": {
+      "title": "combined scene: gravity + local time domain + portal + thermal object; reference schedule, save/load replay, external work, p/L/mass/enthalpy, ordering, rollback, EM proposed",
+      "model_class": "COMBINED_CONTRACT_SCENE (MODELED, NOT PRODUCTION)",
+      "dt": 1e-3, "steps": 400, "criteria": {
+        "schedule_matches_reference": true,
+        "save_load_replay_bitwise": true,
+        "mass_conserved_residual_lt": 1e-12,
+        "momentum_ledger_residual_lt": 1e-9,
+        "energy_enthalpy_ledger_residual_lt": 1e-6,
+        "deterministic_ordering": true,
+        "rollback_bitwise": true,
+        "em_interface_status_is_PROPOSED": true
+      },
+      "oracle": "precomputed analytic/reference event schedule and independent ledgers",
+      "fail_modes": ["schedule drift", "ledger hole", "nondeterministic equal-timestamp order", "EM claimed integrated"]
+    },
+    "S15": {
+      "title": "negative/mutation: >=12 real executable-path mutants, negative controls, atomic rejection; separate convergence check",
+      "min_mutants": 12,
+      "criteria": {
+        "mutants_killed_all": true,
+        "negative_controls_pass": true,
+        "atomic_rejection_state_unchanged": true,
+        "convergence_checked_separately": true
+      },
+      "mutants_planned": [
+        "gravity_sign_flip", "missing_tidal_term", "wrong_hessian_sign", "clock_rate_ignored", "freeze_division_guard_removed",
+        "event_duplicate_delivery", "event_skip_delivery", "portal_velocity_not_rotated", "portal_mirror_handedness_accepted",
+        "portal_moving_work_omitted", "jacobian_volume_scale_ignored", "degenerate_jacobian_accepted", "stale_generation_accepted",
+        "double_impulse_deposit", "mass_deleted_on_capture", "nan_accepted", "nonconservative_assumed_conservative", "backlog_unbounded"
+      ],
+      "oracle": "the corresponding S01-S14 checks re-run on mutated executable functions; a mutant is KILLED only if the check actually FAILS",
+      "fail_modes": ["mutant survives", "negative control rejects valid input", "rejection mutates state"]
+    }
+  },
+  "global_status_terms": {
+    "SOURCE_VERIFIED": "algorithm-level source check performed (otherwise DOC_ONLY/UNVERIFIED)",
+    "CPU_EXPERIMENT_VERIFIED_SCOPED": "Python CPU experiments passed within frozen SPEC scope only",
+    "PASS_STATIC": "static audit/manifest/verifier passed",
+    "NATIVE_SOURCE_CANDIDATE_UNVERIFIED": "C++/HLSL source present but never compiled",
+    "BUILD": "NOT_RUN",
+    "TEST_EXECUTION_CPP": "NOT_RUN",
+    "UE": "NOT_RUN",
+    "GPU": "NOT_MEASURED",
+    "RUNTIME": "NOT_RUN",
+    "PRODUCTION_ACCEPTANCE": false,
+    "INDEPENDENT_REVIEW": "PENDING"
+  }
+}

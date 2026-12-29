@@ -1,0 +1,158 @@
+{
+  "checks": [
+    {
+      "detail": 10.8,
+      "name": "1d_impulse_matches_analytic",
+      "ok": true
+    },
+    {
+      "detail": -1.4000000000000004,
+      "name": "1d_v1_matches_analytic",
+      "ok": true
+    },
+    {
+      "detail": 1.6,
+      "name": "1d_v2_matches_analytic",
+      "ok": true
+    },
+    {
+      "detail": [
+        2.0,
+        2.0
+      ],
+      "name": "1d_momentum_conserved",
+      "ok": true
+    },
+    {
+      "detail": 16.2,
+      "name": "1d_energy_loss_matches_analytic",
+      "ok": true
+    },
+    {
+      "detail": {
+        "closing": 6.0,
+        "j": 6.352941176470589
+      },
+      "name": "point_closing_positive",
+      "ok": true
+    },
+    {
+      "detail": {
+        "j_model": [
+          6.352941176470589,
+          0.0,
+          0.0
+        ],
+        "j_oracle": 6.352941176470589
+      },
+      "name": "point_effective_mass_matches",
+      "ok": true
+    },
+    {
+      "detail": [
+        1.9999999999999996,
+        0.0,
+        0.0
+      ],
+      "name": "point_momentum_conserved",
+      "ok": true
+    },
+    {
+      "detail": {
+        "L_model": [
+          0.0,
+          0.0,
+          3.0
+        ],
+        "L_oracle": [
+          0.0,
+          0.0,
+          3.0
+        ]
+      },
+      "name": "point_angular_momentum_conserved",
+      "ok": true
+    },
+    {
+      "detail": 1,
+      "name": "duplicate_event_deduplicated",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "proposal_does_not_commit",
+      "ok": true
+    },
+    {
+      "detail": {
+        "fracture_count": 1,
+        "fragments": [
+          "frag::tree-1:0:1"
+        ],
+        "impulse_count": 0
+      },
+      "name": "single_commit_after_proposal",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "repeat_contact_after_separation",
+      "ok": true
+    }
+  ],
+  "id": "E03",
+  "inputs": {
+    "e": 0.5,
+    "m1": 2.0,
+    "m2": 3.0,
+    "v1": 4.0,
+    "v2": -2.0
+  },
+  "mutations_observed": [],
+  "name": "Contact Character/SMS analytic impulse and angular momentum",
+  "oracle": {
+    "1d": "j=(1+e)(v1-v2)/(1/m1+1/m2); loss=0.5(1-e^2)mu(v1-v2)^2",
+    "event": "single contact event applies impulse and damage proposal once",
+    "point": "k=1/mA+1/mB+(rAxn)^2/IA+(rBxn)^2/IB; p/L conserved"
+  },
+  "outputs": {
+    "1d": {
+      "j": 10.8,
+      "j_applied": 10.8,
+      "ke0": 22.0,
+      "ke1": 5.800000000000002,
+      "p0": 2.0,
+      "p1": 2.0,
+      "v1": -1.4000000000000004,
+      "v2": 1.6
+    },
+    "committed": {
+      "fracture_count": 1,
+      "fragments": [
+        "frag::tree-1:0:1"
+      ],
+      "impulse_count": 0
+    },
+    "point": {
+      "L_total": [
+        0.0,
+        0.0,
+        3.0
+      ],
+      "j_vec": [
+        6.352941176470589,
+        0.0,
+        0.0
+      ],
+      "p_total": [
+        1.9999999999999996,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:contact_1d_model/point_contact_model",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

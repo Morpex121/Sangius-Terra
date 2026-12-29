@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-SPH-REFERENCE-1",
+  "status": "REFERENCE_BENCHMARK_ONLY",
+  "production_sph_stepping": "OFF",
+  "note": "Independent research/reference benchmark corpus and analytic oracles. It does not implement, enable, modify or claim acceptance for production SPH, and it does not clear SPH-PRESSURE-SI-1 or any Terra gate. Cases 3, 6, 7 and 8 are intentionally reduced 1D/invariant reference harnesses, not full 3D Navier-Stokes or production WCSPH runs.",
+  "units": "SI unless a case declares test units",
+  "cases": [
+    {
+      "id": "two_particle_interaction",
+      "name": "Two-particle pair force: antisymmetry, momentum/angular-momentum conservation, analytic dt convergence",
+      "scope": "analytic two-body harmonic pair reference; not a production SPH kernel",
+      "initial_state": {
+        "m1_kg": 2.0,
+        "m2_kg": 3.0,
+        "x1_m": 0.0,
+        "x2_m": 0.12,
+        "v1_m_s": 0.0,
+        "v2_m_s": 0.0,
+        "rest_m": 0.1,
+        "k_N_m": 200.0,
+        "duration_s": 0.25,
+        "dt_s": [
+          0.004,
+          0.002,
+          0.001
+        ]
+      },
+      "oracle": "F1=-F2=k*(r-rest)*dir; reduced-mass harmonic solution x_rel(t)=rest+(0.12-rest)*cos(sqrt(k/mu)*t); conservation of P and L.",
+      "acceptance": "force antisymmetry residual <1e-12 N; momentum drift <1e-12 kg*m/s; dt error decreases and finest position error <1e-5 m"
+    },
+    {
+      "id": "uniform_lattice",
+      "name": "Uniform periodic 3D lattice: rest density/mass, zero net force by symmetry, zero momentum",
+      "scope": "periodic simple cubic lattice symmetry benchmark",
+      "initial_state": {
+        "particles_per_side": 4,
+        "dx_m": 0.02,
+        "rho0_kg_m3": 1000.0,
+        "interaction_cutoff_m": 0.035,
+        "k_N_m": 100.0
+      },
+      "oracle": "m=rho0*dx^3; N*m exact; inversion symmetry cancels every radial pair force; P=0; summation density=rho0.",
+      "acceptance": "mass error <1e-15 kg; max force component <1e-10 N; density relative error <1e-12"
+    },
+    {
+      "id": "compressed_lattice",
+      "name": "Compressed 1D spring lattice between fixed walls: pressure-work / kinetic / internal energy balance and dt->0 convergence",
+      "scope": "1D nearest-neighbor harmonic chain invariant; not Tait/SPH production code",
+      "initial_state": {
+        "particle_count": 4,
+        "mass_kg": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "wall_left_m": 0.0,
+        "wall_right_m": 0.5,
+        "rest_m": 0.1,
+        "k_N_m": 1000.0,
+        "x_m": [
+          0.098,
+          0.196,
+          0.294,
+          0.392
+        ],
+        "v_m_s": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "duration_s": 0.05,
+        "dt_s": [
+          0.001,
+          0.0005,
+          0.00025
+        ],
+        "oracle_rk4_dt_s": 2e-05
+      },
+      "oracle": "Closed-form harmonic potential U=sum 0.5*k*(gap-rest)^2; exact total E=U0; independent RK4 tiny-step trajectory reference; work-energy identity dK=-dU in conservative system.",
+      "acceptance": "max energy drift at finest dt <=1e-4 J; RK4 state error decreases with dt and finest error <1e-4; pressure-work residual <=1e-4 J"
+    },
+    {
+      "id": "mixed_resolution_interface",
+      "name": "Mixed-resolution interface: normalized kernel density sanity, finite pressure, pair-force antisymmetry",
+      "scope": "Gaussian 3D kernel interface sanity check; not variable-h SPH production validation",
+      "initial_state": {
+        "rho0_kg_m3": 1000.0,
+        "left_dx_m": 0.02,
+        "right_dx_m": 0.03,
+        "h_over_dx": 2.0,
+        "gamma": 7.0,
+        "B_Pa": 2000.0,
+        "sample_y_m": 0.0,
+        "sample_z_m": 0.0
+      },
+      "oracle": "Normalized 3D Gaussian W(r,h)=(2*pi*h^2)^(-3/2)*exp(-r^2/(2h^2)); density=sum m_j W; Tait p=B*((rho/rho0)^gamma-1); pair force is antisymmetric by construction.",
+      "acceptance": "all densities finite and within [0.5,1.5]*rho0; near-interface density relative jump <=0.25; pressure sanity bound <=0.50*max(|p|,B) (gamma=7 amplification documented; strict continuity remains future work); force antisymmetry <=1e-12 N"
+    },
+    {
+      "id": "free_expansion",
+      "name": "Free expansion of an isolated compressed pair: no external work, momentum conserved, analytic energy conservation",
+      "scope": "two-body analytic free expansion reference",
+      "initial_state": {
+        "m1_kg": 2.0,
+        "m2_kg": 3.0,
+        "x1_m": 0.0,
+        "x2_m": 0.08,
+        "v1_m_s": 0.0,
+        "v2_m_s": 0.0,
+        "rest_m": 0.1,
+        "k_N_m": 100.0,
+        "duration_s": 0.2,
+        "dt_s": [
+          0.004,
+          0.002,
+          0.001
+        ]
+      },
+      "oracle": "Isolated two-body harmonic pair: x_rel(t)=rest+(0.08-rest)*cos(sqrt(k/mu)*t); COM fixed; E=K+U=0.5*k*(0.08-rest)^2 constant; P=0.",
+      "acceptance": "momentum <=1e-12; COM drift <=1e-12 m; total energy residual <=1e-4 J; dt position error decreases and finest <1e-5 m"
+    },
+    {
+      "id": "hydrostatic_column",
+      "name": "Hydrostatic column: analytic p(z)=p0+rho*g*h against discrete layer force balance",
+      "scope": "1D hydrostatic analytic column balance; not a particle solver",
+      "initial_state": {
+        "rho_kg_m3": 1000.0,
+        "g_m_s2": 9.80665,
+        "p0_Pa": 101325.0,
+        "area_m2": 1.0,
+        "depth_m": 1.0,
+        "layers": 100
+      },
+      "oracle": "p_n=p0+n*(rho*A*dz)*g/A=p0+rho*g*z_n; each layer force balance (p_below-p_above)*A-m*g=0.",
+      "acceptance": "max pressure relative residual <=1e-12; max layer force residual <=1e-8 N; mid-depth pressure matches analytic"
+    },
+    {
+      "id": "dam_break",
+      "name": "Reduced 1D dam-break vertical column: mass/energy budget, hard-floor no-penetration, analytic bounce trajectory convergence",
+      "scope": "1D vertical ballistic column invariant benchmark; full 2D dam-break reference dataset is NOT claimed",
+      "initial_state": {
+        "particle_count": 20,
+        "mass_kg": 1.0,
+        "g_m_s2": 9.80665,
+        "z0_m": 0.05,
+        "dz_m": 0.05,
+        "v0_m_s": 0.0,
+        "duration_s": 0.15,
+        "dt_s": [
+          0.005,
+          0.0025,
+          0.00125
+        ]
+      },
+      "oracle": "Each 1D particle is independent under gravity with elastic hard floor; event-driven analytic bounce trajectory and event-aware reference step with dt schedules; exact mass/energy budget.",
+      "acceptance": "mass count exact; no z<0; total energy drift <=1e-9 J; event-aware reference matches analytic oracle within 1e-9 m for all dt values"
+    },
+    {
+      "id": "solid_boundary_contact",
+      "name": "Solid boundary contact: no-penetration, impulse transfer, momentum conservation, elastic/inelastic work-energy accounting",
+      "scope": "analytic single-contact wall benchmark, restitution e=1 and e=0.5; not a contact solver",
+      "initial_state": {
+        "mass_kg": 2.0,
+        "z0_m": 0.5,
+        "v0_down_m_s": 3.0,
+        "g_m_s2": 0.0,
+        "restitutions": [
+          1.0,
+          0.5
+        ]
+      },
+      "oracle": "Impact at t=z0/|v0| with impulse on particle J=m*(1+e)*|v0| upward (wall receives -J); v_after=+e*|v0|; KE loss=(1-e^2)*KE0; no penetration z>=0.",
+      "acceptance": "impulse residual <=1e-12 N*s; total momentum change 0; position >=0; energy ledger residual <=1e-12 J; elastic energy conserved, inelastic loss equals oracle"
+    }
+  ]
+}

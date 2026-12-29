@@ -1,0 +1,16 @@
+{
+  "schema": "physical-crafting-rd1.open-blockers.v1",
+  "baseline_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "production_acceptance": false,
+  "blockers": [
+    {"id": "E3", "status": "OPEN", "summary": "Cut body persistence/restore is not proven for general matter; WMS structural provider absent; only copper-scoped evidence exists.", "evidence": ["Game/docs/PLANET-PLAN.md:194", "Game/Source/Game/WMS/wms_envelope.h:10-11", "Game/docs/PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1/raw/results.json (E06_MESH_OBJECTIVITY OPEN)"], "effect": "First TerraLab cannot promise reload-safe general cut/join bodies."},
+    {"id": "HIGH-04", "status": "UNKNOWN_OPEN", "summary": "Identifier not found in baseline docs by grep; kept open, not closed by this package.", "evidence": [], "effect": "Requires owner-provided reference before closure."},
+    {"id": "SPH-STEPPING-OFF", "status": "BLOCKED", "summary": "Production SPH stepping is off; SPH-PRESSURE-SI-1 BLOCKED and AM-03B paused.", "evidence": ["Game/docs/NEXT.md", "Game/docs/STATUS.md", "Game/Source/Game/Runes/WaterSphCore.h:1-100"], "effect": "Casting/melt hydrodynamics not enabled; reduced-order casting only."},
+    {"id": "WMS-COPPER-ONLY", "status": "OPEN", "summary": "WMS provider is GAME_COPPER_BODY_ZONE v1.1, opt-in cvar ST.Wms.CopperRuntime default OFF.", "evidence": ["Game/Source/Game/WMS/WmsCopperRuntime.cpp:56", "Game/Source/Game/WMS/wms_envelope.h:10-11", "Game/Source/Game/WMS/WmsCopperBridge.h:8-10"], "effect": "No general WMS persistence provider for new products."},
+    {"id": "THERMAL-DUPLICATION", "status": "OPEN", "summary": "Float profile enthalpy/internal energy vs double WMS/ZoneSave fields; dual representations not unified.", "evidence": ["Game/Source/Game/Materials/MaterialProfile.h:63-72", "Game/Source/Game/World/ZoneSaveGame.h:146-149"], "effect": "New ledger contract must pick SI double and map at boundaries."},
+    {"id": "SAR-SPF-SCHEMA", "status": "OPEN", "summary": "ARS SAR shadow schema and WMS envelope provider schemas differ and are not negotiated across systems.", "evidence": ["Game/Source/Game/ARS/ArsContracts.h:22-28", "Game/Source/Game/WMS/wms_envelope.h:10-11"], "effect": "Schema negotiation needed before automation exchange."},
+    {"id": "CROSS-SYSTEM-COUPLING-NATIVE-1", "status": "UNAVAILABLE", "summary": "No local git ref matched; not touched; compact contract prepared without dependency on unfrozen code.", "evidence": ["git show-ref / git branch -a did not list it in this workspace"], "effect": "Integration must be re-checked when the ref appears."},
+    {"id": "NATIVE-CPP-UNVERIFIED", "status": "NOT_RUN", "summary": "src/cpp headers are source-only; no compiler/UBT/UHT was run; proposed tests not registered.", "evidence": ["PORT_MATRIX.json", "src/cpp/CraftNativeTests.cpp"], "effect": "C++ status = NATIVE_SOURCE_CANDIDATE_UNVERIFIED, BUILD=NOT_RUN."},
+    {"id": "INDEPENDENT-REVIEW", "status": "PENDING", "summary": "Independent review has not been executed in this session.", "evidence": [], "effect": "INDEPENDENT_REVIEW_PENDING."}
+  ]
+}

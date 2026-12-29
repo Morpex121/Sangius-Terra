@@ -1,0 +1,65 @@
+{
+  "package": "AM-ADAPTIVE-NUMERICAL-PRECISION-RD-1",
+  "status": "RESEARCH_PASS_SCOPED / REVIEW_PENDING",
+  "independent_review": "REVIEW_PENDING",
+  "production_ready": false,
+  "ue_ubt_gpu_run": false,
+  "blockers": [
+    {
+      "id": "BLK-PRODUCTION-RATIFICATION",
+      "status": "BLOCKED_OWNER_AND_INDEPENDENT_REVIEW",
+      "summary": "Precision contract candidate is NOT ratified; mc.state.v1 remains candidate; independent review of exact final SHA is mandatory and not yet performed.",
+      "evidence": ["CONTRACT-CANDIDATE.md", "manifest.json", "HANDOFF-COMMIT.txt"],
+      "next": "fresh independent read-only review of exact commit; owner decision."
+    },
+    {
+      "id": "BLK-UE-GPU-SLOT",
+      "status": "BLOCKED",
+      "summary": "No UE/UBT/Editor/RHI/GPU/Monolith run; hardware FP16/BF16/FP32 behavior in UE/Chaos not measured; GPU VRAM/FPS not measured or extrapolated; all FP16/BF16/fixed results are CPU software emulation.",
+      "evidence": ["REPORT.md", "evidence/summary.json", "evidence/cpp-native.json"],
+      "next": "explicit owner lease/slot for UE build and GPU measurement separate gate."
+    },
+    {
+      "id": "BLK-SPH-MODEL",
+      "status": "BLOCKED",
+      "summary": "SPH-ADAPTIVE-WORLD-WATER-RD-1 known FAILs preserved: B2 resting bath FAIL (vmax 11.45 cm/s, pressure err 0.876), B4 dam break FAIL (front err 0.755); mixed resolution/CFL/REST/force-power/transition-jump blockers unresolved; production SPH stepping OFF.",
+      "evidence": ["evidence/e7-sph.json", "SPH-ADAPTIVE pin 1d30178d"],
+      "next": "owner SPH model/CFL bundle decision + UE re-baseline; precision variants do not fix model."
+    },
+    {
+      "id": "BLK-SMS-FRACTURE",
+      "status": "BLOCKED_REVIEW_PENDING",
+      "summary": "SMS remediation remains REMEDIATION_CANDIDATE_LOCAL / REVIEW_PENDING; Gate B FAIL (PD NOT_REACHED/FEM FAIL), Gate C FAIL; fracture objectivity open; solver not selected. E8 only synthetic elastic/damage precision sensitivity.",
+      "evidence": ["evidence/e8-sms.json", "SMS pin 0313e4eb"],
+      "next": "independent SMS review and physics study; no production integration."
+    },
+    {
+      "id": "BLK-PROPERTY-SOURCE-SPLIT",
+      "status": "BLOCKED_OWNER_DECISION",
+      "summary": "Water property split remains open from previous packages (approved CSV vs legacy MakeWaterProfile); this RD uses approved CSV and does not resolve authority/migration.",
+      "evidence": ["PRECISION-MATRIX.csv P30", "Game/docs/R&D/SPF-AM-UNIFIED-MATTER-CORE-1/PROPERTY-SOURCE-SPLIT.md"],
+      "next": "owner decision and separate migration gate."
+    },
+    {
+      "id": "BLK-WMS-WATER-WGS-SHAPE-ARS-SAR",
+      "status": "BLOCKED",
+      "summary": "WMS copper-only scope, no water provider/quiescence and WMS integration blocked; WGS water shape unratified (TEST_ONLY); ARS representation-only with open blockers/external contracts NOT_VERIFIED; SAR observe-only MEMORY/MB, SAR_SCHEMA_MATCH=false, actuator_grant=NONE; no actuator introduced.",
+      "evidence": ["CONTRACT-CANDIDATE.md", "PRECISION-MATRIX.csv P17-P21"],
+      "next": "separate owner-ratified contract gates; never rewrite WMS tree IDs."
+    },
+    {
+      "id": "BLK-FP16-BF16-QUANT-UNBOUNDED",
+      "status": "BLOCKED",
+      "summary": "FP16/BF16 general physics is blocked: FP16 overflows on h293=1039597 J/kg and coordinates 1e5 m; BF16 loses 0.037 K/step entirely and fails phase fraction (sf err 5.74e-3), rune field (0.85 K), diffusion (7.2%); INT16/unbounded INT32 overflow; per-step quantization 0.1/0.01 fail weak heat/contact/field exact budgets.",
+      "evidence": ["evidence/e1-weak-heat.json", "evidence/e2-phase.json", "evidence/e3-rune.json", "evidence/e4-contact-diffusion.json", "evidence/e9-domain.json"],
+      "next": "use only bounded fixed-point/quantized candidates with explicit overflow refusal + residual, per PRECISION-MATRIX.csv."
+    },
+    {
+      "id": "BLK-MODEL-ERROR-ATTRIBUTION",
+      "status": "RECORDED_NOT_MASKED",
+      "summary": "E4 contact FP64-vs-analytic error 0.0223 K is explicit-Euler dt model error above the frozen 1e-3 analytic budget; not fixed/tuned and not attributed to precision. Pressure/EOS/pV work and fracture/plasticity constitutive laws are outside scope.",
+      "evidence": ["evidence/e4-contact-diffusion.json", "ERROR-BUDGET.md"],
+      "next": "separate integrator/model gate if needed; precision work uses same-dt FP64 reference for precision component."
+    }
+  ]
+}

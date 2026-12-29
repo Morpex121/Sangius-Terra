@@ -1,0 +1,289 @@
+{
+  "status": "PASS",
+  "gate": "SPF-SPH-REFERENCE-1",
+  "scope": "REFERENCE_BENCHMARK_ONLY",
+  "production_sph_stepping": "OFF",
+  "code_changes_to_production_sph": false,
+  "clears_blockers": [],
+  "blockers_preserved": [
+    "SPH-PRESSURE-SI-1",
+    "SPH-PRESSURE-ENERGY-1",
+    "SPH-CFL-INSUFFICIENT",
+    "SPH-RESOLUTION-CONSISTENCY-1",
+    "LakeSleepReturnsMass",
+    "SphLedgerThawLatticeStep",
+    "SphSleepFullPath"
+  ],
+  "case_count": 8,
+  "passed": 8,
+  "failed": 0,
+  "cases": [
+    {
+      "status": "PASS",
+      "checks": {
+        "force_antisymmetry": true,
+        "momentum_conserved": true,
+        "angular_momentum_zero": true,
+        "dt_error_decreases": true,
+        "finest_position_error_below_tolerance": true,
+        "energy_residual_bounded": true
+      },
+      "metrics": {
+        "position_error_by_dt_m": {
+          "0.004": 3.7605945723759304e-07,
+          "0.002": 9.234805347160813e-08,
+          "0.001": 2.3076704779717572e-08
+        },
+        "convergence_ratio": 16.29606396698877,
+        "max_force_antisymmetry_N": 0.0,
+        "max_momentum_kg_m_s": 3.608224830031759e-16,
+        "max_energy_residual_J": 2.7096346082874923e-05,
+        "exact_x1_m": 0.023955761081119534,
+        "exact_x2_m": 0.10402949261258697,
+        "compressed": false
+      },
+      "oracle": "closed_form_reduced_mass_harmonic",
+      "id": "two_particle_interaction",
+      "name": "Two-particle pair force: antisymmetry, momentum/angular-momentum conservation, analytic dt convergence",
+      "scope": "analytic two-body harmonic pair reference; not a production SPH kernel",
+      "production_sph_stepping": false
+    },
+    {
+      "status": "PASS",
+      "checks": {
+        "mass_exact": true,
+        "zero_net_force_by_symmetry": true,
+        "rest_density_match": true,
+        "pair_force_antisymmetry": true,
+        "zero_total_momentum": true
+      },
+      "metrics": {
+        "particle_count": 64,
+        "mass_total_kg": 0.5120000000000001,
+        "density_kg_m3": 1000.0000000000001,
+        "max_net_force_N": 5.10702591327572e-15,
+        "pair_antisymmetry_residual_N": 0.0,
+        "total_momentum_kg_m_s": 0.0
+      },
+      "oracle": "periodic_inversion_symmetry_and_mass_sum",
+      "id": "uniform_lattice",
+      "name": "Uniform periodic 3D lattice: rest density/mass, zero net force by symmetry, zero momentum",
+      "scope": "periodic simple cubic lattice symmetry benchmark",
+      "production_sph_stepping": false
+    },
+    {
+      "status": "PASS",
+      "checks": {
+        "initial_potential_energy_positive": true,
+        "energy_drift_finest_bounded": true,
+        "pressure_work_identity_bounded": true,
+        "rk4_state_error_decreases": true,
+        "finest_state_error_bounded": true
+      },
+      "metrics": {
+        "initial_internal_energy_J": 0.03999999999999985,
+        "initial_kinetic_energy_J": 0.0,
+        "exact_total_energy_J": 0.03999999999999985,
+        "max_energy_drift_by_dt_J": {
+          "0.001": 1.053988205623052e-05,
+          "0.0005": 2.635037226798864e-06,
+          "0.00025": 6.588193737847026e-07
+        },
+        "pressure_work_residual_by_dt_J": {
+          "0.001": 6.745851609930853e-06,
+          "0.0005": 1.6867641466980499e-06,
+          "0.00025": 4.217098654203666e-07
+        },
+        "rk4_state_error_by_dt_m": {
+          "0.001": 5.509013987214928e-07,
+          "0.0005": 1.3772012102952758e-07,
+          "0.00025": 3.4429703477112383e-08
+        },
+        "oracle_rk4_dt_s": 2e-05,
+        "final_kinetic_energy_J": 0.0265942501292666,
+        "final_internal_energy_J": 0.013405328160867827
+      },
+      "oracle": "closed_form_potential_energy_plus_independent_rk4_reference",
+      "id": "compressed_lattice",
+      "name": "Compressed 1D spring lattice between fixed walls: pressure-work / kinetic / internal energy balance and dt->0 convergence",
+      "scope": "1D nearest-neighbor harmonic chain invariant; not Tait/SPH production code",
+      "production_sph_stepping": false
+    },
+    {
+      "status": "PASS",
+      "checks": {
+        "all_densities_finite": true,
+        "densities_within_sanity_band": true,
+        "interface_density_continuity": true,
+        "interface_pressure_sanity_bound": true,
+        "pair_force_antisymmetry": true
+      },
+      "metrics": {
+        "particle_count": 2366,
+        "densities_kg_m3": {
+          "left_interface": 1047.0368808030203,
+          "right_interface": 1000.6476984294517
+        },
+        "density_over_rho0": [
+          1.0470368808030204,
+          1.0006476984294517
+        ],
+        "pressures_Pa": {
+          "left_interface": 759.0771999012418,
+          "right_interface": 9.085416601644525
+        },
+        "interface_density_jump_over_rho0": 0.04638918237356859,
+        "interface_pressure_diff_over_scale": 0.37499589164979863,
+        "pair_force_antisymmetry_residual_N": 0.0
+      },
+      "oracle": "normalized_gaussian_kernel_sum_and_tait_eos",
+      "id": "mixed_resolution_interface",
+      "name": "Mixed-resolution interface: normalized kernel density sanity, finite pressure, pair-force antisymmetry",
+      "scope": "Gaussian 3D kernel interface sanity check; not variable-h SPH production validation",
+      "production_sph_stepping": false
+    },
+    {
+      "status": "PASS",
+      "checks": {
+        "force_antisymmetry": true,
+        "momentum_conserved": true,
+        "angular_momentum_zero": true,
+        "dt_error_decreases": true,
+        "finest_position_error_below_tolerance": true,
+        "energy_residual_bounded": true
+      },
+      "metrics": {
+        "position_error_by_dt_m": {
+          "0.004": 1.1779801109296911e-06,
+          "0.002": 2.9446481381208145e-07,
+          "0.001": 7.361431540037211e-08
+        },
+        "convergence_ratio": 16.00205210797541,
+        "max_force_antisymmetry_N": 0.0,
+        "max_momentum_kg_m_s": 1.942890293094024e-16,
+        "max_energy_residual_J": 6.666664492397528e-06,
+        "exact_x1_m": -0.015026312413750298,
+        "exact_x2_m": 0.09001754160916688,
+        "compressed": true
+      },
+      "oracle": "closed_form_reduced_mass_harmonic",
+      "id": "free_expansion",
+      "name": "Free expansion of an isolated compressed pair: no external work, momentum conserved, analytic energy conservation",
+      "scope": "two-body analytic free expansion reference",
+      "production_sph_stepping": false
+    },
+    {
+      "status": "PASS",
+      "checks": {
+        "pressure_matches_analytic": true,
+        "layer_force_balance": true,
+        "mid_depth_sample_present": true
+      },
+      "metrics": {
+        "layers": 100,
+        "dz_m": 0.01,
+        "max_pressure_relative_residual": 7.870472300606948e-16,
+        "max_layer_force_residual_N": 8.813572094368283e-11,
+        "mid_depth": {
+          "depth_m": 0.5,
+          "pressure_Pa": 106228.32500000004,
+          "exact_pressure_Pa": 106228.325
+        }
+      },
+      "oracle": "analytic_p0_plus_rho_g_h_and_layer_force_balance",
+      "id": "hydrostatic_column",
+      "name": "Hydrostatic column: analytic p(z)=p0+rho*g*h against discrete layer force balance",
+      "scope": "1D hydrostatic analytic column balance; not a particle solver",
+      "production_sph_stepping": false
+    },
+    {
+      "status": "PASS",
+      "checks": {
+        "mass_count_exact": true,
+        "no_floor_penetration": true,
+        "energy_drift_finest_bounded": true,
+        "event_aware_matches_analytic_oracle": true,
+        "all_dt_schedules_evaluated": true,
+        "finite_bounce_states": true
+      },
+      "metrics": {
+        "particle_count": 20,
+        "mass_total_kg": 20.0,
+        "initial_total_energy_J": 102.969825,
+        "energy_residual_by_dt_J": {
+          "0.005": 9.947598300641403e-14,
+          "0.0025": 8.526512829121202e-14,
+          "0.00125": 8.526512829121202e-14
+        },
+        "position_error_by_dt_m": {
+          "0.005": 6.661338147750939e-16,
+          "0.0025": 4.440892098500626e-16,
+          "0.00125": 6.106226635438361e-16
+        },
+        "min_z_by_dt_m": {
+          "0.005": 0.000966750000000009,
+          "0.0025": 0.0004318567187499161,
+          "0.00125": 0.00026603307027156606
+        },
+        "analytic_wall_impulse_N_s": 4.781520463739216,
+        "sample_final_z_m": [
+          0.036760781226791134,
+          0.009817663334091292,
+          0.03967518750000003
+        ]
+      },
+      "oracle": "event_driven_exact_1d_gravity_elastic_floor",
+      "id": "dam_break",
+      "name": "Reduced 1D dam-break vertical column: mass/energy budget, hard-floor no-penetration, analytic bounce trajectory convergence",
+      "scope": "1D vertical ballistic column invariant benchmark; full 2D dam-break reference dataset is NOT claimed",
+      "production_sph_stepping": false
+    },
+    {
+      "status": "PASS",
+      "checks": {
+        "contact_time_positive": true,
+        "no_penetration_and_impulses": true,
+        "elastic_case_present": true,
+        "inelastic_case_present": true
+      },
+      "metrics": {
+        "contact_time_s": 0.16666666666666666,
+        "pre_contact_z_m": 0.0,
+        "pre_contact_velocity_m_s": -3.0,
+        "cases": [
+          {
+            "restitution": 1.0,
+            "particle_impulse_N_s": 12.0,
+            "wall_impulse_N_s": -12.0,
+            "velocity_after_m_s": 3.0,
+            "kinetic_before_J": 9.0,
+            "kinetic_after_J": 9.0,
+            "dissipated_j_note": 0.0,
+            "ledger_residual_J": 0.0,
+            "momentum_balance_residual_kg_m_s": 0.0,
+            "pass": true
+          },
+          {
+            "restitution": 0.5,
+            "particle_impulse_N_s": 9.0,
+            "wall_impulse_N_s": -9.0,
+            "velocity_after_m_s": 1.5,
+            "kinetic_before_J": 9.0,
+            "kinetic_after_J": 2.25,
+            "dissipated_j_note": 6.75,
+            "ledger_residual_J": 0.0,
+            "momentum_balance_residual_kg_m_s": 0.0,
+            "pass": true
+          }
+        ]
+      },
+      "oracle": "analytic_impulse_momentum_and_work_energy",
+      "id": "solid_boundary_contact",
+      "name": "Solid boundary contact: no-penetration, impulse transfer, momentum conservation, elastic/inelastic work-energy accounting",
+      "scope": "analytic single-contact wall benchmark, restitution e=1 and e=0.5; not a contact solver",
+      "production_sph_stepping": false
+    }
+  ],
+  "note": "Research/reference corpus only; reduced cases are explicitly scoped. No production SPH stepping, no Terra gate cleared, no assertion weakening.",
+  "generated_at_utc": "2026-12-16T12:07:13.831749+00:00"
+}

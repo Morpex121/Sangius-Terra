@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "interface_id": "spf-sar-fixture-thermal-bridge-1",
+  "authority": {
+    "spf_owns": [
+      "physical admissibility and predicates",
+      "matter identity and state revision",
+      "required physical support admission",
+      "physical resource caps (read-only to SAR)",
+      "transition preconditions and conservation/validity"
+    ],
+    "sar_owns": [
+      "planning and priority",
+      "budget envelope proposal",
+      "optional quality/preload scheduling within SPF predicates",
+      "queues and acknowledgement bookkeeping"
+    ],
+    "ue_chaos_owns": [
+      "native rigid/contact/collision/rendering execution",
+      "native sleep/wake and collision lifecycle"
+    ],
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "note": "Contract/fixture only. SPF thermal bridge is direct native API; no automatic physics actuator is granted to SAR. Residency policy remains SPF-owned and is not duplicated in SAR."
+  },
+  "validity_epoch": {
+    "epoch": "thermal-bridge-contract-v1",
+    "tick": 0,
+    "sequence": 1,
+    "state_revision": 0,
+    "note": "Fixture epoch; runtime callers must reject stale epochs/revisions."
+  },
+  "physical_operations": [
+    {
+      "id": "spf.thermal.lumped.apply_signed_energy",
+      "owner": "SPF",
+      "status": "IMPLEMENTED_NO_ACTUATOR",
+      "actuator_status": "DIRECT_API_ONLY",
+      "predicates": [
+        {"id": "material_data_present", "expression": "catalog_revision_matches && material_found", "required": true},
+        {"id": "finite_inputs", "expression": "finite(mass_kg) && mass_kg>0 && finite(T_K) && finite(energy_J)", "required": true},
+        {"id": "state_owner_spf", "expression": "authority.state_owner == SPF", "required": true}
+      ],
+      "hard_resource_caps": [
+        {"resource": "material_state_float32_domain", "value": 1.0, "unit": "lumped_material_state", "read_only_physical_cap": true}
+      ],
+      "estimated_cost": {"value": 0.05, "unit": "ms", "kind": "CPU", "status": "SYNTHETIC_ESTIMATE"},
+      "measured_cost": {"value": null, "unit": "ms", "kind": "CPU", "status": "NOT_MEASURED"},
+      "temporary_peak": {"value": 0.0, "unit": "bytes", "kind": "MEMORY", "status": "SYNTHETIC_ESTIMATE", "temporary_peak": true},
+      "locality": {"kind": "SINGLE_MATERIAL", "unit": "material_state", "count": 1, "ids": ["Water"]},
+      "validity_epoch": "material_revision:de595b56cc575e41d6549271fbfd3178204b9417:3400",
+      "transition_preconditions": ["catalog row/revision matches snapshot/material revision", "no partial state publication on error"],
+      "protected_state": ["matter_identity:Water", "enthalpy/phase/solid_fraction state revision"],
+      "protected_support": ["no physical support mutation by thermal API"]
+    },
+    {
+      "id": "spf.representation.residency_admission",
+      "owner": "SPF",
+      "status": "CONTRACT_AVAILABLE",
+      "actuator_status": "NONE",
+      "predicates": [
+        {"id": "mandatory_within_cap", "expression": "mandatory_required_count <= hard_cap", "required": true},
+        {"id": "mandatory_never_aged", "expression": "aging_policy == OPTIONAL_PRELOAD_ONLY_NEVER_REQUIRED", "required": true}
+      ],
+      "hard_resource_caps": [
+        {"resource": "required_physical_support_chunks", "value": 40, "unit": "chunks", "read_only_physical_cap": true}
+      ],
+      "estimated_cost": {"value": 65.0, "unit": "us/tick", "kind": "CPU", "status": "MEASURED_STANDALONE"},
+      "measured_cost": {"value": null, "unit": "us/tick", "kind": "CPU", "status": "NOT_MEASURED_UE"},
+      "temporary_peak": {"value": 40, "unit": "chunks", "kind": "MEMORY", "status": "MEASURED_STANDALONE", "temporary_peak": true},
+      "locality": {"kind": "CELL_REGION", "unit": "cells", "count": 1, "ids": ["required_support_region"]},
+      "validity_epoch": "policy_epoch:SPF-REP-3D-RESEARCH",
+      "transition_preconditions": ["admit mandatory support first", "explicit refusal when mandatory exceeds cap", "no silent release"],
+      "protected_state": ["mandatory required support under active/dormant bodies"],
+      "protected_support": ["mandatory_required_cells_never_rotated_or_released"]
+    }
+  ],
+  "safe_adaptation_options": [
+    {
+      "option_id": "optional.preload.next_cell",
+      "operation_id": "spf.representation.residency_admission",
+      "scope": "OPTIONAL_PRELOAD",
+      "predicates": [
+        {"id": "mandatory_admitted", "expression": "protected_support.admission_status == ADMITTED", "required": true},
+        {"id": "optional_capacity", "expression": "optional_cells <= hard_cap - mandatory_required_count", "required": true}
+      ],
+      "hard_resource_caps": [
+        {"resource": "required_physical_support_chunks", "value": 40, "unit": "chunks", "read_only_physical_cap": true}
+      ],
+      "soft_target": "frame_p95_ms<=33.3",
+      "estimated_cost": {"value": 1.0, "unit": "us/call", "kind": "WORK_UNITS", "status": "MEASURED_STANDALONE"},
+      "measured_cost": {"value": null, "unit": "us/call", "kind": "WORK_UNITS", "status": "NOT_MEASURED_UE"},
+      "temporary_peak": {"value": 1, "unit": "cell", "kind": "MEMORY", "status": "MEASURED_STANDALONE", "temporary_peak": true},
+      "locality": {"kind": "CELL", "unit": "cells", "count": 1, "ids": ["optional_next_cell"]},
+      "validity_epoch": "policy_epoch:SPF-REP-3D-RESEARCH",
+      "transition_preconditions": ["optional only; never displaces mandatory support", "aging limited to optional/preload set"],
+      "protected_state": [],
+      "protected_support": ["mandatory_required_cells_unchanged"],
+      "automatic_actuator": false
+    }
+  ],
+  "hard_resource_caps": [
+    {"resource": "required_physical_support_chunks", "value": 40, "unit": "chunks", "read_only_physical_cap": true},
+    {"resource": "material_state_float32_domain", "value": 1.0, "unit": "lumped_material_state", "read_only_physical_cap": true}
+  ],
+  "soft_targets": [
+    {"resource": "frame_p95", "value": 33.3, "unit": "ms", "source": "SAR_BUDGET_OFFER"}
+  ],
+  "protected_state": {
+    "matter_identities": ["Water", "Copper"],
+    "state_revision": 0,
+    "ownership": "SPF_OR_SOLVER",
+    "immune_to_sar_mutation": true
+  },
+  "protected_support": {
+    "mandatory_required_count": 20,
+    "hard_cap": 40,
+    "admission_status": "ADMITTED",
+    "reason": "MANDATORY_ADMITTED_FIRST",
+    "unsatisfied_required": [],
+    "aging_policy": "OPTIONAL_PRELOAD_ONLY_NEVER_REQUIRED",
+    "support_owner": "SPF_OR_UNREAL_REQUIRED_SUPPORT"
+  },
+  "transition_preconditions": {
+    "no_automatic_actuator": true,
+    "required_support_never_rotated": true,
+    "mandatory_over_cap_policy": "REFUSE_EXPLICITLY_REPORT_ALL_REQUIRED_UNSATISFIED",
+    "thermal_bridge_snapshot_restore_preconditions": ["checksum_valid", "material_revision_current", "state_inversion_consistent"]
+  },
+  "decision": {
+    "status": "ACCEPTED",
+    "accepted_options": ["optional.preload.next_cell"],
+    "refused_options": [],
+    "pending_options": [],
+    "unresolved_options": [],
+    "reasons": ["mandatory support admitted first within hard cap; optional preload fits remaining capacity"],
+    "physical_caps_modified": false,
+    "protected_support_released": false
+  }
+}

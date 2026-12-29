@@ -1,0 +1,135 @@
+{
+  "gate": "WORLD-SIMULATION-RD-1",
+  "candidate_status": "OFFLINE_HANDOFF_REVIEW_RECORDED_OWNER_PENDING",
+  "production_acceptance": false,
+  "owner_acceptance": "PENDING",
+  "independent_review": "INDEPENDENT_READ_ONLY_REVIEW_ACCEPT_WITH_NOTES",
+  "independent_reviewed_sha": "1a225ea3bae2335f4f7e0b722c2390ed3c94b049",
+  "independent_review_evidence": "evidence/independent-review.md",
+  "independent_review_session": "ses_d5843181bffe7SSxFrrVzTEYsK",
+  "baseline_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/world-simulation-rd-1",
+  "gate_commits": {
+    "gate_a": "0a6bf9469ac04f49a3440d5d685a1c3ae200cd74",
+    "gate_b_spec_frozen": "9e10031c197cb0784af030167d4c16214d9153af",
+    "gate_c_d_prototype_evidence": "59df0375075059a89ab79d4fc8423ac988c6e2bc"
+  },
+  "gates": {
+    "A": {
+      "status": "PASS",
+      "scope": "offline primary sources, baseline, licenses",
+      "evidence": ["GATE-A.md", "evidence/gate-a-sources.json", "LICENSE_MATRIX.md"],
+      "notes": "Cataclysm-DDA commit-pinned SOURCE_VERIFIED (CC BY-SA 3.0, no code copied); DF/Rain World/Qud/Kenshi DOCUMENTED official pages, closed internals UNKNOWN."
+    },
+    "B": {
+      "status": "PASS",
+      "scope": "spec frozen before implementation and before any experiment result",
+      "evidence": ["SPEC.json", "GATE-B.md"],
+      "frozen_commit": "9e10031c197cb0784af030167d4c16214d9153af",
+      "change_log_entries": 0,
+      "notes": "Criteria thresholds fixed; no post-hoc edits."
+    },
+    "C": {
+      "status": "PASS",
+      "scope": "offline Python CPU experiments only",
+      "evidence": ["GATE-C.md", "tests/", "prototype/worldsim/", "evidence/raw/", "evidence/raw/run_summary.json", "evidence/tests.log", "evidence/run-all.log"],
+      "tests": "33 unittest tests OK; run_all exit_code=0 twice; reproducibility digest e09bfd0a61cc95b92ae47831322fcc5abe3869b129f7040335dc90dededfbf41 identical",
+      "ue_gpu": "NOT_RUN",
+      "notes": "No UE/UBT/GPU/Monolith; timings are Python CPU, not UE frame budget."
+    },
+    "D": {
+      "status": "PARTIAL",
+      "scope": "architecture mapping, real interface study, minimal PROPOSED adapters; no production integration",
+      "evidence": ["GATE-D.md", "SOURCE_MAP.md"],
+      "notes": "Existing interfaces SOURCE_VERIFIED; proposed seams explicitly PROPOSED; WMS/WGS/ARS/SAR scoped statuses preserved; blockers WS-B1..B10 open."
+    },
+    "E": {
+      "status": "PASS",
+      "scope": "offline handoff package complete; manifest binds raw bytes; independent read-only review recorded with notes resolved docs-only; owner acceptance remains separate PENDING",
+      "evidence": ["REPORT.md", "SOURCE_MAP.md", "LICENSE_MATRIX.md", "SPEC.json", "scripts/run_all", "tests/", "evidence/raw/", "ACCEPTANCE_MATRIX.json", "OPEN_BLOCKERS.json", "INTEGRATION_HANDOFF.md", "manifest.json", "evidence/independent-review.md"],
+      "notes": "Not self-accepted: independent session review verdict INDEPENDENT_READ_ONLY_REVIEW_ACCEPT_WITH_NOTES on SHA 1a225ea3; production acceptance false, owner acceptance PENDING."
+    }
+  },
+  "special_task_coverage": {
+    "deterministic_seed_worldgen": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_worldgen.py", "prototype/worldsim/worldgen.py", "evidence/raw/worldgen.json"],
+      "measured": "4 seeds -> 4 distinct hashes; 3 chunk-order permutations match base 35bd6ea1007e25926b9123a821ddc8f5; common-point heights bitwise equal across 256/128/64/32 m; seed 1337: 848 chunks, 8 settlements, 40 history events."
+    },
+    "event_journal_snapshot_replay": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_events.py", "prototype/worldsim/events.py", "evidence/raw/events.json"],
+      "measured": "snapshot@seq2+tail hash 2a09b5f89f5689456e42ddf3e3091779 == full replay; duplicate append duplicate_noop; duplicate apply no-op; conflict/out-of-order/tamper rejected."
+    },
+    "region_save_load_moving_object": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_region.py", "prototype/worldsim/region.py", "evidence/raw/region.json"],
+      "measured": "boundary crossing once at t=2.5 s; final hash 71a3cd10d30e86fff8165bf1a77def94 identical for splits 0.1/1.0/2.4/2.5/2.6/5.0; cargo 50 kg conserved; unload/reload no duplication."
+    },
+    "active_remote_no_double_count": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_economy.py::test_transition_no_double_count", "prototype/worldsim/economy.py", "evidence/raw/economy.json"],
+      "measured": "20 mixed schedules; clock error 0.0 s; ledger residual 1.59e-16; state error 1.16e-5 <= 1e-3; mutant transition_double_tick fails targeted test."
+    },
+    "autonomous_agents_bounded_budget": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_agents.py", "prototype/worldsim/agents.py", "evidence/raw/agents.json"],
+      "measured": "max AP/day 24; max decisions/frame 32; food ledger residual 0; event-driven N=1600 steps 222058 = 1.61% of full_tick(N=1600,dt=10) checks."
+    },
+    "production_network_stocks_sources_sinks": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_economy.py", "prototype/worldsim/economy.py", "evidence/raw/economy.json"],
+      "measured": "event-driven 4 steps, residual 0, min stock 0, final flour 43200 kg; explicit sources grain_field, sinks bran_waste/bread_ration_sink, processes mill/bakery."
+    },
+    "causal_local_deficit_chain": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_economy.py::test_causal_deficit_trace", "evidence/raw/economy.json"],
+      "measured": "root grain_field; path [bread_ration_sink,bakery,mill,grain_field]; sink deficit 32400 kg; converted grain 43200 kg; start 207360 s; observed source shortfall 51840 kg."
+    },
+    "crash_interrupted_write_test_store": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_store.py", "prototype/worldsim/store.py", "evidence/raw/store.json"],
+      "measured": "6 crash points x 5 trials = 30/30 ok; corrupt latest without prev -> StoreCorrupt; with prev -> fallback A; separate OS temp store only."
+    },
+    "full_tick_vs_event_vs_aggregated": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["evidence/raw/economy.json", "evidence/raw/agents.json", "GATE-C.md"],
+      "measured": "economy full tick error 6.58e-3..1.83e-6 monotone decreasing, event-driven 4 steps exact; aggregated 1h/6h/1d error 6.58e-3/3.95e-2/0.158; agent full tick error 0 at dt 60/10/1."
+    },
+    "stable_ids_idempotency_duplicates_load_order_migration": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_events.py", "tests/test_region.py", "prototype/worldsim/canonical.py", "prototype/worldsim/events.py"],
+      "measured": "stable IDs pure from namespace+key; duplicate/conflict/out-of-order checks; v1->v2 migration preserves IDs/quantities and is idempotent; load order does not change state hash."
+    },
+    "compare_WMS_WGS_ARS_SAR_scoped": {
+      "status": "PASS_DESIGN_ONLY",
+      "evidence": ["GATE-D.md"],
+      "measured": "Scoped lifecycle statuses preserved: WMS R2 standalone scoped only; WGS offline TEST_ONLY candidate; ARS render-only shadow; SAR proposal-only. Not extended to global PASS."
+    },
+    "life_death_empires_aggregated_no_fixed_winner": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_society.py", "prototype/worldsim/society.py", "evidence/raw/society.json"],
+      "measured": "32 seeds x 3650 days; Life 8 collapse/22 stagnant/2 thrive; Death 20/10/2; ledger residual <= 8.3e-15; op_count 14600 independent of population 1e5 vs 1e8; p50 0.163 vs 0.181 s."
+    },
+    "physical_truth_vs_aggregated_social_estimates": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_society.py::test_physical_truth_separate_from_social_estimates", "evidence/raw/society.json"],
+      "measured": "With policy_feedback=False, social weight x2.5 changes estimates but physical hash identical; with feedback transfers explicit, ledger residuals 1.48e-15/2.68e-15; physical state keys separate from ESTIMATE keys."
+    },
+    "negative_and_mutation_tests": {
+      "status": "PASS_OFFLINE",
+      "evidence": ["tests/test_mutations.py", "evidence/raw/mutations.json", "prototype/worldsim/faults.py"],
+      "measured": "11/11 mutants break targeted invariant tests (10 required + causal root mutant)."
+    }
+  },
+  "acceptance_gates_summary": {
+    "offline_tests_passed": true,
+    "offline_benchmark_all_ok": true,
+    "reproducibility_digest_identical_two_runs": true,
+    "manifest_hash_verification": "PASS (verify_manifest.py: 51/51 files, 0 bad/unlisted/missing; independent recomputation of git_blob_sha1 and sha256)",
+    "manifest_verified_at_candidate": true,
+    "production_source_diff_zero": true,
+    "no_merge_push": true,
+    "owner_acceptance": false
+  }
+}

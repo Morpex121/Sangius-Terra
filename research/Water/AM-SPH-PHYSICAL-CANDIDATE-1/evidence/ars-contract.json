@@ -1,0 +1,176 @@
+{
+  "gate": "AM-SPH-PHYSICAL-CANDIDATE-1/ARS-CONTRACT",
+  "classification": "CONTRACT_PROPOSAL_ONLY",
+  "schema": "contracts/ars_water_visual_snapshot.v1.schema.json",
+  "tests": {
+    "valid_liquid": {
+      "pass": true,
+      "detail": {
+        "schema": [],
+        "semantic": []
+      }
+    },
+    "valid_solid_ice": {
+      "pass": true,
+      "detail": {
+        "schema": [],
+        "semantic": []
+      }
+    },
+    "valid_tombstone": {
+      "pass": true,
+      "detail": {
+        "schema": [],
+        "semantic": []
+      }
+    },
+    "invalid_extra_physical_field": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "semantic": []
+      }
+    },
+    "invalid_entity_mass_field": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "semantic": []
+      }
+    },
+    "invalid_bad_id": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "semantic": []
+      }
+    },
+    "invalid_bad_collision_intent": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "semantic": []
+      }
+    },
+    "invalid_negative_extent": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "semantic": []
+      }
+    },
+    "invalid_duplicate_entity": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 0,
+        "semantic": [
+          "DUPLICATE_ENTITY_ID"
+        ]
+      }
+    },
+    "invalid_entity_and_tombstone": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 0,
+        "semantic": [
+          "ENTITY_AND_TOMBSTONE_CONFLICT"
+        ]
+      }
+    },
+    "invalid_wrong_authority": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "semantic": []
+      }
+    },
+    "invalid_actuator_granted": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "semantic": []
+      }
+    },
+    "apply_liquid": {
+      "pass": true,
+      "detail": {
+        "status": "APPLIED",
+        "invalidated": [],
+        "entities": [
+          "water:lake_01:surface:root"
+        ]
+      }
+    },
+    "stale_sequence_refused": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "STALE_SNAPSHOT_SEQUENCE"
+      }
+    },
+    "revision_change_invalidates_old_visual": {
+      "pass": true,
+      "detail": {
+        "status": "APPLIED",
+        "invalidated": [
+          "water:lake_01:surface:root"
+        ],
+        "entities": [
+          "water:lake_01:surface:root"
+        ]
+      }
+    },
+    "stale_async_rejected_current_accepted": {
+      "pass": true,
+      "detail": {
+        "old": {
+          "status": "REJECTED_STALE_TOKEN"
+        },
+        "new": {
+          "status": "ACCEPTED_VISUAL"
+        }
+      }
+    },
+    "unload_visual_keeps_entity": {
+      "pass": true,
+      "detail": {
+        "status": "APPLIED",
+        "invalidated": [
+          "water:lake_01:surface:root"
+        ],
+        "entities": [
+          "water:lake_01:ice_cell:12_34",
+          "water:lake_01:surface:root"
+        ]
+      }
+    },
+    "tombstone_prevents_resurrection": {
+      "pass": true,
+      "detail": {
+        "apply_tomb": {
+          "status": "APPLIED",
+          "invalidated": [
+            "water:lake_01:surface:root"
+          ],
+          "entities": [
+            "water:lake_01:surface:root"
+          ]
+        },
+        "resurrect": {
+          "status": "APPLIED",
+          "invalidated": [],
+          "entities": [
+            "water:lake_01:surface:root"
+          ]
+        }
+      }
+    },
+    "read_only_no_physics_mutation": {
+      "pass": true,
+      "detail": {
+        "mutation_counter": 0
+      }
+    }
+  },
+  "all_pass": true
+}

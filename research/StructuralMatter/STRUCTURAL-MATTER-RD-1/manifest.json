@@ -1,0 +1,498 @@
+{
+ "schema": "structural-matter-rd-1.manifest.v1",
+ "title": "STRUCTURAL-MATTER-RD-1",
+ "generated_utc": "2026-12-19T18:09:03.113188+00:00",
+ "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+ "branch": "terralab/structural-matter-rd-1",
+ "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Structural-Matter-RD-1",
+ "final_sha_content": "58eee1ced2e8e60ff0644593f9c0469d9caffc50",
+ "manifest_commit_note": "manifest.json is committed in a docs-only commit on top of final_sha_content; its hash is reported in the final handoff (a commit cannot contain its own hash)",
+ "production_diff_files_base_to_final": [],
+ "worktree_dirty_at_manifest": false,
+ "seed": 20261219,
+ "environment": {
+  "platform": "Windows-10-10.0.19045-SP0",
+  "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "cpu_physical": 4,
+  "cpu_logical": 8,
+  "ram_total_gb": 31.827503204345703,
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.5.2",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "psutil": "7.2.2",
+  "target_machine": "RTX 3060 Laptop 6GB / i5 10gen / 32GB (CPU/RAM match dev machine)",
+  "gpu": "NOT_RUN",
+  "ue": "NOT_RUN",
+  "rhi": "NOT_RUN"
+ },
+ "commands": [
+  {
+   "cmd": "python tools/run_all.py",
+   "cwd": "Game/docs/STRUCTURAL-MATTER-RD-1",
+   "exit_code": 0,
+   "wall_s": 44.861489999922924,
+   "gate_wall_s": {
+    "C1": 0.12003509991336614,
+    "C2": 29.496516099898145,
+    "C3": 0.0701258999761194,
+    "C4": 0.09134040004573762,
+    "C5": 0.014210799941793084,
+    "C6": 6.334596999920905,
+    "D": 0.09999839996453375,
+    "G": 5.953073600074276
+   },
+   "log": "results/run_log.txt"
+  },
+  {
+   "cmd": "python tests/test_oracles.py",
+   "cwd": "Game/docs/STRUCTURAL-MATTER-RD-1",
+   "exit_code": 0,
+   "result": "6/6 PASS/CAUGHT",
+   "output": "results/mutations.json"
+  }
+ ],
+ "gate_statuses": {
+  "C1": {
+   "C1a_uniaxial": "PASS",
+   "C1b_cantilever_tets_V1": "FAIL",
+   "C1b_cantilever_beam_V2": "PASS",
+   "C1c_mesh_convergence": "PASS"
+  },
+  "C2": {
+   "C2a_J2_unload": "PASS",
+   "C2b_brittle_vs_ductile": "PASS",
+   "C2c_fracture_energy_discretization": "PASS"
+  },
+  "C3": {
+   "C3a_three_supports": "PASS",
+   "C3b_remove_middle_support": "PASS",
+   "C3c_negative_control": "PASS",
+   "C3d_cascade": "PASS"
+  },
+  "C4": {
+   "C4a_free_expansion": "PASS",
+   "C4b_constrained_bar": "PASS",
+   "C4c_fully_constrained": "PASS",
+   "C4d_linear_gradient_fixed": "PASS",
+   "C4e_thermal_shock": "PASS",
+   "C4_phase_and_water": "BLOCKED"
+  },
+  "C5": {
+   "C5a_headon_restitution": "PASS",
+   "C5b_angular_friction": "PASS",
+   "C5c_fall_bounce_recontact": "PASS",
+   "C5d_highspeed_TOI": "PASS",
+   "C5e_impulse_energy_identity": "PASS"
+  },
+  "C6": {
+   "C6a_anisotropic_wood": "PASS",
+   "C6b_rock_cavity": "BLOCKED"
+  },
+  "D": {
+   "D1_coarsen_refine_invariants": "PASS",
+   "D2_no_strength_restore": "PASS",
+   "D3_load_coarsen_refine_fracture": "PASS",
+   "D4_repeated_transitions": "PASS"
+  },
+  "G": {
+   "G_fem_scaling": "PASS",
+   "G_pd_scaling": "PASS",
+   "G_contact_scaling": "PASS",
+   "G_adaptive_scaling": "PASS",
+   "G_gpu_ue_rhi": "NOT_RUN"
+  },
+  "mutations": {
+   "catalog_slice": "PASS",
+   "M1_wrong_units_or_density": "CAUGHT",
+   "M2_mass_loss": "CAUGHT",
+   "M3_missed_reaction": "CAUGHT",
+   "M4_energy_creation": "CAUGHT",
+   "M5_lost_damage_history": "CAUGHT"
+  },
+  "gate_summary": {
+   "C1": "PASS_WITH_V1_METHOD_FAIL_RECORDED",
+   "C2": "PASS",
+   "C3": "PASS",
+   "C4": "PASS_WITH_BLOCKED_PHASE_WATER",
+   "C5": "PASS",
+   "C6": "PARTIAL_ANISOTROPY_PASS_CAVITY_BLOCKED",
+   "A": "COMPLETED_METHOD_COMPARISON_NO_SINGLE_WINNER",
+   "B": "FROZEN_SPEC_V3_WITH_CHANGELOG",
+   "D": "PASS_SCOPED_1D_PLUS_2D_INVARIANTS",
+   "E": "PROPOSAL_READONLY_ONLY",
+   "F": "OFFLINE_ORACLES_AND_HANDOFF_ONLY",
+   "G": "CPU_SCALING_PASS_GPU_UE_RHI_NOT_RUN",
+   "REVIEW": "REVIEW_PENDING",
+   "UE_GPU_RHI": "NOT_RUN",
+   "PRODUCTION_INTEGRATION": "NOT_DONE"
+  }
+ },
+ "plots": [
+  "results/plots/c1_cantilever_convergence.png",
+  "results/plots/c2_stress_strain_and_gf.png",
+  "results/plots/c3_reactions_cascade.png",
+  "results/plots/c4_thermal_shock.png",
+  "results/plots/c5_bounce_heights.png",
+  "results/plots/g_scaling.png"
+ ],
+ "scope_and_limitations": [
+  "CPU-only offline research prototypes; no UE/UBT/Editor/Monolith/GPU runs; no lease requested",
+  "production code/configs/assets untouched; only Game/docs/STRUCTURAL-MATTER-RD-1 added",
+  "self-review only; independent read-only review required (REVIEW_PENDING)",
+  "no full destructibility/combat/production integration claim",
+  "C1b tetra V1 FAIL (bending locking) preserved; C4d V1 oracle error preserved with V3 oracle",
+  "C4 phase transitions/water-in-crack BLOCKED; C6b rock cavity BLOCKED; See OPEN-BLOCKERS.json",
+  "Gate D exactness only for 1D chain; 2D microstate reconstruction bounded not exact",
+  "WMS/ARS/SAR/SPH contracts not modified; proposal only in STRUCTURAL-MATTER-CONTRACT-CANDIDATE.md",
+  "No external repositories/worktrees modified; no merge/push performed"
+ ],
+ "open_blockers_file": "OPEN-BLOCKERS.json",
+ "artifacts": [
+  {
+   "path": "CODEX-HANDOFF.md",
+   "bytes": 7495,
+   "sha256": "cd79010aadfd0cb44b0250a22b9b000fc679e14b24b03c29765097ebd9c9263d"
+  },
+  {
+   "path": "METHOD-COMPARISON.md",
+   "bytes": 22020,
+   "sha256": "4d1b814c815d5d50cc6dd3629d8015e3a9d0dd16e93954f83548da34d8ea138b"
+  },
+  {
+   "path": "OPEN-BLOCKERS.json",
+   "bytes": 5934,
+   "sha256": "d476cdd357b34169d213786f5a7ca8ed4e05fed2327dd117e8c64ef4f4d2f5d2"
+  },
+  {
+   "path": "REPORT.md",
+   "bytes": 18589,
+   "sha256": "41752c8dd3eb6fbaf18ecd26b670ab3cb0ad4903bc0d5165540aa529407bfded"
+  },
+  {
+   "path": "results/all_results.json",
+   "bytes": 51646,
+   "sha256": "c8983e9062a9132370356363daa69205e367f50cbcf23007787c93d46b69b4f3"
+  },
+  {
+   "path": "results/C1a_uniaxial.json",
+   "bytes": 675,
+   "sha256": "b9a8abaee8411a0cb08b2cbedbedd6d5c26437b3b51abc4f88511941e93f051e"
+  },
+  {
+   "path": "results/C1b_cantilever_beam_V2.json",
+   "bytes": 1300,
+   "sha256": "901ed7208710990737258b22bc92a9845f2f1a36565acdc7fbcfc22a5a845d3c"
+  },
+  {
+   "path": "results/C1b_cantilever_tets_V1.json",
+   "bytes": 1382,
+   "sha256": "97324443d9b451b4b4c377469117738693452360b18c44d92951c390889c4294"
+  },
+  {
+   "path": "results/C1c_mesh_convergence.json",
+   "bytes": 465,
+   "sha256": "c38f3b731a880477c8f9b94e53c6c7d813e5df81f47c94da94e4d2170e9504e6"
+  },
+  {
+   "path": "results/C2a_J2_unload.json",
+   "bytes": 1014,
+   "sha256": "f026aaefcce3e60cc42117123f71fd994a09833944b0fca2fa975d66ee9fa886"
+  },
+  {
+   "path": "results/C2b_brittle_vs_ductile.json",
+   "bytes": 9896,
+   "sha256": "bfcc4208ee04bb6bf19506e4ca82ec4894ebe67eb67c1f3ea5f08ea1a06d245d"
+  },
+  {
+   "path": "results/C2c_fracture_energy_discretization.json",
+   "bytes": 1639,
+   "sha256": "cb8ab20d8af534cd64c9a8eba31d5b490932999a548e32b79eb94b71e325a08d"
+  },
+  {
+   "path": "results/c2c_gf.csv",
+   "bytes": 488,
+   "sha256": "4203311f4a81397e0b4cb7e9fcc1702d8de1cb6d62365e4db5d77547f05187f9"
+  },
+  {
+   "path": "results/c3_cascade_failures.csv",
+   "bytes": 148,
+   "sha256": "52bdb8c4481b64becf05c7044fb77404c48024998a07390cd1ddd7c1feb1c8b8"
+  },
+  {
+   "path": "results/C3a_three_supports.json",
+   "bytes": 806,
+   "sha256": "de3af7811ed8a5da1f2517cf3dfdfc6421aa07eb38539d4eadbfff477c67e246"
+  },
+  {
+   "path": "results/C3b_remove_middle_support.json",
+   "bytes": 648,
+   "sha256": "83d27cb1c0b14d501b7d85d3a3d077738eb0fbc358bc29b16c6ac982df743265"
+  },
+  {
+   "path": "results/C3c_negative_control.json",
+   "bytes": 3156,
+   "sha256": "b3d5a2d9a38d6fe00e9256dd3716e41300658cd3fb1f42fb0ff2157e23f740a0"
+  },
+  {
+   "path": "results/C3d_cascade.json",
+   "bytes": 901,
+   "sha256": "22cf6842993cf254c619cc7042c21f29af8c52493cee714fb5f3d3a47fa50988"
+  },
+  {
+   "path": "results/C4_phase_and_water.json",
+   "bytes": 278,
+   "sha256": "7cc285b272f593a6ad4adc493c3c63cdc83f84993cf377e92ba4e488eea82905"
+  },
+  {
+   "path": "results/C4a_free_expansion.json",
+   "bytes": 300,
+   "sha256": "f7e3736fda66df727335c4093a0ff31531a50ba29c37e9cdd564b1a79785e703"
+  },
+  {
+   "path": "results/C4b_constrained_bar.json",
+   "bytes": 409,
+   "sha256": "c2d12f14efcff1025a3323f355c20742e09d2ad394af637dab55b3faeab5d20b"
+  },
+  {
+   "path": "results/C4c_fully_constrained.json",
+   "bytes": 402,
+   "sha256": "df3a2e4aa5cafc1d9a23cd84abd02351449e2cc9f38c50abe829b6419b743688"
+  },
+  {
+   "path": "results/C4d_linear_gradient_fixed.json",
+   "bytes": 860,
+   "sha256": "042d6b9b983ed0b17edfbeb0b73532ad5b0fce820a0bf64586e88c5ff6fc0cd9"
+  },
+  {
+   "path": "results/C4e_thermal_shock.json",
+   "bytes": 2200,
+   "sha256": "5bb22b6f796dfc77be5ced4fdd0bb4990195b048f3a1cd0fc036cc9cce755051"
+  },
+  {
+   "path": "results/C5a_headon_restitution.json",
+   "bytes": 723,
+   "sha256": "bcb52f5da969f0a423926b280b1b69a46c68837f2905043be1d0a4398ae125d1"
+  },
+  {
+   "path": "results/C5b_angular_friction.json",
+   "bytes": 600,
+   "sha256": "56b6d50bb9532c23262b355448f9e75af4dcf21ac1e0749facd0068efd46bdde"
+  },
+  {
+   "path": "results/C5c_fall_bounce_recontact.json",
+   "bytes": 1944,
+   "sha256": "7c81c7581359717fd1bf786452d8a460f83336e5598474185f919738ea9b8dbd"
+  },
+  {
+   "path": "results/C5d_highspeed_TOI.json",
+   "bytes": 577,
+   "sha256": "b8c0902bceeaf99de7560910fae1f224f5378c7bdc8ce6924ab96d6976306df8"
+  },
+  {
+   "path": "results/C5e_impulse_energy_identity.json",
+   "bytes": 347,
+   "sha256": "7caea6660a3a164c365c837af0ee88fd026147989dbe08bd91981dccb74cae75"
+  },
+  {
+   "path": "results/C6a_anisotropic_wood.json",
+   "bytes": 701,
+   "sha256": "4f7232fe9cea20ffd99a085f87078c251be954032cdea6f07cb3cf38b28618ea"
+  },
+  {
+   "path": "results/C6b_rock_cavity.json",
+   "bytes": 2121,
+   "sha256": "81d71c2d696f1240bdd3be0a9f613544ddc02ece9418923825a4e74a67282c2f"
+  },
+  {
+   "path": "results/D1_coarsen_refine_invariants.json",
+   "bytes": 2138,
+   "sha256": "14975fdcbb5378081b5a89a63837555e16dfbd07d6a16bdccbfa65f45aefba73"
+  },
+  {
+   "path": "results/D2_no_strength_restore.json",
+   "bytes": 728,
+   "sha256": "791fc6571dca52e0c827d27e9a11c3591cba22d9efec4199cfb5b2d6f302aedc"
+  },
+  {
+   "path": "results/D3_load_coarsen_refine_fracture.json",
+   "bytes": 1250,
+   "sha256": "b01c29867acd1823ef2de5ac4bb77bf25306ae636960b4a94e726749e56c265c"
+  },
+  {
+   "path": "results/D4_repeated_transitions.json",
+   "bytes": 734,
+   "sha256": "a4991f10d16d18437598c56327071f4dafafcfe5baa5af86b4dcf6c7f645318e"
+  },
+  {
+   "path": "results/g_adaptive_scaling.csv",
+   "bytes": 543,
+   "sha256": "0d6def281106463c2fbacbb639fdc7a54b86e07b87377663329728326cc25dd7"
+  },
+  {
+   "path": "results/g_contact_scaling.csv",
+   "bytes": 781,
+   "sha256": "ac5992684efc447ad7027abf4de1b28f6f0178354d2e7d63fdabc25db02f2263"
+  },
+  {
+   "path": "results/g_fem_scaling.csv",
+   "bytes": 770,
+   "sha256": "f87919536a3afaaa97b6d715e24b692fea08313644c398ffa86cf890a66f40cd"
+  },
+  {
+   "path": "results/g_pd_scaling.csv",
+   "bytes": 825,
+   "sha256": "8db8d5cb6349967fe6978f2fa233b0879f1b945ea94722d339f34f2a5a7c43a8"
+  },
+  {
+   "path": "results/g_results.json",
+   "bytes": 8760,
+   "sha256": "5e9eeb3d9733e33b1d86c5d51c88943e5ab4e86608d219d1d37bf452ffe04016"
+  },
+  {
+   "path": "results/gate_C1.json",
+   "bytes": 4078,
+   "sha256": "479c30e2b3f58c258aeddd5983554029b6f5b924abdf52f7ecd4f546741d3d2f"
+  },
+  {
+   "path": "results/gate_C2.json",
+   "bytes": 13319,
+   "sha256": "4220c24fe6e886814f1581733f70a4ad12b031d6aca82be9e3cf5c2097a91860"
+  },
+  {
+   "path": "results/gate_C3.json",
+   "bytes": 5867,
+   "sha256": "9228887fe8a8386b2c56904c1ca030e5315b2f6f3353a6d172596a5a05684d12"
+  },
+  {
+   "path": "results/gate_C4.json",
+   "bytes": 4802,
+   "sha256": "ba7ed3572464e3afd7484a7860fdabeaa82b91cbdb81731742d6632814aa3446"
+  },
+  {
+   "path": "results/gate_C5.json",
+   "bytes": 4518,
+   "sha256": "30b655db5aa2cfa325ec1a6af4202bb6f8e71b245be853d3d0985f46488a8647"
+  },
+  {
+   "path": "results/gate_C6.json",
+   "bytes": 2988,
+   "sha256": "c4128d5fc9084524208bbbdbaf2f27c9492ae49a00a80d33adc8ae9f994bbbb4"
+  },
+  {
+   "path": "results/gate_D.json",
+   "bytes": 5166,
+   "sha256": "136a82251f070584529c5f6a04e4932514485fd26d0f83db5b817b5223ac9e46"
+  },
+  {
+   "path": "results/mutations.json",
+   "bytes": 1248,
+   "sha256": "468a86ed27c45aba94dfa0161646d0c92f525db86da33e28b9406744ebd005ed"
+  },
+  {
+   "path": "results/plots/c1_cantilever_convergence.png",
+   "bytes": 53681,
+   "sha256": "007173424e3642f72ac23c1beebebd444deb66e8181f8261c509fccc5a333277"
+  },
+  {
+   "path": "results/plots/c2_stress_strain_and_gf.png",
+   "bytes": 66498,
+   "sha256": "1b499ff7a4255c92f4fb3e144b2d8556711727515c162c824b24d9e7074bf720"
+  },
+  {
+   "path": "results/plots/c3_reactions_cascade.png",
+   "bytes": 45066,
+   "sha256": "91d70738b223645ff3909b7894e9b015e353d2ec3438df31df40563e4c68d00f"
+  },
+  {
+   "path": "results/plots/c4_thermal_shock.png",
+   "bytes": 32588,
+   "sha256": "d3ebe01e5d276ec7900c538f754598ab5e4cd747cef4fb4e6d0e9c13535ec6ec"
+  },
+  {
+   "path": "results/plots/c5_bounce_heights.png",
+   "bytes": 30646,
+   "sha256": "24ce572fc7575b10ba8d10d1dd491e4be42732678849b4810e073ae653559baa"
+  },
+  {
+   "path": "results/plots/g_scaling.png",
+   "bytes": 48257,
+   "sha256": "95e2d6a17be9e8c812cd92b172c8a24959ff0668f28b55d84f938f322a64aa40"
+  },
+  {
+   "path": "results/run_log.txt",
+   "bytes": 2796,
+   "sha256": "ab64814709d109d9b1ed004085f0991be7ed0e66a871fe0d4667771a1bc9c28b"
+  },
+  {
+   "path": "results/run_meta.json",
+   "bytes": 690,
+   "sha256": "5a5f6d1e9e0d39e7ad90ab95e6590d9097d7a639bf756823fb1e2245b43a6745"
+  },
+  {
+   "path": "results/summary.csv",
+   "bytes": 1005,
+   "sha256": "677576578ea6dba79dd84fcf14a189ca311d0cac7bd7a16fb2818c9cedcab2e1"
+  },
+  {
+   "path": "SPEC.md",
+   "bytes": 31842,
+   "sha256": "ee9e9ab82f3780c6754df9223004a835f4020272838b7766582336dfc4d65458"
+  },
+  {
+   "path": "src/structural_rd/__init__.py",
+   "bytes": 185,
+   "sha256": "aa6239d0f9013ba68bb6bb8d5d90ecfa133f173feb53e87d9a90a906519a35a6"
+  },
+  {
+   "path": "src/structural_rd/adaptive.py",
+   "bytes": 14049,
+   "sha256": "8273213500282782cb349a8837066fb83d9f70c0aa313cfd556e8853ef0d33ec"
+  },
+  {
+   "path": "src/structural_rd/catalog.py",
+   "bytes": 1604,
+   "sha256": "3d8286f6238e12165da2a4075ed325909836fee446a2e37ef96fd4e67076f0ba"
+  },
+  {
+   "path": "src/structural_rd/contact.py",
+   "bytes": 11721,
+   "sha256": "44078b13152bf3821c4bb93f067726fc8567228ad25a43f2d71d1036c779b7af"
+  },
+  {
+   "path": "src/structural_rd/experiments.py",
+   "bytes": 60615,
+   "sha256": "26da56e2a36fea565a34deab6c0098219634745cc2201bd6c4ab37121d8135f9"
+  },
+  {
+   "path": "src/structural_rd/fem.py",
+   "bytes": 21875,
+   "sha256": "f0f59cf7c2ddf9e7931c1be86ba19e8fff0742039cebbb2637a9d4b53b76d15b"
+  },
+  {
+   "path": "src/structural_rd/peridynamics.py",
+   "bytes": 19467,
+   "sha256": "a3dfb10612227afd2564ea633dc6f6433362a0b40dea51ffaf1efd0f71e24f2c"
+  },
+  {
+   "path": "STRUCTURAL-MATTER-CONTRACT-CANDIDATE.md",
+   "bytes": 17459,
+   "sha256": "83b3e1f929d3ffd7042a1acd2446f62abe67955abc6f2101e9f6df05a7b760f5"
+  },
+  {
+   "path": "tests/test_oracles.py",
+   "bytes": 9908,
+   "sha256": "6d8ffd22a61cdf1ff53949e5b2597226e5273a051ecfd9abd75dfc5af78fc2c3"
+  },
+  {
+   "path": "tools/gen_manifest.py",
+   "bytes": 6246,
+   "sha256": "71a4cedb40c18ea87ad47d76929a41ac62d3d491bfd01fff569e8dafd508075d"
+  },
+  {
+   "path": "tools/run_all.py",
+   "bytes": 10940,
+   "sha256": "9250f0e8ca8b97cf034897d877fe1f64bf99945043b4f4f176eaff40a1ca2a20"
+  }
+ ]
+}

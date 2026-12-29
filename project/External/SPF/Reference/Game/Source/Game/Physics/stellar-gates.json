@@ -1,0 +1,22 @@
+{
+  "status": "done",
+  "gates": {
+    "S1": {"status": "pass", "evidence": "Game.Runes.Physics.StellarRuntime Success run-20261123-002635: measured delta-v = amp*g*dt on a real Chaos scene (S1 reachable, F3-refuted claim corrected)."},
+    "S2": {"status": "pass", "evidence": "Game.Runes.Physics.StellarRuntime Success run-20261123-002635: no self-feedback, amplification/force stable across repeated ticks, Gravity.Z not written."},
+    "S3": {"status": "pass", "evidence": "Game.Runes.Physics.StellarRuntime Success run-20261123-002635: single temperature add; LightFlux pin CHANGED 500*dt^2 -> 500*dt per CANON 15.6 (test pinned the confirmed double-Dt defect, LOG-26)."},
+    "S4": {"status": "pass", "evidence": "Game.Runes.Physics.StellarRuntime Success run-20261123-002635: GeboCastCount +1 per single-Gebo cast."},
+    "S5": {"status": "pass", "evidence": "Game.Runes.Physics.StellarFullPath Success run-20261123-002635 (H1 added, was NOT covered): full chain None->HotGravity->Protostar->Star->BlackHole, amp>1 every phase, amp>BH_Gravity at collapse, dual-horizon contract."},
+    "SupernovaHasSource": {"status": "pass", "evidence": "Game.Runes.Physics.SupernovaHasSource Success run-20261123-002635: supernova heat via FMaterialProfile::AddHeatEnergy + per-source MagicInjectionJ ledger (tag 'Supernova') in RunePhysicsComponent.cpp TickStellarPhysics; no direct +50000K mutation (LOG-26/LOG-21)."},
+    "CapturedLeavesSolver": {"status": "pass", "evidence": "Game.Runes.Physics.CapturedLeavesSolver Success run-20261123-002635: capture UnregisterComponent+DestroyComponent+stop sim, mass written off into hole (CaptureWithinRadius). H1-fix root: BlackHole self-applied amp*g (~524) and fell ~1.4m out of its own horizon in fixture Chaos frame -> no capture; fix cancels BlackHole self-force (well is field source, CANON 8) in TickStellarPhysics. Capture core StellarPhysics.cpp unchanged. Asserts untouched."},
+    "TimeStopAtHorizon": {"status": "pass", "evidence": "Game.Runes.Physics.TimeStopAtHorizon Success run-20261123-002635: BlackHole TimeRate drains to exact 0 at horizon, CustomTimeDilation=0, pair-clock min=0 freezes exchange. H1-fix: same self-force root (hole fell leaving partner outside reach, broadphase candidates=0); self-force cancelled -> hole stays, pair caches. G clamp[0,2]+true-zero. Asserts untouched."},
+    "StarReachable": {"status": "pass", "evidence": "Game.Runes.Physics.StarReachable Success run-20261123-012631: amp(3-4 Gebo x5 rituals = 45-60 casts, res 400, mass 5400) > Stellar_Gravity(100) и < BH_Gravity(500); NotifyGeboRitual(5)=15 casts (chainLength x3). CastGain 0.25."},
+    "BlackHoleReachable": {"status": "pass", "evidence": "Game.Runes.Physics.BlackHoleReachable Success run-20261123-012631: amp(6-8 rituals = 90-120 casts, res 400, mass 5400) > BH_Gravity(500), mass > BH_MassKg(500); 4 rituals ещё не BH. Калибровка: звезда 3-4 ритуала, ЧД 6-8."},
+    "StellarRuntimeRegression": {"status": "pass", "evidence": "Game.Runes.Physics.StellarRuntime Success run-20261123-002635 after H1; LightFlux expectation deliberately changed 500*Step*Step -> 500*Step (old pin codified double-Dt defect, CANON 15.6/LOG-26). TimeRatePairClock also green run-20261123-002635."}
+  },
+  "evidence": {
+    "run_id": "run-20261123-002635",
+    "build_log": "C:/Temp/ue-runs/build-20261123-002635.log",
+    "test_log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261123-002635.log",
+    "note": "H1+H1-fix GREEN 6/6 (CapturedLeavesSolver/TimeStopAtHorizon/SupernovaHasSource/StellarFullPath/StellarRuntime/TimeRatePairClock). 6 LOG-26 defects fixed: (1) supernova AddHeatEnergy+MagicInjectionJ source tag; (2) capture unregister/destroy+mass to hole; (3) physical r_s=2GM/c^2 (PhysicalUnits) next to game MagicHorizonM, capture scale unchanged; (4) LightFlux double-Dt removed in production AND test pin (15.6); (5) StepBlackHoles spatial grid admission; (6) TimeStopAtHorizon via G true-zero + BlackHole self-force cancel. NOT touched (F3-refuted): S1 reachability claim, S5 tautology claim, Gravity.Z write-back, temperature double-Dt. H2 (CastGain 0.1->0.25, Gebo x5, granite feed 5400kg, StarReachable/BlackHoleReachable) pending; B.7 StellarThresholds consolidation before H2 tuning."
+  }
+}

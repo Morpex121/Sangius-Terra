@@ -1,0 +1,163 @@
+{
+  "registry": "Sangius Terra visual technology registry",
+  "updated": "2026-12-16",
+  "target": "RTX 3060 Laptop 6GB, UE 5.8.4, real D3D12 RHI, historical p95 <= 33.3 ms",
+  "entries": [
+    {
+      "name": "Selective post-process silhouette outline (SceneDepth + CustomDepth/Stencil gate)",
+      "source": "Unreal MaterialDomain MD_POST_PROCESS, MaterialExpressionSceneTexture (PPI_POST_PROCESS_INPUT0/SCENE_DEPTH/CUSTOM_DEPTH/CUSTOM_STENCIL), PostProcessVolume; project asset M_ST_CelPostProcess",
+      "availability": "available in UE 5.8.4; requires r.CustomDepth=3 for stencil (set in Game/Config/DefaultEngine.ini); verified in real RHI PIE",
+      "license": "engine built-in",
+      "existing_project": "TERRALAB-VISUAL-1 introduced the post-process; VISUAL-2 replaces global depth+luma edges with stencil-selective SceneDepth edges",
+      "practical_benefit": "clean controlled 1px contour on trunks, rocks and interactive targets; excludes grass, water, sky and unmarked props; no x-ray through grass/water",
+      "measured_cost": "see TERRALAB-VISUAL-2.md §4: after overview vs outline_off ablation (r.CustomDepth=0) and baseline comparison; included in after p95 table",
+      "limitations": "no normal-based crease; no terrain/water/grass outline; fixed 1px width; silhouette stair-step at 1510x924 without AA; stencil values 200..207 reserved (no other consumers in Source/Game)",
+      "status": "in_use_vertical_slice",
+      "next_step": "optional normal-edge/anti-aliased quality knob with A/B measurement; keep fallback PPV off/EdgeStrength=0"
+    },
+    {
+      "name": "Custom Depth / Stencil selective outline contract",
+      "source": "UPrimitiveComponent::SetRenderCustomDepth + SetCustomDepthStencilValue via TerraVisualContract.h; r.CustomDepth=3",
+      "availability": "available",
+      "license": "engine built-in",
+      "existing_project": "no production CustomDepth/Stencil consumers found in Source/Game audit 2026-12-16; 200..207 reserved",
+      "practical_benefit": "per-object outline inclusion without geometry changes",
+      "measured_cost": "custom-depth pass marks only TerraLab targets (3 trees + 3 minerals) plus preview fixture; no terrain chunk marking; included in after table and outline ablation",
+      "limitations": "render-only flags; no collision/query/physics mutation; terrain intentionally unmarked; cut pieces created later are not auto-marked",
+      "status": "in_use_vertical_slice",
+      "next_step": "extend marking to cut-piece roots only if visual acceptance asks for outlined debris"
+    },
+    {
+      "name": "Material zone edge blend via visual vertex color mask",
+      "source": "StTerrain::BuildZoneEdgeBlendColors (canonical zones.csv distance field) + vertex color R on ProceduralMeshComponent; shared border palette in M_ST_GroveMineral/M_ST_GroveMeadow custom HLSL",
+      "availability": "available; pure C++ + material graph, no new asset dependency",
+      "license": "project code",
+      "existing_project": "GEN-2j zone sections untouched; VISUAL-2 adds vertex-color presentation mask",
+      "practical_benefit": "softens the sawtooth Granite/Loam plateau boundary with a 4 m earth/moss transition without touching geometry, sections, collision, chunk hashes or MaterialId",
+      "measured_cost": "no extra MIDs/draw calls; per-chunk vertex color build runs once in ApplyChunkMesh; included in after perf (static and route walk)",
+      "limitations": "vertex-grid (2 m Near) limit: band shape still follows coarse triangles; not a geometric transition; border applies only to large terrain primitives (SizeCm > 900)",
+      "status": "in_use_vertical_slice",
+      "next_step": "TERRALAB-VISUAL-3: trim/decal strip or mesh clip for a truly geometric transition without physics identity change"
+    },
+    {
+      "name": "Parametric Grove material family + PREVIEW_ONLY state parameters",
+      "source": "Unreal MaterialEditingLibrary via tools/ue/terra_visual2_materials.py; M_ST_GroveMineral/M_ST_GroveMeadow + MI_ST_* and MI_PREVIEW_*",
+      "availability": "available; authored and compiled in UE 5.8.4",
+      "license": "engine built-in, project assets",
+      "existing_project": "existing UMaterialVisualResolver + MI_ST_<Id> family; VISUAL-1 Grove ramps retained",
+      "practical_benefit": "CutSurface/Damage/Oxidation scalar presentation hooks (default 0) and explicit preview MI assets without per-catalog hand materials; Tint/Roughness/Metallic readability preserved",
+      "measured_cost": "no extra draw calls; Preview MID only created when preview is explicitly requested and cleared on EndPlay",
+      "limitations": "CutSurface/Damage have no authoritative physics field; Oxidation is a preview control unless a caller passes authoritative OxidationLevel; SLICE cap metadata absent",
+      "status": "in_use_vertical_slice",
+      "next_step": "SPF/SAR adapter can feed authoritative fields into the same facade; keep preview assets out of resolver chain"
+    },
+    {
+      "name": "UMaterialStatePresentationComponent preview facade",
+      "source": "Game/Source/Game/Materials/MaterialStatePresentationComponent.h/.cpp (SetPresentationPreview/ClearPresentationPreview)",
+      "availability": "project module",
+      "license": "project code",
+      "existing_project": "existing blackbody/partial-melt/fluid/freeze/burn presentation paths preserved",
+      "practical_benefit": "explicit PREVIEW_ONLY visual fixture controls with bounded 0..1 alpha and guaranteed restore; no physics state mutation",
+      "measured_cost": "one MID per opt-in component; no tick/draw overhead when inactive; isolation covered by Game.Materials.PresentationPreviewIsolation",
+      "limitations": "preview is not composed with runtime burn/freeze/melt overrides; explicit fixture mode only",
+      "status": "in_use_vertical_slice",
+      "next_step": "bind authoritative SPF/SAR state through a small adapter in a later gate"
+    },
+    {
+      "name": "ISM procedural foliage variants + quality profile",
+      "source": "StTerrainStyleGetOrBuildGrassVariant(0..2) + UInstancedStaticMeshComponent + M_ST_GroveFoliage (MI_ST_GroveGrass/Flower/Bush); CVar ST.TerraLab.FoliageProfile",
+      "availability": "available in UE 5.8.4",
+      "license": "engine built-in, project code",
+      "existing_project": "VISUAL-1 procedural grass mesh + cel foliage family; VISUAL-2 adds 3 deterministic seeds and visual-only profile",
+      "practical_benefit": "3 deterministic arrangement variants (seeds 1337/2027/3851), 284 actual instances in 3 batches base profile, 0 collision, shared material family",
+      "measured_cost": "included in after perf; low/high profile metadata only (not runtime-measured)",
+      "limitations": "profile applies on next ActivateSpawnGrove/respawn; no WPO wind; world scatter rocks still use external Rock_Collection_04 MIs with pre-existing usage-flag warning",
+      "status": "in_use_vertical_slice",
+      "next_step": "optional 2-3 foliage seed budget A/B and WPO wind experiment under SAR knob"
+    },
+    {
+      "name": "Lumen GI / reflections",
+      "source": "Unreal Engine Lumen",
+      "availability": "available; project CV r.DynamicGlobalIlluminationMethod=0, r.ReflectionMethod=0 in measured runs",
+      "license": "engine built-in",
+      "existing_project": "historically disabled for target budget; remains off in all VISUAL-2 measurements",
+      "practical_benefit": "indirect bounce in richer scenes",
+      "measured_cost": "not enabled; historical project evidence shows unacceptable cost on target with dynamic physics scenes",
+      "limitations": "not a baseline dependency",
+      "status": "rejected_for_baseline",
+      "next_step": "re-evaluate only with real RHI measurement on a heavier scene"
+    },
+    {
+      "name": "Virtual Shadow Maps",
+      "source": "Unreal Engine r.Shadow.Virtual.Enable=1 (project default)",
+      "availability": "available",
+      "license": "engine built-in",
+      "existing_project": "on by project config; unchanged",
+      "practical_benefit": "clean directional shadows",
+      "measured_cost": "included in baseline and after p95; not isolated",
+      "limitations": "project-level setting not owned by TerraLab",
+      "status": "baseline_existing",
+      "next_step": "isolate only if frame budget regresses on heavier content"
+    },
+    {
+      "name": "Ramp textures / custom toon shading model",
+      "source": "Unreal Engine standard lit material + procedural color ramps in Grove* masters",
+      "availability": "standard lit material available; experimental Toon API not assumed",
+      "license": "engine built-in",
+      "existing_project": "Grove* masters use texture-free procedural ramps",
+      "practical_benefit": "art-controlled diffuse bands without extra texture memory",
+      "measured_cost": "no texture samples in Grove family; material costs inside base pass",
+      "limitations": "not redesigned in VISUAL-2",
+      "status": "existing_style_foundation",
+      "next_step": "add explicit specular/rim parameters only where material readability demands"
+    },
+    {
+      "name": "Inverted hull outline",
+      "source": "duplicated backface mesh technique",
+      "availability": "engine-agnostic",
+      "license": "n/a",
+      "existing_project": "none",
+      "practical_benefit": "world-space contour thickness per object",
+      "measured_cost": "not implemented; doubles draw geometry",
+      "limitations": "extra mesh/material lifecycle; does not naturally outline terrain",
+      "status": "deferred",
+      "next_step": "only if selective screen-space outline is insufficient for hero assets"
+    },
+    {
+      "name": "PCG / Geometry Scripting / Nanite",
+      "source": "Unreal Engine PCG, Geometry Scripting, Nanite",
+      "availability": "engine features present; not required for current deterministic terrain pipeline",
+      "license": "engine built-in",
+      "existing_project": "deterministic C++ heightfield + ProceduralMesh + ISM style meshes; Nanite off for procedural style meshes",
+      "practical_benefit": "potential authoring throughput / GPU-driven rendering",
+      "measured_cost": "not measured",
+      "limitations": "must preserve deterministic world hashes and physical support contracts",
+      "status": "available_not_adopted",
+      "next_step": "separate research gate on one scatter patch before any production adoption"
+    },
+    {
+      "name": "Monolith MCP + real RHI PIE capture/perf harness",
+      "source": "project plugin Monolith v0.24.0 + L_TerraLab + tools/ue/terra_visual2_capture.py / terra_visual2_perf.py",
+      "availability": "verified in UE 5.8.4 editor",
+      "license": "project-local plugin",
+      "existing_project": "yes, used for historical TerraLab/PIE evidence",
+      "practical_benefit": "reproducible look-at-verified screenshots, 10s warmup + 30s multi-view perf, thermal/VRAM sampling",
+      "measured_cost": "wire only; editor overhead included in GPU memory sample",
+      "limitations": "timing clamps to 333 ms when editor window loses focus; pass timing via stats groups requires stats collection",
+      "status": "in_use_verification",
+      "next_step": "promote harness under a single command for owner re-acceptance"
+    },
+    {
+      "name": "Tree crown folded-lobe form + natural canopy palette",
+      "source": "SliceCanopy::FoldLeaves visual buffer + M_ST_GroveCanopy/M_ST_Leafcrown/MI_ST_Acacia (terra_tree_style.py)",
+      "availability": "available UE 5.8.4; verified real RHI PIE",
+      "license": "project code/assets",
+      "existing_project": "extends VISUAL-2 grove family; physical MakeTreeCompound hulls untouched",
+      "practical_benefit": "breaks green-boulder silhouette into asymmetric leaf lobes; removes acid/camo palette; same 568 verts / 124*3 tris per cluster budget",
+      "measured_cost": "tree1_perf_after: overview p50 18.13/p95 22.58 ms, grove 17.01/22.49 ms (within VIS2 noise); vertex-only, no extra draw calls/actors",
+      "limitations": "low-poly folded style; no texture leaf cards/Blender mesh; no normal-based crease",
+      "status": "in_use_vertical_slice",
+      "next_step": "optional Blender-authored leaf-cluster mesh (TREE-1B) with unchanged physics hull"
+    }
+  ]
+}

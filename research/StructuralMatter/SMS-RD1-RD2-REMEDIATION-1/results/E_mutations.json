@@ -1,0 +1,214 @@
+{
+ "schema": "sms-remediation-mutations.v1",
+ "mutations": [
+  {
+   "mutation": "a_nominal",
+   "file": "structural_rd/pd2.py",
+   "status": "CAUGHT",
+   "criterion": "A_nominal must be SPEC 0.15 for all dx",
+   "baseline": {
+    "measured": 0.15,
+    "oracle_pass": true
+   },
+   "mutant": {
+    "measured": 0.12712812921102037,
+    "oracle_pass": false
+   },
+   "changed_path_executed": true,
+   "oracle_baseline_pass": true,
+   "oracle_mutant_pass": false
+  },
+  {
+   "mutation": "s_c_calibration",
+   "file": "structural_rd/pd2.py",
+   "status": "CAUGHT",
+   "criterion": "G_theory_mean must match G_c=300 kJ/m2 within 1e-4",
+   "baseline": {
+    "measured": 299998.961545405,
+    "oracle_pass": true
+   },
+   "mutant": {
+    "measured": 1199995.84618162,
+    "oracle_pass": false
+   },
+   "changed_path_executed": true,
+   "oracle_baseline_pass": true,
+   "oracle_mutant_pass": false
+  },
+  {
+   "mutation": "fem_epsc_dlaw",
+   "file": "structural_rd/damage_fem.py",
+   "status": "CAUGHT",
+   "criterion": "new exact eps_c one-element integral ratio=1; legacy eps_c gives 1.01/1.16/1.44",
+   "baseline": {
+    "measured": [
+     0.999999995276492,
+     0.9999999979486871,
+     0.9999999981992885
+    ],
+    "oracle_pass": true
+   },
+   "mutant": {
+    "measured": [
+     1.0101201359454977,
+     1.1625459109089242,
+     1.4371059044302361
+    ],
+    "oracle_pass": false
+   },
+   "changed_path_executed": true,
+   "oracle_baseline_pass": true,
+   "oracle_mutant_pass": false
+  },
+  {
+   "mutation": "sri_stabilization",
+   "file": "structural_rd/fem_quad.py",
+   "status": "CAUGHT",
+   "criterion": "stabilized SRI must have exactly 6 zero modes (unstabilized 7)",
+   "baseline": {
+    "measured": 6,
+    "oracle_pass": true
+   },
+   "mutant": {
+    "measured": 7,
+    "oracle_pass": false
+   },
+   "changed_path_executed": true,
+   "oracle_baseline_pass": true,
+   "oracle_mutant_pass": false
+  },
+  {
+   "mutation": "d2_localization_loading",
+   "file": "structural_rd/rem_c.py",
+   "status": "CAUGHT",
+   "criterion": "volume-corrected cavity at 300MPa must localize first 5 breaks at hole (<=1.5dx)",
+   "baseline": {
+    "measured": [
+     872,
+     true
+    ],
+    "oracle_pass": true
+   },
+   "mutant": {
+    "measured": [
+     1407,
+     false
+    ],
+    "oracle_pass": false
+   },
+   "changed_path_executed": true,
+   "oracle_baseline_pass": true,
+   "oracle_mutant_pass": false
+  },
+  {
+   "mutation": "adaptive_hidden_state",
+   "file": "structural_rd/adaptive.py",
+   "status": "CAUGHT",
+   "criterion": "compact mode must retain zero FineElement objects and preserve invariants",
+   "baseline": {
+    "measured": [
+     0,
+     "PASS"
+    ],
+    "oracle_pass": true
+   },
+   "mutant": {
+    "measured": [
+     20,
+     "PASS"
+    ],
+    "oracle_pass": false
+   },
+   "changed_path_executed": true,
+   "oracle_baseline_pass": true,
+   "oracle_mutant_pass": false
+  },
+  {
+   "mutation": "hardcoded_verdict",
+   "file": "structural_rd/rem_c.py",
+   "status": "CAUGHT",
+   "criterion": "verdict must be derived from measured affine errors, not hardcoded",
+   "baseline": {
+    "measured": [
+     "FAIL",
+     false
+    ],
+    "oracle_pass": true
+   },
+   "mutant": {
+    "measured": [
+     "PASS",
+     false
+    ],
+    "oracle_pass": false
+   },
+   "changed_path_executed": true,
+   "oracle_baseline_pass": true,
+   "oracle_mutant_pass": false
+  },
+  {
+   "mutation": "missing_invariant_plastic",
+   "file": "structural_rd/adaptive.py",
+   "status": "CAUGHT",
+   "criterion": "plastic history must be preserved and included in adaptation verdict",
+   "baseline": {
+    "measured": [
+     "PASS",
+     true
+    ],
+    "oracle_pass": true
+   },
+   "mutant": {
+    "measured": [
+     "FAIL",
+     false
+    ],
+    "oracle_pass": false
+   },
+   "changed_path_executed": true,
+   "oracle_baseline_pass": true,
+   "oracle_mutant_pass": false
+  },
+  {
+   "mutation": "double_count_interface",
+   "file": "structural_rd/hybrid.py",
+   "status": "CAUGHT",
+   "criterion": "double-count oracle must pass exact mass/energy and reject doubled interface mass",
+   "baseline": {
+    "measured": {
+     "pass": true,
+     "mass_rel_err": 1.8503717077085943e-16,
+     "energy_rel_err": 1.4094628242311554e-14,
+     "interface_mass_rel_err": 0.0,
+     "total_mass_kg": 0.30000000000000004,
+     "interface_mass_kg": 0.0075,
+     "energy_J": 0.00012499999999999827
+    },
+    "oracle_pass": true
+   },
+   "mutant": {
+    "measured": {
+     "pass": false,
+     "mass_rel_err": 0.008333333333333526,
+     "energy_rel_err": 1.4094628242311554e-14,
+     "interface_mass_rel_err": 0.3333333333333334,
+     "total_mass_kg": 0.30250000000000005,
+     "interface_mass_kg": 0.01,
+     "energy_J": 0.00012499999999999827
+    },
+    "oracle_pass": false
+   },
+   "changed_path_executed": true,
+   "oracle_baseline_pass": true,
+   "oracle_mutant_pass": false
+  }
+ ],
+ "all_baseline_pass": true,
+ "all_mutants_caught": true,
+ "uncovered_gates": [
+  "full PD sweep not re-run for every mutant (targeted same production functions/oracles used)",
+  "GD3 RD3 not accepted",
+  "AM/SPH/ARS/SAR/WMS contracts not runtime-tested"
+ ],
+ "isolation": "isolated temp copy of src per mutant; same functions/oracles"
+}

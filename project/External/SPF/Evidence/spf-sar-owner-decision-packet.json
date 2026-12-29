@@ -1,0 +1,826 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-SAR-OWNER-DECISION-PACKET-1",
+  "generated_at_utc": "2026-12-16T04:20:58.167184+00:00",
+  "status": "READ_ONLY_OWNER_DECISION_PREP_NOT_NORMATIVE_PUBLICATION",
+  "source_register": {
+    "path": "Integration/SAR/spf-sar-normative-decision-register-2.json",
+    "sha256": "9d21e15541fe67946af0907387d8eb69398c8cfd64440b6372646da4062132d5",
+    "register_status": "BLOCKED_OWNER_DECISION",
+    "register_new_pin": null,
+    "register_new_tag": null
+  },
+  "source_evidence": {
+    "path": "Evidence/sar-contract-normative-remediation-2.json",
+    "sha256": "3045ce5379184b80f713e5a5f5d0927cffa4e9fb9422e998184f3fa599b794bd",
+    "evidence_status": "BLOCKED_OWNER_DECISION"
+  },
+  "no_register_modification": true,
+  "no_new_normative_pin": true,
+  "no_normative_publication": true,
+  "current_canonical_pin": {
+    "commit": "433341086bc3736dafd903958c085bda9c60a774",
+    "tag": "spf-sar-contract-v2.1"
+  },
+  "preserved_flags": {
+    "SAR_SCHEMA_MATCH": false,
+    "SAR_migration": "PARTIAL",
+    "runtime_integration": false,
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false
+  },
+  "policy_decisions_required": [
+    {
+      "id": "F-02",
+      "short": "Accounting intermediate overflow beyond safe integer domain",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "RESERVED+PENDING offer, ACK APPLIED, RECONCILE measured_release=0 measured_new=9007199254740991 measured_savings=0 (schema-valid)",
+        "observed_output": "SPF reference/SAR accept valid RECONCILE measured_new=MAX_SAFE with committed 5000 -> committed/peak 9007199254745991 > MAX_SAFE; two reconciles -> credits 18,014,398,509,481,982; out-of-domain serialized state.",
+        "spf_reference_observation": {
+          "status": "ACCEPTED_OVERCOMMITTED_TRUTHFUL",
+          "reason": "AUTHORITATIVE_ACTUAL_OVER_CAP",
+          "committed_steady_mb": 9007199254745991,
+          "peak_committed_observed_mb": 9007199254745991,
+          "max_safe_int": 9007199254740991,
+          "exceeds_safe_int": true
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe_v21_2.py",
+        "audit_minimal_case_id": "F-02-accounting-overflow",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "F-02/G-02/D-12/I-02 safe integer accounting and exact sums; truthful actual > cap must not be silently dropped; no out-of-domain state/output.",
+        "current_clauses": [
+          "F-02",
+          "G-02",
+          "D-12",
+          "I-02"
+        ],
+        "fixture_reference": "F-02-accounting-overflow",
+        "register_tests": [
+          "MAX_SAFE bound exact pass",
+          "MAX_SAFE+1 overflow refuse atomic full snapshot unchanged",
+          "two-reconcile credit overflow",
+          "truthful overcap representable still accepted",
+          "negative control partial mutation"
+        ],
+        "impacted_fields": [
+          "committed_steady_mb",
+          "peak_committed_observed_mb",
+          "measured_credits_mb",
+          "credit_events",
+          "pending_reserved_total",
+          "available/allocatable",
+          "RECONCILE result/state"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): fail-closed typed refusal before mutation; no new latch/state; caller must reduce/resolve externally.",
+        "B: accept and create explicit durable ACCOUNTING_UNRESOLVED_OVERFLOW safety latch blocking allocations/credits/recovery until external resolution; adds state/fields/result schema and recovery semantics."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "Preserves the existing safe-integer output invariant and atomic refusal contract without inventing a new durable safety-latch state/recovery protocol; truthful authoritative over-cap acceptance remains for every representable result, while unrepresentable sums fail closed before mutation.",
+      "owning_repo": "SPF normative + reference; SAR implementation",
+      "consequences": {
+        "spf": "Add explicit overflow refusal code/clause to SPF normative+reference; reference arithmetic prevalidates all derived values; schema/result remain in safe integer domain; no latch fields added under recommended A.",
+        "sar": "SAR adapter must prevalidate all intermediate/derived accounting arithmetic and refuse atomically before mutation; cannot serialize >MAX_SAFE values; SAR tests need overflow negative controls and full-snapshot unchanged checks."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES for B; even A adds explicit refusal/error code and tightens accepted transition at safe boundary.",
+        "note": "Clarifies/tightens accepted transition at unrepresentable boundary; alternative B would add breaking state/result/latch fields and recovery semantics."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "MAX_SAFE bound exact pass",
+          "MAX_SAFE+1 overflow refuse atomic full snapshot unchanged",
+          "two-reconcile credit overflow",
+          "truthful overcap representable still accepted",
+          "negative control partial mutation"
+        ],
+        "packet_acceptance": "RECONCILE measured_new=MAX_SAFE with committed 5000 -> typed REFUSED ACCOUNTING_OVERFLOW, full snapshot unchanged, no credit/peak/out-of-domain output; representable truthful overcap still ACCEPTED_OVERCOMMITTED_TRUTHFUL; two-reconcile credit overflow refused."
+      },
+      "proposed_resolution_in_register": "Prevalidate every intermediate and derived value (delta/committed/pending/available/peak/credits/events) on exact integers; if any result is outside signed/unsigned MAX_SAFE, refuse atomically before mutation with typed REFUSED ACCOUNTING_OVERFLOW (diagnostic includes operands/expression/limits, no ledger/state mutation, no credit/reservation). Truthful authoritative-over-cap acceptance applies only to representable results. No latch unless owner selects B."
+    },
+    {
+      "id": "F-04",
+      "short": "CONTRACT_DECLARATION authority/epoch/locality validation conflict",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "schema-valid CONTRACT_DECLARATION with validity_epoch.state_revision=6 and locality.world_id='other_world' passed to declare_contract",
+        "observed_output": "SPF reference/SAR accept stale validity_epoch and wrong world/locality CONTRACT_DECLARATION (no mutation) as CONTRACT_DECLARATION_VALID; canonical positive declaration fixture declares scope WORLD while trusted expected locality is REGION.",
+        "spf_reference_observation": {
+          "status": "ACCEPTED",
+          "reason": "CONTRACT_DECLARATION_VALID",
+          "positive_fixture_decl_scope": "WORLD",
+          "trusted_expected_locality_scope": "REGION"
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe_v21.py",
+        "audit_minimal_case_id": "F-04-declaration-stale-epoch-locality",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "B-01/C-04/C-01 declaration must be signed/authorized and validate epoch/locality on every message type; exact locality semantics for declaration not clearly stated and fixture conflicts with naive equality.",
+        "current_clauses": [
+          "C-04",
+          "C-01"
+        ],
+        "fixture_reference": "F-04-declaration-stale-epoch-locality",
+        "register_tests": [
+          "stale epoch",
+          "wrong world/region/CS/representation",
+          "WORLD declaration over REGION session",
+          "valid declaration positive control",
+          "sender/authority table negative controls"
+        ],
+        "impacted_fields": [
+          "CONTRACT_DECLARATION validity_epoch",
+          "locality scope/world/region/representation_ids/count/ids",
+          "CONTRACT_DECLARATION_VALID result"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): contract-domain declaration rule (strict epoch + world/CS/representation match; scope WORLD/REGION allowed with consistency rules).",
+        "B: strict equality with trusted expected_domain_locality and update canonical fixtures/trusted context.",
+        "C: declaration locality must equal trusted expected_locality (would invalidate current WORLD vs REGION positive fixture unless fixture changed)."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "Positive canonical CONTRACT_DECLARATION fixture uses scope WORLD while trusted session locality is REGION; a contract-domain validation rule preserves explicit epoch/locality safety without breaking the existing contract-level concept, whereas naive equality requires changing the fixture/contract semantics.",
+      "owning_repo": "SPF normative decision + reference; SAR implementation",
+      "consequences": {
+        "spf": "Add explicit declaration epoch exact-match and contract-domain locality rule to SPF semantic spec/reference/tests; clarify allowed scope/world/CS/representation/count/ids checks; update/add fixtures only under new version after owner decision.",
+        "sar": "SAR declaration handler must validate epoch and declared contract-domain locality before ACCEPTED; stale/wrong-world/region/CS/representation declarations refused typed with no mutation; adapt tests for declaration fixture semantics."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES (definition of accepted declaration locality and positive fixture semantics).",
+        "note": "Semantic clarification/definition of accepted declaration locality; alternative C strict transaction-locality equality would invalidate current positive WORLD declaration and require fixture changes = breaking."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "stale epoch",
+          "wrong world/region/CS/representation",
+          "WORLD declaration over REGION session",
+          "valid declaration positive control",
+          "sender/authority table negative controls"
+        ],
+        "packet_acceptance": "Stale epoch declaration refused STALE_VALIDITY_EPOCH_OR_REVISION; wrong world/region/CS/representation refused LOCALITY_MISMATCH_*; valid WORLD-over-REGION declaration accepted under rule A; no mutation on refusal."
+      },
+      "proposed_resolution_in_register": "Validate declaration epoch exactly against trusted current epoch before acceptance. For locality, explicitly define declaration locality domain: recommended rule is declaration is contract-level; world_id/coordinate_system/coordinate_system_version/representation_ids must match trusted session domain locality, scope may be WORLD or REGION declared contract domain, and count/ids must satisfy schema/locality consistency; transaction/body locality must not be required. Or make declaration locality equal trusted expected_domain_locality and update positive fixture."
+    },
+    {
+      "id": "F-05",
+      "short": "refresh_epoch schema/monotonic validation gap",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "trusted apply_local('refresh_epoch') with new_epoch generation='4'/4.5, state_revision=-1, epoch='bad epoch!', or extra property",
+        "observed_output": "SPF reference/SAR trusted refresh_epoch accepts generation string/float, negative state_revision, invalid epoch pattern, extra fields and stores schema-invalid expected_epoch (no validityEpoch schema check).",
+        "spf_reference_observation": {
+          "status": "ACCEPTED",
+          "reason": "EPOCH_REFRESHED",
+          "stored_has_extra": true,
+          "stored_generation": 4
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe_v21.py",
+        "audit_minimal_case_id": "F-05-refresh-epoch-invalid",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "C-05/I-02 schema validityEpoch and monotonic generation/revision increase; trusted SPF authority; obligations/protected support unchanged; invalid/stale refresh refused.",
+        "current_clauses": [
+          "C-05",
+          "I-02"
+        ],
+        "fixture_reference": "F-05-refresh-epoch-invalid",
+        "register_tests": [
+          "schema invalid extra/type/negative/pattern",
+          "generation/revision decrease/equal variants",
+          "valid monotonic refresh preserves offers/reservations",
+          "stale old message refused"
+        ],
+        "impacted_fields": [
+          "expected_epoch",
+          "validity_epoch generation/state_revision/strings",
+          "refresh_epoch result",
+          "stale-message behavior"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): both generation and state_revision strictly increase (no reuse/decrease).",
+        "B: lexicographic pair strictly greater (generation may increase while revision resets).",
+        "C: non-decreasing both and at least one strict increase."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "Explicit both-generation-and-state_revision strict increase is simplest deterministic monotonicity and avoids ambiguous pair comparisons/reset semantics; schema validityEpoch validation is mandatory regardless.",
+      "owning_repo": "SPF normative decision + reference; SAR implementation",
+      "consequences": {
+        "spf": "SPF reference validates new_epoch against validityEpoch schema (additionalProperties false, integer safe range, pattern, non-empty strings) and chosen monotonic rule; refuses INVALID_EPOCH_REFRESH before mutation; preserves offers/reservations/protected support.",
+        "sar": "SAR trusted refresh must use shared schema validation and chosen monotonic rule; reject malformed epoch, decreasing/equal generation or state_revision, no expected_epoch corruption; stale obligations/messages remain refused and require reissue."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES for monotonic rule clarification and invalid-epoch acceptance tightening.",
+        "note": "Tightens invalid-refresh acceptance and clarifies monotonic contract; breaking only for callers relying on malformed refresh acceptance or reset semantics."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "schema invalid extra/type/negative/pattern",
+          "generation/revision decrease/equal variants",
+          "valid monotonic refresh preserves offers/reservations",
+          "stale old message refused"
+        ],
+        "packet_acceptance": "Invalid extra/string/float/negative/pattern epoch refused INVALID_EPOCH_REFRESH with snapshot unchanged; generation/revision decrease/equal refused; valid strict increase accepted preserving obligations/protected support; stale old message refused."
+      },
+      "proposed_resolution_in_register": "Validate new_epoch with the main schema validityEpoch definition (additionalProperties=false, integer safe ranges, epoch pattern, nonempty revisions). Define monotonicity explicitly: recommended strictly greater (generation, state_revision) lexicographic or both strictly greater; record choice. Refuse with typed INVALID_EPOCH_REFRESH before mutation; on acceptance only replace expected_epoch and never drop offers/reservations/protected support; stale messages remain refused; reissue required."
+    },
+    {
+      "id": "F-06",
+      "short": "Malformed operation/envelope raises exception instead of structured refusal",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "apply_wire('', valid_offer, sender) / apply_wire(None,...) / apply_wire([],...) / apply_local([],...)",
+        "observed_output": "SPF reference raises RuntimeError on apply_wire('', valid_offer) (result schema operation minLength) and TypeError for unhashable list/dict operation; SAR CLI returns INTERNAL_ERROR; no ledger mutation observed.",
+        "spf_reference_observation": {
+          "empty": {
+            "exception": "RuntimeError: internal result schema violation: [{'path': 'operation', 'keyword': 'minLength', 'message': \"'' should be non-empty\"}]"
+          },
+          "none": {
+            "exception": "RuntimeError: internal result schema violation: [{'path': 'operation', 'keyword': 'type', 'message': \"None is not of type 'string'\"}]"
+          },
+          "list": {
+            "exception": "TypeError: cannot use 'list' as a dict key (unhashable type: 'list')"
+          },
+          "dict": {
+            "exception": "TypeError: cannot use 'dict' as a dict key (unhashable type: 'dict')"
+          }
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe_v21.py",
+        "audit_minimal_case_id": "F-06-malformed-operation-exception",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "A-01/A-02/A-03 structured typed refusal before mutation; no unsafe arbitrary reflection; result schema valid if result object returned; diagnostic precedence defined.",
+        "current_clauses": [
+          "A-01"
+        ],
+        "fixture_reference": "F-06-malformed-operation-exception",
+        "register_tests": [
+          "'', None, int, list, dict, unknown string operations; bytes/object paths",
+          "no exception/no mutation",
+          "result schema valid",
+          "diagnostic precedence matrix"
+        ],
+        "impacted_fields": [
+          "operation",
+          "result schema",
+          "reason codes",
+          "CLI/API error response"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): fixed sanitized operation token + typed reason INVALID_OPERATION in schema-valid result; define precedence.",
+        "B: add a dedicated diagnostic-result schema/envelope (more versioning change) for ingress errors."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "Fixed non-reflected operation token in a schema-valid refusal envelope avoids arbitrary user reflection and keeps result schema uniform; a new diagnostic envelope adds more versioning surface than needed.",
+      "owning_repo": "SPF normative + reference; SAR implementation",
+      "consequences": {
+        "spf": "Define malformed-operation structured refusal shape and diagnostic precedence in SPF normative+reference; malformed operation returns schema-valid result, never raises, no ledger mutation.",
+        "sar": "SAR public wire/CLI entrypoints must catch malformed operation/envelope before dispatch and return structured refusal without INTERNAL_ERROR/exception; implement same precedence table and output validation."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES for diagnostic shape/precedence; prevents exception leak.",
+        "note": "Adds explicit diagnostic/precedence behavior; breaking where callers expected exceptions/INTERNAL_ERROR or reflected operation strings."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "'', None, int, list, dict, unknown string operations; bytes/object paths",
+          "no exception/no mutation",
+          "result schema valid",
+          "diagnostic precedence matrix"
+        ],
+        "packet_acceptance": "apply_wire('', valid_offer), None, int, list, dict, unknown operation and malformed envelope return schema-valid typed refusal, no exception, exact full snapshot unchanged; precedence matrix tests for parse/route/schema/authority/epoch/replay/terminal."
+      },
+      "proposed_resolution_in_register": "Validate operation type/name before handler dispatch; malformed operation returns a schema-valid structured refusal using a fixed non-reflected operation token allowed by result schema (or a separately versioned diagnostic object if schema cannot represent); never reflect arbitrary user type/string; define precedence: outer transport/JSON parse -> operation type/name -> envelope/route -> schema -> authority -> epoch/locality -> replay/terminal. No mutation."
+    },
+    {
+      "id": "F-07",
+      "short": "available_mb clamp vs signed available/allocatable formula",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "truthful authoritative reconcile measured_new=2000 -> committed=7000, cap=6144, pending=0",
+        "observed_output": "SPF reference/SAR ledger_state reports available_mb=0 after truthful overcap committed=7000/cap=6144/pending=0 although F-03 formula gives -856; overcommitted=true preserved.",
+        "spf_reference_observation": {
+          "status": "ACCEPTED_OVERCOMMITTED_TRUTHFUL",
+          "reason": "AUTHORITATIVE_ACTUAL_OVER_CAP",
+          "committed_steady_mb": 7000,
+          "cap_mb": 6144,
+          "pending_reserved_total_mb": 0,
+          "available_mb_reported": 0,
+          "formula_expected": -856,
+          "overcommitted": true
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe_v21.py",
+        "audit_minimal_case_id": "F-07-available-clamp",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "F-03/G-02 formula available=cap-committed_steady-pending_reserved_total; no hidden clamp; allocatability separately non-negative/derived.",
+        "current_clauses": [
+          "F-03",
+          "G-02"
+        ],
+        "fixture_reference": "F-07-available-clamp",
+        "register_tests": [
+          "7000/6144 -> available -856, allocatable 0",
+          "pending reservations included",
+          "release clears negative/overcommit",
+          "reserve refused while overcommitted"
+        ],
+        "impacted_fields": [
+          "ledger_state.available_mb",
+          "allocatable_mb",
+          "overcommitted",
+          "overcommit_reason",
+          "peak/reserved/committed formulas"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): signed available_mb exact formula; optional explicit allocatable_mb=max(0,available) separate field.",
+        "B: keep available_mb clamped at 0 but add explicit overcap_overshoot_mb plus documented clamp (requires normative clarification)."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "Exact signed available formula matches existing F-03 normative equation and exposes overshoot instead of hiding it; a separate nonnegative allocatable field preserves clear allocation diagnostics without conflating the two meanings.",
+      "owning_repo": "SPF normative/schema clarification + reference; SAR implementation",
+      "consequences": {
+        "spf": "Clarify available_mb signed exact formula and optional allocatable_mb=max(0,available) field semantics in SPF spec/result schema/reference; keep reserve/new allocation refusal while overcommitted and peak/reservation equations unchanged.",
+        "sar": "SAR ledger diagnostics must stop clamping available to 0 or explicitly implement signed available + allocatable field per owner choice; tests verify 7000/6144 -> -856 and allocatable 0, pending included, release/recovery."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES for field semantics/schema (negative available_mb or new allocatable field).",
+        "note": "Field semantics/schema change (negative available or added allocatable field); result consumers/tests must update."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "7000/6144 -> available -856, allocatable 0",
+          "pending reservations included",
+          "release clears negative/overcommit",
+          "reserve refused while overcommitted"
+        ],
+        "packet_acceptance": "Truthful overcap committed=7000 cap=6144 pending=0 reports available_mb=-856 (recommended A) and allocatable=0, overcommitted true; pending reservations included; release/cancel clears overcommit per formula; no new allocations while overcommitted."
+      },
+      "proposed_resolution_in_register": "Make ledger diagnostic formula exact signed available_mb = cap - committed_steady - pending_reserved_total (can be negative, e.g. -856); define allocatable_mb = max(0, available_mb) if an allocatable field is exposed, and enforce allocation only when not overcommitted and fit checks; recompute after every mutation; keep peak/release/overcommit equations unchanged."
+    },
+    {
+      "id": "F-09",
+      "short": "Replay vs epoch precedence after epoch refresh",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "accept offer/cancel, refresh_epoch to generation 4/rev 8, replay exact old accepted CANCEL",
+        "observed_output": "SPF reference/SAR accept offer+cancel, refresh epoch to generation 4/revision 8, then exact replay of old accepted CANCEL returns DUPLICATE_NOOP (zero mutation) while new stale cancel is REFUSED STALE_VALIDITY_EPOCH_OR_REVISION_GENERATION.",
+        "spf_reference_observation": {
+          "replay_old_cancel_status": "DUPLICATE_NOOP",
+          "replay_reason": "DUPLICATE_EXACT_REPLAY_NOOP",
+          "new_stale_cancel_status": "REFUSED",
+          "new_stale_reason": "STALE_VALIDITY_EPOCH_OR_REVISION_GENERATION"
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe_v21.py",
+        "audit_minimal_case_id": "F-09-ambiguity-replay-after-epoch",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "D-02 exact replay DUPLICATE_NOOP vs C-04/C-05 stale messages remain refused/reissue under new epoch; no explicit precedence table.",
+        "current_clauses": [
+          "C-04",
+          "C-05",
+          "D-02"
+        ],
+        "fixture_reference": "F-09-ambiguity-replay-after-epoch",
+        "register_tests": [
+          "exact replay old offer/cancel/ack/reconcile after refresh",
+          "modified replay after refresh",
+          "new stale message refused",
+          "no mutation/duplicate credit",
+          "precedence matrix"
+        ],
+        "impacted_fields": [
+          "replay registry",
+          "validity_epoch comparison",
+          "DUPLICATE_NOOP vs STALE_* precedence",
+          "all message types"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): exact accepted replay recognized before stale-epoch refusal; DUPLICATE_NOOP zero mutation.",
+        "B: strict epoch check before replay; old accepted exact IDs refused stale after refresh (breaks idempotent retry after refresh)."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "Idempotent retry after epoch refresh requires recognizing an already accepted exact ID as DUPLICATE_NOOP; otherwise transport retries after refresh fail spuriously. Zero mutation makes no-op safe and stale new messages remain refused.",
+      "owning_repo": "SPF normative decision; SAR implementation",
+      "consequences": {
+        "spf": "Add explicit precedence table to SPF semantic spec/reference: exact accepted replay with identical canonical fingerprint including original epoch returns DUPLICATE_NOOP before current-epoch refusal; modified/stale new messages refused; no duplicate credit/reservation.",
+        "sar": "SAR replay registry must preserve accepted-ID semantic fingerprint/epoch and check exact replay before stale-epoch refusal; ensure no mutation; document in adapter tests and conformance."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES explicit semantic precedence table.",
+        "note": "Explicit resolution of contradiction between D-02 replay and C-04/C-05 stale-epoch refusal; behavior change for old exact-ID retries after refresh only."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "exact replay old offer/cancel/ack/reconcile after refresh",
+          "modified replay after refresh",
+          "new stale message refused",
+          "no mutation/duplicate credit",
+          "precedence matrix"
+        ],
+        "packet_acceptance": "Accept offer+cancel, refresh epoch, exact old CANCEL -> DUPLICATE_NOOP zero mutation; old modified payload -> conflict/stale refused; new stale message -> STALE_VALIDITY_EPOCH_OR_REVISION refused; no duplicate credit/reservation; all message types, replay/epoch/terminal precedence table."
+      },
+      "proposed_resolution_in_register": "Explicit precedence table: ingress/schema/route/authority/transaction binding -> exact replay check (accepted ID with identical canonical semantic fingerprint including original epoch returns DUPLICATE_NOOP with zero mutation) -> current epoch/locality checks -> terminal/state -> new mutation. Exact replay after refresh remains no-op (idempotent); modified payload/ID under old epoch or new message under stale epoch refused. No duplicate credit/reservation."
+    },
+    {
+      "id": "F-10",
+      "short": "Measured savings inconsistency and credit equation",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "authoritative RECONCILE measured_release=1000, measured_new=800, measured_savings=9999",
+        "observed_output": "SPF reference/SAR accept authoritative RECONCILE measured_release=1000, measured_new=800, measured_savings=9999; committed updates to 4800 but measured_credits_mb becomes 9999; norm does not require savings == release-new or define signed delta.",
+        "spf_reference_observation": {
+          "status": "ACCEPTED",
+          "reason": "RECONCILED_MEASURED_CREDIT_ONCE",
+          "measured_credits_mb": 9999,
+          "committed_steady_mb": 4800,
+          "release_minus_new": 200.0
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe_v21.py",
+        "audit_minimal_case_id": "F-10-ambiguity-savings-consistency",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "B-04/G-02 only authoritative measured source credits, truthful accounting; F-02 exact accounting; consistency equation/delta undefined.",
+        "current_clauses": [
+          "B-04",
+          "G-02"
+        ],
+        "fixture_reference": "F-10-ambiguity-savings-consistency",
+        "register_tests": [
+          "consistent delta pass",
+          "inconsistent 9999 refused no mutation/credit",
+          "negative delta boundary",
+          "zero/equal",
+          "authoritative overcap representable still truthful"
+        ],
+        "impacted_fields": [
+          "measured_release",
+          "measured_new",
+          "measured_savings",
+          "committed_steady_mb",
+          "measured_credits_mb",
+          "credit_events",
+          "details"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): enforce savings == release - new (signed equation; reject contradiction).",
+        "B: derive savings = release - new and ignore/validate payload savings equality; same refusal on mismatch.",
+        "C: treat measured_savings as independent authoritative observed credit even when inconsistent (requires explicit justification and caps/credit risk assessment)."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "Enforcing the arithmetic delta prevents contradictory measured_savings from creating excess credit while keeping committed_steady update based on release/new; refusing contradiction atomically is safer than silently trusting an inconsistent credit field.",
+      "owning_repo": "SPF normative decision + reference; SAR implementation",
+      "consequences": {
+        "spf": "Spec must define signed delta/equation and negative-domain handling; reference validates savings consistency before mutation, refuses MEASURED_SAVINGS_INCONSISTENT, credits only validated delta; no theoretical/estimated credit.",
+        "sar": "SAR reconcile handler must validate authoritative measured vector consistency (and sign/domain), refuse contradictions atomically with no credit/mutation, update committed via release-new, preserve overcap truthfulness."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES behavior/schema clarification (negative/signed savings domain and refusal code).",
+        "note": "Breaking for payloads with inconsistent savings or negative delta if schema currently nonnegative; requires explicit schema/formula clarification."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "consistent delta pass",
+          "inconsistent 9999 refused no mutation/credit",
+          "negative delta boundary",
+          "zero/equal",
+          "authoritative overcap representable still truthful"
+        ],
+        "packet_acceptance": "release=1000/new=800/savings=9999 refused, credits/committed unchanged; consistent 1000/800/200 accepted credit 200 committed 4800; zero/equal; negative delta policy tested; overcap representable still truthfully accepted."
+      },
+      "proposed_resolution_in_register": "Define accounting delta/savings equation explicitly. Recommended: for MEMORY/MB authoritative measured vector require measured_savings == measured_release - measured_new (signed net delta; if schema requires nonnegative, require measured_release >= measured_new or represent negative separately); contradiction refused atomically MEASURED_SAVINGS_INCONSISTENT with no credit/mutation. Never credit theoretical/estimated. Credited savings = validated delta or exact contract equation; preserve truthful actual >cap behavior."
+    },
+    {
+      "id": "F-11",
+      "short": "message_id namespace/lifetime/binding ambiguity",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "two accepted offers with same message_id='same_msg' but distinct offer_id/transaction_id",
+        "observed_output": "SPF reference/SAR accept two offers with same message_id='same_msg' but distinct offer_id/transaction_id; message_id replay store overwritten by second; both offers registered.",
+        "spf_reference_observation": {
+          "first_status": "ACCEPTED",
+          "second_status": "ACCEPTED",
+          "offers_registered": [
+            "offer_A",
+            "offer_B"
+          ],
+          "message_id_store_keys": [
+            "same_msg"
+          ]
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe_v21.py",
+        "audit_minimal_case_id": "F-11-ambiguity-message-id",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "D-01 IDs bind listed IDs plus owner/locality/epoch; D-02 exact replay by accepted message ID; D-13 notice_id namespace; message_id binding/namespace not explicitly defined.",
+        "current_clauses": [
+          "D-01",
+          "D-13"
+        ],
+        "fixture_reference": "F-11-ambiguity-message-id",
+        "register_tests": [
+          "same message_id different type/owner/epoch/payload conflict",
+          "exact replay no-op",
+          "rejected ID not consumed",
+          "registry not overwritten",
+          "cross-namespace conflict matrix"
+        ],
+        "impacted_fields": [
+          "message_id",
+          "replay registry",
+          "id_store/message_id",
+          "all message types"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): global session-wide message_id idempotency/conflict namespace with immutable first binding.",
+        "B: message_id namespaced per message_type (same ID allowed across types).",
+        "C: message_id descriptive only (no replay semantics; weaker duplicate protection)."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "One session-wide immutable message_id binding prevents duplicate side effects/overwritten registry and gives D-02 replay semantics a clear namespace; per-type/descriptive alternatives weaken duplicate protection and remain ambiguous cross-type.",
+      "owning_repo": "SPF normative decision + reference; SAR implementation",
+      "consequences": {
+        "spf": "Define global message_id namespace/lifetime/binding/fingerprint/collision rules in SPF spec/reference; registry never overwrites; exact replay no-op, changed payload/type/owner/epoch conflict; rejected ID not consumed; preserve distinct offer/notice/etc namespaces and binding checks.",
+        "sar": "SAR must implement message_id id-store with immutable binding/fingerprint across all message types and return conflict on reuse; preserve other ID namespaces and tests for cross-type/owner/epoch collisions."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES new rejection/conflict semantics for duplicate message_id across messages.",
+        "note": "Breaking for messages reusing same message_id across types/payloads that were previously accepted/overwritten."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "same message_id different type/owner/epoch/payload conflict",
+          "exact replay no-op",
+          "rejected ID not consumed",
+          "registry not overwritten",
+          "cross-namespace conflict matrix"
+        ],
+        "packet_acceptance": "Two offers same message_id distinct offer/transaction -> first accepted, second ID_CONFLICT_CHANGED_PAYLOAD refused, store not overwritten; exact replay DUPLICATE_NOOP; changed type/owner/epoch conflict; rejected ID reusable not consumed; cross-namespace matrix."
+      },
+      "proposed_resolution_in_register": "Make message_id a session-wide idempotency/conflict namespace across all message types: first accepted message_id binds canonical semantic fingerprint (including message_type/owner/epoch/locality/payload); exact repeat returns DUPLICATE_NOOP zero mutation; any changed payload/type/owner/epoch or reuse across namespaces is ID_CONFLICT_CHANGED_PAYLOAD refused no mutation, never overwrite registry; rejected IDs not consumed. Keep offer_id/transaction_id/notice_id/etc namespaces distinct as currently defined and cross-checked via binding rules."
+    },
+    {
+      "id": "F-12",
+      "short": "theoretical_cost non-MB/fractional descriptive reporting",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "RECONCILE theoretical_cost with CPU_TIME or fractional MEMORY/MB value 250.5 (schema-valid descriptive)",
+        "observed_output": "Schema permits theoretical_cost with CPU_TIME/GPU_TIME/WORK_UNITS/etc or fractional MEMORY value; SPF reference/SAR reconcile accepts schema-valid descriptive theoretical_cost and reports theoretical_cost_not_credited_mb=0, silently collapsing non-MB/fractional components to 0.",
+        "spf_reference_observation": {
+          "status": "ACCEPTED",
+          "reason": "RECONCILED_MEASURED_CREDIT_ONCE",
+          "theoretical_cost_not_credited_mb": 0,
+          "theoretical_cost_input": [
+            {
+              "kind": "CPU_TIME",
+              "unit": "ms",
+              "status": "SYNTHETIC_ESTIMATE",
+              "value": 250.5,
+              "confidence": 0.4,
+              "sample_age_s": null,
+              "environment": "STANDALONE",
+              "measurement_source": "synthetic_model"
+            }
+          ]
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe_v21.py",
+        "audit_minimal_case_id": "F-12-ambiguity-theoretical-nonmemory",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "F-01 descriptive estimated/theoretical may carry other kinds but never credited/supported accounting; F-02 non-accounting fractional finite binary64; reporting semantics unspecified.",
+        "current_clauses": [
+          "F-01",
+          "F-02"
+        ],
+        "fixture_reference": "F-12-ambiguity-theoretical-nonmemory",
+        "register_tests": [
+          "CPU_TIME/GPU_TIME/WORK_UNITS descriptive",
+          "fractional MEMORY/MB",
+          "mixed vectors",
+          "never credit/mutate",
+          "schema/diagnostic exact preservation"
+        ],
+        "impacted_fields": [
+          "theoretical_cost",
+          "theoretical_cost_not_credited_mb",
+          "credit_events",
+          "RECONCILE result details"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): retain descriptive domain, return explicit structured non-credit diagnostics without silent zero (result schema/version change).",
+        "B: restrict theoretical_cost to supported MEMORY/MB integer-valued entries; reject CPU_TIME/GPU_TIME/WORK_UNITS/fractional with typed UNSUPPORTED_DESCRIPTIVE_COST/FRACTIONAL_THEORETICAL_COST."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "Descriptive theoretical costs are allowed by F-01 and may legitimately be CPU/GPU/WORK_UNITS/fractional; preserving them with explicit non-credit diagnostics avoids silent zeroing/collapse while never granting credit.",
+      "owning_repo": "SPF normative decision + reference; SAR implementation",
+      "consequences": {
+        "spf": "Define theoretical_cost validation/reporting semantics in SPF spec/reference/result diagnostics; keep never-credited invariant; likely result schema/diagnostic extension (or choose restriction B without new diagnostic shape).",
+        "sar": "SAR reconcile must validate all theoretical_cost components and report them without silent 0/credit; implement chosen diagnostics/restriction consistently and test CPU/GPU/fractional/mixed vectors."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES result schema/diagnostic behavior and/or accepted theoretical_cost domain.",
+        "note": "Result diagnostic/schema change for A; domain restriction/breaking refusal for B; either choice requires explicit version update."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "CPU_TIME/GPU_TIME/WORK_UNITS descriptive",
+          "fractional MEMORY/MB",
+          "mixed vectors",
+          "never credit/mutate",
+          "schema/diagnostic exact preservation"
+        ],
+        "packet_acceptance": "CPU_TIME/GPU_TIME/WORK_UNITS/fractional MEMORY theoretical_cost accepted for validation and reported explicitly non-credited under A (or typed refused under B), never credited/no ledger mutation; mixed vectors consistent; exact diagnostic fields."
+      },
+      "proposed_resolution_in_register": "Define theoretical_cost validation and reporting: schema-valid descriptive components are never credited; do not collapse to 0. Either (A) preserve/report a full non-credited descriptive list (kind/unit/status/value/credited=false/reason) and separate credited-only MEMORY/MB integer sum diagnostic; or (B) restrict theoretical_cost to MEMORY/MB integer values and refuse unsupported/fractional with typed error. Validate every theoretical_cost vector/component consistently; no credit/ledger mutation due to descriptive costs."
+    },
+    {
+      "id": "F-13",
+      "short": "Terminal/replay diagnostic precedence and reason codes",
+      "owner_decision_needed": true,
+      "minimal_reproducer": {
+        "summary": "reconcile after CANCELLED/EXPIRED/FAILED with new reconcile_id",
+        "observed_output": "SPF reference/SAR reconcile after CANCELLED/EXPIRED/FAILED with new reconcile_id returns REFUSED RECONCILE_REQUIRES_ACK_APPLIED; E-02 expects ALREADY_TERMINAL / late-ACK terminal rejection; terminal preserved/no mutation.",
+        "spf_reference_observation": {
+          "status": "REFUSED",
+          "reason": "RECONCILE_REQUIRES_ACK_APPLIED",
+          "offer_state": "CANCELLED"
+        },
+        "command": "python -X utf8 Tools/run_sar_contract_normative_remediation_gate.py --out Evidence/sar-contract-normative-remediation-2.json",
+        "audit_reproducer": "C:/Users/Hasee/AppData/Local/Temp/opencode/reaudit-v21-1/reproducers/probe3_v21.py",
+        "audit_minimal_case_id": "F-13-reconcile-terminal-reason",
+        "audit_artifacts_sha256": {
+          "audit-findings": "e6bdfed5e12363f95303862ce1ad8dca2520fad71f728385819002edbf7e2828",
+          "minimal-cases": "9b4308bc473b39bd14c7dbb28c364a493ae899449858ac3d14d44486bc6dffa4"
+        }
+      },
+      "exact_current_clause_and_fixture": {
+        "expected_per_clause": "E-02 terminal states immutable, new transitions refused ALREADY_TERMINAL / late ACK; D-02 exact replay; C-04 epoch; diagnostic precedence not fully ordered.",
+        "current_clauses": [
+          "E-02"
+        ],
+        "fixture_reference": "F-13-reconcile-terminal-reason",
+        "register_tests": [
+          "all terminal states x cancel/expire/ack/reconcile new ID",
+          "exact/modified replay",
+          "epoch conflict",
+          "no mutation/snapshot unchanged"
+        ],
+        "impacted_fields": [
+          "reason codes",
+          "result lifecycle",
+          "terminal transitions",
+          "replay/epoch precedence"
+        ]
+      },
+      "all_alternatives": [
+        "A (recommended): explicit precedence table; terminal check yields ALREADY_TERMINAL for all new transitions, keeping specialized late-ACK code only if normative table says so.",
+        "B: keep RECONCILE_REQUIRES_ACK_APPLIED for post-terminal reconcile and document exception (less consistent with E-02)."
+      ],
+      "register_recommendation": "A",
+      "recommendation_reason": "A single deterministic precedence table removes reason-code ambiguity across terminal states/replay/epoch; ALREADY_TERMINAL for new transitions aligns with E-02 immutable terminal guarantee while exact replay remains DUPLICATE_NOOP.",
+      "owning_repo": "SPF normative decision + reference; SAR implementation",
+      "consequences": {
+        "spf": "Add terminal/replay/epoch diagnostic precedence table and reason-code ordering to SPF semantic spec/reference; terminal check before transition-specific ACK-applied guard; exact replay still no-op.",
+        "sar": "SAR must implement same precedence/reason selection across cancel/expire/ack/reconcile on all terminal states; preserve immutable terminal/no mutation/no credit; adapter tests cover all terminal x operation combos."
+      },
+      "breaking_and_compatibility": {
+        "register_breaking": "YES reason-code/output behavior (no state change).",
+        "note": "Reason-code/result behavior change (no state change); minor breaking for tests/consumers expecting RECONCILE_REQUIRES_ACK_APPLIED post-terminal."
+      },
+      "acceptance_test": {
+        "register_tests": [
+          "all terminal states x cancel/expire/ack/reconcile new ID",
+          "exact/modified replay",
+          "epoch conflict",
+          "no mutation/snapshot unchanged"
+        ],
+        "packet_acceptance": "All terminal states CANCELLED/EXPIRED/FAILED/REFUSED/APPLIED_RECONCILED/UNRESOLVED x new cancel/expire/ack/reconcile return ALREADY_TERMINAL per table (late ACK code if retained); exact/modified replay and epoch conflicts follow precedence; full snapshot unchanged."
+      },
+      "proposed_resolution_in_register": "Adopt explicit diagnostic precedence table (shared with F-09/F-06): schema -> route/authority -> binding -> replay exact/conflict -> epoch/locality -> terminal state -> transition-specific state guard -> accounting. For terminal offer, any new non-replay CANCEL/EXPIRE/ACK/RECONCILE returns ALREADY_TERMINAL (or late ACK specific code if retained) before ACK-applied check; exact replay returns DUPLICATE_NOOP; no mutation. Define reason-code precedence list."
+    }
+  ],
+  "non_policy_defect_clarifications": [
+    {
+      "id": "F-01",
+      "short": "created_at_ms integral-float silent coercion",
+      "owner_policy_decision_needed": false,
+      "classification": "SPF reference defect + normative clarification (lexical/value domain and output canonicalization not explicit enough); SAR implementation defect reported by audit.",
+      "observed_baseline": "SPF reference and SAR accept schema-valid OFFER created_at_ms=250.0 / 9007199254740991.0 and DECISION.created_at_ms becomes 100 instead of 250/9007199254740991.",
+      "expected_per_clause": "I-02/I-03/D-12/A-03: safe integer domain, integral floats normalized to int, exact canonical output; no silent metadata substitution.",
+      "proposed_resolution": "Parse raw JSON numbers exactly (decimal lexeme/Decimal, never float-first); accept only mathematically integral values within [0, MAX_SAFE_INT] for created_at_ms, normalize to integer, emit exact canonical integer; reject fractional/out-of-domain with typed refusal before mutation. Python object path accepts int and finite integral float exactly convertible within safe range; no default 100.",
+      "owning_repo": "SPF reference/normative clarification; SAR implementation",
+      "impacted_fields": [
+        "created_at_ms",
+        "canonical JSON output",
+        "numeric parser"
+      ],
+      "tests": [
+        "parsed/raw 250.0, 9007199254740991.0, fractional 250.5, out-of-range 9007199254740993",
+        "negative control wrong default 100",
+        "byte/dict/CLI equivalence"
+      ],
+      "note": "Defect/clarification item; separate from the 10 policy decisions; still requires normative version publication after policy decisions."
+    },
+    {
+      "id": "F-03",
+      "short": "Strict JSON/UTF-8/object ingress policy and byte/depth limit bypass",
+      "owner_policy_decision_needed": false,
+      "classification": "SPF reference defect + normative clarification for object ingress canonical measurement; SAR implementation defect.",
+      "observed_baseline": "SPF reference/SAR dict OFFER with >1 MiB expression accepted and mutates ledger while bytes/str path refused MAX_DOCUMENT_BYTES_EXCEEDED; depth/object/cycle/serialization equivalence gaps.",
+      "expected_per_clause": "A-01/I-01: every external entrypoint strict parse/schema/semantic before mutation; UTF-8 no BOM, no duplicates/nonfinite/surrogates, max bytes 1048576, max depth 64, typed errors.",
+      "proposed_resolution": "Define all external wire ingress forms (bytes, str, dict/object) to share one canonical JSON encoding/size/depth check before schema/mutation: UTF-8 canonical RFC-compatible JSON with allow_nan=false, strict string/key checks, no cycles, top-level object required; measure encoded UTF-8 bytes and depth identically; reject cycle/non-string key/nonfinite/lone surrogate/non-JSON types with typed parser errors; 1048576/64 limits apply equally; no bypass through trusted/object APIs except documented internal non-wire helpers.",
+      "owning_repo": "SPF normative + reference; SAR implementation",
+      "impacted_fields": [
+        "all ingress parser limits",
+        "JSON canonicalization",
+        "diagnostics"
+      ],
+      "tests": [
+        "1 MiB +/-1 multibyte bytes/str/dict",
+        "depth 64/65",
+        "cycle/non-string key/nonfinite/surrogate",
+        "raw vs parsed equivalence",
+        "no mutation on refusal"
+      ],
+      "note": "Defect/clarification item; separate from the 10 policy decisions; still requires normative version publication after policy decisions."
+    },
+    {
+      "id": "F-08",
+      "short": "Evidence EOL / committed-blob reproducibility",
+      "owner_policy_decision_needed": false,
+      "classification": "SAR implementation/EOL policy defect (audit evidence); SPF normative clarification required for universal hashing rule.",
+      "observed_baseline": "Audit: SAR repo committed LF blob hash vs recorded CRLF working hash mismatch; clean LF checkout/archive gate BLOCKED, autocrlf=true PASS; SPF repo uses `.gitattributes * -text` and SPF v2.1 pinned artifact blob hashes match current bytes.",
+      "expected_per_clause": "A-03/D-14 exact committed bytes/canonical hashing policy covering every hashed evidence/reference/fixture/script/vendor path; clean LF+CRLF checkout and archive reproduce; historical pins immutable.",
+      "proposed_resolution": "Normative rule: all recorded SHA-256 values are hashes of raw committed git blob/archive bytes, never working-tree normalized text; all hashed paths must be covered by a byte-preserving policy (`* -text` or explicit path rules), and evidence must record git blob/tree hash separately from working bytes; clean LF/CRLF checkouts and git archive must reproduce gates. SPF already uses `* -text`; SAR must fix/regenerate evidence from committed bytes; no historical SPF evidence rewrite.",
+      "owning_repo": "SPF normative clarification; SAR implementation",
+      "impacted_fields": [
+        "all hashed artifact/evidence manifests",
+        ".gitattributes",
+        "archive/checkout verification"
+      ],
+      "tests": [
+        "clean LF checkout",
+        "clean CRLF checkout",
+        "git archive without .git",
+        "blob/hash vs working bytes comparison",
+        "path coverage audit"
+      ],
+      "note": "Defect/clarification item; separate from the 10 policy decisions; still requires normative version publication after policy decisions."
+    }
+  ]
+}

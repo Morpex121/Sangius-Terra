@@ -1,0 +1,118 @@
+{
+ "criteria": [
+  {
+   "id": "F08.baseline",
+   "metric": "F08.baseline",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "independent_numerical",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F08.support_loss_unavailable",
+   "metric": "F08.support_loss_unavailable",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "independent_numerical",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F08.local_state_preserved",
+   "metric": "F08.local_state_preserved",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "self_consistency",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F08.no_auto_heal",
+   "metric": "F08.no_auto_heal",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "negative_control",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F08.signal_loss_only",
+   "metric": "F08.signal_loss_only",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "independent_numerical",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F08.signal_restore",
+   "metric": "F08.signal_restore",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "self_consistency",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F08.necromantic_rules",
+   "metric": "F08.necromantic_rules",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "self_consistency",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F08.resource_rule",
+   "metric": "F08.resource_rule",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "self_consistency",
+   "threshold": true,
+   "value": true
+  }
+ ],
+ "data": {
+  "baseline": {
+   "available": {
+    "left_act": true,
+    "right_act": true
+   },
+   "oracle_match": true
+  },
+  "data_schema": {
+   "node_count": 8,
+   "note": "synthetic organism layers/functional graph only; no medical thresholds"
+  },
+  "necromantic_no_support_heal": {
+   "left_available": false,
+   "no_heal": true,
+   "right_available": true,
+   "rule_ok": true
+  },
+  "resource": {
+   "depleted_unavailable": true,
+   "oracle_match": true,
+   "resupplied_available": true
+  },
+  "signal_and_necro": {
+   "necromantic_intact_structure_ok": true,
+   "necromantic_zero_work_disables": true,
+   "signal_loss_disables": true,
+   "signal_restore_enables": true
+  },
+  "support_loss": {
+   "component": [
+    "left_act",
+    "left_support"
+   ],
+   "left_available": false,
+   "no_auto_heal_100_ticks": true,
+   "oracle_match": true,
+   "right_available": true,
+   "separated_state_preserved": true
+  }
+ },
+ "status": "PASS"
+}

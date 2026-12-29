@@ -1,0 +1,74 @@
+{
+  "registry": "Sangius Terra SAR-readiness visual quality knobs (metadata only, INTERFACE ONLY)",
+  "updated": "2026-12-16",
+  "scope": "TerraLab visual presentation. No SAR runtime/controller/governor integration here; no physics, collision, mass, MaterialId or save-format changes.",
+  "one_owner_per_knob": true,
+  "knobs": [
+    {
+      "id": "terralab.foliage.profile",
+      "owner": "Terrain/TerraLab visual (StTerrainLabTargets.cpp)",
+      "scope": "Decorative grove ground cover only (3 ISM batches, procedural style meshes, no collision).",
+      "range": "0..2 (0=low 0.6x, 1=base 1.0x, 2=high 1.35x instance counts)",
+      "user_ceiling": 2,
+      "reversible": true,
+      "transition_latency_peak": "Applied deterministically at next ActivateSpawnGrove / PIE respawn; no runtime mid-session rebuild; peak is the existing grove spawn cost (no physics body creation).",
+      "dependencies": "StTerrainStyleGetOrBuildGrassVariant cache, MI_ST_GroveGrass/Flower/Bush, existing deterministic FRandomStream(1337) placement + slope/lane guards.",
+      "fallback": "Profile 1 (base); missing style mesh falls back to StyleHex content mesh.",
+      "protected_visual_information": "Physical trees/rocks/copper, geological bodies, terrain height/collision, target silhouettes and aim corridors are never reduced or moved.",
+      "cost": "base included in TERRALAB-VISUAL-2 after perf: 3 batches / 284 actual instances (grass 216, flower 49, bush 19, 0 colliding); low/high are metadata-only (not runtime-measured; same 3 draw calls, <=600 budget enforced by Game.Terrain.VisualFoliageBudget).",
+      "status": "available_metadata_only"
+    },
+    {
+      "id": "terralab.outline.strength",
+      "owner": "Visual presentation (M_ST_CelPostProcess + PPV TerraCelPostProcess)",
+      "scope": "L_TerraLab selective SceneDepth + CustomDepth/Stencil outline blend weight (targets only; grass/water/sky/terrain excluded).",
+      "range": "0.0..1.0 (material scalar EdgeStrength; 0 = outline off, default 0.62)",
+      "user_ceiling": 1.0,
+      "reversible": true,
+      "transition_latency_peak": "Single frame material parameter/PPV change; no shader recompile if only parameter changes; peak cost is one custom-depth pass + post-process material.",
+      "dependencies": "PPV unbound, M_ST_CelPostProcess, stencil 200 on terrain chunks and marked targets. Conflicts with no existing stencil consumer (reserved 200..207).",
+      "fallback": "Disable the PPV blendable or set EdgeStrength=0; scene renders with the same lit materials and without failure.",
+      "protected_visual_information": "Trunks, rocks and interactive targets keep silhouette clarity; thin grass, water and sky are not outlined (no x-ray/overlay).",
+      "cost": "measured in TERRALAB-VISUAL-2 §4 (real RHI overview 30 s): full after p50 18.28/p95 23.98 ms vs outline_off (r.CustomDepth=0) p50 18.44/p95 22.63 ms; difference within repeat noise (after reps p95 21.9-25.3 ms).",
+      "status": "available_metadata_only"
+    },
+    {
+      "id": "terralab.outline.customdepth",
+      "owner": "Visual presentation (TerraVisualContract.h stencil contract)",
+      "scope": "Render-only custom-depth pass marking: TerraLab target roots only (3 trees + Granite/Basalt/Copper) and explicit preview fixture; terrain chunks, grass, water, sky and unmarked props excluded.",
+      "range": "on/off (per-component render flag; reserved stencil 200..207); requires r.CustomDepth=3 project setting for stencil",
+      "user_ceiling": "on (if off, selective outline has no source)",
+      "reversible": true,
+      "transition_latency_peak": "Next render frame after render-state dirty; no geometry reasset. Peak adds custom-depth draw of marked target components only.",
+      "dependencies": "TerraVisual::TerraVisualApplyOutlineStencil, UE r.CustomDepth=3 pipeline; no collision/query changes.",
+      "fallback": "Outline absent when custom depth/stencil is off (r.CustomDepth=0 disables stencil gate); all other visuals remain.",
+      "protected_visual_information": "Custom depth pass is render-only; collision, mass, physical support and target interaction remain intact.",
+      "cost": "marks only 6 target roots + preview fixture (no terrain chunks); on/off overview 30 s ablation delta p50 +0.16 ms / p95 -1.35 ms in favour of off, within run noise; included in after perf (overview p95 21.9-25.3 ms).",
+      "status": "available_metadata_only"
+    },
+    {
+      "id": "terralab.vfx.splash_pool",
+      "owner": "Runes water presentation (existing WATER-3a contract, read-only for SAR)",
+      "scope": "Nonphysical water splash/ripple VFX particle pool cap only (WorldRules::SimLodFluidParticleBudget = 3000); mass in ledger is zero.",
+      "range": "0..3000 particles (presentation-only pool)",
+      "user_ceiling": 3000,
+      "reversible": true,
+      "transition_latency_peak": "Existing bounded burst/transient lifecycle; not changed by TERRALAB-VISUAL-2.",
+      "dependencies": "Existing splash counters/VFX presentation; independent of SPH ActiveCapLocal/Global.",
+      "fallback": "Existing VFX presentation cap; never touches SPH/REST ledger.",
+      "protected_visual_information": "Physical water grains/state/ledger and cast interaction readouts are not affected; splash readability is optional VFX.",
+      "cost": "unknown for SAR; existing presentation-only counters verified in WATER-3a (zero ledger mass).",
+      "status": "existing_readonly_reference"
+    }
+  ],
+  "excluded_from_registry": [
+    {
+      "id": "terralab.shadows.vsm",
+      "reason": "r.Shadow.Virtual.Enable is a project-wide engine setting shared by all maps; TerraLab does not own it and changing it would conflict with global UE quality/performance policy."
+    },
+    {
+      "id": "terralab.material.zone_blend_width",
+      "reason": "Fixed visual blend band (TerraVisual::ZoneEdgeBlendWidthM = 2.5 m) derived from canonical zone distance; not a runtime SAR actuator in this gate."
+    }
+  ]
+}

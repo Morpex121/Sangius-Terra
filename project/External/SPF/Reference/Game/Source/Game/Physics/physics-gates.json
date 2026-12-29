@@ -1,0 +1,17 @@
+{
+  "status": "partial",
+  "gates": {
+    "A2-AsyncTickStable": {"status": "pass", "evidence": "Game.Physics.AsyncTickStable Success errors=0 warnings=8, run-20261121-175213 (index.json; build-20261121-175213.log Succeeded). 1000 async vs sync steps, no drift. Production async deferred until EM/Stellar atomic publication (FAdmission)."},
+    "A3-Units": {"status": "fail", "reason": "run-20261121-175213: Units.Work FAIL (v after 10N*0.1s on 1kg != 1 m/s, displacement != 10cm, work != 1J; PhysicsUnitsTests.cpp:108/110/116), KineticEnergy FAIL (velocity not preserved after step :149), ImpulseScale FAIL (dv != 100 cm/s :179/180). Common root suspect: bodies not simulating physics (cf. AsyncTick warning 'Simulate Physics must be enabled for GetMass'). Fix spec: docs/specs/2026-11-21/E-FIX-Units-Mass.md."},
+    "A4-MassInertia": {"status": "partial", "evidence": "run-20261121-175213: Inertia.Sphere Success, Inertia.Box Success, COM.Offset Success (weld fix: FAttachmentTransformRules(KeepWorld,true)).", "reason": "Mass.GraniteCube FAIL: 'Mass is 2700 kg from geometry x density, no override (1%)' false (PhysicsMassInertiaTests.cpp:127). Fix spec: E-FIX-Units-Mass.md."},
+    "C1-EM1": {"status": "pass", "evidence": "run-20261121-175213: ALL 7 Success errors=0 — SeriesCircuit, ParallelCircuit, NodeConservation, PhaseConductivity, HumidityConductivity, ChargeRelaxation, ContactGraphCurrent (index.json). Fixes: fixture without BeginPlay (Buoyancy subsystem crash), exact affine relaxation step Q=I*tau (test had pinned defect, LOG-36 p.1). C2/C3 UNBLOCKED."},
+    "C2-EM1b-Lightning": {"status": "code-ready-not-run", "note": "CanonicalSpells Lightning -> InjectCurrent (20000A/0.1s placeholder, Target optional); tests EMLightningTests.cpp/.h (LightningInjects/LightningGrounds). Build BLOCKED: C1189 EMLightningTests.h missing #pragma once + double generated.h include; C2872 Runes unity-leak (see halt_reason). Not verified."},
+    "C3-EM2-Joule": {"status": "code-ready-not-run", "note": "EMNetworkSubsystem Joule P=G*dV^2 -> ApplyHeatEnergy(E/2 per endpoint), seam 1%, oxidation via FI2 path; tests EMJouleTests.cpp (JouleHeating/JouleImpulseEnergy/ThermalSeamConservation/PhasePlateau/JouleTriggersOxidation). Build BLOCKED (same). Not verified. NOTE: JouleHeating interprets canonical dT=1K as SUM over 2 bodies (0.5+0.5) due to equal energy split — verify against canon seam intent next run."},
+    "A1-CVD": {"status": "done", "note": "ChaosVD enabled by default UE5.8; DefaultEngine.ini [SystemSettings] p.Chaos.Solver.DebugDrawCollisions/Islands/SleepState=1 (names verified PBDRigidsSolver.cpp:175,179,180)."}
+  },
+  "evidence": {
+    "build_log": "C:/Temp/ue-runs/build-20261120-172930.log",
+    "build_result": "Succeeded",
+    "halt_reason": "PAUSE 2026-11-21. Last GREEN verified run-20261121-175213 (24/29). Final build BLOCKED build-20261121-182829.log RESULT=1: (1) C1189 EMLightningTests.h missing #pragma once + double generated.h include (C2); (2) C2872 in FOREIGN Runes — RuneRoomContact::FBox vs UE::Math::FBox (RuneRoomRenderAdapter.h:69), RuneRoomContact::MaxBodies vs RuneRoomRigidBody::MaxBodies (RuneRoomRigidBody.Test.cpp:128). Runes-internal unity-leak exposed by blob recomposition after adding EM test files; NOT Chaos. Runes closed (canon §15). Fix next session: isolate EM tests in subdir (own blob) OR Runes owner qualifies symbols. C2/C3/FIX-HUD/FIX-Units-Mass/D1d written but NOT verified."
+  }
+}

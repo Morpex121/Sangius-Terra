@@ -1,0 +1,87 @@
+{
+  "gate": "WORLD-SIMULATION-RD-1",
+  "status": "OPEN_BLOCKERS_PRESENT",
+  "owner_acceptance": "PENDING",
+  "blockers": [
+    {
+      "id": "WS-B1",
+      "severity": "scope",
+      "title": "Production integration not attempted and not authorized",
+      "detail": "R&D is docs-only under Game/docs/WORLD-SIMULATION-RD-1/. No Source/Config/Content/Build.cs/.uproject or existing contract was changed; no merge/push was performed. Production integration requires a separate owner-approved gate/branch.",
+      "owner": "owner / central integrator",
+      "stop_condition": "Explicit owner decision + separate integration branch + prescribed UE test slot."
+    },
+    {
+      "id": "WS-B2",
+      "severity": "evidence_gap",
+      "title": "UE 5.8 / UBT / RHI / GPU / Monolith not run",
+      "detail": "No lease was requested; all measurements are offline Python 3.14 CPU on i5-10200H. Python timings are not UE frame budget proof for RTX 3060 Laptop (33.3 ms SIM-LOAD target).",
+      "owner": "owner / UE slot holder",
+      "stop_condition": "Granted exclusive UE slot; GameEditor build + exact automation tests + RHI/perf measurement on target machine."
+    },
+    {
+      "id": "WS-B3",
+      "severity": "unknown",
+      "title": "Cross-language / cross-platform deterministic parity unverified",
+      "detail": "Python float/canonical JSON determinism is verified on this Python 3.14.7 environment only. C++/UE float summation, FName ID mapping, and platform libm differences may break bitwise parity; production requires canonical quantization/sorted accumulation tests.",
+      "owner": "future UE implementation owner",
+      "stop_condition": "C++/UE deterministic parity test on fixed seeds/inputs."
+    },
+    {
+      "id": "WS-B4",
+      "severity": "contract_gap",
+      "title": "Per-region simulation clock persistence contract missing",
+      "detail": "UGameTimeSubsystem::GameTimeSeconds exists (World/GameTimeSubsystem.cpp:45-60) but is not persisted to save. A region simulation owner needs a durable 'last integrated time / mode / interval' contract tied to WMS or zone persistence; not invented or implemented here.",
+      "owner": "World/Time + WMS owners",
+      "stop_condition": "Findings/API contract for clock persistence + crash/reload test; see WS-B5."
+    },
+    {
+      "id": "WS-B5",
+      "severity": "contract_gap",
+      "title": "WMS/WGS/ARS/SAR have open blockers; scoped lifecycle is not global PASS",
+      "detail": "WMS: only exact standalone R2 89026028 is WMS_01B_INDEPENDENT_ACCEPTED_SCOPED; integrated runtime/durability flags false; blockers B1/C1/D1/D2/E1/F + PROV-1. WGS: offline TEST_ONLY candidate only; wms_contract_ratified=false; production flags false. ARS: render-only draft/shadow, schema match NOT_VERIFIED. SAR: proposal-only, actuator NONE.",
+      "owner": "WMS/WGS/ARS/SAR owners",
+      "stop_condition": "Their own remediation gates and exact-pin reviews; do not extend scoped acceptance to world-simulation PASS."
+    },
+    {
+      "id": "WS-B6",
+      "severity": "missing_api",
+      "title": "No production simulation provider / event journal / production-network / society API exists",
+      "detail": "Source/Game/World and Terrain contain clock, zone persistence, budget governor, shard classification and terrain LOD, but no region simulation coordinator, event journal, production network or society model. R&D models are standalone and not wired; proposed adapters in GATE-D.md are explicitly PROPOSED, not existing API.",
+      "owner": "central integrator",
+      "stop_condition": "Owner-approved design for minimal coordinator/provider seam; no new global system without demonstrated need."
+    },
+    {
+      "id": "WS-B7",
+      "severity": "calibration",
+      "title": "Society model parameters and ensemble size are calibration hypotheses",
+      "detail": "ARCHETYPES yields/fuel/birth/shock parameters are model inputs chosen near carrying-capacity margins, not canon or project materials.csv authority. Ensemble n=32 seeds x 3650 days shows both archetypes can collapse and thrive (Life 8/22/2, Death 20/10/2), but this is not a statistical gameplay claim or balance acceptance.",
+      "owner": "game design / owner",
+      "stop_condition": "Canon/data-driven calibration and owner design decision."
+    },
+    {
+      "id": "WS-B8",
+      "severity": "calibration",
+      "title": "Physical constants in R&D economy/society are illustrative SI model inputs",
+      "detail": "grain yields, fuel J/person/day, spoilage, shock hazard were chosen for scenario sensitivity; they are not imported from Game/docs/data/materials.csv and are not authoritative property data.",
+      "owner": "Data/Materials owner",
+      "stop_condition": "Single property authority resolver (existing project parity issue) before any runtime use."
+    },
+    {
+      "id": "WS-B9",
+      "severity": "process",
+      "title": "Independent external review and owner acceptance pending",
+      "detail": "Independent read-only session review of frozen candidate 1a225ea3 recorded INDEPENDENT_READ_ONLY_REVIEW_ACCEPT_WITH_NOTES with non-blocking notes resolved docs-only (evidence/independent-review.md, session ses_d5843181bffe7SSxFrrVzTEYsK). This is review evidence only, not owner acceptance. Agent does not self-accept; production/owner acceptance remains the owner's separate act.",
+      "owner": "owner / independent reviewer",
+      "stop_condition": "Recorded read-only review verdict + owner acceptance decision."
+    },
+    {
+      "id": "WS-B10",
+      "severity": "environment",
+      "title": "Environment-specific reproducibility and simulated crash points",
+      "detail": "Reproducibility digest is identical across two run_all executions on Windows 10 / Python 3.14.7. Other Python versions/platforms may format floats differently. Crash testing injects 6 logical crash points with os.replace/fsync in a temp store; it does not emulate hardware power loss, filesystem corruption, or NTFS cache loss on production save slots.",
+      "owner": "future validation owner",
+      "stop_condition": "Cross-environment reproducibility matrix and real crash/torn-write harness on target storage if adopted."
+    }
+  ]
+}

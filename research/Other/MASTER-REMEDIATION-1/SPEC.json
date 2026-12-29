@@ -1,0 +1,63 @@
+{
+  "criteria": {
+    "crack_band": {
+      "A_nom_m2": 0.15,
+      "E_Pa": 30000000000.0,
+      "Gf_Jm2": 120.0,
+      "ft_Pa": 3000000.0,
+      "overdrive": "excluded from Gf; reported separately",
+      "partial_crack": "FAIL_NO_THROUGH_CRACK",
+      "resolutions_m": [
+        0.03,
+        0.015,
+        0.0075
+      ],
+      "tolerance_rel": 1e-06
+    },
+    "matter_em": {
+      "T_reference_K": {
+        "t_boil": 373.0,
+        "t_melt": 273.0
+      },
+      "ThermalConductionScale": 20000.0,
+      "fallback_latent_Jkg": 334000.0,
+      "latent_Jkg": 350016.0,
+      "threshold_choices": "OWNER_DECISION_REQUIRED"
+    },
+    "native": {
+      "compile": "NOT_RUN",
+      "static_only": true
+    },
+    "pd": {
+      "W_ext_J": 0.0,
+      "damage_spread_tol": 1e-06,
+      "drift_mps": 0.5,
+      "dt_list": [
+        2e-05,
+        1e-05,
+        5e-06
+      ],
+      "dx_m": 0.025,
+      "n": 40,
+      "residual_tol_rel_KE": 0.001,
+      "s0": 0.02
+    },
+    "spacetime": {
+      "baseline_p95": 0.023878882798235405,
+      "baseline_slope_tree": 1.5327848459498543,
+      "monopole_p95_threshold": 0.01
+    },
+    "water": {
+      "S1_vmax_threshold_ms": 0.01,
+      "mixed_interface_accel_threshold_ms2": 0.981,
+      "no_hidden_damping": true,
+      "split_unresolved_KE_J": 16.8
+    }
+  },
+  "fail_criteria": "any oracle mismatch beyond frozen tolerance, mutation survivor, LF/manifest mismatch, or claimed PASS without evidence -> FAIL. Retained FAILs stay FAIL.",
+  "frozen_before_fix": true,
+  "performance": "Python timings recorded in raw/run_summary.json only; not GPU/UE timing",
+  "schema": "master-remediation-1.spec.v1",
+  "seed": 20261224,
+  "units": "SI double; explicit cm conversion once"
+}

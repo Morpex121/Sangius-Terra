@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0",
+  "kind": "UE_BUILD_ATTEMPTS_AND_RESULT",
+  "generated_at_utc": "2026-12-15T21:34:02.489766+00:00",
+  "gate": "SAR-UE-SHADOW-1-CONTINUATION",
+  "engine": {
+    "version": "5.8.4",
+    "changelist": 58902052,
+    "branch": "++UE5+Release-5.8"
+  },
+  "project": "Unreal/SangiusAdaptiveRuntimeTest.uproject",
+  "target": "SangiusAdaptiveRuntimeTestEditor Development Win64",
+  "attempts": [
+    {
+      "attempt": 1,
+      "timestamp_utc": "2026-12-15T20:39:04.573169+00:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "script_exit_code": 11,
+      "script_output": "RESULT=11 EDITOR_OR_BUILD_RUNNING",
+      "outcome": "not_attempted_build_editor_running",
+      "observed_processes": [
+        {
+          "pid": 3588,
+          "name": "UnrealEditor.exe",
+          "command_line": "\"C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor.exe\" \"C:\\Users\\Hasee\\Desktop\\projekt\\Game\\Game\\Game.uproject\" "
+        },
+        {
+          "pid": 5948,
+          "name": "LiveCodingConsole.exe",
+          "command_line": "-Group=UE_Game_0x903bb48d -Hidden -ProjectName=\"Game\""
+        }
+      ],
+      "processes_stopped_or_interfered": false,
+      "note": "Historical prior-gate conflict attempt preserved from commit d3dfb268 (original Game UnrealEditor PID 3588/LiveCodingConsole 5948 active; no processes stopped)."
+    },
+    {
+      "attempt": 2,
+      "timestamp_utc_derived_from_log": "20261216-022955.err",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-022955.err.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "succeeded": false,
+      "error_lines": [],
+      "result_lines": [],
+      "repair_within_sar_scope": ""
+    },
+    {
+      "attempt": 3,
+      "timestamp_utc_derived_from_log": "20261216-022955",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-022955.log",
+      "log_sha256": "981117d535c5a5a97ae5b1ca13dd46f2a0518615b3877af0cf130c4231d8d0af",
+      "succeeded": false,
+      "error_lines": [
+        "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusAdaptiveRuntime\\Unreal\\Plugins\\SangiusAdaptiveRuntime\\Source\\SangiusAdaptiveRuntime\\Private\\SarCoreUnityAdapter.cpp(5,1): fatal error C1083: ?? ??????? ??????? ???? ?????????: AdaptiveController.cpp: No such file or directory,",
+        "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusAdaptiveRuntime\\Unreal\\Plugins\\SangiusAdaptiveRuntime\\Source\\SangiusAdaptiveRuntime\\Private\\SARShadowRuntime.h(12,1): fatal error C1083: ?? ??????? ??????? ???? ?????????: sar/Types.h: No such file or directory,",
+        "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusAdaptiveRuntime\\Unreal\\Plugins\\SangiusAdaptiveRuntime\\Source\\SangiusAdaptiveRuntime\\Private\\SARShadowRuntime.h(12,1): fatal error C1083: ?? ??????? ??????? ???? ?????????: sar/Types.h: No such file or directory,"
+      ],
+      "result_lines": [
+        "Result: Failed (OtherCompilationError)",
+        "Total execution time: 76.05 seconds"
+      ],
+      "repair_within_sar_scope": "fixed CoreRoot relative depth in SangiusAdaptiveRuntime.Build.cs (../../../../../Core); include path error C1083"
+    },
+    {
+      "attempt": 4,
+      "timestamp_utc_derived_from_log": "20261216-023123.err",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-023123.err.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "succeeded": false,
+      "error_lines": [],
+      "result_lines": [],
+      "repair_within_sar_scope": ""
+    },
+    {
+      "attempt": 5,
+      "timestamp_utc_derived_from_log": "20261216-023123",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-023123.log",
+      "log_sha256": "d14e41aee167e113f25a5ae1863a8f688166a650985a48ab294518c2500d0559",
+      "succeeded": false,
+      "error_lines": [
+        "Module.SangiusAdaptiveRuntime.cpp.obj : error LNK2019: ?????? ?? ????????????? ??????? ?????? \"class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl sar::RunScenarioSpf(void)\" (?RunScenarioSpf@sar@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ) ? ??????? \"protected: virtual bool __cdecl FSarShadowSpfContractTest::RunTest(class FString const &)\" (?RunTest@FSarShadowSpfContractTest@@MEAA_NAEBVFString@@@Z).",
+        "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusAdaptiveRuntime\\Unreal\\Plugins\\SangiusAdaptiveRuntime\\Binaries\\Win64\\UnrealEditor-SangiusAdaptiveRuntime.dll : fatal error LNK1120: ????????????? ??????? ?????????: 1"
+      ],
+      "result_lines": [
+        "Result: Failed (OtherCompilationError)",
+        "Total execution time: 69.27 seconds"
+      ],
+      "repair_within_sar_scope": "added SpfScenario.cpp to SarCoreUnityAdapter.cpp for RunScenarioSpf link symbol; different cause than first failure"
+    },
+    {
+      "attempt": 6,
+      "timestamp_utc_derived_from_log": "20261216-023236.err",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-023236.err.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "succeeded": false,
+      "error_lines": [],
+      "result_lines": [],
+      "repair_within_sar_scope": ""
+    },
+    {
+      "attempt": 7,
+      "timestamp_utc_derived_from_log": "20261216-023236",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-023236.log",
+      "log_sha256": "307b3a89e79991da7c06509a0b8ebf383072fab37163d522abf6fc8f36072ad8",
+      "succeeded": true,
+      "error_lines": [],
+      "result_lines": [
+        "Result: Succeeded",
+        "Total execution time: 13.69 seconds"
+      ],
+      "repair_within_sar_scope": ""
+    }
+  ],
+  "last_build_succeeded": true,
+  "last_build_log": "Evidence/logs/ue-build-20261216-023236.log",
+  "last_build_log_sha256": "307b3a89e79991da7c06509a0b8ebf383072fab37163d522abf6fc8f36072ad8",
+  "compiled": true,
+  "compiler_flags": {
+    "core_shared_source_build": "same Core/src/*.cpp included via SarCoreUnityAdapter.cpp; module bEnableExceptions=true, bUseRTTI=false; UBT Development Editor Win64"
+  },
+  "core_source_hashes": {
+    "Core/src/AdaptiveController.cpp": "cad3a8563d1839dfb18121019b9ec39177dc57da0ea0320f1b2b92fe45365a97",
+    "Core/src/Actuators.cpp": "6ae3bf870dacede60b0f290e0ecc36afc4ccda29124cdcb23bd9b93caf527289",
+    "Core/src/LegacyGovernor.cpp": "d5425f01599149e049b7e39ef89664f05ffd72c6dd2369e8c2444a7327cca669",
+    "Core/src/Profiles.cpp": "39aa5a5fa1ad5f639ed1c5aaa6a1bec35b15bb033d4920f58759b72ee7ec800c",
+    "Core/src/SpfContract.cpp": "d673529edb6e87e84c82fde4baa3507628acd50e00f5f68d7d18974a50e9dd4c",
+    "Core/src/SpfScenario.cpp": "09bbcdb931d5ba5ebb6eb5eb7c2db3f359207416d85943b4fd4ab04d91d80298",
+    "Core/src/TraceRunner.cpp": "c7453ab16e4019264a3674c541061a3e00617ea7698b426e9e7d6582d4f6162f",
+    "Core/src/WorkScheduler.cpp": "9a6ce1f6d30590742ecd4aeb3378d95e821ab68cb7fe4b102f28ea15730e009b"
+  },
+  "core_header_hashes": {
+    "Core/include/sar/AdaptiveController.h": "28b1ae6081892a71484fc1c44b2738071e6bbe020b4e2e75a4ac15433c2f3da6",
+    "Core/include/sar/Actuators.h": "279b8a10a847bc9bf2ed051244d291d187d3f5f4d825e28bd3fb14cb48054c6e",
+    "Core/include/sar/LegacyGovernor.h": "0720f2ad378ad7dea431860b7373fc3b1c4a39f37a7539536677108b97532924",
+    "Core/include/sar/Profiles.h": "f38e17bb51e45211865034d624b98f53c2ac69b5c07c9304311c5f9a08a3e207",
+    "Core/include/sar/SpfContract.h": "394079a578e383eceaada6d847d2dde460b46f2c949b3888ae7121f9cfe3b064",
+    "Core/include/sar/SpfScenario.h": "f8b215b328762adfd9973b115c695a6886f46300c18272cd883995d5892c7fde",
+    "Core/include/sar/TraceRunner.h": "06dcb6d82819ba1e82c31ca20fa0cb22a39dac714b5a94ddec62c43ef1955e37",
+    "Core/include/sar/WorkScheduler.h": "47a005387920290d8c3635399ab6959df444402fdd0842159934f2fe99168186",
+    "Core/include/sar/Types.h": "3e272bb585e364602aaf7a5f8311149da7b85d44945c8e34c4f234ec63275da3",
+    "Core/include/sar/Json.h": "bce97829d8525e44d584f282e76005ae13e4bb0b1ce7e6ca3f8a9ccc17dacc65"
+  },
+  "plugin_source_hashes": {
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Private/SARShadowAutomationTests.cpp": "7d93ed383f2a8a20fb1b9386a654abfc9f124ec4167eebf7bcbd3b12713e3dd4",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Private/SARShadowRuntime.cpp": "e010a06436e0c94b78cc7e401651503bd4fafb287c9d370d60acf75db8518d76",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Private/SARShadowRuntime.h": "eed28b23cbf3293606f10f1d7f79b977cf6cb0068c567c32a2a89e7c7e68a097",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Private/SARShadowSubsystem.cpp": "b21f79eea8b86f934c98ae6d7cfbe9dea6bb7ea0cf4d53eb5049a49ddb607342",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Private/SARTelemetryProvider.cpp": "b80460c302db0e8c081187e3f80953141947c6aec623b16d0c33a68d10f54da7",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Private/SARTelemetryProvider.h": "f6d9527415bff85135c46a5e766e7bb2108413340f94e5d9cee344f59df1fe80",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Private/SangiusAdaptiveRuntimeModule.cpp": "008db34a506e9c3f301d2ddf2a77146bb5e39f57a75a7e269bd0f8a1c61a9753",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Private/SarCoreUnityAdapter.cpp": "62a615ebb09c9ea4c7bc5581f63e6b70d44b751c7d09c9373e904db34c28d5aa",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Public/SARShadowSubsystem.h": "bee3b235627994e1a50a092d697a50f5417dbb243711084c5d9682303e9925f8",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/Public/SangiusAdaptiveRuntimeModule.h": "a31fb9af0b53cb4c2727198648a180ea799a0a16afc0280b54adb03771a1d8f7",
+    "Unreal/Plugins/SangiusAdaptiveRuntime/Source/SangiusAdaptiveRuntime/SangiusAdaptiveRuntime.Build.cs": "9dcd1b12e76620764389c64def13a2aa2fabf4e3073b4da75c08768286cc865d"
+  },
+  "binaries": [
+    {
+      "path": "Unreal/Binaries/Win64/UnrealEditor-SangiusAdaptiveRuntimeTest.dll",
+      "sha256": "fe13f2fb79e31a38422cae52e19705be4020bf46d7bf80d80894b5a00dc75bf8",
+      "size_bytes": 49664
+    },
+    {
+      "path": "Unreal/Plugins/SangiusAdaptiveRuntime/Binaries/Win64/UnrealEditor-SangiusAdaptiveRuntime.dll",
+      "sha256": "c26884d6e767c4ca1d0578c1946ee9b11a534e5a27ee8a3d20a1ecd1b81ca0a3",
+      "size_bytes": 682496
+    }
+  ],
+  "original_game_editor_untouched": true,
+  "processes_stopped": false
+}

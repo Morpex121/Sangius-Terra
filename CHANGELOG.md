@@ -1,0 +1,24 @@
+# CHANGELOG — зеркало cloud-lab
+
+## 2026-12-29 — CLOUD-LAB-SYNC-1, первый снимок
+
+- Создана независимая ветка `cloud-lab` (собственная компактная история, без
+  наследования master ~9.7 ГБ).
+- База: `075d1957` (codex/r3-alpha1-integration, 27.12.2026), master `edf378e7`.
+- Включено: 767 файлов Source, 493 документа, 58 контрактов, 15 конфигов,
+  SPF f57118ec + SAR 20b3162, 53 research-пакета из 57 веток terralab/*,
+  7 C++-дельт research-веток, 74 CPU python-теста, C++-харнесы, backlog 24 задач.
+- Supplements рабочего дерева (не закоммичены локально): TERRALAB-PACKAGE-STATUS.md,
+  TERRALAB-INTEGRATION-QUEUE.md, AM-PHYSICS-ATLAS-1, DefaultGame.ini.
+- Исключено: Content (~5.2 ГБ), Binaries/Intermediate/Saved/DDC, скриншоты
+  (290.8 МБ), CAUSAL-TRACE.jsonl (123.6 МБ), логи, exe/dll/blend/glb,
+  вендоренные плагины (DccMcpUnreal, Monolith), субмодули MCP.
+- Бюджет: ~80.16 МБ рабочее дерево; project/ без External ~20.4 МБ.
+- Манифесты: SOURCE-BASELINE, SYSTEMS, RESEARCH, TESTS, INTEGRATION-STATUS,
+  PROVENANCE.csv, SHA256SUMS.
+- Извлечение raw git-байтами (core.autocrlf=false): хеши манифестов пакетов
+  совпадают с записанными; пер-файловая CRLF-нормализация по хешу манифеста
+  (508 совпадений, 64 конверсии; common.hpp mixed endings — documented).
+- Evidence-файлы self-test'ов включены (.ndjson/.log ≤1 МБ, корпуса
+  Data/Reference ≤5 МБ); крупные трейсы и бинарники исключены.
+- Push не выполнялся: ожидает подтверждения владельца.

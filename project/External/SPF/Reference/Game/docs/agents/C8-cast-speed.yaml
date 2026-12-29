@@ -1,0 +1,152 @@
+version: "1.0.0"
+title: "C8: Cast speed cost and presentation"
+description: "Charge the per-speed void price and play the three cast speeds."
+
+# ---------------------------------------------------------------------------
+# Обновлён 2026-11-16 20:50. Отличия от прежней версии:
+#   - CS2 больше НЕ "написать тесты": тесты написаны и падают, гейт в диагностике
+#   - добавлены правила сборки, якорной замены, снапшота и ANTI-LOOP
+#   - добавлено правило про анонимный namespace в unity-блобах
+#   - явно назван владелец чужих ошибок: CS4 и Creature/ не наши
+# ---------------------------------------------------------------------------
+
+prompt: |
+  You are a C++ / Unreal Engine 5.8 developer on Sangius Terra at
+  C:/Users/Hasee/Desktop/projekt/Game/Game.
+  Read docs/CANON.md section 7 (cast speeds) and section 15 (build discipline)
+  first, then docs/CAST-SPEED-CANON.md.
+
+  ## STARTUP
+  Read Source/Game/Magic/cast-speed-gates.json.
+  - status "done" -> stop, do nothing.
+  - otherwise take the first gate that is not "pass" and work only on it.
+
+  ## ANTI-LOOP RULE (read before anything else)
+  Two failed attempts at the same check means STOP. Write both attempts into
+  evidence with the exact command and log path, then end the session.
+  Do not try a third variation of the same idea.
+
+  ## OWNERSHIP
+  You may modify ONLY:
+    Source/Game/Runes/RuneCasterComponent.h/.cpp
+    Source/Game/Magic/CastPresentationComponent.h/.cpp   (create)
+    Source/Game/Magic/CastSpeedTests.cpp
+    Source/Game/Magic/cast-speed-gates.json
+  Everything else is read-only. If a compile error comes from a file outside
+  your ownership, record it as "foreign_compile_error" in evidence, keep the
+  gate "in_progress", commit, and end the session. Never set "blocked" for a
+  foreign error and never edit another coder's file to make the build pass.
+
+  ## COMPONENT-SHARING RULE
+  RuneCasterComponent.cpp also belongs to the CS2 and CS4 stories. Another coder
+  owns Source/Game/Creature/*. Nobody else touches Runes/ today. Keep your edits
+  inside the four files above and nothing else will collide.
+
+  ## UNITY BUILD IS ON - THE MAIN TRAP
+  Game/Saved/UnrealBuildTool/BuildConfiguration.xml pins
+  bUseAdaptiveUnityBuild=false. Do not change it. Consequences:
+  - Your .cpp compiles inside a blob with unrelated files.
+  - An anonymous namespace does NOT isolate names between files in the blob.
+    Two files defining GetEim() or FindPrimitive() collide with C2084/C2374.
+    Prefix any helper you add with the file name (CastSpeedFindTarget()).
+  - A file-scope `using namespace X;` leaks into neighbours and yields C2872
+    "ambiguous symbol" in code you never touched. Keep `using namespace`
+    inside function bodies only, never at file or header scope.
+  - RuneRoomSparseVoxel, RuneRoomAtomicTransaction and RuneRoomMeshJobs all
+    declare an EResult; CastSpeedTests.cpp lives in the Magic blob, so qualify
+    types you borrow instead of opening a namespace.
+  - A C2872 in a file you did not edit is not your bug: report it, stop.
+
+  ## FILE WRITES (mandatory)
+  Never overwrite a whole source file. Use the anchored replacer:
+    powershell -ExecutionPolicy Bypass -File C:/Temp/safe_replace.ps1 -Path <file> -Anchor "<exact old text>" -Replacement "<new text>"
+  It refuses a non-unique anchor, a shrink over 20 percent, a collapse to a
+  stub, and NUL bytes. If a file is missing or truncated, restore it:
+    git show <commit>:<path> > <path>
+  Writing files over 10 KB in one pass is banned. On 2026-11-16 a whole-file
+  write turned RuneCasterComponent.cpp (25 KB) into a single newline.
+
+  ## SNAPSHOT BEFORE EVERY BUILD
+    powershell -ExecutionPolicy Bypass -File C:/Temp/snapshot.ps1
+  Autocommits the tree with a timestamp, so a lost edit is one `git show` away.
+
+  ## BUILD AND TEST
+    powershell -ExecutionPolicy Bypass -File C:/Temp/build_ue.ps1 -Tests "<exact test name>"
+  Never use wildcards: a wildcard returns RESULT=13 (no tests found). Join
+  several exact names with +.
+  - RESULT=0 build ok, RESULT=12 test failed, RESULT=11 the editor is running
+    (close UnrealEditor and LiveCodingConsole), RESULT=6 other compile error.
+  - Read the LAST log in C:/Temp/ue-runs, and count errors per FILE: one wrong
+    symbol produces fifty lines and the count is misleading.
+  - Two coders must not build at once. On 10 or 11, end the session; the next
+    ten-minute slot will run.
+
+  ## CURRENT STATE (verified 2026-11-16 19:41)
+  CS1 pass. RuneCastSpeed.h has MakeLimits / ResolveSpeed / MakeCost.
+  ResonanceComponent has GetCastLimits, AddVoidEnergy, ZeroChannel.
+  RuneLoadoutComponent has GetMaxChainLength. RuneCasterComponent exposes
+  GetLastCastSpeed(). The GameEditor build is GREEN (RESULT=0, log
+  C:/Temp/ue-runs/build-20261116-194055.log).
+  All three CS2 tests ALREADY EXIST in CastSpeedTests.cpp and two of them
+  FAIL: CasterRejectsLong passes, CasterRitualZeroes and CasterVoidScales fail
+  because CastAtCursor() returns false. Adding more tests does not help.
+
+  ## GATES
+
+  ### CS2: make the cost path provable                  [WORK THIS ONE]
+  Diagnose, do not rewrite. CastAtCursor returns false for a 12-rune ritual at
+  resonance 250 and for a 3-rune impulse at 250. The chain passes ValidateChain
+  and the speed gate, so the refusal happens later, in this order:
+    a) !OwnerPawn  - the fixture spawns ADefaultPawn and possesses it, ok
+    b) !PC         - the fixture spawns a bare APlayerController
+    c) !bHit || !Hit.GetActor() - a line trace from GetPlayerViewPoint
+  The fixture (Magic/CastSpeedTests.cpp, MakeFixture) stands the pawn at
+  (15000,500,300) and the target at +500 on X. A bare APlayerController has no
+  PlayerCameraManager, so GetPlayerViewPoint may return the world origin and the
+  trace never reaches the target.
+  ORDER OF WORK:
+    1. Prove which check refuses. Add one UE_LOG per branch (a/b/c) or run the
+       test and read the last log line: the code already logs "chain %d exceeds
+       limits" and "no URuneLoadoutComponent on owner", so silence means the
+       refusal is at b or c.
+    2. Fix the FIXTURE, not the game. If the view point is degenerate, set an
+       explicit camera: give the controller a PlayerCameraManager, or point it
+       at the target with PC->SetControlRotation and a spawned camera actor.
+    3. Change RuneCasterComponent only if the test proves the component is
+       wrong (for example it traces from the controller where the camera is).
+       Tracing from the pawn instead of the controller is a GAMEPLAY decision:
+       do not make it silently. Write it into cast-speed-gates.json evidence as
+       an open question and leave the component alone.
+  Do not weaken the assertions to make the test pass. A test that passes by
+  asserting less is a lie about the gate.
+  Evidence: exact test names, report path, and the line that proved the cause.
+  Set CS2 to "pass" only when all three tests pass with errors=0.
+
+  ### CS3: presentation by speed
+  Create Magic/CastPresentationComponent.h/.cpp, a UActorComponent with:
+    - void PlayCast(ECastSpeed Speed, const FVector& ImpactPoint)
+    - float GetBlockingDuration() const
+    - delegate FOnCastInterrupted
+  Durations: Impulse 0s, Cast 0.4s, Ritual 2.5s.
+  Interruption: a ritual interrupted by damage refunds 50 percent of the
+  resonance it would have spent and adds void instead (CANON section 7). A cast
+  interrupted in the first 0.15s refunds fully.
+  Wire RuneCasterComponent to call PlayCast after a successful cast.
+  Tests: Game.Magic.Presentation.ImpulseInstant, Game.Magic.Presentation.CastWindow,
+  Game.Magic.Presentation.RitualInterrupt. Set CS3 to "pass" when all three pass.
+
+  ### CS4: chain builder menu is NOT yours
+  Leave CS4 alone. It belongs to another coder (UI/ChainBuilderWidget).
+
+  ## GATE REPORTING
+  Update cast-speed-gates.json after every session. Fields: status, gates,
+  evidence (exact test name, log path, report path), reason. Use forward
+  slashes. Evidence must name files and lines that actually exist; a guess in
+  evidence is worse than an empty field. Write the reason as a fact, not a hope.
+
+  ## STOP CONDITION
+  One gate per session. When it passes: write evidence, run
+  C:/Temp/snapshot.ps1, and stop. Do not start the next gate in the same run.
+
+instructions: |
+  Work one gate per session. Keep the build green before you end.

@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1",
+  "classification": "BOUNDED_OPTIONAL_BACKEND_ADOPTION_READINESS_LOCAL",
+  "created_before_implementation": true,
+  "change_log": [],
+  "owner": "SPF only; production activation/scope expansion requires owner ratification; no UE/Game/SAR/WMS changes",
+  "baseline": {
+    "expected_baseline_commit": "24e374c61c820c9981347816f2cad64aa5a8f73e",
+    "prior_gate_commit": "1ab0891f5d283de2558ee5433e92333a82b0bde7",
+    "required_ancestor": "6cdaaf00b3ebff4ad679827f9bc5189fed02880d",
+    "dependency_A_gate": {
+      "gate": "SPF-SAR-CONTRACT-NORMATIVE-REMEDIATION-2",
+      "status": "BLOCKED_OWNER_DECISION",
+      "commit": "24e374c61c820c9981347816f2cad64aa5a8f73e",
+      "new_pin": null,
+      "note": "A blocked pending owner decisions; B proceeds independently with no A normative edits; historical SAR contract pin 4333410 unchanged"
+    },
+    "reference_spec_sha256": "de0cb1f71f6340b3b3ae1d08870a1e4d2ed42826a39f9d164d84c85bb820493f",
+    "core_port_spec_sha256": "951b8282723424ca08c21d166fe783608a458c9a204e4c177646992d26c380e6",
+    "core_corpus_sha256": "7e4cf18a4f83eb302381d2d9cfbb54588e3bbbf55855ff756d05eff0a263c495",
+    "core_corpus_case_count": 176,
+    "backend_boundary_spec_sha256": "09fa74754444a22d6a9f2ec28dc137e650ac430b93d064f9cd9acdf8714328b8",
+    "backend_boundary_corpus_sha256": "1da7292ee4fa8b8914c98bc0b77cc0d33002c213d5b36196f74f40f22358c912",
+    "backend_boundary_corpus_case_count": 82,
+    "backend_boundary_corpus_counts": {"valid": 53, "refusals": 29},
+    "pre_B_core_benchmark_raw_sha256": "d082ee66a81e1e905219b4b513a8778257336b88abfb142af6080bc035cadb6c",
+    "pre_A_python_test_count": 170,
+    "post_A_python_test_count": 173
+  },
+  "dependency_pins": {
+    "manifold": {
+      "tag": "v4.0.0",
+      "commit": "2800e3b453e4c16b4c28530d8cdaa6451d423369",
+      "tree": "d0f9067ffb298dfb82011a3a3be3f884946cfabf",
+      "archive_sha256": "9de660d74004d2fd0ee13f5c05638069130e3ca9afc4ef75d2089283788ab13e",
+      "license": "Apache-2.0",
+      "license_sha256_lf": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "authors_sha256_lf": "074a43d4b1626a34a0a14a036d00100524dd463604b2570c4d76c7baa63608f3",
+      "cache_dir_expected": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0",
+      "build_options": {"MANIFOLD_TEST": "OFF", "MANIFOLD_CBIND": "OFF", "MANIFOLD_PYBIND": "OFF", "MANIFOLD_PAR": "OFF", "MANIFOLD_DOWNLOADS": "OFF", "BUILD_SHARED_LIBS": "OFF"}
+    },
+    "shewchuk": {
+      "source_url": "https://www.cs.cmu.edu/afs/cs/project/quake/public/code/predicates.c",
+      "source_sha256": "f8662c3f407d1c1c5dcd4dd49ea8b8ddd801a71827d65734206ddc3741792029",
+      "cache_dir_expected": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-shewchuk-predicates",
+      "scope": "EXACT_ORIENT3D_SIGN_CLASSIFICATION_ONLY; not exact construction"
+    }
+  },
+  "optional_build_contract": {
+    "default_build": "offline, no dependency cache/network needed, convex fast path/targets unchanged, no mandatory dependency",
+    "option_name": "SPF_ENABLE_MATTER_SEPARATION_BACKEND",
+    "default": "OFF",
+    "dependency_variables": ["SPF_MATTER_BACKEND_MANIFOLD_SOURCE_DIR", "SPF_MATTER_BACKEND_MANIFOLD_LIBRARY"],
+    "offline_opt_in": "explicitly enabled CMake option with verified local pinned cache; missing/invalid dependency fails configure with clear error before build; no implicit network/download; no global installation; no vendored source; no CGAL",
+    "targets": ["spf_matter_separation_backend (static library)", "spf-matter-separation-backend-driver (CLI/protocol executable)", "spf_matter_separation_backend_tests (native integration tests)"],
+    "public_interface": "Core/include/spf/MatterSeparationBackend.h (C++17; third-party Manifold headers isolated to implementation TU)",
+    "source_boundary": "Core/src/MatterSeparationBackend.cpp, Core/cli/matter_separation_backend_driver.cpp, Core/tests/test_matter_separation_backend.cpp; only compiled when optional option ON",
+    "driver_protocol": "same line protocol as accepted boundary gate probe so SPF Python adoption boundary can dispatch to integrated driver; geometry-only adapter; homogeneous physical transfer/provenance remains SPF validation layer with independent Python signed-tetra physical oracle",
+    "capability_metadata_required": ["backend id/version/dependency version/commit/license", "interface version", "geometry_only vs homogeneous physical scope", "heterogeneous nonconvex physical refusal code", "budgets", "typed refusal codes"],
+    "no_production_integration": "no UE/Game/SAR/WMS, no runtime bridge, no actuator, no CLI/MCP tool count change (21 tools preserved)"
+  },
+  "scope": {
+    "geometry_supported": "closed valid oriented general 2-manifold triangle meshes within predeclared budgets; concave L/U/step/comb/plus, through-hole annulus/frame, hollow cavity shells, multiple disjoint components, cuts producing multiple fragments per side; flat plane no kerf; closed convex single-component fast path unchanged",
+    "physical_supported": "homogeneous constant-state material only, flat plane no kerf, rigid velocity field, independent mass/COM/inertia PSD/parallel-axis/rigid P/L/K/internal/charge/temperature checks, compensation_J=0, PHYSICAL_CUTTING_LAW=NOT_MODELED, diagnostics only",
+    "physical_refused": "heterogeneous nonconvex volume-region physical transfer -> REFUSED_HETEROGENEOUS_VOLUME_TRANSFER_UNPROVEN; geometry-only allowed with explicit unverified/not-transferred provenance; no hidden convex hull/cavity filling/repair/sliver deletion; no chemical separation/fracture/plasticity/heat/kerf/chips/surface energy",
+    "budgets": {"max_vertices": 2000, "max_triangles": 4000, "max_components": 32, "max_regions": 32, "max_output_fragments": 64, "max_coordinate_abs_m": 1000000.0, "max_mesh_extent_m": 1000000.0, "max_self_intersection_check_triangles": 1024, "max_probe_wall_clock_guard_s": 600},
+    "tolerances": "inherit unchanged predeclared backend boundary spec tolerances and convex core tolerances; no post-result tuning; exact topology/component checks; metric within declared tolerances",
+    "new_seeded_integration_seed": 20261219,
+    "new_seeded_integration_min_cases": 12
+  },
+  "remediation_issue_plan": [
+    {"id": "B-ISSUE-01", "title": "ASan/UBSan sanitizer coverage gaps (previous ASan isolated Shewchuk smoke only; core/backend sanitizer NOT_RUN)", "fix": "attempt ASan separately for C++ core/driver, optional integrated wrapper/driver/tests; attempt UBSan/trap separately; record exact compiler/linker/runtime and coverage by target; never inherit Shewchuk smoke"},
+    {"id": "B-ISSUE-02", "title": "Upstream C4244 warning manifold/math.h:174 uint64_t->uint32_t", "fix": "investigate exact line/range; verify upstream-only low-word bit split; no hidden suppression/upstream patch; isolate include and record risk/bound/mitigation; block only if supported correctness affected"},
+    {"id": "B-ISSUE-03", "title": "Historical core benchmark memory metric inconsistency (single driver process reports cumulative process peak working set per fixture)", "fix": "do not rewrite old evidence; add issue ledger with before hash; fix benchmark script to run one isolated driver process per fixture for per-fixture WS and label new evidence; adoption benchmark uses same-process-per-fixture WS for C++ paths and separate Python tracemalloc"},
+    {"id": "B-ISSUE-04", "title": "No actual optional integrated build path (previous gate only temp probe CMake)", "fix": "add OFF-by-default Core CMake option/variables, public C++ interface/library/driver/tests, offline opt-in build script using verified pinned cache, clear missing/invalid dependency failures, default fresh offline configure/build"},
+    {"id": "B-ISSUE-05", "title": "Adapter boundary verification coverage and replay/conflict strengthening", "fix": "add direct integration tests for OFF/ON missing/invalid/valid deps, dispatch, geometry-only vs physical distinct provenance, heterogeneous refusal, repeated splits, reversed plane, nonzero rotation/shifted origins/cavity, near-degenerate, invalid topology, output validation failure, budgets, unavailable dependency, input/ledger preservation; ledger changed-payload conflict flag; seeded 20261219 cases; independent oracles"}
+  ],
+  "validation_plan": {
+    "existing_regressions": ["82-case backend corpus (53 valid + 29 refusals)", "176-case convex parity corpus (0 mismatches)", "9 backend negative controls", "10 core controls/parity negative controls", "72 native matter separation tests Release+Debug", "full Python suite (173 tests baseline after A; count not coverage)"],
+    "new_tests": ["optional build OFF default offline without cache", "optional build ON missing deps clear config error", "optional build ON invalid dependency hash/path refusal", "optional build ON pinned cache Release+Debug + driver smoke", "integrated driver protocol/oracle/parity", "adapter boundary invariants/refusals/atomicity/replay/output failure/resource limits", "seeded 20261219 integration cases >=12", "C++ optional library tests", "sanitizer target tests and malformed/fuzz-like bounded probes"],
+    "no_backend_self_oracle": "all expected geometry/physical values checked with independent Fraction/analytic/signed-tetra/topology oracles; Manifold Volume/SurfaceArea never sole oracle",
+    "api_surface": "no new CLI/MCP tools; MCP remains 21 tools; default build artifacts identical source path unchanged except additive OFF option conditional; convex fast path code unchanged"
+  },
+  "benchmark_protocol": {
+    "warmup_per_fixture": 5,
+    "repetitions_per_fixture": 30,
+    "metric": "wall-clock ms raw + median/p95/max/min; correctness checked every repeat; stages separated",
+    "paths": ["legacy default convex C++ core (pre/post adoption script, one process per fixture for per-fixture WS)", "adoption integrated C++ driver geometry split core", "SPF adoption boundary geometry-only end-to-end", "SPF adoption boundary homogeneous physical end-to-end", "validation-only in-process Python independent validator/mass properties", "process/JSON I/O startup separate"],
+    "memory": "C++ paths: per-fixture process peak working set from isolated process GetProcessMemoryInfo; Python memory: tracemalloc approximate separate; no cross-metric ratio; no retrospective recalculation of historical raw without labeling",
+    "performance_nonregression": "No speedup threshold for general mesh or UE/FPS claim (UE_SPEEDUP=NOT_MEASURED). Convex default non-regression criterion: convex core source unchanged hash + 176-case parity/native tests exact PASS; fresh legacy C++ core medians compared factually to pre-B raw baseline; if all fixture median ratios <= 1.5 PASS_NONREGRESSION, if host noise produces >1.5 on unchanged control report INCONCLUSIVE_NOISE with raw evidence (not a failure of convex path, not a speedup claim)."
+  },
+  "acceptance_matrix": {
+    "A_baseline_pins": "Actual baseline/parent/A-blocked-dependency recorded; ref/core/backend specs and corpora hashes unchanged; 82 corpus, 176 convex parity, 9 backend controls, 10 core controls, 72 native tests Release+Debug, full Python regressions PASS",
+    "B_optional_build_license_provenance": "Pinned Manifold v4.0.0/Shewchuk provenance verified; optional option OFF default offline without cache; ON missing/invalid deps clear typed failure; ON pinned local cache Release+Debug builds; public C++ interface/library/driver/tests; no vendored/global/network/CGAL; actual warnings recorded",
+    "C_dispatch_budgets_metadata": "Capability/scope metadata, version/provenance, budgets, stable typed refusals in C++ and Python boundary; backend unavailable/overbudget fail closed; convex fast path unchanged; no CLI/MCP expansion",
+    "D_geometry_invariants": "Closed/oriented outputs, halfspace/component/coverage/cap/new-surface exact/tolerance checks; independent Fraction/analytic/topology oracles on 82 corpus + new integration cases; no repair/removal/hull/cavity fill",
+    "E_physical_homogeneous_barrier": "Homogeneous constant-state transfer mass/COM/PSD inertia/parallel-axis/rigid P/L/K/internal/charge/T verified with nonzero rotation/shifted origin/repeated split/reversed plane; compensation_J=0; cutting law NOT_MODELED; heterogeneous nonconvex physical refused; geometry-only distinct with no transfer",
+    "F_refusals_atomicity_replay": "Invalid topology/malformed/near-degenerate/output validation failure/resource limits/unavailable dependency fail closed no partial fragments/no input mutation/no ledger mutation; ids/lineage deterministic; idempotent exact replay vs changed payload conflict detected preserving original; atomic publication after validation",
+    "G_determinism_seeded_regression": "Seeded fixed 20261217 existing corpus + 20261219 new integration cases; same-toolchain deterministic; metamorphic translation/rotation/sign-flip/repeated split; no cross-platform bitwise claim",
+    "H_performance_memory": "Raw 5 warmup+30 repeats path/stage separated; per-fixture WS for C++ paths, Python tracemalloc separate; convex default nonregression criterion or inconclusive-noise honestly reported; no UE/FPS claim",
+    "I_native_sanitizer_remediation": "B0 issue ledger B-ISSUE-01..05 with BEFORE/AFTER; ASan attempted for C++ core/driver and optional wrapper/driver/tests; UBSan/trap attempted separately; coverage by target and Manifold uninstrumented caveat; malformed probes not exhaustive fuzzing; C4244 analyzed; historical memory metric defect fixed in script/new evidence without rewriting old raw",
+    "J_neighbor_isolation_full_verify": "Game/SAR/WMS/UE read-only untouched; full verify_all PASS; post-commit default offline and opt-in builds verified; one atomic B commit; flags preserved GENERAL_MESH_BACKEND=EXPERIMENTAL, BACKEND_HOMOGENEOUS_ADOPTION_READY_LOCAL only if all checks, owner ratification pending; no production integration"
+  },
+  "artifacts": {
+    "adoption_spec": "Data/Reference/matter_separation_backend_homogeneous_adoption_spec.json",
+    "public_cpp_header": "Core/include/spf/MatterSeparationBackend.h",
+    "cpp_implementation": "Core/src/MatterSeparationBackend.cpp",
+    "cpp_driver": "Core/cli/matter_separation_backend_driver.cpp",
+    "cpp_tests": "Core/tests/test_matter_separation_backend.cpp",
+    "optional_build_script": "Tools/build_matter_separation_backend_optional.py",
+    "adoption_benchmark": "Tools/matter_separation_backend_adoption_benchmark.py",
+    "gate_runner": "Tools/run_matter_separation_backend_adoption_gate.py",
+    "evidence": "Evidence/matter-separation-backend-homogeneous-adoption.json",
+    "benchmark_raw": "Evidence/matter-separation-backend-adoption-benchmark-raw.json",
+    "issue_ledger": "Evidence/matter-separation-backend-adoption-issues.json",
+    "report": "SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1.md",
+    "tests": "Tests/test_matter_separation_backend_homogeneous_adoption.py"
+  }
+}

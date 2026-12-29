@@ -1,0 +1,103 @@
+{
+  "experiment": "E7_cost_scaling",
+  "seed": 20261224,
+  "status": "MEASURED",
+  "node_beam_step_scaling": [
+    {
+      "a_m": 0.04,
+      "n_nodes": 62,
+      "n_bonds": 139,
+      "step_p50_ms": 0.18700002692639828,
+      "step_p95_ms": 0.19597988575696942
+    },
+    {
+      "a_m": 0.025,
+      "n_nodes": 130,
+      "n_bonds": 318,
+      "step_p50_ms": 0.28300005942583084,
+      "step_p95_ms": 0.2933800220489502
+    },
+    {
+      "a_m": 0.02,
+      "n_nodes": 203,
+      "n_bonds": 518,
+      "step_p50_ms": 0.38970005698502064,
+      "step_p95_ms": 0.40609994903206825
+    },
+    {
+      "a_m": 0.0125,
+      "n_nodes": 516,
+      "n_bonds": 1404,
+      "step_p50_ms": 0.7323999889194965,
+      "step_p95_ms": 0.7962800096720457
+    }
+  ],
+  "node_beam_step_loglog_slope": 0.6492808992377926,
+  "static_solve_single_spacing": [
+    {
+      "model": "lattice_cantilever",
+      "wall_ms": 6.203000200912356,
+      "row": {
+        "model": "lattice",
+        "spacing_m": 0.00625,
+        "n_nodes": 805,
+        "n_bonds": 2235,
+        "k_N_m": 25980762113.53316,
+        "oracle_constants": {
+          "C11": 33750000000.000008,
+          "C22": 33750000000.00001,
+          "C12": 11249999999.999998,
+          "C66": 11250000000.000002,
+          "E": 30000000000.000008,
+          "nu": 0.3333333333333332,
+          "isotropy_residual": 5.65140335648148e-17
+        },
+        "n_fixed": 10,
+        "n_loaded": 10,
+        "tip_deflection_m": -0.00010473425885658609,
+        "x_max_m": 0.5,
+        "y_max_m": 0.04871392896287467
+      }
+    },
+    {
+      "model": "fem_cantilever",
+      "wall_ms": 131.69530010782182,
+      "row": {
+        "model": "fem_crack_band",
+        "spacing_m": 0.00625,
+        "n_nodes": 729,
+        "n_elems": 640,
+        "tip_deflection_m": -0.00013298849264969627,
+        "nx": 80,
+        "ny": 8
+      }
+    },
+    {
+      "model": "pd_cantilever",
+      "wall_ms": 26.952599873766303,
+      "row": {
+        "model": "peridynamics",
+        "spacing_m": 0.00625,
+        "n_nodes": 805,
+        "n_bonds": 12019,
+        "k_N_m": 838089100.4365535,
+        "oracle_constants": {
+          "C11": 33750000000.000004,
+          "C22": 33749999999.999992,
+          "C12": 11250000000.000011,
+          "C66": 11250000000.0,
+          "E": 29999999999.999992,
+          "nu": 0.33333333333333365,
+          "isotropy_residual": 1.1302806712962962e-16
+        },
+        "n_fixed": 10,
+        "n_loaded": 10,
+        "tip_deflection_m": -0.000138903326460188,
+        "x_max_m": 0.5,
+        "y_max_m": 0.04871392896287467
+      }
+    }
+  ],
+  "note": "CPU wall times vary with machine load; p50/p95 recorded; no GPU/UE measurements.",
+  "wall_s": 0.20949049992486835
+}

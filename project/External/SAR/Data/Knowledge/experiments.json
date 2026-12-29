@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "kind": "SYNTHETIC_STANDALONE_EXPERIMENTS",
+  "note": "All experiments use fixed synthetic traces under Data/Traces and real compiled C++ Core. Results are synthetic model results, NOT game FPS or UE/RHI evidence. Assumptions per trace are in Data/Traces/INDEX.json and Profiles.cpp.",
+  "gate": "SAR-CORE-1",
+  "experiments": [
+    {
+      "id": "A",
+      "scenario": "CPU-only overload, GPU headroom",
+      "trace": "Data/Traces/trace_a_cpu_only.csv",
+      "command": "python CLI/sar.py simulate --profile terralab_33ms --trace trace_a_cpu_only.csv --scenario A",
+      "verified": "PASS oracle/C++"
+    },
+    {
+      "id": "B",
+      "scenario": "GPU-only overload, CPU headroom",
+      "trace": "Data/Traces/trace_b_gpu_only.csv",
+      "command": "python CLI/sar.py simulate --profile terralab_33ms --trace trace_b_gpu_only.csv --scenario B",
+      "verified": "PASS oracle/C++"
+    },
+    {
+      "id": "C",
+      "scenario": "VRAM budget shrinking below nominal 6 GB; pending releases",
+      "trace": "Data/Traces/trace_c_vram_shrink.csv",
+      "command": "python CLI/sar.py simulate --profile terralab_33ms --trace trace_c_vram_shrink.csv --scenario C",
+      "verified": "PASS oracle/C++"
+    },
+    {
+      "id": "D",
+      "scenario": "VFX pool full normal frame; missing actuator unresolved; physical caps untouched",
+      "trace": "Data/Traces/trace_d_vfx_full.csv",
+      "command": "python CLI/sar.py simulate --profile terralab_33ms --trace trace_d_vfx_full.csv --scenario D",
+      "verified": "PASS oracle/C++"
+    },
+    {
+      "id": "E",
+      "scenario": "Required physical support conflict; protect old support, reject new; no overrun",
+      "command": "python CLI/sar.py scenario-e",
+      "verified": "PASS C++/CLI"
+    },
+    {
+      "id": "F",
+      "scenario": "Bursty load/noise near threshold; baseline vs SAR transitions/recovery",
+      "trace": "Data/Traces/trace_f_bursty_noise.csv",
+      "command": "python CLI/sar.py simulate --profile terralab_33ms --trace trace_f_bursty_noise.csv --scenario F",
+      "verified": "PASS oracle/C++"
+    },
+    {
+      "id": "G",
+      "scenario": "Calm headroom upgrade, user ceiling, stale telemetry hold",
+      "trace": "Data/Traces/trace_g_calm_upgrade_stale.csv",
+      "command": "python CLI/sar.py simulate --profile terralab_33ms --trace trace_g_calm_upgrade_stale.csv --scenario G",
+      "verified": "PASS oracle/C++"
+    },
+    {
+      "id": "H",
+      "scenario": "Late/missing/NaN/Inf/invalid units/reordered/duplicate/frame-cap idle telemetry",
+      "trace": "Data/Traces/trace_h_invalid_late.csv",
+      "command": "python CLI/sar.py simulate --profile terralab_33ms --trace trace_h_invalid_late.csv --scenario H",
+      "verified": "PASS oracle/C++"
+    },
+    {
+      "id": "I",
+      "scenario": "Background flood, urgent physical job, long task, cancel, stale result, deps, impossible load, overflow",
+      "command": "python CLI/sar.py scenario-i",
+      "verified": "PASS C++/CLI"
+    },
+    {
+      "id": "J",
+      "scenario": "Multiple actuators, pending/failed ACK, repeated id, conflicting owners",
+      "command": "python CLI/sar.py scenario-j",
+      "verified": "PASS C++/CLI"
+    },
+    {
+      "id": "K",
+      "scenario": "Fixed trace replay, deterministic ordering, bounded ring >2048, replay",
+      "trace": "Data/Traces/trace_k_replay_long.csv",
+      "command": "python CLI/sar.py replay --profile terralab_33ms --trace trace_k_replay_long.csv --scenario K",
+      "verified": "PASS C++/oracle"
+    },
+    {
+      "id": "L",
+      "scenario": "Overhead scaling at 10/100/1000/10000 requests/observations",
+      "command": "python CLI/sar.py benchmark",
+      "verified": "MEASURED Evidence/benchmark.json (SYNTHETIC not FPS)"
+    },
+    {
+      "id": "SPF-CONTRACT-MOCK",
+      "scenario": "SAR <-> SPF neutral offer/request/ACK contract mock (stale gen, dup IDs, owner conflict, cancel/late ACK, budget shrink overcommitted, mandatory support, aging fairness)",
+      "command": "python CLI/sar.py scenario-spf",
+      "verified": "PASS C++/CLI; MOCK_VERIFIED_NOT_RUNTIME_INTEGRATION"
+    }
+  ]
+}

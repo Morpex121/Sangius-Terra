@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "status": "PASS",
+  "generated_at_utc": "2026-12-15T20:36:04.509041+00:00",
+  "gate": "SAR-UE-SHADOW-1",
+  "client": {
+    "name": "OpenCode Desktop CLI",
+    "version": "2.4.5",
+    "mode": "--standalone",
+    "binary": "C:/Users/Hasee/AppData/Roaming/ai.opencode.desktop/cli/2.4.5-x64/opencode-cli.exe"
+  },
+  "model": "deepseek/deepseek-flash",
+  "session_dir": "C:/Users/Hasee/AppData/Local/Temp/opencode/sar-shadow1-session",
+  "config_path": "MCP/OpenCode/opencode.json",
+  "config_used_in_session": "C:/Users/Hasee/AppData/Local/Temp/opencode/sar-shadow1-session/opencode.json",
+  "isolated_venv": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime/.venv/Scripts/python.exe",
+  "global_config_modified": false,
+  "credentials_modified": false,
+  "redacted": true,
+  "exit_code": 0,
+  "event_count": 27,
+  "session_ids": [
+    "ses_d849490ddffeIfoLRivzOlTtdI"
+  ],
+  "tool_call_count": 8,
+  "tool_calls": [
+    {
+      "tool": "execute",
+      "status": "completed"
+    },
+    {
+      "tool": "execute",
+      "status": "completed"
+    },
+    {
+      "tool": "execute",
+      "status": "completed"
+    },
+    {
+      "tool": "execute",
+      "status": "completed"
+    },
+    {
+      "tool": "execute",
+      "status": "completed"
+    },
+    {
+      "tool": "execute",
+      "status": "completed"
+    },
+    {
+      "tool": "execute",
+      "status": "completed"
+    },
+    {
+      "tool": "execute",
+      "status": "completed"
+    }
+  ],
+  "parsed_final": {
+    "tool_count_declared": 17,
+    "contracts": [
+      "RESOURCE-BUDGET-CONTRACT",
+      "ADAPTIVE-CONTROLLER-CONTRACT",
+      "WORK-SCHEDULER-CONTRACT",
+      "SPF-UE-INTERFACE"
+    ],
+    "cpu_gpu_vfx": "CPU-only overload targets the CPU noncritical work quota mock actuator (cpu_game; cpu_workers separate), GPU-only overload targets the GPU decorative quality mock actuator (visual cost only, physical caps unchanged), while VFX pool full is a count/admission indicator handled by the vfx_admission/render path; that actuator is missing by default, so SAR reports explicit UNRESOLVED/REFUSED without degrading CPU/GPU or touching physical caps.",
+    "trace_d": {
+      "baseline_level": 3,
+      "sar_only_vfx_unresolved": true,
+      "physical_caps_modified": false
+    },
+    "f_g": {
+      "f_sar_transitions": 6,
+      "g_stale_samples": 243,
+      "g_final_gpu_level": 4
+    },
+    "scheduler_i_j": {
+      "e_ok": true,
+      "i_ok": true,
+      "j_ok": true
+    },
+    "replay_k": {
+      "identical": true,
+      "decision_hash": 13879667563173490000
+    },
+    "evidence_read": true,
+    "ue_not_proven": [
+      "UE plugin compile/load/telemetry (SOURCE_CREATED only; COMPILED/LOADED/TELEMETRY_VERIFIED/ACTUATOR_VERIFIED/RHI_VERIFIED not claimed)",
+      "Real UE/RHI frame timing and GPU timestamps",
+      "DXGI VRAM budget and PresentMon measurements",
+      "Real UE actuators and real actuator savings (only SYNTHETIC mock actuators exist)",
+      "Real UE TaskGraph adapter integration for the scheduler",
+      "Real async resource destruction/release reconciliation and race safety",
+      "SPF-to-UE physical authority bridge integration",
+      "Hard real-time scheduling guarantees on Windows/UE"
+    ],
+    "known_issue_ids": [
+      "UE-ADAPTER-SOURCE-ONLY",
+      "NO-REAL-RHI-EVIDENCE",
+      "SYNTHETIC-MOCK-ACTUATORS",
+      "LEGACY-GOVERNOR-IS-MODEL",
+      "SPF-PHYSICS-BLOCKERS-HISTORICAL",
+      "DRR-NOT-HARD-REALTIME",
+      "PENDING-ACTUAL-RECONCILIATION",
+      "OPCODE-CLIENT-AGENT-UNVERIFIED",
+      "SPATIAL-FUTURE"
+    ]
+  },
+  "final_text_present": true,
+  "raw_transcript": "Evidence/opencode-session.jsonl",
+  "stderr_log": "Evidence/opencode-stderr.log",
+  "checks": {
+    "real_opencode_agent_session": true,
+    "mcp_tools_invoked_from_opencode": true,
+    "onboarding_agent_final_json_parsed": true,
+    "replay_k_identical_reported": true,
+    "ue_limitations_reported": true
+  }
+}

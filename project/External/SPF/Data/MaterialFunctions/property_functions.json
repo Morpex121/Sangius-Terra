@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "extension_version": "1.0.0",
+  "description": "SPF-MATERIAL-FUNCTIONS-1 versioned property-function extension layer. Production entries are catalog-derived constants or phase tables copied from Data/Materials/materials.csv; no temperature curve is invented where source data has none. Synthetic families live only in Tests/fixtures.",
+  "catalog": {
+    "source_path": "Game/docs/data/materials.csv",
+    "sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+    "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+  },
+  "functions": [
+    {
+      "id": "Copper.thermal_conductivity",
+      "material_id": "Copper",
+      "property": "thermal_conductivity",
+      "kind": "constant_catalog",
+      "field": "kth",
+      "missing_if_zero": true,
+      "unit": "W/(m*K)",
+      "required_state_variables": [],
+      "interpolation_policy": "none",
+      "extrapolation_policy": "refuse",
+      "provenance": {
+        "source": "Data/Materials/materials.csv",
+        "catalog_row": 414,
+        "columns": ["kth"],
+        "catalog_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+      },
+      "uncertainty": "NOT_PROVIDED_BY_SOURCE"
+    },
+    {
+      "id": "Copper.density",
+      "material_id": "Copper",
+      "property": "density",
+      "kind": "constant_catalog",
+      "field": "density",
+      "missing_if_zero": true,
+      "unit": "kg/m^3",
+      "required_state_variables": [],
+      "interpolation_policy": "none",
+      "extrapolation_policy": "refuse",
+      "provenance": {
+        "source": "Data/Materials/materials.csv",
+        "catalog_row": 414,
+        "columns": ["density"],
+        "catalog_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+      },
+      "uncertainty": "NOT_PROVIDED_BY_SOURCE"
+    },
+    {
+      "id": "Water.density",
+      "material_id": "Water",
+      "property": "density",
+      "kind": "constant_catalog",
+      "field": "density",
+      "missing_if_zero": true,
+      "unit": "kg/m^3",
+      "required_state_variables": [],
+      "interpolation_policy": "none",
+      "extrapolation_policy": "refuse",
+      "provenance": {
+        "source": "Data/Materials/materials.csv",
+        "catalog_row": 3400,
+        "columns": ["density"],
+        "catalog_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+      },
+      "uncertainty": "NOT_PROVIDED_BY_SOURCE"
+    },
+    {
+      "id": "Water.specific_heat_by_phase",
+      "material_id": "Water",
+      "property": "specific_heat",
+      "kind": "phase_dependent",
+      "values_by_phase": {
+        "Solid": 2217.0,
+        "Liquid": 4217.0,
+        "Gas": 2067.0
+      },
+      "unit": "J/(kg*K)",
+      "required_state_variables": ["phase"],
+      "interpolation_policy": "discrete_phase_lookup",
+      "extrapolation_policy": "refuse",
+      "provenance": {
+        "source": "Data/Materials/materials.csv",
+        "catalog_row": 3400,
+        "columns": ["specific_heat_solid", "specific_heat_liquid", "specific_heat_gas"],
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+      },
+      "uncertainty": "NOT_PROVIDED_BY_SOURCE"
+    }
+  ]
+}

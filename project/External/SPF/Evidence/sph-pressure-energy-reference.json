@@ -1,0 +1,1188 @@
+{
+  "status": "PASS",
+  "gate": "SPF-SPH-PRESSURE-ENERGY-REFERENCE-1",
+  "classification": "RESEARCH_ONLY",
+  "production_sph_stepping": "OFF",
+  "code_changes_to_production_sph": false,
+  "clears_blockers": [],
+  "blockers_preserved": [
+    "SPH-PRESSURE-SI-1",
+    "SPH-PRESSURE-ENERGY-1",
+    "SPH-CFL-INSUFFICIENT",
+    "SPH-RESOLUTION-CONSISTENCY-1",
+    "SPH-SLEEP-CRITERION",
+    "AM-03B",
+    "TERRAIN-SUPPORT-1",
+    "LAKE-CONTACT-TUNNEL-1",
+    "CHAOS-COLLIDER-SWAP-WAKE"
+  ],
+  "scope": "Independent conservative fixed-H SPH pressure-work/energy reference solver and predeclared corpus A-J. Quantitative cases are reduced fixtures explicitly labeled; not production SPH acceptance and not Terra gate closure.",
+  "external_reference_study": {
+    "SPlisHSPlasH": {
+      "repo": "InteractiveComputerGraphics/SPlisHSPlasH",
+      "license_observed": "MIT",
+      "head_observed": "043c373094728d599f4b3999a043fe6520bae662",
+      "code_copied": false,
+      "used_for": "external formulation comparison context only (Tait/WCSPH pressure work, kernel support)"
+    },
+    "PySPH": {
+      "registry_status": "REFERENCE_ONLY",
+      "code_copied": false
+    },
+    "DualSPHysics": {
+      "registry_status": "REFERENCE_ONLY",
+      "code_copied": false
+    }
+  },
+  "case_count": 10,
+  "passed": 10,
+  "failed": 0,
+  "cases": [
+    {
+      "id": "A_two_particle_force_energy",
+      "title": "Two-particle analytic pair force, antisymmetry/centrality/work cancellation, support asymmetry, finite-difference energy gradient",
+      "scope": "analytic pair formula + small real-density finite-difference fixture",
+      "status": "PASS",
+      "checks": {
+        "antisymmetry_equal": true,
+        "centrality_equal": true,
+        "bulk_power_cancellation": true,
+        "power_identity_consistent": true,
+        "mixed_antisymmetry": true,
+        "mixed_centrality": true,
+        "mixed_power_identity_consistent": true,
+        "only_larger_support_matches_manual": true,
+        "only_larger_fd_rel": true,
+        "mixed_pair_fd_rel": true,
+        "fd_candidate_finest_below_tolerance": true,
+        "fd_candidate_convergence": true,
+        "fd_legacy_mismatch_above_floor": true
+      },
+      "metrics": {
+        "equal_pair_force_N": [
+          [
+            3.087373906137166,
+            0.0,
+            0.0
+          ],
+          [
+            -3.087373906137166,
+            0.0,
+            0.0
+          ]
+        ],
+        "equal_pair_antisymmetry_N": 0.0,
+        "equal_pair_centrality_rel": 0.0,
+        "equal_bulk_power_W": 0.0,
+        "equal_relative_power_residual_W": -1.1102230246251565e-16,
+        "mixed_pair_force_consistent_N": [
+          [
+            6.4953664050743,
+            0.0,
+            0.0
+          ],
+          [
+            -6.4953664050743,
+            0.0,
+            0.0
+          ]
+        ],
+        "mixed_pair_force_legacy_N": [
+          [
+            1.7774594559848842,
+            0.0,
+            0.0
+          ],
+          [
+            -1.7774594559848842,
+            0.0,
+            0.0
+          ]
+        ],
+        "mixed_pair_antisymmetry_N": 0.0,
+        "mixed_pair_centrality_rel": 0.0,
+        "mixed_power_residual_consistent_W": -2.220446049250313e-16,
+        "mixed_power_residual_legacy_normalized": 0.5702896480992016,
+        "mixed_fd_consistent_rel": 7.978782082160816e-10,
+        "mixed_fd_legacy_rel": 0.7263496242468329,
+        "only_larger_support_force_N": [
+          0.15212894448920017,
+          0.0,
+          0.0
+        ],
+        "only_larger_support_manual_N": [
+          0.15212894448920014,
+          -0.0,
+          -0.0
+        ],
+        "only_larger_support_rel_error": 1.82447697305882e-16,
+        "only_larger_support_density_pair_hits": 1,
+        "only_larger_fd_rel": 6.378486439862937e-09,
+        "patch_fd_candidate_rel_by_eps": {
+          "1e-05": 2.2712228238596965e-07,
+          "5e-06": 5.6781661996802474e-08,
+          "2.5e-06": 1.419809824767131e-08
+        },
+        "patch_fd_legacy_rel_by_eps": {
+          "1e-05": 0.2676273434219219,
+          "5e-06": 0.2676272186690809,
+          "2.5e-06": 0.267627187482036
+        },
+        "patch_fd_candidate_convergence_ratio": 15.996669302046909,
+        "patch_fd_candidate_finest_rel": 1.419809824767131e-08,
+        "patch_fd_legacy_finest_rel": 0.267627187482036,
+        "candidate_fd_finite_count": 3
+      },
+      "oracle": "analytic pair force / central-difference dU/dx / manual only-larger-support term",
+      "tolerances": {
+        "force_antisymmetry_N": 1e-12,
+        "centrality_rel": 1e-12,
+        "bulk_work_cancellation_W": 1e-12,
+        "fd_finest_rel": 1e-06,
+        "fd_convergence_ratio_min": 2.5,
+        "legacy_fd_mismatch_min": 0.05
+      },
+      "expected_failure_modes": [
+        "legacy/common-H force is not -grad U when densities vary; finite-difference mismatch remains bounded away from zero",
+        "near support boundary gradient is continuous zero at r=H; model refuses coincident pairs"
+      ],
+      "research_only": true
+    },
+    {
+      "id": "B_uniform_periodic_lattice",
+      "title": "Uniform periodic lattice and free-surface control: rest density offset, zero net force/drift, mass/momentum",
+      "scope": "periodic 5x5x5 Poly6 lattice H=2dx, m=rho0*dx^3; separate 3x3x3 free-surface control",
+      "status": "PASS",
+      "checks": {
+        "periodic_density_spatial_variation": true,
+        "periodic_density_within_rho0_tolerance": true,
+        "periodic_net_force_zero": true,
+        "mass_conserved": true,
+        "momentum_conserved": true,
+        "max_drift_zero": true,
+        "free_surface_outer_density_lower": true,
+        "free_surface_negative_pressure_present": true
+      },
+      "metrics": {
+        "n_side": 5,
+        "particle_count": 125,
+        "periodic_density_min_kg_m3": 1009.7751668946852,
+        "periodic_density_max_kg_m3": 1009.7751668946853,
+        "periodic_density_mean_ratio_to_rho0": 1.0097751668946853,
+        "periodic_density_spatial_variation_rel": 1.1258628796668856e-16,
+        "periodic_density_vs_rho0_rel_max": 0.009775166894685298,
+        "max_particle_force_N": 7.152448122690996e-18,
+        "net_force_N": [
+          0.0,
+          -1.8431436932253575e-17,
+          -3.252606517456513e-17
+        ],
+        "mass_kg": 0.42187499999999994,
+        "mass_abs_error_kg": 0.0,
+        "momentum_after_kg_m_s": [
+          0.0,
+          -1.8431436932253583e-20,
+          -3.2526065174565144e-20
+        ],
+        "max_drift_after_steps_m": 1.0596219441023699e-21,
+        "steps": 20,
+        "dt_s": 5e-05,
+        "free_surface_particle_count": 27,
+        "free_surface_outer_avg_density_ratio": 0.6508224560521689,
+        "free_surface_inner_avg_density_ratio": 1.0097751668946853,
+        "free_surface_density_min_kg_m3": 520.1872071881712,
+        "free_surface_density_max_kg_m3": 1009.7751668946853,
+        "free_surface_pressure_min_Pa": -1979.3866931481407,
+        "free_surface_pressure_max_Pa": 140.9316265770748,
+        "free_surface_negative_pressure_particles": 26,
+        "internal_energy_initial_J": 0.0002840484606358162
+      },
+      "oracle": "periodic lattice symmetry + measured Poly6 discrete rest-density offset + free-surface diagnostic",
+      "tolerances": {
+        "density_spatial_variation_rel": 1e-12,
+        "density_vs_rho0_rel_max": 0.02,
+        "max_net_force_N": 1e-12,
+        "mass_abs_kg": 1e-12,
+        "momentum_abs_kg_m_s": 1e-15,
+        "max_drift_m": 1e-12,
+        "free_surface_outer_density_ratio_max": 0.9,
+        "free_surface_negative_pressure_required": true
+      },
+      "expected_failure_modes": [
+        "discrete Poly6 lattice bulk density is ~1% above rho0 and pressure is nonzero uniform (spatial discretization offset, not exact zero-pressure rest state)",
+        "free-surface particles have lower density and can enter negative pressure/tension; reported not clamped"
+      ],
+      "research_only": true
+    },
+    {
+      "id": "C_compressed_acoustic_lattice",
+      "title": "Uniform compressed periodic lattice and acoustic perturbation: EOS/internal energy, pressure response, timestep convergence",
+      "scope": "periodic 5x5x5 compressed spacing 0.014 m with fixed lattice m/radius from rest dx0=0.015 m; sinusoidal x-velocity perturbation",
+      "status": "PASS",
+      "checks": {
+        "eos_pressure_matches_tait": true,
+        "uniform_compressed_force_zero": true,
+        "acoustic_pressure_variation_nonzero": true,
+        "candidate_finest_energy_error": true,
+        "candidate_dt_convergence": true,
+        "candidate_power_residual": true,
+        "legacy_power_residual_above_floor": true,
+        "finite_all_states": true
+      },
+      "metrics": {
+        "eos_pressure_rel_error_max": 0.0,
+        "uniform_compressed_max_force_N": 2.5561137174104163e-15,
+        "compressed_density_min_kg_m3": 1248.610781493608,
+        "compressed_density_max_kg_m3": 1248.610781493609,
+        "compressed_pressure_min_Pa": 7462.797800116609,
+        "compressed_pressure_max_Pa": 7462.797800116656,
+        "candidate_by_dt": {
+          "0.0003": {
+            "steps": 5,
+            "energy_error_J": 9.300406921847193e-06,
+            "kinetic_energy_J": 0.0024044026658754003,
+            "internal_energy_J": 0.22607426005194423,
+            "pressure_min_Pa": 6319.133350948537,
+            "pressure_max_Pa": 8500.587882433229,
+            "pressure_range_Pa": 2181.454531484692,
+            "power_normalized_residual": 2.2252343342184534e-16,
+            "power_residual_W": -8.881784197001252e-16,
+            "negative_pressure_particles": 0
+          },
+          "0.00015": {
+            "steps": 10,
+            "energy_error_J": 2.313762223676852e-06,
+            "kinetic_energy_J": 0.0024063261315406146,
+            "internal_energy_J": 0.22606534994158084,
+            "pressure_min_Pa": 6321.7499237023685,
+            "pressure_max_Pa": 8497.90867231135,
+            "pressure_range_Pa": 2176.158748608982,
+            "power_normalized_residual": 5.574504507451723e-17,
+            "power_residual_W": 2.220446049250313e-16,
+            "negative_pressure_particles": 0
+          },
+          "7.5e-05": {
+            "steps": 20,
+            "energy_error_J": 5.777355565894648e-07,
+            "kinetic_energy_J": 0.0024068058907399338,
+            "internal_energy_J": 0.22606313415571444,
+            "pressure_min_Pa": 6322.401761914706,
+            "pressure_max_Pa": 8497.241495833092,
+            "pressure_range_Pa": 2174.8397339183857,
+            "power_normalized_residual": 1.1154713614093663e-16,
+            "power_residual_W": 4.440892098500626e-16,
+            "negative_pressure_particles": 0
+          }
+        },
+        "legacy_by_dt": {
+          "0.0003": {
+            "steps": 5,
+            "energy_error_J": 9.03748514327618e-06,
+            "kinetic_energy_J": 0.0024041410275862426,
+            "internal_energy_J": 0.22607425876845483,
+            "pressure_min_Pa": 6319.489066832394,
+            "pressure_max_Pa": 8500.720359137456,
+            "pressure_range_Pa": 2181.231292305062,
+            "power_normalized_residual": 0.00014239366892059458,
+            "power_residual_W": -0.0005684262949299246,
+            "negative_pressure_particles": 0
+          },
+          "0.00015": {
+            "steps": 10,
+            "energy_error_J": 2.0580907627298917e-06,
+            "kinetic_energy_J": 0.0024060723237916176,
+            "internal_energy_J": 0.2260653480778689,
+            "pressure_min_Pa": 6322.113663866261,
+            "pressure_max_Pa": 8498.043851715978,
+            "pressure_range_Pa": 2175.930187849717,
+            "power_normalized_residual": 0.00014163789366855215,
+            "power_residual_W": -0.0005642511380898885,
+            "negative_pressure_particles": 0
+          },
+          "7.5e-05": {
+            "steps": 20,
+            "energy_error_J": 3.238551002926471e-07,
+            "kinetic_energy_J": 0.002406554021134094,
+            "internal_energy_J": 0.22606313214486398,
+            "pressure_min_Pa": 6322.76748461354,
+            "pressure_max_Pa": 8497.377340747744,
+            "pressure_range_Pa": 2174.609856134204,
+            "power_normalized_residual": 0.0001414500331421868,
+            "power_residual_W": -0.0005632145714358217,
+            "negative_pressure_particles": 0
+          }
+        },
+        "candidate_convergence_ratio": 16.098034499988376,
+        "candidate_finest_energy_error_J": 5.777355565894648e-07,
+        "acoustic_pressure_range_Pa": 2174.8397339183857,
+        "candidate_power_normalized_max": 2.2252343342184534e-16,
+        "legacy_power_normalized_min": 0.0001414500331421868,
+        "duration_s": 0.0015
+      },
+      "oracle": "Tait EOS closed form, zero-force uniform lattice symmetry, measured global energy convergence & instantaneous power identity",
+      "tolerances": {
+        "eos_pressure_rel": 1e-12,
+        "uniform_force_N": 1e-10,
+        "acoustic_pressure_range_min_Pa": 100.0,
+        "candidate_finest_energy_error_J": 1e-05,
+        "candidate_convergence_ratio_min": 2.5,
+        "candidate_power_residual_max": 1e-10,
+        "legacy_power_residual_min": 1e-06
+      },
+      "expected_failure_modes": [
+        "legacy pressure force leaves nonzero instantaneous power residual once density varies; it is recorded, not hidden"
+      ],
+      "research_only": true
+    },
+    {
+      "id": "D_mixed_resolution_interface",
+      "title": "Mixed-resolution Poly6 interface: uniform controls, free-surface control, density jump and Tait pressure amplification",
+      "scope": "fixed-H source density/asymmetric support; left dx=0.02 m, right dx=0.03 m; 4x7x7 lattice patch per side plus periodic uniform controls",
+      "status": "PASS",
+      "checks": {
+        "uniform_controls_within_tolerance": true,
+        "free_surface_control_below_uniform": true,
+        "candidate_net_force_antisymmetry": true,
+        "legacy_net_force_antisymmetry": true,
+        "interface_density_jump_finite_reported": true,
+        "pressure_amplification_finite_reported": true,
+        "finite_all_pressures": true,
+        "strict_pressure_continuity_not_required": true
+      },
+      "metrics": {
+        "particle_count": 392,
+        "uniform_controls": [
+          {
+            "dx_m": 0.02,
+            "density_avg_kg_m3": 1009.775166894685,
+            "density_ratio_to_rho0": 1.009775166894685,
+            "pressure_Pa": 140.93162657707126
+          },
+          {
+            "dx_m": 0.03,
+            "density_avg_kg_m3": 1009.7751668946853,
+            "density_ratio_to_rho0": 1.0097751668946853,
+            "pressure_Pa": 140.9316265770748
+          }
+        ],
+        "uniform_control_density_rel_max": 0.009775166894685272,
+        "surface_control_particle_count": 292,
+        "surface_control_avg_density_ratio": 0.8321720463160532,
+        "surface_control_negative_pressure_particles": 238,
+        "left_interface_particle_id": 171,
+        "right_interface_particle_id": 220,
+        "left_interface_density_kg_m3": 1210.613684521891,
+        "right_interface_density_kg_m3": 1009.7751668946853,
+        "left_interface_density_ratio_to_rho0": 1.2106136845218909,
+        "right_interface_density_ratio_to_rho0": 1.0097751668946853,
+        "interface_density_jump_over_rho0": 0.20083851762720564,
+        "left_interface_pressure_Pa": 5622.001801902252,
+        "right_interface_pressure_Pa": 140.9316265770748,
+        "interface_pressure_diff_over_B": 2.7405350876625887,
+        "density_min_kg_m3": 520.1872071881711,
+        "density_max_kg_m3": 1210.613684521891,
+        "negative_pressure_particles": 238,
+        "force_report": {
+          "consistent": {
+            "net_force_N": [
+              5.595524044110789e-14,
+              6.217248937900877e-15,
+              -8.881784197001252e-16
+            ],
+            "net_force_abs_N": 5.6306589117822136e-14,
+            "net_torque_abs_N_m": 1.2412670766236366e-16,
+            "left_interface_force_N": [
+              0.33253774430663435,
+              -2.983724378680108e-16,
+              -1.1102230246251565e-16
+            ],
+            "right_interface_force_N": [
+              1.439878635107146,
+              -2.0816681711721685e-16,
+              -4.440892098500626e-16
+            ],
+            "left_interface_accel_m_s2": [
+              41.56721803832929,
+              -3.7296554733501346e-14,
+              -1.3877787807814454e-14
+            ],
+            "right_interface_accel_m_s2": [
+              53.32883833730171,
+              -7.709882115452477e-15,
+              -1.6447748512965286e-14
+            ]
+          },
+          "legacy": {
+            "net_force_N": [
+              4.884981308350689e-15,
+              4.884981308350689e-15,
+              8.881784197001252e-16
+            ],
+            "net_force_abs_N": 6.965267092588211e-15,
+            "net_torque_abs_N_m": 3.078242246215395e-16,
+            "left_interface_force_N": [
+              0.30435557424415904,
+              -2.7755575615628914e-16,
+              -1.1102230246251565e-16
+            ],
+            "right_interface_force_N": [
+              1.66640656454252,
+              -2.7755575615628914e-16,
+              -6.522560269672795e-16
+            ],
+            "left_interface_accel_m_s2": [
+              38.04444678051987,
+              -3.4694469519536136e-14,
+              -1.3877787807814454e-14
+            ],
+            "right_interface_accel_m_s2": [
+              61.71876164972297,
+              -1.0279842820603303e-14,
+              -2.415763062841776e-14
+            ]
+          }
+        },
+        "max_torque_abs_N_m": 3.078242246215395e-16,
+        "note": "Mixed-resolution density jump and Tait gamma=7 pressure amplification are reported honestly; strict pressure continuity is NOT achieved by this fixed-H candidate and is an open spatial formulation issue."
+      },
+      "oracle": "uniform periodic controls + measured mixed-resolution density jump/pressure amplification + pairwise antisymmetry sum",
+      "tolerances": {
+        "uniform_control_density_rel_max": 0.02,
+        "interface_pressure_amplification_report_required": true,
+        "candidate_legacy_antisymmetry_N": 1e-12,
+        "strict_pressure_continuity_required": false
+      },
+      "expected_failure_modes": [
+        "mixed-resolution density jump remains nonzero; with Poly6 and H=2dx the measured jump is much larger than historical Gaussian fixture; Tait gamma=7 amplifies pressure error",
+        "strict pressure continuity is not achieved by fixed-H candidate and is recorded as open spatial formulation issue"
+      ],
+      "research_only": true
+    },
+    {
+      "id": "E_closed_free_expansion",
+      "title": "Closed free expansion of compressed 3x3x3 SPH patch: dt convergence, global energy and instantaneous power residual",
+      "scope": "isolated finite 3x3x3 patch, gravity/viscosity/boundary OFF; candidate vs legacy common-H",
+      "status": "PASS",
+      "checks": {
+        "candidate_finest_energy_error": true,
+        "candidate_dt_convergence": true,
+        "candidate_power_residual": true,
+        "legacy_power_residual_above_floor": true,
+        "legacy_finest_energy_error_above_floor": true,
+        "momentum_conserved": true,
+        "angular_momentum_conserved": true,
+        "finite_all_states": true
+      },
+      "metrics": {
+        "particle_count": 27,
+        "initial_total_energy_J": 0.044613848788698084,
+        "initial_kinetic_energy_J": 5.112134073125791e-06,
+        "initial_internal_energy_J": 0.044608736654624954,
+        "candidate_by_dt": {
+          "0.0004": {
+            "steps": 5,
+            "energy_error_J": -1.8524908095056414e-05,
+            "kinetic_energy_J": 0.006110656945761446,
+            "internal_energy_J": 0.03848466693484158,
+            "power_normalized_residual": 1.6201221074631353e-16,
+            "power_residual_W": -1.7763568394002505e-15,
+            "momentum_drift_kg_m_s": 1.5299994367659799e-18,
+            "angular_momentum_drift_kg_m2_s": 3.373159827029558e-20,
+            "negative_pressure_particles": 20
+          },
+          "0.0002": {
+            "steps": 10,
+            "energy_error_J": -4.629136236902753e-06,
+            "kinetic_energy_J": 0.006120798030651155,
+            "internal_energy_J": 0.03848842162181003,
+            "power_normalized_residual": 1.6185508568563962e-16,
+            "power_residual_W": -1.7763568394002505e-15,
+            "momentum_drift_kg_m_s": 1.0672184887774512e-18,
+            "angular_momentum_drift_kg_m2_s": 6.233834847730463e-20,
+            "negative_pressure_particles": 20
+          },
+          "0.0001": {
+            "steps": 20,
+            "energy_error_J": -1.1571526862888537e-06,
+            "kinetic_energy_J": 0.0061233318626019405,
+            "internal_energy_J": 0.03848935977340985,
+            "power_normalized_residual": 8.090794406247447e-17,
+            "power_residual_W": -8.881784197001252e-16,
+            "momentum_drift_kg_m_s": 1.5898138270556253e-18,
+            "angular_momentum_drift_kg_m2_s": 3.131033687544622e-20,
+            "negative_pressure_particles": 20
+          }
+        },
+        "legacy_by_dt": {
+          "0.0004": {
+            "steps": 5,
+            "energy_error_J": -0.0013437011883980499,
+            "kinetic_energy_J": 0.003215889692288916,
+            "internal_energy_J": 0.04005425790801112,
+            "power_normalized_residual": 0.18840165340165183,
+            "power_residual_W": -1.3292089839173586,
+            "momentum_drift_kg_m_s": 5.306402836738093e-19,
+            "angular_momentum_drift_kg_m2_s": 2.334556530736913e-20,
+            "negative_pressure_particles": 26
+          },
+          "0.0002": {
+            "steps": 10,
+            "energy_error_J": -0.0013347238980346635,
+            "kinetic_energy_J": 0.0032215298385459275,
+            "internal_energy_J": 0.04005759505211749,
+            "power_normalized_residual": 0.1883756489699797,
+            "power_residual_W": -1.3304281970288439,
+            "momentum_drift_kg_m_s": 4.262183605119873e-19,
+            "angular_momentum_drift_kg_m2_s": 4.193147289978435e-20,
+            "negative_pressure_particles": 26
+          },
+          "0.0001": {
+            "steps": 20,
+            "energy_error_J": -0.001332482739128428,
+            "kinetic_energy_J": 0.0032229382458263066,
+            "internal_energy_J": 0.04005842780374335,
+            "power_normalized_residual": 0.18836913872024852,
+            "power_residual_W": -1.330732265505182,
+            "momentum_drift_kg_m_s": 6.557326226814818e-19,
+            "angular_momentum_drift_kg_m2_s": 3.050072170450987e-20,
+            "negative_pressure_particles": 26
+          }
+        },
+        "candidate_convergence_ratio": 16.009043849233343,
+        "candidate_finest_energy_error_J": 1.1571526862888537e-06,
+        "candidate_power_normalized_max": 1.6201221074631353e-16,
+        "legacy_power_normalized_min": 0.18836913872024852,
+        "legacy_finest_energy_error_J": 0.001332482739128428,
+        "candidate_momentum_drift_max": 1.5898138270556253e-18,
+        "candidate_angular_drift_max": 6.233834847730463e-20,
+        "duration_s": 0.002
+      },
+      "oracle": "energy/momentum/angular-momentum invariants and dt convergence; legacy common-H expected non-conservative",
+      "tolerances": {
+        "candidate_finest_energy_error_J": 5e-06,
+        "candidate_convergence_ratio_min": 2.5,
+        "candidate_power_residual_max": 1e-10,
+        "legacy_power_residual_min": 0.001,
+        "legacy_finest_energy_error_min_J": 0.0001,
+        "momentum_drift_kg_m_s": 1e-12,
+        "angular_momentum_drift_kg_m2_s": 1e-12
+      },
+      "expected_failure_modes": [
+        "legacy/common-H force is non-conservative when densities vary; its global energy error stays ~1e-3 J and does not shrink by ~4x on dt halving"
+      ],
+      "research_only": true
+    },
+    {
+      "id": "F_hydrostatic_column_reduced",
+      "title": "Reduced 3D penalty-wall column under gravity: boundary/gravity energy ledger, density/pressure gradient, residual velocities",
+      "scope": "REDUCED 3x3x3 block in smooth conservative penalty box, gravity ON, explicit velocity damping with dissipation ledger; NOT production SPH/REST equivalence",
+      "status": "PASS",
+      "checks": {
+        "energy_ledger_residual_within_tolerance": true,
+        "bottom_pressure_gt_top": true,
+        "bottom_density_gt_top": true,
+        "residual_speed_below_max": true,
+        "mass_conserved": true,
+        "finite_state": true
+      },
+      "metrics": {
+        "particle_count": 27,
+        "steps": 400,
+        "dt_s": 0.0002,
+        "damping_per_s": 100.0,
+        "initial_total_energy_J": 0.3769845770970534,
+        "final_kinetic_energy_J": 0.0003597715215478288,
+        "final_internal_energy_J": 5.937831984150748e-05,
+        "final_gravitational_potential_J": 0.014124162992566719,
+        "final_wall_potential_energy_J": 2.164361832920302e-05,
+        "dissipation_J": 0.36089858642708506,
+        "ledger_residual_J": -0.0015210342176830705,
+        "ledger_relative_residual": 0.004034738581073265,
+        "bottom_pressure_avg_Pa": 119.11824120899968,
+        "top_pressure_avg_Pa": -17.85721437278393,
+        "bottom_density_avg_kg_m3": 1007.7792009390064,
+        "top_density_avg_kg_m3": 998.6738356744704,
+        "residual_speed_max_m_s": 0.10791227511994382,
+        "mass_kg": 0.09112499999999998,
+        "mass_abs_error_kg": 0.0,
+        "negative_pressure_particles": 18,
+        "note": "REDUCED fixture: smooth conservative penalty walls and explicit velocity damping with dissipation ledger; not hard-wall or production REST equivalence."
+      },
+      "oracle": "explicit energy ledger K+U_sph+U_gravity+U_wall+dissipation; hydrostatic trend check (not exact equilibrium)",
+      "tolerances": {
+        "energy_ledger_relative_residual_max": 0.01,
+        "bottom_pressure_gt_top_required": true,
+        "bottom_density_gt_top_required": true,
+        "residual_speed_max_m_s": 0.5,
+        "mass_abs_kg": 1e-12
+      },
+      "expected_failure_modes": [
+        "free-surface particles may exhibit negative pressure; penalty wall and damping are explicit reduced reference models, not hard-wall or production REST"
+      ],
+      "research_only": true
+    },
+    {
+      "id": "G_dam_break_reduced_block",
+      "title": "Reduced dam-break falling block in penalty box: mass/momentum/energy convergence, no wall-plane crossing",
+      "scope": "REDUCED 3D 3x3x3 small block in smooth penalty box with gravity; NOT a 2D/3D quantitative dam-break reference dataset",
+      "status": "PASS",
+      "checks": {
+        "finest_energy_error_within_tolerance": true,
+        "energy_dt_convergence_ratio": true,
+        "no_wall_plane_crossing": true,
+        "com_drop_min": true,
+        "mass_conserved": true,
+        "finite_all_states": true
+      },
+      "metrics": {
+        "particle_count": 27,
+        "initial_total_energy_J": 0.11132535162830337,
+        "initial_com_z_m": 0.04,
+        "by_dt": {
+          "0.0005": {
+            "steps": 20,
+            "energy_error_J": -0.00033308692319014566,
+            "kinetic_energy_J": 0.05938232332711102,
+            "internal_energy_J": 0.016302878441115963,
+            "com_z_drop_m": 0.0004903324999999958,
+            "min_coord_m": 0.019226435919294245,
+            "max_coord_m": 0.06028323158070576,
+            "mass_abs_error_kg": 0.0,
+            "negative_pressure_particles": 26
+          },
+          "0.00025": {
+            "steps": 40,
+            "energy_error_J": -8.42292828599489e-05,
+            "kinetic_energy_J": 0.05966437237705093,
+            "internal_energy_J": 0.016269687031506292,
+            "com_z_drop_m": 0.0004903325000000444,
+            "min_coord_m": 0.019256053290815103,
+            "max_coord_m": 0.060253614209184854,
+            "mass_abs_error_kg": 0.0,
+            "negative_pressure_particles": 26
+          },
+          "0.000125": {
+            "steps": 80,
+            "energy_error_J": -2.1072646802330897e-05,
+            "kinetic_energy_J": 0.059734903191014335,
+            "internal_energy_J": 0.016262312853600396,
+            "com_z_drop_m": 0.0004903324999999126,
+            "min_coord_m": 0.019263392284079105,
+            "max_coord_m": 0.06024627521592098,
+            "mass_abs_error_kg": 0.0,
+            "negative_pressure_particles": 26
+          }
+        },
+        "convergence_ratio": 15.806601150516228,
+        "finest_energy_error_J": 2.1072646802330897e-05,
+        "min_com_z_drop_m": 0.0004903324999999126,
+        "max_mass_abs_error_kg": 0.0,
+        "wall_plane_crossing_detected": false,
+        "note": "REDUCED 3x3x3 soft-penalty block; NOT a quantitative 2D/3D dam-break profile reference."
+      },
+      "oracle": "explicit energy/mass invariants, wall-plane safety and dt convergence for REDUCED falling block",
+      "tolerances": {
+        "candidate_finest_energy_error_J": 5e-05,
+        "candidate_convergence_ratio_min": 2.5,
+        "center_plane_crossing_allowed": false,
+        "com_drop_min_m": 0.0003,
+        "mass_abs_kg": 1e-12
+      },
+      "expected_failure_modes": [
+        "penalty wall is soft and explicit thickness is reported; block is too small to claim quantitative dam-break profile"
+      ],
+      "research_only": true
+    },
+    {
+      "id": "H_solid_boundary_contact",
+      "title": "Solid boundary contact fixture: static vs moving wall impulse/work/restitution, no double counting",
+      "scope": "1D event-split time-stepped single-body wall-contact fixture; real time steps but no SPH interior",
+      "status": "PASS",
+      "checks": {
+        "impulse_identity_machine_precision": true,
+        "work_energy_ledger_machine_precision": true,
+        "momentum_balance_machine_precision": true,
+        "final_state_dt_independent": true,
+        "no_wall_penetration": true,
+        "all_scenarios_pass": true,
+        "static_wall_work_zero": true,
+        "moving_wall_e1_positive_work": true
+      },
+      "metrics": {
+        "mass_kg": 2.0,
+        "x0_m": 0.5,
+        "v0_m_s": -3.0,
+        "duration_s": 0.4,
+        "dt_s": [
+          0.02,
+          0.01,
+          0.005
+        ],
+        "wall_speeds_m_s": [
+          0.0,
+          0.5
+        ],
+        "restitutions": [
+          1.0,
+          0.5
+        ],
+        "scenarios": {
+          "e1_wall0": {
+            "wall_speed_m_s": 0.0,
+            "restitution": 1.0,
+            "runs_by_dt": {
+              "0.02": {
+                "final_x_m": 0.7,
+                "final_v_m_s": 3.0,
+                "final_kinetic_energy_J": 9.0,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": 0.0,
+                "impulse_total_N_s": 12.0,
+                "impulse_from_velocity_change_N_s": 12.0,
+                "wall_momentum_change_N_s": -12.0,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 0.0,
+                "dissipation_J": 0.0,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              },
+              "0.01": {
+                "final_x_m": 0.7000000000000002,
+                "final_v_m_s": 3.0,
+                "final_kinetic_energy_J": 9.0,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": 0.0,
+                "impulse_total_N_s": 12.0,
+                "impulse_from_velocity_change_N_s": 12.0,
+                "wall_momentum_change_N_s": -12.0,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 0.0,
+                "dissipation_J": 0.0,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              },
+              "0.005": {
+                "final_x_m": 0.7000000000000001,
+                "final_v_m_s": 3.0,
+                "final_kinetic_energy_J": 9.0,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": 0.0,
+                "impulse_total_N_s": 12.0,
+                "impulse_from_velocity_change_N_s": 12.0,
+                "wall_momentum_change_N_s": -12.0,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 0.0,
+                "dissipation_J": 0.0,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              }
+            },
+            "final_x_m": 0.7,
+            "final_v_m_s": 3.0,
+            "exact_final_x_m": 0.7000000000000001,
+            "exact_final_v_m_s": 3.0,
+            "exact_error_abs": 1.1102230246251565e-16,
+            "dt_spread_abs": 2.220446049250313e-16,
+            "impulse_abs_error_N_s": 0.0,
+            "energy_ledger_abs_error_J": 0.0,
+            "momentum_balance_abs_error_kg_m_s": 0.0,
+            "max_penetration_m": 0.0,
+            "pass": true
+          },
+          "e0.5_wall0": {
+            "wall_speed_m_s": 0.0,
+            "restitution": 0.5,
+            "runs_by_dt": {
+              "0.02": {
+                "final_x_m": 0.35,
+                "final_v_m_s": 1.5,
+                "final_kinetic_energy_J": 2.25,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": -6.75,
+                "impulse_total_N_s": 9.0,
+                "impulse_from_velocity_change_N_s": 9.0,
+                "wall_momentum_change_N_s": -9.0,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 0.0,
+                "dissipation_J": -6.75,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              },
+              "0.01": {
+                "final_x_m": 0.3500000000000001,
+                "final_v_m_s": 1.5,
+                "final_kinetic_energy_J": 2.25,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": -6.75,
+                "impulse_total_N_s": 9.0,
+                "impulse_from_velocity_change_N_s": 9.0,
+                "wall_momentum_change_N_s": -9.0,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 0.0,
+                "dissipation_J": -6.75,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              },
+              "0.005": {
+                "final_x_m": 0.35000000000000003,
+                "final_v_m_s": 1.5,
+                "final_kinetic_energy_J": 2.25,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": -6.75,
+                "impulse_total_N_s": 9.0,
+                "impulse_from_velocity_change_N_s": 9.0,
+                "wall_momentum_change_N_s": -9.0,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 0.0,
+                "dissipation_J": -6.75,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              }
+            },
+            "final_x_m": 0.35,
+            "final_v_m_s": 1.5,
+            "exact_final_x_m": 0.35000000000000003,
+            "exact_final_v_m_s": 1.5,
+            "exact_error_abs": 5.551115123125783e-17,
+            "dt_spread_abs": 1.1102230246251565e-16,
+            "impulse_abs_error_N_s": 0.0,
+            "energy_ledger_abs_error_J": 0.0,
+            "momentum_balance_abs_error_kg_m_s": 0.0,
+            "max_penetration_m": 0.0,
+            "pass": true
+          },
+          "e1_wall0.5": {
+            "wall_speed_m_s": 0.5,
+            "restitution": 1.0,
+            "runs_by_dt": {
+              "0.02": {
+                "final_x_m": 1.0999999999999996,
+                "final_v_m_s": 4.0,
+                "final_kinetic_energy_J": 16.0,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": 7.0,
+                "impulse_total_N_s": 14.0,
+                "impulse_from_velocity_change_N_s": 14.0,
+                "wall_momentum_change_N_s": -14.0,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 7.0,
+                "dissipation_J": 0.0,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              },
+              "0.01": {
+                "final_x_m": 1.0999999999999999,
+                "final_v_m_s": 4.0,
+                "final_kinetic_energy_J": 16.0,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": 7.0,
+                "impulse_total_N_s": 14.0,
+                "impulse_from_velocity_change_N_s": 14.0,
+                "wall_momentum_change_N_s": -14.0,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 7.0,
+                "dissipation_J": 0.0,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              },
+              "0.005": {
+                "final_x_m": 1.1,
+                "final_v_m_s": 4.0,
+                "final_kinetic_energy_J": 16.0,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": 7.0,
+                "impulse_total_N_s": 14.0,
+                "impulse_from_velocity_change_N_s": 14.0,
+                "wall_momentum_change_N_s": -14.0,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 7.0,
+                "dissipation_J": 0.0,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              }
+            },
+            "final_x_m": 1.0999999999999996,
+            "final_v_m_s": 4.0,
+            "exact_final_x_m": 1.1,
+            "exact_final_v_m_s": 4.0,
+            "exact_error_abs": 4.440892098500626e-16,
+            "dt_spread_abs": 4.440892098500626e-16,
+            "impulse_abs_error_N_s": 0.0,
+            "energy_ledger_abs_error_J": 0.0,
+            "momentum_balance_abs_error_kg_m_s": 0.0,
+            "max_penetration_m": 0.0,
+            "pass": true
+          },
+          "e0.5_wall0.5": {
+            "wall_speed_m_s": 0.5,
+            "restitution": 0.5,
+            "runs_by_dt": {
+              "0.02": {
+                "final_x_m": 0.6499999999999999,
+                "final_v_m_s": 2.25,
+                "final_kinetic_energy_J": 5.0625,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": -3.9375,
+                "impulse_total_N_s": 10.5,
+                "impulse_from_velocity_change_N_s": 10.5,
+                "wall_momentum_change_N_s": -10.5,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 5.25,
+                "dissipation_J": -9.1875,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              },
+              "0.01": {
+                "final_x_m": 0.6499999999999997,
+                "final_v_m_s": 2.25,
+                "final_kinetic_energy_J": 5.0625,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": -3.9375,
+                "impulse_total_N_s": 10.5,
+                "impulse_from_velocity_change_N_s": 10.5,
+                "wall_momentum_change_N_s": -10.5,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 5.25,
+                "dissipation_J": -9.1875,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              },
+              "0.005": {
+                "final_x_m": 0.6499999999999992,
+                "final_v_m_s": 2.25,
+                "final_kinetic_energy_J": 5.0625,
+                "initial_kinetic_energy_J": 9.0,
+                "kinetic_energy_change_J": -3.9375,
+                "impulse_total_N_s": 10.5,
+                "impulse_from_velocity_change_N_s": 10.5,
+                "wall_momentum_change_N_s": -10.5,
+                "momentum_balance_error_kg_m_s": 0.0,
+                "total_momentum_change_kg_m_s": 0.0,
+                "wall_work_J": 5.25,
+                "dissipation_J": -9.1875,
+                "energy_ledger_error_J": 0.0,
+                "max_penetration_m": 0.0,
+                "collisions": 1,
+                "impulse_abs_error_N_s": 0.0
+              }
+            },
+            "final_x_m": 0.6499999999999999,
+            "final_v_m_s": 2.25,
+            "exact_final_x_m": 0.65,
+            "exact_final_v_m_s": 2.25,
+            "exact_error_abs": 1.1102230246251565e-16,
+            "dt_spread_abs": 6.661338147750939e-16,
+            "impulse_abs_error_N_s": 0.0,
+            "energy_ledger_abs_error_J": 0.0,
+            "momentum_balance_abs_error_kg_m_s": 0.0,
+            "max_penetration_m": 0.0,
+            "pass": true
+          }
+        },
+        "max_impulse_abs_error_N_s": 0.0,
+        "max_energy_ledger_abs_error_J": 0.0,
+        "max_momentum_balance_abs_error_kg_m_s": 0.0,
+        "max_dt_spread_abs": 6.661338147750939e-16,
+        "max_penetration_m": 0.0
+      },
+      "oracle": "exact algebraic impulse/work identities J=-m(1+e)(v-u), DeltaK=J*u+Q_diss, closed-form event solution",
+      "tolerances": {
+        "impulse_abs_N_s": 1e-12,
+        "work_energy_ledger_abs_J": 1e-12,
+        "momentum_balance_abs_kg_m_s": 1e-12,
+        "final_state_dt_spread": 1e-12,
+        "penetration_allowed": false
+      },
+      "expected_failure_modes": [
+        "restitution e<1 with static wall dissipates energy while wall work is zero; moving wall with e=1 changes particle energy exactly by J*u_wall, checked to avoid double counting"
+      ],
+      "research_only": true
+    },
+    {
+      "id": "I_cfl_scheduler",
+      "title": "Local-support CFL/force/acceleration/viscosity scheduler with substep reevaluation and explicit work refusal",
+      "scope": "actual-state local per-particle limits; mixed support, sharp compression, substep split and exhausted budget refusal",
+      "status": "PASS",
+      "checks": {
+        "local_support_below_max_h_ratio": true,
+        "compressed_limit_below_ratio": true,
+        "finite_final_state": true,
+        "remaining_time_zero": true,
+        "pair_work_budget_respected": true,
+        "substeps_within_budget": true,
+        "dt_reevaluated_over_state": true,
+        "pair_work_refusal_code_explicit": true,
+        "substep_refusal_code_explicit": true,
+        "refusal_reports_remaining_time": true,
+        "work_counters_recorded": true
+      },
+      "metrics": {
+        "mixed_support_local_limit_s": 0.006489738632868151,
+        "mixed_support_max_h_limit_s": 0.011240557039970223,
+        "local_vs_maxh_ratio": 0.5773502691896257,
+        "mixed_controlling_particle": {
+          "id": 1,
+          "h_m": 0.02,
+          "sound_speed_m_s": 0.10758289769622408,
+          "speed_m_s": 0.0,
+          "accel_m_s2": 118.71773208474215,
+          "dt_limit_s": 0.006489738632868151
+        },
+        "compressed_limit_s": 0.001647540071251436,
+        "uniform_limit_s": 0.0031148932683104516,
+        "compressed_limit_ratio": 0.5289234427428963,
+        "integration_requested_dt_s": 0.004,
+        "integration_substeps": 3,
+        "integration_dt_min_s": 0.0008127212845843381,
+        "integration_dt_max_s": 0.0016575394052777339,
+        "integration_remaining_s": 0.0,
+        "integration_pair_work": 6318,
+        "integration_max_pair_work": 250000,
+        "initial_limit_s": 0.0016575394052777339,
+        "final_limit_s": 0.0011039777380221574,
+        "work_counters": {
+          "steps": 3,
+          "density_pair_checks": 3159,
+          "density_pair_hits": 3714,
+          "force_pair_checks": 3159,
+          "force_pair_hits": 1857,
+          "power_pair_hits": 0,
+          "wall_evaluations": 9,
+          "finite_difference_density_evals": 0
+        },
+        "refusal_pair_work": {
+          "code": "CFL_WORK_EXHAUSTED",
+          "message": "pair work budget 1000 exhausted with remaining=0.00234246059s",
+          "details": {
+            "substeps": 1,
+            "remaining_s": 0.0023424605947222664,
+            "pair_work": 2106
+          }
+        },
+        "refusal_substeps": {
+          "code": "CFL_WORK_EXHAUSTED",
+          "message": "max_substeps=1 exhausted with remaining=0.00234246059s",
+          "details": {
+            "substeps": 1,
+            "remaining_s": 0.0023424605947222664,
+            "dts": [
+              0.0016575394052777339
+            ]
+          }
+        },
+        "refusal_remaining_s": 0.0023424605947222664,
+        "required_refusal_codes": [
+          "CFL_WORK_EXHAUSTED"
+        ]
+      },
+      "oracle": "per-particle local-support CFL/force/accel/viscosity limits, re-evaluated per substep; explicit budget refusals",
+      "tolerances": {
+        "local_vs_maxh_ratio_max": 0.8,
+        "compressed_limit_ratio_max": 0.7,
+        "finite_final_required": true,
+        "remaining_s_max": 1e-12,
+        "refusal_codes_required": [
+          "CFL_WORK_EXHAUSTED"
+        ]
+      },
+      "expected_failure_modes": [
+        "source max-H CFL is not safe for mixed support; local-support scheduler must refuse explicitly when substep/pair-work budget is exhausted"
+      ],
+      "research_only": true
+    },
+    {
+      "id": "J_validity_and_refusal",
+      "title": "Negative pressure/tension, dense neighborhood, near-coincident particles, non-finite inputs and explicit validity domain",
+      "scope": "diagnostic fixtures and structured refusal tests; no hidden clamps",
+      "status": "PASS",
+      "checks": {
+        "negative_pressure_present_not_clamped": true,
+        "near_coincident_refused": true,
+        "invalid_inputs_refused": true,
+        "density_out_of_domain_refused": true,
+        "dense_neighborhood_finite": true,
+        "work_counters_recorded": true
+      },
+      "metrics": {
+        "expanded_density_min_kg_m3": 431.5610951042219,
+        "expanded_density_max_kg_m3": 740.632759955173,
+        "expanded_pressure_min_Pa": -1994.4239584541597,
+        "expanded_pressure_max_Pa": -1755.516011617208,
+        "expanded_negative_pressure_particles": 27,
+        "expanded_pressure_formula_max_abs_error_Pa": 0.0,
+        "dense_density_min_kg_m3": 633.4531185127447,
+        "dense_density_max_kg_m3": 1381.57120714342,
+        "dense_pressure_min_Pa": -1918.1476136672716,
+        "dense_pressure_max_Pa": 17215.111608569165,
+        "near_coincident_code": "REFUSED_NEAR_COINCIDENT_PARTICLES",
+        "invalid_codes": [
+          "INVALID_INPUT",
+          "INVALID_INPUT",
+          "INVALID_INPUT"
+        ],
+        "tiny_mass_density_code": "DENSITY_OUT_OF_DOMAIN",
+        "direct_eos_domain_code": "DENSITY_OUT_OF_DOMAIN",
+        "work_counters": {
+          "steps": 0,
+          "density_pair_checks": 351,
+          "density_pair_hits": 316,
+          "force_pair_checks": 0,
+          "force_pair_hits": 0,
+          "power_pair_hits": 0,
+          "wall_evaluations": 0,
+          "finite_difference_density_evals": 0
+        },
+        "work_counter_total": 667,
+        "zero_clamp_of_pressure_allowed": false
+      },
+      "oracle": "EOS validity domain boundaries, explicit structured refusals, work counters (no hidden clamps)",
+      "tolerances": {
+        "zero_clamp_of_pressure_allowed": false,
+        "near_coincident_code": "REFUSED_NEAR_COINCIDENT_PARTICLES",
+        "invalid_input_code": "INVALID_INPUT",
+        "density_domain_code": "DENSITY_OUT_OF_DOMAIN",
+        "work_counter_min": 1
+      },
+      "expected_failure_modes": [
+        "negative pressure is allowed as diagnostic and not clamped",
+        "near-coincident central direction is refused explicitly",
+        "outside declared density domain is refused, not clamped"
+      ],
+      "research_only": true
+    }
+  ],
+  "generated_at_utc": "2026-12-16T12:07:21.519981+00:00"
+}

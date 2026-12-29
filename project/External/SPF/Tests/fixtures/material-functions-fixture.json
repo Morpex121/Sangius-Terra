@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "extension_version": "1.0.0-test-fixture",
+  "description": "SYNTHETIC TEST FIXTURE ONLY. These property functions exercise evaluator families and are not physical data; production extension is Data/MaterialFunctions/property_functions.json.",
+  "functions": [
+    {
+      "id": "Copper.constant_test",
+      "material_id": "Copper",
+      "property": "constant_test",
+      "kind": "constant",
+      "value": 123.5,
+      "unit": "test_unit",
+      "required_state_variables": [],
+      "interpolation_policy": "none",
+      "extrapolation_policy": "refuse",
+      "provenance": {"source": "Tests/fixtures/material-functions-fixture.json", "note": "SYNTHETIC_TEST_FIXTURE_ONLY"},
+      "uncertainty": "SYNTHETIC_TEST_FIXTURE_ONLY"
+    },
+    {
+      "id": "Water.thermal_conductivity_linear_test",
+      "material_id": "Water",
+      "property": "thermal_conductivity_test",
+      "kind": "temperature_dependent",
+      "x_variable": "temperature_K",
+      "knots": [[273.0, 0.55], [373.0, 0.68]],
+      "unit": "W/(m*K)",
+      "required_state_variables": ["temperature_K"],
+      "interpolation_policy": "linear",
+      "extrapolation_policy": "refuse",
+      "provenance": {"source": "Tests/fixtures/material-functions-fixture.json", "note": "SYNTHETIC_TEST_FIXTURE_ONLY"},
+      "uncertainty": "SYNTHETIC_TEST_FIXTURE_ONLY"
+    },
+    {
+      "id": "Copper.conductivity_tabulated_clamp",
+      "material_id": "Copper",
+      "property": "conductivity_test",
+      "kind": "tabulated",
+      "x_variable": "temperature_K",
+      "knots": [[300.0, 400.0], [500.0, 380.0]],
+      "unit": "W/(m*K)",
+      "required_state_variables": ["temperature_K"],
+      "interpolation_policy": "linear",
+      "extrapolation_policy": "clamp",
+      "provenance": {"source": "Tests/fixtures/material-functions-fixture.json", "note": "SYNTHETIC_TEST_FIXTURE_ONLY"},
+      "uncertainty": "SYNTHETIC_TEST_FIXTURE_ONLY"
+    },
+    {
+      "id": "Water.piecewise_test",
+      "material_id": "Water",
+      "property": "specific_heat_piecewise_test",
+      "kind": "piecewise",
+      "x_variable": "temperature_K",
+      "segments": [
+        {"min": 270.0, "max": 273.0, "value": 2217.0},
+        {"min": 273.0, "max": 373.0, "value": 4217.0},
+        {"min": 373.0, "max": 400.0, "value": 2067.0}
+      ],
+      "unit": "J/(kg*K)",
+      "required_state_variables": ["temperature_K"],
+      "interpolation_policy": "piecewise_constant",
+      "extrapolation_policy": "refuse",
+      "provenance": {"source": "Tests/fixtures/material-functions-fixture.json", "note": "SYNTHETIC_TEST_FIXTURE_ONLY"},
+      "uncertainty": "SYNTHETIC_TEST_FIXTURE_ONLY"
+    },
+    {
+      "id": "Copper.composition_test_mass",
+      "material_id": "Copper",
+      "property": "composition_test_mass",
+      "kind": "composition_dependent",
+      "weighting": "mass",
+      "component_values": {"Fe": 10.0, "C": 100.0},
+      "unit": "test_unit",
+      "required_state_variables": ["comp_Fe", "comp_C"],
+      "interpolation_policy": "linear_mixing",
+      "extrapolation_policy": "refuse",
+      "provenance": {"source": "Tests/fixtures/material-functions-fixture.json", "note": "SYNTHETIC_TEST_FIXTURE_ONLY"},
+      "uncertainty": "SYNTHETIC_TEST_FIXTURE_ONLY"
+    },
+    {
+      "id": "Copper.composition_test_volume",
+      "material_id": "Copper",
+      "property": "composition_test_volume",
+      "kind": "composition_dependent",
+      "weighting": "volume",
+      "component_values": {"Fe": 10.0, "C": 100.0},
+      "unit": "test_unit",
+      "required_state_variables": ["comp_Fe", "comp_C"],
+      "interpolation_policy": "linear_mixing",
+      "extrapolation_policy": "refuse",
+      "provenance": {"source": "Tests/fixtures/material-functions-fixture.json", "note": "SYNTHETIC_TEST_FIXTURE_ONLY"},
+      "uncertainty": "SYNTHETIC_TEST_FIXTURE_ONLY"
+    },
+    {
+      "id": "Copper.damage_test",
+      "material_id": "Copper",
+      "property": "damage_test",
+      "kind": "damage_dependent",
+      "undamaged_value": 400.0,
+      "damaged_value": 50.0,
+      "unit": "W/(m*K)",
+      "required_state_variables": ["damage"],
+      "interpolation_policy": "linear_damage_degradation",
+      "extrapolation_policy": "refuse",
+      "provenance": {"source": "Tests/fixtures/material-functions-fixture.json", "note": "SYNTHETIC_TEST_FIXTURE_ONLY"},
+      "uncertainty": "SYNTHETIC_TEST_FIXTURE_ONLY"
+    },
+    {
+      "id": "Water.phase_specific_heat_test",
+      "material_id": "Water",
+      "property": "phase_specific_heat_test",
+      "kind": "phase_dependent",
+      "values_by_phase": {"Solid": 2217.0, "Liquid": 4217.0, "Gas": 2067.0},
+      "unit": "J/(kg*K)",
+      "required_state_variables": ["phase"],
+      "interpolation_policy": "discrete_phase_lookup",
+      "extrapolation_policy": "refuse",
+      "provenance": {"source": "Tests/fixtures/material-functions-fixture.json", "note": "SYNTHETIC_TEST_FIXTURE_ONLY"},
+      "uncertainty": "SYNTHETIC_TEST_FIXTURE_ONLY"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+cmd: C:\Python314\python.exe -B test_finite_storage.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests
+exit: 1
+seconds: 38.7
+---
+FFF...
+======================================================================
+FAIL: test_allowlisted_cli_mcp_and_cli_storage_subprocess (__main__.FiniteEnergyStorageTests.test_allowlisted_cli_mcp_and_cli_storage_subprocess)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_finite_storage.py", line 277, in test_allowlisted_cli_mcp_and_cli_storage_subprocess
+    self.assertTrue(res["passed"], res)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'status': 'OK', 'suite': 'em_finite_energy_storage', 'checks': [{'name': 'SPF-EM-FINITE-ENERGY-STORAGE-1 bounded discharge-only finite energy reservoir coupled to resistor/RC/RL/RLC, exact depletion split/atomic rollback, Python state journal/thermal (VERIFIED_SCOPED); E2 motor NOT_RUN', 'passed': False, 'status': 'FAIL', 'FINITE_ENERGY_STORAGE_REFERENCE': 'FAIL', 'FINITE_ENERGY_STORAGE_NATIVE_PARITY': 'VERIFIED_SCOPED', 'FINITE_ENERGY_STORAGE_STATE_JOURNAL': 'FAIL', 'FINITE_ENERGY_STORAGE_NATIVE_TRANSACTION_PARITY': 'NOT_CLAIMED', 'E2_MOTOR_COUPLING': 'NOT_RUN_NOT_IMPLEMENTED', 'BATTERY_CHEMISTRY_SOC': 'NOT_MODELED', 'RECHARGE_REGENERATION': 'NOT_IMPLEMENTED_REFUSED', 'checks': {'B_1_finite_reservoir_state_capacity_voltage_law_internal_R_limits_sign': True, 'B_2_resistor_analytic_work_heat_exhaustion_event_split_and_rollback_bound': True, 'B_3_capacitor_charge_discharge_and_LC_exchange_energy_conservation': True, 'B_4_internal_R_RL_RLC_allowed_interval_ledger_terminal_internal_circuit_load': True, 'B_5_overcurrent_overpower_depletion_zero_draw_recharge_rejection_atomic_retry': True, 'B_6_state_journal_thermal_once_replay_conflict_stale_restart_failure_rollback': True, 'B_7_invalid_inputs_budgets_nonfinite_negative_state_atomic_refusals': True, 'B_9_independent_analytic_oracles_vs_parity_and_energy_identities': True, 'B_10_negative_controls_sign_units_clamp_double_count_recharge_retry': True, 'B_14_e2_motor_coupling_not_run_no_competing_owner_or_recharging': True, 'B_15_catalog_guardrails_no_dependency_unchanged': True, 'B_11_native_scope_honest_no_false_claim': True, 'B_12_sanitizer_scope_honest_no_false_claim': True, 'B_16_scope_isolation_baseline_read_only': False, 'B_8_seeded_40_valid_boundary_plus_12_typed_invalid_parity': True, 'B_13_python_benchmark_stages_longrun_raw': True}, 'parity': {'case_count': 52, 'valid_cases': 40, 'refusal_cases': 12, 'numeric_checks': 2221, 'mismatch_count': 0, 'max_error_to_tolerance_ratio': 0.0}, 'capability_matrix': {'finite_discharge_only_reservoir_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'resistor_rc_rl_rlc_coupling_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'state_journal_thermal_staging': 'VERIFIED_SCOPED_PYTHON (existing verified thermal sink; C++ stateless kernel + native thermal application test)', 'native_transaction_parity': 'NOT_CLAIMED', 'e2_motor_coupling': 'NOT_RUN_NOT_IMPLEMENTED', 'battery_chemistry_soc': 'NOT_MODELED', 'recharge_regeneration': 'NOT_IMPLEMENTED_REFUSED', 'ngspice_oracle': 'NOT_RUN_NOT_INSTALLED', 'production_integration': 'NOT_STARTED_OFF'}, 'preserved_statuses': {'PRODUCTION_INTEGRATION': 'NOT_STARTED_OFF', 'PRODUCTION_SPH_STEPPING': 'OFF', 'MIXED_RESOLUTION_SUPPORT': 'MIXED_RESOLUTION_UNSUPPORTED', 'PHYSICAL_CUTTING_LAW': 'NOT_MODELED', 'UE_SPEEDUP': 'NOT_MEASURED', 'ACTUATOR_GRANT': 'NONE_IN_THIS_GATE', 'automatic_actuator': False, 'SAR_SCHEMA_MATCH': False, 'SAR_migration': 'PARTIAL', 'runtime_integration': False, 'GENERAL_MESH_BACKEND': 'EXPERIMENTAL'}}], 'passed': False}
+
+======================================================================
+FAIL: test_evidence_acceptance_benchmark_native_preserved (__main__.FiniteEnergyStorageTests.test_evidence_acceptance_benchmark_native_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_finite_storage.py", line 214, in test_evidence_acceptance_benchmark_native_preserved
+    self.assertEqual(anc.returncode, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 128 != 0
+
+======================================================================
+FAIL: test_live_suite_parity_and_capability (__main__.FiniteEnergyStorageTests.test_live_suite_parity_and_capability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_finite_storage.py", line 184, in test_live_suite_parity_and_capability
+    self.assertEqual(live["status"], "VERIFIED", [k for k, v in live["checks"].items() if not v])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAIL' != 'VERIFIED'
+- FAIL
++ VERIFIED
+ : ['B_16_scope_isolation_baseline_read_only']
+
+----------------------------------------------------------------------
+Ran 6 tests in 38.414s
+
+FAILED (failures=3)

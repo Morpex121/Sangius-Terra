@@ -1,0 +1,145 @@
+{
+  "gate": "AM-SPH-PHYSICAL-CANDIDATE-1",
+  "status_predeclared": "PREDECLARED_BEFORE_IMPLEMENTATION",
+  "owner_decision": "OWNER DECISION — AM-SPH-PREFLIGHT CONTINUATION; diagnostic package accepted, this bounded gate authorized, not production acceptance",
+  "base_commit": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/am-sph-physical-candidate-1",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-AM-SPH-CANDIDATE",
+  "production_sph_stepping": "OFF",
+  "allowed_scope": [
+    "OPT-M2 SPF C2 uniform-patch policy",
+    "OPT-F1 SPF C1 symmetric pair-support conservative force inside uniform patch",
+    "OPT-C1/C2 local per-substep CFL with explicit work-budget refusal",
+    "separate REST non-termination and merge/split Uc jump investigation",
+    "MakeWaterProfile migration contract, WMS water provider contract, ARS read-only visual port contract, SAR read-only telemetry/budget proposal contract",
+    "offline/reference/native lightweight checks only"
+  ],
+  "forbidden": [
+    "full mixed-resolution SPH",
+    "EOS change",
+    "integrator model change",
+    "tolerance weakening / artificial zeroing of velocity, energy or pressure for PASS",
+    "production stepping enabled",
+    "foreign worktree edits, merge, push",
+    "claiming intersystem compatibility without evidence"
+  ],
+  "contract_pins": {
+    "spf_head": "d737d47a310926d629fcc4bb116c65addcd1e052",
+    "spf_uniform_policy_blob": "774ea384b5789c555b33d371d10d33aa822518be",
+    "spf_mixed_resolution_blob": "e3412e69b594c84c55bdd3d1502d9a6e940bcb27",
+    "spf_sar_v21_tag": "433341086bc3736dafd903958c085bda9c60a774",
+    "sar_head_observed": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+    "wms_head_observed": "d46865db81fd4430a82ced03110fbd3233087123",
+    "ars_head_observed": "538e9766975d4d771d898a1ace9628dba06d08b1",
+    "spf_uniform_policy_constants": {
+      "resolution_equal_rel_tol": 1e-9,
+      "conservation_abs_tol": 1e-12,
+      "conservation_rel_tol": 1e-12,
+      "energy_abs_tol": 1e-12,
+      "max_particles": 4096,
+      "near_pair_distance_m": 1e-9
+    }
+  },
+  "units": "SI double precision: m, kg, s, m/s, m/s^2, kg/m^3, Pa, J; H_i=2*r_i m; production Game uses cm/float, conversion tested in UE re-baseline plan only",
+  "math_model": {
+    "kernel": "Poly6 3D W(r,H)=315/(64*pi*H^9)*(H^2-r^2)^3 [m^-3] for 0<=r<H; grad_i W=-945/(32*pi*H^9)*(H^2-r^2)^2*(x_i-x_j) [m^-4] for 0<r<H",
+    "eos": {"type": "Tait", "B_Pa": 2000.0, "gamma": 7.0, "rho0_kg_m3": 1000.0, "formula": "P=B*((rho/rho0)^gamma-1)", "unclamped": true},
+    "sound_speed": "c(rho)=sqrt(dP/drho), dP/drho=B*gamma/rho0*(rho/rho0)^(gamma-1)",
+    "specific_internal_energy": "u(rho)=(B/rho0)*(((s^(gamma-1)-1)/(gamma-1))+1/s-1), s=rho/rho0, u(rho0)=0",
+    "support": "H_i=2*r_i fixed; H_ij=max(H_i,H_j)",
+    "density_C1": "rho_i=m_i*W(0,H_i)+sum_{j!=i} m_j*W(r_ij,H_ij) (symmetric pair support; equals R0/R1 on uniform H patch)",
+    "force_C1": "F_i=-sum_{j!=i} m_i*m_j*(P_i/rho_i^2 + P_j/rho_j^2)*grad_i W(r_ij,H_ij); pair computed once with F_j=-F_i",
+    "acceleration": "a_i=F_i/m_i + g; candidate core has no viscosity term (legacy production viscosity excluded/unchanged pending separate decision)",
+    "power_identity": "sum_i m_i v_i.a_i + sum_i m_i P_i/rho_i^2 drho_i/dt = 0; drho_i/dt=sum_{j!=i} m_j grad_i W(r_ij,H_ij).(v_i-v_j)"
+  },
+  "policy_C2": {
+    "same_class": "abs(H_i-H_j) <= 1e-9*max(H_i,H_j)",
+    "interacting": "d_ij < max(H_i,H_j) strict; d==max non-interacting (boundary tolerance 0)",
+    "uniform_patch": "all interacting pairs same class -> UNIFORM_INTERACTION_SUPPORTED",
+    "separate_classes": "distinct classes with every cross pair d>=max(H) -> SEPARATE_RESOLUTIONS_NO_OVERLAP",
+    "mixed_interaction": "any interacting distinct-class pair -> MIXED_RESOLUTION_UNSUPPORTED, sorted conflicts [id_a,id_b,d,maxH,overlap,H], affected ids, mixed_physics_computed=false, state byte-unchanged",
+    "validation": ["finite vectors", "mass>0 finite", "radius>0 finite", "unique ids", "particle_count<=4096 -> BUDGET_EXCEEDED", "min distinct pair distance<=1e-9 m -> REFUSED_NEAR_COINCIDENT_PARTICLES", "malformed -> INVALID_INPUT"]
+  },
+  "transitions_C2": {
+    "operations": ["SPLIT with explicit children", "MERGE with explicit child"],
+    "order": "apply proposal to copy -> validate resulting full configuration policy -> conservation/invariants -> energy accounting -> commit atomically",
+    "refusals": {
+      "mixed_result": "TRANSITION_REFUSED_MIXED_RESOLUTION",
+      "invariant": "TRANSITION_REFUSED_INVARIANT_VIOLATION",
+      "invalid": "INVALID_INPUT / INDETERMINATE"
+    },
+    "invariants": "mass, linear momentum, angular momentum about declared origin; err<=max(1e-12, 1e-12*max(1,|before|,|after|)) (SPF C2 constants)",
+    "energy_report": "delta_U_J, pressure_energy_jump_Pa, compensation_J=0.0, thermal_energy=NOT_MODELED, physical_cutting_work=NOT_MODELED, safe_for_automatic_adaptation=false",
+    "no_auto_transitions": "candidate Step never merges/splits/coarsens or changes resolution"
+  },
+  "integrator": {
+    "name": "explicit kick-drift Euler (retained production scheme; integrator change NOT authorized)",
+    "update": "v<-v+a*dt_sub; x<-x+v*dt_sub; optional hard-box boundary resolve identical to production; no position/velocity/energy/pressure zeroing",
+    "boundary": "hard FBox clamp with production e=0 below WakeImpactSpeedCmS(100 cm/s -> 1 m/s SI) else e=0.2; position projection accounted separately as non-conservative contact"
+  },
+  "cfl_local": {
+    "recompute": "at start of every substep after density/pressure and acceleration",
+    "H_min_m": "min_i H_i",
+    "c_max_m_s": "max_i c(rho_i)",
+    "v_max_m_s": "max_i |v_i|",
+    "a_max_m_s2": "max_i |a_i|",
+    "nu_m2_s": "viscosity_Pa_s/rho0 if viscosity_Pa_s>0 else 0",
+    "limits": {
+      "acoustic": "0.4*H_min/c_max",
+      "advective": "0.4*H_min/v_max if v_max>0 else inf",
+      "viscous": "0.125*H_min^2/nu if nu>0 else inf",
+      "acceleration": "sqrt(0.25*H_min/a_max) if a_max>0 else inf"
+    },
+    "dt_limit": "min(acoustic, advective, viscous, acceleration)",
+    "safety_factor": 0.8,
+    "dt_sub": "min(remaining, 0.8*dt_limit)",
+    "invalid_state": "non-finite or <=0 dt_limit -> REFUSED_CFL_INVALID_STATE",
+    "budget": {"max_substeps_default": 4096, "max_pair_visits_default": 0, "unlimited_means_zero": true, "refusal_code": "CFL_WORK_EXHAUSTED", "atomicity": "refused substep not integrated; state at last completed substep; remaining_s reported"},
+    "acceptance": "start ratios dt_sub/limit <=0.8+1e-12 for every accepted substep; post acoustic ratio dt_sub*c_post/(0.4*H_min_post)<=1.0",
+    "budget_cannot_override_cfl": true
+  },
+  "tolerances": {
+    "mass_step": "exact (no mass mutation in Step)",
+    "momentum_drift_rel": 1e-12,
+    "angular_drift_rel": 1e-12,
+    "power_residual_normalized": 1e-10,
+    "fd_force_vs_energy_rel": 1e-6,
+    "oracle_density_force_rel": 1e-12,
+    "poly6_norm_abs": 1e-5,
+    "grad_fd_rel": 1e-5,
+    "eos_fd_rel": 1e-6,
+    "energy_convergence_order_min": 0.9,
+    "finest_energy_error_abs_J": 1e-3,
+    "transition_abs_tol": 1e-12,
+    "transition_rel_tol": 1e-12,
+    "determinism": "bitwise double arrays and state hash equal"
+  },
+  "test_matrix": {
+    "T1_policy_refusals": "mixed overlap refused exact code, state unchanged; boundary/gap/separate cases; invalid inputs",
+    "T2_kernel_eos": "normalization, grad FD, dP/drho FD, du/drho vs P/rho^2",
+    "T3_oracle_parity": "density/force/acceleration vs independent Python double SI oracle <=1e-12 rel",
+    "T4_conservation": "mass exact; linear/angular momentum drift <=1e-12 rel over pressure-only steps",
+    "T5_discrete_work": "power residual <=1e-10 normalized; force vs -dU/dx FD <=1e-6; R0 legacy residual >=1e-4 on same fixture",
+    "T6_energy_convergence": "isolated compressed uniform patch dt=[4e-4,2e-4,1e-4] same horizon; explicit Euler p>=0.9; finest |dE|<=1e-3 J; raw reported",
+    "T7_cfl": "uniform compressed/violent fixtures; start ratio<=0.8, post acoustic<=1.0; legacy HMax/N-once violates >1 on same fixture as reproducer; work budget refusal explicit",
+    "T8_determinism": "repeat and reversed input order -> canonical id-sorted bitwise equal",
+    "T9_transitions": "static merge/split allowed M/P/L exact, delta_U/pressure jump reported compensation=0; moving transverse merge refused invariant; mixed-neighbor merge refused mixed; input unchanged",
+    "T10_rest_research": "REST non-termination investigation separate report; no tolerance/criterion changes, no zeroing/damping; measure R0/C1/local-CFL columns with/without baseline viscosity",
+    "T11_uc_jump_research": "merge/split Uc/pressure jump measurements and invariant refusals; uncompensated jump documented for owner decision",
+    "T12_contracts": "MakeWaterProfile migration contract + WMS water provider + ARS visual port + SAR telemetry/budget schemas/fixtures/validators/tests; no foreign edits"
+  },
+  "deliverables": [
+    "predeclared SPEC/MATH-SPEC with sha256",
+    "standalone C++17 candidate core + native tests (temp binary, source in repo, evidence log/json)",
+    "independent Python SPF C1/R0/R1/C2 oracle + cross-check tests",
+    "candidate evidence: R0/C1 comparison, conservation/work/CFL/convergence/determinism/policy/transition results",
+    "REST non-termination and merge/split Uc jump research report",
+    "MakeWaterProfile migration contract (versioning/provenance/historical compatibility)",
+    "WMS water provider contract (snapshot/ownership/quiescence/mutation admission/restore/rollback/conservation ledger)",
+    "ARS read-only visual representation port contract (stable identity/state version)",
+    "SAR read-only telemetry + budget proposal contract via SimLoadGovernor (no actuator; CFL not overridden)",
+    "dependency map, blockers, rollback, exact UE re-baseline plan",
+    "fresh independent exact-pin review and Codex self-contained handoff"
+  ],
+  "owner_decision_escalation": "If evidence shows fundamental model change outside OPT-M2/F1/C1-C2 is required (e.g., integrator change, physical dissipation model, mixed-resolution formulation), stop and request owner decision; do not implement silently."
+}

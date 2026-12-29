@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sangius.local/spf/sar-interface.schema.json",
+  "title": "SPF <-> SAR Physical Admissibility and Safe Adaptation Interface v1.0",
+  "description": "Contract only. SPF owns physical admissibility, matter/support identity, physical caps and transition preconditions. SAR owns planning, priority, cost estimates, capacity and queues. SAR proposes budget/options; SPF accepts/refuses/pends/unresolves. No automatic physics actuator is granted by this contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "interface_id",
+    "authority",
+    "validity_epoch",
+    "physical_operations",
+    "safe_adaptation_options",
+    "hard_resource_caps",
+    "soft_targets",
+    "protected_state",
+    "protected_support",
+    "transition_preconditions",
+    "decision"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "interface_id": {"type": "string", "minLength": 1},
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spf_owns", "sar_owns", "ue_chaos_owns", "actuator_grant"],
+      "properties": {
+        "spf_owns": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "sar_owns": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "ue_chaos_owns": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "actuator_grant": {"const": "NONE_IN_THIS_GATE"},
+        "note": {"type": "string"}
+      }
+    },
+    "validity_epoch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["epoch", "tick", "sequence"],
+      "properties": {
+        "epoch": {"type": "string", "minLength": 1},
+        "tick": {"type": "integer", "minimum": 0},
+        "sequence": {"type": "integer", "minimum": 0},
+        "state_revision": {"type": ["integer", "string", "null"]},
+        "note": {"type": "string"}
+      }
+    },
+    "physical_operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "owner", "status", "actuator_status", "predicates", "hard_resource_caps", "estimated_cost", "measured_cost", "temporary_peak", "locality", "validity_epoch", "transition_preconditions", "protected_state", "protected_support"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "owner": {"const": "SPF"},
+          "status": {"enum": ["CONTRACT_AVAILABLE", "IMPLEMENTED_NO_ACTUATOR", "UNAVAILABLE"]},
+          "actuator_status": {"enum": ["NONE", "DIRECT_API_ONLY", "NOT_IMPLEMENTED"]},
+          "predicates": {"type": "array", "items": {"$ref": "#/$defs/predicate"}, "minItems": 1},
+          "hard_resource_caps": {"type": "array", "items": {"$ref": "#/$defs/resourceCap"}},
+          "estimated_cost": {"$ref": "#/$defs/cost"},
+          "measured_cost": {"$ref": "#/$defs/cost"},
+          "temporary_peak": {"$ref": "#/$defs/cost"},
+          "locality": {"$ref": "#/$defs/locality"},
+          "validity_epoch": {"type": "string", "minLength": 1},
+          "transition_preconditions": {"type": "array", "items": {"type": "string"}},
+          "protected_state": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "protected_support": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+        }
+      }
+    },
+    "safe_adaptation_options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["option_id", "operation_id", "scope", "predicates", "hard_resource_caps", "soft_target", "estimated_cost", "measured_cost", "temporary_peak", "locality", "validity_epoch", "transition_preconditions", "protected_state", "protected_support", "automatic_actuator"],
+        "properties": {
+          "option_id": {"type": "string", "minLength": 1},
+          "operation_id": {"type": "string", "minLength": 1},
+          "scope": {"enum": ["OPTIONAL_PRELOAD", "OPTIONAL_VISUAL", "OPTIONAL_QUALITY", "MANDATORY_SUPPORT", "PHYSICS_REQUEST"]},
+          "predicates": {"type": "array", "items": {"$ref": "#/$defs/predicate"}, "minItems": 1},
+          "hard_resource_caps": {"type": "array", "items": {"$ref": "#/$defs/resourceCap"}},
+          "soft_target": {"type": ["string", "null"]},
+          "estimated_cost": {"$ref": "#/$defs/cost"},
+          "measured_cost": {"$ref": "#/$defs/cost"},
+          "temporary_peak": {"$ref": "#/$defs/cost"},
+          "locality": {"$ref": "#/$defs/locality"},
+          "validity_epoch": {"type": "string", "minLength": 1},
+          "transition_preconditions": {"type": "array", "items": {"type": "string"}},
+          "protected_state": {"type": "array", "items": {"type": "string"}},
+          "protected_support": {"type": "array", "items": {"type": "string"}},
+          "automatic_actuator": {"const": false}
+        }
+      }
+    },
+    "hard_resource_caps": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/resourceCap"}
+    },
+    "soft_targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["resource", "value", "unit", "source"],
+        "properties": {
+          "resource": {"type": "string"},
+          "value": {"type": "number"},
+          "unit": {"type": "string"},
+          "source": {"enum": ["SAR_BUDGET_OFFER", "SPF_PROJECT_POLICY"]}
+        }
+      }
+    },
+    "protected_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["matter_identities", "state_revision", "ownership", "immune_to_sar_mutation"],
+      "properties": {
+        "matter_identities": {"type": "array", "items": {"type": "string"}},
+        "state_revision": {"type": ["integer", "string", "null"]},
+        "ownership": {"const": "SPF_OR_SOLVER"},
+        "immune_to_sar_mutation": {"const": true}
+      }
+    },
+    "protected_support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mandatory_required_count", "hard_cap", "admission_status", "unsatisfied_required", "aging_policy", "support_owner"],
+      "properties": {
+        "mandatory_required_count": {"type": "integer", "minimum": 0},
+        "hard_cap": {"type": "integer", "minimum": 0},
+        "admission_status": {"enum": ["ADMITTED", "REFUSED", "PENDING", "UNRESOLVED"]},
+        "reason": {"type": "string"},
+        "unsatisfied_required": {"type": "array", "items": {"type": "string"}},
+        "aging_policy": {"const": "OPTIONAL_PRELOAD_ONLY_NEVER_REQUIRED"},
+        "support_owner": {"const": "SPF_OR_UNREAL_REQUIRED_SUPPORT"}
+      }
+    },
+    "transition_preconditions": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Typed preconditions required before any future transition; this gate grants no automatic actuator."
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "accepted_options", "refused_options", "pending_options", "unresolved_options", "reasons", "physical_caps_modified", "protected_support_released"],
+      "properties": {
+        "status": {"enum": ["ACCEPTED", "REFUSED", "PENDING", "UNRESOLVED"]},
+        "accepted_options": {"type": "array", "items": {"type": "string"}},
+        "refused_options": {"type": "array", "items": {"type": "string"}},
+        "pending_options": {"type": "array", "items": {"type": "string"}},
+        "unresolved_options": {"type": "array", "items": {"type": "string"}},
+        "reasons": {"type": "array", "items": {"type": "string"}},
+        "physical_caps_modified": {"const": false},
+        "protected_support_released": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "predicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "expression", "required"],
+      "properties": {
+        "id": {"type": "string"},
+        "expression": {"type": "string"},
+        "required": {"type": "boolean"}
+      }
+    },
+    "resourceCap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "value", "unit", "read_only_physical_cap"],
+      "properties": {
+        "resource": {"type": "string"},
+        "value": {"type": "number", "minimum": 0},
+        "unit": {"type": "string"},
+        "read_only_physical_cap": {"type": "boolean"}
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "kind", "status"],
+      "properties": {
+        "value": {"type": ["number", "null"]},
+        "unit": {"type": "string"},
+        "kind": {"enum": ["CPU", "GPU", "MEMORY", "IO", "PHYSICS_STEP", "QUALITY_LOSS", "WORK_UNITS"]},
+        "status": {"enum": ["SYNTHETIC_ESTIMATE", "MEASURED_STANDALONE", "MEASURED_UE", "NOT_MEASURED", "NOT_APPLICABLE"]},
+        "temporary_peak": {"type": "boolean"}
+      }
+    },
+    "locality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "unit", "count"],
+      "properties": {
+        "kind": {"enum": ["SINGLE_MATERIAL", "CELL", "CELL_REGION", "CHUNK", "BODY", "GLOBAL"]},
+        "unit": {"type": "string"},
+        "count": {"type": "integer", "minimum": 0},
+        "ids": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

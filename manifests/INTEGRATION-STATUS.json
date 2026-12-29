@@ -1,0 +1,304 @@
+{
+ "terralab/playable-experience-1": {
+  "class": "GAME",
+  "short_sha": "69e0c0db9",
+  "note": "Вход через L_TerraLab, директор, управление и HUD. Новая сборка Win64 этим не подтверждается."
+ },
+ "terralab/adaptive-time-cross-system-rd-1": {
+  "class": "PARTIAL",
+  "short_sha": "1ea59078e",
+  "note": "Split.StageBoundary разделяет время наблюдателя и остаток. Универсального адаптивного шага для всех решателей нет."
+ },
+ "terralab/am-numerical-core-native-1": {
+  "class": "PARTIAL",
+  "short_sha": "72763a869",
+  "note": "Массы, скорость звука, CentralFieldAccelF64 для воды вне ядра источника и TidalDifferentialAccelF64 для напряжения. Вся система на новый интегратор не переводилась."
+ },
+ "terralab/am-vectorized-physics-kernels-rd-2": {
+  "class": "PARTIAL",
+  "short_sha": "e8ef84948",
+  "note": "В расчёт плотности активной воды перенесён OP_SQRT FP64 для четырёх расстояний через VectorSqrt UE. Остальные операции пакета не подключены."
+ },
+ "terralab/simulation-optimization-rd-2": {
+  "class": "PARTIAL",
+  "short_sha": "ab4f34973",
+  "note": "В Play-World-Water плотность передаёт строки соседей в расчёт сил для 32–4096 частиц. В обычном режиме осталось сравнение копий при низкой нагрузке. Ускорение не измерено."
+ },
+ "terralab/am-sph-physical-candidate-1": {
+  "class": "PARTIAL",
+  "short_sha": "de40b0c4a",
+  "note": "В WaterSphWorld используется FCandidateCore::SoundSpeed. Полный шаг кандидата не заменил действующий SPH."
+ },
+ "terralab/ars-02-geometry-instancing-lod": {
+  "class": "PARTIAL",
+  "short_sha": "f7a0f5334",
+  "note": "Project создаёт ограниченные представления минералов и частей через mutable backend. Многосекционные меши добавлены после прогона. ArsSpatialPolicy управляет дополнительными мешами TT3–TT5 по дистанции, дальние тела используют исходное отображение. Общего LOD всего мира нет."
+ },
+ "terralab/character-physics-native-1": {
+  "class": "PARTIAL",
+  "short_sha": "5d6dea121",
+  "note": "Учет работы при захвате и вращении, импульсов рывка и прыжка. Масса груза добавлена позже. Захват передаёт ответный линейный импульс персонажу через CharacterMovement. Вращение игрока и баланс тела не закрыты."
+ },
+ "terralab/cross-system-coupling-native-3": {
+  "class": "PARTIAL",
+  "short_sha": "936af04d3",
+  "note": "FClockScheduler и FEnergyLedger отслеживают время и потоки воды. Полной транзакции между всеми решателями нет."
+ },
+ "terralab/electromagnetic-matter-interaction-rd-1": {
+  "class": "PARTIAL",
+  "short_sha": "3e2d2f22d",
+  "note": "Игровая ЭМ-сеть передаёт заряд и нагревает тела. Заряд сохраняется при резе. Полный решатель ветки и баланс внешних источников не подтверждены."
+ },
+ "terralab/field-matter-coupling-rd-2": {
+  "class": "PARTIAL",
+  "short_sha": "0d35d8039",
+  "note": "Отдельные воздействия полей на тела и воду реализованы игровым кодом. Универсального обратного обмена нет."
+ },
+ "terralab/matter-interaction-native-1": {
+  "class": "PARTIAL",
+  "short_sha": "e781300f8",
+  "note": "MatterThermalCore и ActiveCoarse используются. GasCore переносит пар в локальном прогнозе на секунду по 125 ячейкам. Постоянного переноса массы газа в мире нет. Вклад источников распространения огня суммируется до изменения каждой цели, очередь источников циклическая. Полный ReactionCore и общий порядок всех реакций остаются открыты."
+ },
+ "terralab/physical-crafting-and-manufacturing-rd-1": {
+  "class": "PARTIAL",
+  "short_sha": "84bee5b0e",
+  "note": "Рез, сборка опор и фасовка. После прогона перенесены правила графа, ручной сбор и обработка. Подключены сортировка по плотности и полное сухое смешивание двух партий с учётом состава, теплоёмкости, склада, груза и журнала WorldSim. Добавлено литьё цельной партии металла с внешним нагревом и охлаждением, временем, ограничениями материала, резервированием и возвращением к работе после загрузки. Усадка, течение расплава, пластическое формование, смешивание жидкостей и произвольная линия остаются открыты."
+ },
+ "terralab/spacetime-and-gravitational-fields-rd-1": {
+  "class": "PARTIAL",
+  "short_sha": "70bbb4dee",
+  "note": "Активны гравитационные источники, сохраняется их состояние. Локальный ход реакций расширен после прогона. Общих локальных часов всех систем нет."
+ },
+ "terralab/spf-am-unified-matter-core-1": {
+  "class": "PARTIAL",
+  "short_sha": "b9582e2bd",
+  "note": "Вычисление фазы по удельной энтальпии и проверка баланса продуктов реза. Единой модели всех материалов нет."
+ },
+ "terralab/structural-matter-native-1": {
+  "class": "PARTIAL",
+  "short_sha": "6f23e8ea0",
+  "note": "SmsConnectivity проверяет опоры. Реакции Chaos, вес сырья и формы участвуют в проверке прочности. SmsFEM и SmsSparse дают оценку прогиба и растяжения столешницы в сводке M. Полное разрушение FEM и решётка остаются открыты."
+ },
+ "terralab/visual-quality-rd-3": {
+  "class": "PARTIAL",
+  "short_sha": "2b099ffb5",
+  "note": "TreeCanopyOverlay объединяет шесть частей кроны. Общая замена визуала мира не выполнена."
+ },
+ "terralab/wgs-genesis-foundation-1": {
+  "class": "PARTIAL",
+  "short_sha": "4da50c0d1",
+  "note": "WmsDry::PlayPlan задаёт объекты resource_object в Metal и Mixed. Их положение и размер читаются из плана, физические параметры берутся из каталога, ID выводится из ключа объекта. TT5 сохраняет старый ID. Процедурная генерация всех регионов независимо от порядка отсутствует."
+ },
+ "terralab/wms-01c-r2": {
+  "class": "PARTIAL",
+  "short_sha": "d46865db8",
+  "note": "ProjectFrame сверяет медь TT5. ProjectStoneFrame строит и проверяет отдельные документы для TT3 и TT4 в одной ревизии. Дополнительные ресурсы проходят через общий ProjectCatalogFrame с ID из плана. Геометрия остаётся в зоне. Общий снимок может освобождать и восстанавливать геометрию нескольких материалов. Самостоятельный провайдер WMS ограничен медью."
+ },
+ "terralab/world-simulation-native-1": {
+  "class": "PARTIAL",
+  "short_sha": "acce73593",
+  "note": "Журнал событий, потребности и смена рабочего, производство, посещения регионов, влажность и биом по высоте игрового ландшафта. Влажность влияет на масштаб травы и камыша, высота дополнительно ограничивает траву. После прогона подключены доставка и работа с формой. Мир сохраняет календарь WD0 и остаток до следующего тика. Нет общего населения, навигации и торговли между поселениями."
+ },
+ "terralab/water-system-comprehensive-rd-2": {
+  "class": "SEPARATE_MODE",
+  "short_sha": "021b09293",
+  "note": "Активный шаг воды доступен через Play-World-Water. В основной игре остаются контакт, тепло и лёд. Полный пакет исследований не перенесён."
+ },
+ "terralab/am-adaptive-numerical-precision-rd-1": {
+  "class": "OBSERVATION",
+  "short_sha": "7b79c63d6",
+  "note": "AdaptiveScalar из AM применяется к сводке заряда пространственной ячейки с бюджетом 1 нКл. Точность ЭМ-сети и записей мира не менялась."
+ },
+ "terralab/sparse-field-final-rd-1": {
+  "class": "OBSERVATION",
+  "short_sha": "808e8af98",
+  "note": "Сводки массы, энтальпии и заряда по ячейкам 2/4/8 м. Нет общего переноса между уровнями детализации. Прототип чтения sparse snapshot отдельно заблокирован."
+ },
+ "terralab/am-arithmetic-throughput-rd-1": {
+  "class": "OUT_OF_GAME",
+  "short_sha": "c00b302de",
+  "note": "Сравнения скорости арифметики не управляют выбором алгоритма."
+ },
+ "terralab/am-d3d12-physics-compute-rd-1": {
+  "class": "OUT_OF_GAME",
+  "short_sha": "3b131aeea",
+  "note": "Прототип GPU и локальные HLSL сохранены отдельно. Запуск с D3D12 сам по себе включает графику, физику на GPU не подтверждает."
+ },
+ "terralab/blender-rd-2": {
+  "class": "OUT_OF_GAME",
+  "short_sha": "e461ea12c",
+  "note": "Вариант подготовки визуала. В рабочем маршруте выбран вариант visual-quality."
+ },
+ "terralab/matter-separation-and-biomechanics-rd-1": {
+  "class": "OUT_OF_GAME",
+  "short_sha": "f6082f32c",
+  "note": "F11 оценивает нормальный импульс персонажа по массе с грузом, инерции поворота груза относительно общего центра масс и скорости точки контакта. Дубли одного компонента за кадр отсекаются, Chaos сохраняет управление. Сухая сортировка на верстаке восстанавливает две исходные партии с непересекающимися плотностями. F02 ограничивает тягу упругого захвата на G, оценка растяжения выводится по M. Суставы не моделируются. F06 не прошёл четыре критерия исходной ветки."
+ },
+ "terralab/rune-emergence-rd-1": {
+  "class": "OUT_OF_GAME",
+  "short_sha": "2c3a6fe7e",
+  "note": "Игровые руны действуют через RuneCaster и физику. Применение исследовательской модели возникновения свойств не установлено."
+ },
+ "terralab/sph-adaptive-world-water-rd-1": {
+  "class": "OUT_OF_GAME",
+  "short_sha": "1d30178d4",
+  "note": "Полный адаптивный переход между крупным и мелким представлением воды не включён."
+ },
+ "terralab/sph-hydrodynamic-correction-rd-2": {
+  "class": "OUT_OF_GAME",
+  "short_sha": "53e456067",
+  "note": "Замена рабочего гидродинамического шага не подтверждена. Стабильность покоя остаётся открытой."
+ },
+ "terralab/visual-material-trial-1": {
+  "class": "OUT_OF_GAME",
+  "short_sha": "d566ab270",
+  "note": "Альтернативный вариант материалов. Не подтверждён как выбранная версия."
+ },
+ "terralab/water-adaptive-interface-and-stability-rd-3": {
+  "class": "OUT_OF_GAME",
+  "short_sha": "b51c5ea7f",
+  "note": "Устойчивый интерфейс разрешений не введён. Новая модель придонного трения проверку ещё не прошла."
+ },
+ "terralab/ars-01-native": {
+  "class": "PREDECESSOR",
+  "short_sha": "b4a310523",
+  "note": "Контракты и стенд. Текущую визуализацию см. ARS-02."
+ },
+ "terralab/ars-foundation-1": {
+  "class": "PREDECESSOR",
+  "short_sha": "2f6ccceac",
+  "note": "Основание контрактов ARS. Собственного игрового цикла нет."
+ },
+ "terralab/character-physics-rd-1": {
+  "class": "PREDECESSOR",
+  "short_sha": "03fc96a02",
+  "note": "Прототип персонажа. В игру перенесены отдельные функции Native."
+ },
+ "terralab/cross-system-coupling-native-1": {
+  "class": "PREDECESSOR",
+  "short_sha": "ca49a8b7b",
+  "note": "Первая редакция обмена. Не считать ещё одним каналом передачи энергии."
+ },
+ "terralab/cross-system-coupling-native-2": {
+  "class": "PREDECESSOR",
+  "short_sha": "7ad3a5fe5",
+  "note": "Промежуточная редакция договорённостей обмена. Отдельной симуляции нет."
+ },
+ "terralab/matter-interaction-rd-1": {
+  "class": "PREDECESSOR",
+  "short_sha": "becf3ed77",
+  "note": "Исследования фаз и реакций. Игровое горение реализовано отдельно от демонстрационного газового реактора."
+ },
+ "terralab/structural-matter-rd-1": {
+  "class": "PREDECESSOR",
+  "short_sha": "f9d4885e6",
+  "note": "Исследование конструкций. Действующий участок см. структурный Native."
+ },
+ "terralab/structural-matter-rd-2": {
+  "class": "PREDECESSOR",
+  "short_sha": "cd4ef7900",
+  "note": "Следующая редакция механики. Независимого трёхмерного решателя в игре нет."
+ },
+ "terralab/structural-matter-rd-3": {
+  "class": "PREDECESSOR",
+  "short_sha": "51b708d01",
+  "note": "Продолжение исследования. Полная механика сплошных сред в игру не допущена."
+ },
+ "terralab/visual-tree-1b": {
+  "class": "PREDECESSOR",
+  "short_sha": "d33a5cdd2",
+  "note": "Вариант кроны. В игре используется одна выбранная редакция."
+ },
+ "terralab/water-system-comprehensive-rd-1": {
+  "class": "PREDECESSOR",
+  "short_sha": "40eb6a525",
+  "note": "Базовые исследования. Контакт озера и локальный лёд обслуживает игровой код."
+ },
+ "terralab/wms-01a": {
+  "class": "PREDECESSOR",
+  "short_sha": "d23d46ced",
+  "note": "Первая редакция хранения. Не отдельная работающая база."
+ },
+ "terralab/wms-01b": {
+  "class": "PREDECESSOR",
+  "short_sha": "86cd310de",
+  "note": "Следующий формат WMS. Текущий мост описан в 01c-r2."
+ },
+ "terralab/wms-01b-r1": {
+  "class": "PREDECESSOR",
+  "short_sha": "2ec099f37",
+  "note": "Промежуточная редакция 01b. Самостоятельный игровой путь не найден."
+ },
+ "terralab/wms-01b-r2": {
+  "class": "PREDECESSOR",
+  "short_sha": "1156002c1",
+  "note": "Повторная редакция 01b. Состояние мира записывает World-v2."
+ },
+ "terralab/wms-01c": {
+  "class": "PREDECESSOR",
+  "short_sha": "bba7aab4b",
+  "note": "Исходная редакция 01c. Отдельное хранилище ограничено медью."
+ },
+ "terralab/world-simulation-rd-1": {
+  "class": "PREDECESSOR",
+  "short_sha": "f774594c4",
+  "note": "Исследования общества и экономики. В текущем мире перенесена ограниченная модель Native."
+ },
+ "terralab/ars-01-verify": {
+  "class": "SERVICE",
+  "short_sha": "89d42917d",
+  "note": "Проверка ARS, игрового обработчика не добавляет."
+ },
+ "terralab/central-wms-multibody-preflight-1": {
+  "class": "SERVICE",
+  "short_sha": "b2f8c8688",
+  "note": "Анализ перехода WMS к множеству тел. Переход на универсальный провайдер не завершён."
+ },
+ "terralab/gameplay-references-rd-3": {
+  "class": "SERVICE",
+  "short_sha": "54178668d",
+  "note": "Референсы механик. Не модуль исполнения."
+ },
+ "terralab/master-independent-audit-1": {
+  "class": "SERVICE",
+  "short_sha": "66c54f00d",
+  "note": "Исторический аудит. Не является подтверждением текущей сборки."
+ },
+ "terralab/master-remediation-1": {
+  "class": "SERVICE",
+  "short_sha": "7016de187",
+  "note": "Первая серия исправлений и контрольных материалов. Отдельной игровой системы нет."
+ },
+ "terralab/master-remediation-2": {
+  "class": "SERVICE",
+  "short_sha": "d8fb0caee",
+  "note": "Повторный аудит. Исторический агрегат имел 27 отказов критериев. Свежего полного повторения нет."
+ },
+ "terralab/sms-rd1-rd2-remediation-1": {
+  "class": "SERVICE",
+  "short_sha": "0313e4ebf",
+  "note": "Исправления исследовательских критериев. Полноценная механика конструкций ими не подтверждена."
+ },
+ "terralab/structural-reference-rd-1": {
+  "class": "SERVICE",
+  "short_sha": "61db3d35a",
+  "note": "Эталонные задачи для конструкций, не игровой решатель."
+ },
+ "_water_gates_historical": {
+  "_parse_error": "Invalid control character at: line 53 column 20 (char 24001)"
+ },
+ "_central_final_rd_integration_1": {
+  "report": "project/Documentation/CENTRAL-FINAL-RD-INTEGRATION-1/REPORT.md",
+  "date": "2026-12-26",
+  "base": "ac4d09c6",
+  "ue_run": "13/16 run-20261226-170513; known-red: Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep, Game.Water.SphSleepFullPath",
+  "verdicts": {
+   "adaptive-time 1ea59078": "carry BLOCKED; FixedAccumulator ALREADY_IMPLEMENTED; e9b1ee33 test ADOPTED_VERIFIED_SCOPED",
+   "simulation-optimization ab4f3497": "C1+C2 EXPERIMENTAL_OFF (bFinalRdCsr=false); C3 Verlet DEFER",
+   "simload/wms 1ea59078,f774594c,d46865db": "ALREADY_IMPLEMENTED scoped; new manager REJECT; general queues/multirate DEFER",
+   "ars f7a0f533 / wms d46865db / wgs 4da50c0d / matter becf3ed7": "no common proven lifecycle; BLOCKED_REVIEW for game enablement",
+   "sparse-field 808e8af9": "sparse_snapshot.hpp bounds/validation BLOCKED; universal engine REJECT",
+   "sms f9d4885e,cd4ef790,61db3d35,0313e4eb": "continuum FAIL/BLOCKED; GPU/SIMD NOT_RUN"
+  }
+ }
+}

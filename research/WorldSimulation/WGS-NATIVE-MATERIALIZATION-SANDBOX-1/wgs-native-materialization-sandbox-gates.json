@@ -1,0 +1,101 @@
+{
+  "gate": "WGS-NATIVE-MATERIALIZATION-SANDBOX-1",
+  "verdict": "WGS_NATIVE_MATERIALIZATION_SANDBOX_PARTIAL_LOCAL",
+  "blockers": ["BLOCKED_OWNER_SLOT", "BLOCKED_SHAPE_CONTRACT"],
+  "local_only": true,
+  "independent_acceptance": false,
+  "baseline_head": "3e5b0c36460cf5ea2b0aaeee4129daf31f25712d",
+  "branch": "terralab/wgs-genesis-foundation-1",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+  "owner_slot": {
+    "granted": false,
+    "reason": "No separate owner line OWNER_SLOT_GRANTED: Game-WGS / WGS-NATIVE-MATERIALIZATION-SANDBOX-1 / exclusive UE build and test slot in user message; prompt file alone is not permission; previous slot not inherited."
+  },
+  "statuses": {
+    "S01": "PASS_STATIC; water native target found; shape preserving capability BLOCKED_SHAPE_CONTRACT",
+    "S02": "PASS_STATIC_PYTHON; no false authority/grant",
+    "S03": "NOT_RUN_BLOCKED_OWNER_SLOT; source prepared and static BLOCKED_SHAPE_CONTRACT",
+    "S04": "SOURCE_PREPARED_NOT_RUN",
+    "S05": "NATIVE_BUILD_EXECUTION_NOT_RUN_BLOCKED_OWNER_SLOT; 49 Python reference tests + check_world PASS",
+    "S06": "WGS_NATIVE_MATERIALIZATION_SANDBOX_PARTIAL_LOCAL"
+  },
+  "source_prepared": {
+    "cpp_file": "Game/Source/Game/Terrain/StTerrainWgsNativeMaterializationSandboxTests.cpp",
+    "cpp_bytes": 43554,
+    "cpp_sha256": "731dc362a6ee3eb79893545a85dcfd6ef58fc4196c9ad474a608135cc9d8afe8",
+    "automation_names": [
+      "Game.WGS.Sandbox.WaterFixtureMaterialPin",
+      "Game.WGS.Sandbox.WaterNativeCapabilityProbe",
+      "Game.WGS.Sandbox.WaterRequestGuardsAndIdempotency"
+    ],
+    "compiled": false,
+    "executed": false,
+    "old_harness_sha256": "c1e9395619c497309c2dc7c0a22aecd973fcfd2ee6f6e49683ab4f24d2dec9e1",
+    "old_assertions_unchanged": true,
+    "static_review_ok": true
+  },
+  "water_shape_finding": {
+    "status": "BLOCKED_SHAPE_CONTRACT",
+    "existing_mass_api": "StTerrain::MakeLakeVolume -> WaterSph::FVolume.MassKg (cylinder rho*pi*r^2*depth)",
+    "missing_capability": [
+      "FVolume stores only AABB FBox Bounds+MassKg+Density+SurfaceZ+Temperature; no exact disc shape/occupancy query",
+      "MakeLakeVolume hardcodes TemperatureK=WaterRefTemperatureK (293.15 K) not fixture 283 K",
+      "FVolume has no material id field",
+      "FVolume has no energy/enthalpy contract (PARTIAL/NOT VERIFIABLE)",
+      "FWaterVolumeDescriptor/WaterBridge AABB path disallowed for disc birth; no approved discretization error budget"
+    ],
+    "fixture_expected_literals": {
+      "area_m2": 7.0685834705770345,
+      "volume_m3": 3.5342917352885173,
+      "mass_kg": 3534.2917352885173,
+      "aabb_area_m2": 9.0,
+      "aabb_mass_kg_forbidden": 4500.0,
+      "relative_aabb_excess": 0.27323954473516276
+    },
+    "dry_copper_stock": "STATIC_COMPARISON_ONLY (UMaterialLabFixture::SpawnBody Cube/Trunk via UWorld/assets/Chaos); not executed; does not replace water"
+  },
+  "reference_tests_49": {
+    "ran": 49,
+    "exit_code": 0,
+    "ok": true,
+    "duration_s": 33.655,
+    "log": "tools/wgs/evidence/native_materialization_sandbox_reference_tests_49.log"
+  },
+  "check_world": {
+    "exit_code": 0,
+    "ok": true,
+    "duration_s": 2.184,
+    "log": "tools/wgs/evidence/native_materialization_sandbox_check_world.log"
+  },
+  "flags": {
+    "production_generation_enabled": false,
+    "automatic_world_mutation": false,
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "master_merge": false,
+    "WGS_CATALOG_AUTHORITY_RESOLVED": "NOT RESOLVED",
+    "wms_contract_ratified": false,
+    "WGS_WMS_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_SPF_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_SAR_INTEGRATION": "NOT RUN",
+    "WGS_LOD_INTEGRATION": "NOT RUN",
+    "WGS_ASSET_LIBRARY_INTEGRATION": "NOT RUN",
+    "WGS_UE_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_REAL_WORLD_SAVE_INTEGRATION": "NOT RUN",
+    "SAR_SCHEMA_MATCH": false,
+    "production_mapping": "MAPPED=0/DESCRIPTOR_ONLY=1/UNSUPPORTED=14 unchanged",
+    "exclusion_water_contracts": "NOT RATIFIED / NOT INTEGRATED",
+    "native_build_or_editor_run_in_gate": false,
+    "cross_platform_determinism": "NOT RUN",
+    "real_d3d12_rhi": "NOT RUN"
+  },
+  "evidence": {
+    "report": "Game/docs/WGS-NATIVE-MATERIALIZATION-SANDBOX-1/REPORT.md",
+    "preflight": "tools/wgs/evidence/native_materialization_sandbox_preflight.json",
+    "source_review": "tools/wgs/evidence/native_materialization_sandbox_source_review.json",
+    "shape_blocker": "tools/wgs/evidence/native_materialization_sandbox_shape_blocker.json",
+    "scope": "tools/wgs/evidence/native_materialization_sandbox_scope.json",
+    "side_effects": "tools/wgs/evidence/native_materialization_sandbox_side_effects.json",
+    "result": "tools/wgs/evidence/native_materialization_sandbox_result.json"
+  }
+}

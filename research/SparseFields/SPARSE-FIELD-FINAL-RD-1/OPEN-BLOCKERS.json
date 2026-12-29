@@ -1,0 +1,104 @@
+{
+  "schema": "SPARSE-FIELD-FINAL-RD-1-OPEN-BLOCKERS-1",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/sparse-field-final-rd-1",
+  "blockers": [
+    {
+      "id": "SFF-RD1-B1",
+      "severity": "high",
+      "status": "NOT_RUN",
+      "title": "UE/UBT/editor/RHI/GPU not executed",
+      "detail": "All sparse/adaptive/solver experiments are offline C++17 SYNTHETIC_REFERENCE; no production build, PIE, RHI, or GPU run. Target RTX 3060 6GB VRAM not exercised; VRAM estimates only.",
+      "dependency": "Owner/Codex UE lease, quiet host, target laptop profiling.",
+      "recommended_action": "Do not claim production/FPS/VRAM acceptance; UE validation is step 7 of final handoff and is NOT_RUN."
+    },
+    {
+      "id": "SFF-RD1-B2",
+      "severity": "high",
+      "status": "BLOCKED_REVIEW",
+      "title": "Independent read-only review unavailable",
+      "detail": "Package self-check and internal exploration are not independent review. Exact-SHA independent review is unavailable in this session.",
+      "dependency": "Independent reviewer for final commit; new SHA + recheck if remediated.",
+      "recommended_action": "Keep BLOCKED_REVIEW; do not mark READY_FOR_REVIEW/PASS from self-check."
+    },
+    {
+      "id": "SFF-RD1-B3",
+      "severity": "high",
+      "status": "NO_PRODUCTION_TARGET",
+      "title": "Sparse field/adaptive/elliptic prototypes have no production integration point on master",
+      "detail": "Production has RuneRoomSparseVoxel (room fracture), SIM-LOAD, ZoneDisk, WaterSph/thermal, FieldResolution unwired, RuneFieldChaos callback; no general 2D field grid/AMR/elliptic solver target exists. Sparse full-fill is slower than dense (0.197x at 64/64 in benchmark); dense fallback necessary.",
+      "dependency": "A real production sparse-field target and owner decision; not justified to add a new grid subsystem for this RD.",
+      "recommended_action": "Keep prototypes in package/handoff; DEFER production integration; if future target exists, use low-fill sparse policy + dense fallback with measured crossover (~6-25% fill in tested case)."
+    },
+    {
+      "id": "SFF-RD1-B4",
+      "severity": "medium",
+      "status": "NEGATIVE_RESULT",
+      "title": "Adaptive 1D refine/coarsen faster? No: overhead exceeds fixed fine",
+      "detail": "E5 adaptive_150 cycles 0.723 ms vs fixed fine 0.174 ms; E11 long run 1.366 ms, error L2 4.44e-3, conservation 0; invariant/accuracy pass but no speed win; nonlinear closure diagnostic 0.1166 warns against unverified nonlinear averaging.",
+      "dependency": "Vectorised/more efficient refinement data structure or larger workload; not production.",
+      "recommended_action": "DEFER speed adoption; retain as verified conservative prototype only."
+    },
+    {
+      "id": "SFF-RD1-B5",
+      "severity": "medium",
+      "status": "CONDITIONAL",
+      "title": "MG iteration gain not matched by wall-time gain at small N",
+      "detail": "E6 N=63: CG 15 iter 0.94 ms; MGPCG 8 iter 1.67 ms; MG standalone 14 iter 2.28 ms; Jacobi weighted N=31 5735 iter 117 ms. Correctness/order/residual/solution-error pass; MGPCG iterations -47% vs CG but wall slower; Jacobi-PCG same iterations as CG for constant diagonal.",
+      "dependency": "Real larger elliptic target/contrast; more efficient MG implementation/smoother; no production solver seam.",
+      "recommended_action": "Keep CG/Jacobi residual+error reference; DEFER MG production; do not claim universal multigrid speedup."
+    },
+    {
+      "id": "SFF-RD1-B6",
+      "severity": "high",
+      "status": "blocked_by_physics_gate",
+      "title": "Production SPH stepping OFF / SPH-PRESSURE-SI-1 BLOCKED / known-red REST",
+      "detail": "No production SPH stepping enabled; known-red LakeSleepReturnsMass, SphLedgerThawLatticeStep, SphSleepFullPath untouched; mixed resolution unsupported; C3 requires pair cap/fallback.",
+      "dependency": "Owner/Codex SPH physics decision.",
+      "recommended_action": "Carry RD-2 C1+C2/C3 conditions; no production SPH changes; no E3 energy claim."
+    },
+    {
+      "id": "SFF-RD1-B7",
+      "severity": "high",
+      "status": "existing_blockers",
+      "title": "SMS/structural physical blockers remain unresolved",
+      "detail": "Structural RD-1/2/3/Reference/Remediation: G_f objectivity spread 12.8-50% FAIL, affine consistency 14.7% fail, hybrid crack growth BLOCKED; E8/E12 phase/chem and any damage-like quantities are surrogate, not SMS; no active SMS production solver.",
+      "dependency": "Structural physics remediation and owner decision.",
+      "recommended_action": "Do not integrate SMS continuum or present surrogate as proof; production SLICE path unchanged."
+    },
+    {
+      "id": "SFF-RD1-B8",
+      "severity": "medium",
+      "status": "conditional",
+      "title": "Prior packages remain unmerged / RD_ONLY",
+      "detail": "ARS frozen BLOCKED_REVIEW, WMS integration BLOCKED, WGS Python-only, SAR/SPF standalone, MatterInteraction/WorldSim offline, Water RD-3 partial, AdaptivePrecision review pending; none is production implementation on master.",
+      "dependency": "Separate owner/Codex gates and schema compatibility.",
+      "recommended_action": "Use FINAL-RD-INTEGRATION-HANDOFF order 0-7; no new central manager; no status upgrade without new evidence."
+    },
+    {
+      "id": "SFF-RD1-B9",
+      "severity": "medium",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Snapshot does not serialize pending event queue counters/history beyond Items/NextSeq",
+      "detail": "Prototype SparseSnapshot serializes pending event Items + NextSeq + remainder + pending flux + checksum/generation; processed event history/OrderHash is not serialized (CombineHash uses pending items only). Production event-tail serialization contract with WMS/ZoneDisk is not implemented.",
+      "dependency": "Future owner-approved event queue/snapshot contract and versioned schema.",
+      "recommended_action": "Mark limitation; add event-tail/version compatibility tests before any production migration claim."
+    },
+    {
+      "id": "SFF-RD1-B10",
+      "severity": "low",
+      "status": "DEFER",
+      "title": "Prior DEFER items unchanged",
+      "detail": "RefreshContacts stamp-dedup, SimLoadGovernor p95 scratch, MatterInteraction CVG production integration: no new UE profile/bottleneck proof; sparse/elliptic prototypes do not create a reason to integrate them.",
+      "dependency": "UE profile and owner/zone approval.",
+      "recommended_action": "Keep DEFER; revisit only with measured profile."
+    }
+  ],
+  "review": {
+    "cpu_rd": "PASS_WITH_CONDITIONS_AND_RECORDED_NEGATIVES",
+    "ue_integration": "NOT_RUN",
+    "gpu_rhi": "NOT_RUN",
+    "production_readiness": "PARTIAL",
+    "independent_review": "BLOCKED_REVIEW"
+  }
+}

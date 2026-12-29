@@ -1,0 +1,198 @@
+{
+  "schema_version": "2.0",
+  "contract_version": "SPF-SAR-2.0",
+  "message_type": "OFFER",
+  "message_id": "msg_offer_A",
+  "created_at_ms": 100.0,
+  "owner": {
+    "owner_id": "spf_owner",
+    "owner_role": "SPF"
+  },
+  "authority": {
+    "physical_authority": "SPF",
+    "budget_authority": "SAR",
+    "authority_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false
+  },
+  "validity_epoch": {
+    "epoch": "epoch-2026-12-16-v2",
+    "generation": 3,
+    "state_revision": 7,
+    "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+    "model_revision": "spf-model-0.1.0",
+    "solver_revision": "spf-core-0.1.0",
+    "representation_revision": "physical-residency-1",
+    "capability_revision": "core-capabilities-1.0"
+  },
+  "locality": {
+    "scope": "REGION",
+    "world_id": "sangius_terra",
+    "region_id": "region_test",
+    "coordinate_system": "SPF_WORLD",
+    "coordinate_system_version": "v1",
+    "representation_ids": [
+      "physical_support",
+      "thermal",
+      "visual"
+    ],
+    "count": 1,
+    "ids": [
+      "cell_0001"
+    ]
+  },
+  "version_negotiation": {
+    "supported_versions": [
+      "2.0"
+    ],
+    "minimum_required_version": "2.0",
+    "unsupported_version_behavior": "REJECT_EXPLICIT",
+    "silent_downgrade_allowed": false
+  },
+  "offer_id": "offer_A",
+  "transaction_id": "txn_A",
+  "allowed_option_id": "optional.preload.next_cell",
+  "scope": "OPTIONAL_PRELOAD",
+  "mandatory_support": false,
+  "physical_predicates": [
+    {
+      "id": "mandatory_support_admitted",
+      "expression": "mandatory_support.admission_status == ADMITTED",
+      "required": true
+    },
+    {
+      "id": "finite_inputs",
+      "expression": "finite(peak_memory_MB) && peak_memory_MB >= 0",
+      "required": true
+    }
+  ],
+  "protected_state": [
+    "matter:Water",
+    "state_revision:7"
+  ],
+  "protected_support": [
+    "required_physical_support",
+    "collider_identity"
+  ],
+  "transition_preconditions": [
+    "mandatory support admitted first",
+    "reserve temporary peak before allocation",
+    "atomic transition; no partial publication"
+  ],
+  "atomic_transition_required": true,
+  "requires_reserve_before_allocate": true,
+  "deadline_ms": 5100.0,
+  "resource_vector": {
+    "estimated": [
+      {
+        "kind": "CPU_TIME",
+        "unit": "ms",
+        "status": "SYNTHETIC_ESTIMATE",
+        "value": -1.0,
+        "confidence": 0.6,
+        "sample_age_s": null,
+        "environment": "STANDALONE",
+        "measurement_source": "synthetic_model"
+      },
+      {
+        "kind": "GPU_TIME",
+        "unit": "ms",
+        "status": "SYNTHETIC_ESTIMATE",
+        "value": 1.5,
+        "confidence": 0.55,
+        "sample_age_s": null,
+        "environment": "STANDALONE",
+        "measurement_source": "synthetic_model"
+      },
+      {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "status": "SYNTHETIC_ESTIMATE",
+        "value": 800.0,
+        "confidence": 0.7,
+        "sample_age_s": null,
+        "environment": "STANDALONE",
+        "measurement_source": "synthetic_model"
+      },
+      {
+        "kind": "WORK_UNITS",
+        "unit": "work_units",
+        "status": "SYNTHETIC_ESTIMATE",
+        "value": 120.0,
+        "confidence": 0.5,
+        "sample_age_s": null,
+        "environment": "STANDALONE",
+        "measurement_source": "synthetic_model"
+      }
+    ],
+    "theoretical": [
+      {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "status": "SYNTHETIC_ESTIMATE",
+        "value": 250.0,
+        "confidence": 0.4,
+        "sample_age_s": null,
+        "environment": "STANDALONE",
+        "measurement_source": "synthetic_model"
+      }
+    ],
+    "measured": [
+      {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "status": "NOT_MEASURED",
+        "value": null,
+        "confidence": null,
+        "sample_age_s": null,
+        "environment": "UE_RUNTIME",
+        "measurement_source": null
+      }
+    ],
+    "temporary_peak": [
+      {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "status": "SYNTHETIC_ESTIMATE",
+        "value": 800.0,
+        "confidence": 0.7,
+        "sample_age_s": null,
+        "environment": "STANDALONE",
+        "measurement_source": "synthetic_model"
+      }
+    ],
+    "old_resource_release": [
+      {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "status": "SYNTHETIC_ESTIMATE",
+        "value": 1000.0,
+        "confidence": 0.65,
+        "sample_age_s": null,
+        "environment": "STANDALONE",
+        "measurement_source": "synthetic_model"
+      }
+    ],
+    "new_resource_resident": [
+      {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "status": "SYNTHETIC_ESTIMATE",
+        "value": 800.0,
+        "confidence": 0.7,
+        "sample_age_s": null,
+        "environment": "STANDALONE",
+        "measurement_source": "synthetic_model"
+      }
+    ]
+  },
+  "soft_targets": [
+    {
+      "resource_kind": "CPU_TIME",
+      "unit": "ms",
+      "value": 33.3,
+      "source": "SAR_BUDGET_OFFER",
+      "is_hard_limit": false
+    }
+  ],
+  "lifecycle_state": "REQUESTED"
+}

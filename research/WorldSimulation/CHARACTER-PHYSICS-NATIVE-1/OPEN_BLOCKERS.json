@@ -1,0 +1,83 @@
+{
+  "task": "CHARACTER-PHYSICS-NATIVE-1",
+  "base_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "status": "OPEN_BLOCKERS",
+  "overall_verdict": "NATIVE_SOURCE_CANDIDATE_UNVERIFIED",
+  "independent_review": "INDEPENDENT_REVIEW_PENDING",
+  "build": "NOT_RUN",
+  "test_execution": "NOT_RUN",
+  "runtime": "NOT_RUN",
+  "production_acceptance": false,
+  "blockers": [
+    {
+      "id": "SOURCE_ONLY_NO_BUILD_OR_TEST_EXECUTION",
+      "severity": "HIGH",
+      "scope": "build / verification",
+      "detail": "Strict source-only mode: no compiler/UBT/UHT/Editor/Monolith/GPU/RHI/cook/automation run. C++ compiles, links and runtime behavior are unverified; all C++ test results are NOT_RUN.",
+      "next_step": "Sixth integrator builds GameEditor and runs exact Game.CharacterPhysics.Native.* automation names; fix compile issues without weakening criteria; attach logs as evidence."
+    },
+    {
+      "id": "UE_RUNTIME_INTEGRATION_NOT_VALIDATED",
+      "severity": "HIGH",
+      "scope": "production integration",
+      "detail": "No production call site was added. PlayerCharacter/RuneParkour/SwordComponent/CreatureBehaviorComponent/SimLoadGovernor integration is PROPOSED only; Chaos/ControlRig/PhysicsControl/IKRig behavior on UE 5.8 not exercised.",
+      "next_step": "Owner approves default-OFF adapter wiring and UE lease; validate visual snapshot consumer, handoff, contact event and budget telemetry under real UE tests/RHI."
+    },
+    {
+      "id": "SWORD_PHYSICAL_PROPERTIES_NOT_IN_BASELINE",
+      "severity": "MEDIUM",
+      "scope": "SwordComponent adapter",
+      "detail": "Baseline USwordComponent exposes SwordMesh and Damage only; no mass, center of mass, inertia, material token or impact ledger. FSwordContactConfig fields are proposed configuration, not existing API. Damage path was not changed; SMS damage is not computed twice.",
+      "next_step": "Owner/designer provides weapon mass/COM/material authoring source (data asset or config) and approves adapter flag and material mapping; validate geometry extraction in UE runtime."
+    },
+    {
+      "id": "SMS_SPF_WMS_PROVIDERS_ABSENT",
+      "severity": "MEDIUM",
+      "scope": "cross-system DTO boundary",
+      "detail": "Baseline has no SMS production runtime, no Game-SPF link, and WMS accepted core is copper-only without character provider. FStructuralContactRequest/FSPFPhysicsAudit/FWMSCharacterDurableRequest are proposed DTOs with no transport/provider.",
+      "next_step": "Register proposed contracts with SMS/SPF/WMS owners; keep transient ragdoll out of durable state; owner approves schema before any provider."
+    },
+    {
+      "id": "BODY_BUDGET_LOD_OWNER_DECISION",
+      "severity": "HIGH",
+      "scope": "performance / budget",
+      "detail": "WorldRules::ActiveBodyBudget=350; 50 characters x 8 bodies = 400 exceeds budget before world props. Proposal Near=3/Mid=2/Far=1 bodies per character (50x3=150, 200 world reserve) is a hypothesis; impulse transfer function is lossless in pure math, but LOD selection/activation policy is not decided.",
+      "next_step": "Owner chooses LOD body counts and near/mid/far assignment; measure real Chaos/UE cost under RTX 3060 Laptop lease."
+    },
+    {
+      "id": "REDUCED_ORDER_MODEL_LIMITS",
+      "severity": "MEDIUM",
+      "scope": "physics model evidence",
+      "detail": "Planar/1-DOF/2-DOF/reduced-order models, not full humanoid biomechanics. S10 recovery uses bounded projection; S8 CCD interface has explicit fallback and never promises universal tunneling-free behavior; correction work is funded/bounded. No full contact manifold/complementarity solver.",
+      "next_step": "Validate against Chaos contacts and real rig under UE slot; treat offline criteria as invariants/oracles, not production biomechanics proof."
+    },
+    {
+      "id": "S9_BENCHMARK_HOST_CPU_ONLY",
+      "severity": "LOW",
+      "scope": "performance evidence",
+      "detail": "S9 C++ benchmark source measures host CPU wall time only and uses estimated state bytes; it is NOT UE/GPU frame-budget evidence. It also uses deterministic LCG/FNV-1a instead of Python MT/SHA-256; determinism criterion is self-consistency only.",
+      "next_step": "Measure real UE frame cost with USimLoadGovernor telemetry; do not quote S9 as RTX 3060 budget."
+    },
+    {
+      "id": "CONSTANTS_SPLIT_UE_VS_SI",
+      "severity": "LOW",
+      "scope": "units / movement",
+      "detail": "PhysicalUnits::StandardGravity=9.81 m/s^2; legacy PlayerCharacter uses UE -980 cm/s^2 * GravityScale=1.6 and treats LaunchCharacter input as velocity (ShiftDashUU=1200 cm/s=12 m/s, jump 620 cm/s=6.2 m/s). Native code preserves SI and tests boundary consistency but does not change legacy behavior.",
+      "next_step": "Owner decision whether to reconcile gravity constants; do not silently change current movement behavior."
+    },
+    {
+      "id": "AI_SELECTION_TEST_ONLY",
+      "severity": "LOW",
+      "scope": "AI activation",
+      "detail": "SelectActionLimitedHorizon is deterministic test-only and not called by CreatureBehaviorComponent. Observable feature model has no omniscience/role/Reaper special rules; activation and perception feeds require owner approval.",
+      "next_step": "Integrate read-only feature extraction from real perception/replication only after owner decision; keep no hidden info."
+    },
+    {
+      "id": "REVIEW_AND_OWNER_ACCEPTANCE",
+      "severity": "HIGH",
+      "scope": "process",
+      "detail": "Independent static audit (Qwen) and owner acceptance are not performed/claimed; this task is self-reported source candidate only.",
+      "next_step": "Independent review, then Codex integration review; production acceptance remains separate act."
+    }
+  ]
+}

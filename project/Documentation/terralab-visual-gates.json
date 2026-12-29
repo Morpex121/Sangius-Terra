@@ -1,0 +1,61 @@
+{
+  "TERRALAB-VISUAL-1": {
+    "status": "pass_pending_owner_acceptance",
+    "scope": "TerraLab visual vertical slice: starting grove/terrace, material readability, cel look/outline, lighting/post-process; real RHI PIE",
+    "evidence": {
+      "build": "C:/Temp/ue-runs/build-20261215-230428.log Result: Succeeded; final build+tests C:/Temp/ue-runs/build-20261216-000531.log Result: Succeeded",
+      "tests": "20/20 Success RESULT=0; Game/Saved/Automation/run-20261216-000531/index.json; Game/Saved/Logs/Tests-20261216-000531.log",
+      "baseline_screens": "Game/Saved/TerraVis/vis1_baseline/01_spawn.png..07_overview.png; look-at dot=1.0000; real RHI PIE",
+      "after_screens": "Game/Saved/TerraVis/vis1_after/01_spawn.png..07_overview.png; look-at dot=1.0000; real RHI PIE",
+      "perf": "RTX 3060 Laptop, real RHI PIE: baseline p50 17.23-18.59 / p95 20.66-24.32 ms; after p50 17.67 / p95 20.75 / max 56.53 ms n=446; VRAM 3508 MiB via nvidia-smi",
+      "artifacts": "Game/docs/TERRALAB-VISUAL-1.md; Game/docs/VISUAL-TECH-REGISTRY.json; tools/ue/terra_visual_style.py; tools/ue/terra_visual_scene.py; tools/ue/terra_visual_capture.py; assets M_ST_CelPostProcess, M_ST_GroveFoliage, MI_ST_GroveGrass/Flower/Bush, M_ST_GroveBark, MI_ST_Granite/Basalt/Copper, L_TerraLab.umap",
+      "correction": "VISUAL-1 report listed 336 decorative instances as placed; actual placed base counts verified in VISUAL-2: 284 (grass 216, flower 49, bush 19) in 3 batches, 0 colliding; 336 was the requested Count budget.",
+      "contact_sheet": "Game/Saved/TerraVis/vis1_contact_sheet.png"
+    },
+    "physics_untouched": true,
+    "spf_untouched": true,
+    "next_gate": "TERRALAB-VISUAL-2"
+  },
+  "TERRALAB-VISUAL-2": {
+    "status": "pass_pending_owner_acceptance",
+    "scope": "TerraLab visual vertical slice 2: visual-only Granite/Loam zone edge blend, selective SceneDepth+CustomDepth/Stencil outline, PREVIEW_ONLY state facade, foliage variants/profile, measured RHI budget",
+    "initial_head": "b41cc890",
+    "implementation_head": "b01308d0",
+    "evidence": {
+      "build": "C:/Temp/ue-runs/build-20261216-031815.log Result: Succeeded",
+      "tests": "30/30 Success RESULT=0; Game/Saved/Automation/run-20261216-031815/index.json; Game/Saved/Logs/Tests-20261216-031815.log; 20 VISUAL-1 scoped + 5 new (VisualZoneBlendNonAuthoritative, VisualSelectiveOutlineStencil, VisualFoliageVariantsDeterministic, VisualFoliageBudget, PresentationPreviewIsolation) + 5 existing material-state (MoltenMetalGradual, WaterNotMolten, MetalIncandescence, FluidBehaviorAllLiquids, MaterialLabMoltenPresentation)",
+      "baseline_screens": "Game/Saved/TerraVis/vis2_baseline/01_spawn.png..11_foliage_closeup.png (VISUAL-1 state); look-at dot=1.0000; real RHI PIE",
+      "after_screens": "Game/Saved/TerraVis/vis2_after/01_spawn.png..11_foliage_closeup.png; look-at dot=1.0000; real RHI PIE",
+      "contact_sheets": "Game/Saved/TerraVis/vis1_contact_sheet.png; vis2_contact_sheet_anchors.png; vis2_contact_sheet_closeups.png",
+      "perf_baseline": "Game/Saved/TerraVis/vis2_perf_baseline.json: overview p50avg 17.37 / p95avg 21.32 (p95max 22.16) ms reps=3 n=4946; grove 16.71/19.18; grass_closeup 17.63/21.44; shoreline 16.67/18.74; route_walk 16.61/19.87",
+      "perf_after": "Game/Saved/TerraVis/vis2_perf_after.json: overview p50avg 18.28 / p95avg 23.98 (p95max 25.27) reps=3 n=4659; grove 17.05/21.90; grass_closeup 19.08/24.65; shoreline 16.95/21.95; route_walk 16.83/20.35; all p95 <33.3 ms (reserve >=8.0 ms)",
+      "ablation": "Game/Saved/TerraVis/vis2_perf_outline_off.json: r.CustomDepth=0 30s overview n=1562 p50 18.44 / p95 22.63 / max 58.13 ms; within repeat noise of full after",
+      "thermal": "baseline 83.8-87.1C avg 34.6W max3401MiB clock1241MHz; after 83.4-87.2C avg35.2W max3399MiB clock1311MHz; editor RAM WS ~4991MiB / private ~8162MiB; sys RAM 32.6GB total",
+      "stats": "SceneRendering settled 14 frames: TotalSceneRenderingTime avg14.49ms max16.90, MeshDrawCalls1277, BasePassDrawTime0.126ms, ProjectedShadowDrawTime0.164ms, LightingDrawTime0.261ms, TranslucencyDrawTime0.096ms; RHI draws1576 primitives36644 vertices42543; STATGROUP_GPU unavailable",
+      "artifacts": "Game/docs/TERRALAB-VISUAL-2.md; TERRALAB-VISUAL-2-REPORT.txt; TERRALAB-VISUAL-2-screenshots.zip; VISUAL-TECH-REGISTRY.json; VISUAL-QUALITY-KNOBS.json; sources TerraVisualContract.h, StTerrainMaterial.*, StTerrainWorld.cpp, StTerrainStyleMeshAsset.*, StTerrainLabTargets.cpp, TerraVisualTests.cpp, MaterialStatePresentationComponent.*, DefaultEngine.ini (r.CustomDepth=3); assets M_ST_CelPostProcess, M_ST_GroveMineral/Meadow, MI_ST_Granite/Basalt/Copper/Loam, MI_PREVIEW_*"
+    },
+    "physics_untouched": true,
+    "spf_untouched": true,
+    "sar_runtime_untouched": true,
+    "known_limitations": "Granite/Loam band still limited by 2m vertex grid; no normal-based crease; terrain/water/grass/sky not outlined; GPU per-pass timing unavailable (STATGROUP_GPU empty); preview CutSurface/Damage/Oxidation not physics-backed; foliage profile respawn-only; MI_Rock warnings pre-existing external pack",
+    "next_gate": "TERRALAB-VISUAL-3 (or TERRALAB-VISUAL-TREE-1 attached prompt)"
+  },
+  "TERRALAB-VISUAL-TREE-1": {
+    "status": "pass_pending_owner_acceptance",
+    "scope": "Tree/foliage form + material readability in TerraLab; visual-only FoldLeaves + M_ST_GroveCanopy/MI_ST_Leafcrown/MI_ST_Acacia",
+    "initial_head": "b9e1895d",
+    "evidence": {
+      "build": "C:/Temp/ue-runs/build-20261216-032245.log Result: Succeeded",
+      "tests": "31/31 Success RESULT=0; Game/Saved/Automation/run-20261216-032245/index.json; Game/Saved/Logs/Tests-20261216-032245.log",
+      "baseline_screens": "Game/Saved/TerraVis/tree1_baseline/01_spawn.png..06_variants_wide.png",
+      "after_screens": "Game/Saved/TerraVis/tree1_after/01_spawn.png..06_variants_wide.png",
+      "contact_sheet": "Game/Saved/TerraVis/tree1_contact_sheet.png",
+      "perf": "real RHI: overview n=1577 p50=18.13/p95=22.58 ms; grove n=1701 p50=17.01/p95=22.49 ms (tree1_perf_after.json); VIS2 after baseline overview 18.28/23.98, grove 17.05/21.90; p95 <33.3 ms",
+      "artifacts": "TERRALAB-VISUAL-TREE-1.md; TERRALAB-VISUAL-TREE-1-REPORT.txt; TERRALAB-VISUAL-TREE-1-screenshots.zip; tools/ue/terra_tree_style.py; terra_tree1_capture.py; terra_tree1_perf.py"
+    },
+    "physics_untouched": true,
+    "spf_untouched": true,
+    "known_limitations": "low-poly folded lobes (no texture leaf cards/Blender-authored mesh yet); physical hull untouched; quick 2-view perf only",
+    "next_gate": "TERRALAB-VISUAL-TREE-1B (Blender leaf-cluster mesh, optional) or TERRALAB-VISUAL-3"
+  }
+}

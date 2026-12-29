@@ -1,0 +1,189 @@
+{
+  "gate": "AM-SPH-PHYSICAL-CANDIDATE-1/WMS-CONTRACT",
+  "classification": "CONTRACT_PROPOSAL_ONLY",
+  "schema": "docs/AM-SPH-PHYSICAL-CANDIDATE-1/contracts/wms_water_provider.snapshot.v1.schema.json",
+  "tests": {
+    "valid_rest": {
+      "pass": true,
+      "detail": {
+        "schema_errors": [],
+        "semantic_errors": []
+      }
+    },
+    "valid_active_quiescent": {
+      "pass": true,
+      "detail": {
+        "schema_errors": [],
+        "semantic_errors": []
+      }
+    },
+    "valid_frozen_quiescent": {
+      "pass": true,
+      "detail": {
+        "schema_errors": [],
+        "semantic_errors": []
+      }
+    },
+    "invalid_non_quiescent": {
+      "pass": true,
+      "detail": {
+        "code": "SNAPSHOT_NOT_QUIESCENT",
+        "schema_errors": 0,
+        "semantic": [
+          "SNAPSHOT_NOT_QUIESCENT"
+        ]
+      }
+    },
+    "invalid_pending_coarsen": {
+      "pass": true,
+      "detail": {
+        "code": "SNAPSHOT_HAS_PENDING_COARSEN",
+        "schema_errors": 0,
+        "semantic": [
+          "SNAPSHOT_HAS_PENDING_COARSEN"
+        ]
+      }
+    },
+    "invalid_mass_mismatch": {
+      "pass": true,
+      "detail": {
+        "code": "CONSERVATION_MASS_MISMATCH",
+        "schema_errors": 0,
+        "semantic": [
+          "CONSERVATION_MASS_MISMATCH"
+        ]
+      }
+    },
+    "invalid_frozen_over_volume": {
+      "pass": true,
+      "detail": {
+        "code": "FROZEN_SUBSET_EXCEEDS_VOLUME",
+        "schema_errors": 0,
+        "semantic": [
+          "FROZEN_SUBSET_EXCEEDS_VOLUME"
+        ]
+      }
+    },
+    "invalid_active_and_frozen": {
+      "pass": true,
+      "detail": {
+        "code": "PHASE_EXCLUSIVE_VIOLATION",
+        "schema_errors": 0,
+        "semantic": [
+          "PHASE_EXCLUSIVE_VIOLATION"
+        ]
+      }
+    },
+    "invalid_duplicate_id": {
+      "pass": true,
+      "detail": {
+        "code": "DUPLICATE_PARTICLE_ID",
+        "schema_errors": 0,
+        "semantic": [
+          "DUPLICATE_PARTICLE_ID"
+        ]
+      }
+    },
+    "invalid_unknown_field": {
+      "pass": true,
+      "detail": {
+        "code": "SCHEMA",
+        "schema_errors": 1,
+        "semantic": []
+      }
+    },
+    "capture_quiescent_durable": {
+      "pass": true,
+      "detail": {
+        "tx_id": "tx-1",
+        "revision": 2,
+        "provider_fence": 1,
+        "sha256": "1c59347516928ef5cdac8f301e88f84df081985842a035bb85ae333d1fb22524"
+      }
+    },
+    "duplicate_tx_idempotent": {
+      "pass": true,
+      "detail": {
+        "status": "UNCHANGED_IDEMPOTENT",
+        "receipt": {
+          "tx_id": "tx-1",
+          "revision": 2,
+          "provider_fence": 1,
+          "sha256": "1c59347516928ef5cdac8f301e88f84df081985842a035bb85ae333d1fb22524"
+        }
+      }
+    },
+    "duplicate_tx_conflict_detected_model": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "CONFLICT_TX_ID"
+      }
+    },
+    "mutation_refused_during_admission": {
+      "pass": true,
+      "detail": {
+        "mutate": {
+          "status": "REFUSED",
+          "code": "MUTATION_REFUSED_BY_ADMISSION"
+        },
+        "capture": {
+          "status": "REFUSED",
+          "code": "ADMISSION_BUSY"
+        }
+      }
+    },
+    "mutation_allowed_after_release": {
+      "pass": true,
+      "detail": {
+        "status": "OK",
+        "fence": 2,
+        "mutation_token": 1
+      }
+    },
+    "stale_revision_refused": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "STALE_REVISION"
+      }
+    },
+    "stale_provider_fence_refused": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "STALE_PROVIDER_FENCE"
+      }
+    },
+    "restore_failure_keeps_live_rollback": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "CONSERVATION_MASS_MISMATCH"
+      }
+    },
+    "tombstone_no_resurrection": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "RESURRECTION_BLOCKED"
+      }
+    },
+    "restore_conservation_snapshot": {
+      "pass": true,
+      "detail": {
+        "status": "RESTORED",
+        "conservation_mass_before_kg": 8.0,
+        "conservation_mass_after_kg": 1.016,
+        "payload_bytes": 1416
+      }
+    },
+    "frozen_subset_not_double_counted": {
+      "pass": true,
+      "detail": {
+        "errors": []
+      }
+    }
+  },
+  "all_pass": true
+}

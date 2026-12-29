@@ -1,0 +1,24 @@
+{
+  "package": "WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3",
+  "target": {"gpu": "RTX 3060 Laptop 6 GB VRAM (shared with renderer/world/other systems)", "cpu": "Intel i5 10th gen", "ram_gb": 32, "engine": "UE 5.8 / D3D12"},
+  "status": "ANALYTIC_ESTIMATE_ONLY_GPU_NOT_MEASURED",
+  "water_vram_budget_options_mb": [
+    {"name": "conservative_256MB", "water_mb": 256, "headroom_note": "leaves ~5.7GB for renderer/world/other systems; active particles ~256k-512k at k=32 (including double buffers)"},
+    {"name": "balanced_512MB", "water_mb": 512, "headroom_note": "active ~512k-1M particles at k=32 or ~256k-512k at k=64; surface 256^3 f32 = 64MB included"},
+    {"name": "aggressive_1GB", "water_mb": 1024, "headroom_note": "not default; requires profiling with renderer; surface 256^3 + double buffers + CSR k=64"}
+  ],
+  "per_particle_bytes_formula": {
+    "soa_state": "pos(12)+vel(12)+mass(8? or 4)+vol(4)+rho(4)+pressure(4)+factor(4)+delta(4)+densityAdv(4)+accel(12)+aij(4)+boundaryVel(12 optional) ~ 100-140 B",
+    "csr_neighbors": "4 + 4*k bytes (k=avg neighbors per particle)",
+    "verlet_candidates": "8 + 8*k bytes per particle (candidate pairs stored as uint2)",
+    "surface_grid_f32": "n^3 * 4 bytes (128^3=8MB, 256^3=64MB)"
+  },
+  "analytic_estimates_from_G8_raw": {
+    "N=4096": {"soa_state_bytes": 196608, "csr_k32_bytes": 540672, "csr_k64_bytes": 1064960, "verlet_k64_bytes": 2129920, "surface_128cube_bytes": 8388608, "surface_256cube_bytes": 67108864},
+    "N=65536": {"soa_state_bytes": 3145728, "csr_k32_bytes": 8650752, "csr_k64_bytes": 17039360, "verlet_k64_bytes": 34078720},
+    "N=262144": {"soa_state_bytes": 12582912, "csr_k32_bytes": 34603008, "csr_k64_bytes": 68157440, "verlet_k64_bytes": 136314880},
+    "N=1048576": {"soa_state_bytes": 50331648, "csr_k32_bytes": 138412032, "csr_k64_bytes": 272629760, "verlet_k64_bytes": 545259520}
+  },
+  "dispatch_estimate": "one DFSPH substep: ~15 + 4*(NV+NP) compute dispatches (NV divergence iters, NP density iters); 4 substeps/frame typical at dt_sub=1/240. GPU-driven indirect dispatch is proposed, not implemented.",
+  "ue_gpu_benchmarks": "NOT_MEASURED — see GPU_EXECUTION_PLAN.md table (30/60 FPS targets, water share hypothesis, p50/p95, VRAM, stalls)"
+}

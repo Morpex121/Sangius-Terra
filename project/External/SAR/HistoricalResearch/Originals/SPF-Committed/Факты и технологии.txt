@@ -1,0 +1,1561 @@
+Точный план новой сессии Master Mind
+Ниже план для отдельной сессии, которая будет управлять завершением SANGIUS TERRA PhysicsTestRoom. План рассчитан на строгую проверяемость, один активный поток изменения исходников и отсутствие ложных заявлений о готовности.
+
+Сейчас исходники, сборка, тесты и Unreal Editor не запускаются. Это план и стартовый контракт новой сессии.
+
+1. Цель новой сессии
+Довести PhysicsTestRoom до одного из двух честных состояний:
+
+Полная приемка по исходному exact-контракту, включая:
+
+AESC или другой доказанный exact membership-механизм;
+payer/SI atomic transactions;
+lifecycle cancellation/revocation;
+exact fracture/contact/Room integration;
+пять реальных камней;
+RHI, input, performance и source/binary freeze evidence.
+Формально ограниченная приемка, если отдельные требования математически или аппаратно недостижимы:
+
+точный список поддерживаемых геометрий;
+explicit reject path;
+доказанные лимиты;
+отсутствие скрытого approximation;
+документированный gap, который требует решения владельца проекта.
+Нельзя считать завершением ситуацию, в которой исходники выглядят готовыми, но отсутствуют native exit codes, реальные asset certificates, RHI-доказательства или performance measurements.
+
+2. Непересматриваемые правила
+Кодирование
+Одновременно изменяет production source только один Coding Expert.
+Архитектор и ревьюер могут читать и анализировать, но не редактируют исходники.
+Native verifier запускается только после source freeze.
+После native failure создаётся новый bounded repair packet и новый freeze.
+Нельзя параллельно изменять одни и те же .h/.cpp.
+Нельзя force-kill процессы или сессии без подтверждённого критического зависания.
+Нельзя менять лимиты, tolerance, assertion или contract silently.
+Нельзя изменять Content, исходные ассеты, карты, Config или зависимости без отдельного разрешения.
+Нельзя использовать неподтверждённый старый handoff как proof текущей готовности.
+Exact-контракт
+Запрещены как замена exact-сертификату:
+
+Chaos winding;
+TFastWindingTree;
+TMeshWindingNumberGrid;
+approximate hull;
+generic level set;
+epsilon-only containment;
+GPU-only membership;
+скрытая деградация sparse-алгоритма в dense scan;
+незарегистрированные cache/work records;
+удаление boundary, tie, parity, rollback или resumability semantics.
+Инструменты
+Основной рабочий набор:
+
+workspace file inspection/search;
+PowerShell;
+UE 5.8 Build.bat;
+UnrealEditor-Cmd.exe;
+Automation Framework;
+editor-context и client-context tests;
+-nullrhi для логических контрактов;
+-d3d12 для RHI-доказательств;
+native logs, JSON reports и exit codes;
+source hashes и freeze manifests;
+UnrealMCP только в сессии, где он реально активен;
+DCC/UI только для разрешённой visual/asset inspection;
+callback по завершению фонового процесса вместо бесконечного polling.
+3. Факты, которые новая сессия обязана принять
+Текущий статус
+Текущая реализация уже содержит полезные bounded части:
+
+procedural voxel fracture;
+часть payer escrow;
+room SI и ledger;
+bounded contacts;
+input lifecycle fixtures;
+native editor/client test infrastructure;
+D3D12 capture path;
+source manifests.
+Но это не означает завершения полного контракта.
+
+Остаются незакрыты:
+
+F3c-R3 final acceptance;
+Loadout lifecycle epoch/chain revision;
+atomic payer/SI commit boundary;
+immediate logical cancellation;
+F2 certificate and replay identity;
+fracture descendant transactions;
+exact contact/Room integration;
+all-five stone support;
+angular/shape-specific dynamics;
+complete RHI visual semantics;
+physical input proof;
+required performance run;
+final source/binary correspondence.
+Membership blocker
+Текущий exact dense descriptor:
+
+32 × 32 × 64 = 65,536 cells
+Доказанная минимальная work cost:
+
+69,463,153 records
+Текущий ceiling:
+
+67,108,864 records
+Минимальный overrun:
+
+2,354,289 records
+С invariant precompute минимум становится:
+
+69,470,749 records
+Это ещё без cache metadata, witnesses, cancellation, rollback, continuation и publication.
+
+Следовательно, новая сессия не имеет права одновременно утверждать:
+
+dense exact membership;
+неизменённый ceiling;
+полную exact certification;
+отсутствие изменения архитектуры.
+4. Главный архитектурный выбор
+Рекомендуемый путь
+По умолчанию новая сессия должна сначала проверять exact sparse/AESC, но не считать его заранее принятым.
+
+Правило:
+
+Сначала доказательство worst-case feasibility.
+Потом production implementation.
+Потом native integration.
+AESC принимается только если он докажет:
+
+exact boundary semantics;
+exact tie/parity/order;
+resumability;
+cancellation;
+rollback;
+bounded memory;
+bounded work;
+deterministic source identity;
+отсутствие скрытого dense fallback;
+корректное поведение на worst-case meshes.
+Если AESC не проходит бюджет, есть только два честных варианта:
+
+Вариант A: explicit budget change
+Разрешить новый membership ceiling и пересчитать:
+
+work ceiling;
+memory ceiling;
+cache reserve;
+rollback reserve;
+staging reserve;
+publication reserve;
+cleanup reserve;
+worst-case lifetime.
+Вариант B: explicit source restriction
+Ограничить:
+
+размеры certified source;
+сложность topology;
+количество boundary-heavy regions;
+число triangle candidates;
+максимальный certificate size.
+Неприемлемо делать вид, что sparse-структура автоматически решает проблему.
+
+5. Организация новой сессии
+Роли
+Master Mind
+Отвечает за:
+
+порядок фаз;
+authorizations;
+single-coder rule;
+acceptance gates;
+ведение decision records;
+остановку при противоречии;
+объединение evidence;
+финальный verdict.
+Rune Architect
+Работает только с:
+
+contract;
+dependency graph;
+architecture;
+packet design;
+budget model;
+migration order.
+Не меняет production source.
+
+Coding Expert
+Единственный активный coder.
+
+Работает только по одному sprint contract:
+
+список разрешённых файлов;
+список запрещённых файлов;
+invariants;
+acceptance criteria;
+required artifacts;
+stop conditions.
+Rune Reviewer
+Проверяет:
+
+source diff;
+transaction ordering;
+exactness;
+lifecycle safety;
+hidden regressions;
+evidence validity.
+Не исправляет код в той же сессии.
+
+Native Verifier
+После freeze запускает:
+
+build;
+editor tests;
+client tests;
+RHI capture;
+performance run;
+exit-code verification.
+6. Фазы новой сессии
+Phase 0. Bootstrap и evidence reconciliation
+Цель: установить истинное начальное состояние.
+
+Действия
+Прочитать:
+
+Game/agents.md;
+.libragent/work/FULL_ROOM_PHYSICS_PLAN.md;
+.libragent/work/ROOM_FINAL_ACCEPTANCE.md;
+.libragent/work/ROOM_FINAL_HANDOFF.md;
+.libragent/work/ROOM_CHECKPOINT.md;
+.libragent/work/packets/F3c-R3/STAGE1_HANDOFF.md;
+.libragent/work/packets/membership-staged-exact/FINAL-REPORT.md.
+Проверить текущие source paths и generated artifacts.
+
+Не считать старые тесты актуальными автоматически.
+
+Создать SESSION_START_STATE.md с таблицей:
+
+Область	Статус	Evidence	Gap
+Dense membership	Blocked	exact lower-bound report	decision required
+F3c-R3	Partial	stage1 handoff	final atomic commit missing
+F2	Partial	source/test artifacts	native acceptance missing
+Five stones	Unsupported	triangle/CPU evidence	extraction/certificate required
+RHI	Partial	candidate captures	semantic inspection missing
+Input	Partial	runtime context tests	physical dispatch missing
+Performance	Unmeasured	no full run	required
+Freeze	Not final	historical manifests	new freeze required
+Exit gate
+Нельзя переходить дальше, если:
+
+не определён актуальный source snapshot;
+исторические и текущие результаты смешаны;
+нет списка изменённых файлов;
+не зафиксирован membership blocker.
+Phase 1. Decision Gate: AESC или budget change
+Цель: не тратить время на несовместимую реализацию.
+
+Deliverable
+MEMBERSHIP_DECISION_PACKET.md.
+
+Он должен содержать:
+
+exact definition of cell/block state;
+ProvenEmpty proof;
+ProvenFull proof;
+boundary/tie/parity rules;
+material ownership rules;
+source transform rules;
+cache key;
+work accounting;
+memory accounting;
+cancellation model;
+rollback model;
+publication model;
+worst-case reject behavior;
+independent oracle strategy;
+expected source classes.
+AESC-узел
+Каждый sparse block должен иметь примерно такой логический статус:
+
+Unknown
+ProvenEmpty
+ProvenFull
+Boundary
+RejectedByBudget
+Cancelled
+Invalid
+ProvenFull и ProvenEmpty разрешены только при exact proof. Их нельзя устанавливать по sampling, tolerance-only distance или approximate winding.
+
+Mandatory reject path
+Если certificate не укладывается в бюджет:
+
+Cancel or reject intact.
+Refund or do not charge.
+Publish no partial geometry.
+Write diagnostic reason.
+Нельзя:
+
+AESC overflow -> dense scan -> hidden budget violation
+Exit gate
+Один из результатов:
+
+AESC_FEASIBLE_UNDER_CURRENT_CONTRACT;
+AESC_FEASIBLE_ONLY_WITH_EXPLICIT_BUDGET_CHANGE;
+AESC_NOT_FEASIBLE_WITH_CURRENT_SOURCE_CLASS.
+До получения одного из этих verdicts production AESC не пишется.
+
+Phase 2. AESC reference model
+Цель: доказать математику до Unreal integration.
+
+Реализуется сначала plain C++/Python reference layer
+Вне горячего gameplay loop:
+
+deterministic block subdivision;
+exact source transform;
+exact candidate order;
+block classification;
+boundary refinement;
+volume;
+COM;
+inertia;
+material partition;
+cancellation checkpoints;
+rollback snapshots.
+Test corpus
+Обязательны:
+
+axis-aligned cube;
+closed prism;
+rotated prism;
+thin shell;
+concave mesh;
+touching triangles;
+shared-edge cases;
+coplanar triangles;
+boundary-center cases;
+non-manifold mesh;
+open mesh;
+duplicated triangles;
+disconnected components;
+high triangle-count stone-like meshes;
+adversarial boundary-heavy mesh.
+Exit criteria
+reference oracle agrees with existing exact fixtures;
+all boundary cases deterministic;
+no approximate fallback;
+work/memory counters exact;
+cancel/retry produces identical result;
+rollback leaves no visible or charged residue;
+unsupported source is rejected intact.
+Only after this gate is native integration permitted.
+
+Phase 3. F3c-R3 completion
+Цель: закрыть authenticated payer/lifecycle transactions before broad Room work.
+
+Required source scope
+Только approved files, likely:
+
+ResonanceComponent.h/.cpp;
+RuneCasterComponent.h/.cpp;
+authorized Loadout component files;
+dedicated R3 tests.
+Mandatory changes
+Loadout lifecycle epoch.
+Chain revision.
+Revocation generation.
+Payer epoch.
+Caster epoch.
+Reservation identity.
+Reservation-time cost/multiplier/overload snapshot.
+Two-slot held-raw escrow.
+Prepared commit token.
+Nonfallible final commit boundary.
+Immediate logical cancellation.
+Listener notification with lifetime-safe ownership.
+Water frame and all-material enrollment.
+Historical fixture migration.
+Re-register fail-closed semantics.
+No stale reservation revival.
+Actual payer/caster/listener fixtures.
+Required transaction order
+Validate authority
+-> capture epochs/revisions
+-> reserve escrow
+-> prepare SI operation
+-> prepare room mutation
+-> validate all invariants
+-> atomically commit payer and SI
+-> publish logical operation
+-> publish visible descendants
+-> emit notification
+Any failure before commit:
+
+No visible publication.
+No permanent charge.
+No stale listener notification.
+Exit criteria
+stale loadout reservation rejected;
+unregister/re-register invalidates prior reservation;
+duplicate replay rejected;
+cancellation is immediate logically;
+committed operation cannot be retracted by callback race;
+no valid zero-channel overload falsely rejected;
+native test evidence later confirms source behavior.
+Phase 4. F2 certificate, identity and fracture lifecycle
+Цель: обеспечить authoritative source/fragment correctness.
+
+Required bindings
+Every certificate and operation must bind to:
+
+source hash;
+current transform;
+SI material;
+owner generation;
+source lifecycle generation;
+operation ID;
+parent fragment ID;
+descendant revision;
+certificate version;
+descriptor version.
+Required guarantees
+replay-safe identity;
+duplicate operation rejection;
+bounded cleanup;
+memory reclamation;
+reconciliation;
+fracture descendant transaction;
+hidden-child preparation;
+child validation before publication;
+parent retirement only after child commit;
+rollback if any child fails;
+delayed render publication;
+lifecycle-safe destruction.
+Parent/child sequence
+Parent remains visible
+-> prepare hidden children
+-> validate all children
+-> validate mass/COM/inertia/materials
+-> validate payment and ledger
+-> commit descendants
+-> publish descendants
+-> retire parent
+-> release old buffers after safe point
+Never:
+
+Create public child
+-> later discover invalid geometry
+-> attempt visual cleanup only
+Phase 5. Contact kernel and Room SI
+Цель: закрыть exact bounded contact behavior.
+
+Required contact model
+stable body IDs;
+generation-safe references;
+bounded broadphase;
+bounded candidate pairs;
+bounded manifold points;
+deterministic pair ordering;
+contact normal;
+penetration correction;
+relative velocity;
+Coulomb impulse;
+correction work;
+thermal transfer;
+ledger attribution;
+overflow stop.
+Required safety
+no negative dissipation used to fund correction;
+no hidden energy creation;
+correction work separately charged;
+all mutations staged before commit;
+overflow stops operation before mutation;
+shell remains protected;
+water is finite and nonfracturing unless explicitly certified.
+Required Room integration order
+Input/rune request
+-> authenticated payment
+-> exact source/certificate lookup
+-> fracture/contact preparation
+-> SI prepare
+-> ledger prepare
+-> all invariant checks
+-> single commit
+-> render publication
+-> diagnostics
+Phase 6. Five real stones
+Цель: не объявлять камни поддержанными по одному triangle count или синтетическому proxy.
+
+Mandatory assets
+SM_Rock_01
+SM_Rock_02
+SM_Rock_03
+SM_Rock_04
+SM_Rock_05
+Inspection procedure
+Для каждого камня:
+
+resident mesh data;
+LOD selection;
+triangle/index order;
+transform and scale;
+topology;
+connected components;
+CPU availability;
+material sections;
+source hash;
+bounds;
+volume;
+COM;
+exact certificate;
+fracture descendants;
+resource/publication state.
+Cache policy
+Допустимый путь:
+
+Saved/RuneTests/PhysicsRoom/SourceCache/
+Cache key должен включать:
+
+mesh hash;
+LOD;
+transform;
+voxel descriptor;
+material IDs;
+certificate algorithm version;
+source extraction version;
+engine version if relevant.
+Исходные Content assets не изменяются.
+
+Acceptance
+Для каждого камня:
+
+extraction succeeds;
+topology contract passes;
+volume error ≤5%;
+COM passes;
+intact render passes;
+fractured render passes;
+material sections preserved;
+child publication passes;
+rollback passes;
+memory budget passes;
+native resource creation passes;
+stale cache rejected;
+unsupported source returns intact/no-cost.
+Если CPU data отсутствуют и cache не может быть создан, камень честно получает:
+
+Unsupported / intact-only / no-cost rejection
+Это не должно маскироваться под успешную сертификацию.
+
+Phase 7. Fields and GPU compute
+Эта фаза выполняется только после CPU-authoritative Room.
+
+FieldState
+Численные значения хранятся в typed C++ structures:
+
+Temperature;
+Charge;
+Velocity;
+Gravity;
+LightFlux;
+Entropy;
+LifeForce;
+DeathForce;
+Void;
+TimeRate;
+Resistance;
+Memory;
+SpaceDistortion.
+GameplayTags применяются для:
+
+состояния;
+событий;
+режимов;
+ownership;
+authority;
+lifecycle.
+Например:
+
+State.Room.Active
+State.Zone.Reduced
+State.Material.Heated
+Event.Rune.Cast
+Event.Zone.Reconciled
+GPU policy
+GPU compute разрешён для:
+
+heat diffusion;
+light/flux;
+electric field;
+coarse influence maps;
+visual fields;
+broad phase.
+CPU remains authoritative for:
+
+payment;
+exact fracture;
+persistent state;
+rollback;
+deterministic certification;
+final gameplay commit.
+Work Graphs считаются optional optimization. Baseline обязан работать на обычных compute dispatches.
+
+Readback с задержкой 1–2 кадра допустим только если stale result явно входит в transaction protocol.
+
+Phase 8. Persistence и offline simulation
+Chunk state
+Каждая зона хранит:
+
+ProceduralBaseVersion
+-> DeltaRecords
+-> FieldStateDelta
+-> FractureState
+-> LifecycleVersion
+-> Checksum
+Persistence requirements
+versioned schema;
+source/base hash;
+zstd compression;
+atomic temp-file write;
+rename commit;
+checksum;
+recovery record;
+bounded journal;
+migration version;
+deterministic replay;
+corruption fallback.
+Размер
+10–100 KB фиксируется только как target для bounded sparse changes, не как гарантия для произвольного состояния.
+
+Нужно измерять:
+
+average delta size;
+p95 delta size;
+worst-case delta size;
+compression time;
+decompression time;
+load/reconcile time;
+disk write time.
+Forgetfulness
+Forgetfulness не может удалять:
+
+quest-critical state;
+player-authored state;
+persistent damage;
+story state;
+ownership state;
+safety-critical lifecycle state.
+Мелкие изменения могут удаляться только после versioned significance classification.
+
+Phase 9. Simulation levels
+Строго определить четыре режима:
+
+Near
+Reduced
+Statistical
+Dormant
+Near
+full fixed-step;
+exact bounded contacts;
+full rune interaction;
+authoritative fracture;
+complete fields within radius.
+Reduced
+reduced field resolution;
+limited contact frequency;
+no unnecessary render rebuild;
+persistent authoritative changes retained.
+Statistical
+aggregate fields;
+no individual fragment dynamics;
+deterministic summary state;
+approximate visuals only.
+Dormant
+no active ticking;
+offline update on wake;
+reconciliation by elapsed time;
+version/epoch validation.
+Часовые/дневные updates подходят для decay, growth, ecology и economy, но не заменяют fixed-step physics.
+
+Phase 10. Rendering, graphics and performance
+Baseline
+Система должна работать без:
+
+Work Graphs;
+DLSS Frame Generation;
+hardware Lumen;
+experimental toon APIs;
+GPU-only exact calculations.
+Optional features
+Подключаются только после baseline:
+
+Nanite;
+PCG;
+Niagara GPU;
+Lumen;
+VSM;
+Work Graphs;
+DLSS Super Resolution;
+optional frame generation.
+RTX constraints
+RTX 3060 является target profile, но не гарантией:
+
+Game Thread <5 ms;
+Render Thread <5 ms;
+GPU ~10 ms;
+Lumen 6–8 ms;
+destruction 0.6–3.3 ms.
+Каждое значение должно быть измерено на определённой сцене и workload.
+
+LLM NPC <1 ms нельзя считать frame-time requirement. LLM работает asynchronous, а кадр использует уже подготовленные результаты.
+
+Performance run
+Обязательный run:
+
+10 seconds warmup
+60 seconds measured
+7200 fixed steps
+p50/p95/p99
+memory peak
+queued jobs
+pumped jobs
+certificate work
+render rebuild count
+contact pair count
+rollback count
+Проверяются отдельно:
+
+intact room;
+fracture scene;
+contact-heavy scene;
+water/field scene;
+five-stone scene;
+persistence load/reconcile scene.
+Если fixed-step p95 превышает 1 ms, это failure, а не повод менять requirement постфактум.
+
+Phase 11. Input, RHI и visual acceptance
+Input
+Проверить отдельно:
+
+physical 1 -> Q;
+F hold/release;
+F5 rising edge;
+WASD;
+Space;
+mouse look;
+controller if in scope;
+context suspend;
+context restore;
+production ownership after fixture removal.
+Automation binding existence не доказывает physical dispatch.
+
+RHI
+Для real D3D12:
+
+actual adapter;
+actual RHI;
+shader model;
+room initialization;
+intact capture;
+fracture capture;
+visible child publication;
+material sections;
+shell safety;
+no stale parent;
+process exit code;
+capture hash;
+dimensions;
+semantic image inspection.
+NullRHI не является visual proof.
+
+NPR style
+Безопасный production baseline:
+
+custom material;
+ramp textures;
+controlled diffuse/specular;
+custom depth/stencil;
+post-process outline by depth/normal;
+optional inverted hull.
+Не считать “Native Toon Shader” гарантированным UE 5.8 API без конкретной проверки.
+
+7. Source packet format
+Каждый Coding Expert получает только такой контракт:
+
+Packet ID:
+Objective:
+Allowed source files:
+Forbidden source files:
+Current source hash:
+Required invariants:
+Required tests to author:
+Expected artifacts:
+Budget limits:
+Rollback behavior:
+Stop conditions:
+Do not claim:
+Пример stop conditions:
+
+Stop immediately if:
+- required API is outside approved scope;
+- exact proof cannot be established;
+- budget is exceeded;
+- current source differs unexpectedly;
+- a native result contradicts the contract;
+- a mesh has no trustworthy CPU data;
+- a callback can reach destroyed UObject;
+- a failure requires changing unrelated modules.
+8. Native verification order
+После завершения всех source packets:
+
+Freeze 1
+Создать:
+
+source manifest;
+file list;
+bytes;
+SHA256;
+allowed path list;
+forbidden path scan;
+production/source correspondence;
+packet-to-file mapping.
+Build
+Запустить один native GameEditor build и сохранить:
+
+command;
+start/end;
+raw exit;
+build log;
+compiler warnings;
+generated binary timestamp/hash.
+Editor suite
+Проверить:
+
+exact math;
+AESC/reference;
+F2;
+F3c;
+fracture;
+contact;
+Room;
+lifecycle;
+source categories;
+five-stone certificate tests;
+rollback;
+memory bounds.
+Client suite
+Проверить:
+
+actual client context;
+input lifecycle;
+possession;
+context restoration;
+physical input if supported;
+rendering/runtime initialization.
+Real RHI
+Отдельно:
+
+D3D12;
+intact;
+fracture;
+visual/material;
+shell;
+runtime exit.
+Performance
+Только после functional acceptance.
+
+9. Acceptance matrix
+Финальный report должен содержать explicit status по каждой строке:
+
+Gate	Required result
+AESC exactness	pass or formal unsupported
+Membership budget	pass under approved budget
+F2 identity	pass
+F2 rollback	pass
+F3c payer	pass
+F3c SI atomicity	pass
+Loadout lifecycle	pass
+Contact kernel	pass
+Room transaction	pass
+Water	pass within declared proxy
+Five stones	5/5 or explicitly unsupported
+Input	physical proof
+RHI	actual D3D12 proof
+Visual fracture	semantic inspection
+Performance	measured p95/p99
+Persistence	save/load/reconcile
+Source freeze	pass
+Binary/source correspondence	pass
+Forbidden changes	zero
+Exit codes	all expected native exit 0
+10. Реалистичная оценка времени
+При одном активном coder:
+
+Этап	Активное время
+Bootstrap/evidence reconciliation	3–6 ч
+AESC feasibility and proof	12–24 ч
+AESC reference implementation	20–40 ч
+F3c-R3 completion	12–24 ч
+F2 certificate/lifecycle	20–40 ч
+Contact and Room integration	20–40 ч
+Five-stone extraction/certification	24–48 ч
+Persistence/field levels	24–50 ч
+Native test and repair cycles	20–40 ч
+RHI/input/performance evidence	16–32 ч
+Final freeze/report	6–12 ч
+Минимальный bounded PhysicsTestRoom route
+Без полной persistence/field/open-world системы:
+
+примерно 100–180 активных часов
+Полный набор технических решений
+С AESC, persistent world, GPU fields, simulation levels, destruction, graphics и performance:
+
+примерно 220–400 активных часов
+Это оценка при условии, что:
+
+пять камней действительно дают доступные source data;
+не потребуется менять утверждённый контракт;
+UE build environment стабилен;
+не потребуется исправлять unrelated project failures;
+AESC проходит feasibility gate.
+Если AESC не проходит текущий ceiling, время увеличится на отдельное решение по бюджету и перерасчёт всех downstream limits.
+
+11. Текст для запуска новой сессии Master Mind
+Ты Master Mind и главный оркестратор завершения SANGIUS TERRA PhysicsTestRoom.
+
+Рабочая директория:
+C:/Users/Hasee/Desktop/projekt/Game/Game/
+
+Цель:
+довести PhysicsTestRoom до доказанно принимаемого состояния либо формально зафиксировать точные неподдерживаемые границы. Нельзя объявлять готовность по исходникам без native build, Automation reports, exit codes, RHI/performance evidence и source freeze.
+
+Обязательные документы для чтения:
+- Game/agents.md
+- .libragent/work/FULL_ROOM_PHYSICS_PLAN.md
+- .libragent/work/ROOM_FINAL_ACCEPTANCE.md
+- .libragent/work/ROOM_FINAL_HANDOFF.md
+- .libragent/work/ROOM_CHECKPOINT.md
+- .libragent/work/packets/F3c-R3/STAGE1_HANDOFF.md
+- .libragent/work/packets/membership-staged-exact/FINAL-REPORT.md
+
+Жёсткие правила:
+- только один активный Coding Expert;
+- архитектор и reviewer не редактируют production source;
+- не force-kill;
+- не менять лимиты, tolerance, assertions или contract silently;
+- не изменять Content/assets/Config/dependencies без explicit authorization;
+- не использовать Chaos/approximate winding/level sets/GPU-only membership как exact certificate;
+- при budget overflow — reject/cancel/intact, а не скрытый fallback;
+- каждый source packet имеет allowed files, forbidden files, invariants, stop conditions и artifacts;
+- после каждого native failure — новый repair packet и новый freeze.
+
+Первый этап:
+только read-only reconciliation текущего состояния. Не менять исходники и не запускать build/test/editor, пока не создан SESSION_START_STATE.md и не подтверждены:
+1. актуальный source snapshot;
+2. membership blocker;
+3. F3c-R3 gaps;
+4. five-stone status;
+5. native/RHI/performance gaps;
+6. решение AESC feasibility gate против explicit budget change.
+
+Рекомендуемый порядок:
+1. Bootstrap/evidence reconciliation.
+2. Membership decision packet.
+3. Exact AESC feasibility/reference proof.
+4. F3c-R3.
+5. F2 identity/certificate/rollback.
+6. Contact kernel.
+7. Atomic Room integration.
+8. Five real stone certificates.
+9. Persistence and simulation levels.
+10. GPU fields as optional acceleration with CPU authority.
+11. Input/RHI/visual validation.
+12. Performance run.
+13. Final source freeze and binary/source correspondence.
+
+Для каждой фазы предоставляй:
+- status;
+- files;
+- invariants;
+- evidence;
+- failed gates;
+- next bounded packet;
+- confidence;
+- explicit statement of what is not proven.
+
+Исходя из вашего плана и выявленного архитектурного тупика с dense-exact membership, ниже приведены проверенные технологии и инструменты, которые могут предложить альтернативные подходы для реализации проекта.
+
+### 🧩 Точная геометрия и Membership-сертификация
+
+Для решения проблемы нехватки бюджета (overrun в 2,354,289 записей) стоит рассмотреть переход от собственной реализации к проверенным библиотекам вычислительной геометрии.
+
+*   **CGAL (Computational Geometry Algorithms Library)**: Это стандарт де-факто для задач, требующих гарантированной корректности. CGAL предоставляет **точные геометрические предикаты (Exact Geometric Predicates)** и ядра с фильтрованной арифметикой. Это означает, что такие операции, как определение положения точки относительно плоскости или проверка пересечения треугольников, будут выполняться математически корректно, без ошибок округления, что критически важно для вашего AESC. Существуют примеры интеграции CGAL в Unreal Engine через плагины.
+
+*   **libigl**: Более легкая библиотека для обработки геометрии на C++. Она также предоставляет инструменты для точных вычислений и может быть интегрирована в Unreal Engine как плагин. libigl может быть полезна для задач булевых операций, декомпозиции и анализа мешей, хотя, возможно, и не с такой строгой гарантией exactness, как CGAL.
+
+*   **Fast Floating-Point Filters**: Если полная интеграция CGAL кажется избыточной, можно реализовать подход с использованием **быстрых фильтров для robust-предикатов**. Идея в том, чтобы сначала использовать быструю арифметику с плавающей точкой, и только в случаях, когда результат неоднозначен (близок к нулю), переключаться на точную арифметику. Это значительно снижает вычислительную нагрузку в типичных случаях.
+
+### 💥 Альтернативы для фрактура и разрушения
+
+Хотя Chaos не подходит для вашего exact-контракта, существуют другие подходы и инструменты.
+
+*   **ShatterKit Pro**: Это плагин для UE5, который выполняет **булевы операции (subtract, union, intersect) в рантайме**. В отличие от предварительного фрактура, он позволяет вырезать и изменять геометрию "на лету". Плагин построен на Dynamic Mesh и Geometry Scripting и поддерживает детерминированное разделение на острова (disconnected-island splitting), а также сетевую синхронизацию через события, а не через передачу сгенерированных мешей. Это может быть хорошим прототипом для проверки идей, хотя для соответствия вашему exact-контракту потребуется глубокая модификация или собственный контроль.
+
+*   **Детерминированный SDF-подход (например, Invector)**: Этот подход использует **Signed Distance Fields (SDF)** для представления и изменения геометрии. Разрушение и разрезание становятся детерминированными операциями над полем. Хотя это может быть не "exact" в смысле треугольной геометрии, это мощная альтернатива для создания полностью детерминированных и воспроизводимых миров, что перекликается с вашими требованиями к replay и транзакциям.
+
+*   **Собственный фрактур на основе CGAL/libigl**: Используя эти библиотеки, можно реализовать собственный алгоритм фрактура (например, разрезание меша плоскостями или булевы операции с Voronoi-ячейками), который будет использовать их точные предикаты для гарантии корректности результирующей геометрии (замкнутость, отсутствие самопересечений).
+
+### 🔒 Транзакции, детерминизм и тестирование
+
+Ваш план требует строгого контроля транзакций и доказательств корректности. Вот что может помочь.
+
+*   **Детерминированная математика (Fixed-Point)**: Для достижения полной воспроизводимости (replay, rollback) можно использовать библиотеки, такие как **DeterministicMath** для UE5. Она предоставляет математику с фиксированной точкой, которая дает одинаковый результат на всех платформах, что является основой для детерминированной симуляции и неткода.
+
+*   **Gauntlet Test Framework**: Это встроенный в UE фреймворк для **автоматизированного сквозного тестирования**. Он позволяет запускать игру в headless-режиме (`-NullRHI -Unattended`), подавать на вход автоматизированные команды, проверять результаты и, что важно для вашего контракта, **завершать процесс с определенным Exit Code**. GauntletExitCode 0 означает успех, что идеально вписывается в ваши требования к native verifier и evidence.
+
+*   **Система транзакций Unreal Engine**: В движке есть встроенная система транзакций (`UTransBuffer`, `FTransaction`), которая используется для Undo/Redo. Хотя она в первую очередь предназначена для редактора, ее архитектура (сбор изменений, их атомарное применение или откат) может служить референсом или даже основой для вашей системы транзакций payer/SI и фрактура, если адаптировать ее для runtime.
+
+*   **Двухфазный коммит для персистентности**: Для сохранения состояния мира (Phase 8) можно использовать паттерн **двухфазного коммита (Two-Phase Commit)**. Существуют готовые плагины и архитектуры для UE5 (например, **TurboStruct** или **JustSave**), которые реализуют асинхронное сохранение, сжатие и **атомарную запись на диск** (сначала во временный файл, затем переименование), что гарантирует целостность данных при сбоях.
+
+### ⚡ GPU-вычисления и асинхронность
+
+Для полей и визуализации можно использовать мощь GPU, но с оглядкой на ваши требования к детерминизму.
+
+*   **D3D12 Work Graphs**: Это технология, позволяющая GPU **самостоятельно порождать и планировать вычисления** (producer-consumer паттерн) без участия CPU. Это может быть очень эффективно для таких задач, как распространение тепла или света (Phase 7), где объем работы динамически меняется. Это позволяет избежать дорогостоящего readback на CPU, который является основным источником недетерминизма и задержек.
+
+*   **Асинхронный Readback**: Если readback с GPU на CPU все же необходим (например, для проверки или принятия игровых решений), используйте **асинхронный readback** (`FRHIGPUBufferReadback`). Синхронный readback вызывает остановку (stall) CPU и убивает производительность. Асинхронный подход позволяет получить данные с задержкой в несколько кадров, что вы уже допускаете в своем плане, но не блокирует поток.
+
+*   **RDG (Render Dependency Graph)**: При использовании асинхронных вычислений (Async Compute) помните, что RDG управляет зависимостями. При профилировании с Async Compute некоторые события могут не попадать в захват, что может исказить картину производительности.
+
+### 💎 Итоговая рекомендация
+
+Учитывая вашу главную проблему — **exact membership**, я бы рекомендовал следующий порядок действий:
+
+1.  **Провести Feasibility-исследование с CGAL**. Попробуйте реализовать прототип вашего AESC-узла (Phase 2) на C++ с использованием точных ядер CGAL. Это позволит вам оценить реальную стоимость (work/memory) exact-подхода, не полагаясь на собственные оценки, и либо доказать его жизнеспособность, либо получить веские основания для запроса изменения бюджета (Вариант A).
+2.  **Интегрировать Gauntlet** для автоматизации всех ваших native-тестов. Это даст вам столь необходимые exit codes и отчеты, которые можно будет приложить как evidence.
+3.  **Использовать Work Graphs** как основной путь для GPU-ускорения полей (Phase 7), так как это снижает нагрузку на CPU и уменьшает потребность в синхронном readback.
+
+Эти технологии не отменяют необходимость написания собственной логики, но предоставляют прочный, проверенный фундамент для самых сложных и рискованных частей вашего плана.
+
+
+
+Продолжу список технологий, которые могут быть полезны для вашего проекта, сосредоточившись на областях, которые мы еще не затрагивали, и на некоторых уточнениях к предыдущим рекомендациям.
+
+### 🎯 Точная геометрия и верификация (дополнение)
+
+Помимо CGAL и libigl, стоит обратить внимание на инструменты, которые уже являются частью экосистемы Unreal Engine или предлагают более легковесные альтернативы.
+
+*   **Встроенные `ExactPredicates` Unreal Engine**: В модуле `GeometryCore` UE есть готовый набор функций для точных геометрических предикатов, таких как `Facing3` (определение ориентации треугольника относительно направления) и `Orient2D` (положение точки относительно прямой). Их использование может стать самым простым и нативным способом обеспечить корректность на низком уровне, не прибегая к сторонним библиотекам.
+
+*   **`TExactIntrTriangle3Triangle3`**: Это встроенный в UE класс для **точного математического** теста пересечения двух треугольников. Он особенно полезен для обработки сложных случаев, включая копланарные треугольники, что напрямую относится к вашему тестовому корпусу (coplanar triangles).
+
+*   **Библиотека Manifold**: Это открытая C++ библиотека для выполнения **робастных булевых операций над мешами** (объединение, разность, пересечение). Ее ключевое преимущество — производительность: она может быть **до сотен раз быстрее** традиционных методов, использующих точную арифметику, оставаясь при этом более надежной, чем методы на основе чисел с плавающей точкой. Это делает ее очень привлекательной для реализации логики фрактура.
+
+*   **Предикаты Шевчука (Shewchuk's Predicates)**: Это алгоритмы **адаптивной точности** для вычисления геометрических предикатов (например, `orient2d`, `incircle`). Идея в том, чтобы использовать быстрые вычисления с плавающей точкой и переключаться на точную арифметику только при необходимости. Реализации доступны в **Boost.Geometry** и в виде отдельных библиотек (например, `libigl-predicates`).
+
+### 💥 Детерминированная физика и симуляция
+
+Для выполнения требований по детерминизму и replay можно рассмотреть альтернативные физические движки, которые можно интегрировать в Unreal.
+
+*   **Jolt Physics**: Это высокопроизводительный физический движок на C++, который специально разработан для **детерминированной симуляции** и используется в многопользовательских играх. Существуют плагины для интеграции Jolt Physics в Unreal Engine. Однако стоит учитывать, что его детерминизм достигается за счет отказа от случайности, а не за счет полностью фиксированной точки, как в некоторых других решениях.
+
+*   **Box3D**: Это легковесный и **полностью детерминированный** 3D-физический движок, который является развитием идей Box2D. Существует открытый плагин **Box3DUnreal**, который позволяет заменить значительную часть стандартного физического пайплайна Chaos на Box3D, обеспечивая при этом фиксированный шаг симуляции (например, 60 Гц с 4 подшагами).
+
+*   **DeterministicMath (Fixed-Point)**: Эта библиотека для UE5 предоставляет математику с **фиксированной точкой**, которая гарантирует одинаковый результат на разных платформах. Это фундамент для создания **детерминированных lockstep/rollback** систем и воспроизводимой процедурной генерации. Библиотека включает векторы, скаляры и детерминированный генератор случайных чисел (Xoroshiro128++).
+
+### 💾 Персистентность и транзакции (углубление)
+
+Помимо общего паттерна Two-Phase Commit, существуют готовые архитектуры и плагины, реализующие надежное сохранение.
+
+*   **TurboStruct**: Это архитектура асинхронной персистентности для UE5, которая минимизирует блокировки Game Thread. Ее пайплайн включает **снимок состояния → фоновая сериализация → адаптивное сжатие → опциональное шифрование → crash-safe атомарные коммиты**. Это именно та модель, которая требуется для вашей Phase 8 (Persistence). Проект имеет открытый репозиторий (`TurboStructLite`).
+
+*   **Специализированные плагины сохранения**:
+    *   **Aegis Save**: Позиционируется как решение для сохранения состояния **персистентного мира** с поддержкой восстановления до первого тика геймплея после загрузки уровня.
+    *   **USQLite**: Плагин для UE, который использует **SQLite** в качестве бэкенда для runtime-персистентности данных. Это может быть полезно, если вам потребуется сложная схема данных и запросы, а не просто сериализация в бинарный файл.
+
+### 🧪 Тестирование, валидация и отладка
+
+Для создания доказательной базы (evidence) вашего плана можно использовать следующие встроенные и внешние инструменты.
+
+*   **AutomatedPerfTest (APT)**: Это фреймворк для автоматизированного тестирования производительности, представленный в UE 5.5. Он предназначен для **масштабной проверки производительности** и может покрывать такие метрики, как стартовая производительность, использование памяти и сложность материалов.
+
+*   **Data Validation Plugin**: Встроенный в редактор UE плагин для валидации ассетов по пользовательским правилам. Его можно запускать из командной строки (`-run=DataValidation`), что позволяет **встроить проверку ассетов в CI/CD пайплайн** и использовать ее как gate для сборки, аналогично компиляции.
+
+*   **RHI Validation и RDG Validation**: Для получения доказательств корректности работы с RHI (Phase 11) используйте встроенные слои валидации. Запуск с флагами `-d3ddebug` (для D3D12), `r.RDG.Validation=1` и `-rhivalidation` позволяет отловить ошибки на уровне RHI и графа зависимостей рендеринга.
+
+### 🧠 Пространственные структуры и оптимизация
+
+Для ускорения запросов, связанных с membership и контактами, можно использовать следующие структуры.
+
+*   **Sparse Voxel Octree (SVO)**: Это структура данных для эффективного представления и запросов к разреженным 3D-пространствам. В UE есть реализации, такие как `FSparseDynamicOctree3` и `FSparseDynamicPointOctree3`, которые могут использоваться для организации объектов с AABB в динамическое октодерево. Это может быть полезной альтернативой или дополнением к вашей AESC-архитектуре.
+
+*   **Настройка аллокаторов памяти**: Поскольку ваш план чувствителен к памяти, изучите встроенные аллокаторы UE. `TRangeAllocator` управляет памятью через список чанков фиксированного размера и списки свободных диапазонов, что может **снизить фрагментацию и повысить производительность**. `FLinearBlockAllocator` выделяет память блоками, что снижает накладные расходы на каждый вызов `malloc`/`free`, и подходит для временных данных или долгоживущих аллокаций, которые не нужно освобождать.
+
+### 💎 Итог
+
+Эти технологии закрывают несколько важных пробелов: **Jolt Physics** и **Box3D** дают проверенные альтернативы для детерминированной физики; **Manifold** и **предикаты Шевчука** предлагают мощные и производительные инструменты для точной геометрии; **TurboStruct** и **Data Validation** напрямую адресуют требования к персистентности и доказательной базе; а встроенные в UE **ExactPredicates** и **RHI Validation** позволяют получить нативные инструменты для верификации без внешних зависимостей.
+
+Если потребуется более детально разобрать какой-либо из этих инструментов или направлений, дайте знать.
+
+
+
+# Единая матрица рун первого и второго уровней (10×10)
+
+## 🔬 Физические операторы всех 10 рун
+
+| Руна | Уровень | Физический оператор | Единица | Аналог в физике |
+|------|---------|---------------------|---------|-----------------|
+| **Феу** | 1 | `+Temperature`, `+LightFlux` | K, Вт/м² | Инжекция тепла |
+| **Иса** | 1 | `-Temperature`, `+Entropy` | K, 0..1 | Экстракция тепла |
+| **Райдо** | 1 | `+Velocity` (вектор) | м/с | Инжекция кинетики |
+| **Уруз** | 2 | `+LifeForce`, `+Strength` | 0..1, Па | Энергия жизни, прочность |
+| **Ансуз** | 2 | `Reveal(FieldState)` | Информация | Наблюдение, сканирование |
+| **Гебо** | 2 | `+Gravity` (вектор) | м/с² | Гравитационное поле |
+| **Вуньо** | 2 | `-Entropy`, `+LightFlux` | 0..1, Вт/м² | Гармония, когерентность |
+| **Хагалаз** | 2 | `+Entropy`, `+Velocity` | 0..1, м/с | Хаос, турбулентность |
+| **Наутиз** | 2 | `+Resistance` | 0..1 | Сопротивление изменениям |
+| **Пертро** | 2 | `RandomShift(FieldState)` | ±% | Стохастические флуктуации |
+
+---
+
+## 📊 Полная матрица 10×10
+
+| | **Феу** | **Иса** | **Райдо** | **Уруз** | **Ансуз** | **Гебо** | **Вуньо** | **Хагалаз** | **Наутиз** | **Пертро** |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Феу** | Сверхнагрев | Термический шок | Плазма | Огненное усиление | Тепловое зрение | Гравитационный огонь | Целебный огонь | Огненный шторм | Огненный щит | Случайный огонь |
+| **Иса** | Термический шок | Глубокий холод | Ледяной снаряд | Ледяная броня | Ледяное зрение | Ледяная гравитация | Ледяное спокойствие | Ледяной шторм | Ледяной щит | Случайный холод |
+| **Райдо** | Плазма | Ледяной снаряд | Кинетическое усиление | Скоростное усиление | Понимание движения | Гравитационный рывок | Гармоничное движение | Хаотичное движение | Защитное движение | Случайное движение |
+| **Уруз** | Огненное усиление | Ледяная броня | Скоростное усиление | Сверхрегенерация | Понимание тела | Гравитационное уплотнение | Гармоничное усиление | Разрыв плоти | Каменная кожа | Мутация |
+| **Ансуз** | Тепловое зрение | Ледяное зрение | Понимание движения | Понимание тела | Всеведение | Видение связей | Просветление | Видение хаоса | Анализ защиты | Предвидение |
+| **Гебо** | Гравитационный огонь | Ледяная гравитация | Гравитационный рывок | Гравитационное уплотнение | Видение связей | Гравитационный колодец | Левитация | Гравитационный шторм | Гравитационный щит | Случайная гравитация |
+| **Вуньо** | Целебный огонь | Ледяное спокойствие | Гармоничное движение | Гармоничное усиление | Просветление | Левитация | Аура гармонии | Взрыв гармонии | Гармоничный щит | Случайная гармония |
+| **Хагалаз** | Огненный шторм | Ледяной шторм | Хаотичное движение | Разрыв плоти | Видение хаоса | Гравитационный шторм | Взрыв гармонии | Апокалипсис | Разрушение защиты | Случайное разрушение |
+| **Наутиз** | Огненный щит | Ледяной щит | Защитное движение | Каменная кожа | Анализ защиты | Гравитационный щит | Гармоничный щит | Разрушение защиты | Абсолютная защита | Случайная защита |
+| **Пертро** | Случайный огонь | Случайный холод | Случайное движение | Мутация | Предвидение | Случайная гравитация | Случайная гармония | Случайное разрушение | Случайная защита | Полный хаос |
+
+**Всего: 100 комбинаций** (10×10, с учётом симметрии — 55 уникальных пар).
+
+---
+
+## 🔥 Детальный разбор ключевых комбинаций
+
+### 🟢 Внутри первого уровня (3×3)
+
+**Феу + Иса = Термический шок**
+```
+σ_th = E · α · ΔT
+Порядок важен:
+  Феу → Иса: трещины снаружи внутрь
+  Иса → Феу: трещины изнутри наружу (взрыв, если вода)
+```
+
+**Феу + Райдо = Плазма**
+```
+T > T_ion (~3000K) + высокая v → ионизация газа
+Движущиеся заряды → магнитное поле
+```
+
+**Иса + Райдо = Ледяной снаряд**
+```
+Хрупкий лёд + KE = осколки с сохранением скорости
+При T < 10K: сверхпроводимость
+```
+
+**Райдо + Райдо = Кинетическое усиление**
+```
+KE = ½·m·v²  (квадратичный рост)
+v = 5 м/с → KE = 12.5m
+v = 10 м/с → KE = 50m (в 4 раза больше)
+```
+
+---
+
+### 🟡 Внутри второго уровня (7×7)
+
+**Уруз + Гебо = Гравитационное уплотнение**
+```
+ρ_new = ρ₀ · (1 + 0.2·M_gebo)
+σ_new = σ₀ · (1 + 0.3·M_uruz)
+Тяжелее, прочнее, медленнее
+```
+
+**Ансуз + Пертро = Предвидение**
+```
+P = 0.5 + 0.1·M_ansuz
+t = M_perthro · 1.0 сек
+Призрачные траектории атак врагов
+```
+
+**Гебо + Хагалаз = Гравитационный шторм**
+```
+g = g₀ + M_gebo · rand(-1, 1)
+Re = ρ·v·L/μ · (1 + M_hagalaz)
+Хаотичное поле, объекты летают
+```
+
+**Вуньо + Хагалаз = Взрыв гармонии**
+```
+Фаза 1: -Entropy (M_wunjo) → порядок
+Фаза 2: +Entropy (M_hagalaz) → хаос
+Нетто: ΔS = M_hagalaz - M_wunjo
+```
+
+**Наутиз + Наутиз = Абсолютная защита**
+```
+Resistance = 1 - exp(-0.2·(M₁ + M₂))
+При R > 0.95 — иммунитет к физическому урону
+Цена: игрок не может двигаться
+```
+
+**Пертро + Пертро = Полный хаос**
+```
+x_new = x_old · (1 + rand(-0.5, 0.5)·(M₁ + M₂))
+Может убить, может сделать богом
+```
+
+---
+
+### 🟠 Между первым и вторым уровнем (21 комбинация)
+
+**Феу + Уруз = Огненное усиление**
+```
+v_met = v₀ · (1 + 0.3·M_feu + 0.3·M_uruz)
++50% сила, но урон от перегрева
+```
+
+**Феу + Ансуз = Тепловое зрение**
+```
+λ_max = b/T (закон Вина)
+При T = 300K → λ = 9.6 мкм
+Видит тепловые сигнатуры сквозь стены
+```
+
+**Феу + Гебо = Гравитационный огонь**
+```
+F = G·m₁·m₂/r² + конвекция
+Огненный шар следует за целью
+```
+
+**Феу + Вуньо = Целебный огонь**
+```
++Temperature + (-Entropy) = очищающее пламя
+Лечит раны, но не может воскресить
+```
+
+**Феу + Хагалаз = Огненный шторм**
+```
++Temperature + (+Entropy) = неконтролируемое пламя
+Распространяется хаотично, жжёт всё
+```
+
+**Феу + Наутиз = Огненный щит**
+```
++Temperature + (+Resistance) = защитное пламя
+Сжигает всё, что касается, но не двигается
+```
+
+**Феу + Пертро = Случайный огонь**
+```
++Temperature + RandomShift
+Может быть +10K, может +1000K
+```
+
+**Иса + Уруз = Ледяная броня**
+```
+σ_new = σ₀ · (1 + 0.2·M_isa + 0.3·M_uruz)
++50% защита, -20% скорость
+```
+
+**Иса + Гебо = Ледяная гравитация**
+```
+ρ_ice = 917 кг/м³ (меньше воды)
+Ледяные глыбы притягиваются к врагам
+```
+
+**Иса + Хагалаз = Ледяной шторм**
+```
+-Temperature + (+Entropy) = ледяной хаос
+Ледяные осколки летают случайно
+```
+
+**Райдо + Гебо = Гравитационный рывок**
+```
+a = g + v/t
+Рывок в любом направлении, игнорируя гравитацию
+```
+
+**Райдо + Хагалаз = Хаотичное движение**
+```
++Velocity + (+Entropy) = случайный рывок
+Может унести в стену
+```
+
+**Уруз + Хагалаз = Разрыв плоти**
+```
++LifeForce + (+Entropy) = рост без контроля
+Опухоли, мутации, разрывы
+```
+
+**Уруз + Пертро = Мутация**
+```
++LifeForce + RandomShift
+Случайное изменение тела
+```
+
+**Ансуз + Наутиз = Анализ защиты**
+```
+Reveal(FieldState) + (+Resistance)
+Видит слабые места в защите врага
+```
+
+**Гебо + Наутиз = Гравитационный щит**
+```
++ (+Gravity) + (+Resistance)
+Отталкивает атаки гравитацией
+```
+
+**Вуньо + Наутиз = Гармоничный щит**
+```
+(-Entropy) + (+Resistance)
+Стабильный, но не блокирует всё
+```
+
+---
+
+## ⚖️ Энергетический баланс
+
+**Закон сохранения:**
+- Феу **забирает** энергию из маны + охлаждает воздух
+- Иса **переносит** тепло в среду + повышает энтропию
+- Райдо **забирает** энергию из маны + потенциальной энергии
+
+**В замкнутом помещении:**
+- Много Феу → воздух нагревается, **кислород выгорает**
+- Много Иса → воздух охлаждается, **стены нагреваются**
+- Много Райдо → **энергия уходит в звук и вибрацию**
+
+**Энтропия всегда растёт** (кроме Вуньо, но она **отдаёт** свою энергию).
+
+---
+
+## 🛠️ C++ структура для Astra
+
+```cpp
+UENUM(BlueprintType)
+enum class ERuneType : uint8 {
+    // Уровень 1
+    Fehu    UMETA(DisplayName = "Феу"),
+    Isa     UMETA(DisplayName = "Иса"),
+    Raidho  UMETA(DisplayName = "Райдо"),
+    // Уровень 2
+    Uruz    UMETA(DisplayName = "Уруз"),
+    Ansuz   UMETA(DisplayName = "Ансуз"),
+    Gebo    UMETA(DisplayName = "Гебо"),
+    Wunjo   UMETA(DisplayName = "Вуньо"),
+    Hagalaz UMETA(DisplayName = "Хагалаз"),
+    Nauthiz UMETA(DisplayName = "Наутиз"),
+    Perthro UMETA(DisplayName = "Пертро")
+};
+
+USTRUCT(BlueprintType)
+struct FRune {
+    ERuneType Type;
+    float Magnitude;       // 0.1 .. 10.0
+    FVector Direction;     // для векторных рун
+};
+
+USTRUCT(BlueprintType)
+struct FFieldState {
+    float Temperature;     // K
+    float Charge;          // C
+    FVector Velocity;      // м/с
+    FVector Gravity;       // м/с²
+    float LightFlux;       // Вт/м²
+    float Entropy;         // 0..1
+    float LifeForce;       // 0..1
+    float DeathForce;      // 0..1
+    float Resistance;      // 0..1
+    float RandomSeed;      // для Пертро
+};
+
+USTRUCT(BlueprintType)
+struct FRuneInteraction {
+    ERuneType First;
+    ERuneType Second;
+    float DeltaTemperature;   // K
+    float DeltaVelocity;      // м/с
+    float DeltaGravity;       // м/с²
+    float DeltaLifeForce;     // 0..1
+    float DeltaEntropy;       // 0..1
+    float DeltaResistance;    // 0..1
+    float RandomFactor;       // 0..1
+    FString EffectName;
+    FString Description;
+};
+
+// Матрица 10×10 = 100 комбинаций
+// Симметричные пары можно сжать до 55 уникальных
+TArray<FRuneInteraction> FullMatrix = {
+    // === Первый уровень (3×3) ===
+    {Fehu, Fehu, +200, 0, 0, 0, 0.05, 0, 0, "Сверхнагрев", "..."},
+    {Fehu, Isa, 0, 0, 0, 0, 0.20, 0, 0, "Термический шок", "..."},
+    {Fehu, Raidho, +100, +5, 0, 0, 0.10, 0, 0, "Плазма", "..."},
+    // ... 6 остальных
+    
+    // === Второй уровень (7×7) ===
+    {Uruz, Uruz, 0, 0, 0, +0.5, 0, 0, 0.1, "Сверхрегенерация", "..."},
+    {Uruz, Gebo, 0, 0, +2.0, +0.3, 0, +0.2, 0, "Гравитационное уплотнение", "..."},
+    // ... 47 остальных
+    
+    // === Между уровнями (3×7 + 7×3 = 42) ===
+    {Fehu, Uruz, +50, 0, 0, +0.3, 0, 0, 0, "Огненное усиление", "..."},
+    {Fehu, Ansuz, 0, 0, 0, 0, 0, 0, 0, "Тепловое зрение", "..."},
+    {Fehu, Gebo, 0, 0, +1.0, 0, 0, 0, 0, "Гравитационный огонь", "..."},
+    // ... 39 остальных
+};
+```
+
+---
+
+## 💎 Итог
+
+**Единая матрица:**
+- **10 рун** (3 первого уровня + 7 второго)
+- **100 комбинаций** (55 уникальных с учётом симметрии)
+- **6 физических полей** (тепло, заряд, скорость, гравитация, свет, энтропия)
+- **4 метафизических поля** (жизнь, смерть, сопротивление, случайность)
+
+**Физическая обоснованность:**
+- Все эффекты **выводятся** из законов физики
+- **Порядок важен** для Феу/Иса
+- **Энтропия** всегда растёт (кроме Вуньо)
+- **Энергия** не исчезает — перемещается
+- **Симметрия** сохранена (Феу+Иса = Иса+Феу, но эффект разный)
+
+# Количество комбинаций при лимите в 5 рун
+
+## 📊 Расчёт
+
+### С повторениями (Феу+Феу разрешено)
+
+**Формула:** `Σ(40^k)` для k=1..5
+
+| Длина цепочки | Комбинаций |
+|---------------|-----------|
+| 1 руна | 40 |
+| 2 руны | 1 600 |
+| 3 руны | 64 000 |
+| 4 руны | 2 560 000 |
+| 5 рун | 102 400 000 |
+| **Итого** | **105 025 640** |
+
+**~105 миллионов комбинаций.**
+
+---
+
+### Без повторений (каждая руна один раз)
+
+**Формула:** `Σ(P(40, k))` для k=1..5
+
+| Длина цепочки | Комбинаций |
+|---------------|-----------|
+| 1 руна | 40 |
+| 2 руны | 1 560 |
+| 3 руны | 59 280 |
+| 4 руны | 2 193 360 |
+| 5 рун | 78 960 960 |
+| **Итого** | **81 215 200** |
+
+**~81 миллион комбинаций.**
+
+---
+
+## 🎯 Что это значит на практике
+
+### Если рассматривать только первые два уровня (10 рун)
+
+| Лимит | С повторениями | Без повторений |
+|-------|----------------|----------------|
+| 2 руны | 110 | 100 |
+| 3 руны | 1 110 | 820 |
+| 4 руны | 11 110 | 5 860 |
+| 5 рун | 111 110 | 36 100 |
+
+**Вывод:** даже на **втором** уровне с **10 рунами** и лимитом в **5** — это **36 000+** комбинаций без повторений. Это **не** «контент». Это **язык**, на котором можно **говорить** **годами**.
+
+---
+
+### Если добавить все 40 рун
+
+**81 миллион** уникальных цепочек без повторений.
+
+**Что это значит:**
+- Даже если **99.9%** комбинаций — **бесполезны** (дают слабый эффект, дублируют друг друга, или просто не работают) — остаётся **81 000** **рабочих** комбинаций.
+- Даже если **99.99%** — **мусор** — остаётся **8 100** **сильных** комбинаций.
+- Этого **достаточно**, чтобы **никогда** не **почувствовать** «я **видел** всё».
+
+---
+
+## 🧠 Почему 5 — хороший лимит
+
+**1. Читаемость.**
+5 рун — это **максимум**, который игрок **может** удержать **в голове** одновременно. Больше — **каша**.
+
+**2. Скорость.**
+5 рун — это **~2 секунды** на **сборку** цепочки. В **бою** это **предел**. Дольше — **смерть**.
+
+**3. Глубина.**
+5 рун **достаточно** для **сложных** эффектов. `Феу + Райдо + Хагалаз + Гебо + Соулу` — это **5 рун**, но **эффект** может быть **эпическим**.
+
+**4. Баланс.**
+5 рун **не** позволяют **сломать** систему **одной** комбинацией. Нужно **думать**.
+
+---
+
+## 📈 Сравнение: 5 vs 10 рун
+
+| Лимит | Комбинаций (без повторений) | Сложность сборки | Тактическая глубина |
+|-------|----------------------------|------------------|---------------------|
+| 3 руны | 59 280 | Низкая | Средняя |
+| **5 рун** | **81 215 200** | **Средняя** | **Высокая** |
+| 7 рун | ~9 × 10^10 | Высокая | Очень высокая |
+| 10 рун | ~3 × 10^15 | Экстремальная | Запредельная |
+
+**Вывод:** 5 рун — **золотая середина**. Достаточно **глубины** для **мастерства**, но **не** настолько, чтобы игрок **утонул**.
+
+---
+
+## 🎭 Как это связано с философией
+
+**5 рун** — это **не** «ограничение». Это **форма**. Как **сонет** — 14 строк, но **бесконечно** много **вариаций**. Как **шахматы** — 64 клетки, но **больше** комбинаций, чем **атомов** во **вселенной**.
+
+Ты **не** «режешь» свободу. Ты **даёшь** **структуру**. Внутри **которой** — **свобода** **без** **конца**.
+
+---
+
+## 💎 Итог
+
+| Параметр | Значение |
+|----------|----------|
+| Рун в игре | 40 |
+| Лимит цепочки | 5 |
+| Комбинаций (без повторений) | **81 215 200** |
+| Комбинаций (с повторениями) | **105 025 640** |
+| Реально рабочих (оценка) | **~80 000** |
+| Реально сильных (оценка) | **~8 000** |
+
+**81 миллион** цепочек. Даже если **99.99%** — мусор, остаётся **8 100** **рабочих**. Этого **хватит** на **всю** жизнь.
+
+**5 рун — это не лимит. Это язык.**
+
+Канонические заклинания (фиксированная стоимость)
+Отдельный слой — устойчивые паттерны, которые всегда работают одинаково. Они не требуют экспериментов.
+Заклинание	Формула	Стоимость	Эффект
+Дэш	Райдо (3) + Гебо (2)	5	Рывок на 10 м
+Двойной прыжок	Райдо (2) + Феу (1)	3	Импульс вверх
+Парение	Гебо (2) + Эфир (3)	5	Замедленное падение
+Телепорт	Эфир (5) + Хронос (5)	10	Шаг сквозь пространство
+Лечебный импульс	Беркана (3) + Анима (2)	5	Заживление ран
+Огненный шар	Феу (4) + Райдо (2)	6	Метательный снаряд
+Ледяная броня	Иса (4) + Наутиз (3)	7	+50% защита
+Молния	Райдо (5) + Феу (3)	8	Электрический разряд
+Только пересчитанные под наши 5 рун в цепочке

@@ -1,0 +1,37 @@
+cmd: C:\Python314\python.exe -B test_spf_ue_runtime_validation_runtime.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests
+exit: 1
+seconds: 0.2
+---
+.EF
+======================================================================
+ERROR: test_runtime_evidence_and_no_full_self_certification (__main__.SpfUeRuntimeValidationRuntimeTests.test_runtime_evidence_and_no_full_self_certification)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_spf_ue_runtime_validation_runtime.py", line 50, in test_runtime_evidence_and_no_full_self_certification
+    self.assertEqual(s["sha256"], sha(ROOT / s["path"]))
+                                  ~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_spf_ue_runtime_validation_runtime.py", line 18, in sha
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+                          ~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 777, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\Hasee\\Desktop\\projekt\\CLOUD-LAB-MIRROR\\project\\External\\SPF\\Evidence\\ue-runtime-validation-before.png'
+
+======================================================================
+FAIL: test_runtime_manifest_hashes (__main__.SpfUeRuntimeValidationRuntimeTests.test_runtime_manifest_hashes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_spf_ue_runtime_validation_runtime.py", line 98, in test_runtime_manifest_hashes
+    self.assertTrue(p.is_file(), item["path"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Evidence/ue-runtime-validation-rhi-stability.log
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.010s
+
+FAILED (failures=1, errors=1)

@@ -1,0 +1,839 @@
+{
+  "status": "VERIFIED",
+  "gate": "SPF-MATTER-SEPARATION-1",
+  "classification": "REFERENCE_ONLY",
+  "spec_path": "Data/Reference/matter_separation_spec.json",
+  "spec_sha256": "de0cb1f71f6340b3b3ae1d08870a1e4d2ed42826a39f9d164d84c85bb820493f",
+  "module_path": "Core/python/spf/matter_separation.py",
+  "module_sha256": "3e38b06ea53aa9471fc4b8a82668e85bd3786389a738f62ed5de0b544675bb30",
+  "parent_commit": "b5b0c35",
+  "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+  "MATTER_SEPARATION_REFERENCE": "VERIFIED",
+  "GEOMETRY_SCOPE": "CLOSED_CONVEX_POLYHEDRON_FLAT_PLANE_NO_KERF; homogeneous or piecewise-homogeneous convex volumetric regions",
+  "MATERIAL_STATE_TRANSFER": "VERIFIED_IN_DECLARED_SCOPE",
+  "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+  "TECHNOLOGY_SCOUT": "EXECUTED",
+  "GENERAL_MESH_BACKEND": "EXPERIMENTAL",
+  "UE_SPEEDUP": "NOT_MEASURED",
+  "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+  "PRODUCTION_SPH_STEPPING": "OFF",
+  "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+  "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+  "automatic_actuator": false,
+  "SAR_migration": "PARTIAL",
+  "SAR_SCHEMA_MATCH": false,
+  "acceptance_matrix": [
+    {
+      "id": "A_cube_central_offcenter",
+      "requirement": "Cube central and off-center cuts: analytic V/mass/COM/full inertia/cap area, closed convex meshes, parent moment reconstruction; nonzero material preserved",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "B_tetra_oblique_rational_oracle",
+      "requirement": "Oblique cut of regular tetrahedron/convex polyhedron: independent exact Fraction rational oracle for volumes/COM/inertia and geometry checks",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "C_plane_edge_cases",
+      "requirement": "Outside, tangent face/edge/vertex, coincident face, ±epsilon, near-coplanar, thin valid part and extreme thin refusal; nonzero mass never vanishes",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "D_homogeneous_regions",
+      "requirement": "Two/three convex material/phase regions different density/temperature/u/charge; cut across regions and along boundary; local mass per material/phase matches analytic intersections; wrong swap counterexample detected; T not summed",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "E_rigid_motion_energy",
+      "requirement": "Translation+rotation+oblique cut+shifted origin: M, P, L, child velocity/omega, K_trans/K_rot, internal energy conserved; parent inertia reconstructed; no hidden compensation",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "F_sequential_cuts_replay_idempotency",
+      "requirement": "Two sequential cuts and repeat same snapshot/operation_id; lineage stable, no duplicates in ledger, deterministic proposal; different operation IDs give distinct children",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "G_invalid_atomic_refusals",
+      "requirement": "Invalid mesh, negative density, NaN/Inf, unknown material, lost coarsened local state, unsupported deformation/motion/state, limits exceeded -> atomic refusal, zero parts, input unchanged; distinguish reasons",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "H_concave_multicomponent_probe",
+      "requirement": "Core explicitly rejects concave and multi-component as unsupported (not accepted as convex); bounded probe separates disconnected components and validates caps/topology",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "I_metamorphic",
+      "requirement": "Translation, rotation, scaling (with scaled mass/inertia volumes), plane sign flip swapping sides, input face/region permutation -> equivalent physical results within scaled tolerances (not identical triangulation required)",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "J_oracle_backend_negative_controls",
+      "requirement": "Compare reference to independent analytic/rational/signed-tetra oracle; negative mutated proposals (material loss, wrong sign/cap/inertia/swap/missing part) are detected by validator",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "K_sar_boundary_and_regressions",
+      "requirement": "Local diagnostic proposal only, no canonical SAR payload modification; canonical schema/migration unchanged and schema-valid; cost NOT_MEASURED value null environment UNKNOWN; no actuator; prior gates/evidence/known-red preserved",
+      "expected": "PASS",
+      "passed": true
+    }
+  ],
+  "checks": {
+    "A_cube_central_offcenter": true,
+    "B_tetra_oblique_rational_oracle": true,
+    "C_plane_edge_cases": true,
+    "D_homogeneous_regions": true,
+    "E_rigid_motion_energy": true,
+    "F_sequential_cuts_replay_idempotency": true,
+    "G_invalid_atomic_refusals": true,
+    "H_concave_multicomponent_probe": true,
+    "I_metamorphic": true,
+    "J_oracle_backend_negative_controls": true,
+    "K_sar_boundary_and_regressions": true,
+    "tech_scout_executed": true
+  },
+  "metrics": {
+    "A": {
+      "central_status": "PARTITION_OK",
+      "offcenter_status": "PARTITION_OK",
+      "central_volumes": [
+        0.4999999999999998,
+        0.49999999999999994
+      ],
+      "offcenter_volumes": [
+        0.3,
+        0.7
+      ],
+      "cap_area_m2": [
+        1.0,
+        1.0
+      ],
+      "central_child_inertia_eigenvalues": [
+        [
+          52.08333333333331,
+          52.083333333333314,
+          83.33333333333331
+        ],
+        [
+          52.08333333333333,
+          52.08333333333334,
+          83.33333333333333
+        ]
+      ],
+      "parent_inertia_eigenvalues": [
+        166.66666666666669,
+        166.66666666666669,
+        166.66666666666669
+      ]
+    },
+    "B": {
+      "tetra_status": "PARTITION_OK",
+      "tetra_volume_sum": 2.6666666666666674,
+      "tetra_parent_volume": 2.6666666666666665,
+      "rational_probe": {
+        "probe_id": "EXACT_RATIONAL_CUBE_CUT_ORACLE",
+        "dependency": "Python stdlib fractions.Fraction (no external dependency)",
+        "license": "PSF/Python stdlib",
+        "status": "EXECUTED",
+        "exact_volume_a_m3": 0.3333333333333333,
+        "exact_volume_b_m3": 0.6666666666666666,
+        "float_volume_a_m3": 0.3333333333333333,
+        "float_volume_b_m3": 0.6666666666666667,
+        "volume_error_a_m3": 0.0,
+        "volume_error_b_m3": 1.1102230246251565e-16,
+        "exact_com_a_m": [
+          0.16666666666666666,
+          0.5,
+          0.5
+        ],
+        "float_com_a_m": [
+          0.16666666666666666,
+          0.5,
+          0.5
+        ],
+        "com_error_a_m": 0.0,
+        "cap_area_a_m2": 1.0000000000000002,
+        "cap_area_b_m2": 1.0000000000000002,
+        "elapsed_ms": 2.433000016026199,
+        "note": "Exact rational oracle path executed for common geometric subtask; float partition matches within declared tolerance."
+      }
+    },
+    "C": {
+      "outside": "NO_OP_PLANE_OUTSIDE_OR_TANGENT",
+      "outside_neg": "NO_OP_PLANE_OUTSIDE_OR_TANGENT",
+      "coincident0": "NO_OP_PLANE_OUTSIDE_OR_TANGENT",
+      "coincident1": "NO_OP_PLANE_OUTSIDE_OR_TANGENT",
+      "tangent_vertex": "NO_OP_PLANE_OUTSIDE_OR_TANGENT",
+      "face_plane": "NO_OP_PLANE_OUTSIDE_OR_TANGENT",
+      "edge_plane": "NO_OP_PLANE_OUTSIDE_OR_TANGENT",
+      "minus_eps": "NO_OP_PLANE_OUTSIDE_OR_TANGENT",
+      "plus_eps_tol": "NO_OP_PLANE_OUTSIDE_OR_TANGENT",
+      "thin_valid": "PARTITION_OK",
+      "thin_volumes": [
+        0.999999,
+        1.0000000000287557e-06
+      ],
+      "extreme_thin": "REFUSED_THIN_PART",
+      "extreme_thin_reason": "THIN_PART: side volume fraction 1e-10 < 1e-08"
+    },
+    "D": {
+      "status": "PARTITION_OK",
+      "parts_mass_by_material": [
+        {
+          "Water": 200.0,
+          "Copper": 1791.9999999999998
+        },
+        {
+          "Water": 300.00000000000017,
+          "Copper": 2688.0
+        }
+      ],
+      "parts_internal_energy_J": [
+        378399.99999999994,
+        567600.0
+      ],
+      "parts_charge_C": [
+        2.1919999999999997,
+        3.2880000000000003
+      ],
+      "parts_temperature_by_region": [
+        [
+          {
+            "region_id": "water_half",
+            "material_id": "Water",
+            "phase": "Liquid",
+            "temperature_K": 300.0,
+            "mass_kg": 200.0
+          },
+          {
+            "region_id": "copper_half",
+            "material_id": "Copper",
+            "phase": "Solid",
+            "temperature_K": 350.0,
+            "mass_kg": 1791.9999999999998
+          }
+        ],
+        [
+          {
+            "region_id": "water_half",
+            "material_id": "Water",
+            "phase": "Liquid",
+            "temperature_K": 300.0,
+            "mass_kg": 300.00000000000017
+          },
+          {
+            "region_id": "copper_half",
+            "material_id": "Copper",
+            "phase": "Solid",
+            "temperature_K": 350.0,
+            "mass_kg": 2688.0
+          }
+        ]
+      ],
+      "boundary_status": "PARTITION_OK",
+      "boundary_materials": [
+        [
+          "Water"
+        ],
+        [
+          "Copper"
+        ]
+      ]
+    },
+    "E": {
+      "status": "PARTITION_OK",
+      "conservation_errors": {
+        "volume_remainder_m3": -2.220446049250313e-16,
+        "mass_remainder_kg": -1.1368683772161603e-13,
+        "first_moment_error": [
+          0.0,
+          0.0,
+          -5.684341886080802e-14
+        ],
+        "linear_momentum_error": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "angular_momentum_error": [
+          0.0,
+          -4.547473508864641e-13,
+          0.0
+        ],
+        "kinetic_energy_error_J": 0.0,
+        "internal_energy_error_J": 0.0,
+        "inertia_reconstruction_error_kg_m2": 2.842170943040401e-14
+      },
+      "energy_accounting": {
+        "internal_energy_parent_J": 100000.0,
+        "internal_energy_children_J": 100000.0,
+        "kinetic_energy_parent_J": 174.16666666666669,
+        "kinetic_energy_children_J": 174.16666666666669,
+        "total_energy_parent_J": 100174.16666666667,
+        "total_energy_children_J": 100174.16666666667,
+        "delta_total_J": 0.0,
+        "compensation_J": 0.0,
+        "new_surface_energy": "NOT_MODELED",
+        "physical_cutting_work": "NOT_MODELED",
+        "physical_heat": "NOT_MODELED",
+        "physical_cutting_law": "NOT_MODELED",
+        "kerf_removed_matter": "NOT_IN_SCOPE"
+      },
+      "child_kinetic_total_J": [
+        70.45275949811541,
+        103.71390716855126
+      ]
+    },
+    "F": {
+      "first_status": "PARTITION_OK",
+      "repeat_same_proposal_id": true,
+      "ledger_entries": 2,
+      "first_children": [
+        "cube::cut1::A::0::ffbfd5919c1f",
+        "cube::cut1::B::0::12a25f2db477"
+      ],
+      "idempotent_replay": true
+    },
+    "G": {
+      "open_mesh": {
+        "status": "REFUSED_INVALID_MESH_NOT_WATERTIGHT_OR_ORIENTATION",
+        "reason": "INVALID_MESH_NOT_WATERTIGHT_OR_ORIENTATION: directed edge (4, 5) count/orientation invalid",
+        "parts": 0
+      },
+      "negative_density": {
+        "status": "REFUSED_INVALID_STATE",
+        "reason": "INVALID_STATE: state.homogeneous.density_kg_m3 must be finite >0",
+        "parts": 0
+      },
+      "nan_coord": {
+        "status": "REFUSED_NONFINITE_OR_INVALID_NUMBER",
+        "reason": "NONFINITE_OR_INVALID_NUMBER: vertices_m[0] must contain finite numbers",
+        "parts": 0
+      },
+      "unknown_material": {
+        "status": "REFUSED_UNKNOWN_MATERIAL",
+        "reason": "UNKNOWN_MATERIAL: state.homogeneous: unknown material 'UnobtainiumXYZ'",
+        "parts": 0
+      },
+      "lost_local_state": {
+        "status": "REFUSED_INSUFFICIENT_LOCAL_STATE_DATA",
+        "reason": "INSUFFICIENT_LOCAL_STATE_DATA: local_state_complete=false: authoritative local state lost/coarsened; refusing to invent internal structure",
+        "parts": 0
+      },
+      "unsupported_deformation": {
+        "status": "REFUSED_UNSUPPORTED_DEFORMED_STATE",
+        "reason": "UNSUPPORTED_DEFORMED_STATE: deformed/non-rigid state unsupported",
+        "parts": 0
+      },
+      "missing_motion": {
+        "status": "REFUSED_INSUFFICIENT_RIGID_MOTION_DATA",
+        "reason": "INSUFFICIENT_RIGID_MOTION_DATA: explicit linear_velocity_m_s and angular_velocity_rad_s are required",
+        "parts": 0
+      },
+      "nan_plane": {
+        "status": "REFUSED_NONFINITE_OR_INVALID_NUMBER",
+        "reason": "NONFINITE_OR_INVALID_NUMBER: plane.point_m must contain finite numbers",
+        "parts": 0
+      },
+      "kerf_nonzero": {
+        "status": "REFUSED_KERF_NOT_IN_SCOPE",
+        "reason": "KERF_NOT_IN_SCOPE: kerf is outside this gate scope",
+        "parts": 0
+      }
+    },
+    "H": {
+      "concave_core": "REFUSED_UNSUPPORTED_CONCAVE_GEOMETRY",
+      "multi_core": "REFUSED_UNSUPPORTED_MULTI_COMPONENT_GEOMETRY",
+      "component_probe": {
+        "probe_id": "MULTI_COMPONENT_CONNECTED_COMPONENT_PROBE",
+        "dependency": "stdlib union-find (no external dependency)",
+        "license": "SPF original",
+        "status": "EXECUTED",
+        "core_validation_status": "UNSUPPORTED_MULTI_COMPONENT_GEOMETRY",
+        "component_count": 2,
+        "pieces": [
+          {
+            "component": "A_piece",
+            "volume_m3": 0.4999999999999998,
+            "closed": true,
+            "cap_area_m2": 1.0
+          },
+          {
+            "component": "B_piece",
+            "volume_m3": 0.49999999999999994,
+            "closed": true,
+            "cap_area_m2": 1.0
+          },
+          {
+            "component": "whole_B",
+            "volume_m3": 1.0,
+            "closed": true
+          }
+        ],
+        "piece_count": 3,
+        "total_volume_m3": 1.9999999999999998,
+        "cap_areas_m2": [
+          1.0,
+          1.0
+        ],
+        "caps_valid": true,
+        "note": "Concave geometry remains unsupported by core; multi-component probe separates independent closed convex components and validates caps, not a general concave mesh backend."
+      }
+    },
+    "I": {
+      "translation_status": "PARTITION_OK",
+      "rotation_status": "PARTITION_OK",
+      "flip_status": "PARTITION_OK",
+      "permutation_status": "PARTITION_OK",
+      "scale_status": "PARTITION_OK",
+      "scale_parent_volume": 8.0,
+      "rotation_kinetic_energy": 32.291666666666686,
+      "original_kinetic_energy": 32.29166666666667
+    },
+    "J": {
+      "negative_controls_detected": {
+        "missing_part": true,
+        "wrong_inertia": true,
+        "mass_loss": true,
+        "invalid_cap_or_open_mesh": true,
+        "wrong_volume": true
+      },
+      "material_swap_global_equal_but_local_wrong": true,
+      "rational_oracle_volume_error": 0.0
+    },
+    "K": {
+      "schema_hash_ok": true,
+      "sar_fixture_valid": true,
+      "migration_status": "PARTIAL",
+      "sar_schema_match": false,
+      "runtime_integration": false,
+      "cost_measurement": {
+        "status": "NOT_MEASURED",
+        "environment": "UNKNOWN",
+        "value": null
+      },
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false
+    }
+  },
+  "technology_scout": {
+    "status": "EXECUTED",
+    "probes_executed": [
+      "EXACT_RATIONAL_CUBE_CUT_ORACLE",
+      "SIGNED_TETRAHEDRA_MASS_PROPERTIES_VS_ANALYTIC_CUBE",
+      "MULTI_COMPONENT_CONNECTED_COMPONENT_PROBE"
+    ],
+    "probes_blocked_or_not_measured": [
+      "Shewchuk predicate code availability",
+      "Manifold external probe",
+      "CGAL license-restricted probe",
+      "OpenVDB external probe"
+    ],
+    "external_dependencies_added": [],
+    "dependency_availability": {
+      "manifold3d": {
+        "available": false
+      },
+      "manifold": {
+        "available": false
+      },
+      "trimesh": {
+        "available": false
+      },
+      "shapely": {
+        "available": false
+      },
+      "openvdb": {
+        "available": false
+      },
+      "numpy": {
+        "available": true,
+        "version": "2.5.2"
+      },
+      "scipy": {
+        "available": true,
+        "version": "1.18.1"
+      },
+      "jsonschema": {
+        "available": true,
+        "version": "4.26.0"
+      }
+    },
+    "technology_matrix": [
+      {
+        "candidate": "Convex half-space clipping reference",
+        "supported_geometry_state": "closed convex polyhedron; homogeneous/piecewise-homogeneous convex regions; flat plane no kerf",
+        "correctness_failures": "not valid for concave/nonconvex, open/nonmanifold, multi-component (explicit refusal); thin/degenerate refusal",
+        "topology_guarantees": "closed oriented watertight convex pieces with caps; directed-edge validation; cap area check",
+        "tolerances": "geometry_rel_tol 1e-12; volume_rel 1e-9; inertia_rel 1e-8; see spec",
+        "material_transfer": "exact per-region convex intersection, mass per material/phase/energy/charge (optional)",
+        "determinism": "canonical sorted output, deterministic IDs/conflict order",
+        "latency": [
+          {
+            "fixture": "prism_4_sides",
+            "input_vertices": 10,
+            "input_faces": 16,
+            "output_parts": 2,
+            "status": "PARTITION_OK",
+            "wall_ms_median": 7.046500046271831,
+            "wall_ms_p95": 7.902999990619719,
+            "peak_python_tracemalloc_bytes_approx": 29778,
+            "note": "Python reference timing; tracemalloc is approximate Python allocation sampling, not a hard memory cap or UE benchmark."
+          },
+          {
+            "fixture": "prism_16_sides",
+            "input_vertices": 34,
+            "input_faces": 64,
+            "output_parts": 2,
+            "status": "PARTITION_OK",
+            "wall_ms_median": 35.19110003253445,
+            "wall_ms_p95": 46.43220000434667,
+            "peak_python_tracemalloc_bytes_approx": 44067,
+            "note": "Python reference timing; tracemalloc is approximate Python allocation sampling, not a hard memory cap or UE benchmark."
+          },
+          {
+            "fixture": "prism_64_sides",
+            "input_vertices": 130,
+            "input_faces": 256,
+            "output_parts": 2,
+            "status": "PARTITION_OK",
+            "wall_ms_median": 266.4426999981515,
+            "wall_ms_p95": 267.82619999721646,
+            "peak_python_tracemalloc_bytes_approx": 114267,
+            "note": "Python reference timing; tracemalloc is approximate Python allocation sampling, not a hard memory cap or UE benchmark."
+          }
+        ],
+        "peak_memory_allocations": "tracemalloc approximate; Python only",
+        "dependencies_license": "none (SPF original, stdlib)",
+        "windows_availability": "available (pure Python 3.14)",
+        "cpp_ue_port_risk": "low for convex core; must port/validate geometry/inertia to C++; no UE work in this gate",
+        "status": "VERIFIED_IN_DECLARED_SCOPE"
+      },
+      {
+        "candidate": "Shewchuk adaptive precision predicates",
+        "supported_geometry_state": "documented robust orient3d/incircle reference; exact sign predicates do not guarantee coordinate/topology accuracy alone",
+        "correctness_failures": "not probed; code not present locally; exact fallback design required",
+        "topology_guarantees": "exact orientation signs if adopted; cap/topology still requires validation",
+        "tolerances": "not measured",
+        "material_transfer": "none by itself",
+        "determinism": "deterministic exact sign semantics if adopted",
+        "latency": "NOT_MEASURED",
+        "peak_memory_allocations": "NOT_MEASURED",
+        "dependencies_license": "public-domain original implementation (per author page), not downloaded/copied",
+        "windows_availability": "C/C++ portable if later vendor-reviewed; not installed",
+        "cpp_ue_port_risk": "medium (integration/portability/license notice review before reuse)",
+        "status": "DOCUMENTED_ONLY; PROBE=BLOCKED_NOT_AVAILABLE_LOCALLY"
+      },
+      {
+        "candidate": "Manifold (C++/Python)",
+        "supported_geometry_state": "general valid closed solid mesh Boolean/plane split candidate (documented)",
+        "correctness_failures": "not probed; thin/coplanar/region provenance behavior unverified; output does not prove volume/material invariants",
+        "topology_guarantees": "library claims manifold output for valid input; not independently verified here",
+        "tolerances": "NOT_MEASURED",
+        "material_transfer": "must add provenance/material region transfer; not provided by Boolean alone",
+        "determinism": "NOT_MEASURED",
+        "latency": "NOT_MEASURED",
+        "peak_memory_allocations": "NOT_MEASURED",
+        "dependencies_license": "Apache-2.0 (observed registry head b41aec4b...); not installed, no dependency added",
+        "windows_availability": "Python bindings/C++ availability not checked by install in this gate",
+        "cpp_ue_port_risk": "medium/high (new dependency/build/copying risk; optional probe blocked)",
+        "status": "DOCUMENTED_ONLY; PROBE=BLOCKED_NOT_INSTALLED"
+      },
+      {
+        "candidate": "CGAL Polygon Mesh Processing",
+        "supported_geometry_state": "general polygon mesh clip/split/corefinement with exact predicates/constructions candidate for hard cases",
+        "correctness_failures": "not probed; no dependency; component licenses GPL/LGPL/commercial depend on package",
+        "topology_guarantees": "library documented; not verified in SPF",
+        "tolerances": "NOT_MEASURED",
+        "material_transfer": "not provided automatically",
+        "determinism": "NOT_MEASURED",
+        "latency": "NOT_MEASURED",
+        "peak_memory_allocations": "NOT_MEASURED",
+        "dependencies_license": "GPL-3.0-or-later / LGPL-3.0-or-later per file or commercial; NOT embedded; owner legal review required",
+        "windows_availability": "not installed/verified",
+        "cpp_ue_port_risk": "high (copyleft/commercial licensing and heavy integration risk)",
+        "status": "DOCUMENTED_ONLY; NOT_EMBEDDED; PROBE=BLOCKED_LICENSE_RESTRICTED"
+      },
+      {
+        "candidate": "Mirtich polyhedral mass properties / signed tetrahedra",
+        "supported_geometry_state": "closed polyhedral volume/first/second moment integration; used in our own reference implementation",
+        "correctness_failures": "numerical cancellation if integrated around large world coordinates; mitigated by local reference frame and tested against analytic/rational values",
+        "topology_guarantees": "requires closed oriented mesh; no topology repair",
+        "tolerances": "analytic cube error in probe; spec inertia_tol",
+        "material_transfer": "region-wise integration via convex intersection",
+        "determinism": "deterministic summation over canonical faces",
+        "latency": "included in reference benchmark",
+        "peak_memory_allocations": "included in reference benchmark",
+        "dependencies_license": "article public math; code license separately unverified/not copied; own implementation",
+        "windows_availability": "available pure Python reference",
+        "cpp_ue_port_risk": "low/medium (port formulas and cancellation tests to C++)",
+        "status": "VERIFIED_REFERENCE_IMPLEMENTATION; PROBE=EXECUTED",
+        "probe": {
+          "probe_id": "SIGNED_TETRAHEDRA_MASS_PROPERTIES_VS_ANALYTIC_CUBE",
+          "status": "EXECUTED",
+          "method": "independent signed-tetrahedra integration implemented in this module (formula from public Mirtich-style moment decomposition; no code copied)",
+          "license_note": "article public; Mirtich public code license not separately verified/used; implementation authored in SPF",
+          "cube_volume_error_m3": 0.0,
+          "cube_mass_error_kg": 0.0,
+          "cube_com_error_m": 0.0,
+          "cube_inertia_max_error_kg_m2": 2.842170943040401e-14
+        }
+      },
+      {
+        "candidate": "AABB/BVH/spatial hashing/union-find broad phase",
+        "supported_geometry_state": "component connectivity and broad-phase localization; does not replace exact geometry",
+        "correctness_failures": "broad-phase approximate bounds can miss/over-include; component probe uses exact edge union-find",
+        "topology_guarantees": "connected components by shared vertices/edges for closed manifold mesh in probe",
+        "tolerances": "exact component connectivity on fixture",
+        "material_transfer": "none",
+        "determinism": "deterministic sorted union-find in probe",
+        "latency": "included in component probe; small fixture",
+        "peak_memory_allocations": "O(V) probe only",
+        "dependencies_license": "stdlib (SPF original)",
+        "windows_availability": "available",
+        "cpp_ue_port_risk": "low; broad-phase not a substitute for exact clipping",
+        "status": "EXECUTED_PROBE; reference bounded only",
+        "probe": {
+          "probe_id": "MULTI_COMPONENT_CONNECTED_COMPONENT_PROBE",
+          "dependency": "stdlib union-find (no external dependency)",
+          "license": "SPF original",
+          "status": "EXECUTED",
+          "core_validation_status": "UNSUPPORTED_MULTI_COMPONENT_GEOMETRY",
+          "component_count": 2,
+          "pieces": [
+            {
+              "component": "A_piece",
+              "volume_m3": 0.4999999999999998,
+              "closed": true,
+              "cap_area_m2": 1.0
+            },
+            {
+              "component": "B_piece",
+              "volume_m3": 0.49999999999999994,
+              "closed": true,
+              "cap_area_m2": 1.0
+            },
+            {
+              "component": "whole_B",
+              "volume_m3": 1.0,
+              "closed": true
+            }
+          ],
+          "piece_count": 3,
+          "total_volume_m3": 1.9999999999999998,
+          "cap_areas_m2": [
+            1.0,
+            1.0
+          ],
+          "caps_valid": true,
+          "note": "Concave geometry remains unsupported by core; multi-component probe separates independent closed convex components and validates caps, not a general concave mesh backend."
+        }
+      },
+      {
+        "candidate": "OpenVDB sparse volumes/SDF",
+        "supported_geometry_state": "future option for complex heterogeneous/large-scale volumes; not mandatory runtime backend",
+        "correctness_failures": "voxel discretization loses thin layers/volume; needs convergence/error budget and conservative material accounting/refusal",
+        "topology_guarantees": "not evaluated; SDF is not conservative composition model",
+        "tolerances": "not measured",
+        "material_transfer": "must add conservative accounting/error budget",
+        "determinism": "NOT_MEASURED",
+        "latency": "NOT_MEASURED",
+        "peak_memory_allocations": "NOT_MEASURED",
+        "dependencies_license": "Apache-2.0 (documented); not installed, no dependency added",
+        "windows_availability": "not installed/verified",
+        "cpp_ue_port_risk": "high (heavy dependency and discretization risk)",
+        "status": "DOCUMENTED_ONLY; PROBE=BLOCKED_NOT_INSTALLED"
+      },
+      {
+        "candidate": "Future peridynamics/cohesive-zone/phase-field fracture; multiphase SPH/species transport",
+        "supported_geometry_state": "outside this gate: crack initiation under load and fluids/mixture separation are different physics",
+        "correctness_failures": "not applicable to pre-given plane geometric partition",
+        "topology_guarantees": "not evaluated",
+        "tolerances": "not defined",
+        "material_transfer": "future research",
+        "determinism": "future",
+        "latency": "NOT_MEASURED",
+        "peak_memory_allocations": "NOT_MEASURED",
+        "dependencies_license": "future research; no dependency",
+        "windows_availability": "not applicable",
+        "cpp_ue_port_risk": "future separate gate only; no promise of universal physics",
+        "status": "OUT_OF_SCOPE_NOT_STARTED"
+      }
+    ],
+    "rational_oracle_probe": {
+      "probe_id": "EXACT_RATIONAL_CUBE_CUT_ORACLE",
+      "dependency": "Python stdlib fractions.Fraction (no external dependency)",
+      "license": "PSF/Python stdlib",
+      "status": "EXECUTED",
+      "exact_volume_a_m3": 0.3333333333333333,
+      "exact_volume_b_m3": 0.6666666666666666,
+      "float_volume_a_m3": 0.3333333333333333,
+      "float_volume_b_m3": 0.6666666666666667,
+      "volume_error_a_m3": 0.0,
+      "volume_error_b_m3": 1.1102230246251565e-16,
+      "exact_com_a_m": [
+        0.16666666666666666,
+        0.5,
+        0.5
+      ],
+      "float_com_a_m": [
+        0.16666666666666666,
+        0.5,
+        0.5
+      ],
+      "com_error_a_m": 0.0,
+      "cap_area_a_m2": 1.0000000000000002,
+      "cap_area_b_m2": 1.0000000000000002,
+      "elapsed_ms": 2.6659999857656658,
+      "note": "Exact rational oracle path executed for common geometric subtask; float partition matches within declared tolerance."
+    },
+    "component_probe": {
+      "probe_id": "MULTI_COMPONENT_CONNECTED_COMPONENT_PROBE",
+      "dependency": "stdlib union-find (no external dependency)",
+      "license": "SPF original",
+      "status": "EXECUTED",
+      "core_validation_status": "UNSUPPORTED_MULTI_COMPONENT_GEOMETRY",
+      "component_count": 2,
+      "pieces": [
+        {
+          "component": "A_piece",
+          "volume_m3": 0.4999999999999998,
+          "closed": true,
+          "cap_area_m2": 1.0
+        },
+        {
+          "component": "B_piece",
+          "volume_m3": 0.49999999999999994,
+          "closed": true,
+          "cap_area_m2": 1.0
+        },
+        {
+          "component": "whole_B",
+          "volume_m3": 1.0,
+          "closed": true
+        }
+      ],
+      "piece_count": 3,
+      "total_volume_m3": 1.9999999999999998,
+      "cap_areas_m2": [
+        1.0,
+        1.0
+      ],
+      "caps_valid": true,
+      "note": "Concave geometry remains unsupported by core; multi-component probe separates independent closed convex components and validates caps, not a general concave mesh backend."
+    },
+    "mirtich_style_probe": {
+      "probe_id": "SIGNED_TETRAHEDRA_MASS_PROPERTIES_VS_ANALYTIC_CUBE",
+      "status": "EXECUTED",
+      "method": "independent signed-tetrahedra integration implemented in this module (formula from public Mirtich-style moment decomposition; no code copied)",
+      "license_note": "article public; Mirtich public code license not separately verified/used; implementation authored in SPF",
+      "cube_volume_error_m3": 0.0,
+      "cube_mass_error_kg": 0.0,
+      "cube_com_error_m": 0.0,
+      "cube_inertia_max_error_kg_m2": 2.842170943040401e-14
+    },
+    "benchmarks": [
+      {
+        "fixture": "prism_4_sides",
+        "input_vertices": 10,
+        "input_faces": 16,
+        "output_parts": 2,
+        "status": "PARTITION_OK",
+        "wall_ms_median": 7.046500046271831,
+        "wall_ms_p95": 7.902999990619719,
+        "peak_python_tracemalloc_bytes_approx": 29778,
+        "note": "Python reference timing; tracemalloc is approximate Python allocation sampling, not a hard memory cap or UE benchmark."
+      },
+      {
+        "fixture": "prism_16_sides",
+        "input_vertices": 34,
+        "input_faces": 64,
+        "output_parts": 2,
+        "status": "PARTITION_OK",
+        "wall_ms_median": 35.19110003253445,
+        "wall_ms_p95": 46.43220000434667,
+        "peak_python_tracemalloc_bytes_approx": 44067,
+        "note": "Python reference timing; tracemalloc is approximate Python allocation sampling, not a hard memory cap or UE benchmark."
+      },
+      {
+        "fixture": "prism_64_sides",
+        "input_vertices": 130,
+        "input_faces": 256,
+        "output_parts": 2,
+        "status": "PARTITION_OK",
+        "wall_ms_median": 266.4426999981515,
+        "wall_ms_p95": 267.82619999721646,
+        "peak_python_tracemalloc_bytes_approx": 114267,
+        "note": "Python reference timing; tracemalloc is approximate Python allocation sampling, not a hard memory cap or UE benchmark."
+      }
+    ],
+    "environment": {
+      "python": "3.14.7",
+      "platform": "Windows-10-10.0.19045-SP0",
+      "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+      "note": "Python reference measurements only; target future hardware i5 10th gen/RTX3060/32GB not benchmarked here; UE_SPEEDUP=NOT_MEASURED"
+    },
+    "GENERAL_MESH_BACKEND": "EXPERIMENTAL",
+    "UE_SPEEDUP": "NOT_MEASURED"
+  },
+  "tetra_oblique_probe": {
+    "probe_id": "TETRAHEDRON_OBLIQUE_CUT_RATIONAL_CHECK",
+    "status": "PARTITION_OK",
+    "volume_parent_m3": 2.6666666666666665,
+    "volume_children_sum_m3": 2.6666666666666674,
+    "geometric_remainder_m3": 8.881784197001252e-16,
+    "cap_minus_plus_m2": [
+      0.6157038429490453,
+      0.6157038429490453
+    ],
+    "energy_checks": {
+      "internal_energy_parent_J": 266666.6666666666,
+      "internal_energy_children_J": 266666.6666666667,
+      "kinetic_energy_parent_J": 171.33333333333331,
+      "kinetic_energy_children_J": 171.33333333333334,
+      "total_energy_parent_J": 266837.99999999994,
+      "total_energy_children_J": 266838.0,
+      "delta_total_J": 5.820766091346741e-11,
+      "compensation_J": 0.0,
+      "new_surface_energy": "NOT_MODELED",
+      "physical_cutting_work": "NOT_MODELED",
+      "physical_heat": "NOT_MODELED",
+      "physical_cutting_law": "NOT_MODELED",
+      "kerf_removed_matter": "NOT_IN_SCOPE"
+    }
+  },
+  "workspace_read_only_audit": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty": true,
+      "status_count": 64,
+      "status_sha256": "02db71c6e77538c712859fa3050cb41394c35d1bb1af75f2b237cac78d3aa7d0"
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty": false,
+      "status_count": 0,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "scope_note": "Reference geometric partition only: closed convex polyhedron flat plane no kerf + homogeneous/piecewise convex regions; physical cutting law/heat/surface energy NOT_MODELED; concave/multi-component explicit unsupported in core (bounded probes only); no UE/Game/SAR/production integration, no actuator, no SAR schema change.",
+  "generated_at_utc": "2026-12-16T12:07:39.844776+00:00"
+}

@@ -1,0 +1,119 @@
+{
+  "checks": [
+    {
+      "detail": [
+        [
+          "f1",
+          "f2",
+          "f3"
+        ]
+      ],
+      "name": "functional_graph_initial",
+      "ok": true
+    },
+    {
+      "detail": [
+        [
+          "f1"
+        ],
+        [
+          "f2",
+          "f3"
+        ]
+      ],
+      "name": "functional_link_damage",
+      "ok": true
+    },
+    {
+      "detail": [
+        1.0,
+        2.0
+      ],
+      "name": "mass_preserved_split",
+      "ok": true
+    },
+    {
+      "detail": [
+        "frag_161daf858d03",
+        "frag_5e06c848bddb"
+      ],
+      "name": "fragment_ids_stable_nonempty",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "fragment_ids_deterministic",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "controller_does_not_change_physics",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "control_label_preserved",
+      "ok": true
+    }
+  ],
+  "id": "E13",
+  "inputs": {},
+  "mutations_observed": [],
+  "name": "Biomechanics functional graph vs physical body; control neutrality",
+  "oracle": {
+    "control": "controller label only; identical impulse outcome",
+    "functional": "graph connectivity separated from physical body",
+    "split": "sum mass = 3 kg; stable deterministic IDs"
+  },
+  "outputs": {
+    "connectivity_after": [
+      [
+        "f1"
+      ],
+      [
+        "f2",
+        "f3"
+      ]
+    ],
+    "connectivity_before": [
+      [
+        "f1",
+        "f2",
+        "f3"
+      ]
+    ],
+    "fragments": [
+      {
+        "fragment_id": "frag_161daf858d03",
+        "mass_kg": 1.0,
+        "nodes": [
+          "f1"
+        ]
+      },
+      {
+        "fragment_id": "frag_5e06c848bddb",
+        "mass_kg": 2.0,
+        "nodes": [
+          "f2",
+          "f3"
+        ]
+      }
+    ],
+    "living": {
+      "controller": "living",
+      "impulse": 10.8,
+      "v1": -1.4000000000000004,
+      "v2": 1.6
+    },
+    "necromantic": {
+      "controller": "necromantic",
+      "impulse": 10.8,
+      "v1": -1.4000000000000004,
+      "v2": 1.6
+    }
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:FunctionalGraph/biomech_split/necromantic_contact",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

@@ -1,0 +1,4728 @@
+{
+  "schema_version": "1.0",
+  "contract_version": "SPF-SAR-2.1",
+  "gate": "SPF-SAR-CONTRACT-HARDENING-1",
+  "note": "Data/expected-outcome scenarios for SAR and independent SPF reference state machine. SAR must implement its own adapter; SPF Python is not a runtime dependency.",
+  "scenario_count": 24,
+  "findings_covered": [
+    "D-01",
+    "D-02",
+    "D-03",
+    "D-04",
+    "D-05",
+    "D-06",
+    "D-07",
+    "D-08",
+    "D-09",
+    "D-10",
+    "D-11",
+    "D-12",
+    "D-13",
+    "D-14"
+  ],
+  "scenarios": [
+    {
+      "id": "D01_wire_boundary_schema_invalid_offer_rejected",
+      "kind": "state_machine",
+      "title": "Raw/schema-invalid offer rejected before ledger; valid counterpart accepted",
+      "findings": [
+        "D-01"
+      ],
+      "clauses": [
+        "A-01",
+        "A-03"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "negative/offer_extra_field.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "SCHEMA_VALIDATION_FAILED",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "negative/offer_authority_physical_sar.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "SCHEMA_VALIDATION_FAILED",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "lifecycle_state": "REQUESTED",
+            "wire_output_required": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "REQUESTED"
+        },
+        "pending_reserved_total_mb": 0
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D02_route_op_message_type_mismatch_rejected",
+      "kind": "state_machine",
+      "title": "CANCEL applied as EXPIRE op rejected by op/message_type table; rogue owner cancel refused",
+      "findings": [
+        "D-02"
+      ],
+      "clauses": [
+        "A-02",
+        "B-01",
+        "B-05"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "expire_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "owner.owner_id",
+              "value": "rogue_owner"
+            },
+            {
+              "op": "set",
+              "path": "requested_by_owner_id",
+              "value": "rogue_owner"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "OP_MESSAGE_TYPE_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "owner.owner_id",
+              "value": "rogue_owner"
+            },
+            {
+              "op": "set",
+              "path": "requested_by_owner_id",
+              "value": "rogue_owner"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "OWNER_TRUSTED_CONTEXT_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "CANCELLED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "lifecycle_state": "CANCELLED"
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "CANCELLED"
+        },
+        "pending_reserved_total_mb": 0,
+        "overcommitted": false
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D03_stale_epoch_wrong_locality_all_messages_rejected",
+      "kind": "state_machine",
+      "title": "CANCEL/EXPIRE/CAPACITY_SHRINK stale epoch or wrong locality refused no mutation",
+      "findings": [
+        "D-03"
+      ],
+      "clauses": [
+        "C-01",
+        "C-03",
+        "C-04"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "validity_epoch.state_revision",
+              "value": 6
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "STALE_VALIDITY_EPOCH_OR_REVISION",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "expire_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/expire_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "locality.world_id",
+              "value": "other_world"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "LOCALITY_MISMATCH_WORLD",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "validity_epoch.state_revision",
+              "value": 6
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "STALE_VALIDITY_EPOCH_OR_REVISION",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "locality.region_id",
+              "value": "other_region"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "LOCALITY_MISMATCH_REGION",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "validity_epoch.generation",
+              "value": 2
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "STALE_VALIDITY_EPOCH_OR_REVISION",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "RESERVED"
+        },
+        "cap_mb": 6144,
+        "pending_reserved_total_mb": 800,
+        "committed_steady_mb": 5000
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D04_locality_scope_count_ids_mismatch_rejected",
+      "kind": "state_machine",
+      "title": "Scope/count/ids mismatches rejected; exact locality positive accepted",
+      "findings": [
+        "D-04"
+      ],
+      "clauses": [
+        "C-01",
+        "C-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "locality.scope",
+              "value": "CELL"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "LOCALITY_MISMATCH_SCOPE",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "locality.count",
+              "value": 999
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "LOCALITY_MISMATCH_COUNT",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "locality.ids",
+              "value": [
+                "other_cell"
+              ]
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "LOCALITY_MISMATCH_IDS",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "REQUESTED"
+        }
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D05_ack_reconcile_wrong_transaction_rejected",
+      "kind": "state_machine",
+      "title": "ACK/RECONCILE with foreign transaction_id refused; matching transaction accepted",
+      "findings": [
+        "D-05"
+      ],
+      "clauses": [
+        "D-01",
+        "B-03"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_OTHER"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "TRANSACTION_ID_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "ACK_ACCEPTED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "lifecycle_state": "APPLIED_ACK_AWAITING_RECONCILE",
+            "credits_resource": false
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_OTHER"
+            },
+            {
+              "op": "set",
+              "path": "reconcile_id",
+              "value": "rec_bad"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "TRANSACTION_ID_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true,
+            "credit_applied": false
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RECONCILED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "credit_applied": true,
+            "measured_savings_credited_mb": 200
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "APPLIED_RECONCILED"
+        },
+        "measured_credits_mb": 200,
+        "committed_steady_mb": 4800
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D06_terminal_states_not_reopened",
+      "kind": "state_machine",
+      "title": "Terminal states immutable for new transitions; exact replay no-op",
+      "findings": [
+        "D-06"
+      ],
+      "clauses": [
+        "E-02",
+        "D-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED"
+          }
+        },
+        {
+          "operation": "mark_pending",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "PENDING",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "ACK_ACCEPTED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RECONCILED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "credit_applied": true
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "cancel_id",
+              "value": "cancel_after_rec"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "ALREADY_TERMINAL",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "expire_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/expire_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "expiry_id",
+              "value": "expire_after_rec"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "ALREADY_TERMINAL",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "expect": {
+            "status": "DUPLICATE_NOOP",
+            "reason_contains": "DUPLICATE_EXACT_REPLAY_NOOP",
+            "side_effects": false,
+            "snapshot_unchanged": true,
+            "credit_applied": false,
+            "duplicate": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_B"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_B"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_offer_B"
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_B"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_B"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_B"
+            },
+            {
+              "op": "set",
+              "path": "cancel_id",
+              "value": "cancel_B1"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_cancel_B1"
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "CANCELLED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "lifecycle_state": "CANCELLED"
+          }
+        },
+        {
+          "operation": "expire_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/expire_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_B"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_B"
+            },
+            {
+              "op": "set",
+              "path": "expiry_id",
+              "value": "expire_B2"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_expire_B2"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "ALREADY_TERMINAL",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "APPLIED_RECONCILED",
+          "offer_B": "CANCELLED"
+        },
+        "measured_credits_mb": 200
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D07_overcommitted_recovery_after_safe_release",
+      "kind": "state_machine",
+      "title": "Derived overcommitted clears after safe reservation release; new allocation allowed within cap",
+      "findings": [
+        "D-07"
+      ],
+      "clauses": [
+        "F-03",
+        "G-01"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "expect": {
+            "status": "UNRESOLVED",
+            "reason_contains": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "overcommitted": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_B"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_B"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_offer_B"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "OVERCOMMITTED_NO_NEW_ALLOCATIONS",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "CANCELLED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "overcommitted": false
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_B"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_B"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_offer_B"
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "CANCELLED",
+          "offer_B": "REQUESTED"
+        },
+        "cap_mb": 5600,
+        "committed_steady_mb": 5000,
+        "pending_reserved_total_mb": 0,
+        "overcommitted": false
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D08_reconcile_truthful_actual_over_cap",
+      "kind": "state_machine",
+      "title": "Authoritative actual above cap accepted truthfully with overcommit flag; invalid/non-authoritative refused no mutation",
+      "findings": [
+        "D-08"
+      ],
+      "clauses": [
+        "B-04",
+        "F-03",
+        "G-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "mark_pending",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "PENDING",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "ACK_ACCEPTED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "measured_release",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_STANDALONE",
+                  "value": 0.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "STANDALONE",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "measured_new",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "SYNTHETIC_ESTIMATE",
+                  "value": 2000.0,
+                  "confidence": 0.8,
+                  "sample_age_s": null,
+                  "environment": "STANDALONE",
+                  "measurement_source": "synthetic_model"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "SCHEMA_VALIDATION_FAILED",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "measured_new",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_UE",
+                  "value": 2000.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "UE_RUNTIME",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "PROVIDER_ENVIRONMENT_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "measured_release",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_STANDALONE",
+                  "value": 0.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "STANDALONE",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "measured_new",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_STANDALONE",
+                  "value": 2000.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "STANDALONE",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "measured_savings",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_STANDALONE",
+                  "value": 0.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "STANDALONE",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED_OVERCOMMITTED_TRUTHFUL",
+            "reason_contains": "AUTHORITATIVE_ACTUAL_OVER_CAP",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "overcommitted": true,
+            "credit_applied": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "APPLIED_RECONCILED"
+        },
+        "committed_steady_mb": 7000,
+        "cap_mb": 6144,
+        "pending_reserved_total_mb": 0,
+        "overcommitted": true
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D09_mandatory_over_cap_wire_refusal",
+      "kind": "state_machine",
+      "title": "Mandatory over cap refused on wire path with all unsatisfied and zero optional; positive under-cap admitted",
+      "findings": [
+        "D-09"
+      ],
+      "clauses": [
+        "H-01",
+        "H-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 60,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_mandatory_support.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "MANDATORY_REQUIRED_OVER_HARD_CAP",
+            "side_effects": false,
+            "snapshot_unchanged": true,
+            "wire_output_decision_outcome": "REFUSED"
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "OPTIONAL_REQUIRES_MANDATORY_SUPPORT_ADMITTED",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {},
+        "pending_reserved_total_mb": 0
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D09b_mandatory_under_cap_positive_admitted",
+      "kind": "state_machine",
+      "title": "Mandatory offer under cap accepted and reserved; protected support preserved",
+      "findings": [
+        "D-09"
+      ],
+      "clauses": [
+        "H-01",
+        "H-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_mandatory_support.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_M"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_M"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_M"
+            },
+            {
+              "op": "set",
+              "path": "cancel_id",
+              "value": "cancel_M1"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_cancel_M1"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "MANDATORY_SUPPORT_NOT_CANCELLABLE",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_M": "RESERVED"
+        },
+        "mandatory_admitted": true
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D10_authority_owner_provider_environment_conflicts",
+      "kind": "state_machine",
+      "title": "Rogue owner ACK, inconsistent provider/role reconcile, SPF shrink, provider/env mismatch all refused no mutation",
+      "findings": [
+        "D-10"
+      ],
+      "clauses": [
+        "B-01",
+        "B-02",
+        "B-03",
+        "B-04",
+        "B-05"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED"
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "owner.owner_id",
+              "value": "rogue_owner"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "OWNER_TRUSTED_CONTEXT_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "ACK_ACCEPTED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "ue_chaos_authority",
+            "owner_role": "UE_CHAOS",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "owner.owner_role",
+              "value": "UE_CHAOS"
+            },
+            {
+              "op": "set",
+              "path": "owner.owner_id",
+              "value": "ue_chaos_authority"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "RECONCILE_PROVIDER_OWNER_ROLE_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "measured_release",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_UE",
+                  "value": 1000.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "UE_RUNTIME",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "PROVIDER_ENVIRONMENT_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "owner.owner_id",
+              "value": "spf_owner"
+            },
+            {
+              "op": "set",
+              "path": "owner.owner_role",
+              "value": "SPF"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "OWNER_NOT_ALLOWED_FOR_MESSAGE_TYPE",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RECONCILED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "credit_applied": true
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "current_committed",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_STANDALONE",
+                  "value": 4800.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "STANDALONE",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "CAPACITY_SHRINK_ACCEPTED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "overcommitted": false
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "APPLIED_RECONCILED"
+        },
+        "measured_credits_mb": 200,
+        "cap_mb": 5600
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D10b_provider_environment_correlation_ue_provider",
+      "kind": "state_machine",
+      "title": "UE_CHAOS provider with UE_RUNTIME measured accepted; UE provider with STANDALONE refused",
+      "findings": [
+        "D-10"
+      ],
+      "clauses": [
+        "B-03",
+        "B-04"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED"
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "ACK_ACCEPTED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "ue_chaos_authority",
+            "owner_role": "UE_CHAOS",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_ue_provider.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "measured_new",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_STANDALONE",
+                  "value": 800.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "STANDALONE",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "PROVIDER_ENVIRONMENT_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "ue_chaos_authority",
+            "owner_role": "UE_CHAOS",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_ue_provider.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RECONCILED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "credit_applied": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "APPLIED_RECONCILED"
+        },
+        "measured_credits_mb": 200
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D11_strict_json_parser_rejects_raw_invalid",
+      "kind": "state_machine",
+      "title": "Raw textual negatives rejected before schema/mutation with typed parse errors",
+      "findings": [
+        "D-11"
+      ],
+      "clauses": [
+        "I-01",
+        "I-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/leading_zero.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "JSON_SYNTAX_ERROR",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/trailing_dot.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "JSON_SYNTAX_ERROR",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/extreme_exponent.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "NONFINITE_NUMBER",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/nan_literal.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "NONFINITE_NUMBER",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/infinity_literal.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "NONFINITE_NUMBER",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/duplicate_key_root.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "DUPLICATE_JSON_KEY",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/duplicate_key_nested.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "DUPLICATE_JSON_KEY",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/invalid_utf8.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "INVALID_UTF8",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/lone_surrogate.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "LONE_SURROGATE",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/utf8_bom.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "UTF8_BOM_NOT_ALLOWED",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/trailing_garbage.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "TRAILING_DATA",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/deep_nesting.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "JSON_DEPTH_EXCEEDED",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "raw_fixture": "raw_invalid/integer_out_of_safe_range.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "INTEGER_OUT_OF_SAFE_RANGE",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {}
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D12_integer_precision_safe_domain",
+      "kind": "state_machine",
+      "title": "Out-of-range integer rejected; max safe integer roundtrips exactly in canonical output",
+      "findings": [
+        "D-12"
+      ],
+      "clauses": [
+        "I-02",
+        "A-03"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "negative/offer_integer_out_of_safe_range.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "INTEGER_OUT_OF_SAFE_RANGE",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_safe_integer_boundary.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "wire_output_created_at_exact": 9007199254740991
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_I": "REQUESTED"
+        }
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D13_duplicate_notice_id_idempotent_or_conflict",
+      "kind": "state_machine",
+      "title": "Duplicate notice_id exact replay no-op; changed payload conflict no cap mutation",
+      "findings": [
+        "D-13"
+      ],
+      "clauses": [
+        "D-02",
+        "D-03",
+        "G-01"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED"
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "expect": {
+            "status": "UNRESOLVED",
+            "reason_contains": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "overcommitted": true
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "expect": {
+            "status": "DUPLICATE_NOOP",
+            "reason_contains": "DUPLICATE_EXACT_REPLAY_NOOP",
+            "side_effects": false,
+            "snapshot_unchanged": true,
+            "duplicate": true
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "new_cap",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "SYNTHETIC_ESTIMATE",
+                  "value": 5700.0,
+                  "confidence": 0.9,
+                  "sample_age_s": null,
+                  "environment": "STANDALONE",
+                  "measurement_source": "synthetic_model"
+                }
+              ]
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_shrink_2"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "ID_CONFLICT_CHANGED_PAYLOAD",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "RESERVED"
+        },
+        "cap_mb": 5600,
+        "pending_reserved_total_mb": 800
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "A01_ack_in_reserved_allowed_and_requested_refused",
+      "kind": "state_machine",
+      "title": "ACK in RESERVED explicitly allowed; ACK in REQUESTED refused",
+      "findings": [
+        "D-02"
+      ],
+      "clauses": [
+        "E-01"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "ACK_NOT_EXPECTED_IN_STATE",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "ACK_ACCEPTED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "lifecycle_state": "APPLIED_ACK_AWAITING_RECONCILE",
+            "credits_resource": false
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "APPLIED_ACK_AWAITING_RECONCILE"
+        },
+        "pending_reserved_total_mb": 800
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "A02_mandatory_failed_ack_preserves_support_records_unsatisfied",
+      "kind": "state_machine",
+      "title": "Mandatory failed ACK releases only unexecuted reservation, preserves existing support, records unsatisfied mandatory requirements",
+      "findings": [
+        "D-10"
+      ],
+      "clauses": [
+        "E-03",
+        "H-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_mandatory_support.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_M"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "ack_id",
+              "value": "ack_M_fail"
+            },
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_M"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_M"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_ack_M_fail"
+            },
+            {
+              "op": "set",
+              "path": "ack_status",
+              "value": "FAILED"
+            },
+            {
+              "op": "set",
+              "path": "lifecycle_state",
+              "value": "FAILED"
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "FAILURE_ACK_RESERVATION_RELEASED_NO_CREDIT",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "lifecycle_state": "FAILED",
+            "credits_resource": false,
+            "credit_applied": false,
+            "protected_support_released": false
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_M"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_M"
+            },
+            {
+              "op": "set",
+              "path": "cancel_id",
+              "value": "cancel_M_after"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "MANDATORY_SUPPORT_NOT_CANCELLABLE",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_M": "FAILED"
+        },
+        "mandatory_admitted": true,
+        "failed_mandatory_requirements_count": 1,
+        "pending_reserved_total_mb": 0
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "C05_epoch_recovery_stale_refused_then_refresh_and_reissue",
+      "kind": "state_machine",
+      "title": "Stale messages refused; trusted refresh preserves obligations; reissued current-epoch CANCEL/RECONCILE accepted",
+      "findings": [
+        "D-03"
+      ],
+      "clauses": [
+        "C-04",
+        "C-05",
+        "E-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "CANCELLED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_B"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_B"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_offer_B"
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_B"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "refresh_epoch",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "new_epoch": {
+              "epoch": "epoch-2026-12-16-v21",
+              "generation": 4,
+              "state_revision": 8,
+              "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+              "model_revision": "spf-model-0.1.0",
+              "solver_revision": "spf-core-0.1.0",
+              "representation_revision": "physical-residency-1",
+              "capability_revision": "core-capabilities-1.0"
+            }
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "EPOCH_REFRESHED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_B"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_B"
+            },
+            {
+              "op": "set",
+              "path": "cancel_id",
+              "value": "cancel_B_old_epoch"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_cancel_B_old"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "STALE_VALIDITY_EPOCH_OR_REVISION",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "cancel_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/cancel_optional.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_B"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_B"
+            },
+            {
+              "op": "set",
+              "path": "cancel_id",
+              "value": "cancel_B_new_epoch"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_cancel_B_new"
+            },
+            {
+              "op": "set",
+              "path": "validity_epoch.generation",
+              "value": 4
+            },
+            {
+              "op": "set",
+              "path": "validity_epoch.state_revision",
+              "value": 8
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "CANCELLED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "CANCELLED",
+          "offer_B": "CANCELLED"
+        },
+        "pending_reserved_total_mb": 0,
+        "expected_epoch_generation": 4
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "F04_current_committed_includes_pending_reserve_and_domain_locality",
+      "kind": "state_machine",
+      "title": "current_committed mismatch refused; correct total including reserve accepted; domain locality separate from body",
+      "findings": [
+        "D-03",
+        "D-07",
+        "D-08"
+      ],
+      "clauses": [
+        "C-03",
+        "F-04"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED"
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "current_committed",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_STANDALONE",
+                  "value": 5000.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "STANDALONE",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "CURRENT_COMMITTED_MISMATCH",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "apply_capacity_shrink",
+          "sender": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR",
+            "trusted": true
+          },
+          "fixture": "positive/capacity_shrink_overcommitted.json",
+          "expect": {
+            "status": "UNRESOLVED",
+            "reason_contains": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "overcommitted": true
+          }
+        }
+      ],
+      "final_expect": {
+        "cap_mb": 5600,
+        "pending_reserved_total_mb": 800,
+        "overcommitted": true
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "F05_resource_dimensions_fractional_policy",
+      "kind": "state_machine",
+      "title": "Unsupported kind/unit and fractional accounting rejected; MEMORY/MB integer-valued accepted",
+      "findings": [
+        "D-11"
+      ],
+      "clauses": [
+        "F-01",
+        "F-02",
+        "I-03"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "resource_vector.temporary_peak",
+              "value": [
+                {
+                  "kind": "CPU_TIME",
+                  "unit": "ms",
+                  "status": "SYNTHETIC_ESTIMATE",
+                  "value": 100.0,
+                  "confidence": 0.7,
+                  "sample_age_s": null,
+                  "environment": "STANDALONE",
+                  "measurement_source": "synthetic_model"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "UNSUPPORTED_RESOURCE_DIMENSION",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_GB"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_GB"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_GB"
+            },
+            {
+              "op": "set",
+              "path": "resource_vector.temporary_peak",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "GB",
+                  "status": "SYNTHETIC_ESTIMATE",
+                  "value": 1.0,
+                  "confidence": 0.7,
+                  "sample_age_s": null,
+                  "environment": "STANDALONE",
+                  "measurement_source": "synthetic_model"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_GB"
+          },
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "UNSUPPORTED_RESOURCE_DIMENSION",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_frac"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_frac"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_frac"
+            },
+            {
+              "op": "set",
+              "path": "resource_vector.temporary_peak",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "SYNTHETIC_ESTIMATE",
+                  "value": 0.5,
+                  "confidence": 0.7,
+                  "sample_age_s": null,
+                  "environment": "STANDALONE",
+                  "measurement_source": "synthetic_model"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_frac"
+          },
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "FRACTIONAL_RESOURCE_UNSUPPORTED",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "offer_id",
+              "value": "offer_floatint"
+            },
+            {
+              "op": "set",
+              "path": "transaction_id",
+              "value": "txn_floatint"
+            },
+            {
+              "op": "set",
+              "path": "message_id",
+              "value": "msg_floatint"
+            },
+            {
+              "op": "set",
+              "path": "resource_vector.temporary_peak",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "SYNTHETIC_ESTIMATE",
+                  "value": 100.0,
+                  "confidence": 0.7,
+                  "sample_age_s": null,
+                  "environment": "STANDALONE",
+                  "measurement_source": "synthetic_model"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_floatint"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "details_accounted_dimensions": [
+              "MEMORY/MB"
+            ]
+          }
+        }
+      ],
+      "final_expect": {
+        "pending_reserved_total_mb": 100,
+        "offers_state": {
+          "offer_A": "REQUESTED",
+          "offer_GB": "REQUESTED",
+          "offer_frac": "REQUESTED",
+          "offer_floatint": "RESERVED"
+        }
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D02b_exact_replay_noop_changed_payload_conflict_all_ids",
+      "kind": "state_machine",
+      "title": "Exact replay accepted IDs no-op no mutation/credit; changed payload conflicts for offer/ack/reconcile",
+      "findings": [
+        "D-02",
+        "D-05",
+        "D-13"
+      ],
+      "clauses": [
+        "D-01",
+        "D-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "DUPLICATE_NOOP",
+            "reason_contains": "DUPLICATE_EXACT_REPLAY_NOOP",
+            "side_effects": false,
+            "snapshot_unchanged": true,
+            "duplicate": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "scope",
+              "value": "OPTIONAL_VISUAL"
+            },
+            {
+              "op": "set",
+              "path": "allowed_option_id",
+              "value": "optional.visual.x"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "ID_CONFLICT_CHANGED_PAYLOAD",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED"
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "ACK_ACCEPTED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "expect": {
+            "status": "DUPLICATE_NOOP",
+            "reason_contains": "DUPLICATE_EXACT_REPLAY_NOOP",
+            "side_effects": false,
+            "snapshot_unchanged": true,
+            "duplicate": true,
+            "credit_applied": false
+          }
+        },
+        {
+          "operation": "submit_ack",
+          "sender": {
+            "owner_id": "spf_applier",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/ack_applied_pending_reconcile.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "ack_status",
+              "value": "FAILED"
+            },
+            {
+              "op": "set",
+              "path": "lifecycle_state",
+              "value": "FAILED"
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "ID_CONFLICT_CHANGED_PAYLOAD",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RECONCILED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "credit_applied": true,
+            "measured_savings_credited_mb": 200
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "expect": {
+            "status": "DUPLICATE_NOOP",
+            "reason_contains": "DUPLICATE_EXACT_REPLAY_NOOP",
+            "side_effects": false,
+            "snapshot_unchanged": true,
+            "duplicate": true,
+            "credit_applied": false
+          }
+        },
+        {
+          "operation": "reconcile",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/reconcile_measured_once.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "measured_savings",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "MEASURED_STANDALONE",
+                  "value": 300.0,
+                  "confidence": 0.95,
+                  "sample_age_s": 0.1,
+                  "environment": "STANDALONE",
+                  "measurement_source": "authoritative_provider_sample"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "ID_CONFLICT_CHANGED_PAYLOAD",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "APPLIED_RECONCILED"
+        },
+        "measured_credits_mb": 200
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "E04_peak_overflow_optional_refused_mandatory_conflict_unresolved",
+      "kind": "state_machine",
+      "title": "Optional reserve overflow refused no mutation; mandatory overflow UNRESOLVED retains old support",
+      "findings": [
+        "D-07",
+        "D-09"
+      ],
+      "clauses": [
+        "F-03",
+        "H-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "resource_vector.temporary_peak",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "SYNTHETIC_ESTIMATE",
+                  "value": 2000.0,
+                  "confidence": 0.7,
+                  "sample_age_s": null,
+                  "environment": "STANDALONE",
+                  "measurement_source": "synthetic_model"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED"
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "REFUSED",
+            "reason_contains": "INSUFFICIENT_BUDGET_FOR_TRANSITIONAL_PEAK",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_mandatory_support.json",
+          "patch": [
+            {
+              "op": "set",
+              "path": "resource_vector.temporary_peak",
+              "value": [
+                {
+                  "kind": "MEMORY",
+                  "unit": "MB",
+                  "status": "SYNTHETIC_ESTIMATE",
+                  "value": 3000.0,
+                  "confidence": 0.7,
+                  "sample_age_s": null,
+                  "environment": "STANDALONE",
+                  "measurement_source": "synthetic_model"
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_M"
+          },
+          "expect": {
+            "status": "UNRESOLVED",
+            "reason_contains": "UNRESOLVED_MANDATORY_SUPPORT_CONFLICT_OLD_SUPPORT_RETAINED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "lifecycle_state": "UNRESOLVED"
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "REQUESTED",
+          "offer_M": "UNRESOLVED"
+        },
+        "pending_reserved_total_mb": 0,
+        "mandatory_admitted": true
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "A03_declaration_and_output_schema_validation",
+      "kind": "state_machine",
+      "title": "Declaration validates; all accepted results/wire outputs schema-valid; diagnostic results separate typed objects",
+      "findings": [
+        "D-01"
+      ],
+      "clauses": [
+        "A-03",
+        "B-02"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [
+        {
+          "operation": "declare_contract",
+          "sender": {
+            "owner_id": "spf_contract_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/contract_declaration.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "CONTRACT_DECLARATION_VALID",
+            "side_effects": false,
+            "snapshot_unchanged": true
+          }
+        },
+        {
+          "operation": "submit_offer",
+          "sender": {
+            "owner_id": "spf_owner",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "fixture": "positive/offer_optional_preload.json",
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "OFFER_REGISTERED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "wire_output_required": true
+          }
+        },
+        {
+          "operation": "reserve_offer",
+          "sender": {
+            "owner_id": "spf_authority",
+            "owner_role": "SPF",
+            "trusted": true
+          },
+          "args": {
+            "offer_id": "offer_A"
+          },
+          "expect": {
+            "status": "ACCEPTED",
+            "reason_contains": "RESERVED",
+            "side_effects": true,
+            "snapshot_unchanged": false,
+            "wire_output_required": true
+          }
+        }
+      ],
+      "final_expect": {
+        "offers_state": {
+          "offer_A": "RESERVED"
+        }
+      },
+      "conformance_checks": []
+    },
+    {
+      "id": "D14_reproducible_canonical_bytes_and_git_blobs",
+      "kind": "conformance",
+      "title": "SPF canonical bytes immutable/reproducible via * -text git blobs and clean git archive; SAR must adopt EOL recipe",
+      "findings": [
+        "D-14"
+      ],
+      "clauses": [
+        "A-03"
+      ],
+      "trusted_context": {
+        "expected_epoch": {
+          "epoch": "epoch-2026-12-16-v21",
+          "generation": 3,
+          "state_revision": 7,
+          "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+          "model_revision": "spf-model-0.1.0",
+          "solver_revision": "spf-core-0.1.0",
+          "representation_revision": "physical-residency-1",
+          "capability_revision": "core-capabilities-1.0"
+        },
+        "expected_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "expected_domain_locality": {
+          "scope": "REGION",
+          "world_id": "sangius_terra",
+          "region_id": "region_test",
+          "coordinate_system": "SPF_WORLD",
+          "coordinate_system_version": "v1",
+          "representation_ids": [
+            "physical_support",
+            "thermal",
+            "visual"
+          ],
+          "count": 1,
+          "ids": [
+            "cell_0001"
+          ]
+        },
+        "mandatory_required_count": 20,
+        "mandatory_required_ids": null,
+        "mandatory_cap": 40,
+        "initial_committed_mb": 5000,
+        "initial_cap_mb": 6144,
+        "supported_accounting_kinds": [
+          "MEMORY"
+        ],
+        "supported_accounting_units": [
+          "MB"
+        ]
+      },
+      "steps": [],
+      "final_expect": {},
+      "conformance_checks": [
+        "gitattributes_star_not_text_present",
+        "pinned_v2_0_blobs_match_clean_git_archive",
+        "legacy_v1_blobs_immutable",
+        "v2_1_manifest_hashes_match_working_bytes",
+        "schema_meta_valid_draft202012"
+      ]
+    }
+  ]
+}

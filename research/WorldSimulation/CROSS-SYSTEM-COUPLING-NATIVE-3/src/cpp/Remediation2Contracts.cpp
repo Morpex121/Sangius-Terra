@@ -1,0 +1,557 @@
+// CROSS-SYSTEM-COUPLING-NATIVE-3 source-only remediation-2 contracts.
+// Standard C++17 only. NOT COMPILED / NOT EXECUTED (BUILD=NOT_RUN, CPP_TEST=NOT_RUN).
+#include "Remediation2Contracts.h"
+
+#include <algorithm>
+#include <cmath>
+#include <iomanip>
+#include <limits>
+#include <sstream>
+
+namespace CrossSystemRemediation2
+{
+namespace
+{
+std::string FmtDouble(double V)
+{
+    std::ostringstream S;
+    S << std::setprecision(17) << V;
+    return S.str();
+}
+
+std::string FmtVec(const FVec3& V)
+{
+    return FmtDouble(V.X) + "," + FmtDouble(V.Y) + "," + FmtDouble(V.Z);
+}
+
+void AddVec(FVec3& A, const FVec3& B, double Scale)
+{
+    A.X += B.X * Scale;
+    A.Y += B.Y * Scale;
+    A.Z += B.Z * Scale;
+}
+
+bool FiniteObject(const FObject& O)
+{
+    if (!std::isfinite(O.Mass) || !std::isfinite(O.EnthalpyJ) || !std::isfinite(O.VolumeM3))
+    {
+        return false;
+    }
+    if (!std::isfinite(O.MomentumKgMps.X) || !std::isfinite(O.MomentumKgMps.Y)
+        || !std::isfinite(O.MomentumKgMps.Z) || !std::isfinite(O.AngularMomentumKgM2ps.X)
+        || !std::isfinite(O.AngularMomentumKgM2ps.Y) || !std::isfinite(O.AngularMomentumKgM2ps.Z))
+    {
+        return false;
+    }
+    for (const auto& Kv : O.SpeciesMol)
+    {
+        if (!std::isfinite(Kv.second)) return false;
+    }
+    return true;
+}
+
+void AddObjectState(FObject& Dst, const FObject& Src, double Frac)
+{
+    Dst.Mass += Src.Mass * Frac;
+    Dst.EnthalpyJ += Src.EnthalpyJ * Frac;
+    Dst.VolumeM3 += Src.VolumeM3 * Frac;
+    AddVec(Dst.MomentumKgMps, Src.MomentumKgMps, Frac);
+    AddVec(Dst.AngularMomentumKgM2ps, Src.AngularMomentumKgM2ps, Frac);
+    for (const auto& Kv : Src.SpeciesMol)
+    {
+        Dst.SpeciesMol[Kv.first] += Kv.second * Frac;
+    }
+}
+
+void SubtractFraction(FObject& Src, double Frac)
+{
+    Src.Mass *= (1.0 - Frac);
+    Src.EnthalpyJ *= (1.0 - Frac);
+    Src.VolumeM3 *= (1.0 - Frac);
+    Src.MomentumKgMps.X *= (1.0 - Frac);
+    Src.MomentumKgMps.Y *= (1.0 - Frac);
+    Src.MomentumKgMps.Z *= (1.0 - Frac);
+    Src.AngularMomentumKgM2ps.X *= (1.0 - Frac);
+    Src.AngularMomentumKgM2ps.Y *= (1.0 - Frac);
+    Src.AngularMomentumKgM2ps.Z *= (1.0 - Frac);
+    for (auto& Kv : Src.SpeciesMol)
+    {
+        Kv.second *= (1.0 - Frac);
+    }
+}
+} // namespace
+
+std::string CanonicalTransfers(const std::vector<FTransfer>& Transfers)
+{
+    std::ostringstream S;
+    S << std::setprecision(17);
+    for (const FTransfer& T : Transfers)
+    {
+        S << T.Object << '|' << T.FromOwner << '|' << T.ToOwner << '|' << T.ToObject
+          << '|' << FmtDouble(T.Fraction) << '|' << FmtDouble(T.MassKg) << ';';
+    }
+    return S.str();
+}
+
+double SumSpecies(const FObject& Object)
+{
+    double Sum = 0.0;
+    for (const auto& Kv : Object.SpeciesMol) Sum += Kv.second;
+    return Sum;
+}
+
+void FStateStore::AddObject(const FObject& InObject)
+{
+    FObject O = InObject;
+    O.Id = InObject.Id;
+    Objects[O.Id] = O;
+}
+
+bool FStateStore::HasObject(const std::string& Id) const
+{
+    return Objects.find(Id) != Objects.end();
+}
+
+std::string FStateStore::CanonicalState() const
+{
+    std::ostringstream S;
+    S << "E=" << Epoch << ";S=" << Seq << ";";
+    for (const auto& Kv : Objects)
+    {
+        const FObject& O = Kv.second;
+        S << "O[" << Kv.first << ':' << O.Owner << ':' << O.Version << ':'
+          << FmtDouble(O.Mass) << ':' << FmtDouble(O.EnthalpyJ) << ':'
+          << FmtDouble(O.VolumeM3) << ':' << FmtVec(O.MomentumKgMps) << ':'
+          << FmtVec(O.AngularMomentumKgM2ps) << ':';
+        for (const auto& Sp : O.SpeciesMol)
+        {
+            S << Sp.first << '=' << FmtDouble(Sp.second) << ',';
+        }
+        S << "];";
+    }
+    S << "J=" << Journal.size() << ";";
+    for (const auto& J : Journal)
+    {
+        S << J.Seq << '/' << J.Epoch << '/' << J.OpId << '/' << J.IdemKey << '/'
+          << J.CanonicalTransfers << ';';
+    }
+    S << "P=";
+    for (const auto& Kv : Pending)
+    {
+        S << Kv.first << "=[";
+        for (const std::string& Id : Kv.second) S << Id << ',';
+        S << "];";
+    }
+    return S.str();
+}
+
+uint64_t FStateStore::StateDigest() const
+{
+    const std::string T = CanonicalState();
+    uint64_t H = 1469598103934665603ULL;
+    for (unsigned char C : T)
+    {
+        H ^= static_cast<uint64_t>(C);
+        H *= 1099511628211ULL;
+    }
+    return H;
+}
+
+FResult FStateStore::Execute(const FProposal& P, bool bInjectFailAfterReserve)
+{
+    const std::string PropSig = std::to_string(P.ExpectedEpoch) + "#" + CanonicalTransfers(P.Transfers);
+    auto ItIdem = IdemResult.find(P.IdemKey);
+    if (ItIdem != IdemResult.end())
+    {
+        auto ItSig = IdemSig.find(P.IdemKey);
+        if (ItSig == IdemSig.end() || ItSig->second != PropSig)
+        {
+            return {EStatus::IdemConflict, false};
+        }
+        FResult R = ItIdem->second;
+        R.bReplayed = true;
+        return R;
+    }
+    if (P.ExpectedEpoch != Epoch)
+    {
+        return {EStatus::StaleEpoch, false};
+    }
+    if (P.Transfers.empty())
+    {
+        return {EStatus::InvalidInput, false};
+    }
+    std::set<std::string> Seen;
+    std::map<std::string, double> MoveMass;
+    for (const FTransfer& T : P.Transfers)
+    {
+        if (T.Object.empty() || T.FromOwner.empty() || T.ToOwner.empty())
+        {
+            return {EStatus::InvalidInput, false};
+        }
+        if (!Seen.insert(T.Object).second)
+        {
+            return {EStatus::DuplicateObject, false};
+        }
+        auto It = Objects.find(T.Object);
+        if (It == Objects.end() || It->second.Owner != T.FromOwner)
+        {
+            return {EStatus::OwnerConflict, false};
+        }
+        const double Frac = T.Fraction;
+        if (Frac < 0.0 || Frac > 1.0 || !std::isfinite(Frac))
+        {
+            return {EStatus::InvalidInput, false};
+        }
+        const double Mv = Frac > 0.0 ? It->second.Mass * Frac : T.MassKg;
+        if (Mv < 0.0 || !std::isfinite(Mv) || Mv > It->second.Mass + 1e-12)
+        {
+            return {EStatus::Overdraw, false};
+        }
+        MoveMass[T.Object] = Mv;
+        if (!T.ToObject.empty() && T.ToObject != T.Object)
+        {
+            if (Seen.count(T.ToObject) != 0)
+            {
+                return {EStatus::DuplicateObject, false};
+            }
+        }
+    }
+    Pending[P.OpId] = [&P]() {
+        std::vector<std::string> Ids;
+        for (const FTransfer& T : P.Transfers) Ids.push_back(T.Object);
+        return Ids;
+    }();
+    if (bInjectFailAfterReserve)
+    {
+        Pending.erase(P.OpId);
+        return {EStatus::InjectedFailure, false};
+    }
+    std::map<std::string, FObject> Staged = Objects;
+    for (const FTransfer& T : P.Transfers)
+    {
+        FObject& Src = Staged[T.Object];
+        if (!FiniteObject(Src)) return {EStatus::InvalidInput, false};
+        const double Frac = T.Fraction > 0.0 ? T.Fraction
+            : (Src.Mass > 0.0 ? MoveMass[T.Object] / Src.Mass : 0.0);
+        FObject Moved;
+        Moved.Owner = T.ToOwner;
+        Moved.Mass = Src.Mass * Frac;
+        Moved.EnthalpyJ = Src.EnthalpyJ * Frac;
+        Moved.VolumeM3 = Src.VolumeM3 * Frac;
+        Moved.MomentumKgMps = {Src.MomentumKgMps.X * Frac, Src.MomentumKgMps.Y * Frac,
+                               Src.MomentumKgMps.Z * Frac};
+        Moved.AngularMomentumKgM2ps = {Src.AngularMomentumKgM2ps.X * Frac,
+            Src.AngularMomentumKgM2ps.Y * Frac, Src.AngularMomentumKgM2ps.Z * Frac};
+        for (const auto& Kv : Src.SpeciesMol) Moved.SpeciesMol[Kv.first] = Kv.second * Frac;
+        SubtractFraction(Src, Frac);
+        Src.Version += 1;
+        if (!FiniteObject(Src)) return {EStatus::InvalidInput, false};
+        if (!T.ToObject.empty() && T.ToObject != T.Object)
+        {
+            auto ItDst = Staged.find(T.ToObject);
+            if (ItDst == Staged.end())
+            {
+                Moved.Id = T.ToObject;
+                Staged[T.ToObject] = Moved;
+            }
+            else
+            {
+                AddObjectState(ItDst->second, Moved, 1.0);
+                ItDst->second.Version += 1;
+            }
+        }
+        else
+        {
+            // owner-only transfer of quanta into a new child object
+            const std::string ChildId = P.OpId + ":" + T.Object + ":" + std::to_string(Seq + 1);
+            Moved.Id = ChildId;
+            Staged[ChildId] = Moved;
+        }
+    }
+    Objects = Staged;
+    Epoch += 1;
+    Seq += 1;
+    Pending.erase(P.OpId);
+    FJournalEntry J;
+    J.Seq = Seq;
+    J.Epoch = Epoch;
+    J.OpId = P.OpId;
+    J.IdemKey = P.IdemKey;
+    J.CanonicalTransfers = CanonicalTransfers(P.Transfers);
+    Journal.push_back(J);
+    FResult R{EStatus::Ok, false};
+    IdemResult[P.IdemKey] = R;
+    IdemSig[P.IdemKey] = PropSig;
+    return R;
+}
+
+bool FStateStore::Serialize(std::string& OutText) const
+{
+    std::ostringstream S;
+    S << std::setprecision(17);
+    S << "CANON=1\n";
+    S << "META\t" << Epoch << '\t' << Seq << '\t' << SideEffects << '\n';
+    for (const auto& Kv : Objects)
+    {
+        const FObject& O = Kv.second;
+        S << "OBJ\t" << Kv.first << '\t' << O.Owner << '\t' << O.Version << '\t'
+          << FmtDouble(O.Mass) << '\t' << FmtDouble(O.EnthalpyJ) << '\t'
+          << FmtDouble(O.VolumeM3) << '\t' << FmtVec(O.MomentumKgMps) << '\t'
+          << FmtVec(O.AngularMomentumKgM2ps) << '\t';
+        bool bFirst = true;
+        for (const auto& Sp : O.SpeciesMol)
+        {
+            if (!bFirst) S << ',';
+            S << Sp.first << '=' << FmtDouble(Sp.second);
+            bFirst = false;
+        }
+        if (bFirst) S << '-';
+        S << '\n';
+    }
+    for (const auto& Kv : Pending)
+    {
+        S << "PEND\t" << Kv.first << '\t';
+        for (const std::string& Id : Kv.second) S << Id << ',';
+        S << '\n';
+    }
+    for (const auto& J : Journal)
+    {
+        S << "JOUR\t" << J.Seq << '\t' << J.Epoch << '\t' << J.OpId << '\t'
+          << J.IdemKey << '\t' << J.CanonicalTransfers << '\n';
+    }
+    OutText = S.str();
+    return true;
+}
+
+bool FStateStore::Restore(const std::string& InText)
+{
+    std::istringstream In(InText);
+    std::string Line;
+    std::map<std::string, FObject> NewObjects;
+    std::map<std::string, std::vector<std::string>> NewPending;
+    std::vector<FJournalEntry> NewJournal;
+    uint64_t NewEpoch = 0, NewSeq = 0, NewSide = 0;
+    bool bMeta = false;
+    while (std::getline(In, Line))
+    {
+        if (Line == "CANON=1" || Line.empty()) continue;
+        std::istringstream L(Line);
+        std::string Tag;
+        std::getline(L, Tag, '\t');
+        if (Tag == "META")
+        {
+            std::string E, S, X;
+            if (!std::getline(L, E, '\t') || !std::getline(L, S, '\t') || !std::getline(L, X, '\t'))
+                return false;
+            NewEpoch = static_cast<uint64_t>(std::stoull(E));
+            NewSeq = static_cast<uint64_t>(std::stoull(S));
+            NewSide = static_cast<uint64_t>(std::stoull(X));
+            bMeta = true;
+        }
+        else if (Tag == "OBJ")
+        {
+            std::vector<std::string> F;
+            std::string Item;
+            while (std::getline(L, Item, '\t')) F.push_back(Item);
+            if (F.size() != 9) return false;
+            FObject O;
+            O.Id = F[0];
+            O.Owner = F[1];
+            O.Version = static_cast<uint64_t>(std::stoull(F[2]));
+            O.Mass = std::stod(F[3]);
+            O.EnthalpyJ = std::stod(F[4]);
+            O.VolumeM3 = std::stod(F[5]);
+            auto ParseVec = [](const std::string& T, FVec3& V) {
+                std::istringstream VS(T);
+                std::string A, B, C;
+                if (!std::getline(VS, A, ',') || !std::getline(VS, B, ',') || !std::getline(VS, C, ','))
+                    return false;
+                V = {std::stod(A), std::stod(B), std::stod(C)};
+                return true;
+            };
+            if (!ParseVec(F[6], O.MomentumKgMps) || !ParseVec(F[7], O.AngularMomentumKgM2ps))
+                return false;
+            if (F[8] != "-")
+            {
+                std::istringstream SS(F[8]);
+                std::string Tok;
+                while (std::getline(SS, Tok, ','))
+                {
+                    if (Tok.empty()) continue;
+                    std::size_t Eq = Tok.find('=');
+                    if (Eq == std::string::npos) return false;
+                    O.SpeciesMol[Tok.substr(0, Eq)] = std::stod(Tok.substr(Eq + 1));
+                }
+            }
+            NewObjects[O.Id] = O;
+        }
+        else if (Tag == "PEND")
+        {
+            std::string Id, List;
+            if (!std::getline(L, Id, '\t') || !std::getline(L, List)) return false;
+            std::istringstream LS(List);
+            std::string Tok;
+            std::vector<std::string> V;
+            while (std::getline(LS, Tok, ','))
+            {
+                if (!Tok.empty()) V.push_back(Tok);
+            }
+            NewPending[Id] = V;
+        }
+        else if (Tag == "JOUR")
+        {
+            std::vector<std::string> F;
+            std::string Item;
+            while (std::getline(L, Item, '\t')) F.push_back(Item);
+            if (F.size() != 5) return false;
+            FJournalEntry J;
+            J.Seq = static_cast<uint64_t>(std::stoull(F[0]));
+            J.Epoch = static_cast<uint64_t>(std::stoull(F[1]));
+            J.OpId = F[2];
+            J.IdemKey = F[3];
+            J.CanonicalTransfers = F[4];
+            NewJournal.push_back(J);
+        }
+    }
+    if (!bMeta) return false;
+    Objects = NewObjects;
+    Pending = NewPending;
+    Journal = NewJournal;
+    Epoch = NewEpoch;
+    Seq = NewSeq;
+    SideEffects = NewSide;
+    return true;
+}
+
+EStatus FStateStore::SplitTopology(const std::string& ParentId,
+    const std::vector<std::vector<std::string>>& Groups, std::string& OutError)
+{
+    auto It = Objects.find(ParentId);
+    if (It == Objects.end())
+    {
+        OutError = "PARENT_NOT_FOUND";
+        return EStatus::NotFound;
+    }
+    if (Groups.size() < 2)
+    {
+        OutError = "NEED_TWO_GROUPS";
+        return EStatus::RejectedTopology;
+    }
+    std::set<std::string> AllNodes;
+    double TotalWeight = 0.0;
+    for (const auto& Group : Groups)
+    {
+        if (Group.empty())
+        {
+            OutError = "EMPTY_GROUP";
+            return EStatus::RejectedTopology;
+        }
+        for (const std::string& Node : Group)
+        {
+            if (!AllNodes.insert(Node).second)
+            {
+                OutError = "DUPLICATE_NODE";
+                return EStatus::RejectedTopology;
+            }
+            TotalWeight += 1.0;
+        }
+    }
+    if (!(TotalWeight > 0.0) || !FiniteObject(It->second))
+    {
+        OutError = "INVALID_PARENT";
+        return EStatus::InvalidInput;
+    }
+    const FObject Parent = It->second;
+    std::map<std::string, FObject> Staged = Objects;
+    Staged.erase(ParentId);
+    for (std::size_t G = 0; G < Groups.size(); ++G)
+    {
+        const double Frac = static_cast<double>(Groups[G].size()) / TotalWeight;
+        std::string Key = ParentId + "|" + std::to_string(G);
+        for (const std::string& Node : Groups[G]) Key += "|" + Node;
+        uint64_t H = 1469598103934665603ULL;
+        for (unsigned char C : Key) { H ^= static_cast<uint64_t>(C); H *= 1099511628211ULL; }
+        std::ostringstream Hex;
+        Hex << std::hex << H;
+        FObject Child;
+        Child.Id = "frag_" + Hex.str();
+        Child.Owner = Parent.Owner;
+        Child.Mass = Parent.Mass * Frac;
+        Child.EnthalpyJ = Parent.EnthalpyJ * Frac;
+        Child.VolumeM3 = Parent.VolumeM3 * Frac;
+        Child.MomentumKgMps = {Parent.MomentumKgMps.X * Frac, Parent.MomentumKgMps.Y * Frac,
+                               Parent.MomentumKgMps.Z * Frac};
+        Child.AngularMomentumKgM2ps = {Parent.AngularMomentumKgM2ps.X * Frac,
+            Parent.AngularMomentumKgM2ps.Y * Frac, Parent.AngularMomentumKgM2ps.Z * Frac};
+        for (const auto& Kv : Parent.SpeciesMol) Child.SpeciesMol[Kv.first] = Kv.second * Frac;
+        Staged[Child.Id] = Child;
+    }
+    Objects = Staged;
+    OutError.clear();
+    return EStatus::Ok;
+}
+
+EStatus FEnergyEventLedger::CommitEvent(const std::string& EventId, const std::string& Producer,
+    const std::string& PayloadSignature, double AmountJ)
+{
+    if (EventId.empty() || !std::isfinite(AmountJ)) return EStatus::InvalidInput;
+    auto It = Entries.find(EventId);
+    if (It != Entries.end())
+    {
+        if (It->second.PayloadSignature != PayloadSignature) return EStatus::IdemConflict;
+        return EStatus::Duplicate;
+    }
+    Entries[EventId] = {Producer, PayloadSignature, AmountJ};
+    return EStatus::Ok;
+}
+
+double FEnergyEventLedger::TotalJ() const
+{
+    double Sum = 0.0;
+    for (const auto& Kv : Entries) Sum += Kv.second.AmountJ;
+    return Sum;
+}
+
+EStatus FPortalClockState::TryCross(const std::string& EventId, uint64_t Epoch,
+    uint64_t ExpectedEpoch, int CooldownTicks, bool bTopologyValid, bool bPolicySupported)
+{
+    if (!bPolicySupported) return EStatus::UnsupportedPolicy;
+    if (!bTopologyValid) return EStatus::RejectedTopology;
+    if (Epoch != ExpectedEpoch) return EStatus::StaleEpoch;
+    if (CooldownTicks > 0) return EStatus::InvalidInput;
+    if (CrossedSeq.find(EventId) != CrossedSeq.end()) return EStatus::Duplicate;
+    NextSeq += 1;
+    CrossedSeq[EventId] = NextSeq;
+    ExternalWorkCount += 1;
+    return EStatus::Ok;
+}
+
+EStatus FBudgetQueue::RunPhase(const std::vector<FBudgetEvent>& Input, int Budget,
+    std::vector<FBudgetEvent>& OutCommitted, std::string& OutToken)
+{
+    OutCommitted.clear();
+    if (Budget < 0) return EStatus::InvalidInput;
+    std::vector<FBudgetEvent> Ordered = Input;
+    std::stable_sort(Ordered.begin(), Ordered.end(), [](const FBudgetEvent& A, const FBudgetEvent& B) {
+        if (A.Cost != B.Cost) return A.Cost > B.Cost;
+        return A.Id < B.Id;
+    });
+    int Remaining = Budget;
+    Backlog.clear();
+    for (const FBudgetEvent& E : Ordered)
+    {
+        if (E.Cost < 0 || E.Id.empty()) return EStatus::InvalidInput;
+        if (E.Cost <= Remaining)
+        {
+            OutCommitted.push_back(E);
+            Remaining -= E.Cost;
+        }
+        else
+        {
+            Backlog.push_back(E);
+        }
+    }
+    OutToken = "token:" + std::to_string(OutCommitted.size()) + ":" + std::to_string(Backlog.size());
+    return EStatus::Ok;
+}
+} // namespace CrossSystemRemediation2

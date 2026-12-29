@@ -1,0 +1,33 @@
+{
+  "C8": "NOT_RUN (per RD3 SPEC)",
+  "WATER_PROFILE": {
+    "MaterialProfile_fallback_latent_line290": 334000.0,
+    "TerraWaterCatalog_latent_fusion": 350016.0,
+    "TerraWaterCatalog_t_boil": 373.0,
+    "TerraWaterCatalog_t_melt": 273.0,
+    "WATER_PROFILE_OPEN": true,
+    "catalog_file": "Game/docs/data/materials.csv line 3400 Water",
+    "catalog_latent_fusion_Jkg": 350016.0,
+    "catalog_t_boil_K": 373.0,
+    "catalog_t_melt_K": 273.0,
+    "owner_decision_options": [
+      {
+        "consequence": "requires catalog/CSV regenerate + save version bump + production tests; NOT applied before ratification",
+        "option": "A",
+        "text": "Ratify 273.15/373.15 K and 350016 J/kg with single material authority, standard pressure, versioned save migration"
+      },
+      {
+        "consequence": "tests must stop assuming 273.15/373.15; MaterialProfile fallback 334000 must be unified",
+        "option": "B",
+        "text": "Keep 273/373 K catalog and 350016 J/kg"
+      },
+      {
+        "consequence": "breaks existing ledger tests/water freeze 1050048 J; requires versioned save migration",
+        "option": "C",
+        "text": "Keep 273/373 but migrate latent to 334000"
+      }
+    ],
+    "production_changed": false,
+    "tests_use_273_15_and_373_15": true
+  }
+}

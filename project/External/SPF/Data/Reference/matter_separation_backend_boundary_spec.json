@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1",
+  "classification": "STANDALONE_RESEARCH_GATE_NO_PRODUCTION_INTEGRATION",
+  "created_before_implementation": true,
+  "change_log": [],
+  "baseline_commit": "6cdaaf00b3ebff4ad679827f9bc5189fed02880d",
+  "expected_baseline": "6cdaaf00b3ebff4ad679827f9bc5189fed02880d",
+  "reference_spec_path": "Data/Reference/matter_separation_spec.json",
+  "reference_spec_sha256": "de0cb1f71f6340b3b3ae1d08870a1e4d2ed42826a39f9d164d84c85bb820493f",
+  "core_port_spec_path": "Data/Reference/matter_separation_core_port_spec.json",
+  "core_port_spec_sha256": "951b8282723424ca08c21d166fe783608a458c9a204e4c177646992d26c380e6",
+  "immutable_contract_pin": {
+    "spf_sar_commit": "433341086bc3736dafd903958c085bda9c60a774",
+    "spf_sar_tag": "spf-sar-contract-v2.1",
+    "mutable": false
+  },
+  "immutable_boundaries": {
+    "MATTER_SEPARATION_REFERENCE": "VERIFIED",
+    "CORE_PORT": "VERIFIED",
+    "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "GENERAL_MESH_BACKEND": "EXPERIMENTAL",
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+    "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+    "UE_SPEEDUP": "NOT_MEASURED",
+    "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "SAR_migration": "PARTIAL",
+    "SAR_SCHEMA_MATCH": false
+  },
+  "scope": {
+    "goal": "Boundary technology decision for extending geometric matter separation beyond closed convex single-component polyhedra: determine whether an existing permissive geometry library (Manifold priority A) and/or robust predicates (Shewchuk priority B) can safely extend SPF geometry within an explicit applicability/refusal boundary, independent oracles and physical-transfer barrier. Negative result allowed; no production integration; no library self-comparison as proof.",
+    "geometry_scope": "Closed oriented 2-manifold triangle meshes within declared input budgets, including concave single components (L/U/step/comb), through-holes/annuli/genus>=1 prisms, hollow shells with internal cavity shells where valid closed oriented representation exists, multiple disjoint closed components, cuts producing multiple disconnected fragments on one side. No convex hull, no cavity filling, no silent repair, no silent deletion of slivers/duplicates/zero-area matter.",
+    "physical_scope_claimed": "Geometry-only probe for all accepted general meshes. Candidate physical transfer scope is deliberately narrower: ONLY homogeneous constant material state (single material/phase/density/T/u/optional charge) with independently computed mass properties and rigid motion invariants, and ONLY if all geometry/validation/physical checks pass. Heterogeneous non-convex volume-region physical transfer is NOT proven by this gate and MUST be explicitly refused (geometry-only probe may still run under separate geometry-only request).",
+    "out_of_scope": [
+      "production/UE/Game/SAR/WMS integration, runtime bridge, actuator, scheduler, frame loop",
+      "physical cutting law/heat/surface energy/plastic deformation/kerf/chips/dust/fracture law",
+      "multi-material/non-convex volume-region mapping acceptance without proof; chemistry/species transport",
+      "general self-intersection repair, non-manifold repair, mesh healing, arbitrary input sanitization",
+      "new mandatory dependency in default SPF build; global toolchain/package installation; GPU/SIMD/threading work",
+      "automatic owner ratification of GENERAL_MESH_BACKEND or expansion of reference/core scope"
+    ],
+    "units": "SI double precision: m, m^3, kg, kg/m^3, kg*m^2, m/s, rad/s, J, C, K; coordinate system id/version explicit in input; plane side A d=dot(unit N,x-P)<=0, side B d>=0; kerf=0 NOT_IN_SCOPE."
+  },
+  "technology_candidates": {
+    "manifold": {
+      "priority": "A",
+      "project": "Manifold (elalish/manifold)",
+      "url": "https://github.com/elalish/manifold",
+      "pinned_tag": "v4.0.0",
+      "pinned_commit": "2800e3b453e4c16b4c28530d8cdaa6451d423369",
+      "pinned_tree": "d0f9067ffb298dfb82011a3a3be3f884946cfabf",
+      "archive_url": "https://github.com/elalish/manifold/archive/refs/tags/v4.0.0.tar.gz",
+      "archive_sha256": "9de660d74004d2fd0ee13f5c05638069130e3ca9afc4ef75d2089283788ab13e",
+      "license": "Apache-2.0",
+      "license_file_sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+      "authors_file_sha256": "9e6e21c75344afd433233c5162511fed9891726f45274c535adfedbb39e43bc8",
+      "build_model": "Optional isolated opt-in probe only; default SPF build offline/unchanged; fetch pinned archive/commit to temp, verify hashes/license, build static manifold lib with MANIFOLD_TEST=OFF, MANIFOLD_CBIND=OFF, MANIFOLD_PYBIND=OFF, MANIFOLD_PAR=OFF, MANIFOLD_DOWNLOADS=OFF, BUILD_SHARED_LIBS=OFF; no vendored source blob in default tree.",
+      "api_to_verify": ["MeshGL64/MeshGL watertight oriented input", "SplitByPlane/TrimByPlane semantics and sign convention", "Decompose/connected components", "Volume/SurfaceArea/Genus/Status", "GetMeshGL output closedness/orientation", "faceID/runOriginalID/vertex properties semantics and limitations (surface/provenance only, not volumetric regions)"]
+    },
+    "shewchuk_predicates": {
+      "priority": "B",
+      "project": "Shewchuk robust predicates (predicates.c)",
+      "url": "https://www.cs.cmu.edu/~quake/robust.html",
+      "source_url": "https://www.cs.cmu.edu/afs/cs/project/quake/public/code/predicates.c",
+      "source_sha256": "f8662c3f407d1c1c5dcd4dd49ea8b8ddd801a71827d65734206ddc3741792029",
+      "source_size_bytes": 171536,
+      "provenance": "Header states May 18, 1996, placed in public domain by Jonathan Richard Shewchuk, Carnegie Mellon University.",
+      "verification": ["orient3d adaptive exact sign vs independent Python Fraction exact determinant oracle on near-coplanar/boundary/cancellation cases", "exactinit required once; no fast-math; /fp:precise or equivalent; no FMA contraction assumption", "classify plane side only; construction points/caps/volume/mass transfer NOT guaranteed by exact predicate and must be separately validated/refused"],
+      "delivery": "Fetch original source to temp via pinned URL+hash; optional isolated probe; no default dependency."
+    },
+    "cgal": {
+      "priority": "comparative_only",
+      "license_url": "https://www.cgal.org/license.html",
+      "status": "documented_comparison_only",
+      "policy": "GPL/LGPL/commercial components not embedded, not copied, not linked; no code fetch/build. Not a candidate for adoption in this gate; license/legal review and owner decision required before any future use."
+    },
+    "openvdb": {
+      "priority": "future_note",
+      "status": "not_installed_not_measured",
+      "policy": "Heavy sparse-volume dependency not justified by this bounded probe; future option only, no install/download/adoption."
+    }
+  },
+  "architectural_boundary": {
+    "convex_fast_path_unchanged": "Existing Python/C++ convex core, specs, corpus 176 cases, native tests and parity untouched/preserved. General mesh must not silently enter convex API (convex core refuses concave/multi-component/open etc).",
+    "experimental_backend_interface": "Separate OFF-by-default interface/module/probe target under Experiments/MatterSeparationBackend + Tools/Python probe; pure computation/proposal, no authority/actuator/ledger production. Default SPF CMake/build does not include Manifold or run experimental target.",
+    "input_model": {
+      "fields": ["schema_version", "operation_id", "version", "units (SI)", "coordinate_system", "coordinate_system_version", "planar operation point_m/normal/kerf_m=0", "closed oriented triangle mesh vertices_m/faces (components declared/derived)", "physical state homogeneous or volume regions", "homogeneous constant state fields: material_id, phase, density>0, temperature>0, specific_internal_energy, optional specific_charge", "regions optional list closed oriented volume meshes with material state (heterogeneous physical transfer refused unless proven; this gate refuses)"],
+      "finite_numbers_only": "NaN/Inf/overflow/nonfinite reject typed REFUSED_NONFINITE_INPUT before backend call.",
+      "no_implicit_conversion": "No convex hull, no hole/cavity filling, no winding repair, no duplicate/degenerate face removal, no sliver deletion, no tolerance-based matter loss."
+    },
+    "budgets": {
+      "max_vertices": 2000,
+      "max_triangles": 4000,
+      "max_components": 32,
+      "max_regions": 32,
+      "max_output_fragments": 64,
+      "max_coordinate_abs_m": 1000000.0,
+      "max_mesh_extent_m": 1000000.0,
+      "max_self_intersection_check_triangles": 1024,
+      "max_probe_wall_clock_guard_s": 600,
+      "budget_enforcement": "Input-size/budget checks before library call -> atomic typed refusal, no partial result; no promise of hard timeout inside noncancellable Manifold call; external subprocess timeout/guard recorded as harness isolation only. Overflow/finite checks on all arithmetic/indices.",
+      "note": "Budgets are predeclared gate limits, not universal SPF limits; exceeding refuses."
+    },
+    "output_model": {
+      "geometry": "Per side A/B classified fragments, each validated closed oriented triangle mesh with fragment/component IDs, source component/geometric provenance (faceID/runOriginalID/OriginalID where available + explicit derived IDs), parent coverage metrics, signed volumes, surface/new-surface area, cap-boundary diagnostics, vertex/triangle counts.",
+      "validation_before_publication": "Every output fragment validated for closedness, orientation, finite coords, non-degenerate faces, no gaps/overlaps (negative controls), side halfspace membership (within plane tolerance), component count vs independent oracle, volume/COM/inertia vs independent oracle. Local mock ledger accepts proposal only after validation; refusal/validation failure leaves full parent/ledger snapshot unchanged and returns no partial fragments.",
+      "physical_output_only_if_accepted_scope": "Homogeneous scope: copy constant homogeneous state to each fragment, compute independently verified volume/mass/COM/inertia eigen PSD, rigid velocity/omega, M/P/L/K/internal conservation in one reference frame, lineage/provenance; no added momentum/heat/surface energy/kerf/compensation (compensation_J=0, physical_cutting_law=NOT_MODELED). Otherwise geometry-only result explicitly flagged physical_status=NOT_TRANSFERRED and physical operation refused.",
+      "typed_refusal_taxonomy": [
+        "REFUSED_INVALID_INPUT", "REFUSED_NONFINITE_INPUT", "REFUSED_UNIT_OR_COORDINATE_DOMAIN",
+        "REFUSED_INPUT_BUDGET_EXCEEDED", "REFUSED_EMPTY_MESH", "REFUSED_OPEN_OR_NONMANIFOLD_MESH",
+        "REFUSED_INCONSISTENT_ORIENTATION", "REFUSED_DEGENERATE_FACE", "REFUSED_DUPLICATE_FACE_OR_VERTEX",
+        "REFUSED_SELF_INTERSECTION", "REFUSED_SELF_INTERSECTION_CHECK_BUDGET",
+        "REFUSED_COMPONENT_COUNT_BUDGET", "REFUSED_THIN_PART", "REFUSED_REGION_COVERAGE_GAP_OR_OVERLAP",
+        "REFUSED_HETEROGENEOUS_VOLUME_TRANSFER_UNPROVEN", "REFUSED_PHYSICAL_TRANSFER_UNPROVEN",
+        "REFUSED_OVERLAP_OR_GAP_VALIDATION", "REFUSED_SIDE_OR_CAP_VALIDATION",
+        "REFUSED_BACKEND_UNAVAILABLE", "NOT_RUN_BACKEND_UNAVAILABLE", "REFUSED_LIBRARY_ERROR",
+        "REFUSED_OUTPUT_BUDGET_EXCEEDED", "REFUSED_INTERNAL_ERROR"
+      ]
+    }
+  },
+  "tolerances": {
+    "inherited_from_verified_convex_reference": {
+      "geometry_rel_tol": 1e-12,
+      "plane_tol_m": 1e-12,
+      "volume_rel_tol": 1e-9,
+      "volume_abs_tol_m3": 1e-15,
+      "mass_rel_tol": 1e-9,
+      "mass_abs_tol_kg": 1e-15,
+      "com_abs_tol_m": 1e-9,
+      "inertia_rel_tol": 1e-8,
+      "inertia_abs_tol_kg_m2": 1e-12,
+      "eigenvalue_psd_abs_tol": 1e-10,
+      "momentum_abs_tol": 1e-9,
+      "angular_momentum_abs_tol": 1e-9,
+      "energy_abs_tol_J": 1e-9,
+      "material_mass_abs_tol_kg": 1e-12,
+      "min_side_volume_fraction": 1e-8,
+      "cap_area_rel_tol": 1e-9,
+      "convex_rel_tol": 1e-8
+    },
+    "new_quantities_predeclared": {
+      "closed_manifold_topology": "exact combinatorial: every undirected edge exactly 2 faces with opposite directed halfedges; no tolerance",
+      "vertex_coordinate_merge_for_validation_rel_tol": 1e-12,
+      "side_halfspace_plane_tol_m": 1e-12,
+      "new_surface_area_rel_tol": 1e-8,
+      "new_surface_area_abs_tol_m2": 1e-12,
+      "fragment_component_count": "exact integer match vs independent oracle",
+      "parent_coverage_volume_rel_tol": 1e-9,
+      "parent_coverage_volume_abs_tol_m3": 1e-15,
+      "com_abs_tol_m": 1e-9,
+      "inertia_rel_tol": 1e-8,
+      "rational_oracle_volume_rel_tol": 1e-9,
+      "rational_oracle_com_abs_tol_m": 1e-9,
+      "justification": "New quantities are geometric diagnostic tolerances for general closed meshes: topology exact; new surface area is sum of triangulated cap areas vs independent expected section area (mitigates tessellation/projection rounding); all physical invariants inherit unchanged convex tolerances and are not weakened for speed."
+    },
+    "conditioning_probes": "Explicit near-coplanar distances 1e-12, 1e-11, 1e-9, 1e-6 relative to unit scale; translation offsets up to 1e3 m; scale 1e-2..1e2; large coordinate <=1e6 within input domain; report errors and fail-closed where classification/oracle disagrees; no hidden epsilon."
+  },
+  "corpus": {
+    "generator": "Tools/build_matter_separation_backend_corpus.py",
+    "path": "Data/Reference/matter_separation_backend_corpus.json",
+    "seed": 20261217,
+    "existing_convex_corpus": {
+      "path": "Data/Reference/matter_separation_core_corpus.json",
+      "sha256": "7e4cf18a4f83eb302381d2d9cfbb54588e3bbbf55855ff756d05eff0a263c495",
+      "case_count": 176,
+      "policy": "Re-run existing core/parity unchanged; not modified; catalogued as regression A."
+    },
+    "new_analytic_valid_min": 12,
+    "new_analytic_valid_planned": 14,
+    "new_boundary_invalid_min": 12,
+    "new_boundary_invalid_planned": 16,
+    "new_seeded_min": 40,
+    "new_seeded_planned": 45,
+    "planned_breakdown": {
+      "analytic_valid": ["L-prism vertical cut x=const", "L-prism horizontal cut z=const", "L-prism oblique plane exact box-decomposition oracle", "U-prism vertical cut y=const producing two disconnected fragments on one side (expected total 3 fragments)", "U-prism horizontal cut", "annulus/through-hole prism vertical cut", "annulus/through-hole prism horizontal cut", "hollow box with internal cavity shell vertical cut", "two disjoint cubes cut together", "two disjoint L-prisms cut together", "step prism cut", "comb/notched prism cut", "L-prism translated+integer-scaled cut", "U-prism plane sign-flipped cut"],
+      "boundary_invalid": ["plane through vertex", "plane through edge", "plane through face/coincident", "outside/tangent no-op", "near-coplanar 1e-12", "near-coplanar 1e-10", "thin valid 1e-6", "extreme thin 1e-10", "open mesh missing face", "non-manifold edge (3 faces)", "inconsistent winding face flip", "duplicate face", "degenerate zero-area face", "self-intersecting/overlapping closed components", "empty mesh", "nonfinite NaN/Inf injection + excessive vertices/triangles budget + unsupported heterogeneous physical request (expanded to 16+ via separate malformed probes)"],
+      "seeded": ["35 deterministic seeded orthogonal simple-polygon extruded prisms (L/U/notch/comb/plus variants with varied dimensions/offsets) cut by random vertical lines or horizontal planes with exact Fraction 2D/3D oracle, plus translation/integer-scale/90deg rotation/retriangulation/sign-flip metamorphic variants", "10 seeded malformed/budget/near-degenerate cases fixed by seed"]
+    },
+    "preservation": "Preserve inputs and expected outputs in corpus JSON; include Python injection representation for NaN/Inf cases because standard JSON cannot carry nonfinite numbers (explicit marker + harness injects floats); no result-based filtering; generation deterministic from fixed seed; record corpus SHA-256."
+  },
+  "oracles": {
+    "independent_primitive": "Python exact rational (fractions.Fraction) / analytic integration implemented independently of both convex solver and Manifold. For orthogonal extruded polygons cut by vertical line: exact rational 2D polygon split (Sutherland-Hodgman per edge with connected-component extraction), exact area/centroid/second moments, extrusion formulas for 3D volume/COM/inertia. For axis-aligned box-decomposed shapes and oblique cuts: independent exact rational convex box clipping accumulation. General closed mesh mass properties computed by independent signed-tetrahedron integration (not Manifold's Volume/COM methods) and validated for analytic cases.",
+    "topology_caps": "Independent topology validator: directed edge manifoldness/watertight, orientation sign, component extraction via shared vertices, side halfspace membership, cap boundary area/new surface area = area(A)+area(B)-area(parent), parent coverage volume/sum and gap/overlap negative controls, expected component count.",
+    "library_not_self_oracle": "Manifold Volume/SurfaceArea/Status used as candidate output, never as the sole oracle; every expected value comes from independent rational/analytic integration or metamorphic invariants.",
+    "physical_oracle": "Independent Python signed-tetra mass properties on parent and fragments; rigid motion velocity field v=V+omega x (x-COM_parent) from declared origin/velocities; exact tolerance comparison M/P/L/K/U/PSD/parallel-axis; material swap/component drop/overlap-gap/wrong-frame/duplicated energy negative controls must be detected."
+  },
+  "acceptance_matrix": {
+    "A_baseline_preserved": "Baseline hashes (ref spec de0cb1f7..., core spec 951b8282..., corpus 7e4cf18a..., SPF-SAR pin 4333410/tag) unchanged; existing convex corpus 176 cases/Python tests/native tests/parity still PASS; default build offline unchanged.",
+    "B_license_provenance_offline_isolation": "Per-candidate version/tag/commit/hash/LICENSE/NOTICE/transitive provenance recorded; optional Manifold probe fetched pinned source with verified hashes, built isolated; default build offline/without dependency works; SAR/WMS/Game read-only untouched; CGAL not copied; no global install.",
+    "C_analytic_geometry_oracles": ">=12 new analytic valid cases + >=40 seeded cases checked against independent Fraction/analytic oracles; closed/oriented outputs, halfspace membership, exact component count, cap boundary/new surface area, coverage volume/COM/inertia; topology exact vs metric tolerances distinguished.",
+    "D_near_degenerate_predicates_invalid_fail_closed": "Boundary/invalid >=12: plane vertex/edge/face/outside/tangent/near-coplanar/thin; open/nonmanifold/winding/duplicate/degenerate/self-intersect/multi-component budget/nonfinite/excessive input/empty; typed atomic refusal, no silent repair; Shewchuk orient3d probe vs Fraction on near-degenerate cases without fast-math; construction not claimed exact.",
+    "E_physical_transfer_barrier": "Claimed homogeneous scope validated: local constant state transfer, independent mass/COM/inertia PSD/parallel-axis, rigid P/L/K/internal conservation, per-fragment lineage/IDs; heterogeneous non-convex physical transfer explicitly REFUSED (geometry-only allowed separately); no hidden compensation/heat/kerf/momentum; compensation_J=0, physical_cutting_law=NOT_MODELED.",
+    "F_sequential_replay_atomicity_negative": "Proposal local reference ledger publication only after validation; refusal leaves parent/ledger unchanged/no partial fragments; repeat same-toolchain deterministic; changed operation ID/conflict behavior per declared local contract; negative controls material-swap/component-drop/overlap-gap/wrong-frame inertia/duplicated energy/false success/altered replay all detected.",
+    "G_metamorphic_seeded_determinism": ">=40 seeded metamorphic/differential cases: translation/scale/90deg rotation/permutation/retriangulation/sign-flip semantic equivalence within declared tolerances; same-toolchain deterministic byte/field repeat; no cross-platform bitwise claim.",
+    "H_performance_fair": "Benchmark protocol 5 warmup+30 repeats min on same fixtures/in-process core-only; raw values median/p95/max; separate geometry-only/full-transfer/validation/process-json-startup; legacy convex vs candidate on convex cases and separately general mesh; memory same metrics where possible else separate no ratio; scaling vertices/components/regions; no UE FPS/UE speedup claim; no hard speedup acceptance threshold.",
+    "I_native_build_sanitizers": "Optional probe Release+Debug builds/warnings; existing Core build unaffected; ASan attempted separately if available toolchain else NOT_RUN reason; UBSan separately if available else NOT_RUN reason; no false PASS; no fast-math violating predicates.",
+    "J_boundaries_regression": "Run existing C++/Python native/parity tests, full python Tools/verify_all.py; preserve known-red/NOT_RUN; no changes to Game/SAR/WMS/generator/UE; no runtime bridge/actuator; one own atomic commit."
+  },
+  "candidate_decision_policy": {
+    "RESEARCH_EXECUTED": "PASS only if real bounded experiments for at least one available candidate executed with reproducible evidence and independent oracles; otherwise PARTIAL/BLOCKED.",
+    "GEOMETRY_BACKEND_CANDIDATE": "One of PASSED_BOUNDED_PROBE (declared scope only), FAILED_PROBE, NOT_RUN, BLOCKED; never promotes GENERAL_MESH_BACKEND automatically.",
+    "MATERIAL_TRANSFER_CANDIDATE": "One of HOMOGENEOUS_SCOPE_VERIFIED_BOUNDED, NONE_ACCEPTED, FAILED_PROBE, NOT_RUN; heterogeneous non-convex must remain refused unless proven.",
+    "CANDIDATE_ACCEPTANCE": "NONE_ACCEPTED | GEOMETRY_ONLY_BOUNDED | HOMOGENEOUS_BOUNDED (requires separate flags matching outcome; owner ratification still required for SPF scope expansion).",
+    "GENERAL_MESH_BACKEND": "Remains EXPERIMENTAL regardless of probe result until separate owner ratification."
+  },
+  "benchmark_protocol": {
+    "warmup_per_fixture": 5,
+    "repetitions_per_fixture": 30,
+    "fixtures": {
+      "convex_legacy_parity": ["prism_4_sides", "prism_16_sides", "prism_64_sides", "piecewise_regions_16", "sequential_two_cuts_16"],
+      "general_mesh": ["L_prism", "U_prism", "annulus_hole_prism", "hollow_box_cavity", "multi_component_two_L", "comb_scaling_ladder"],
+      "scaling": ["vertices/triangles ladder (e.g. comb teeth 4/8/16/32 within budget)", "components 1/2/4/8", "regions optional refused for hetero"],
+      "stages": ["geometry_only (split + validation)", "full_homogeneous_transfer (split + validation + mass/rigid/transfer)", "process_json_startup (separate, not kernel ratio)"]
+    },
+    "metrics": "wall-clock ms median/p95/max + raw per call; correctness checked each measured call; Windows process peak working set for C++ legacy core and Manifold probe (WS vs WS); Python memory reported separately if relevant without ratio; record compiler/flags/CPU/threads/load; no UE runtime measured; UE_SPEEDUP=NOT_MEASURED.",
+    "acceptance": "No mandatory speedup ratio; raw evidence required; correctness/tolerances never weakened for speed; slow-but-correct candidate not failure, performance status reported factually."
+  },
+  "sanitizer_plan": "Attempt ASan separately using available clang-cl or MSVC if feasible offline; attempt UBSan separately only if available toolchain; if not available/configured record NOT_RUN with exact reason; fuzz-like malformed seeded probes are not sanitizer coverage and not exhaustive fuzzing.",
+  "artifacts": {
+    "predeclared_spec": "Data/Reference/matter_separation_backend_boundary_spec.json",
+    "corpus_generator": "Tools/build_matter_separation_backend_corpus.py",
+    "corpus": "Data/Reference/matter_separation_backend_corpus.json",
+    "backend_interface_module": "Core/python/spf/matter_separation_backend_boundary.py",
+    "manifold_probe_source": "Experiments/MatterSeparationBackend/manifold_probe.cpp",
+    "manifold_probe_cmake": "Experiments/MatterSeparationBackend/CMakeLists.txt",
+    "manifold_build_fetch_script": "Tools/build_manifold_backend_probe.py",
+    "shewchuk_probe_source": "Experiments/MatterSeparationBackend/shewchuk_predicate_probe.cpp",
+    "provenance_docs": "Experiments/MatterSeparationBackend/PROVENANCE.md",
+    "gate_runner": "Tools/run_matter_separation_backend_gate.py",
+    "evidence": "Evidence/matter-separation-backend-boundary.json",
+    "benchmark_raw": "Evidence/matter-separation-backend-benchmark-raw.json",
+    "report": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1.md",
+    "tests": "Tests/test_matter_separation_backend_boundary.py"
+  }
+}

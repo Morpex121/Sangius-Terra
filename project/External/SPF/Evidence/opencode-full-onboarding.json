@@ -1,0 +1,180 @@
+{
+  "status": "PASS",
+  "gate": "SPF-CLIENT-ONBOARDING-FULL-1",
+  "generated_at_utc": "2026-12-16T00:30:00+00:00",
+  "client": {
+    "name": "OpenCode Desktop CLI",
+    "version": "2.4.5",
+    "mode": "--standalone",
+    "binary": "C:/Users/Hasee/AppData/Local/Programs/ai.opencode.desktop/resources/opencode-cli.exe"
+  },
+  "model": "deepseek/deepseek-flash",
+  "sessions": [
+    "ses_d84a757c2ffeLiR9bzP3zS6y4X"
+  ],
+  "event_count": 30,
+  "tool_turn_count": 9,
+  "referenced_mcp_tools": [
+    "material_capabilities",
+    "material_inspect",
+    "material_property_evaluate",
+    "material_search",
+    "physics_describe",
+    "physics_evidence",
+    "physics_experiment",
+    "physics_get_contract",
+    "physics_get_guide",
+    "physics_known_issues",
+    "physics_reference_inspect",
+    "physics_reference_search",
+    "physics_snapshot"
+  ],
+  "referenced_mcp_tool_count": 13,
+  "tool_turns": [
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input_preview": "{'code': 'const results = await Promise.all([\\n  tools[\"sangius-physics\"].physics_describe({}),\\n  tools[\"sangius-physics\"].physics_get_guide({ name: \"START_HERE\" })\\n]);\\nreturn results;'}"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input_preview": "{'code': 'return search({ namespace: \"sangius-physics\", limit: 100 });'}"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input_preview": "{'code': 'const [sw, sc, sg, iw, ic, cap, contract] = await Promise.all([\\n  tools[\"sangius-physics\"].material_search({ query: \"Water\", limit: 5 }),\\n  tools[\"sangius-physics\"].material_search({ query: \"Copper\", limit: 5 }),\\n  tools[\"sangius-physics\"].material_search({ query: \"Granite\", limit: 5 }),\\n  tools[\"sangius-physics\"].material_inspect({ material_id: \"Water\" }),\\n  tools[\"sangius-physics\""
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input_preview": "{'code': 'const [capSph, capSphRep, contract, searchW, searchC, searchG] = await Promise.all([\\n  tools[\"sangius-physics\"].material_capabilities({ material_id: \"Water\", process: \"sph_fluid_stepping\" }),\\n  tools[\"sangius-physics\"].material_capabilities({ material_id: \"Water\", representation: \"active_sph_patch\" }),\\n  tools[\"sangius-physics\"].physics_get_contract({ subsystem: \"thermal_enthalpy\" }),"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input_preview": "{'code': 'const [exp, pw, pc] = await Promise.all([\\n  tools[\"sangius-physics\"].physics_experiment({ material_id: \"Water\", mass_kg: 1.0, initial_temperature_K: 270, heat_energy_J: 10000 }),\\n  tools[\"sangius-physics\"].material_property_evaluate({ function_id: \"Water.specific_heat_by_phase\", state: { phase: \"Liquid\" } }),\\n  tools[\"sangius-physics\"].material_property_evaluate({ function_id: \"Copper"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input_preview": "{'code': 'const [exp, pw, pc] = await Promise.all([\\n  tools[\"sangius-physics\"].physics_experiment({ material_id: \"Water\", mass_kg: 1.0, initial_temperature_K: 270, heat_energy_J: 10000 }),\\n  tools[\"sangius-physics\"].material_property_evaluate({ material_id: \"Water\", function_id: \"Water.specific_heat_by_phase\", state: { phase: \"Liquid\" } }),\\n  tools[\"sangius-physics\"].material_property_evaluate("
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input_preview": "{'code': 'const [exp, pw, pc] = await Promise.all([\\n  tools[\"sangius-physics\"].physics_experiment({ material_id: \"Water\", mass_kg: 1.0, initial_temperature_K: 270, heat_energy_J: 10000 }),\\n  tools[\"sangius-physics\"].material_property_evaluate({ material_id: \"Water\", function_id: \"Water.specific_heat_by_phase\", state: { phase: \"Liquid\" } }),\\n  tools[\"sangius-physics\"].material_property_evaluate("
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input_preview": "{'code': 'const [issues, evId, evSub, refSearch, refSofa, desc] = await Promise.all([\\n  tools[\"sangius-physics\"].physics_known_issues({ subsystem: \"SPH\" }),\\n  tools[\"sangius-physics\"].physics_evidence({ id: \"SPF-SPH-REFERENCE-1\" }),\\n  tools[\"sangius-physics\"].physics_evidence({ subsystem: \"SPH\", limit: 20 }),\\n  tools[\"sangius-physics\"].physics_reference_search({ query: \"representation\", limit:"
+    },
+    {
+      "tool": "execute",
+      "status": "completed",
+      "input_preview": "{'code': 'const r = await tools[\"sangius-physics\"].material_search({ name: \"Вода пресная\", limit: 5 });\\nreturn { total: r.total, items: r.items?.map(x => ({id:x.id, name:x.name})) };'}"
+    }
+  ],
+  "final_text": "{\"materials\":{\"water_found\":true,\"copper_found\":true,\"granite_found\":true},\"units\":{\"density\":\"kg/m^3\",\"specific_heat_solid\":\"J/(kg*K)\"},\"copper_t_boil_missing\":true,\"water_sph\":{\"availability\":\"BLOCKED\",\"implementation_status\":\"NOT_IMPLEMENTED\",\"blocker_ids\":[\"SPH-PRESSURE-SI-1\",\"SPH-PRESSURE-ENERGY-1\",\"SPH-CFL-INSUFFICIENT\",\"SPH-RESOLUTION-CONSISTENCY-1\"]},\"contract\":{\"subsystem\":\"Thermodynamics / lumped material state\",\"status\":\"CURRENT_CORE_CONTRACT\"},\"experiment\":{\"status\":\"OK\",\"phase\":\"Solid\",\"solid_fraction\":0.990431845,\"temperature_K\":273,\"applied_heat_J\":10000,\"energy_conserved\":true,\"verified\":true,\"oracle_pass\":true},\"properties\":{\"water_cp_liquid\":4217,\"water_cp_liquid_unit\":\"J/(kg*K)\",\"copper_kth\":401,\"copper_kth_unit\":\"W/(m*K)\"},\"snapshot\":{\"checksum\":\"66315524ac452d13\",\"restore_verified\":true,\"restore_replay_verified\":true,\"final_temperature_K\":310.237122,\"step_ledger_status\":\"CONSERVED\"},\"blockers\":[\"SPH-PRESSURE-SI-1\",\"SPH-PRESSURE-ENERGY-1\",\"SPH-CFL-INSUFFICIENT\",\"SPH-RESOLUTION-CONSISTENCY-1\",\"REST-THERMAL-SCOPE\",\"AM-03B\"],\"evidence_ids\":[\"SPF-SPH-REFERENCE-1\"],\"registry\":{\"search_total\":4,\"sofa_status\":\"PROTOTYPED\",\"sofa_license\":\"LGPL-2.1\",\"sofa_code_copied\":false},\"describe\":{\"version\":\"0.1.0\",\"source_commit\":\"de595b56cc575e41d6549271fbfd3178204b9417\"}}",
+  "parsed_final": {
+    "materials": {
+      "water_found": true,
+      "copper_found": true,
+      "granite_found": true
+    },
+    "units": {
+      "density": "kg/m^3",
+      "specific_heat_solid": "J/(kg*K)"
+    },
+    "copper_t_boil_missing": true,
+    "water_sph": {
+      "availability": "BLOCKED",
+      "implementation_status": "NOT_IMPLEMENTED",
+      "blocker_ids": [
+        "SPH-PRESSURE-SI-1",
+        "SPH-PRESSURE-ENERGY-1",
+        "SPH-CFL-INSUFFICIENT",
+        "SPH-RESOLUTION-CONSISTENCY-1"
+      ]
+    },
+    "contract": {
+      "subsystem": "Thermodynamics / lumped material state",
+      "status": "CURRENT_CORE_CONTRACT"
+    },
+    "experiment": {
+      "status": "OK",
+      "phase": "Solid",
+      "solid_fraction": 0.990431845,
+      "temperature_K": 273,
+      "applied_heat_J": 10000,
+      "energy_conserved": true,
+      "verified": true,
+      "oracle_pass": true
+    },
+    "properties": {
+      "water_cp_liquid": 4217,
+      "water_cp_liquid_unit": "J/(kg*K)",
+      "copper_kth": 401,
+      "copper_kth_unit": "W/(m*K)"
+    },
+    "snapshot": {
+      "checksum": "66315524ac452d13",
+      "restore_verified": true,
+      "restore_replay_verified": true,
+      "final_temperature_K": 310.237122,
+      "step_ledger_status": "CONSERVED"
+    },
+    "blockers": [
+      "SPH-PRESSURE-SI-1",
+      "SPH-PRESSURE-ENERGY-1",
+      "SPH-CFL-INSUFFICIENT",
+      "SPH-RESOLUTION-CONSISTENCY-1",
+      "REST-THERMAL-SCOPE",
+      "AM-03B"
+    ],
+    "evidence_ids": [
+      "SPF-SPH-REFERENCE-1"
+    ],
+    "registry": {
+      "search_total": 4,
+      "sofa_status": "PROTOTYPED",
+      "sofa_license": "LGPL-2.1",
+      "sofa_code_copied": false
+    },
+    "describe": {
+      "version": "0.1.0",
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+    }
+  },
+  "errors": [],
+  "raw_transcript": "Evidence/opencode-full-onboarding-session.jsonl",
+  "config_policy": {
+    "project_local_only": true,
+    "global_config_modified": false,
+    "credentials_modified": false,
+    "workspace": "isolated temp git repo; no historical session context"
+  },
+  "checks": {
+    "real_opencode_agent_session": true,
+    "multiple_code_mode_tool_turns": true,
+    "mcp_tools_invoked_from_opencode": true,
+    "final_json_parsed": true,
+    "no_provider_errors": true,
+    "materials_water_copper_granite_found": true,
+    "units_density_mass_volume_and_cp": true,
+    "copper_t_boil_missing_true": true,
+    "water_sph_blocked_with_blocker": true,
+    "contract_thermal_enthalpy": true,
+    "experiment_real_oracle_verified": true,
+    "partial_fusion_solid_fraction_visible": true,
+    "property_evaluations": true,
+    "snapshot_create_restore_replay_verified": true,
+    "blockers_reported": true,
+    "evidence_id_reported": true,
+    "external_registry_researched": true,
+    "describe_version_commit": true
+  },
+  "scope_note": "Independent real OpenCode CLI session using the existing 21-tool SPF MCP server through project-local config; no credentials included; not a GUI session. All values in final JSON come from MCP tool outputs in the recorded transcript."
+}

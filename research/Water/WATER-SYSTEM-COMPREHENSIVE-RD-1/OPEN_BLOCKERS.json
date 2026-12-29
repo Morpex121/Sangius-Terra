@@ -1,0 +1,20 @@
+{
+  "package": "WATER-SYSTEM-COMPREHENSIVE-RD-1",
+  "date": "2026-12-24",
+  "blockers": [
+    {"id": "B-01", "severity": "CRITICAL", "title": "No physically valid solver/BC selected", "detail": "RC-01..RC-04 proven; Gate H requires owner decision between DFSPH/PBF/FLIP/APIC/repair", "evidence": "SOLVER_COMPARISON.md, INTEGRATION_HANDOFF.md"},
+    {"id": "B-02", "severity": "CRITICAL", "title": "UE/RHI/GPU slot not available by task constraints", "detail": "No compilation/UE/Monolith/GPU runs allowed in this R&D; all UE evidence is historical only", "evidence": "SPEC.md forbidden list"},
+    {"id": "B-03", "severity": "HIGH", "title": "Free-surface tensile instability", "detail": "RC-01; D1/D10 CPU + historical UE REST known-red", "evidence": "raw/results_raw.json D1, D10"},
+    {"id": "B-04", "severity": "HIGH", "title": "Non-variational pressure law", "detail": "RC-02; D3 power defect 2.0008 W vs 0.0", "evidence": "raw/results_raw.json D3"},
+    {"id": "B-05", "severity": "HIGH", "title": "EOS stiffness vs deep water", "detail": "RC-03; Tait error 28.9% at 1 m, 74.9% at 10 m with B=2000", "evidence": "raw/results_raw.json D1"},
+    {"id": "B-06", "severity": "HIGH", "title": "CFL not sufficient", "detail": "RC-04; HMax/stale extrema; historical UE ratios up to 6.207", "evidence": "docs/SPH-PRESSURE-SI-1.md, D1"},
+    {"id": "B-07", "severity": "HIGH", "title": "Merge/Split/Coarsen support & energy mismatch", "detail": "RC-05; D7 rho 502/P -1984 Pa; block coarsen -27% rho", "evidence": "raw/results_raw.json D7"},
+    {"id": "B-08", "severity": "HIGH", "title": "No boundary particles / rigid body coupling", "detail": "RC-06/RC-07; D4/D5; Archimedes NOT_REACHABLE", "evidence": "raw/results_raw.json D4, D5"},
+    {"id": "B-09", "severity": "HIGH", "title": "Property authority split (MakeWaterProfile vs CSV)", "detail": "RC-08; 16016 J/kg fusion, 90080 J/kg vaporization, 127 J/kgK cp_solid", "evidence": "raw/results_raw.json D8, materials.csv:3400"},
+    {"id": "B-10", "severity": "HIGH", "title": "Production/AM disconnect (no WMS water provider, no ARS/SAR bridges)", "detail": "RC-12; FCore::Step never called in production", "evidence": "CURRENT_WATER_AUDIT.md, docs/AM-SPH-INTEGRATION-PREFLIGHT-1/REPORT.md"},
+    {"id": "B-11", "severity": "MEDIUM", "title": "No SPH surface reconstruction", "detail": "RC-11; D10 volume error +17.3% and iso sensitivity; splashsurf algorithm candidate", "evidence": "SURFACE_RECONSTRUCTION.md"},
+    {"id": "B-12", "severity": "MEDIUM", "title": "No input finite/parameter validation", "detail": "RC-10; D12 NaN propagation, dt<0, r=0, g=inf", "evidence": "raw/results_raw.json D12"},
+    {"id": "B-13", "severity": "MEDIUM", "title": "PBF/PCISPH lab ports unverified", "detail": "PBF lab unstable, PCISPH prototype; do not use as algorithm evidence", "evidence": "CHANGELOG v1.2, raw/results_raw.json D2"},
+    {"id": "B-14", "severity": "MEDIUM", "title": "Independent review pending", "detail": "REVIEW_PENDING; fresh UE tests and GPU measurements not done", "evidence": "ACCEPTANCE_MATRIX.json"}
+  ]
+}

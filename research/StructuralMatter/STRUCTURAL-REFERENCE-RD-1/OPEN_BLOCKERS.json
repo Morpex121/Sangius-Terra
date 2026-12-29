@@ -1,0 +1,36 @@
+{
+  "package": "STRUCTURAL-REFERENCE-RD-1",
+  "status": "REVIEW_PENDING",
+  "open_blockers": [
+    {
+      "id": "REVIEW-1",
+      "severity": "blocker",
+      "text": "Independent read-only review of frozen candidate not available/performed; REVIEW_PENDING; no self-acceptance",
+      "evidence": "ACCEPTANCE_MATRIX.json gates.E"
+    },
+    {
+      "id": "E3-OBJECTIVITY",
+      "severity": "research_fail",
+      "text": "No objective Gc(dx) demonstrated: LAT stops at truss mechanism; FEM V1 stops at limit point/snap; partial G_f/Gc LAT 0.683/0.767/0.812, FEM 0.546/0.387/0.334; no post-hoc normalization",
+      "evidence": "results/raw/E3_fracture_gc.json"
+    },
+    {
+      "id": "MODEL-LIMITS",
+      "severity": "limitation",
+      "text": "Axial truss/lattice/PD bond-based fixed nu=1/3 and mechanisms/boundary effects; local scalar FEM damage not regularized for arbitrary materials; voxel connectivity topological only",
+      "evidence": "INTEGRATION_HANDOFF.md"
+    },
+    {
+      "id": "UE-LEASE",
+      "severity": "blocked",
+      "text": "UE/UBT/Editor/Monolith/GPU/RHI NOT_RUN (no lease); no engine timing/integration claims",
+      "evidence": "SPEC.md; results/raw/E7_cost_scaling.json"
+    },
+    {
+      "id": "CONTRACTS",
+      "severity": "blocked",
+      "text": "SMS contract not ratified; WMS structural provider absent (TT5 Copper only); SPF runtime link absent; PROPERTY_SOURCE_SPLIT open; production SPH stepping OFF",
+      "evidence": "INTEGRATION_HANDOFF.md; Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/DEPENDENCY-MAP.json"
+    }
+  ]
+}

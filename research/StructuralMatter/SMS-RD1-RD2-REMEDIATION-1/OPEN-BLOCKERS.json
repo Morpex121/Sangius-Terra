@@ -1,0 +1,70 @@
+{
+ "schema": "sms-rd1-rd2-remediation.open-blockers.v1",
+ "base_rd2_manifest": "cd4ef79000e6faf0c218873d0d374866a318cf06",
+ "status": "OPEN",
+ "blockers": [
+  {
+   "id": "SM-REM-B1",
+   "gate": "B",
+   "status": "FAIL/NOT_REACHED",
+   "title": "Objective fracture goal remains FAIL; PD primary through-crack NOT_REACHED at strain 0.035",
+   "gap": "PD R G_f_total (secondary budget) 500.4/450.0/443.0 kJ/m2 spread 12.4% mean +54.8%, topology stop raised NOT_REACHED before through-crack; new exact FEM h-series G_f 457.9/440.1/399.2 kJ/m2 spread 13.6% mean +44.1%; goal <=10% spread and <=10% mean dev not met. Old RD2 FAIL retained. No green substitution.",
+   "evidence": "results/B_physical.json; REPORT.md",
+   "next_step": "Horizon/cohesive/phase-field law calibrated on peak+G_f with holdout; do not tune per mesh."
+  },
+  {
+   "id": "SM-REM-B2",
+   "gate": "C",
+   "status": "FAIL",
+   "title": "State-based linear PD affine patch fails (u 14.7%, own virial sxx/Eeps 0.9445)",
+   "gap": "Own-virial stress and independent force/rigid checks added; affine patch remains 14.7% displacement error and 5.5% stress deficit; surface correction not implemented.",
+   "evidence": "results/C_state_based.json",
+   "next_step": "Implement state-based surface correction/mixed formulation and rerun affine patch, reactions, rigid motion, force balance."
+  },
+  {
+   "id": "SM-REM-B3",
+   "gate": "C",
+   "status": "ACKNOWLEDGED_SCOPE",
+   "title": "Cavity localization PASS is load/sample scoped; orientation rot30 no damage in 1.6 ms",
+   "gap": "Hole first5 at hole boundary for 200/300/350 MPa and 0.4x0.4 dx=.02 geometry at 300 MPa; no-hole control 0 breaks at 300 MPa but 36 at 350 MPa; rotated 30deg lattice had 0 breaks in 1.6 ms (NOT_REACHED scope).",
+   "evidence": "results/C_load_sweep.json",
+   "next_step": "Sweep orientation/size/load with declared margin; do not claim universal cavity PASS."
+  },
+  {
+   "id": "SM-REM-B4",
+   "gate": "D/E/F",
+   "status": "BLOCKED",
+   "title": "Ghost dynamics, 2D hybrid crack crossing, AM/SPH phase bridge remain blocked",
+   "gap": "Dynamic ghost not implemented; 1D hybrid elastic FEM side cannot crack; canonical water/phase contract and PROPERTY_SOURCE_SPLIT unresolved.",
+   "evidence": "results/summary.json; results/F_contracts.json",
+   "next_step": "Separate gates/owner contract decisions; no runtime claims."
+  },
+  {
+   "id": "SM-REM-B5",
+   "gate": "D",
+   "status": "OPEN",
+   "title": "Adaptive exact history remains O(N) in worst case; observed errors not a priori bounds",
+   "gap": "Compact history cuts serialized bytes for sparse history (ratio 0.536 at N=64, 0.183 at N=256, 0.0505 at N=1024) but exact per-member IDs/broken/dense damage/plastic remain O(N); reconstruction errors are post-hoc observed_error_* across 3 seeds, not a priori pointwise bounds; resident saving at N=64 modest (~72.2 KB full vs 64.4 KB compact).",
+   "evidence": "results/D_adaptive.json",
+   "next_step": "External storage/compression prototypes if memory budget requires; keep crack information; never claim lossless arbitrary microstate."
+  },
+  {
+   "id": "SM-REM-B6",
+   "gate": "G",
+   "status": "BLOCKED/NOT_RUN",
+   "title": "UE/UBT/Editor/Monolith/GPU/RHI/lease NOT_RUN; RD-3 not accepted",
+   "gap": "CPU-only remediation; no UE lease/GPU; RD-3 only read-only impact map (observed head 51b708d0), not edited and not accepted.",
+   "evidence": "RD3-IMPACT.md; results/environment.json",
+   "next_step": "Separate lease gate and fresh independent review of exact SHAs; RD-3 executor must port consciously and re-test at its exact SHA."
+  },
+  {
+   "id": "SM-REM-B7",
+   "gate": "all",
+   "status": "REVIEW_PENDING",
+   "title": "Independent read-only review of remediation content/manifest SHA not performed",
+   "gap": "This package is REMEDIATION_CANDIDATE_LOCAL; no self INDEPENDENT_ACCEPTED. Fresh independent review required.",
+   "evidence": "REPORT.md; manifest.json (manifest commit SHA reported externally)",
+   "next_step": "Assign fresh independent read-only reviewer; do not accept older review."
+  }
+ ]
+}

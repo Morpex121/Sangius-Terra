@@ -1,0 +1,79 @@
+{
+  "checks": [
+    {
+      "detail": 196.20000000000002,
+      "name": "archimedes_fully_submerged",
+      "ok": true
+    },
+    {
+      "detail": 0.5,
+      "name": "floating_fraction",
+      "ok": true
+    },
+    {
+      "detail": 98.10000000000001,
+      "name": "equilibrium_force_equals_weight",
+      "ok": true
+    },
+    {
+      "detail": [
+        0.0,
+        0.0,
+        -98.10000000000001
+      ],
+      "name": "fluid_reaction_opposite",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "body_fluid_momentum_conserved",
+      "ok": true
+    },
+    {
+      "detail": 0.9810000000000001,
+      "name": "moving_boundary_work",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "angular_momentum_conserved",
+      "ok": true
+    }
+  ],
+  "id": "E05",
+  "inputs": {
+    "V": 0.02,
+    "g": 9.81,
+    "m": 10.0,
+    "rho": 1000.0
+  },
+  "mutations_observed": [],
+  "name": "Buoyancy C8 analytic Archimedes and two-way ledger",
+  "oracle": {
+    "F_buoy": "rho*g*V",
+    "fraction": "m/(rho*V)",
+    "hydro": "NOT_RUN",
+    "work": "F*dz"
+  },
+  "outputs": {
+    "buoyancy": {
+      "F_buoy_N": 196.20000000000002,
+      "F_equilibrium_N": 98.10000000000001,
+      "displaced_volume_m3": 0.01,
+      "submerged_fraction": 0.5,
+      "weight_N": 98.10000000000001
+    },
+    "hydro_reason": "No DFSPH/rigid two-way solver in CPU harness; only analytic Archimedes scoped geometry.",
+    "hydro_status": "NOT_RUN",
+    "reaction": [
+      0.0,
+      0.0,
+      -98.10000000000001
+    ],
+    "work_J": 0.9810000000000001
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:buoyancy_box",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

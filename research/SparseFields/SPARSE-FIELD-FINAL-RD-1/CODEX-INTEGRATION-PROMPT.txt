@@ -1,0 +1,58 @@
+CODEX INTEGRATION PROMPT — Adaptive Matter / TerraLab R&D cycle handoff
+Base repository: C:\Users\Hasee\Desktop\projekt\Game (master base edf378e7f6949f5e3a51b5ea863ffaf34461367d)
+Read first: AGENTS.md, CANON.md §15 + relevant rules, NEXT.md, STATUS.md, and:
+  Game/docs/R&D/SPARSE-FIELD-FINAL-RD-1/FINAL-RD-INTEGRATION-HANDOFF.md (authoritative order/table)
+  Game/docs/R&D/SPARSE-FIELD-FINAL-RD-1/INTEGRATION-HANDOFF.md
+  Game/docs/R&D/SPARSE-FIELD-FINAL-RD-1/OPEN-BLOCKERS.json
+  Game/docs/R&D/SIMULATION-OPTIMIZATION-RD-2/INTEGRATION-HANDOFF.md (commit ab4f3497)
+  Game/docs/R&D/ADAPTIVE-TIME-CROSS-SYSTEM-RD-1/INTEGRATION-HANDOFF.md (commit 1ea59078)
+Do NOT treat any RD package or this prompt as production acceptance or as permission to edit protected files. Work in your own branch/worktree; do not merge/push; do not disturb other agents; do not delete foreign files/worktrees/git objects; do not run UE/UBT/GPU without an agreed lease and quiet resources. Keep production Game/Source unchanged unless a task below is explicitly approved by the owner.
+
+MISSION
+Integrate only evidence-backed, owner-approved minimal steps in the following order. Do not require one commit for all steps; each step needs its own gate/evidence/rollback. If a dependency/target is absent or HEAD moved, stop and report the conflict instead of guessing. No new R&D packages; put remaining questions in backlog/OPEN-BLOCKERS.
+
+STEP 0 — PREFLIGHT (read-only)
+- Record actual HEAD, branch, git status, disk free, worktree ownership, baseline UE build/test status, and independent-review availability.
+- Verify current symbols/hashes against FINAL-RD-INTEGRATION-HANDOFF table; if master has moved, re-pin and report conflicts.
+- Confirm known-red baseline (Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep, Game.Water.SphSleepFullPath) and existing gate statuses.
+- Status starts: CPU RD PASS_WITH_CONDITIONS; UE NOT_RUN; GPU/RHI NOT_RUN; production PARTIAL; independent review BLOCKED_REVIEW.
+
+STEP 1 — EXACT REMAINDER IN EXISTING ACCUMULATORS (smallest candidate; owner approval required for protected files)
+- Target only after approval: Runes/RunePhysicsWorldSubsystem.cpp (FixedAccumulator, RadiationElapsed), Runes/RunePhysicsComponent.cpp (MediumThermalAccum), Runes/RuneWindSubsystem.cpp (FireSpreadAccumulator), Terrain/StTerrainLabGameMode.cpp (FocusAccumulatorSeconds).
+- Reuse Runes/RunePhysicsStepTime.h RunePhysicsStepTime::FLedger; preserve DroppedSteps/backlog overload policy and intentional reset semantics; do NOT silently cancel overload policy or hide lost time; add explicit telemetry/counters.
+- Rollback: revert arithmetic/flag; no serialized state change.
+- Acceptance: exact Game.Runes.Physics.StepTime.ExactPartition, TimeRatePairClock, Game.Runes.SimLodTiers/SimLodBudget/SimLodBudgetRaised, Game.SimLoad.Gov* (12), relevant terrain tests; new exact-remainder unit + mutation control (lost remainder detected); fixed-schedule determinism hashes unless owner reviews changes. No known-red NEW.
+
+STEP 2 — SPH C1+C2 (flag default OFF), C3 only with cap/fallback
+- Follow RD-2 INTEGRATION-HANDOFF: WaterSphNeighbors.h/WaterSphCore.h/.cpp/WaterSphNeighborCost.cpp/WaterSphNeighborTests.cpp; keep FNeighborGrid golden path for Probe.Trace/Count and preserve pair trace semantics; explicitly decide/review SubstepRebuild Builds expectation (do not silently weaken tests).
+- C1+C2: one grid build per unchanged state, CSR cell rows, symmetric half-pairs, bitwise parity. C3: skin list with memory cap (~1,048,576 entries/~8 MB) and dense/thrash fallback to C2. Default NeighborMode=0; owner decides on-switch only after tests.
+- Do NOT enable production SPH stepping, do NOT change CFL/EOS/REST/neighbor physics; known-red REST baseline no NEW.
+- Acceptance: Mode 0/1/2 bitwise parity matrix (variable radii, mixed tiers, gravity=0 signed zero, 120-frame merge/split/wake, dense worst case, mutable input, radius change), existing Game.Water.*, FrameCost/LayoutCost UE benchmarks; rollback one enum switch.
+
+STEP 3 — BOUNDED QUEUE / GENERATION / SNAPSHOT EVENT TAIL (only with real approved target)
+- No new global manager/scheduler. If a target is approved, reuse existing ZoneState/ZoneDisk/WMS contract (checksum/version/SchemaVersion/fence/generation); include pending events, time remainder, pending flux in snapshot or explicitly reject unsupported snapshot.
+- Conditions from E8/E9/E12: additive-only coalescing exact; overflow backpressure/deferred ledger no silent loss; bounded caps; aging cost measured; missing pending/event-tail/remainder, stale generation, alias, version/checksum mutations rejected.
+- Rollback feature flag; version bump for any snapshot format change. No production migration claim from RD-1/RD-Final prototypes alone.
+
+STEP 4 — CONDITIONAL MULTIRATE / SLEEP-WAKE AFTER UE PROFILE
+- Only after target-laptop UE profile and owner approval. Use passing RD-1 regimes only: E1/E4/E5/E6/E9 gains, exact ticks/remainder/pending flux/wake/chunk boundaries; default-off flag; hysteresis + fallback. Do NOT adopt E3 wave energy FAIL, E2 adaptive small-N negative, E10 churn without fallback, or aging overhead without budget.
+- Fallback overhead <=10% adverse required; scheduler cost measured separately; no production SPH stepping/CFL/EOS/REST changes.
+
+STEP 5 — SPARSE FIELDS / ADAPTIVE RESOLUTION / ELLIPTIC SOLVER (only if real target exists)
+- Currently NO production general field/AMR/elliptic target on master (RuneRoomSparseVoxel is fracture geometry; FieldResolution is unwired coverage math; RuneFieldChaos is a point force callback). Do not add a new subsystem just for this RD.
+- If a real target appears: start low-fill sparse tiled blocks with dense crossover/fallback and memory cap (measured gain at 4/64 blocks 3.0x and 3.5 vs16.07 B/cell; full fill 0.197x slower; crossover >6-25% fill); conservative restriction/prolongation with closure check; CG SPD only with residual AND solution error checked, Neumann compatibility/nullspace, variable-k harmonic; MG/MGPCG only if wall-time gain proven (at N=63 MGPCG iterations -47% but wall slower). No OpenVDB/NanoVDB/PETSc/HYPRE dependency; no GPU/RHI code from estimates (NOT_RUN).
+- Rollback: remove flag/prototype path; production unaffected.
+
+STEP 6 — PRIOR MATTER/WORLD/OTHER CONTRACTS BY DEPENDENCY; SMS NO
+- Integrate only owner-approved existing contracts in dependency order; SIM-LOAD/ZoneDisk/ThermalPropagation already implemented — do not rewrite. MatterInteraction/WorldSim/ARS/WMS/SAR/SPF remain RD_ONLY/DEFER unless separate approval + production seam/profile; no new manager.
+- SMS continuum NOT to be integrated until fracture/affine/thermal blockers are resolved (G_f spread 12.8-50%, affine 14.7% fail, hybrid crack growth BLOCKED). E8/E12 phase/chem surrogates are NOT SMS evidence.
+
+STEP 7 — JOINT UE TERRALAB VALIDATION (NOT_RUN now)
+- Win64 Dev build, automation suite, real RHI profile on RTX 3060 Laptop 6GB, save/load/reset/replay, long run, combined processes, overload degradation; record p50/p95/p99, peak VRAM; no new known-red. Independent read-only review of exact final SHA required (BLOCKED_REVIEW until available). Do not claim these done until actually run.
+
+DO NOT INTEGRATE
+- New central manager/parallel engine; production SPH stepping/CFL/EOS/REST/neighbor physics; SMS continuum/surrogates as SMS proof; 44-rune canon/magic equation changes; OpenVDB/NanoVDB/PETSc/HYPRE/GPL code copies; GPU/RHI code from byte estimates; RefreshContacts/SimLoadGovernor/MatterInteraction CVG without UE profile; ARS/WMS/SAR/SPF replacements; automatic sparse fallback without occupancy/memory policy; E3 energy/E2 adaptive small-N/E10 churn-without-fallback failing modes.
+
+ACCEPTANCE / REPORTING
+- For every step: exact files/symbols, commit SHA, flag, rollback, baseline vs after metrics, tests/run-ids/logs, physics invariants (conservation <=1e-10 for closed tests; bitwise only where contract; determinism/replay), no weakened tests, no new known-red, disk/package budget, review status.
+- Keep remaining issues in OPEN-BLOCKERS/backlog; do not create new R&D packages for completeness. Honest NOT_RUN/BLOCKED/PARTIAL is required; self-check is not independent review.

@@ -1,0 +1,180 @@
+{
+ "C5a_headon_restitution": {
+  "id": "C5a_headon_restitution",
+  "status": "PASS",
+  "measured": {
+   "momentum_before": [
+    7.0,
+    0.0
+   ],
+   "momentum_after": [
+    7.0,
+    0.0
+   ],
+   "momentum_rel_err": 0.0,
+   "vrel_ratio": -0.7999999999999999,
+   "e": 0.8,
+   "dKE_measured_J": -7.680000000000003,
+   "dKE_analytic_J": -7.680000000000003,
+   "dKE_rel_err": 0.0,
+   "e1_dKE_J": -3.552713678800501e-15,
+   "e0_vrel_after": 4.440892098500626e-16,
+   "e0_dissipated_J": 21.333333333333332,
+   "t_toi_s": 0.225
+  },
+  "tolerance": {
+   "momentum_rel": 1e-12,
+   "vrel": 1e-09,
+   "dKE_rel": 1e-09
+  },
+  "oracle": "head-on restitution: impulse formulas, momentum conservation, dKE=-0.5*mu*(1-e^2)*vrel^2",
+  "params": {},
+  "evidence": ""
+ },
+ "C5b_angular_friction": {
+  "id": "C5b_angular_friction",
+  "status": "PASS",
+  "measured": {
+   "final_vx": 1.3333333333333373,
+   "final_omega": -13.333333333333371,
+   "contact_point_velocity": 0.0,
+   "L_balance_error": -9.575673587391975e-16,
+   "energy_balance_error": 0.0,
+   "dissipated_J": 0.6666666666666587,
+   "KE_initial_J": 2.0,
+   "KE_final_J": 1.3333333333333413
+  },
+  "tolerance": {
+   "omega>0": true,
+   "L_balance": 1e-06,
+   "energy_balance": 1e-06
+  },
+  "oracle": "Coulomb friction impulse creates spin; L change equals floor angular impulse; friction dissipates",
+  "params": {},
+  "evidence": ""
+ },
+ "C5c_fall_bounce_recontact": {
+  "id": "C5c_fall_bounce_recontact",
+  "status": "PASS",
+  "measured": {
+   "n_contacts": 9,
+   "contacts": [
+    {
+     "t": 0.4515236409857302,
+     "v_before": -4.429446918070026,
+     "v_after": 2.6576681508420155,
+     "Jn": 7.087115068912041,
+     "Jt": 0.0,
+     "dKE": -6.278400000000016,
+     "x": 0.0,
+     "w": 0.0
+    },
+    {
+     "t": 0.9933520101686054,
+     "v_before": -2.6576681508420155,
+     "v_after": 1.5946008905052091,
+     "Jn": 4.252269041347225,
+     "Jt": 0.0,
+     "dKE": -2.2602240000000062,
+     "x": 0.0,
+     "w": 0.0
+    },
+    {
+     "t": 1.318449031678331,
+     "v_before": -1.5946008905052091,
+     "v_after": 0.9567605343031255,
+     "Jn": 2.5513614248083347,
+     "Jt": 0.0,
+     "dKE": -0.8136806400000018,
+     "x": 0.0,
+     "w": 0.0
+    },
+    {
+     "t": 1.5135072445841664,
+     "v_before": -0.9567605343031258,
+     "v_after": 0.5740563205818755,
+     "Jn": 1.5308168548850014,
+     "Jt": 0.0,
+     "dKE": -0.29292503040000084,
+     "x": 0.0,
+     "w": 0.0
+    },
+    {
+     "t": 1.6305421723276676,
+     "v_before": -0.5740563205818755,
+     "v_after": 0.3444337923491253,
+     "Jn": 0.9184901129310008,
+     "Jt": 0.0,
+     "dKE": -0.10545301094400034,
+     "x": 0.0,
+     "w": 0.0
+    }
+   ],
+   "bounce_heights_m": [
+    0.3600000000000009,
+    0.1296000000000003,
+    0.04665600000000011,
+    0.016796160000000053,
+    0.006046617600000018,
+    0.0021767823360000047,
+    0.0007836416409600036,
+    0.00028211099074560255,
+    0.0
+   ],
+   "expected_first_height_m": 0.36,
+   "max_penetration_m": 0.0,
+   "E0_J": 9.81,
+   "E_final_J": 0.0,
+   "dissipated_J": 9.810000000000025,
+   "energy_closure_rel": 2.5350658258515295e-15
+  },
+  "tolerance": {
+   "n_contacts>=3": true,
+   "first_bounce_rel": 0.01,
+   "penetration": 1e-09,
+   "energy_closure_rel": 0.001
+  },
+  "oracle": "swept floor contact in each dt, restitution e=0.6, no penetration, recontact",
+  "params": {},
+  "evidence": ""
+ },
+ "C5d_highspeed_TOI": {
+  "id": "C5d_highspeed_TOI",
+  "status": "PASS",
+  "measured": {
+   "t_toi_analytic": 0.00099,
+   "swept_hit": true,
+   "swept_collided": true,
+   "x_swept_end": -14.686666666666666,
+   "v_after": -1000.0,
+   "x_naive_end": 16.666666666666668,
+   "naive_collided": false,
+   "naive_tunneled": true,
+   "crossing_in_interval": true
+  },
+  "tolerance": {
+   "swept_hit": true,
+   "naive_tunneled_negative_control": true,
+   "t_toi_rel": 1e-09
+  },
+  "oracle": "swept TOI=(wall_x-r-x0)/v; naive x+=v*dt tunnels through 2 cm wall at 1000 m/s",
+  "params": {},
+  "evidence": ""
+ },
+ "C5e_impulse_energy_identity": {
+  "id": "C5e_impulse_energy_identity",
+  "status": "PASS",
+  "measured": {
+   "max_rel_err": 8.715580137200904e-15,
+   "zero_speed_rel_err": 0.0,
+   "n": 50
+  },
+  "tolerance": {
+   "rel": 1e-12,
+   "zero_speed_rel": 1e-15
+  },
+  "oracle": "m/2(|v+dv|^2-|v|^2)=m v.dv + m/2|dv|^2; zero velocity -> no energy",
+  "params": {},
+  "evidence": ""
+ }
+}

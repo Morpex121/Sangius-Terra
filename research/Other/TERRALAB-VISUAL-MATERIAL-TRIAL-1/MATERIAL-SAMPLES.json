@@ -1,0 +1,648 @@
+{
+  "trial": "TERRALAB-VISUAL-MATERIAL-TRIAL-1",
+  "render_mode": "BLENDER_APPROXIMATION",
+  "ue_real_pie_render": "NOT RUN (foreign UnrealEditor Game-Playable on shared GPU; Monolith port 9316 occupied by foreign editor; our own headless UnrealEditor-Cmd asset dump was used for source verification only)",
+  "owner_source_verification": {
+    "mode": "REAL_UE_HEADLESS_ASSET_DUMP",
+    "engine": "UnrealEditor-Cmd.exe 5.8.4-58902052+++UE5+Release-5.8",
+    "command": "UnrealEditor-Cmd.exe Game-Tree1B/Game/Game.uproject -run=pythonscript -script=scripts/dump_material_trial_assets.py -nullrhi -unattended -nosplash",
+    "dump": "material_ue_dump.json",
+    "log": "ue_dump.log",
+    "verified": "asset existence/class/parent/params/param names; all M_ST masters have texture_names=[] (texture-free); MI_ST_* texture overrides unresolved/unused"
+  },
+  "approximation_notes": [
+    "Blender Cycles AgX, not UE D3D12 SM6; UE cel post-process / selective outline / Lumen / GI from TerraLab not included.",
+    "Grove family HLSL formulas evaluated into linear vertex colors with the exact hash/value-noise algebra (float64) and linear owner parameters; materials use Principled+additive Emission(fill) approximation.",
+    "M_ST_Master family is flat linear Tint + Metallic + Roughness (texture-free verified in UE).",
+    "Local coordinate frames for tree Wood parts are approximated in tree-base space instead of PMC mass-centroid space; background ground/plinth are scene-only.",
+    "TREE-1B tree geometry uses approximated MakeTreeCompound wood shapes and exact TREE-1B VariantB rosette mesh overlay placement; not a production UE render."
+  ],
+  "samples": [
+    {
+      "family": "trees",
+      "sample": "Acacia tree (WoodId=Acacia, H=535 cm)",
+      "material_id": "Acacia",
+      "physical_sources": [
+        {
+          "material_id": "Acacia",
+          "name": "Акация",
+          "category": "Wood",
+          "physical_type": "Wood",
+          "density_kgm3": 850.0,
+          "t_melt_K": 595.0,
+          "t_boil_K": 0.0,
+          "porosity": 0.433,
+          "flammable": true,
+          "data_asset": "/Game/SangiusTerra/Data/Materials/Wood/Acacia"
+        },
+        {
+          "material_id": "Leafcrown",
+          "name": "Венценос",
+          "category": "Wood",
+          "physical_type": "Wood",
+          "density_kgm3": 597.0,
+          "t_melt_K": 565.0,
+          "t_boil_K": 0.0,
+          "porosity": 0.602,
+          "flammable": true,
+          "data_asset": "/Game/SangiusTerra/Data/Materials/Wood/Leafcrown"
+        }
+      ],
+      "render_asset": {
+        "asset": "/Game/SangiusTerra/Materials/Visuals/MI_ST_Acacia",
+        "parent": "M_ST_GroveBark",
+        "scalars": {
+          "Roughness": 0.6200000047683716,
+          "Metallic": 0.0,
+          "UVScale": 0.9971000552177429,
+          "NormalStrength": 0.9360311627388,
+          "EmissiveStrength": 0.0,
+          "Opacity": 0.0,
+          "CutSurface": 0.0,
+          "Damage": 0.0,
+          "Oxidation": 0.0
+        },
+        "vectors": {
+          "Tint": [
+            0.048,
+            0.031,
+            0.021,
+            1.0
+          ],
+          "Accent": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "EmissiveColor": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "texture_parameter_values": [
+          [
+            "BaseColorTexture",
+            null
+          ],
+          [
+            "NormalTexture",
+            null
+          ]
+        ],
+        "texture_names_on_parent": "[]",
+        "two_sided": false
+      },
+      "binding": "Production SpawnProceduralTree -> MakeTreeCompound(WoodId=Acacia, CrownId=Leafcrown) -> per-part UMaterialVisualResolver::GetVisualMaterial; trunk+limbs=MI_ST_Acacia (M_ST_GroveBark), crown sections hidden by TREE-1B overlay -> 6 rosette components using MI_ST_Leafcrown (M_ST_GroveCanopy)",
+      "object": "Acacia wood (5.35 m), 6 TREE-1B rosette crown clusters (VariantB_LeafRosettes mesh from TREE-1B blend)",
+      "render_mode": "BLENDER_APPROXIMATION",
+      "experiment_overrides": null,
+      "images": [
+        "renders/baseline/01_trees_pair_baseline.png",
+        "renders/experiment/01_trees_pair_experiment.png",
+        "renders/baseline/02_acacia_close_baseline.png",
+        "renders/experiment/02_acacia_close_experiment.png"
+      ],
+      "notes": "Bark procedural shader (GroveBark) reads as dark, stylized trunk and matches crown; crown material unchanged in baseline/experiment except shared Leafcrown copy override."
+    },
+    {
+      "family": "trees",
+      "sample": "Alder tree (WoodId=Alder, H=670 cm)",
+      "material_id": "Alder",
+      "physical_sources": [
+        {
+          "material_id": "Alder",
+          "name": "Ольха",
+          "category": "Wood",
+          "physical_type": "Wood",
+          "density_kgm3": 441.0,
+          "t_melt_K": 540.0,
+          "t_boil_K": 0.0,
+          "porosity": 0.706,
+          "flammable": true,
+          "data_asset": "/Game/SangiusTerra/Data/Materials/Wood/Alder"
+        },
+        {
+          "material_id": "Leafcrown",
+          "name": "Венценос",
+          "category": "Wood",
+          "physical_type": "Wood",
+          "density_kgm3": 597.0,
+          "t_melt_K": 565.0,
+          "t_boil_K": 0.0,
+          "porosity": 0.602,
+          "flammable": true,
+          "data_asset": "/Game/SangiusTerra/Data/Materials/Wood/Leafcrown"
+        }
+      ],
+      "render_asset": {
+        "asset": "/Game/SangiusTerra/Materials/Visuals/MI_ST_Alder",
+        "parent": "M_ST_Master",
+        "scalars": {
+          "Roughness": 0.8023685812950134,
+          "Metallic": 0.0,
+          "UVScale": 0.9470062255859375,
+          "NormalStrength": 0.903877317905426,
+          "EmissiveStrength": 0.0,
+          "Opacity": 0.0,
+          "CutSurface": 0.0,
+          "Damage": 0.0,
+          "Oxidation": 0.0
+        },
+        "vectors": {
+          "Tint": [
+            0.42615,
+            0.27995,
+            0.2068,
+            1.0
+          ],
+          "Accent": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "EmissiveColor": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "texture_parameter_values": [
+          [
+            "BaseColorTexture",
+            null
+          ],
+          [
+            "NormalTexture",
+            null
+          ]
+        ],
+        "texture_names_on_parent": "[]",
+        "two_sided": false
+      },
+      "binding": "Same production path SpawnProceduralTree with catalog WoodId=Alder; CrownId still resolves to Leafcrown (hardcoded first candidate in SpawnProceduralTree) -> both crown sections and TREE-1B overlay use MI_ST_Leafcrown",
+      "object": "Alder wood (6.70 m), 6 TREE-1B rosette crown clusters",
+      "render_mode": "BLENDER_APPROXIMATION",
+      "experiment_overrides": {
+        "Tint": [
+          0.052,
+          0.036,
+          0.026
+        ],
+        "Roughness": 0.66,
+        "Metallic": 0.0
+      },
+      "images": [
+        "renders/baseline/01_trees_pair_baseline.png",
+        "renders/experiment/01_trees_pair_experiment.png",
+        "renders/baseline/03_alder_close_baseline.png",
+        "renders/experiment/03_alder_close_experiment.png"
+      ],
+      "notes": "Key mismatch discovered: MI_ST_Alder is generic M_ST_Master flat warm-brown Tint 0.426/0.280/0.207, Roughness 0.802, no bark shader; darker copy override harmonizes with Acacia but cannot add procedural bark (M_ST_Master has no bark pattern)."
+    },
+    {
+      "family": "trees",
+      "sample": "Shared crown material (both trees)",
+      "material_id": "Leafcrown",
+      "physical_sources": [
+        {
+          "material_id": "Leafcrown",
+          "name": "Венценос",
+          "category": "Wood",
+          "physical_type": "Wood",
+          "density_kgm3": 597.0,
+          "t_melt_K": 565.0,
+          "t_boil_K": 0.0,
+          "porosity": 0.602,
+          "flammable": true,
+          "data_asset": "/Game/SangiusTerra/Data/Materials/Wood/Leafcrown"
+        }
+      ],
+      "render_asset": {
+        "asset": "/Game/SangiusTerra/Materials/Visuals/MI_ST_Leafcrown",
+        "parent": "M_ST_GroveCanopy",
+        "scalars": {
+          "Roughness": 0.7400000095367432,
+          "Metallic": 0.0,
+          "UVScale": 0.946154773235321,
+          "NormalStrength": 0.9779324531555176,
+          "EmissiveStrength": 0.0,
+          "Opacity": 0.0,
+          "CutSurface": 0.0,
+          "Damage": 0.0,
+          "Oxidation": 0.0
+        },
+        "vectors": {
+          "Tint": [
+            0.032,
+            0.078,
+            0.026,
+            1.0
+          ],
+          "Accent": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "EmissiveColor": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "texture_parameter_values": [
+          [
+            "BaseColorTexture",
+            null
+          ],
+          [
+            "NormalTexture",
+            null
+          ]
+        ],
+        "texture_names_on_parent": "[]",
+        "two_sided": true
+      },
+      "binding": "CrownId chosen by SpawnProceduralTree (Leafcrown first, else Basaltpine); TREE-1B overlay uses MI_ST_Leafcrown",
+      "object": "rosette leaf cards (both trees)",
+      "render_mode": "BLENDER_APPROXIMATION",
+      "experiment_overrides": {
+        "Tint": [
+          0.04,
+          0.092,
+          0.034
+        ],
+        "Roughness": 0.7,
+        "Metallic": 0.0
+      },
+      "images": [
+        "renders/baseline/02_acacia_close_baseline.png",
+        "renders/experiment/02_acacia_close_experiment.png",
+        "renders/baseline/03_alder_close_baseline.png",
+        "renders/experiment/03_alder_close_experiment.png"
+      ],
+      "notes": "Baseline Tint 0.032/0.078/0.026, Roughness 0.74, M_ST_GroveCanopy procedural shade, fill 0.55, two-sided; experiment copy lifts/warm-tints leaf tone slightly."
+    },
+    {
+      "family": "metals",
+      "sample": "Mild steel plate (27x20x6.5 cm, beveled)",
+      "material_id": "MildSteel",
+      "physical_sources": [
+        {
+          "material_id": "MildSteel",
+          "name": "Мягкая сталь",
+          "category": "Metal",
+          "physical_type": "Metal",
+          "density_kgm3": 7850.0,
+          "t_melt_K": 1780.0,
+          "t_boil_K": 0.0,
+          "porosity": 0.008,
+          "flammable": false,
+          "data_asset": "/Game/SangiusTerra/Data/Materials/Metals/MildSteel"
+        }
+      ],
+      "render_asset": {
+        "asset": "/Game/SangiusTerra/Materials/Visuals/MI_ST_MildSteel",
+        "parent": "M_ST_Master",
+        "scalars": {
+          "Roughness": 0.34850427508354187,
+          "Metallic": 1.0,
+          "UVScale": 1.0943763256072998,
+          "NormalStrength": 0.8865858316421509,
+          "EmissiveStrength": 0.0,
+          "Opacity": 0.0,
+          "CutSurface": 0.0,
+          "Damage": 0.0,
+          "Oxidation": 0.0
+        },
+        "vectors": {
+          "Tint": [
+            0.74216,
+            0.77065,
+            0.78795,
+            1.0
+          ],
+          "Accent": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "EmissiveColor": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "texture_parameter_values": [
+          [
+            "BaseColorTexture",
+            null
+          ],
+          [
+            "NormalTexture",
+            null
+          ]
+        ],
+        "texture_names_on_parent": "[]",
+        "two_sided": false
+      },
+      "binding": "Catalog MI_ST_<Id> parent M_ST_Master (same contract as UMaterialVisualResolver and MaterialLabFixture SpawnBody); plate with actual MI parameters",
+      "object": "identical beveled plate in metal showcase row (3rd from left)",
+      "render_mode": "BLENDER_APPROXIMATION",
+      "experiment_overrides": {
+        "Tint": [
+          0.56,
+          0.59,
+          0.63
+        ],
+        "Roughness": 0.27,
+        "Metallic": 1.0
+      },
+      "images": [
+        "renders/baseline/04_metals_showcase_baseline.png",
+        "renders/experiment/04_metals_showcase_experiment.png"
+      ],
+      "notes": "Baseline Tint 0.742/0.771/0.788, Roughness 0.349, Metallic 1.0; baseline visually nearly identical to Iron/Aluminium."
+    },
+    {
+      "family": "metals",
+      "sample": "Iron plate",
+      "material_id": "Iron",
+      "physical_sources": [
+        {
+          "material_id": "Iron",
+          "name": "Железо",
+          "category": "Metal",
+          "physical_type": "Metal",
+          "density_kgm3": 7874.0,
+          "t_melt_K": 1811.0,
+          "t_boil_K": 0.0,
+          "porosity": 0.008,
+          "flammable": false,
+          "data_asset": "/Game/SangiusTerra/Data/Materials/Metals/Iron"
+        }
+      ],
+      "render_asset": {
+        "asset": "/Game/SangiusTerra/Materials/Visuals/MI_ST_Iron",
+        "parent": "M_ST_Master",
+        "scalars": {
+          "Roughness": 0.37258026003837585,
+          "Metallic": 1.0,
+          "UVScale": 1.0255275964736938,
+          "NormalStrength": 0.8228213787078857,
+          "EmissiveStrength": 0.0,
+          "Opacity": 0.0,
+          "CutSurface": 0.0,
+          "Damage": 0.0,
+          "Oxidation": 0.0
+        },
+        "vectors": {
+          "Tint": [
+            0.69014,
+            0.72292,
+            0.73838,
+            1.0
+          ],
+          "Accent": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "EmissiveColor": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "texture_parameter_values": [
+          [
+            "BaseColorTexture",
+            null
+          ],
+          [
+            "NormalTexture",
+            null
+          ]
+        ],
+        "texture_names_on_parent": "[]",
+        "two_sided": false
+      },
+      "binding": "Catalog MI_ST_<Id> parent M_ST_Master",
+      "object": "metal showcase plate (2nd from left)",
+      "render_mode": "BLENDER_APPROXIMATION",
+      "experiment_overrides": {
+        "Tint": [
+          0.29,
+          0.26,
+          0.24
+        ],
+        "Roughness": 0.46,
+        "Metallic": 1.0
+      },
+      "images": [
+        "renders/baseline/04_metals_showcase_baseline.png",
+        "renders/experiment/04_metals_showcase_experiment.png"
+      ],
+      "notes": "Baseline Tint 0.690/0.723/0.738, Roughness 0.373, Metallic 1.0; flat pale silver-grey; experiment gives forged dark iron character."
+    },
+    {
+      "family": "metals",
+      "sample": "Aluminium plate",
+      "material_id": "Aluminium",
+      "physical_sources": [
+        {
+          "material_id": "Aluminium",
+          "name": "Алюминий",
+          "category": "Metal",
+          "physical_type": "Metal",
+          "density_kgm3": 2700.0,
+          "t_melt_K": 933.0,
+          "t_boil_K": 0.0,
+          "porosity": 0.006,
+          "flammable": false,
+          "data_asset": "/Game/SangiusTerra/Data/Materials/Metals/Aluminium"
+        }
+      ],
+      "render_asset": {
+        "asset": "/Game/SangiusTerra/Materials/Visuals/MI_ST_Aluminium",
+        "parent": "M_ST_Master",
+        "scalars": {
+          "Roughness": 0.3755642771720886,
+          "Metallic": 1.0,
+          "UVScale": 0.9557496309280396,
+          "NormalStrength": 0.9146867990493774,
+          "EmissiveStrength": 0.0,
+          "Opacity": 0.0,
+          "CutSurface": 0.0,
+          "Damage": 0.0,
+          "Oxidation": 0.0
+        },
+        "vectors": {
+          "Tint": [
+            0.64232,
+            0.66966,
+            0.68814,
+            1.0
+          ],
+          "Accent": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "EmissiveColor": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "texture_parameter_values": [
+          [
+            "BaseColorTexture",
+            null
+          ],
+          [
+            "NormalTexture",
+            null
+          ]
+        ],
+        "texture_names_on_parent": "[]",
+        "two_sided": false
+      },
+      "binding": "Catalog MI_ST_<Id> parent M_ST_Master",
+      "object": "metal showcase plate (4th from left)",
+      "render_mode": "BLENDER_APPROXIMATION",
+      "experiment_overrides": {
+        "Tint": [
+          0.74,
+          0.77,
+          0.8
+        ],
+        "Roughness": 0.21,
+        "Metallic": 1.0
+      },
+      "images": [
+        "renders/baseline/04_metals_showcase_baseline.png",
+        "renders/experiment/04_metals_showcase_experiment.png"
+      ],
+      "notes": "Baseline Tint 0.642/0.670/0.688, Roughness 0.376, Metallic 1.0; found in registry (Aluminium id), distinct id but baseline near-identical to Iron/MildSteel."
+    },
+    {
+      "family": "metals",
+      "sample": "Copper plate (TerraLab TT5_Copper uses same MaterialId Copper)",
+      "material_id": "Copper",
+      "physical_sources": [
+        {
+          "material_id": "Copper",
+          "name": "Медь",
+          "category": "Metal",
+          "physical_type": "Metal",
+          "density_kgm3": 8960.0,
+          "t_melt_K": 1358.0,
+          "t_boil_K": 0.0,
+          "porosity": 0.005,
+          "flammable": false,
+          "data_asset": "/Game/SangiusTerra/Data/Materials/Metals/Copper"
+        }
+      ],
+      "render_asset": {
+        "asset": "/Game/SangiusTerra/Materials/Visuals/MI_ST_Copper",
+        "parent": "M_ST_GroveMineral",
+        "scalars": {
+          "Roughness": 0.25999999046325684,
+          "Metallic": 0.699999988079071,
+          "UVScale": 1.001229166984558,
+          "NormalStrength": 0.9038345813751221,
+          "EmissiveStrength": 0.0,
+          "Opacity": 0.0,
+          "CutSurface": 0.0,
+          "Damage": 0.0,
+          "Oxidation": 0.0
+        },
+        "vectors": {
+          "Tint": [
+            0.78,
+            0.32,
+            0.1,
+            1.0
+          ],
+          "Accent": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "EmissiveColor": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "texture_parameter_values": [
+          [
+            "BaseColorTexture",
+            null
+          ],
+          [
+            "NormalTexture",
+            null
+          ]
+        ],
+        "texture_names_on_parent": "[]",
+        "two_sided": false
+      },
+      "binding": "UMaterialVisualResolver::GetVisualMaterial(Copper) -> MI_ST_Copper; parent is M_ST_GroveMineral (VISUAL-2 specialization with procedural mineral shading + CutSurface/Damage/Oxidation params), NOT M_ST_Master",
+      "object": "metal showcase plate (1st from left), plus 4 copper state plates",
+      "render_mode": "BLENDER_APPROXIMATION",
+      "experiment_overrides": {
+        "Tint": [
+          0.78,
+          0.32,
+          0.1
+        ],
+        "Roughness": 0.22,
+        "Metallic": 0.85
+      },
+      "images": [
+        "renders/baseline/04_metals_showcase_baseline.png",
+        "renders/experiment/04_metals_showcase_experiment.png",
+        "renders/states/05_copper_states_preview_baseline.png"
+      ],
+      "notes": "Baseline is the only metal already visually specialized and warm copper (Tint 0.78/0.32/0.10, Roughness 0.26, Metallic 0.70, fill 0.14); experiment only slightly raises metallic/roughness."
+    }
+  ],
+  "preview_states": {
+    "mode": "PREVIEW_ONLY + BLENDER_APPROXIMATION",
+    "images": [
+      "renders/states/05_copper_states_preview_baseline.png"
+    ],
+    "plates_left_to_right": [
+      "Base (MI_ST_Copper baseline)",
+      "CutSurface=1.0 (MID-like over MI_ST_Copper, PREVIEW_ONLY)",
+      "Damage=0.9 (MID-like over MI_ST_Copper, PREVIEW_ONLY)",
+      "Oxidation=0.9 (MI_PREVIEW_Oxidation_Copper params: Roughness 0.38, Metallic 0.40, PREVIEW_ONLY)"
+    ],
+    "mechanism": "UMaterialStatePresentationComponent::SetPresentationPreview sets CutSurface/Damage/Oxidation 0..1 on a MID; actual UE dump proves MI_ST_Copper parent M_ST_GroveMineral exposes these params, while MI_ST_Iron/MildSteel/Aluminium/Alder parents M_ST_Master do not.",
+    "not_claimed": "No physical oxidation/corrosion/heating simulation state; no runtime material state component was driven in UE; saved preview MIs/MID-like values are visual fixtures only. Heating/incandescence path not rendered (NOT RUN)."
+  },
+  "gaps_and_proposals": [
+    "Metadata/visual mismatch: Copper is on special M_ST_GroveMineral while Iron/MildSteel/Aluminium are generic M_ST_Master flat tint; derived tints are all pale blue-grey, so 3 of 4 metals are near-indistinguishable.",
+    "MI_ST_Alder (and other non-Acacia Wood ids) stay on flat M_ST_Master; only Acacia was style-specialized to M_ST_GroveBark.",
+    "SpawnProceduralTree hardcodes CrownId Leafcrown before Basaltpine; Basaltpine crown MI exists but is not selected by production path.",
+    "MI_ST_* saved texture parameters are not sampled by M_ST_Master/M_ST_Grove masters (texture_names=[]) — apparent texture enrichment is inert for the rendered UE material.",
+    "Grass/Flower/Bush parent M_ST_GroveFoliage has very dark linear Tint/Accent and fill 0.25; readability relies on lighting/post; experiment suggests modest copy lifts.",
+    "MI_ST_Loam has no bare-soil tint parameter; bare ground renders green meadow so grass/soil boundary is carried mainly by blade silhouette/shadow."
+  ]
+}

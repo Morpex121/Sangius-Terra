@@ -1,0 +1,364 @@
+{
+  "protocol": {
+    "warmup": 2,
+    "repeats": 15,
+    "python_cpu_only": true,
+    "note": "Python timing is NOT C++/GPU timing"
+  },
+  "environment": {
+    "command": "scripts/run_all.py",
+    "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.5.2",
+    "scipy": "1.18.1",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "seed": 20261224,
+    "started_utc": "2026-12-24T13:58:57.083738+00:00",
+    "cwd": "C:\\Users\\Hasee\\Desktop\\projekt\\Game-ElectromagneticMatterRD1\\Game\\docs\\ELECTROMAGNETIC-MATTER-INTERACTION-RD-1",
+    "git_head": "5b3a61887fc82e6a4ccb3976f5f3c79bb78b3c01"
+  },
+  "elapsed_s": 13.5214,
+  "error": null,
+  "benchmarks": [
+    {
+      "benchmark": "conduction_chain",
+      "N": 64,
+      "unknowns": 63,
+      "tolerance_residual_scaled": 1e-10,
+      "approaches": {
+        "sparse_direct_spsolve": {
+          "p50_ms": 0.0601,
+          "p95_ms": 0.06383,
+          "residual_scaled": 4.2294210461910723e-16,
+          "error_vs_banded": 5.10702591327572e-15
+        },
+        "banded_direct_thomas": {
+          "p50_ms": 0.0294,
+          "p95_ms": 0.0327,
+          "residual_scaled": 4.2294210461910723e-16
+        },
+        "pcg_jacobi": {
+          "p50_ms": 1.8893,
+          "p95_ms": 1.91508,
+          "residual_scaled": 1.4802973661668753e-15,
+          "iters_last": 63
+        },
+        "production_like_gs8_fixed_sweeps": {
+          "p50_ms": 0.4176,
+          "p95_ms": 0.4264,
+          "residual_scaled": 0.029387933703193838,
+          "meets_tol": false
+        }
+      },
+      "ops_estimate_direct": 63.0,
+      "ops_estimate_iter_gs8": 512.0,
+      "memory_peak_MB_direct": 0.0034,
+      "accuracy_note": "all approaches except gs8 are driven to the same scaled residual tol 1e-10; gs8 is the production-like fixed budget, shown as non-converged baseline"
+    },
+    {
+      "benchmark": "conduction_chain",
+      "N": 128,
+      "unknowns": 127,
+      "tolerance_residual_scaled": 1e-10,
+      "approaches": {
+        "sparse_direct_spsolve": {
+          "p50_ms": 0.0729,
+          "p95_ms": 0.08030999999999998,
+          "residual_scaled": 4.2294210461910723e-16,
+          "error_vs_banded": 4.440892098500626e-15
+        },
+        "banded_direct_thomas": {
+          "p50_ms": 0.0306,
+          "p95_ms": 0.033139999999999996,
+          "residual_scaled": 6.344131569286609e-16
+        },
+        "pcg_jacobi": {
+          "p50_ms": 3.8435,
+          "p95_ms": 3.89514,
+          "residual_scaled": 1.9032394707859826e-15,
+          "iters_last": 127
+        },
+        "production_like_gs8_fixed_sweeps": {
+          "p50_ms": 0.8358,
+          "p95_ms": 0.85329,
+          "residual_scaled": 0.028017570230082434,
+          "meets_tol": false
+        }
+      },
+      "ops_estimate_direct": 127.0,
+      "ops_estimate_iter_gs8": 1024.0,
+      "memory_peak_MB_direct": 0.003944,
+      "accuracy_note": "all approaches except gs8 are driven to the same scaled residual tol 1e-10; gs8 is the production-like fixed budget, shown as non-converged baseline"
+    },
+    {
+      "benchmark": "conduction_chain",
+      "N": 256,
+      "unknowns": 255,
+      "tolerance_residual_scaled": 1e-10,
+      "approaches": {
+        "sparse_direct_spsolve": {
+          "p50_ms": 0.101,
+          "p95_ms": 0.10443,
+          "residual_scaled": 4.2294210461910723e-16,
+          "error_vs_banded": 9.159339953157541e-15
+        },
+        "banded_direct_thomas": {
+          "p50_ms": 0.0346,
+          "p95_ms": 0.03715,
+          "residual_scaled": 6.344131569286609e-16
+        },
+        "pcg_jacobi": {
+          "p50_ms": 8.1728,
+          "p95_ms": 8.271709999999999,
+          "residual_scaled": 3.172065784643304e-15,
+          "iters_last": 255
+        },
+        "production_like_gs8_fixed_sweeps": {
+          "p50_ms": 1.6805,
+          "p95_ms": 1.70841,
+          "residual_scaled": 0.02746873441675827,
+          "meets_tol": false
+        }
+      },
+      "ops_estimate_direct": 255.0,
+      "ops_estimate_iter_gs8": 2048.0,
+      "memory_peak_MB_direct": 0.004968,
+      "accuracy_note": "all approaches except gs8 are driven to the same scaled residual tol 1e-10; gs8 is the production-like fixed budget, shown as non-converged baseline"
+    },
+    {
+      "benchmark": "conduction_chain",
+      "N": 512,
+      "unknowns": 511,
+      "tolerance_residual_scaled": 1e-10,
+      "approaches": {
+        "sparse_direct_spsolve": {
+          "p50_ms": 0.1589,
+          "p95_ms": 0.16584999999999997,
+          "residual_scaled": 6.344131569286609e-16,
+          "error_vs_banded": 2.4646951146678475e-14
+        },
+        "banded_direct_thomas": {
+          "p50_ms": 0.0406,
+          "p95_ms": 0.04435,
+          "residual_scaled": 4.2294210461910723e-16
+        },
+        "pcg_jacobi": {
+          "p50_ms": 17.5549,
+          "p95_ms": 17.95374,
+          "residual_scaled": 5.286776307738841e-15,
+          "iters_last": 511
+        },
+        "production_like_gs8_fixed_sweeps": {
+          "p50_ms": 3.4245,
+          "p95_ms": 3.49642,
+          "residual_scaled": 0.027217846500192495,
+          "meets_tol": false
+        }
+      },
+      "ops_estimate_direct": 511.0,
+      "ops_estimate_iter_gs8": 4096.0,
+      "memory_peak_MB_direct": 0.007016,
+      "accuracy_note": "all approaches except gs8 are driven to the same scaled residual tol 1e-10; gs8 is the production-like fixed budget, shown as non-converged baseline"
+    },
+    {
+      "benchmark": "conduction_chain",
+      "N": 1024,
+      "unknowns": 1023,
+      "tolerance_residual_scaled": 1e-10,
+      "approaches": {
+        "sparse_direct_spsolve": {
+          "p50_ms": 0.4728,
+          "p95_ms": 0.52322,
+          "residual_scaled": 4.2294210461910723e-16,
+          "error_vs_banded": 5.878630915390204e-14
+        },
+        "banded_direct_thomas": {
+          "p50_ms": 0.0518,
+          "p95_ms": 0.05564,
+          "residual_scaled": 6.344131569286609e-16
+        },
+        "pcg_jacobi": {
+          "p50_ms": 38.0298,
+          "p95_ms": 39.18972,
+          "residual_scaled": 9.516197353929913e-15,
+          "iters_last": 1023
+        },
+        "production_like_gs8_fixed_sweeps": {
+          "p50_ms": 6.9261,
+          "p95_ms": 6.99344,
+          "residual_scaled": 0.02709663870335359,
+          "meets_tol": false
+        }
+      },
+      "ops_estimate_direct": 1023.0,
+      "ops_estimate_iter_gs8": 8192.0,
+      "memory_peak_MB_direct": 0.011112,
+      "accuracy_note": "all approaches except gs8 are driven to the same scaled residual tol 1e-10; gs8 is the production-like fixed budget, shown as non-converged baseline"
+    },
+    {
+      "benchmark": "poisson_2d_manufactured",
+      "n": 16,
+      "unknowns": 225,
+      "tol": 1e-10,
+      "approaches": {
+        "sparse_direct_spsolve": {
+          "p50_ms": 0.3671,
+          "p95_ms": 0.37031,
+          "rel_l2_error": 0.02694324281500744,
+          "residual_scaled": 1.2532423242137965e-14
+        },
+        "pcg_jacobi": {
+          "p50_ms": 0.588,
+          "p95_ms": 0.7068399999999997,
+          "rel_l2_error": 0.02694324281500744,
+          "residual_scaled": 7.871449680024634e-11,
+          "iters_last": 17
+        },
+        "jacobi_stationary": {
+          "p50_ms": 14.2267,
+          "p95_ms": 14.41136,
+          "rel_l2_error": 0.026943242858107494,
+          "residual_scaled": 9.824758388387275e-11,
+          "iters_last": 1257
+        }
+      },
+      "memory_peak_MB_direct": 0.004728,
+      "ops_estimate_matrix_nnz": 1065
+    },
+    {
+      "benchmark": "poisson_2d_manufactured",
+      "n": 24,
+      "unknowns": 529,
+      "tol": 1e-10,
+      "approaches": {
+        "sparse_direct_spsolve": {
+          "p50_ms": 0.9801,
+          "p95_ms": 1.00025,
+          "rel_l2_error": 0.015750530897627832,
+          "residual_scaled": 4.1438535927112575e-14
+        },
+        "pcg_jacobi": {
+          "p50_ms": 1.1761,
+          "p95_ms": 1.20713,
+          "rel_l2_error": 0.015750530897627943,
+          "residual_scaled": 2.389895587402239e-11,
+          "iters_last": 30
+        },
+        "jacobi_stationary": {
+          "p50_ms": 39.9157,
+          "p95_ms": 40.4472,
+          "rel_l2_error": 0.01575053094782589,
+          "residual_scaled": 9.967424782154748e-11,
+          "iters_last": 2875
+        }
+      },
+      "memory_peak_MB_direct": 0.00716,
+      "ops_estimate_matrix_nnz": 2553
+    },
+    {
+      "benchmark": "poisson_2d_manufactured",
+      "n": 32,
+      "unknowns": 961,
+      "tol": 1e-10,
+      "approaches": {
+        "sparse_direct_spsolve": {
+          "p50_ms": 1.9066,
+          "p95_ms": 1.93664,
+          "rel_l2_error": 0.010545255954877993,
+          "residual_scaled": 8.668259409145426e-14
+        },
+        "pcg_jacobi": {
+          "p50_ms": 1.8108,
+          "p95_ms": 1.8388300000000002,
+          "rel_l2_error": 0.010545255954878438,
+          "residual_scaled": 2.0497648519686236e-11,
+          "iters_last": 43
+        },
+        "jacobi_stationary": {
+          "p50_ms": 85.1916,
+          "p95_ms": 86.01489000000001,
+          "rel_l2_error": 0.010545256009046766,
+          "residual_scaled": 9.984198661856696e-11,
+          "iters_last": 5154
+        }
+      },
+      "memory_peak_MB_direct": 0.010616,
+      "ops_estimate_matrix_nnz": 4681
+    },
+    {
+      "benchmark": "mna_rc_ladder_transient",
+      "nodes": 64,
+      "steps": 100,
+      "dt_s": 1e-05,
+      "approaches": {
+        "dense_lu_per_step": {
+          "p50_ms_total": 3.743,
+          "p95_ms_total": 3.80426
+        },
+        "sparse_lu_prefactor": {
+          "p50_ms_total": 0.7591,
+          "p95_ms_total": 0.8600099999999999
+        },
+        "banded_thomas": {
+          "p50_ms_total": 3.0293,
+          "p95_ms_total": 3.08127
+        }
+      },
+      "max_abs_diff_sparse_vs_dense": 8.326672684688674e-16,
+      "max_abs_diff_banded_vs_dense": 4.336808689942018e-19,
+      "memory_peak_MB_dense": 0.036344,
+      "memory_peak_MB_sparse": 0.0044,
+      "accuracy_note": "same discrete system; differences are roundoff only"
+    },
+    {
+      "benchmark": "boris_particles_AoS_vs_SoA",
+      "particles": 20000,
+      "steps": 50,
+      "approaches": {
+        "scalar_list_AoS": {
+          "p50_ms": 590.3907,
+          "p95_ms": 597.70914
+        },
+        "numpy_SoA_vectorized": {
+          "p50_ms": 9.874,
+          "p95_ms": 9.95871
+        }
+      },
+      "max_abs_diff_position": 0.0,
+      "max_abs_diff_velocity": 0.0,
+      "speedup": 59.79245493214503,
+      "memory_peak_MB_vectorized": 2.081104
+    },
+    {
+      "benchmark": "adaptive_fem_vs_uniform_same_error",
+      "adaptive": {
+        "cells": 90,
+        "error_rel_peak": 0.0011888615087192217,
+        "p50_ms": 170.4438,
+        "p95_ms": 172.5435
+      },
+      "uniform": {
+        "timings": {
+          "96": {
+            "p50_ms": 188.704,
+            "p95_ms": 189.70273
+          },
+          "128": {
+            "p50_ms": 250.0955,
+            "p95_ms": 250.34543
+          },
+          "192": {
+            "p50_ms": 374.1178,
+            "p95_ms": 374.58085
+          }
+        },
+        "errors": {
+          "96": 0.0023607988941497385,
+          "128": 0.0013502987037870117,
+          "192": 0.0005857307268481909
+        }
+      },
+      "note": "Python CPU timings only; adaptive matches uniform-192 error level with 90 cells"
+    }
+  ]
+}

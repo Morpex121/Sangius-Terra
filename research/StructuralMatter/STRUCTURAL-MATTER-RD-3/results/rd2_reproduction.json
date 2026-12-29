@@ -1,0 +1,119 @@
+{
+ "checks": {
+  "sha_and_hashes": {
+   "status": "PASS",
+   "bad_artifacts": [],
+   "line_ending_note": "RD-3 checkout may convert LF->CRLF; hashes verified raw/normalized"
+  },
+  "rd2_mutations": {
+   "status": "PASS"
+  },
+  "deterministic_reproduction": {
+   "status": "REPRODUCED"
+  },
+  "FAIL_B_preserved": {
+   "status": "PASS",
+   "note": "RD-2 Gate B FAIL preserved: PD spread 31.1% mean +87%; FEM spread 12.8% mean +65%"
+  },
+  "ledger_area_audit": {
+   "status": "AUDITED"
+  }
+ },
+ "values": {
+  "rd2_final_sha_content": "87a038b01454a0c0fd018088235ed67cfcc5816f",
+  "rd2_expected_content_sha": "87a038b01454a0c0fd018088235ed67cfcc5816f",
+  "rd2_hash_normalized_only": [
+   "CODEX-HANDOFF.md",
+   "CONTRACT-DELTA.md",
+   "CONVERGENCE.md",
+   "ENERGY-LEDGER.md",
+   "METHOD-COMPARISON.md",
+   "OPEN-BLOCKERS.json",
+   "RD1-REPRODUCTION.md",
+   "REPORT.md",
+   "SPEC.md",
+   "src/structural_rd/damage_fem.py",
+   "src/structural_rd/fem_quad.py",
+   "src/structural_rd/hybrid.py",
+   "src/structural_rd/pd2.py",
+   "src/structural_rd/phase.py",
+   "src/structural_rd/rd2_experiments.py",
+   "tests/test_rd2.py",
+   "tools/gen_manifest.py",
+   "tools/reproduce_rd1.py",
+   "tools/run_all.py"
+  ],
+  "rd2_mutations": {
+   "M6": "CAUGHT",
+   "M7": "CAUGHT",
+   "M8": "CAUGHT",
+   "M9": "CAUGHT",
+   "M10": "CAUGHT",
+   "M11": "CAUGHT",
+   "M12": "CAUGHT"
+  },
+  "fresh_wall_s": 2.7673170999623835,
+  "comparisons": {
+   "B_PD_R_dx0.04_Gf_kJ_m2": {
+    "fresh": 660.5522177594797,
+    "rd2_stored": 660.5522177594797,
+    "rel_diff": 0.0,
+    "status": "REPRODUCED"
+   },
+   "B_FEM_h0.03_Gf_kJ_m2": {
+    "fresh": 496.15530283457156,
+    "rd2_stored": 496.15530283457156,
+    "rel_diff": 0.0,
+    "status": "REPRODUCED"
+   },
+   "F_Q_in_J": {
+    "fresh": 760000.0,
+    "rd2_stored": 760000.0,
+    "rel_diff": 0.0,
+    "status": "REPRODUCED"
+   }
+  },
+  "FAIL_B_preserved": {
+   "pd_primary_R": {
+    "values_kJ_m2": [
+     660.5522177594797,
+     539.4772937033385,
+     485.81891713706085
+    ],
+    "mean_kJ_m2": 561.9494761999598,
+    "spread_rel": 0.310941299926122,
+    "mean_dev_from_300_rel": 0.8731649206665327,
+    "n": 3
+   },
+   "fem_primary": {
+    "values_kJ_m2": [
+     461.01410682387416,
+     496.15530283457156,
+     524.2362285183966
+    ],
+    "mean_kJ_m2": 493.8018793922808,
+    "spread_rel": 0.1280313508979139,
+    "mean_dev_from_300_rel": 0.646006264640936,
+    "n": 3
+   },
+   "pd_verdict": false,
+   "fem_verdict": false
+  },
+  "ledger_audit": {
+   "PD_R_drift_rel": [
+    7.619999779150085e-08,
+    4.883239849499432e-08,
+    4.093259369276411e-08
+   ],
+   "FEM_drift_rel": [
+    0.0016221047568588066,
+    0.0011302728439781995,
+    0.000982282707044092
+   ],
+   "crack_area_definition_RD2": "A_nominal=ligament*thickness (one crack plane; G_c=2*gamma_s); actual branched surface area not estimated in RD-2",
+   "BC_PD": "symmetric traction + volume correction; displacement-BC control separately",
+   "BC_FEM": "affine displacement grips (ux,uy affine with Poisson) + free top/bottom; drift ~1e-3",
+   "units": "SI; thickness=1m"
+  }
+ }
+}

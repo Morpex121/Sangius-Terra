@@ -1,0 +1,203 @@
+{
+  "checks": [
+    {
+      "actual": {
+        "canonical_digest": "e0f423db4f904abd32493dafbd75739664d26bd684b20d2224f0fdd5bc9aa4d5",
+        "diff_run1_run2": [],
+        "diff_vs_original": [],
+        "files": 8,
+        "matched_original": true,
+        "replay_exit_codes": [
+          1,
+          1
+        ],
+        "run1_run2_equal": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "canonical file maps byte-identical between two replays and to committed Stage1 evidence",
+      "id": "H_canonical_replay_twice_identical",
+      "name": "H_canonical_replay_twice_identical",
+      "oracle": "git archive disposable copies run1/run2 run_all.py twice; compare raw/deterministic bytes",
+      "passed": true
+    },
+    {
+      "actual": {
+        "after": [
+          0,
+          0
+        ],
+        "after_stdout_tail": [
+          [
+            "VERIFY: OK files=29 lf_only=true no_fallback=true telemetry_excluded=true"
+          ],
+          [
+            "VERIFY: OK files=29 lf_only=true no_fallback=true telemetry_excluded=true"
+          ]
+        ],
+        "before": [
+          0,
+          0
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all four verifications exit 0",
+      "id": "H_manifest_verifies_before_and_after_replay",
+      "name": "H_manifest_verifies_before_and_after_replay",
+      "oracle": "verify_manifest.py in both disposable copies before/after replay without checkout/reset",
+      "passed": true
+    },
+    {
+      "actual": {
+        "excluded_non_canonical_dirs": [
+          "raw/telemetry"
+        ],
+        "manifest_entries": 29,
+        "telemetry_in_manifest": false,
+        "telemetry_present": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "no telemetry path in manifest; telemetry file present; explicit exclusion",
+      "id": "H_timing_stored_separately_not_in_manifest",
+      "name": "H_timing_stored_separately_not_in_manifest",
+      "oracle": "manifest entries vs raw/telemetry exclusion + provenance schema",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostic_tail": [
+          "FAIL BLOB raw/deterministic/gate_A.json: 5db6daf8dc2e8825f91aba6239940a1ed4c7942d != 3dc3fd955a119487be3adb65cf34364d38731d1e",
+          "FAIL CRLF raw/deterministic/gate_A.json",
+          "VERIFY: FAIL (4 errors)"
+        ],
+        "exit": 1
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "verify exits nonzero with CRLF diagnostic",
+      "id": "H_negative_eol_mutation_blocked",
+      "name": "H_negative_eol_mutation_blocked",
+      "oracle": "manifest negative control eol on disposable extraction",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostic_tail": [
+          "FAIL SHA256 raw/deterministic/gate_B.json: ff35ad86954ddc972dd28bdb8c9250dc93f4c76cf73e8f3ecd5973889e25b183 != efecddf0cf834d8296db2a09a253e2ca87a4fc3b62082d909c96202bed409f7e",
+          "FAIL BLOB raw/deterministic/gate_B.json: 7211659a3193bca7e811549261ca4cec30d35c06 != 5b3162607bb0a5644e0ef57c3c086e0a9d05c917",
+          "VERIFY: FAIL (2 errors)"
+        ],
+        "exit": 1
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "verify exits nonzero with SHA256 diagnostic",
+      "id": "H_negative_tampered_byte_blocked",
+      "name": "H_negative_tampered_byte_blocked",
+      "oracle": "manifest negative control tamper on disposable extraction",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostic_tail": [
+          "FAIL MISSING raw/deterministic/gate_C.json",
+          "FAIL LISTED_ABSENT raw/deterministic/gate_C.json",
+          "VERIFY: FAIL (2 errors)"
+        ],
+        "exit": 1
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "verify exits nonzero with MISSING diagnostic",
+      "id": "H_negative_missing_file_blocked",
+      "name": "H_negative_missing_file_blocked",
+      "oracle": "manifest negative control missing on disposable extraction",
+      "passed": true
+    },
+    {
+      "actual": {
+        "diagnostic_tail": [
+          "FAIL UNLISTED raw/deterministic/unexpected_extra.json",
+          "VERIFY: FAIL (1 errors)"
+        ],
+        "exit": 1
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "verify exits nonzero with UNLISTED diagnostic",
+      "id": "H_negative_extra_canonical_artifact_blocked",
+      "name": "H_negative_extra_canonical_artifact_blocked",
+      "oracle": "manifest negative control extra on disposable extraction",
+      "passed": true
+    },
+    {
+      "actual": {
+        "changed_old_files": []
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "no old package files changed",
+      "id": "H_no_old_manifests_modified",
+      "name": "H_no_old_manifests_modified",
+      "oracle": "git diff base..HEAD over old remediation/successor package paths",
+      "passed": true
+    },
+    {
+      "actual": {
+        "canonical_files": [
+          "gate_A.json",
+          "gate_B.json",
+          "gate_C.json",
+          "gate_D.json",
+          "gate_E.json",
+          "gate_F.json",
+          "gate_G.json",
+          "run_meta.json"
+        ],
+        "timing_key_hits": {}
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "no timing keys; timings only in raw/telemetry",
+      "id": "H_no_excluded_numeric_fields",
+      "name": "H_no_excluded_numeric_fields",
+      "oracle": "recursive scan canonical deterministic JSON for timing keys",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "execution_status": "OK",
+  "extra": {
+    "canonical_files": {
+      "gate_A.json": "789f62cd006fe712686d2e7c0d14efb31224093e774047316e905c88999ff9ec",
+      "gate_B.json": "efecddf0cf834d8296db2a09a253e2ca87a4fc3b62082d909c96202bed409f7e",
+      "gate_C.json": "49b9166d8eb692f96276937a51f92187c759756359e5f6bcfcd33505e545f532",
+      "gate_D.json": "b225815ca11a1ba92e92628ba388b63eb4388386c69987207fbb1a53938ff8d3",
+      "gate_E.json": "8e61d0a83ab81cea1af6d3ba96469316018f1d718057e6ff601b95f9b40cc8b2",
+      "gate_F.json": "ddb56f81a2ed3c091778fa68b9baca3ed9984e8daae01d401c594f2690254ca8",
+      "gate_G.json": "ecf10dd43d94111a8919691e0271301442481e12221d1d210ebfed6296cc8d10",
+      "run_meta.json": "247c1d4b57340a05b9ec6a54aacb029c1d99da2046a9c775d75b4fd42030337a"
+    },
+    "replay_commit": "08dc70b3ba2fac03c5717e6821f84a831416a8d3",
+    "verify": {
+      "after": [
+        0,
+        0
+      ],
+      "before": [
+        0,
+        0
+      ]
+    }
+  },
+  "gate_id": "H",
+  "mutations": [],
+  "name": "Deterministic evidence/timing split and manifest replay (F-AUD-09)",
+  "notes": "Deterministic evidence vs telemetry split; disposable replay twice; manifest negative controls; timings not in manifest.",
+  "physical_verdict": "PASS",
+  "run_id": "mr2-f0852063bf340216",
+  "schema": "master-remediation-2.result.v1",
+  "spec_version": "master-remediation-2.spec.v1"
+}

@@ -1,0 +1,51 @@
+{
+  "status": "in_progress",
+  "gates": {
+    "MAT-H1": {
+      "status": "pass",
+      "evidence": {
+        "build_log": "C:/Temp/ue-runs/build-20261118-094255.log",
+        "test_result": "Enthalpy suite + HeatSpreads + legacy Materials green",
+        "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261118-094308/index.json",
+        "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261118-094308.log"
+      },
+      "reason": "Piecewise-linear enthalpy model with melt/boil plateaus; AddHeatEnergy/GetStateFromEnthalpy; legacy linear fallback."
+    },
+    "MAT-H2": {
+      "status": "pass",
+      "evidence": {
+        "build_log": "C:/Temp/ue-runs/build-20261119-123121.log",
+        "build_result": "Succeeded",
+        "test_result": "RESULT=0 TESTS_OK total=19; ReactionData.ContactHeatAddsEnergyOnce Success; Enthalpy non-contact suite + Profiles + Data green",
+        "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261119-123121/index.json",
+        "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261119-123121.log"
+      },
+      "reason": "Phase consistency: MakeAirProfile cryogenic points 63/81 K (default 1700/3000 made AddHeatEnergy re-derive Solid, breaking the gas oxidizer); MakeLavaProfile melt 1200/boil 3000/T 1500; UMaterialData::ToProfile initializes Phase from temperature thresholds."
+    },
+    "MAT-C2": {
+      "status": "pass",
+      "evidence": {
+        "redesign": "Closed 2026-11-19. PreSolve sim callback reads the solver collision container every physics step via FPBDCollisionConstraints::GetConstraintAllocator().VisitConstCollisions(VisitDefault), replacing the event-only ContactModification stream. ContactExpiryTicks 8 -> 0 (live pairs refresh every consume tick; unrefreshed edge = separated, stops exchanging immediately). Wake pump retained: sleeping constraints empirically drop out of the visitor (visited froze at sleep), so pairs are kept awake while heat flows or chemistry is possible. Contact-patch area = overlap of the two shapes' world AABBs projected onto the contact plane (manifold hull insets points: 0.12 vs 0.16 m^2 on a 40 cm face; FAABB3::Extents() is full size, halved for corners). Feed counters: GetContactFeedStats (Steps/ConstraintsVisited/RecordsEnqueued). Files: Materials/ThermalPropagationSubsystem.h/.cpp; fixtures MaterialContactGraphTests.cpp, FieldInteractionTests.cpp, MaterialEnthalpyTests.cpp. Asserts unchanged.",
+        "root_cause_chain": "Three independent causes, all proven: (1) FIXTURES did not step the solver: World->Tick alone advanced it once (ThermalDiag steps froze at 1); proven Runes idiom applied: Scene->SetUpForFrame(&Gravity,Dt,0,1,Dt,1,false)+StartFrame()+WaitPhysScenes()+EndFrame() (RuneFieldChaos.Test.cpp:74). This also explains the old 'resting batches=0' diagnosis. (2) PostSolve/PreSolve callbacks enter SimCallbackObjects and FPhysicsSolverBase.cpp:492-500 dispatches PreSimulate_Internal to ALL of them without option check; base is check(false) (SimCallbackObject.h:324) -> required no-op OnPreSimulate_Internal override. Read point moved PostSolve -> PreSolve (manifolds carry detected penetration before push-out, PBDRigidsEvolutionGBF.cpp:711-716 order). (3) Area: manifold hull underestimates the face (0.12); world-AABB overlap gives exact 0.16 for aligned face contact.",
+        "final_run": "RESULT=0 TESTS_OK total=8: run-20261119-142637 (Game/Saved/Automation/run-20261119-142637/index.json), build C:/Temp/ue-runs/build-20261119-142637.log, test log Game/Saved/Logs/Tests-20261119-142637.log. Green: ContactGraph.HeatFlowsThroughActualContact (area 0.16 m^2, cold >400 K), ContactGraph.NoTransferWithoutContact, ContactGraph.ContactEndsOnSeparation, ContactGraph.NoDuplicatePairsAndCleanTeardown, Enthalpy.ExchangeConservesEnergy, ContactOxidation (FI2), FireSpreads (FI3 regression), HeatSpreads (FI1).",
+        "attempt_1": "RESULT=1 BUILD_FAILED exit=6: C4458 declaration 'Solver' hides class member (TSimCallbackObject::Solver). Build C:/Temp/ue-runs/build-20261119-134640.log. Fixed: local renamed RigidSolver.",
+        "attempt_2": "RESULT=14 CRASH: Assertion failed false, SimCallbackObject.h:324 (base OnPreSimulate_Internal check(false)), crash in ContactEndsOnSeparation world CGSeparation at first physics step. Build C:/Temp/ue-runs/build-20261119-134740.log (Result: Succeeded); test log C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261119-134740.log:2509-2544 (callstack: UnrealEditor-Game.dll!Chaos::ISimCallbackObject::OnPreSimulate_Internal); report C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261119-134740.",
+        "root_cause": "Proven in UE 5.8 engine source: FPhysicsSolverBase.cpp:492-500 dispatches PreSimulate_Internal to EVERY callback in SimCallbackObjects without checking HasOption(Presimulate); base OnPreSimulate_Internal is check(false) (SimCallbackObject.h:324). PostSolve option admits the callback into SimCallbackObjects (HasSimulationCallback, PBDRigidsSolver.cpp:1965-1972), so a PostSolve callback MUST override OnPreSimulate_Internal (no-op). The old ContactModification-only callback never entered SimCallbackObjects, hence never crashed.",
+        "fix_applied_unverified": "SUPERSEDED by final_run: no-op OnPreSimulate_Internal override verified green in run-20261119-142637.",
+        "tests_to_run": "Game.Materials.ContactGraph.HeatFlowsThroughActualContact+Game.Materials.ContactGraph.NoTransferWithoutContact+Game.Materials.ContactGraph.ContactEndsOnSeparation+Game.Materials.ContactGraph.NoDuplicatePairsAndCleanTeardown+Game.Materials.HeatSpreads+Game.Materials.ContactOxidation+Game.Materials.Enthalpy.ExchangeConservesEnergy+Game.Materials.FireSpreads",
+        "engine_api_verified": "FPBDCollisionConstraints::GetConstraints/GetConstraintHandles (PBDCollisionConstraints.h:297-307, ActiveConstraints = awake only); allocator VisitConstCollisions includes sleeping (CollisionConstraintAllocator.h:477; CollisionVisitor.h:29 VisitDefault=VisitActiveAwake|VisitSleeping); manifold world-space read path mirrors FContactPairModifier (ContactModification.cpp:94-165): GetShapeWorldTransform0/1 + ShapeContactPoints/ShapeContactNormal, separation = dot(N, W0-W1); FPBDRigidsSolver::GetEvolution (PBDRigidsSolver.h:251); GetCollisionConstraints (PBDRigidsEvolutionGBF.h:136); FPhysicsSolver = typedef FPBDRigidsSolver (Declares.h:10)."
+      },
+      "reason": "Closed 2026-11-19: per-tick PreSolve contact feed + fixture scene-frame idiom + AABB contact-patch area. 8/8 green in run-20261119-142637; FI1/FI2 re-verified in field-gates.json. Asserts unchanged."
+    },
+    "MAT-R3": {
+      "status": "pass",
+      "evidence": {
+        "data_side": "capability flags (oxidizes/chars/cracks_frozen/freezable) + flammable + magic_cond + brittle_response derived in build_materials.py; aff normalized to EElement; EMaterialType canon ten values; ImportFromRow parses flammable. Pipeline exit 0, 4402 rows, 0 invalid aff.",
+        "reconciliation": "2026-11-19 full reconciliation (human decision: keep 4402 = canon 4400 + Parchment/SealingWax; canon §5/§14 entry pending human). Rename hypothesis refuted by evidence: dataset regeneration drift (part6 before part4) orphaned 172 Flora variants + 34 Wood/other; 0 clean renames. Map: docs/data/asset_name_reconciliation.csv (208 divergent -> create_new by decision), asset_name_orphans.csv (206 stale). Commandlet docs/data/reconcile_material_assets.py: ORPHANS_DELETED=206 (registry), MATERIAL_ASSETS_CREATED=208, IMPORTED=4402, FAILED=0. delete_asset left files on disk in unattended commandlet -> file-level cleanup docs/data/cleanup_orphan_asset_files.py: FILES_REMOVED=206, TOTAL_UASSET=4402, CLEANUP_OK. Canonical generator ported to Source/Game/Data/generate_material_assets.py (map-aware, dry-run, apply-renames).",
+        "final_run": "RESULT=0 TESTS_OK total=4: Game.Data.MaterialImport (count 4402) + MaterialFields + MaterialExclusions + MaterialCapabilities, run-20261119-155224 (report Game/Saved/Automation/run-20261119-155224/index.json; log Game/Saved/Logs/Tests-20261119-155224.log; build C:/Temp/ue-runs/build-20261119-155224.log). Test constant 4400->4402 in MaterialDataTests.cpp per decision.",
+        "contact_reactions": "ContactOxidation/HeatSpreads green via MAT-C2 closure (run-20261119-142637)."
+      },
+      "reason": "Closed 2026-11-19: dataset fully reconciled to CSV (4402 assets, 0 failures), capabilities from data, exclusions respected. Pending human: CANON.md §5 count 4400->4402 + §14 record. PRESENTATION_ART_PENDING unrelated (icons/gestures)."
+    }
+  }
+}

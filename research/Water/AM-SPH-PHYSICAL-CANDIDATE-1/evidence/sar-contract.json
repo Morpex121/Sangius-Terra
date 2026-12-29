@@ -1,0 +1,137 @@
+{
+  "gate": "AM-SPH-PHYSICAL-CANDIDATE-1/SAR-CONTRACT",
+  "classification": "CONTRACT_PROPOSAL_ONLY",
+  "schema": "contracts/sar_am_telemetry_budget.v1.schema.json",
+  "tests": {
+    "valid_telemetry_schema_semantic": {
+      "pass": true,
+      "detail": {
+        "schema": [],
+        "semantic": []
+      }
+    },
+    "valid_proposal_embedded_schema": {
+      "pass": true,
+      "detail": {
+        "schema": []
+      }
+    },
+    "legacy_NOT_MEASURED_UE_rejected": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1
+      }
+    },
+    "not_measured_nonnull_rejected": {
+      "pass": true,
+      "detail": [
+        "NON_MEASURED_REQUIRES_NULL_VALUE_CONFIDENCE_AGE"
+      ]
+    },
+    "measured_null_value_rejected": {
+      "pass": true,
+      "detail": [
+        "MEASURED_REQUIRES_FINITE_NONNEGATIVE_VALUE"
+      ]
+    },
+    "valid_proposal_shadow_accepted": {
+      "pass": true,
+      "detail": {
+        "status": "SHADOW_ACCEPTED",
+        "mapped_governor_level": 1,
+        "physical_caps_modified": false,
+        "cfl_override": false,
+        "actuator_grant": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "note": "proposal advisory only; actual step dt/caps remain AM/CFL/SimLoadGovernor authority"
+      }
+    },
+    "duplicate_proposal_id_idempotent_refused": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "DUPLICATE_PROPOSAL_ID"
+      }
+    },
+    "stale_epoch_refused": {
+      "pass": true,
+      "detail": {
+        "status": "REFUSED",
+        "code": "STALE_EPOCH"
+      }
+    },
+    "invalid_cfl_override_true": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "model": {
+          "status": "REFUSED",
+          "code": "CFL_OR_PHYSICAL_OVERRIDE_FORBIDDEN"
+        }
+      }
+    },
+    "invalid_actuator_true": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "model": {
+          "status": "REFUSED",
+          "code": "ACTUATOR_FORBIDDEN"
+        }
+      }
+    },
+    "invalid_caps_modified_true": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "model": {
+          "status": "REFUSED",
+          "code": "CFL_OR_PHYSICAL_OVERRIDE_FORBIDDEN"
+        }
+      }
+    },
+    "invalid_level_4": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "model": {
+          "status": "REFUSED",
+          "code": "INVALID_GOVERNOR_LEVEL"
+        }
+      }
+    },
+    "invalid_hard_limit_true": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 1,
+        "model": {
+          "status": "REFUSED",
+          "code": "UNSUPPORTED_BUDGET_DIMENSION_OR_HARD_LIMIT"
+        }
+      }
+    },
+    "invalid_cpu_dimension": {
+      "pass": true,
+      "detail": {
+        "schema_errors": 2,
+        "model": {
+          "status": "REFUSED",
+          "code": "UNSUPPORTED_BUDGET_DIMENSION_OR_HARD_LIMIT"
+        }
+      }
+    },
+    "level3_maps_existing_governor": {
+      "pass": true,
+      "detail": {
+        "status": "SHADOW_ACCEPTED",
+        "mapped_governor_level": 3,
+        "physical_caps_modified": false,
+        "cfl_override": false,
+        "actuator_grant": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "note": "proposal advisory only; actual step dt/caps remain AM/CFL/SimLoadGovernor authority"
+      }
+    }
+  },
+  "all_pass": true
+}

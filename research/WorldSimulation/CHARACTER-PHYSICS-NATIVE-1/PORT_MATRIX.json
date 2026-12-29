@@ -1,0 +1,970 @@
+{
+  "task": "CHARACTER-PHYSICS-NATIVE-1",
+  "rd_source": {
+    "branch": "terralab/character-physics-rd-1",
+    "final_sha": "03fc96a02edade606e3ccca1b7a0670df1194962",
+    "reviewed_sha": "78d1fc316d4eac70398de9d62a89995afe420b46",
+    "verdict": "ACCEPT_WITH_NOTES (review #2); owner acceptance NOT_CLAIMED",
+    "spec_version": "1.0.0-frozen",
+    "spec_sha256": "b7358672564fef3aa35bc41a8c4a5096c891b0195c788c6c3d993cfb2ef0f83f"
+  },
+  "native_base": {
+    "repo": "C:/Users/Hasee/Desktop/projekt/Game-CharacterPhysicsNative-1",
+    "branch": "terralab/character-physics-native-1",
+    "base_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "base_branch": "codex/central-integration-1"
+  },
+  "overall_status": "NATIVE_SOURCE_CANDIDATE_UNVERIFIED",
+  "cxx_test_execution": "NOT_RUN",
+  "build": "NOT_RUN",
+  "runtime": "NOT_RUN",
+  "production_acceptance": false,
+  "scenarios": [
+    {
+      "scenario": "S1_PENDULUM",
+      "rd_criteria_passed": 4,
+      "rd_criteria_total": 4,
+      "cpp_test": "Game.CharacterPhysics.Native.S1.PendulumAnalytic",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "max_abs_theta_error_linear_vs_analytic_rad",
+          "op": "<=",
+          "target": 0.0005,
+          "rd_actual": 8.645927771536621e-06,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunPendulumScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S1.PendulumAnalytic",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "period_rel_error_vs_2pi_sqrt_L_over_g",
+          "op": "<=",
+          "target": 0.005,
+          "rd_actual": 2.5000393746319686e-05,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunPendulumScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S1.PendulumAnalytic",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "nonlinear_energy_relative_drift",
+          "op": "<=",
+          "target": 1e-05,
+          "rd_actual": 7.872616227241113e-13,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunPendulumScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S1.PendulumAnalytic",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "nonlinear_state_error_vs_highres_oracle_rad",
+          "op": "<=",
+          "target": 0.0005,
+          "rd_actual": 1.3169881851737841e-11,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunPendulumScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S1.PendulumAnalytic",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S2_TWO_LINK",
+      "rd_criteria_passed": 9,
+      "rd_criteria_total": 9,
+      "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "double_pendulum_state_error_vs_independent_lagrangian_rad",
+          "op": "<=",
+          "target": 0.0001,
+          "rd_actual": 2.3092638912203256e-14,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunTwoLinkScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "double_pendulum_state_error_vs_highres_rad",
+          "op": "<=",
+          "target": 0.0005,
+          "rd_actual": 3.4963711925684038e-09,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunTwoLinkScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "double_pendulum_energy_relative_drift",
+          "op": "<=",
+          "target": 1e-05,
+          "rd_actual": 2.601911862524021e-10,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunTwoLinkScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "static_hold_torque_error_shoulder_Nm",
+          "op": "<=",
+          "target": 1e-06,
+          "rd_actual": 1.7763568394002505e-15,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunTwoLinkScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "static_hold_torque_error_elbow_Nm",
+          "op": "<=",
+          "target": 1e-06,
+          "rd_actual": 1.7763568394002505e-15,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunTwoLinkScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "static_hold_angle_error_rad",
+          "op": "<=",
+          "target": 1e-05,
+          "rd_actual": 6.661338147750939e-16,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunTwoLinkScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "ik_reachable_max_position_error_m",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 1.3877787807814457e-16,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunTwoLinkScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "ik_unreachable_clamped_residual_error_m",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunTwoLinkScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "ik_singular_flagged",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsPendulum.cpp:RunTwoLinkScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S2.TwoLink",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S3_PD_STABILITY",
+      "rd_criteria_passed": 7,
+      "rd_criteria_total": 7,
+      "cpp_test": "Game.CharacterPhysics.Native.S3.PDStability",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "nominal_grid_max_abs_theta_never_exceeds_initial",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsJoints.cpp:RunPDStabilityScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S3.PDStability",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "nominal_grid_final_abs_theta_rad",
+          "op": "<=",
+          "target": 0.0001,
+          "rd_actual": 9.482169692895561e-27,
+          "cpp_function": "CharacterPhysicsJoints.cpp:RunPDStabilityScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S3.PDStability",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "nominal_grid_max_mass_response_difference_rad",
+          "op": "<=",
+          "target": 1e-06,
+          "rd_actual": 2.938735877055719e-39,
+          "cpp_function": "CharacterPhysicsJoints.cpp:RunPDStabilityScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S3.PDStability",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "dt_0_25_nominal_diverges",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsJoints.cpp:RunPDStabilityScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S3.PDStability",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "fixed_gain_mass_response_spread_rad",
+          "op": ">=",
+          "target": 0.05,
+          "rd_actual": 0.09427085415636766,
+          "cpp_function": "CharacterPhysicsJoints.cpp:RunPDStabilityScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S3.PDStability",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "fixed_gain_low_mass_dt_1_60_unstable",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsJoints.cpp:RunPDStabilityScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S3.PDStability",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "zero_damping_final_theta_abs_rad",
+          "op": ">=",
+          "target": 0.05,
+          "rd_actual": 0.2122736524729744,
+          "cpp_function": "CharacterPhysicsJoints.cpp:RunPDStabilityScenario",
+          "cpp_test": "Game.CharacterPhysics.Native.S3.PDStability",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S4_IMPACT",
+      "rd_criteria_passed": 6,
+      "rd_criteria_total": 6,
+      "cpp_test": "Game.CharacterPhysics.Native.S4.Impact",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "collision_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 5.684341886080802e-14,
+          "cpp_function": "CharacterPhysicsContact.cpp:SolveCollision1D/OffcenterImpulseLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S4.Impact",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "collision_energy_change_error_J",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 2.5579538487363607e-13,
+          "cpp_function": "CharacterPhysicsContact.cpp:SolveCollision1D/OffcenterImpulseLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S4.Impact",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "equal_mass_elastic_velocity_exchange_error_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsContact.cpp:SolveCollision1D/OffcenterImpulseLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S4.Impact",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "offcenter_linear_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 3.552713678800501e-15,
+          "cpp_function": "CharacterPhysicsContact.cpp:SolveCollision1D/OffcenterImpulseLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S4.Impact",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "offcenter_angular_momentum_error_kg_m2_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsContact.cpp:SolveCollision1D/OffcenterImpulseLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S4.Impact",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "offcenter_energy_ledger_error_J",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 2.842170943040401e-14,
+          "cpp_function": "CharacterPhysicsContact.cpp:SolveCollision1D/OffcenterImpulseLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S4.Impact",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S5_BALANCE",
+      "rd_criteria_passed": 9,
+      "rd_criteria_total": 9,
+      "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "nominal_push_recovers_abs_theta_max_rad",
+          "op": "<=",
+          "target": 0.35,
+          "rd_actual": 0.023290506267844707,
+          "cpp_function": "CharacterPhysicsBalance.cpp:SimulateBalance/SimulateKinematicPush",
+          "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "nominal_push_final_abs_theta_rad_at_4s",
+          "op": "<=",
+          "target": 0.01,
+          "rd_actual": 1.155603021115532e-05,
+          "cpp_function": "CharacterPhysicsBalance.cpp:SimulateBalance/SimulateKinematicPush",
+          "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "nominal_push_com_horizontal_excursion_m",
+          "op": "<=",
+          "target": 0.35,
+          "rd_actual": 0.022123980644192187,
+          "cpp_function": "CharacterPhysicsBalance.cpp:SimulateBalance/SimulateKinematicPush",
+          "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "contact_min_normal_force_N",
+          "op": ">=",
+          "target": 0.0,
+          "rd_actual": 730.1359649122808,
+          "cpp_function": "CharacterPhysicsBalance.cpp:SimulateBalance/SimulateKinematicPush",
+          "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "contact_friction_ratio_max",
+          "op": "<=",
+          "target": 0.8,
+          "rd_actual": 0.2465294255455905,
+          "cpp_function": "CharacterPhysicsBalance.cpp:SimulateBalance/SimulateKinematicPush",
+          "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "accepted_grid_all_recover",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsBalance.cpp:SimulateBalance/SimulateKinematicPush",
+          "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "oversize_push_250_unrecoverable",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsBalance.cpp:SimulateBalance/SimulateKinematicPush",
+          "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "passive_falls_abs_theta_at_4s_rad",
+          "op": ">=",
+          "target": 0.5,
+          "rd_actual": 8.136761058730057,
+          "cpp_function": "CharacterPhysicsBalance.cpp:SimulateBalance/SimulateKinematicPush",
+          "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "kinematic_push_momentum_error_kg_m_s",
+          "op": ">=",
+          "target": 1.0,
+          "rd_actual": 20.0,
+          "cpp_function": "CharacterPhysicsBalance.cpp:SimulateBalance/SimulateKinematicPush",
+          "cpp_test": "Game.CharacterPhysics.Native.S5.Balance",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S6_TRANSITION",
+      "rd_criteria_passed": 7,
+      "rd_criteria_total": 7,
+      "cpp_test": "Game.CharacterPhysics.Native.S6.Transition",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "correct_handoff_velocity_jump_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsTransition.cpp:TransitionHandoff/ReverseTransitionHandoff",
+          "cpp_test": "Game.CharacterPhysics.Native.S6.Transition",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "correct_handoff_position_jump_m",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsTransition.cpp:TransitionHandoff/ReverseTransitionHandoff",
+          "cpp_test": "Game.CharacterPhysics.Native.S6.Transition",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "correct_handoff_initial_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsTransition.cpp:TransitionHandoff/ReverseTransitionHandoff",
+          "cpp_test": "Game.CharacterPhysics.Native.S6.Transition",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "naive_handoff_velocity_jump_m_s",
+          "op": ">=",
+          "target": 1.0,
+          "rd_actual": 1.2903408954130335,
+          "cpp_function": "CharacterPhysicsTransition.cpp:TransitionHandoff/ReverseTransitionHandoff",
+          "cpp_test": "Game.CharacterPhysics.Native.S6.Transition",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "reverse_handoff_visual_position_jump_m",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsTransition.cpp:TransitionHandoff/ReverseTransitionHandoff",
+          "cpp_test": "Game.CharacterPhysics.Native.S6.Transition",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "reverse_handoff_authoritative_momentum_change_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsTransition.cpp:TransitionHandoff/ReverseTransitionHandoff",
+          "cpp_test": "Game.CharacterPhysics.Native.S6.Transition",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "reverse_handoff_blend_endpoint_error_m",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsTransition.cpp:TransitionHandoff/ReverseTransitionHandoff",
+          "cpp_test": "Game.CharacterPhysics.Native.S6.Transition",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S7_LOCAL_GRAVITY_DASH",
+      "rd_criteria_passed": 12,
+      "rd_criteria_total": 12,
+      "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "uniform_gravity_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-06,
+          "rd_actual": 3.092281986027956e-11,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "uniform_gravity_energy_relative_error",
+          "op": "<=",
+          "target": 1e-06,
+          "rd_actual": 4.105771917134233e-14,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "two_body_com_momentum_drift_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 2.168404351281896e-19,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "two_body_energy_relative_drift",
+          "op": "<=",
+          "target": 1e-05,
+          "rd_actual": 8.073492122751892e-14,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "dash_impulse_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "dash_energy_ledger_error_J",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "recoil_total_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "dashes_allowed_in_air_episode",
+          "op": "==",
+          "target": 2,
+          "rd_actual": 2,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "air_jumps_allowed_in_air_episode",
+          "op": "==",
+          "target": 2,
+          "rd_actual": 2,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "third_dash_and_jump_refused_by_count",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "stamina_resource_present",
+          "op": "==",
+          "target": false,
+          "rd_actual": false,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "local_field_ledger_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-06,
+          "rd_actual": 9.663381206337363e-12,
+          "cpp_function": "CharacterPhysicsTransition.cpp:VerletUniformGravity/VerletTwoBodyGravity/DashDoubleJumpLedger/LocalFieldLedger",
+          "cpp_test": "Game.CharacterPhysics.Native.S7.LocalGravityDash",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S8_CONTACT_TUNNEL_LIMITS",
+      "rd_criteria_passed": 8,
+      "rd_criteria_total": 8,
+      "cpp_test": "Game.CharacterPhysics.Native.S8.ContactTunnelLimits",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "contact_max_penetration_m",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsContact.cpp:SimulateContact1D/TunnelingRun; CharacterPhysicsJoints.cpp:SimulatePDJoint",
+          "cpp_test": "Game.CharacterPhysics.Native.S8.ContactTunnelLimits",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "contact_resting_normal_force_relative_error",
+          "op": "<=",
+          "target": 1e-06,
+          "rd_actual": 1.448609043343731e-16,
+          "cpp_function": "CharacterPhysicsContact.cpp:SimulateContact1D/TunnelingRun; CharacterPhysicsJoints.cpp:SimulatePDJoint",
+          "cpp_test": "Game.CharacterPhysics.Native.S8.ContactTunnelLimits",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "contact_resting_speed_rms_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsContact.cpp:SimulateContact1D/TunnelingRun; CharacterPhysicsJoints.cpp:SimulatePDJoint",
+          "cpp_test": "Game.CharacterPhysics.Native.S8.ContactTunnelLimits",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "tunnel_swept_missed_count",
+          "op": "==",
+          "target": 0,
+          "rd_actual": 0,
+          "cpp_function": "CharacterPhysicsContact.cpp:SimulateContact1D/TunnelingRun; CharacterPhysicsJoints.cpp:SimulatePDJoint",
+          "cpp_test": "Game.CharacterPhysics.Native.S8.ContactTunnelLimits",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "tunnel_naive_missed_count",
+          "op": ">=",
+          "target": 10,
+          "rd_actual": 27,
+          "cpp_function": "CharacterPhysicsContact.cpp:SimulateContact1D/TunnelingRun; CharacterPhysicsJoints.cpp:SimulatePDJoint",
+          "cpp_test": "Game.CharacterPhysics.Native.S8.ContactTunnelLimits",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "joint_limit_max_exceedance_rad",
+          "op": "<=",
+          "target": 1e-09,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsContact.cpp:SimulateContact1D/TunnelingRun; CharacterPhysicsJoints.cpp:SimulatePDJoint",
+          "cpp_test": "Game.CharacterPhysics.Native.S8.ContactTunnelLimits",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "joint_limit_impulse_nonnegative",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsContact.cpp:SimulateContact1D/TunnelingRun; CharacterPhysicsJoints.cpp:SimulatePDJoint",
+          "cpp_test": "Game.CharacterPhysics.Native.S8.ContactTunnelLimits",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "joint_limit_mutation_violates_limit",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsContact.cpp:SimulateContact1D/TunnelingRun; CharacterPhysicsJoints.cpp:SimulatePDJoint",
+          "cpp_test": "Game.CharacterPhysics.Native.S8.ContactTunnelLimits",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S9_COST",
+      "rd_criteria_passed": 3,
+      "rd_criteria_total": 3,
+      "cpp_test": "Game.CharacterPhysics.Native.S9.CostBenchmarkSource",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "scaling_exponent_p50_1_to_50",
+          "op": "<=",
+          "target": 1.4,
+          "rd_actual": 0.9776417404345753,
+          "cpp_function": "CharacterPhysicsBenchmark.cpp:MeasureCost/ComputeScalingExponent",
+          "cpp_test": "Game.CharacterPhysics.Native.S9.CostBenchmarkSource",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "deterministic_state_hash_equal",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsBenchmark.cpp:MeasureCost/ComputeScalingExponent",
+          "cpp_test": "Game.CharacterPhysics.Native.S9.CostBenchmarkSource",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "all_measurements_finite",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsBenchmark.cpp:MeasureCost/ComputeScalingExponent",
+          "cpp_test": "Game.CharacterPhysics.Native.S9.CostBenchmarkSource",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S10_WALL_RECOVERY",
+      "rd_criteria_passed": 10,
+      "rd_criteria_total": 10,
+      "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "wall_max_penetration_m",
+          "op": "<=",
+          "target": 0.0001,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "wall_contact_normal_force_positive",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "wall_friction_ratio_max",
+          "op": "<=",
+          "target": 0.9,
+          "rd_actual": 0.738125,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "wall_height_gain_m",
+          "op": ">=",
+          "target": 0.2,
+          "rd_actual": 0.2520833333333334,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "wall_detach_no_penetration",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "wall_kinematic_zero_reaction_fails_ledger",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "recovery_all_runs_reach_standing",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "recovery_max_ground_penetration_m",
+          "op": "<=",
+          "target": 0.0001,
+          "rd_actual": 0.0,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "recovery_final_abs_theta_rad",
+          "op": "<=",
+          "target": 0.05,
+          "rd_actual": 0.015092541301035012,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "recovery_passive_stays_lying",
+          "op": "==",
+          "target": true,
+          "rd_actual": true,
+          "cpp_function": "CharacterPhysicsBalance.cpp:WallRun/WallKinematicLedgerCheck/RecoveryRun",
+          "cpp_test": "Game.CharacterPhysics.Native.S10.WallRecovery",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "scenario": "S11_MUTATIONS",
+      "rd_criteria_passed": 2,
+      "rd_criteria_total": 2,
+      "cpp_test": "Game.CharacterPhysics.Native.S11.Mutations",
+      "status": "PORTED_SOURCE_ONLY",
+      "criteria": [
+        {
+          "metric": "mutations_detected",
+          "op": "==",
+          "target": 10,
+          "rd_actual": 10,
+          "cpp_function": "CharacterPhysicsNativeScenarioTests.cpp:S11 negative controls (10)",
+          "cpp_test": "Game.CharacterPhysics.Native.S11.Mutations",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        },
+        {
+          "metric": "mutations_total",
+          "op": "==",
+          "target": 10,
+          "rd_actual": 10,
+          "cpp_function": "CharacterPhysicsNativeScenarioTests.cpp:S11 negative controls (10)",
+          "cpp_test": "Game.CharacterPhysics.Native.S11.Mutations",
+          "status": "PORTED_SOURCE_ONLY",
+          "test_execution": "NOT_RUN"
+        }
+      ]
+    }
+  ],
+  "unit_tests": [
+    "Game.CharacterPhysics.Native.Unit.PendulumSmallAngleMatchesAnalytic",
+    "Game.CharacterPhysics.Native.Unit.PendulumEnergyConserved",
+    "Game.CharacterPhysics.Native.Unit.DoublePendulumTwoFormulationsAgree",
+    "Game.CharacterPhysics.Native.Unit.TwoLinkIKReachableAndClamped",
+    "Game.CharacterPhysics.Native.Unit.StaticLimbGravityTorque",
+    "Game.CharacterPhysics.Native.Unit.PDImpedanceScalingMassIndependent",
+    "Game.CharacterPhysics.Native.Unit.PDTooLargeDtUnstable",
+    "Game.CharacterPhysics.Native.Unit.ImpactMomentumEnergyLedger",
+    "Game.CharacterPhysics.Native.Unit.OffcenterImpulseMomentumEnergy",
+    "Game.CharacterPhysics.Native.Unit.TransitionVelocityJump",
+    "Game.CharacterPhysics.Native.Unit.MissingDashSourceAndKinematicPushMutations",
+    "Game.CharacterPhysics.Native.Unit.LocalGravityAndDashLedger",
+    "Game.CharacterPhysics.Native.Unit.ContactRestIsStable",
+    "Game.CharacterPhysics.Native.Unit.SweptCCDVsNaiveTunneling",
+    "Game.CharacterPhysics.Native.Unit.JointLimitClampsNegativeDoesNot",
+    "Game.CharacterPhysics.Native.Unit.BalanceRecoversNegativePassiveFalls",
+    "Game.CharacterPhysics.Native.Unit.WallRecovery"
+  ],
+  "negative_controls": [
+    {
+      "id": "m1",
+      "description": "fixed gains across masses (mass normalization fails)",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    },
+    {
+      "id": "m2",
+      "description": "zero damping does not settle",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    },
+    {
+      "id": "m3",
+      "description": "PD dt=0.25 diverges",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    },
+    {
+      "id": "m4",
+      "description": "naive zero-velocity handoff",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    },
+    {
+      "id": "m5",
+      "description": "naive discrete collision tunneling",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    },
+    {
+      "id": "m6",
+      "description": "joint without limit clamp",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    },
+    {
+      "id": "m7",
+      "description": "kinematic controller ignores push",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    },
+    {
+      "id": "m8",
+      "description": "passive balance falls",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    },
+    {
+      "id": "m9",
+      "description": "impact without energy ledger term",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    },
+    {
+      "id": "m10",
+      "description": "dash without explicit source event",
+      "detector": "Game.CharacterPhysics.Native.S11.Mutations"
+    }
+  ],
+  "summary": {
+    "scenarios": 11,
+    "criteria": 77,
+    "unit_tests": 17,
+    "negative_controls": 10
+  }
+}

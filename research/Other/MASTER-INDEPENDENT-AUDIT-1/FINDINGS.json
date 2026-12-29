@@ -1,0 +1,271 @@
+{
+  "audit_verdict": "BLOCKED_REVIEW",
+  "findings": [
+    {
+      "actual": "run_summary.json status=PASS, exit code 0, all 7 sections pass=true; crack mutations 0/2 killed; spacetime mutation killed=false; PD rows all verdict=FAIL; matter_em mutations hardcoded killed=true (lib:495-496); water has literal True checks (lib:375,381)",
+      "affected_systems": [
+        "MASTER-REMEDIATION-1 aggregator",
+        "R01",
+        "R02",
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "blocks_integration": true,
+      "evidence": [
+        "raw/replay/replay_compare.json",
+        "raw/independent_checks.json#R01_crack_band",
+        "raw/independent_checks.json#R02_pd_high04_07",
+        "raw/independent_checks.json#R04_matter_em_thermal",
+        "raw/independent_checks.json#R05_spacetime"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6",
+      "expected": "SPEC.fail_criteria: any mutation survivor or oracle mismatch -> FAIL; per-row FAIL must not be hidden inside a PASS section",
+      "id": "F-AUD-01",
+      "minimal_reproducer": "python -B scripts/replay_compare.py (extracts exact commit to disposable copy and reruns run_remediation.py); exit=0, OVERALL PASS, raw/mutations/sms_crack_band.json = {overdrive_in_Gf: killed=false, fixed_epsf_mesh: killed=false}; raw/mutations/spacetime_s06.json = {quadrupole_off: killed=false}; raw/after/sms_pd_high04_07.json = 3 rows verdict=FAIL",
+      "path_line": [
+        "Game/docs/MASTER-REMEDIATION-1/scripts/run_remediation.py:51-59",
+        "Game/docs/MASTER-REMEDIATION-1/src/python/remediation_lib.py:18-19,71-110,145-153",
+        "Game/docs/MASTER-REMEDIATION-1/src/python/remediation_lib.py:236-295,495-496,568-586",
+        "Game/docs/MASTER-REMEDIATION-1/SPEC.json (fail_criteria)"
+      ],
+      "rationale": "Fail-open aggregation lets source-gate PASS be consumed as acceptance evidence even though the frozen criteria and raw outputs say FAIL; violates fail-closed requirement.",
+      "recommended_fix": "Aggregate checks AND mutations AND row verdicts through one fail-closed rule; remove hardcoded True checks and killed literals; make mutation argument effective; return non-zero on any survivor or FAIL row; never label summary PASS when retained FAILs exist (use PARTIAL/BLOCKED).",
+      "severity": "CRITICAL",
+      "status": "PROVEN_DEFECT",
+      "title": "Remediation OVERALL PASS/exit 0 is fail-open: surviving mutations and FAIL rows ignored"
+    },
+    {
+      "actual": "Parameters changed: Gf=120 vs original Gc=300000 J/m2 (2500x), ft=3 MPa vs sigma0=30 MPa (10x), mesh h=[0.03,0.015,0.0075] vs original dx=[0.04,0.025,0.02]; 1D exponential integral substituted for original lattice/FEM; original E3 remains FAIL (through_crack=false, Gf/Gc=0.683/0.767/0.812 in raw); candidate W_ext is assigned equal to reported and residual=reported-fracture=0 by construction; partial ligament=0.5*A_nom hardcoded; mutations ignored because candidate calls mut() on global MUTATION instead of its mutation argument",
+      "affected_systems": [
+        "SMS R01",
+        "E3",
+        "E06",
+        "HIGH02/HIGH03"
+      ],
+      "blocks_integration": true,
+      "evidence": [
+        "raw/independent_checks.json#R01_crack_band",
+        "raw/replay/replay_compare.json"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6",
+      "expected": "Close original E3/E06: restore original materials, load, geometry, nominal A=0.15 m2, Gc~300 kJ/m2, three original resolutions, actual stress-strain/work ledger separating stored/released/dissipated/overdrive/residual, through-crack check, no model substitution",
+      "id": "F-AUD-02",
+      "minimal_reproducer": "Compare SPEC.json crack_band parameters to original E3 raw and compare raw/after rows: W_ext == reported == fracture_dissipation for every row; elastic/kinetic/plastic == 0; numerical residual == 0; mutation argument test in independent_checks returns identical output",
+      "path_line": [
+        "Game/docs/MASTER-REMEDIATION-1/src/python/remediation_lib.py:33-35,71-114",
+        "Game/docs/MASTER-REMEDIATION-1/raw/after/sms_crack_band.json",
+        "Game/docs/STRUCTURAL-REFERENCE-RD-1/results/raw/E3_fracture_gc.json",
+        "Game-Source-Game-SMS/SmsFEMFracture.cpp:12 (original native: Gc=300e3, sigma0=30e6)",
+        "Game-Source-Game-SMS/SmsFEM.h:143-149"
+      ],
+      "rationale": "Changing material/fracture parameters and the constitutive/geometry model is a new coupon, not closure of the old blocker; circular energy ledger cannot establish storage/release/dissipation separation.",
+      "recommended_fix": "Keep original E3/E06 fixture and parameters; implement actual stress-strain/work accounting with independent energy buckets; do not derive W_ext from reported Gf; compute ligament from geometry; retain FAIL_NO_THROUGH_CRACK until through-crack exists; fix mutation injection and include mutations in pass.",
+      "severity": "CRITICAL",
+      "status": "PROVEN_DEFECT",
+      "title": "R01 crack-band coupon is a changed synthetic model, not original E3/E06; ledger oracle is circular"
+    },
+    {
+      "actual": "1D velocity-Verlet linear bond chain with invented constants (n=40,m=0.01,k=2e5,grad=10,drift=0.5); all 3 rows own verdict FAIL although suite passes using 1e-3*KE_start threshold and ignoring row verdict; L computed as fake -0.4*p_x for purely 1D motion; HIGH05 compares F(b-a) to itself; HIGH06 compares -E*alpha*dT to same formula; HIGH07 compares algebraically identical dispersion expression; no raw evidence for HIGH05/06/07; original native HIGH04 is NOT_REACHED broken=0 and full RD-2 ledger not ported",
+      "affected_systems": [
+        "SMS R02",
+        "HIGH04",
+        "HIGH05",
+        "HIGH06",
+        "HIGH07"
+      ],
+      "blocks_integration": true,
+      "evidence": [
+        "raw/independent_checks.json#R02_pd_high04_07",
+        "raw/replay/replay_compare.json"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6",
+      "expected": "Reproduce original HIGH04 dynamic state-based PD ledger with W_ext=0, energy before/after, momentum/angular momentum, dt/2 and dt/4 refinement, break history, no artificial dissipation; HIGH05 independent affine test; HIGH06 independent thermal BC solve; HIGH07 independent lattice enumeration/integration; keep native ledger OPEN until compiled/proven",
+      "id": "F-AUD-03",
+      "minimal_reproducer": "Inspect raw/after/sms_pd_high04_07.json (3 rows verdict=FAIL; residual -1.47e-4/-3.47e-5/-8.45e-6 J > own 1e-6 J verdict threshold); inspect independent_checks high05/06/07; raw/after has no high05/high06/high07 keys",
+      "path_line": [
+        "Game/docs/MASTER-REMEDIATION-1/src/python/remediation_lib.py:158-236,238-296",
+        "Game/docs/MASTER-REMEDIATION-1/raw/after/sms_pd_high04_07.json",
+        "Game-Source-Game-SMS/SmsTestsAudit.cpp:81-104",
+        "Game-Source-Game-SMS/SmsCriteria.h:63-72"
+      ],
+      "rationale": "A toy 1D fixture and tautological oracles do not demonstrate the original PD/physics gates; ignoring own FAIL verdicts is a false pass.",
+      "recommended_fix": "Port/retain original HIGH04 state-based PD fixture with real 2D/3D momentum and angular momentum and dt/2,dt/4 convergence; rewrite independent oracles (thermal FEM solve, explicit BC, independent crossing enumeration, PD force/virial); include row verdict in pass; keep native ledger OPEN until Codex build/test.",
+      "severity": "CRITICAL",
+      "status": "PROVEN_DEFECT",
+      "title": "R02 HIGH04 fixture is a new 1D chain with FAIL rows; HIGH05/06/07 are tautologies with no raw evidence; native HIGH04 ledger OPEN"
+    },
+    {
+      "actual": "Baseline values 0.1364/0.0884 m/s and 611.608/191.1853 m/s2 confirmed against RD3 raw and FAIL retained truthfully; however values are hardcoded literals in lib:303-309, not solver execution; Shepard branch is mathematically identical to m*sum, only extra boundary particles reduce deficiency (confounded two-variable change); no pressure gradient/conservation/tilted hydrostatic tests; stale_epoch/nonfinite/invalid_dt/coincident/no_hidden_clamp/full_dfsp checks are literal True/trivial; split/merge 16.8 J independently confirmed and separate from heat (good); C8 NOT_RUN confirmed in RD3 raw; full DFSPH and projection loss OPEN",
+      "affected_systems": [
+        "Water R03",
+        "S1",
+        "S5 mixed",
+        "C8"
+      ],
+      "blocks_integration": true,
+      "evidence": [
+        "raw/independent_checks.json#R03_water",
+        "raw/replay/replay_compare.json"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6",
+      "expected": "Reproduce original RD3 S1/mixed FAIL by running solver; independently verify kernel consistency/conservation/pressure gradient/free surface/tilted hydrostatic; test no hidden clamp/damping and invalid inputs on real code paths; keep FAIL and C8 NOT_RUN/OPEN",
+      "id": "F-AUD-04",
+      "minimal_reproducer": "Recompute density_profile(False,False), (True,False), (True,True): boundary_no_shepard surface=917.4311926605506 deficiency=0.08256880733944945; boundary_shepard identical; baseline without boundary=563.5648754914811 deficiency=0.4364351245085189. The reported improvement changes both with_boundary and shepard; shepard branch rho0*(sum/full) equals m*sum with m=rho0/full.",
+      "path_line": [
+        "Game/docs/MASTER-REMEDIATION-1/src/python/remediation_lib.py:301-391",
+        "Game/docs/MASTER-REMEDIATION-1/raw/after/water_am.json",
+        "Game-WaterAdaptiveRD3/.../raw/rd3_results.json (C_stability.C1, E_mixed_resolution.M1, C8_floating_body)"
+      ],
+      "rationale": "Kernel claim and error-path coverage overstate what the code executes; physical hydrodynamics remains unresolved as retained FAIL.",
+      "recommended_fix": "Replace confounded 1D kernel demo with controlled boundary/shepard variant comparison and conservation/pressure-gradient/tilted-hydrostatic tests; drive checks from real solver runs or mark them NOT_RUN; keep S1/S5 FAIL retained and C8 NOT_RUN.",
+      "severity": "HIGH",
+      "status": "PROVEN_DEFECT",
+      "title": "R03 water FAIL is truthfully retained, but kernel 'Shepard correction' is a no-op and error-path checks are literal True"
+    },
+    {
+      "actual": "334000 is MakeIceProfile's latent heat of fusion at MaterialProfile.h:290, not a MaterialProfile.cpp:290 water fallback; real dual authority persists (catalog/water 273/373/350016 vs tests 273.15/373.15 and ice 334000); owner options A/B/C documented, not ratified by auditor; no versioned save migration found/audited; matter_em MNA oracle is formula vs literal 8, joule_twice/unit_x100 mutations hardcoded killed=True (lib:495-496); reaction 0.75 mol and RC closure independently confirmed",
+      "affected_systems": [
+        "Matter/EM R04",
+        "WATER_PROFILE_OPEN",
+        "Materials/MaterialProfile"
+      ],
+      "blocks_integration": false,
+      "evidence": [
+        "raw/independent_checks.json#R04_matter_em_thermal"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6",
+      "expected": "Accurate path:line and semantics for the 334000 value; identify all consumers, units and save migration",
+      "id": "F-AUD-05",
+      "minimal_reproducer": "Read MaterialProfile.cpp full file (289 lines, no 334000) and MaterialProfile.h:285-290; parse CSV line 3400 header row Water=273/373/350016; production consumer scan shows 273.15 (16), 373.15 (8), 334000 (5), 350016 (22) occurrences across Game/Source",
+      "path_line": [
+        "Game/docs/MASTER-REMEDIATION-1/ROOT_CAUSE.md",
+        "Game/docs/MASTER-REMEDIATION-1/raw/before/matter_em_thermal.json",
+        "Game-WaterAdaptiveRD3/Game/Source/Game/Materials/MaterialProfile.cpp (289 lines; line 290 does not exist; no 334000)",
+        "Game-WaterAdaptiveRD3/Game/Source/Game/Materials/MaterialProfile.h:174-188 (MakeWaterProfile uses TerraWaterCatalog 273/373/350016)",
+        "Game-WaterAdaptiveRD3/Game/Source/Game/Materials/MaterialProfile.h:278-294 (MakeIceProfile: 273.15/373.15/334000 at lines 285,286,290)",
+        "Game-WaterAdaptiveRD3/Game/Source/Game/Materials/TerraWaterCatalog.h:11-14",
+        "Game-WaterAdaptiveRD3/Game/docs/data/materials.csv:3400"
+      ],
+      "rationale": "Wrong file/path in evidence hides that the mismatch is Ice-vs-Water profile discontinuity, not a water fallback; owner decision remains open.",
+      "recommended_fix": "Correct evidence path and semantics; document MakeIceProfile vs MakeWaterProfile/Catalog authority; decide owner option and migration explicitly; replace tautological MNA/mutation checks with independent solver/mutations; keep production unchanged until ratified.",
+      "severity": "MEDIUM",
+      "status": "PROVEN_DEFECT",
+      "title": "R04 WATER_PROFILE_OPEN is correctly owner-deferred, but cited 334000 fallback location is misattributed"
+    },
+    {
+      "actual": "Original S06 FAIL confirmed (monopole p95 2.3879% > 1%, tree slope 1.5328 > 1.5); synthetic cloud yields monopole already below 1% (0.923%) so it cannot test the original failure mode; p95 uses 45th of 48 (93.75 percentile) not 95th; baseline slope only copied as literal; hardcoded True checks for clock/portal/WMS; quadrupole_off mutation survives (killed=false) and is excluded from pass; independent audit adversarial clouds: cube corners m/q=0.925%/0.925%, line x=1.626%/0.033%, two clusters=0.006%/0.000% (quadrupole held on these three fixtures, but not on original workload)",
+      "affected_systems": [
+        "Spacetime R05",
+        "S06",
+        "clock/portal scoped checks"
+      ],
+      "blocks_integration": true,
+      "evidence": [
+        "raw/independent_checks.json#R05_spacetime",
+        "raw/replay/replay_compare.json"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6",
+      "expected": "Original S06 threshold 1% and scaling 1.5 unchanged; quadrupole candidate rerun on original/adversarial distributions and workload; fail-closed on mutation survivor; Python timing not GPU performance",
+      "id": "F-AUD-06",
+      "minimal_reproducer": "Independent direct sum on remediation synthetic cloud: monopole p95=0.00922739 (<0.01 already), quadrupole p95=0.00165525; quadrupole_off killed=false; run_spacetime pass=all(checks.values()) ignores mutations; three literal True checks at lib:574-577",
+      "path_line": [
+        "Game/docs/MASTER-REMEDIATION-1/src/python/remediation_lib.py:511-586",
+        "Game/docs/MASTER-REMEDIATION-1/raw/after/spacetime_s06.json",
+        "Game/docs/MASTER-REMEDIATION-1/raw/mutations/spacetime_s06.json",
+        "Game-SpacetimeFieldsRD1/.../raw/S06.json"
+      ],
+      "rationale": "Synthetic result cannot be promoted to S06 closure; surviving mutation with exit 0 violates fail-closed; no GPU/native measurement.",
+      "recommended_fix": "Run quadrupole candidate on original S06 workload plus adversarial distributions with proper p95 percentile; measure scaling independently; include mutations in acceptance; report Python timing only as timing.",
+      "severity": "HIGH",
+      "status": "PROVEN_DEFECT",
+      "title": "R05 synthetic quadrupole benchmark does not reproduce original failure mode; mutation survives and aggregator ignores it"
+    },
+    {
+      "actual": "No Python remediation algorithm is transferred to C++; native candidates unchanged; static checks do not prove determinism or ABI/UHT; LOD budget 350, WMS copper-only, SAR/SPF mismatch, ARS/GPU lease, water profile and unratified contracts remain open; bStaminaResourcePresent=false and no Reaper special-case confirmed statically only",
+      "affected_systems": [
+        "R06",
+        "six native candidates",
+        "cross-system adapters"
+      ],
+      "blocks_integration": true,
+      "evidence": [
+        "raw/lock/lock_manifest_verification.json",
+        "raw/independent_checks.json#R06_native_static",
+        "NATIVE_REMEDIATION_GAP.json"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6",
+      "expected": "Produce NATIVE_REMEDIATION_GAP.json with per-finding original SHA/path:line, Python algorithm, current C++, missing transfer, minimal patch scope, Codex test, dependencies; do not write patches in checked sources; no compile claim",
+      "id": "F-AUD-07",
+      "minimal_reproducer": "python -B scripts/verify_lock.py: 16/16 candidate HEAD clean/locked; git diff parent..remediation and remediation..successor shows only Game/docs additions; no C++ remediation port; independent_checks R06_native_static confirms bStaminaResourcePresent=false at Transition.cpp:200 (only 4 refs), Reaper only comment AI.h:36, unordered containers 0 tokens",
+      "path_line": [
+        "Game/docs/MASTER-REMEDIATION-1/raw/after/native_static.json",
+        "Game-Source-Game-SMS/SmsFEMFracture.cpp:12; SmsFEM.h:143-149; SmsTestsAudit.cpp:81-160",
+        "Game-Structural-Matter-Native-1/Game/Source/Game/SMS/PORT_MATRIX.json (E3/HIGH04/HIGH05 gaps)",
+        "NATIVE_REMEDIATION_GAP.json (this audit)"
+      ],
+      "rationale": "Remediation exists only as scoped Python reference; integration cannot be accepted until Codex compiles/tests native ports.",
+      "recommended_fix": "Use NATIVE_REMEDIATION_GAP.json to port minimal scoped changes into SMS/Character/Water/Matter/Spacetime/Coupling with default OFF; compile GameEditor in Codex and run exact automation tests; keep production activation forbidden.",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "title": "R06 native remediation transfer is absent; six native candidates remain source-only with BUILD/CPP_TEST/UE/RUNTIME NOT_RUN"
+    },
+    {
+      "actual": "E17-E24 are not 8 additional independent scenarios: they are one-to-one wrappers around S17-S24 with one boolean each; outputs are the same 4-key common detail dict; audit mutations: E17 partial_write_on_rejection KILLED, E18 duplicate_side_effect SURVIVED, E19 dual_ownership SURVIVED, E20 save_drops_pending SURVIVED, E21 energy_side_effect_twice SURVIVED, E22 clock_portal_mismatch SURVIVED, E23 momentum_L_lost SURVIVED, E24 identity_corruption_same_counts SURVIVED; negative controls (stale_accepted, mass_leak, reload_epoch_corrupt, energy_ledger_twice, portal_double_accept, mass_loss, backlog_drop, deferred_duplicate) KILLED. E01-E16 + 16 old mutations replay reproduced (24/24 PASS, 16/16 killed) in CPU scope only",
+      "affected_systems": [
+        "R07",
+        "CROSS-SYSTEM-COUPLING-NATIVE-2 E17-E24",
+        "D2/D3/D10/D11 contracts"
+      ],
+      "blocks_integration": true,
+      "evidence": [
+        "raw/e17_e24_mutations.json",
+        "raw/replay/replay_compare.json"
+      ],
+      "exact_sha": "7ad3a5fe5e89b9d212842d00f323a383c7770c35",
+      "expected": "At least one substantive new mutation per E17-E24 (partial write rejection, stale/duplicate side effect, dual ownership, save loses pending, energy applied twice, clock/portal mismatch, topology split loses conserved quantity, budget drops/duplicates); state before/after, real side effects, independent oracles, negative controls; no test weakening on survival",
+      "id": "F-AUD-08",
+      "minimal_reproducer": "python -B scripts/audit_mutations_e17_e24.py: 7 SURVIVED mutations across E18-E24; E17 killed only when real write path modeled; E17-E24 raw each have 1 check and identical shared output payload; legacy_key=S17..S24 directly calls same remediation_lib:run_new_scenarios",
+      "path_line": [
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-2/tests/harness/successor.py:27-38",
+        "Game/docs/MASTER-REMEDIATION-1/src/python/remediation_lib.py:660-746",
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-2/raw/E17.json..E24.json",
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-2/scripts/run_all.py:22-47"
+      ],
+      "rationale": "The successor's PASS and 16/16 mutation claim cover only old E01-E16; E17-E24 do not test real transaction/persistence/topology/budget state and miss substantive defects.",
+      "recommended_fix": "Implement real stateful E17-E24 tests with side-effect oracles and executable mutations; report SURVIVED honestly; do not count E17-E24 as 16 independent scenarios; keep coupling C++ uncompiled/NOT_RUN.",
+      "severity": "HIGH",
+      "status": "PROVEN_DEFECT",
+      "title": "R07 successor E17-E24 duplicate S17-S24 toy checks; 7 substantive audit mutations SURVIVE"
+    },
+    {
+      "actual": "Manifest strict checks pass before replay (44/70 files, LF-only no fallback, self-excluded, no bad paths/symlinks); deterministic numeric fields equal on replay; timing fields (elapsed_s in 3 remediation raw files and successor all_results) are hashed and change every run; verify_manifest has no explicit symlink/traversal check (package currently has no symlinks/bad paths); evidence_provenance.json contains absolute Windows paths",
+      "affected_systems": [
+        "manifest/reproducibility process",
+        "MASTER-REMEDIATION-1",
+        "CROSS-SYSTEM-COUPLING-NATIVE-2"
+      ],
+      "blocks_integration": false,
+      "evidence": [
+        "raw/replay/replay_compare.json",
+        "raw/lock/lock_manifest_verification.json"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6 / 7ad3a5fe5e89b9d212842d00f323a383c7770c35",
+      "expected": "Deterministic evidence and timings separated; raw evidence reproducible byte-for-byte; manifest self-exclusion/LF/path checks complete",
+      "id": "F-AUD-09",
+      "minimal_reproducer": "Exact-commit extraction into disposable copy + replay: remediation 44 files verified before replay, 22 raw files IDENTICAL, 3 TIMING_ONLY_DIFF; successor 70 files verified before, 25 IDENTICAL, 1 TIMING_ONLY_DIFF; verify_manifest_after exits 1 due to timing-bearing raw files",
+      "path_line": [
+        "Game/docs/MASTER-REMEDIATION-1/scripts/verify_manifest.py:46-48 (LF-only check)",
+        "Game/docs/MASTER-REMEDIATION-1/raw/run_summary.json (elapsed_s)",
+        "Game/docs/MASTER-REMEDIATION-1/raw/after/sms_pd_high04_07.json (elapsed_s per row)",
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-2/raw/all_results.json (elapsed_s, python)"
+      ],
+      "rationale": "Reproducibility evidence should separate deterministic outputs from timings; do not restore originals or hide diffs to fake replay.",
+      "recommended_fix": "Split timings into separate non-hashed/optional file or exclude timing fields from deterministic raw evidence; add symlink/path traversal guard; use repo-relative paths in provenance; keep manifest strict.",
+      "severity": "MEDIUM",
+      "status": "PROCESS_FINDING",
+      "title": "Manifests are strict and verified, but include wall-clock timing fields so exact replay breaks manifest verification"
+    }
+  ],
+  "schema": "master-independent-audit-1.findings.v1"
+}

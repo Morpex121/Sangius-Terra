@@ -1,0 +1,719 @@
+{
+  "note": "Audit-only copy of remediation_lib:run_new_scenarios assertion logic with explicit state/side-effect models; original tests unmodified. SURVIVED = original assertion passes although independent oracle detects defect.",
+  "results": [
+    {
+      "baseline_oracle_pass": true,
+      "baseline_original_pass": true,
+      "mutations": [
+        {
+          "independent_oracle": {
+            "no_side_effects_on_rejection": false,
+            "state_before_equals_after": false
+          },
+          "independent_oracle_pass": false,
+          "killed": true,
+          "mutation": "partial_write_on_rejection",
+          "original_check_result": {
+            "S17_atomic_rejection": false
+          },
+          "original_test_pass": false,
+          "side_effects": {
+            "applied_transfers": [
+              "a"
+            ]
+          },
+          "state_after": {
+            "a": {
+              "m": 2.0,
+              "owner": "R2"
+            },
+            "b": {
+              "m": 3.0,
+              "owner": "R2"
+            }
+          },
+          "state_before": {
+            "a": {
+              "m": 2.0,
+              "owner": "R1"
+            },
+            "b": {
+              "m": 3.0,
+              "owner": "R2"
+            }
+          },
+          "survived": false,
+          "verdict": "KILLED"
+        }
+      ],
+      "scenario": "E17"
+    },
+    {
+      "baseline_oracle_pass": true,
+      "baseline_original_pass": true,
+      "mutations": [
+        {
+          "independent_oracle": {
+            "side_effect_applied_once": false,
+            "stale_not_applied": false
+          },
+          "independent_oracle_pass": false,
+          "killed": true,
+          "mutation": "stale_accepted",
+          "original_check_result": {
+            "S18_duplicate_stale": false
+          },
+          "original_test_pass": false,
+          "side_effects": {
+            "side_effect_count": 2
+          },
+          "state_after": {
+            "applied": [
+              "k1",
+              "k2"
+            ],
+            "epoch": 7
+          },
+          "state_before": {
+            "applied": {},
+            "epoch": 7
+          },
+          "survived": false,
+          "verdict": "KILLED"
+        },
+        {
+          "independent_oracle": {
+            "side_effect_applied_once": false,
+            "stale_not_applied": true
+          },
+          "independent_oracle_pass": false,
+          "killed": false,
+          "mutation": "duplicate_side_effect",
+          "original_check_result": {
+            "S18_duplicate_stale": true
+          },
+          "original_test_pass": true,
+          "side_effects": {
+            "side_effect_count": 2
+          },
+          "state_after": {
+            "applied": [
+              "k2"
+            ],
+            "epoch": 7
+          },
+          "state_before": {
+            "applied": {},
+            "epoch": 7
+          },
+          "survived": true,
+          "verdict": "SURVIVED"
+        }
+      ],
+      "scenario": "E18"
+    },
+    {
+      "baseline_oracle_pass": false,
+      "baseline_original_pass": true,
+      "mutations": [
+        {
+          "independent_oracle": {
+            "mass_conserved": true,
+            "owner_exclusive": false,
+            "single_owner_total_equals_mass": false
+          },
+          "independent_oracle_pass": false,
+          "killed": false,
+          "mutation": "dual_ownership",
+          "original_check_result": {
+            "S19_cross_owner_transfer": true
+          },
+          "original_test_pass": true,
+          "side_effects": {
+            "ownership_claims": {
+              "R1": 2.0,
+              "R2": 7.0
+            }
+          },
+          "state_after": {
+            "dst2_owner_m": 7.0,
+            "physical_mass_total": 12.0,
+            "src2_owner_m": 2.0
+          },
+          "state_before": {
+            "R1_m": 10.0,
+            "R2_m": 2.0
+          },
+          "survived": true,
+          "verdict": "SURVIVED"
+        },
+        {
+          "independent_oracle": {
+            "mass_conserved": false,
+            "owner_exclusive": false,
+            "single_owner_total_equals_mass": false
+          },
+          "independent_oracle_pass": false,
+          "killed": true,
+          "mutation": "mass_leak",
+          "original_check_result": {
+            "S19_cross_owner_transfer": false
+          },
+          "original_test_pass": false,
+          "side_effects": {
+            "ownership_claims": {
+              "R1": 7.5,
+              "R2": 2.0
+            }
+          },
+          "state_after": {
+            "dst2_owner_m": 2.0,
+            "physical_mass_total": 9.5,
+            "src2_owner_m": 7.5
+          },
+          "state_before": {
+            "R1_m": 10.0,
+            "R2_m": 2.0
+          },
+          "survived": false,
+          "verdict": "KILLED"
+        }
+      ],
+      "scenario": "E19"
+    },
+    {
+      "baseline_oracle_pass": true,
+      "baseline_original_pass": true,
+      "mutations": [
+        {
+          "independent_oracle": {
+            "digest_consistent": true,
+            "epoch_preserved": true,
+            "pending_transaction_preserved": false
+          },
+          "independent_oracle_pass": false,
+          "killed": false,
+          "mutation": "save_drops_pending",
+          "original_check_result": {
+            "S20_save_reload": true
+          },
+          "original_test_pass": true,
+          "side_effects": {
+            "saved_keys": [
+              "epoch",
+              "next_seq",
+              "objects"
+            ]
+          },
+          "state_after": {
+            "epoch": 7,
+            "pending": null
+          },
+          "state_before": {
+            "epoch": 7,
+            "pending": "tx-9"
+          },
+          "survived": true,
+          "verdict": "SURVIVED"
+        },
+        {
+          "independent_oracle": {
+            "digest_consistent": false,
+            "epoch_preserved": false,
+            "pending_transaction_preserved": true
+          },
+          "independent_oracle_pass": false,
+          "killed": true,
+          "mutation": "reload_epoch_corrupt",
+          "original_check_result": {
+            "S20_save_reload": false
+          },
+          "original_test_pass": false,
+          "side_effects": {
+            "saved_keys": [
+              "epoch",
+              "next_seq",
+              "objects",
+              "pending"
+            ]
+          },
+          "state_after": {
+            "epoch": 8,
+            "pending": "tx-9"
+          },
+          "state_before": {
+            "epoch": 7,
+            "pending": "tx-9"
+          },
+          "survived": false,
+          "verdict": "KILLED"
+        }
+      ],
+      "scenario": "E20"
+    },
+    {
+      "baseline_oracle_pass": true,
+      "baseline_original_pass": true,
+      "mutations": [
+        {
+          "independent_oracle": {
+            "ledger_once": true,
+            "system_energy_once": false
+          },
+          "independent_oracle_pass": false,
+          "killed": false,
+          "mutation": "energy_side_effect_twice",
+          "original_check_result": {
+            "S21_energy_double_counting": true
+          },
+          "original_test_pass": true,
+          "side_effects": {
+            "seen": [
+              "wf-1"
+            ]
+          },
+          "state_after": {
+            "entries": [
+              5.0
+            ],
+            "system_energy": 10.0
+          },
+          "state_before": {
+            "entries": [],
+            "system_energy": 0.0
+          },
+          "survived": true,
+          "verdict": "SURVIVED"
+        },
+        {
+          "independent_oracle": {
+            "ledger_once": false,
+            "system_energy_once": true
+          },
+          "independent_oracle_pass": false,
+          "killed": true,
+          "mutation": "energy_ledger_twice",
+          "original_check_result": {
+            "S21_energy_double_counting": false
+          },
+          "original_test_pass": false,
+          "side_effects": {
+            "seen": [
+              "wf-1"
+            ]
+          },
+          "state_after": {
+            "entries": [
+              5.0,
+              5.0
+            ],
+            "system_energy": 5.0
+          },
+          "state_before": {
+            "entries": [],
+            "system_energy": 0.0
+          },
+          "survived": false,
+          "verdict": "KILLED"
+        }
+      ],
+      "scenario": "E21"
+    },
+    {
+      "baseline_oracle_pass": true,
+      "baseline_original_pass": true,
+      "mutations": [
+        {
+          "independent_oracle": {
+            "external_work_matches_clock_oracle": false,
+            "single_portal_transfer": true
+          },
+          "independent_oracle_pass": false,
+          "killed": false,
+          "mutation": "clock_portal_mismatch",
+          "original_check_result": {
+            "S22_clock_portal": true
+          },
+          "original_test_pass": true,
+          "side_effects": {
+            "delivered_J": 40.0,
+            "rates": {
+              "A": 1.0,
+              "B": 4.0
+            }
+          },
+          "state_after": {
+            "external_work_J": 0.0,
+            "portals": [
+              "p1"
+            ]
+          },
+          "state_before": {
+            "external_work_J": 0.0,
+            "portals": []
+          },
+          "survived": true,
+          "verdict": "SURVIVED"
+        },
+        {
+          "independent_oracle": {
+            "external_work_matches_clock_oracle": true,
+            "single_portal_transfer": true
+          },
+          "independent_oracle_pass": true,
+          "killed": true,
+          "mutation": "portal_double_accept",
+          "original_check_result": {
+            "S22_clock_portal": false
+          },
+          "original_test_pass": false,
+          "side_effects": {
+            "delivered_J": 40.0,
+            "rates": {
+              "A": 1.0,
+              "B": 4.0
+            }
+          },
+          "state_after": {
+            "external_work_J": 30.0,
+            "portals": [
+              "p1"
+            ]
+          },
+          "state_before": {
+            "external_work_J": 0.0,
+            "portals": []
+          },
+          "survived": false,
+          "verdict": "KILLED"
+        }
+      ],
+      "scenario": "E22"
+    },
+    {
+      "baseline_oracle_pass": true,
+      "baseline_original_pass": true,
+      "mutations": [
+        {
+          "independent_oracle": {
+            "angular_momentum_closed": false,
+            "enthalpy_closed": true,
+            "mass_closed": true,
+            "momentum_closed": false,
+            "species_closed": true
+          },
+          "independent_oracle_pass": false,
+          "killed": false,
+          "mutation": "momentum_L_lost",
+          "original_check_result": {
+            "S23_topology_material_split": true
+          },
+          "original_test_pass": true,
+          "side_effects": {
+            "fragment_count": 2
+          },
+          "state_after": {
+            "H": 600.0,
+            "L": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "m": 6.0,
+            "p": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "state_before": {
+            "H": 600.0,
+            "L": [
+              0.0,
+              0.0,
+              4.0
+            ],
+            "m": 6.0,
+            "p": [
+              12.0,
+              0.0,
+              0.0
+            ]
+          },
+          "survived": true,
+          "verdict": "SURVIVED"
+        },
+        {
+          "independent_oracle": {
+            "angular_momentum_closed": false,
+            "enthalpy_closed": false,
+            "mass_closed": false,
+            "momentum_closed": false,
+            "species_closed": false
+          },
+          "independent_oracle_pass": false,
+          "killed": true,
+          "mutation": "mass_loss",
+          "original_check_result": {
+            "S23_topology_material_split": false
+          },
+          "original_test_pass": false,
+          "side_effects": {
+            "fragment_count": 2
+          },
+          "state_after": {
+            "H": 520.0,
+            "L": [
+              0.0,
+              0.0,
+              3.466666666666667
+            ],
+            "m": 5.2,
+            "p": [
+              10.4,
+              0.0,
+              0.0
+            ]
+          },
+          "state_before": {
+            "H": 600.0,
+            "L": [
+              0.0,
+              0.0,
+              4.0
+            ],
+            "m": 6.0,
+            "p": [
+              12.0,
+              0.0,
+              0.0
+            ]
+          },
+          "survived": false,
+          "verdict": "KILLED"
+        }
+      ],
+      "scenario": "E23"
+    },
+    {
+      "baseline_oracle_pass": true,
+      "baseline_original_pass": true,
+      "mutations": [
+        {
+          "independent_oracle": {
+            "all_events_accounted": true,
+            "budget_respected": true,
+            "multiset_conserved": false,
+            "no_duplicate": false
+          },
+          "independent_oracle_pass": false,
+          "killed": false,
+          "mutation": "identity_corruption_same_counts",
+          "original_check_result": {
+            "S24_budget_deferral": true
+          },
+          "original_test_pass": true,
+          "side_effects": {
+            "emitted_ids": [
+              "b",
+              "c",
+              "c"
+            ]
+          },
+          "state_after": {
+            "backlog": [
+              [
+                "b",
+                2
+              ],
+              [
+                "c",
+                1
+              ]
+            ],
+            "deferred": [
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "state_before": {
+            "budget": 1,
+            "items": [
+              [
+                "a",
+                2
+              ],
+              [
+                "b",
+                2
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "survived": true,
+          "verdict": "SURVIVED"
+        },
+        {
+          "independent_oracle": {
+            "all_events_accounted": false,
+            "budget_respected": true,
+            "multiset_conserved": false,
+            "no_duplicate": true
+          },
+          "independent_oracle_pass": false,
+          "killed": true,
+          "mutation": "backlog_drop",
+          "original_check_result": {
+            "S24_budget_deferral": false
+          },
+          "original_test_pass": false,
+          "side_effects": {
+            "emitted_ids": [
+              "a",
+              "c"
+            ]
+          },
+          "state_after": {
+            "backlog": [
+              [
+                "a",
+                2
+              ]
+            ],
+            "deferred": [
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "state_before": {
+            "budget": 1,
+            "items": [
+              [
+                "a",
+                2
+              ],
+              [
+                "b",
+                2
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "survived": false,
+          "verdict": "KILLED"
+        },
+        {
+          "independent_oracle": {
+            "all_events_accounted": false,
+            "budget_respected": true,
+            "multiset_conserved": false,
+            "no_duplicate": false
+          },
+          "independent_oracle_pass": false,
+          "killed": true,
+          "mutation": "deferred_duplicate",
+          "original_check_result": {
+            "S24_budget_deferral": false
+          },
+          "original_test_pass": false,
+          "side_effects": {
+            "emitted_ids": [
+              "a",
+              "b",
+              "c",
+              "c"
+            ]
+          },
+          "state_after": {
+            "backlog": [
+              [
+                "a",
+                2
+              ],
+              [
+                "b",
+                2
+              ]
+            ],
+            "deferred": [
+              [
+                "c",
+                1
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "state_before": {
+            "budget": 1,
+            "items": [
+              [
+                "a",
+                2
+              ],
+              [
+                "b",
+                2
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          },
+          "survived": false,
+          "verdict": "KILLED"
+        }
+      ],
+      "scenario": "E24"
+    }
+  ],
+  "schema": "master-independent-audit-1.e17-e24-mutations.v1",
+  "summary": {
+    "E17": {
+      "partial_write_on_rejection": "KILLED"
+    },
+    "E18": {
+      "duplicate_side_effect": "SURVIVED",
+      "stale_accepted": "KILLED"
+    },
+    "E19": {
+      "dual_ownership": "SURVIVED",
+      "mass_leak": "KILLED"
+    },
+    "E20": {
+      "reload_epoch_corrupt": "KILLED",
+      "save_drops_pending": "SURVIVED"
+    },
+    "E21": {
+      "energy_ledger_twice": "KILLED",
+      "energy_side_effect_twice": "SURVIVED"
+    },
+    "E22": {
+      "clock_portal_mismatch": "SURVIVED",
+      "portal_double_accept": "KILLED"
+    },
+    "E23": {
+      "mass_loss": "KILLED",
+      "momentum_L_lost": "SURVIVED"
+    },
+    "E24": {
+      "backlog_drop": "KILLED",
+      "deferred_duplicate": "KILLED",
+      "identity_corruption_same_counts": "SURVIVED"
+    }
+  },
+  "survived_count": 7
+}

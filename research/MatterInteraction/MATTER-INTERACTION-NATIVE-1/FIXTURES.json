@@ -1,0 +1,81 @@
+{
+  "schema": "matter-interaction-native-1.fixtures.v1",
+  "status": "FROZEN",
+  "source_package": "Game/docs/MATTER-INTERACTION-RD-1/SPEC.json",
+  "rd_source_sha": "becf3ed7768305ee001b4a19493574fd937ed30e",
+  "rd_review_candidates": ["1c234eb5", "18f305ca"],
+  "native_baseline_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "change_log": [
+    {"id": "CL-01", "field": "E5.params.steps", "from": 2000, "to": 20000},
+    {"id": "CL-02", "field": "E2.params.t_s", "from": 120.0, "to": 1200.0},
+    {"id": "CL-03", "field": "E4.params.molar_mass_g", "to": {"CH4": 16.043, "O2": 31.998, "CO2": 44.009, "H2O": 18.015, "N2": 28.014}}
+  ],
+  "units": {"system": "SI", "base": ["m", "m^3", "kg", "s", "K", "J", "W", "mol", "Pa", "J/(kg K)", "J/(mol K)"]},
+  "gas_constant_J_per_mol_K": 8.314462618,
+  "E1": {
+    "name": "thermal_conduction_analytic_cosine",
+    "L_m": 1.0, "A_m2": 1.0, "rho_kg_m3": 1000.0, "cp_J_kgK": 1000.0, "k_W_mK": 1.0,
+    "t_s": 10000.0, "steps": 400, "N": [64, 128, 256, 1024], "T0_K": 300.0, "amp_K": 50.0,
+    "pass": {"rel_l2_error_N256_max": 1e-4, "convergence_order_64_to_256_min": 1.8, "energy_drift_rel_max": 1e-10, "finite": true},
+    "rd_oracle_orientation": {"rel_l2_N64": 1.269517247649663e-05, "rel_l2_N256": 7.931999259501688e-07, "convergence_order": 2.0002258212260378}
+  },
+  "E2": {
+    "name": "gas_exchange_mass_conservation",
+    "volumes": 8, "volume_m3": 1.0, "T_K": 300.0, "species": ["N2", "O2"],
+    "G_m_mol_per_Pa_s": 1e-4, "t_s": 1200.0, "substep_stability_bound": 0.25, "N_sweep": [4, 8, 16],
+    "pass": {"species_closure_rel_max": 1e-10, "final_pressure_spread_rel_max": 1e-9, "nonnegative": true, "open_boundary_ledger_rel_max": 1e-10, "negative_injection_rejected": true, "stale_event_rejected": true},
+    "rd_oracle_orientation": {"pressure_spread_rel_main_N8": 7.778636066355752e-15, "N16_scaling_spread": 2.840754687009039e-05}
+  },
+  "E3": {
+    "name": "phase_cycle_latent_heat",
+    "mass_kg": 1.0, "cp_s": 2217.0, "cp_l": 4217.0, "cp_g": 2067.0,
+    "Tm_K": 273.15, "Tb_K": 373.15, "Lf": 350016.0, "Lv": 2350080.0,
+    "heating_steps": 3000, "cooling_steps": 3000, "dE_J": 1200.0, "T_start_K": 250.0,
+    "pass": {"plateau_T_tol_K": 1e-9, "latent_rel_tol": 1e-9, "cycle_state_rel_tol": 1e-9, "no_phase_skip": true, "no_latent_mutation_fails": true}
+  },
+  "E4": {
+    "name": "reaction_element_conservation",
+    "reaction": "CH4 + 2 O2 -> CO2 + 2 H2O",
+    "initial_mol": {"CH4": 1.0, "O2": 1.5, "CO2": 0.1, "H2O": 0.2, "N2": 5.0},
+    "max_extent_per_event": 0.2, "Q_J_per_mol_CH4": 802300.0,
+    "molar_mass_g": {"CH4": 16.043, "O2": 31.998, "CO2": 44.009, "H2O": 18.015, "N2": 28.014},
+    "pass": {"elements_rel_max": 1e-12, "mass_rel_max": 1e-12, "heat_rel_max": 1e-12, "limiting_extent_mol": 0.75, "post_exhaust_duplicate_stale_zero": true, "negative_rejected": true}
+  },
+  "E5": {
+    "name": "fire_heat_cascade_abstract",
+    "model_class": "GAMEPLAY_ABSTRACT",
+    "cells": 12, "V_m3": 0.001, "initial_mol": {"CH4": 0.15, "O2": 0.30, "N2": 5.0},
+    "T0_K": 300.0, "hot_cell": 0, "hot_T_K": 900.0, "Tign_K": 600.0,
+    "Q_J_per_mol_CH4": 802300.0, "edge_G_W_K": 10.0, "dt_s": 0.02, "steps": 20000, "rate_cap_per_s": 5.0,
+    "cp_molar_fixture": {"CH4": 35.7, "O2": 29.4, "N2": 29.1, "CO2": 37.1, "H2O": 33.6},
+    "pass": {"closed_energy_rel_max": 1e-10, "elements_rel_max": 1e-10, "mass_rel_max": 1e-10, "last_cell_fuel_consumed_min": 0.5, "controls_no_burn": true, "double_heat_mutation_fails": true}
+  },
+  "E6": {
+    "name": "update_order_permutation",
+    "nodes": 32, "hot_nodes": [15, 16], "T_ambient_K": 300.0, "T_hot_K": 400.0,
+    "exchange_fraction": 0.1, "steps": 20, "orders": ["forward", "reverse", "seeds_1_to_5"],
+    "seed_order_provenance": "Python random.Random(seed).shuffle(list(range(32))) seeds 1..5",
+    "pass": {"cvg_order_diff_K_max": 1e-12, "naive_inplace_diff_K_min": 1e-3, "replay_hash_identical": true},
+    "rd_oracle_orientation": {"naive_order_diff_K": 2.359}
+  },
+  "E7": {
+    "name": "active_chunks_vs_full",
+    "grid": [64, 64], "chunk": 8, "hot_region": [4, 4], "hot_delta_K": 100.0, "ambient_K": 300.0,
+    "diffusion_coeff": 0.1, "steps": 10, "sweep": [[16, 16], [32, 32], [64, 64]],
+    "pass": {"full_active_diff_K_max": 1e-12, "work_reduction_min": 5.0, "active_chunk_fraction_max": 0.25, "active_p50_ratio_max": 0.5, "drop_boundary_mutation_fails": true},
+    "rd_oracle_orientation": {"full_edges_64": 80640, "active_edges_64": 2980, "work_reduction_64": 27.06040268456376, "avg_active_chunk_fraction_64": 0.1125, "main_p50_ratio_rd_python": 0.27999653619674403, "drop_boundary_mutation_diff_K": 0.0006268600000112201}
+  },
+  "E8": {
+    "name": "fine_coarse_conservative_transfer",
+    "fine": [64, 256, 1024], "factor": 2, "V_m3": 0.01, "mass_kg": 10.0, "cp_J_kgK": 1000.0,
+    "species": ["N2", "O2"], "T_profile": "300+50*sin(pi*(i+0.5)/N)", "coarsening": "adjacent groups of factor 2",
+    "pass": {"mass_rel_max": 1e-12, "volume_rel_max": 1e-15, "species_rel_max": 1e-12, "enthalpy_rel_max": 1e-12, "homogeneous_roundtrip_rel_max": 1e-12, "drop_remainder_mutation_fails": true},
+    "rd_oracle_orientation": {"refined_gradient_loss_K": {"64": 1.2255833769189053, "256": 0.3067711314162693, "1024": 0.07669864835412454}, "mutation_remainder_mass_rel": 0.015384615384615385, "coarse_temp_error_note": "H/C weighted-mean identity, not accuracy metric"}
+  },
+  "E9": {
+    "name": "negative_edge_environment",
+    "cases": ["negative_mass", "duplicate_event", "stale_generation", "closed_boundary", "open_boundary", "nonfinite"],
+    "pass": {"all_cases_true": true, "rejection_state_hash_unchanged": true, "open_boundary_ledger_rel_max": 1e-10}
+  },
+  "mutations_required": ["double_apply_heat", "negative_mass_accept", "stale_event_apply", "phase_without_latent", "reaction_without_elements", "coarse_drop_remainder", "order_inplace", "active_drop_boundary"]
+}

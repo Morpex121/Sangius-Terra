@@ -1,0 +1,778 @@
+{
+  "checks": [
+    {
+      "actual": {
+        "criteria": {
+          "core_rho_within_5pct": true,
+          "escapes_0": true,
+          "max_density_le_1pct": false,
+          "vmax_le_0.01": false
+        },
+        "max_density_rel_err": 0.1392,
+        "rho_core_rel_err": -0.0069,
+        "vmax_mean_last10_ms": 0.1364
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "S1 V0 vmax reproduced near 0.1364 m/s, criteria fail",
+      "id": "C_S1_V0_reproduced_not_hardcoded",
+      "name": "C_S1_V0_reproduced_not_hardcoded",
+      "oracle": "locked RD3 runner _c1_variant V0 60 frames executed in disposable copy",
+      "passed": true
+    },
+    {
+      "actual": {
+        "W_xsph_J": -0.023358,
+        "criteria": {
+          "core_rho_within_5pct": true,
+          "escapes_0": true,
+          "max_density_le_1pct": true,
+          "vmax_le_0.01": false
+        },
+        "vmax_mean_last10_ms": 0.0884
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "S1 V2 vmax reproduced near 0.0884 m/s, criteria fail",
+      "id": "C_S1_V2_xsph_reproduced_not_hardcoded",
+      "name": "C_S1_V2_xsph_reproduced_not_hardcoded",
+      "oracle": "locked RD3 runner V2 XSPH 0.05 60 frames executed in disposable copy",
+      "passed": true
+    },
+    {
+      "actual": {
+        "V0": 0.1364,
+        "V2": 0.0884,
+        "both_fail": true,
+        "threshold": 0.01
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "both S1 variants NaN? no; FAIL retained: both >0.01",
+      "id": "C_S1_vmax_criterion_fail_retained",
+      "name": "C_S1_vmax_criterion_fail_retained",
+      "oracle": "original threshold vmax <= 0.01 m/s unchanged",
+      "passed": true
+    },
+    {
+      "actual": {
+        "criteria": false,
+        "interface_accel": 611.608,
+        "theta_rel_error_max": 0.3934
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "interface accel reproduced ~611.6 m/s2, criteria false",
+      "id": "C_mixed_V1_interface_reproduced",
+      "name": "C_mixed_V1_interface_reproduced",
+      "oracle": "locked RD3 E_mixed_resolution M1 V1 symmetric hij executed",
+      "passed": true
+    },
+    {
+      "actual": {
+        "criteria": false,
+        "interface_accel": 191.1853
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "interface accel reproduced ~191.1853 m/s2, criteria false",
+      "id": "C_mixed_V2_interface_reproduced",
+      "name": "C_mixed_V2_interface_reproduced",
+      "oracle": "locked RD3 E_mixed_resolution M1 V2 graded executed",
+      "passed": true
+    },
+    {
+      "actual": {
+        "V1": 611.608,
+        "V2": 191.1853,
+        "threshold": 0.981
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "FAIL retained: both >0.981",
+      "id": "C_mixed_interface_criterion_fail_retained",
+      "name": "C_mixed_interface_criterion_fail_retained",
+      "oracle": "original threshold interface accel <= 0.981 m/s2 unchanged",
+      "passed": true
+    },
+    {
+      "actual": {
+        "boundary_effect_relative": 0.8373480276512902,
+        "boundary_surface_sum_no_boundary": 0.15081755130713803,
+        "boundary_surface_sum_with_boundary": 0.27710433042936733,
+        "interior_reference_sum": 0.41389520522855217,
+        "nonuniform_kernel_sum_raw": 0.11930865234375,
+        "nonuniform_linear_field_err_raw": 0.017613826953125,
+        "nonuniform_linear_field_err_shepard": 0.0,
+        "nonuniform_linear_field_raw": 0.002386173046875,
+        "nonuniform_linear_field_shepard": 0.02,
+        "nonuniform_shepard_scale_relative_change": 7.381621788156801,
+        "shepard_changes_operator_relative": 7.381621788156801
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "normalization changes operator >1e-3 and linear-field error reduced, with no boundary particles",
+      "id": "C_shepard_real_effect_separate_from_boundary",
+      "name": "C_shepard_real_effect_separate_from_boundary",
+      "oracle": "Shepard partition-of-unity normalization vs raw kernel on nonuniform interior patch",
+      "passed": true
+    },
+    {
+      "actual": {
+        "no_boundary": 0.15081755130713803,
+        "relative": 0.8373480276512902,
+        "with_boundary": 0.27710433042936733
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "boundary particle addition changes surface sum >1e-3 independently of Shepard",
+      "id": "C_shepard_boundary_effect_separated",
+      "name": "C_shepard_boundary_effect_separated",
+      "oracle": "uniform half-space surface kernel sum with/without boundary particles (Shepard off)",
+      "passed": true
+    },
+    {
+      "actual": {
+        "escapes": 0,
+        "max_density_rel_err": 0.004756561459269846,
+        "rho_max": 1000.4692268871784,
+        "rho_min": 995.2434385407302,
+        "statuses": [
+          "OK"
+        ],
+        "vmax_ms": 0.11795979077800672
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "density rel err <=1%, finite, zero escapes",
+      "id": "C_hydrostatic_rest",
+      "name": "C_hydrostatic_rest",
+      "oracle": "locked RD3 C2 closed box gravity hydrostatic rest (V0, 60 frames)",
+      "passed": true
+    },
+    {
+      "actual": {
+        "KE0_J": 0.0,
+        "KE1_J": 0.0,
+        "KE_gain_J": 0.0,
+        "max_density_rel_err": 0.3934391638833943,
+        "rho_max": 999.9724660910432,
+        "rho_min": 606.5608361166057,
+        "statuses": [
+          "OK"
+        ]
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "KE gain <=1e-6 J; free-surface density min reported",
+      "id": "C_free_surface",
+      "name": "C_free_surface",
+      "oracle": "locked RD3 C4 free patch (no gravity/bounds) free-surface density and KE",
+      "passed": true
+    },
+    {
+      "actual": {
+        "max_density_rel_err": 0.027620437169052478,
+        "pressure_slope_along_g": 2.066575779727323,
+        "pressure_slope_rel_err": 3.133151559454646,
+        "statuses": [
+          "OK"
+        ],
+        "vmax_last10_mean": 0.15586322938328015
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "pressure slope along g within 25% of 0.5 and finite",
+      "id": "C_tilted_gravity",
+      "name": "C_tilted_gravity",
+      "oracle": "locked RD3 C6 inclined vessel g=(4,0,-9), boundary particles, V0",
+      "passed": false
+    },
+    {
+      "actual": {
+        "KE0_J": 1.08e-05,
+        "N": 27,
+        "criteria_single_step_rel_le_0.01_unilateral": false,
+        "loss_ideal_unilateral_J": 2.86e-06,
+        "loss_obs_dt960_J": 1.739e-06,
+        "rel_err_vs_equality": 0.46369,
+        "rel_err_vs_unilateral": 0.39206
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "single_step rel err <=0.01 (original D1 criterion); report actual",
+      "id": "C_projection_loss_ledger",
+      "name": "C_projection_loss_ledger",
+      "oracle": "locked RD3 D1 projection oracle vs DFSPH one-step loss (independent mass-weighted pinv)",
+      "passed": false
+    },
+    {
+      "actual": {
+        "M2": {
+          "V1_symmetric_hij": {
+            "criteria_vmax_le_0.05": false,
+            "pressure_rel_error_le_0.25": false,
+            "vmax_ms": 0.5201
+          },
+          "V2_graded_transition": {
+            "criteria_vmax_le_0.05": false,
+            "pressure_rel_error_le_0.25": false,
+            "vmax_ms": 6.2929
+          }
+        },
+        "M3": {
+          "V1_symmetric_hij": {
+            "KE0_J": 1.2800000000000003e-05,
+            "KE1_J": 0.04142129,
+            "criteria_momentum_le_1e-10": true,
+            "max_accel_ms2": 624.1916,
+            "momentum_drift": 8.5442853031595e-18
+          },
+          "V2_graded_transition": {
+            "KE0_J": 6.400000000000001e-06,
+            "KE1_J": 0.0297683,
+            "criteria_momentum_le_1e-10": true,
+            "max_accel_ms2": 917.4352,
+            "momentum_drift": 8.570685035799924e-18
+          },
+          "note": "DFSPH/candidate pair force is pressure-only (no viscous shear term yet); shear advects; momentum conserved; thermal/viscous coupling open"
+        },
+        "M4_cycles": 5
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "M2 physical criteria evaluated honestly (FAIL retained); M3 momentum conserved; M4 cycles conserved",
+      "id": "C_mixed_resolution_m2_m3_ledger",
+      "name": "C_mixed_resolution_m2_m3_ledger",
+      "oracle": "locked RD3 E M2 mixed hydrostatic, M3 shear interface, M4 repeated split/merge ledger",
+      "passed": true
+    },
+    {
+      "actual": {
+        "L_err": 0.0,
+        "duplicate_commit_rejected": true,
+        "enthalpy_err": 0.0,
+        "mass_err": 0.0,
+        "mutation_flag": null,
+        "overdraw_rejected": true,
+        "p_err": 0.0,
+        "rollback_exact": true,
+        "species_err": 0.0,
+        "stale_epoch_rejected": true,
+        "unresolved_KE_J": 16.799999999999997,
+        "unresolved_ke_not_heat": true,
+        "volume_err": 1.734723475976807e-18
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "all closures within tolerance; unresolved KE not heat; stale/duplicate/overdraw/rollback",
+      "id": "C_split_merge_conservation",
+      "name": "C_split_merge_conservation",
+      "oracle": "independent region ledger mass/p/L/enthalpy/species/volume + unresolved KE separate + error paths",
+      "passed": true
+    },
+    {
+      "actual": {
+        "reason": "no rigid-body coupling in DFSPH; cross-system coupling pending",
+        "status": "NOT_RUN"
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "executed pass criterion; if unavailable must be NOT_RUN/BLOCKED",
+      "id": "C_C8_coupling_criterion",
+      "name": "C_C8_coupling_criterion",
+      "oracle": "locked RD3 C8 floating-body rigid coupling fixture availability",
+      "passed": false
+    }
+  ],
+  "errors": [],
+  "execution_status": "OK",
+  "extra": {
+    "C2_closed": {
+      "err": 0.004756561459269846,
+      "rho_max": 1000.4692268871784,
+      "rho_min": 995.2434385407302,
+      "vmax": 0.11795979077800672
+    },
+    "C4_free": {
+      "KE_gain": 0.0,
+      "rho_min": 606.5608361166057
+    },
+    "C6_inclined": {
+      "rel_err": 3.133151559454646,
+      "slope": 2.066575779727323
+    },
+    "C8": {
+      "reason": "no rigid-body coupling in DFSPH; cross-system coupling pending",
+      "status": "NOT_RUN"
+    },
+    "D_projection_translation": {
+      "KE0_J": 1.08e-05,
+      "W_pressure_vs_indep_diff": 0.0,
+      "criteria_single_step_rel_le_0.01_unilateral": false,
+      "dt_sweep": [
+        {
+          "W_pressure_J": -1.837e-06,
+          "W_pressure_indep_J": -1.837e-06,
+          "dKE_J": -1.837e-06,
+          "density_err_p": 0.026293178,
+          "density_err_v": 55.664690518,
+          "dt": 0.00416667,
+          "indep_minus_actual": 0.0,
+          "iter_p": 2.0,
+          "iter_v": 1.0,
+          "status": "OK"
+        },
+        {
+          "W_pressure_J": -1.807e-06,
+          "W_pressure_indep_J": -1.807e-06,
+          "dKE_J": -1.807e-06,
+          "density_err_p": 0.01209922,
+          "density_err_v": 55.664690518,
+          "dt": 0.00208333,
+          "indep_minus_actual": 0.0,
+          "iter_p": 2.0,
+          "iter_v": 1.0,
+          "status": "OK"
+        },
+        {
+          "W_pressure_J": -1.739e-06,
+          "W_pressure_indep_J": -1.739e-06,
+          "dKE_J": -1.739e-06,
+          "density_err_p": 0.005002241,
+          "density_err_v": 55.664690518,
+          "dt": 0.00104167,
+          "indep_minus_actual": 0.0,
+          "iter_p": 2.0,
+          "iter_v": 1.0,
+          "status": "OK"
+        }
+      ],
+      "loss_ideal_equality_J": 3.243e-06,
+      "loss_ideal_unilateral_J": 2.86e-06,
+      "loss_obs_dt960_J": 1.739e-06,
+      "rel_err_vs_equality": 0.46369,
+      "rel_err_vs_unilateral": 0.39206,
+      "tight_tol": {
+        "W_pressure_J": -1.739e-06,
+        "W_pressure_indep_J": -1.739e-06,
+        "dKE_J": -1.739e-06,
+        "density_err_p": 0.005002241,
+        "density_err_v": 55.664690518,
+        "indep_minus_actual": 0.0,
+        "iter_p": 2.0,
+        "iter_v": 1.0,
+        "status": "OK"
+      },
+      "unilateral_msg": "Positive directional derivative for linesearch"
+    },
+    "E_mixed": {
+      "M1": {
+        "V0_naive_maxh": {
+          "P_min_max_Pa": [
+            -1979.4,
+            8699.4
+          ],
+          "criteria_interface_accel_le_0.981": false,
+          "criteria_rho_err_le_0.05": false,
+          "pairs": 1688,
+          "rho_min_max": [
+            520.2,
+            1270.7
+          ],
+          "rho_rel_error_max": 0.4798,
+          "spurious_accel_all_max_ms2": 535.0634,
+          "spurious_accel_interface_max_ms2": 312.5461
+        },
+        "V1_symmetric_hij": {
+          "criteria_interface_accel_le_0.981": false,
+          "criteria_theta_err_le_0.05": false,
+          "evolve_0.1s": {
+            "criteria_momentum_le_1e-10": true,
+            "max_speed_ms": 2.0213,
+            "momentum_drift": 1.1156751176241766e-17,
+            "steps_done": 200
+          },
+          "pair_antisymmetry_residual": 0.0,
+          "pairs": 1336,
+          "spurious_accel_all_max_ms2": 624.1916,
+          "spurious_accel_interface_max_ms2": 611.608,
+          "theta_coarse_interior_err": 0.2803,
+          "theta_coarse_interior_mean": 0.7197,
+          "theta_fine_interior_err": 0.0521,
+          "theta_fine_interior_mean": 0.9479,
+          "theta_min_max": [
+            0.6066,
+            1.3359
+          ],
+          "theta_rel_error_max_all": 0.3934
+        },
+        "V2_graded_transition": {
+          "N": 90,
+          "criteria_interface_accel_le_0.981": false,
+          "criteria_theta_err_le_0.05": false,
+          "evolve_0.1s": {
+            "criteria_momentum_le_1e-10": true,
+            "max_speed_ms": 1.9911,
+            "momentum_drift": 1.135879658882288e-17,
+            "steps_done": 200
+          },
+          "groups": {
+            "coarse": 8,
+            "fine": 64,
+            "transition": 18
+          },
+          "pair_antisymmetry_residual": 0.0,
+          "pairs": 741,
+          "spurious_accel_all_max_ms2": 224.1142,
+          "spurious_accel_interface_max_ms2": 191.1853,
+          "theta_coarse_mean": 0.6546,
+          "theta_fine_mean": 0.8116,
+          "theta_min_max": [
+            0.6066,
+            1.0298
+          ],
+          "theta_rel_error_max_all": 0.3934,
+          "theta_transition_mean": 0.7892
+        },
+        "V3_separate_policy": {
+          "criteria_physical_interaction": false,
+          "cross_pairs": 168,
+          "note": "zero cross force by policy, but density/pressure are discontinuous at interface; pressure cannot transmit across resolution boundary (physical FAIL)",
+          "spurious_accel_interface_max_ms2": 0.0,
+          "theta_min_max": [
+            0.3183,
+            1.105
+          ]
+        }
+      },
+      "M2": {
+        "V1_symmetric_hij": {
+          "P_max_Pa": 1349.32,
+          "P_min_Pa": -837.43,
+          "criteria_vmax_le_0.05": false,
+          "finite": true,
+          "pressure_rel_error_le_0.25": false,
+          "pressure_rel_error_mean": 1.388,
+          "substeps": 953,
+          "theta_min_max": [
+            0.9254,
+            1.0764
+          ],
+          "vmax_ms": 0.5201,
+          "z_min_max": [
+            0.005,
+            0.0371
+          ]
+        },
+        "V2_graded_transition": {
+          "P_max_Pa": 3628.24,
+          "P_min_Pa": -1999.34,
+          "Ph_max_Pa": 81631.37,
+          "criteria_vmax_le_0.05": false,
+          "finite": true,
+          "pressure_rel_error_le_0.25": false,
+          "pressure_rel_error_mean": 1.234,
+          "substeps": 1944,
+          "theta_min_max": [
+            0.3183,
+            1.1593
+          ],
+          "vmax_ms": 6.2929,
+          "z_min_max": [
+            0.005,
+            8.3162
+          ]
+        }
+      },
+      "M3_shear_interface": {
+        "V1_symmetric_hij": {
+          "KE0_J": 1.2800000000000003e-05,
+          "KE1_J": 0.04142129,
+          "criteria_momentum_le_1e-10": true,
+          "max_accel_ms2": 624.1916,
+          "momentum_drift": 8.5442853031595e-18
+        },
+        "V2_graded_transition": {
+          "KE0_J": 6.400000000000001e-06,
+          "KE1_J": 0.0297683,
+          "criteria_momentum_le_1e-10": true,
+          "max_accel_ms2": 917.4352,
+          "momentum_drift": 8.570685035799924e-18
+        },
+        "note": "DFSPH/candidate pair force is pressure-only (no viscous shear term yet); shear advects; momentum conserved; thermal/viscous coupling open"
+      },
+      "M4_split_merge_ledger": {
+        "criteria": {
+          "enthalpy_conserved": true,
+          "mass_conserved": true,
+          "momentum_conserved": true,
+          "species_conserved": true,
+          "unresolved_accounted": true,
+          "volume_conserved": true
+        },
+        "cycles": [
+          {
+            "cycle": 0,
+            "enthalpy": 1000.0,
+            "ke_after_merge": 1.0,
+            "ke_before_merge": 1.04,
+            "mass": 2.0,
+            "merge_ok": true,
+            "mom": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "species": {
+              "water": 1.0
+            },
+            "split_ok": true,
+            "unresolved_KE": 0.04,
+            "volume": 0.002
+          },
+          {
+            "cycle": 1,
+            "enthalpy": 1000.0,
+            "ke_after_merge": 1.0,
+            "ke_before_merge": 1.04,
+            "mass": 2.0,
+            "merge_ok": true,
+            "mom": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "species": {
+              "water": 1.0
+            },
+            "split_ok": true,
+            "unresolved_KE": 0.04,
+            "volume": 0.002
+          },
+          {
+            "cycle": 2,
+            "enthalpy": 1000.0,
+            "ke_after_merge": 1.0,
+            "ke_before_merge": 1.04,
+            "mass": 2.0,
+            "merge_ok": true,
+            "mom": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "species": {
+              "water": 1.0
+            },
+            "split_ok": true,
+            "unresolved_KE": 0.04,
+            "volume": 0.002
+          },
+          {
+            "cycle": 3,
+            "enthalpy": 1000.0,
+            "ke_after_merge": 1.0,
+            "ke_before_merge": 1.04,
+            "mass": 2.0,
+            "merge_ok": true,
+            "mom": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "species": {
+              "water": 1.0
+            },
+            "split_ok": true,
+            "unresolved_KE": 0.04,
+            "volume": 0.002
+          },
+          {
+            "cycle": 4,
+            "enthalpy": 1000.0,
+            "ke_after_merge": 1.0,
+            "ke_before_merge": 1.04,
+            "mass": 2.0,
+            "merge_ok": true,
+            "mom": [
+              2.0,
+              0.0,
+              0.0
+            ],
+            "species": {
+              "water": 2.0
+            },
+            "split_ok": true,
+            "unresolved_KE": 0.04,
+            "volume": 0.002
+          }
+        ],
+        "enthalpy": 1000.0,
+        "gradient_loss_note": "split/merge discards velocity variance (1 unresolved KE scalar); microstate gradients are not recoverable; ledger records unresolvedEnergyJ explicitly",
+        "mass": 2.0,
+        "momentum": [
+          2.0,
+          0.0,
+          0.0
+        ],
+        "species": {
+          "water": 2.0
+        },
+        "unresolved_energy_total_J": 0.2,
+        "volume": 0.002
+      },
+      "note": "V0/V1 from RD-2 functions (read-only import); V2 graded new; FAIL retained"
+    },
+    "S1_V0": {
+      "W_pressure_J": -0.211784,
+      "W_xsph_J": 0.0,
+      "bc_factor": 1.0,
+      "criteria": {
+        "core_rho_within_5pct": true,
+        "escapes_0": true,
+        "max_density_le_1pct": false,
+        "vmax_le_0.01": false
+      },
+      "dx": 0.02,
+      "escapes": 0,
+      "frames": 60,
+      "iter_p_max": 79,
+      "iter_p_mean": 56.45,
+      "iter_v_max": 16,
+      "iter_v_mean": 1.26,
+      "label": "V0_baseline",
+      "max_density_rel_err": 0.1392,
+      "nx_ny_nz": [
+        4,
+        4,
+        8
+      ],
+      "retries": 0,
+      "rho_core_mean": 993.14,
+      "rho_core_rel_err": -0.0069,
+      "rho_max": 1000.42,
+      "rho_mean": 995.37,
+      "rho_min": 860.77,
+      "statuses": [
+        "OK"
+      ],
+      "substeps": 240,
+      "surface_deficit_frac_below_950": 0.0312,
+      "t_s": 1.0,
+      "visc_alpha": 0.05,
+      "vmax_mean_last10_ms": 0.1364,
+      "xsph": 0.0
+    },
+    "S1_V2": {
+      "W_pressure_J": -0.208341,
+      "W_xsph_J": -0.023358,
+      "bc_factor": 1.0,
+      "criteria": {
+        "core_rho_within_5pct": true,
+        "escapes_0": true,
+        "max_density_le_1pct": true,
+        "vmax_le_0.01": false
+      },
+      "dx": 0.02,
+      "escapes": 0,
+      "frames": 60,
+      "iter_p_max": 74,
+      "iter_p_mean": 61.92,
+      "iter_v_max": 15,
+      "iter_v_mean": 1.16,
+      "label": "V2_xsph_0.05",
+      "max_density_rel_err": 0.0003,
+      "nx_ny_nz": [
+        4,
+        4,
+        8
+      ],
+      "retries": 0,
+      "rho_core_mean": 1000.1,
+      "rho_core_rel_err": 0.0001,
+      "rho_max": 1000.26,
+      "rho_mean": 1000.11,
+      "rho_min": 999.95,
+      "statuses": [
+        "OK"
+      ],
+      "substeps": 240,
+      "surface_deficit_frac_below_950": 0.0,
+      "t_s": 1.0,
+      "visc_alpha": 0.05,
+      "vmax_mean_last10_ms": 0.0884,
+      "xsph": 0.05
+    },
+    "shepard": {
+      "boundary_effect_relative": 0.8373480276512902,
+      "boundary_surface_sum_no_boundary": 0.15081755130713803,
+      "boundary_surface_sum_with_boundary": 0.27710433042936733,
+      "interior_reference_sum": 0.41389520522855217,
+      "nonuniform_kernel_sum_raw": 0.11930865234375,
+      "nonuniform_linear_field_err_raw": 0.017613826953125,
+      "nonuniform_linear_field_err_shepard": 0.0,
+      "nonuniform_linear_field_raw": 0.002386173046875,
+      "nonuniform_linear_field_shepard": 0.02,
+      "nonuniform_shepard_scale_relative_change": 7.381621788156801,
+      "shepard_changes_operator_relative": 7.381621788156801
+    }
+  },
+  "gate_id": "C",
+  "mutations": [
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "C_S1_vmax_criterion_fail_retained"
+      ],
+      "failure_kind": "check_failed",
+      "id": "C_M01_hidden_clamp_claim",
+      "killed": true,
+      "reason": "clamping vmax to 0.009 removes KE without work; independent energy identity fails",
+      "target": "C_S1_hidden_clamp_energy_identity"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "C_S1_vmax_criterion_fail_retained"
+      ],
+      "failure_kind": "check_failed",
+      "id": "C_M02_xsph_as_viscosity_claim",
+      "killed": true,
+      "reason": "XSPH vmax 0.0884 remains >0.01 and W_xsph is smoothing ledger; cannot be declared pass",
+      "target": "C_S1_vmax_criterion_fail_retained"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "C_split_merge_conservation"
+      ],
+      "failure_kind": "check_failed",
+      "id": "C_M03_unresolved_ke_as_heat",
+      "killed": true,
+      "reason": "moving unresolved KE into enthalpy breaks independent enthalpy closure",
+      "target": "C_split_merge_enthalpy_conservation"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "C_split_merge_conservation"
+      ],
+      "failure_kind": "check_failed",
+      "id": "C_M04_split_momentum_drop",
+      "killed": true,
+      "reason": "dropping child momentum breaks independent p closure",
+      "target": "C_split_merge_momentum_conservation"
+    }
+  ],
+  "name": "Water S1/mixed/kernel/projection/C8 (F-AUD-04)",
+  "notes": "S1/mixed/C8 original FAIL/NOT_RUN retained; Shepard and split/merge independent checks; no hidden clamp/XSPH viscosity; SPH stepping OFF.",
+  "physical_verdict": "FAIL",
+  "run_id": "mr2-f0852063bf340216",
+  "schema": "master-remediation-2.result.v1",
+  "spec_version": "master-remediation-2.spec.v1"
+}

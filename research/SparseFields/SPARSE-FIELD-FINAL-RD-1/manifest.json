@@ -1,0 +1,375 @@
+{
+  "schema": "SPARSE-FIELD-FINAL-RD-1-MANIFEST-1",
+  "generated_utc": "2026-12-26T11:54:41Z",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/sparse-field-final-rd-1",
+  "package_dir": "Game/docs/R&D/SPARSE-FIELD-FINAL-RD-1",
+  "production_source_modified": false,
+  "package_bytes": 1596091,
+  "status": {
+    "cpu_rd": "PASS_WITH_CONDITIONS_AND_RECORDED_NEGATIVES",
+    "ue_integration": "NOT_RUN",
+    "gpu_rhi": "NOT_RUN",
+    "production_readiness": "PARTIAL",
+    "independent_review": "BLOCKED_REVIEW",
+    "review_ready_status": "BLOCKED_REVIEW"
+  },
+  "not_run": [
+    "UE_UBT_EDITOR",
+    "RHI_PIE",
+    "GPU_COMPUTE",
+    "VRAM_MEASURE",
+    "INDEPENDENT_REVIEW"
+  ],
+  "tests": {
+    "result_rows": 58,
+    "mutation_summary": {
+      "mutants_total": 20,
+      "detected": 20,
+      "all_detected": true,
+      "controls_total": 18,
+      "controls_pass": true
+    },
+    "acceptance_summary": {
+      "S1_determinism_no_nan": true,
+      "S2_sparse_dense_equivalence": true,
+      "S3_conservation": true,
+      "S4_sparse_gain_fallback": true,
+      "S5_adaptive": true,
+      "S6_elliptic": true,
+      "S7_contrast_neumann": true,
+      "S8_S9_joint_phase_snapshot": true,
+      "S10_E11_long_run": true,
+      "S11_E12_combined_offline": true,
+      "S12_mutations": true
+    },
+    "solver_notes": "MGPCG reduces iterations vs CG but V-cycle setup/apply overhead makes wall time slightly worse at N=63 (offline 2D); MG standalone slower than CG; recorded."
+  },
+  "deliverables": {
+    "report_ru": "REPORT-RU.md",
+    "report_en": "REPORT.md",
+    "baseline": "BASELINE.md",
+    "acceptance": "ACCEPTANCE.md",
+    "algorithm_matrix": "ALGORITHM-MATRIX.md",
+    "reference_map": "REFERENCE-MAP.md",
+    "physical_contracts": "PHYSICAL-CONTRACTS.md",
+    "mutation_results": "MUTATION-RESULTS.md",
+    "open_blockers": "OPEN-BLOCKERS.json",
+    "integration_handoff": "INTEGRATION-HANDOFF.md",
+    "final_handoff": "FINAL-RD-INTEGRATION-HANDOFF.md",
+    "codex_prompt": "CODEX-INTEGRATION-PROMPT.txt",
+    "benchmarks_json": "BENCHMARKS.json",
+    "benchmarks_csv": "BENCHMARKS.csv",
+    "reproduce": "REPRODUCE.md",
+    "manifest": "manifest.json",
+    "tests": "tests/test_package.py",
+    "prototype_sources": [
+      "tools/common.hpp",
+      "tools/event_queue.hpp",
+      "tools/report.hpp",
+      "tools/exp_common.hpp",
+      "tools/sparse2d.hpp",
+      "tools/adaptive1d.hpp",
+      "tools/elliptic.hpp",
+      "tools/sparse_snapshot.hpp",
+      "tools/exp_sparse.hpp",
+      "tools/exp_adaptive.hpp",
+      "tools/exp_elliptic.hpp",
+      "tools/exp_time_adverse.hpp",
+      "tools/sparse_bench.cpp",
+      "tools/sparse_mutations.cpp",
+      "tools/analyze_bench.py",
+      "tools/make_mutation_doc.py",
+      "tools/make_manifest.py"
+    ],
+    "evidence": [
+      "evidence/bench-raw.ndjson",
+      "evidence/mutations-raw.ndjson",
+      "evidence/analysis-summary.json"
+    ]
+  },
+  "raw_hashes": {
+    "bench_raw_sha256": "66db7568622deaf3f7a2937619e28704ca04d1b2e4e96bd71ac170d4a8f269d6",
+    "mutations_raw_sha256": "286210e162cf83ba32dbe7b1c9a8bf454b8cf6925ea15542cc36db014f4c581b"
+  },
+  "hardware": {
+    "type": "meta",
+    "benchmark": "SPARSE-FIELD-FINAL-RD-1",
+    "timer": "steady_clock",
+    "unit": "ms/bytes in fields",
+    "process_peak_working_set_bytes": 3612672,
+    "base_sha": "edf378e7",
+    "cpu": "Intel Core i5-10200H @ 2.40GHz (4C/8T)",
+    "memory_gb": 31.83,
+    "gpu": "RTX 3060 Laptop 6GB (NOT_RUN)",
+    "ue_ubt_run": false
+  },
+  "candidate_verdicts": {
+    "exact_remainder_FLedger": "ADOPT_WITH_CONDITIONS",
+    "sph_c1_c2_csr_half_pairs": "ADOPT_WITH_CONDITIONS",
+    "sph_c3_verlet_skin": "ADOPT_WITH_CONDITIONS",
+    "bounded_queue_generation_snapshot_event_tail": "ADOPT_WITH_CONDITIONS_PATTERN_PRODUCTION_DEFER",
+    "fixed_multirate_and_sleep_wake": "ADOPT_WITH_CONDITIONS_OR_DEFER",
+    "sparse_tiled_fields": "ADOPT_WITH_CONDITIONS_OR_DEFER",
+    "adaptive_1d_refinement": "DEFER",
+    "elliptic_cg_reference": "ADOPT_WITH_CONDITIONS",
+    "elliptic_mg_production": "DEFER",
+    "existing_simload_zonedisk_thermal_watersph": "ALREADY_IMPLEMENTED",
+    "refreshcontacts_simload_p95_matter_cvg": "DEFER",
+    "sms_continuum_gpu_rhi_new_manager": "REJECT_OR_DEFER_OR_NOT_RUN",
+    "ready_for_review": "BLOCKED_REVIEW"
+  },
+  "open_blockers_count": 10,
+  "files": [
+    {
+      "path": "ACCEPTANCE.md",
+      "bytes": 4658,
+      "sha256": "9228e3ccccedae5d02789707463553c3e64493f03aa2b177f2d69a9749caa0f4"
+    },
+    {
+      "path": "ALGORITHM-MATRIX.md",
+      "bytes": 12187,
+      "sha256": "2f4330de5ae3ff3c6337743ad350eb65da49499f2c23a5269c73c9fe350d7cf0"
+    },
+    {
+      "path": "BASELINE.md",
+      "bytes": 5051,
+      "sha256": "dc8622c45c5edbe9d7587e4922bc8553e35220d8eadd91798a374b2297d535bd"
+    },
+    {
+      "path": "BENCHMARKS.csv",
+      "bytes": 20521,
+      "sha256": "5a69086af0fdf72af038fe1a624c46f9c9a8c6a12c945b692a48ae8269642a2e"
+    },
+    {
+      "path": "BENCHMARKS.json",
+      "bytes": 265008,
+      "sha256": "7aa819a545faca6c80879410bd646c0c8bf7246b561ffc26996ca41993b7d773"
+    },
+    {
+      "path": "CODEX-INTEGRATION-PROMPT.txt",
+      "bytes": 8233,
+      "sha256": "58f97bd16e6cd3d3e2aca88f3aa0429614a70284f33fe8b91aeba067da1ef6e7"
+    },
+    {
+      "path": "FINAL-RD-INTEGRATION-HANDOFF.md",
+      "bytes": 15736,
+      "sha256": "60106e156116c578cf4fe81965e5939f42b3bba78440cf86a3b63a0733e1c753"
+    },
+    {
+      "path": "INTEGRATION-HANDOFF.md",
+      "bytes": 5221,
+      "sha256": "67e9eb7d763e7f47609a3bfa702cce6616d58b3643507fafbcb7d00def93aa09"
+    },
+    {
+      "path": "MUTATION-RESULTS.md",
+      "bytes": 5641,
+      "sha256": "2619ab8b2ac3a31e9610049460bc31010327f1e6337cdfdfe884f57b482eaf86"
+    },
+    {
+      "path": "OPEN-BLOCKERS.json",
+      "bytes": 6796,
+      "sha256": "4f956896c24128c621ac2dbfbc1ed55261aa5d0b0b7e2645b6232a3b16fb8ee8"
+    },
+    {
+      "path": "PHYSICAL-CONTRACTS.md",
+      "bytes": 4740,
+      "sha256": "086d4f14279c47e7b9aa5cf8053671024231fcee322519f224f0e4d6afa4428d"
+    },
+    {
+      "path": "REFERENCE-MAP.md",
+      "bytes": 6480,
+      "sha256": "036d95bb58efacab45151801a6e0a06536498937c5d86639891c831a47bad0c9"
+    },
+    {
+      "path": "REPORT-RU.md",
+      "bytes": 12233,
+      "sha256": "ffa8602d405dbdb21d3d15d06bc3d5efa5ff216bf4482cd0ba61ffb7a3bc3a8f"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 8202,
+      "sha256": "acd26354fad326d4b582e47c2e1f79057d5389c3dd7b22b6afc4205a917d830d"
+    },
+    {
+      "path": "REPRODUCE.md",
+      "bytes": 1487,
+      "sha256": "901628060cc42f38ee321e8225d95c35329bc182856faf72626f7a21d25b500c"
+    },
+    {
+      "path": "evidence/analysis-summary.json",
+      "bytes": 565,
+      "sha256": "965885fd969590c4d3df4a4f16efcc18a5b679581b1afa992ee027f097c27a83"
+    },
+    {
+      "path": "evidence/bench-raw.ndjson",
+      "bytes": 83773,
+      "sha256": "66db7568622deaf3f7a2937619e28704ca04d1b2e4e96bd71ac170d4a8f269d6"
+    },
+    {
+      "path": "evidence/mutations-raw.ndjson",
+      "bytes": 6050,
+      "sha256": "286210e162cf83ba32dbe7b1c9a8bf454b8cf6925ea15542cc36db014f4c581b"
+    },
+    {
+      "path": "evidence/pilot-E1.ndjson",
+      "bytes": 10275,
+      "sha256": "41779871014c569d17faded3688476aad7bd45355c3cefd11046571e234dfd8f"
+    },
+    {
+      "path": "evidence/pilot-E10.ndjson",
+      "bytes": 16005,
+      "sha256": "46deacf3166797af03187e141538519f800e1985b7f07dfd9d7290139ce28b2b"
+    },
+    {
+      "path": "evidence/pilot-E12.ndjson",
+      "bytes": 3297,
+      "sha256": "42af7dcc883201c52dc67ea388c90c15029cb6d7d99f11e449d3c9395bfb3e6f"
+    },
+    {
+      "path": "evidence/pilot-E2.ndjson",
+      "bytes": 4638,
+      "sha256": "37c7a6d3fea00577654e9198f75db204c8419038f71a7c4dfb7eca75deea7fdc"
+    },
+    {
+      "path": "evidence/pilot-E3.ndjson",
+      "bytes": 3206,
+      "sha256": "ab7c0aece34dbc693a2a229d3c6f031f289340589e41279864f891e4c68d6869"
+    },
+    {
+      "path": "evidence/pilot-E4.ndjson",
+      "bytes": 4658,
+      "sha256": "6bab1cf942e9ce5969575f3bd00496851a827d723fdede391926c95f651c2a8c"
+    },
+    {
+      "path": "evidence/pilot-E5.ndjson",
+      "bytes": 6021,
+      "sha256": "a1d43c0488358f1574914608f81c587e8912956b59168f824b0e680a85b3d96b"
+    },
+    {
+      "path": "evidence/pilot-E6.ndjson",
+      "bytes": 21934,
+      "sha256": "50e947a2b0b67821de1dcd8692f1ff02eb88880b8d7414c22841f983cf27957c"
+    },
+    {
+      "path": "evidence/pilot-E7.ndjson",
+      "bytes": 6099,
+      "sha256": "5b127a19b5ac66a36ae6bcc6f22b58b1f67c630962993b535985bc8d205a108c"
+    },
+    {
+      "path": "evidence/pilot-E8.ndjson",
+      "bytes": 3216,
+      "sha256": "d43dfd39f6512c8aebe759e47c59186e64fe41838312d0fbfae033a5731b6623"
+    },
+    {
+      "path": "evidence/pilot-E9.ndjson",
+      "bytes": 7364,
+      "sha256": "339eef1959a0bd970e32a6c11c949b0eafbd4cfe5ae54fca9d9ebe8a3515da75"
+    },
+    {
+      "path": "evidence/pilot-mutations.ndjson",
+      "bytes": 6050,
+      "sha256": "286210e162cf83ba32dbe7b1c9a8bf454b8cf6925ea15542cc36db014f4c581b"
+    },
+    {
+      "path": "tests/test_package.py",
+      "bytes": 4323,
+      "sha256": "c97f8427c933a12e8f58e34c476aaaeedbb87f677cd16d792e15974277a7b796"
+    },
+    {
+      "path": "tools/adaptive1d.hpp",
+      "bytes": 7155,
+      "sha256": "073bf2d2962fe248d9fdc4a28c0f92ceab5faebfaa8fd166df8830702917383d"
+    },
+    {
+      "path": "tools/analyze_bench.py",
+      "bytes": 15157,
+      "sha256": "1b51fb57cd3c6db2f5d53a50cb3e2f290383d131a3112a315d49e4dcbb4e0ef7"
+    },
+    {
+      "path": "tools/bin/sparse_bench.exe",
+      "bytes": 535552,
+      "sha256": "dda27e81482446e3b926dc634cf1891a7b7d67e5a75a0d1c1d0f583e4dc236c8"
+    },
+    {
+      "path": "tools/bin/sparse_mutations.exe",
+      "bytes": 306688,
+      "sha256": "edbd39524e7d5646302952933854d08c9ec60a272f43506f9d67df14e72039b1"
+    },
+    {
+      "path": "tools/common.hpp",
+      "bytes": 2889,
+      "sha256": "965cb0863518823d18597765a03f3655c1d9e3c5857eebc591f409c547f10684"
+    },
+    {
+      "path": "tools/elliptic.hpp",
+      "bytes": 13431,
+      "sha256": "52918255430237290e2a3b61c3643e47ceeec77d79c451db7b12679b39c81832"
+    },
+    {
+      "path": "tools/event_queue.hpp",
+      "bytes": 6370,
+      "sha256": "636c406e2913cb2f2379155f1200d7049691888d2110b0c3790c2347b2c96e02"
+    },
+    {
+      "path": "tools/exp_adaptive.hpp",
+      "bytes": 6792,
+      "sha256": "93f2adecf22247ddf14882c6ea15b70b1ebb41f3022ed5b409014547e270213b"
+    },
+    {
+      "path": "tools/exp_common.hpp",
+      "bytes": 1193,
+      "sha256": "01b369a2f9df31bcb051f45525e3633a6dcaed840cd14a0d7216aceee4130ed5"
+    },
+    {
+      "path": "tools/exp_elliptic.hpp",
+      "bytes": 14467,
+      "sha256": "34e3be97ef5191febb528052215944bd1f80e122f9754cd81f0729a98345871f"
+    },
+    {
+      "path": "tools/exp_sparse.hpp",
+      "bytes": 26235,
+      "sha256": "73dea1c769f9dc01317f1bbe3703b1585dadce98414c25517cf6b23e11e76109"
+    },
+    {
+      "path": "tools/exp_time_adverse.hpp",
+      "bytes": 25867,
+      "sha256": "b9ec374ef26ec0c4983065d268f6936dcdc68a3be11a0cbbe4b2cec627a295fd"
+    },
+    {
+      "path": "tools/make_manifest.py",
+      "bytes": 5210,
+      "sha256": "e3f31c371e8c03e5a8bbca5368e604e5d1ba2d6a8987253c6b577f5884a2e54a"
+    },
+    {
+      "path": "tools/make_mutation_doc.py",
+      "bytes": 2565,
+      "sha256": "606f586ede00b27253f1854732df6c28038b57b70da6673fc3f210f4984d69d4"
+    },
+    {
+      "path": "tools/report.hpp",
+      "bytes": 5600,
+      "sha256": "53e4464b56261efee4eaabbb57b78147cc7e3ecb69cf1ca02984c5ef67ac06a1"
+    },
+    {
+      "path": "tools/sparse2d.hpp",
+      "bytes": 21148,
+      "sha256": "c687373ea4c7b2fb36858baa4956e870c93b9ee8beb4e0929da042fbe1e1767e"
+    },
+    {
+      "path": "tools/sparse_bench.cpp",
+      "bytes": 2231,
+      "sha256": "15b80e6f5f58ecf480d1cdd4f47775624915a16faeb05c111d68332a47a92698"
+    },
+    {
+      "path": "tools/sparse_mutations.cpp",
+      "bytes": 19441,
+      "sha256": "6fa7cc89f24e6c37d1bcc932539fc73ed6d2b09fca55bc932a3598604601e830"
+    },
+    {
+      "path": "tools/sparse_snapshot.hpp",
+      "bytes": 8432,
+      "sha256": "f97d02446f9f4e14b4bd0cee5ff0021216db95c9ba43c2245f146cbc8f63ed59"
+    }
+  ]
+}

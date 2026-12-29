@@ -1,0 +1,879 @@
+{
+  "gate": "SPF-MATTER-SEPARATION-CORE-PORT-1",
+  "status": "VERIFIED",
+  "CORE_PORT": "VERIFIED",
+  "generated_at_utc": "2026-12-16T12:05:58.484012+00:00",
+  "classification": "REFERENCE_CORE_PORT_NO_PRODUCTION_INTEGRATION",
+  "preserved_statuses": {
+    "MATTER_SEPARATION_REFERENCE": "VERIFIED",
+    "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "GENERAL_MESH_BACKEND": "EXPERIMENTAL",
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+    "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+    "UE_SPEEDUP": "NOT_MEASURED",
+    "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "SAR_migration": "PARTIAL",
+    "SAR_SCHEMA_MATCH": false
+  },
+  "predeclared_spec": {
+    "path": "Data/Reference/matter_separation_core_port_spec.json",
+    "sha256": "951b8282723424ca08c21d166fe783608a458c9a204e4c177646992d26c380e6",
+    "created_before_implementation": true,
+    "change_log": []
+  },
+  "pins_preflight": {
+    "expected_checkpoint": "d1b8a17",
+    "expected_parent_gate": "b5b0c35",
+    "actual_head_before_gate": "8d181cd0975ca89f8368b0898fbaabb07354162c",
+    "worktree_entries_at_preflight": [
+      " M CHANGELOG.md",
+      " M CLI/spf.py",
+      " M Core/CMakeLists.txt",
+      " M Core/python/spf/experiments.py",
+      " M Data/Guides/KNOWN_LIMITATIONS.md",
+      " M Data/Knowledge/contracts.json",
+      " M Data/Knowledge/evidence.json",
+      " M Data/Knowledge/known_issues.json",
+      " M Evidence/catalog-integrity.json",
+      " M Evidence/core-staging.json",
+      " M Evidence/cpp-core-selftest.json",
+      " M Evidence/cpp-core-tests.json",
+      " M Evidence/external-tech-research.json",
+      " M Evidence/isolation-check.json",
+      " M Evidence/material-functions.json",
+      " M Evidence/matter-separation-backend-adoption-benchmark-raw.json",
+      " M Evidence/matter-separation-backend-adoption-build.json",
+      " M Evidence/matter-separation-backend-adoption-issues.json",
+      " M Evidence/matter-separation-backend-benchmark-raw.json",
+      " M Evidence/matter-separation-backend-boundary.json",
+      " M Evidence/matter-separation-backend-homogeneous-adoption.json",
+      " M Evidence/matter-separation-backend-manifold-build.json",
+      " M Evidence/matter-separation-backend-sanitizers.json",
+      " M Evidence/matter-separation-backend-shewchuk-build.json",
+      " M Evidence/matter-separation-core-benchmark-raw.json",
+      " M Evidence/matter-separation-core-build-release.log",
+      " M Evidence/matter-separation-core-port.json",
+      " M Evidence/matter-separation.json",
+      " M Evidence/mcp-protocol-transcript.json",
+      " M Evidence/mcp-protocol.json",
+      " M Evidence/oracle-experiments.json",
+      " M Evidence/python-tests.log",
+      " M Evidence/representation-3d-research.json",
+      " M Evidence/representation-prototype-tests.txt",
+      " M Evidence/representation-prototype.json",
+      " M Evidence/sar-compatibility-audit.json",
+      " M Evidence/sar-contract-hardening.json",
+      " M Evidence/sar-contract-v2.json",
+      " M Evidence/sar-interface-contract.json",
+      " M Evidence/source-check.json",
+      " M Evidence/spf-electrostatic-benchmark-raw.json",
+      " M Evidence/spf-electrostatic-reference-1.json",
+      " M Evidence/spf-magnetostatic-benchmark-raw.json",
+      " M Evidence/spf-magnetostatic-reference-1.json",
+      " M Evidence/sph-mixed-resolution.json",
+      " M Evidence/sph-pressure-energy-reference.json",
+      " M Evidence/sph-reference.json",
+      " M Evidence/sph-uniform-patch-policy.json",
+      " M Evidence/thermal-bridge-audit.json",
+      " M Evidence/thermal-bridge-parity-run.json",
+      " M Evidence/thermal-bridge-parity.json",
+      " M Evidence/thermal-snapshot.json",
+      " M Evidence/ue-plugin.json",
+      " M Evidence/verify-all-summary.json",
+      " M MCP/Server/server.py",
+      " M SOURCE-MANIFEST.json",
+      " M SPF-NEXT.md",
+      " M SPF-STATUS.md",
+      " M Tools/build_em_core.ps1",
+      " M Tools/update_evidence.py",
+      " M Tools/verify_all.py",
+      "?? Core/cli/circuit_driver.cpp",
+      "?? Core/include/spf/Circuits.h",
+      "?? Core/python/spf/circuits.py",
+      "?? Core/python/spf/circuits_suite.py",
+      "?? Core/src/Circuits.cpp",
+      "?? Core/tests/test_circuit.cpp",
+      "?? Data/Reference/spf_dc_circuit_electrothermal_spec.json",
+      "?? Evidence/spf-dc-circuit-benchmark-raw.json",
+      "?? Evidence/spf-dc-circuit-corpus.json",
+      "?? Evidence/spf-dc-circuit-electrothermal-1.json",
+      "?? SPF-DC-CIRCUIT-ELECTROTHERMAL-1.md",
+      "?? SPF-ELECTROMAGNETISM-FOUNDATION-PACK-1.md",
+      "?? Tests/test_circuits.py",
+      "?? Tools/run_circuit_gate.py"
+    ],
+    "checkpoint_d1b8a17_is_ancestor": true,
+    "parent_b5b0c35_is_ancestor": true,
+    "reference_spec_path": "Data/Reference/matter_separation_spec.json",
+    "reference_spec_sha256": "de0cb1f71f6340b3b3ae1d08870a1e4d2ed42826a39f9d164d84c85bb820493f",
+    "reference_spec_sha256_expected": "de0cb1f71f6340b3b3ae1d08870a1e4d2ed42826a39f9d164d84c85bb820493f",
+    "reference_spec_unchanged": true,
+    "core_port_spec_path": "Data/Reference/matter_separation_core_port_spec.json",
+    "core_port_spec_sha256": "951b8282723424ca08c21d166fe783608a458c9a204e4c177646992d26c380e6",
+    "previous_uniform_patch_gate": {
+      "commit": "b5b0c3515888ace790be73f46fb12f62e55ceb50",
+      "evidence_path": "Evidence/sph-uniform-patch-policy.json",
+      "evidence_sha256": "9ce79568749662be835e77a9a026c5dd44e82d6892412594c78a4b6e06ee6df2",
+      "UNIFORM_PATCH_REFERENCE_POLICY": "VERIFIED",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+      "CANDIDATE_ACCEPTANCE": "NONE_ACCEPTED",
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+      "PRODUCTION_SPH_STEPPING": "OFF",
+      "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "spec_sha256": "2aa7689ff7be459248e85cef78845912ef78f4fd83c1cd765b329c1b47a15cff",
+      "limits": [
+        "Reference policy only; no world mutation/production scheduler; local statuses not canonical SPF-SAR-2.0 enum; production integration NOT_STARTED_OFF; production SPH stepping OFF; no actuator."
+      ],
+      "note": "Reported separately from actual evidence; not modified by this gate."
+    }
+  },
+  "workspace_read_only_audit_before": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty": true,
+      "status_count": 64,
+      "status_sha256": "02db71c6e77538c712859fa3050cb41394c35d1bb1af75f2b237cac78d3aa7d0"
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty": false,
+      "status_count": 0,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "workspace_read_only_audit_after": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty": true,
+      "status_count": 64,
+      "status_sha256": "02db71c6e77538c712859fa3050cb41394c35d1bb1af75f2b237cac78d3aa7d0"
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty": false,
+      "status_count": 0,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "artifacts": {
+    "cpp_header": {
+      "path": "Core/include/spf/MatterSeparation.h",
+      "sha256": "e2e51997d41b8d9f086bfbe5e896ff923b1a8bb22f2fb8c0cef74dd42d98b690"
+    },
+    "cpp_source": {
+      "path": "Core/src/MatterSeparation.cpp",
+      "sha256": "7666dd10567b905b4a85325d036cf2f99960e1579f0e29cca18aa73988f67cd0"
+    },
+    "cpp_driver": {
+      "path": "Core/cli/matter_separation_driver.cpp",
+      "sha256": "8c7a5889390b93c38b4340a4e814ed1c6eaa583860cee61593ea9bba54cf7673"
+    },
+    "native_tests": {
+      "path": "Core/tests/test_matter_separation.cpp",
+      "sha256": "9e788053c7e279ccfff32c4c6ccad1adf22b2ad9a864bc76f83f4e86c6dcde0b"
+    },
+    "differential_harness": {
+      "path": "Tools/matter_separation_core_parity.py",
+      "sha256": "ebc636fa5893b85c32584152f31778c634bc7e2adbc8afbcb5995a49b59a5390"
+    },
+    "corpus_generator": {
+      "path": "Tools/build_matter_separation_core_corpus.py",
+      "sha256": "28c614676f53adda9b0ba6e24afdfd5a6cff823f43b08ca508137ef1aa10f72e"
+    },
+    "corpus": {
+      "path": "Data/Reference/matter_separation_core_corpus.json",
+      "sha256": "7e4cf18a4f83eb302381d2d9cfbb54588e3bbbf55855ff756d05eff0a263c495",
+      "case_count": 176,
+      "seed": 20261216
+    },
+    "benchmark_script": {
+      "path": "Tools/matter_separation_core_benchmark.py",
+      "sha256": "dce159b4d65baaa1825e73188fa94c2928aa87daba8298fd1cc24467773acdbe"
+    },
+    "benchmark_raw": {
+      "path": "Evidence/matter-separation-core-benchmark-raw.json",
+      "sha256": "fa31da36816ce4ae15f95b262bcfce73cedd38261aef5f5c00764c6913a68283"
+    },
+    "native_test_log": "Evidence/matter-separation-core-native-tests.txt",
+    "debug_test_log": "Evidence/matter-separation-core-debug-tests.txt",
+    "build_release_log": "Evidence/matter-separation-core-build-release.log"
+  },
+  "checks": {
+    "release_build_pass": true,
+    "native_release_tests_pass": true,
+    "native_acceptance_matrix_present": true,
+    "debug_build_and_tests_pass": true,
+    "zero_new_compiler_warnings_observed": true,
+    "differential_parity_pass": true,
+    "differential_corpus_min_valid_100": true,
+    "differential_corpus_min_boundary_invalid_30": true,
+    "differential_corpus_python_reproduces_expected": true,
+    "differential_ledger_replay_pass": true,
+    "negative_controls_all_detected": true,
+    "determinism_pass": true,
+    "benchmark_protocol_measured": true,
+    "benchmark_outputs_correct": true,
+    "sar_boundary_preserved": true,
+    "workspace_read_only_audit": true,
+    "pins_and_reference_spec_unchanged": true,
+    "corpus_metadata_matches_spec": true,
+    "sanitizer_status_honest_not_run": true,
+    "acceptance_matrix_all_pass": true
+  },
+  "acceptance_matrix": [
+    {
+      "id": "A_analytic_fraction_oracle",
+      "historical_matrix_ref": "A_cube_central_offcenter; B_tetra_oblique_rational_oracle",
+      "passed": true,
+      "evidence": "native tests A_* (analytic cube/tetra rational 125/192) + parity historical/seeded cases"
+    },
+    {
+      "id": "B_plane_edge_cases",
+      "historical_matrix_ref": "C_plane_edge_cases",
+      "passed": true,
+      "evidence": "native B_* + corpus boundary 14 cases (outside/tangent/coincident/tol/thin/thin-valid/extreme)"
+    },
+    {
+      "id": "C_piecewise_materials",
+      "historical_matrix_ref": "D_homogeneous_regions",
+      "passed": true,
+      "evidence": "native C_* + parity mixed/three-region/null-charge + swap counterexample"
+    },
+    {
+      "id": "D_rigid_motion_inertia",
+      "historical_matrix_ref": "E_rigid_motion_energy",
+      "passed": true,
+      "evidence": "native D_* + parity rigid shifted-origin/inertia PSD/reconstruction/P/L/K/internal"
+    },
+    {
+      "id": "E_sequential_replay_lineage",
+      "historical_matrix_ref": "F_sequential_cuts_replay_idempotency; G_invalid_atomic_refusals",
+      "passed": true,
+      "evidence": "native E_* + parity ledger replay + sequential corpus + exact IDs/lineage"
+    },
+    {
+      "id": "F_metamorphic",
+      "historical_matrix_ref": "I_metamorphic",
+      "passed": true,
+      "evidence": "native F_* + parity translation/rotation/scale/sign flip/face permutation"
+    },
+    {
+      "id": "G_differential_corpus",
+      "historical_matrix_ref": "G invalid/boundary + canonical fixture corpus",
+      "passed": true,
+      "evidence": "corpus 176 cases (137 PARTITION_OK, 39 non-partition); seed 20261216"
+    },
+    {
+      "id": "H_negative_controls",
+      "historical_matrix_ref": "J_oracle_backend_negative_controls (negative subset)",
+      "passed": true,
+      "evidence": "native H_* mutations + parity 10 negative controls detected"
+    },
+    {
+      "id": "I_determinism",
+      "historical_matrix_ref": "Determinism/repeatability",
+      "passed": true,
+      "evidence": "native I_* + driver stdout byte-identical repeat + Python semantic exact repeat"
+    },
+    {
+      "id": "J_build_memory_safety",
+      "historical_matrix_ref": "Build/quality (Debug+Release/sanitizers)",
+      "passed": true,
+      "evidence": "Release+Debug builds/tests PASS; warnings observed 0; sanitizer NOT_RUN with reason"
+    },
+    {
+      "id": "K_sar_boundary",
+      "historical_matrix_ref": "K_sar_boundary_and_regressions",
+      "passed": true,
+      "evidence": "SAR contract hardening partial/no actuator evidence unchanged; Game/SAR read-only audit; reference spec unchanged; no SAR/Game edits"
+    }
+  ],
+  "build": {
+    "release_build_returncode": 0,
+    "release_native_tests": {
+      "pass_count": 72,
+      "fail_count": 0,
+      "all_tests_passed_marker": true,
+      "pass_names": [
+        "A_box_mesh_valid",
+        "A_cube_mass_props_valid",
+        "A_cube_volume_one",
+        "A_cube_mass_1000",
+        "A_cube_com_half",
+        "A_cube_inertia_isotropic",
+        "A_cube_inertia_psd",
+        "A_cube_central_partition_ok",
+        "A_cube_central_volumes_half",
+        "A_cube_central_caps_one",
+        "A_cube_central_validation_pass",
+        "A_cube_central_new_surface_not_modelled",
+        "A_cube_offcenter_partition_ok",
+        "A_cube_offcenter_volume_mass_split",
+        "A_cube_offcenter_com_x",
+        "A_cube_offcenter_inertia_analytic",
+        "A_cube_x_third_analytic",
+        "A_tetra_mesh_valid",
+        "A_tetra_rational_125_over_192_com_3_over_8",
+        "A_tetra_oblique_partition_ok",
+        "A_tetra_volume_conserved",
+        "B_outside_noop",
+        "B_outside_neg_noop",
+        "B_coincident_face_noop",
+        "B_tangent_vertex_noop",
+        "B_tangent_edge_noop",
+        "B_within_plane_tol_noop",
+        "B_minus_eps_noop",
+        "B_thin_valid_partition",
+        "B_extreme_thin_refused_atomic",
+        "B_normal_sign_flip_swaps_sides",
+        "C_piecewise_cross_region_partition_ok",
+        "C_local_mass_A",
+        "C_local_mass_B",
+        "C_piecewise_boundary_pure_materials",
+        "C_wrong_swap_global_same_local_wrong",
+        "C_region_gap_refused",
+        "C_region_overlap_refused",
+        "D_rigid_partition_ok",
+        "D_momentum_angular_energy_errors_tol",
+        "D_child_velocity_omega_inertia_psd",
+        "E_replay_identical_proposal_and_ids",
+        "E_ledger_idempotent_no_duplicate",
+        "E_ledger_refusal_no_mutation",
+        "E_sequential_second_cut_lineage",
+        "E_ledger_second_cut_entry",
+        "E_different_operation_distinct_children",
+        "E_refusal_atomic_no_children",
+        "F_translation_volumes_match",
+        "F_rotation_volumes_ke_match",
+        "F_scale_volume_mass_8",
+        "F_face_order_permutation_same_volumes",
+        "G_open_mesh_refused",
+        "G_bad_orientation_refused",
+        "G_nan_coordinate_refused",
+        "G_unknown_material_refused",
+        "G_lost_local_state_refused",
+        "G_deformed_state_refused",
+        "G_missing_motion_refused",
+        "G_invalid_plane_normal_refused",
+        "G_kerf_refused",
+        "G_multi_component_refused",
+        "G_concave_refused",
+        "H_negative_wrong_inertia_detected",
+        "H_negative_wrong_com_detected",
+        "H_negative_missing_part_detected",
+        "H_negative_wrong_mass_detected",
+        "H_negative_wrong_id_detected",
+        "H_negative_wrong_status_detected",
+        "I_determinism_same_ids_and_numbers",
+        "K_no_hidden_compensation_and_law_not_modelled",
+        "K_canonical_meshes_closed_positive_volume"
+      ],
+      "fail_names": []
+    },
+    "debug_build_returncode": 0,
+    "debug_native_tests": {
+      "pass_count": 72,
+      "fail_count": 0,
+      "all_tests_passed_marker": true,
+      "pass_names": [
+        "A_box_mesh_valid",
+        "A_cube_mass_props_valid",
+        "A_cube_volume_one",
+        "A_cube_mass_1000",
+        "A_cube_com_half",
+        "A_cube_inertia_isotropic",
+        "A_cube_inertia_psd",
+        "A_cube_central_partition_ok",
+        "A_cube_central_volumes_half",
+        "A_cube_central_caps_one",
+        "A_cube_central_validation_pass",
+        "A_cube_central_new_surface_not_modelled",
+        "A_cube_offcenter_partition_ok",
+        "A_cube_offcenter_volume_mass_split",
+        "A_cube_offcenter_com_x",
+        "A_cube_offcenter_inertia_analytic",
+        "A_cube_x_third_analytic",
+        "A_tetra_mesh_valid",
+        "A_tetra_rational_125_over_192_com_3_over_8",
+        "A_tetra_oblique_partition_ok",
+        "A_tetra_volume_conserved",
+        "B_outside_noop",
+        "B_outside_neg_noop",
+        "B_coincident_face_noop",
+        "B_tangent_vertex_noop",
+        "B_tangent_edge_noop",
+        "B_within_plane_tol_noop",
+        "B_minus_eps_noop",
+        "B_thin_valid_partition",
+        "B_extreme_thin_refused_atomic",
+        "B_normal_sign_flip_swaps_sides",
+        "C_piecewise_cross_region_partition_ok",
+        "C_local_mass_A",
+        "C_local_mass_B",
+        "C_piecewise_boundary_pure_materials",
+        "C_wrong_swap_global_same_local_wrong",
+        "C_region_gap_refused",
+        "C_region_overlap_refused",
+        "D_rigid_partition_ok",
+        "D_momentum_angular_energy_errors_tol",
+        "D_child_velocity_omega_inertia_psd",
+        "E_replay_identical_proposal_and_ids",
+        "E_ledger_idempotent_no_duplicate",
+        "E_ledger_refusal_no_mutation",
+        "E_sequential_second_cut_lineage",
+        "E_ledger_second_cut_entry",
+        "E_different_operation_distinct_children",
+        "E_refusal_atomic_no_children",
+        "F_translation_volumes_match",
+        "F_rotation_volumes_ke_match",
+        "F_scale_volume_mass_8",
+        "F_face_order_permutation_same_volumes",
+        "G_open_mesh_refused",
+        "G_bad_orientation_refused",
+        "G_nan_coordinate_refused",
+        "G_unknown_material_refused",
+        "G_lost_local_state_refused",
+        "G_deformed_state_refused",
+        "G_missing_motion_refused",
+        "G_invalid_plane_normal_refused",
+        "G_kerf_refused",
+        "G_multi_component_refused",
+        "G_concave_refused",
+        "H_negative_wrong_inertia_detected",
+        "H_negative_wrong_com_detected",
+        "H_negative_missing_part_detected",
+        "H_negative_wrong_mass_detected",
+        "H_negative_wrong_id_detected",
+        "H_negative_wrong_status_detected",
+        "I_determinism_same_ids_and_numbers",
+        "K_no_hidden_compensation_and_law_not_modelled",
+        "K_canonical_meshes_closed_positive_volume"
+      ],
+      "fail_names": []
+    },
+    "compiler_toolchain": {
+      "cmake": "C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
+      "toolchain": "MSVC Build Tools (Visual Studio 18 generator x64) existing SPF CMake C++17 /W4 /permissive- /utf-8",
+      "warning_lines_observed": [],
+      "warning_count_observed": 0,
+      "flags": "double precision default, no fast-math, no unsafe FP optimizations enabled"
+    },
+    "sanitizer": {
+      "status": "NOT_RUN",
+      "asan": "NOT_RUN",
+      "ubsan": "NOT_RUN",
+      "reason": "Baseline project toolchain is MSVC 19.51 x64 via CMake Visual Studio generator; no ASan/UBSan configuration/runtime was available or invoked in this gate (UBSan is not offered by MSVC). Not claimed PASS; Debug+Release builds and native tests were run, memory-safety sanitizer coverage remains NOT_RUN."
+    }
+  },
+  "parity": {
+    "status": "PASS",
+    "case_count": 176,
+    "partition_ok_cases": 137,
+    "non_partition_cases": 39,
+    "numeric_checks": 43211,
+    "mismatch_count": 0,
+    "mismatches_sample": [],
+    "worst_parity_errors_vs_tolerance": [
+      {
+        "case_id": "seed_057_box_regions",
+        "field": "parent.inertia[1][2]",
+        "abs_error": 4.920369667260616e-13,
+        "tolerance": 1e-12,
+        "ratio": 0.49203696672606156,
+        "python": -5.109974943184881e-13,
+        "cpp": -1.89605275924265e-14
+      },
+      {
+        "case_id": "seed_057_box_regions",
+        "field": "parent.inertia[2][1]",
+        "abs_error": 4.920369667260616e-13,
+        "tolerance": 1e-12,
+        "ratio": 0.49203696672606156,
+        "python": -5.109974943184881e-13,
+        "cpp": -1.89605275924265e-14
+      },
+      {
+        "case_id": "seed_107_prism16",
+        "field": "parent.inertia[0][1]",
+        "abs_error": 3.3417713041217207e-13,
+        "tolerance": 1e-12,
+        "ratio": 0.33417713041217206,
+        "python": -3.4194869158454837e-13,
+        "cpp": -6.761258219967204e-13
+      },
+      {
+        "case_id": "seed_107_prism16",
+        "field": "parent.inertia[1][0]",
+        "abs_error": 3.3417713041217207e-13,
+        "tolerance": 1e-12,
+        "ratio": 0.33417713041217206,
+        "python": -3.4194869158454837e-13,
+        "cpp": -6.761258219967204e-13
+      },
+      {
+        "case_id": "seed_091_prism4",
+        "field": "parent.inertia[0][1]",
+        "abs_error": 3.108624468950438e-13,
+        "tolerance": 1e-12,
+        "ratio": 0.3108624468950438,
+        "python": -3.108624468950439e-13,
+        "cpp": -6.217248937900877e-13
+      },
+      {
+        "case_id": "seed_091_prism4",
+        "field": "parent.inertia[1][0]",
+        "abs_error": 3.108624468950438e-13,
+        "tolerance": 1e-12,
+        "ratio": 0.3108624468950438,
+        "python": -3.108624468950439e-13,
+        "cpp": -6.217248937900877e-13
+      },
+      {
+        "case_id": "seed_091_prism4",
+        "field": "energy.delta_total_J",
+        "abs_error": 2.7939677238464355e-09,
+        "tolerance": 1e-08,
+        "ratio": 0.27939677238464355,
+        "python": 1.862645149230957e-09,
+        "cpp": -9.313225746154785e-10
+      },
+      {
+        "case_id": "seed_102_prism16",
+        "field": "parent.inertia[0][1]",
+        "abs_error": 2.60208521396521e-13,
+        "tolerance": 1e-12,
+        "ratio": 0.260208521396521,
+        "python": -1.5959455978986625e-13,
+        "cpp": -4.1980308118638727e-13
+      },
+      {
+        "case_id": "seed_102_prism16",
+        "field": "parent.inertia[1][0]",
+        "abs_error": 2.60208521396521e-13,
+        "tolerance": 1e-12,
+        "ratio": 0.260208521396521,
+        "python": -1.5959455978986625e-13,
+        "cpp": -4.1980308118638727e-13
+      },
+      {
+        "case_id": "seed_091_prism4",
+        "field": "parent.inertia[0][2]",
+        "abs_error": 2.176037128265306e-13,
+        "tolerance": 1e-12,
+        "ratio": 0.2176037128265306,
+        "python": 6.217248937900877e-14,
+        "cpp": -1.5543122344752184e-13
+      }
+    ],
+    "max_error_to_tolerance_ratio": 0.49203696672606156,
+    "python_reproduces_corpus_expected_cases": 176,
+    "bitwise_driver_repeat_same_toolchain": true,
+    "python_repeat_semantic_exact": true,
+    "ledger_replay": {
+      "status": "PASS",
+      "cases": [
+        {
+          "case_id": "hist_cube_central",
+          "cpp": {
+            "case_id": "hist_cube_central",
+            "status": "PARTITION_OK",
+            "proposal_id": "cut-284bc337d68d133c4393",
+            "entry_count": 1,
+            "replay_flags": [
+              false,
+              true,
+              true
+            ]
+          },
+          "python_entry_count": 1,
+          "python_replay_flags": [
+            false,
+            true,
+            true
+          ],
+          "match": true
+        },
+        {
+          "case_id": "hist_sequential_child_cut",
+          "cpp": {
+            "case_id": "hist_sequential_child_cut",
+            "status": "PARTITION_OK",
+            "proposal_id": "cut-9fbff9c30dae5765a47e",
+            "entry_count": 1,
+            "replay_flags": [
+              false,
+              true,
+              true
+            ]
+          },
+          "python_entry_count": 1,
+          "python_replay_flags": [
+            false,
+            true,
+            true
+          ],
+          "match": true
+        },
+        {
+          "case_id": "edge_thin_extreme_1e-10",
+          "cpp": {
+            "case_id": "edge_thin_extreme_1e-10",
+            "status": "REFUSED_THIN_PART",
+            "proposal_id": "",
+            "entry_count": 0,
+            "replay_flags": [
+              false,
+              false,
+              false
+            ]
+          },
+          "python_entry_count": 0,
+          "python_replay_flags": [
+            false,
+            false,
+            false
+          ],
+          "match": true
+        },
+        {
+          "case_id": "invalid_open_mesh",
+          "cpp": {
+            "case_id": "invalid_open_mesh",
+            "status": "REFUSED_INVALID_MESH_NOT_WATERTIGHT_OR_ORIENTATION",
+            "proposal_id": "",
+            "entry_count": 0,
+            "replay_flags": [
+              false,
+              false,
+              false
+            ]
+          },
+          "python_entry_count": 0,
+          "python_replay_flags": [
+            false,
+            false,
+            false
+          ],
+          "match": true
+        }
+      ]
+    },
+    "negative_controls_detected": {
+      "missing_part": true,
+      "wrong_inertia": true,
+      "wrong_com": true,
+      "wrong_mass": true,
+      "wrong_status": true,
+      "wrong_child_id": true,
+      "wrong_temperature": true,
+      "wrong_internal_energy": true,
+      "wrong_energy_law": true,
+      "wrong_local_material_swap": true
+    },
+    "corpus_sha256": "7e4cf18a4f83eb302381d2d9cfbb54588e3bbbf55855ff756d05eff0a263c495",
+    "driver_stderr_tail": ""
+  },
+  "benchmark": {
+    "status": "MEASURED",
+    "protocol": {
+      "warmup_per_fixture": 5,
+      "repetitions_per_fixture": 30,
+      "metric": "wall-clock ms per workload; median and p95; raw values recorded",
+      "core_only_python": "in-process Python reference compute_cut",
+      "core_only_cpp": "in-process C++ ComputeCut driver bench mode",
+      "full_path_json_io": "driver subprocess per request incl startup/marshaling, reported separately"
+    },
+    "environment": {
+      "python": "3.14.7",
+      "platform": "Windows-10-10.0.19045-SP0",
+      "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+      "cpu_count": 8,
+      "cmake_version": "cmake version 4.3.1-msvc1",
+      "cmake_generator": "Visual Studio 18 2026",
+      "compiler_path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\18\\BuildTools\\VC\\Tools\\MSVC\\14.51.36231\\bin\\Hostx64\\x64\\cl.exe",
+      "msvc_tools_version_observed": "14.51.36231",
+      "build_configuration": "Release (Core/build Release; separate Debug build tested by gate)",
+      "timer_python": "time.perf_counter_ns (core-only in-process)",
+      "timer_cpp": "std::chrono::steady_clock (core-only in-process inside driver bench mode)",
+      "warmup_per_fixture": 5,
+      "repetitions_per_fixture": 30,
+      "ue_runtime_measured": false,
+      "UE_SPEEDUP": "NOT_MEASURED"
+    },
+    "fixtures": [
+      {
+        "fixture": "prism_4_sides",
+        "python_median_ms": 7.4468,
+        "python_p95_ms": 7.9191,
+        "cpp_median_ms": 0.6928,
+        "cpp_p95_ms": 0.8827,
+        "python_correct": true,
+        "cpp_correct": true,
+        "cpp_peak_working_set_bytes": 4665344,
+        "python_peak_tracemalloc_bytes_approx": 75126,
+        "ratio_cpp_over_python_median": 0.0930332491808562,
+        "full_path_json_io_median_ms": 20.3464
+      },
+      {
+        "fixture": "prism_16_sides",
+        "python_median_ms": 31.2365,
+        "python_p95_ms": 31.6707,
+        "cpp_median_ms": 2.3249,
+        "cpp_p95_ms": 2.3903,
+        "python_correct": true,
+        "cpp_correct": true,
+        "cpp_peak_working_set_bytes": 4878336,
+        "python_peak_tracemalloc_bytes_approx": 188138,
+        "ratio_cpp_over_python_median": 0.07442895330782898,
+        "full_path_json_io_median_ms": 22.5687
+      },
+      {
+        "fixture": "prism_64_sides",
+        "python_median_ms": 266.05985,
+        "python_p95_ms": 277.5358,
+        "cpp_median_ms": 10.0032,
+        "cpp_p95_ms": 10.4133,
+        "python_correct": true,
+        "cpp_correct": true,
+        "cpp_peak_working_set_bytes": 5603328,
+        "python_peak_tracemalloc_bytes_approx": 653250,
+        "ratio_cpp_over_python_median": 0.037597555587586776,
+        "full_path_json_io_median_ms": 32.6254
+      },
+      {
+        "fixture": "piecewise_regions_16",
+        "python_median_ms": 129.732,
+        "python_p95_ms": 131.203,
+        "cpp_median_ms": 7.7096,
+        "cpp_p95_ms": 7.7739,
+        "python_correct": true,
+        "cpp_correct": true,
+        "cpp_peak_working_set_bytes": 5193728,
+        "python_peak_tracemalloc_bytes_approx": 226745,
+        "ratio_cpp_over_python_median": 0.05942712669194956,
+        "full_path_json_io_median_ms": 29.9608
+      },
+      {
+        "fixture": "sequential_two_cuts_16",
+        "python_median_ms": 29.9309,
+        "python_p95_ms": 31.593,
+        "cpp_median_ms": 2.8394,
+        "cpp_p95_ms": 3.0029,
+        "python_correct": true,
+        "cpp_correct": true,
+        "cpp_peak_working_set_bytes": 4939776,
+        "python_peak_tracemalloc_bytes_approx": 142642,
+        "ratio_cpp_over_python_median": 0.09486517278130627,
+        "full_path_json_io_median_ms": 21.2961
+      }
+    ],
+    "raw_path": "Evidence/matter-separation-core-benchmark-raw.json",
+    "raw_sha256": "fa31da36816ce4ae15f95b262bcfce73cedd38261aef5f5c00764c6913a68283",
+    "notes": [
+      "No mandatory speedup threshold; slow-but-correct port would not falsify correctness. UE_SPEEDUP=NOT_MEASURED.",
+      "C++ peak working set is process-level GetProcessMemoryInfo value measured in one fresh driver process per fixture (B0 remediation; historical multi-fixture cumulative peak evidence unchanged in git history); not per-operation heap accounting; Python peak is tracemalloc approximate.",
+      "Historical ~22/~84/~646 ms Python references were not used as denominator; both implementations were re-measured on this machine."
+    ],
+    "UE_SPEEDUP": "NOT_MEASURED"
+  },
+  "commands_executed": [
+    {
+      "step": "release_build_core",
+      "command": [
+        "powershell",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "Tools/build_core.ps1"
+      ],
+      "returncode": 0,
+      "log": "Evidence/matter-separation-core-build-release.log"
+    },
+    {
+      "step": "native_tests_release",
+      "command": [
+        "Core/bin/spf_matter_separation_tests.exe"
+      ],
+      "returncode": 0,
+      "log": "Evidence/matter-separation-core-native-tests.txt"
+    },
+    {
+      "step": "debug_build_target",
+      "command": [
+        "C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
+        "--build",
+        "Core/build",
+        "--config",
+        "Debug",
+        "--target",
+        "spf_matter_separation_tests"
+      ],
+      "returncode": 0
+    },
+    {
+      "step": "native_tests_debug",
+      "command": [
+        "Core/build/Debug/spf_matter_separation_tests.exe"
+      ],
+      "returncode": 0,
+      "log": "Evidence/matter-separation-core-debug-tests.txt"
+    },
+    {
+      "step": "differential_parity",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "Tools/matter_separation_core_parity.py"
+      ],
+      "returncode": 0,
+      "cases": 176,
+      "numeric_checks": 43211
+    },
+    {
+      "step": "benchmark_protocol",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "Tools/matter_separation_core_benchmark.py",
+        "--out",
+        "Evidence/matter-separation-core-benchmark-raw.json"
+      ],
+      "returncode": 0
+    }
+  ],
+  "environment": {
+    "python": "3.14.7",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "cpu_count": 8
+  },
+  "known_limitations": [
+    "Reference-only geometric partition core; closed convex single-component polyhedra, flat plane no kerf, homogeneous/piecewise-homogeneous convex regions only.",
+    "Physical cutting law/work/heat/surface energy/plastic/kerf/chips/dust NOT_MODELED; compensation_J=0; new surface area separate.",
+    "Sanitizer (ASan/UBSan) NOT_RUN (no configured MSVC sanitizer runtime in this gate); Debug+Release builds/native tests performed.",
+    "Bitwise repeatability verified only for same toolchain/build; cross-platform bitwise determinism not claimed. Semantic IDs/fields exact; numeric parity within inherited tolerances.",
+    "C++ peak working set is process-level; Python peak tracemalloc approximate; no mandatory speedup threshold was set; UE runtime/speedup NOT measured.",
+    "No new external geometry dependency; Manifold/CGAL/OpenVDB/Shewchuk remain candidates only.",
+    "No UE/Game/SAR/production integration; no runtime bridge/actuator; SAR contract remains PARTIAL/SAR_SCHEMA_MATCH=false; previous Uniform Patch gate unchanged."
+  ],
+  "unresolved_decisions": [],
+  "next_gate_proposal": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1: evaluate a bounded optional permissive general-mesh backend probe (Manifold/Shewchuk predicates) against the verified convex reference without adopting GPL/CGAL or production integration; or owner-selected alternative. Not run automatically.",
+  "note": "C++ core port verified locally only; Python reference remains independent oracle; no UE/Game/SAR/production/actuator changes."
+}

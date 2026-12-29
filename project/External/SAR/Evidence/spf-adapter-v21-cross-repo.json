@@ -1,0 +1,108 @@
+{
+  "gate": "SAR-SPF-AUDIT-REMEDIATION-1-CROSS-REPO-AUDIT",
+  "status": "PASS",
+  "checks": {
+    "spf_tag_resolves_exact_pin": true,
+    "spf_v21_entries_byte_match_pinned_blobs": true,
+    "spf_old_pin_legacy_and_v20_immutable": true,
+    "sar_baseline_hashes_match_bbed321": true,
+    "historical_sar_blob_defect_recorded": true,
+    "sar_ancestry_chain": true
+  },
+  "spf_cross_repo": {
+    "available": true,
+    "status": "PASS",
+    "tag": "spf-sar-contract-v2.1",
+    "pinned_commit": "433341086bc3736dafd903958c085bda9c60a774",
+    "tag_resolved_commit": "433341086bc3736dafd903958c085bda9c60a774",
+    "tag_resolves_exact_pin": true,
+    "entries_checked": 61,
+    "entry_mismatches": [],
+    "old_pin": "68edae4ad49508b4877595a1544a983bade03a01",
+    "old_blob_mismatches": [],
+    "live_head_read_only": "433341086bc3736dafd903958c085bda9c60a774",
+    "working_tree_dirty_entries_observed_without_write": 53,
+    "method": "read-only git show <exact pin>:<path>; no SPF writes"
+  },
+  "sar_provenance": {
+    "expected_base_commit": "bbed321a4012885e7138f7a50497f9ff4a917856",
+    "preflight_head": "f822eda663edc728846c8dfdcb0d162921fb3ad4",
+    "audited_target_commit": "e08ef546598be8f220457fa54bff06a95493d32f",
+    "head_at_audit": "OMITTED_PRE_COMMIT_WORKTREE; final gate commit SHA reported externally after commit",
+    "expected_base_is_ancestor_of_preflight": true,
+    "preflight_is_ancestor_of_audited_target": true,
+    "baseline_blob_hash_rows": [
+      {
+        "path": "Core/include/sar/SpfContract.h",
+        "expected": "394079a578e383eceaada6d847d2dde460b46f2c949b3888ae7121f9cfe3b064",
+        "actual": "394079a578e383eceaada6d847d2dde460b46f2c949b3888ae7121f9cfe3b064",
+        "match": true
+      },
+      {
+        "path": "Core/src/SpfContract.cpp",
+        "expected": "d673529edb6e87e84c82fde4baa3507628acd50e00f5f68d7d18974a50e9dd4c",
+        "actual": "d673529edb6e87e84c82fde4baa3507628acd50e00f5f68d7d18974a50e9dd4c",
+        "match": true
+      },
+      {
+        "path": "Core/src/SpfScenario.cpp",
+        "expected": "09bbcdb931d5ba5ebb6eb5eb7c2db3f359207416d85943b4fd4ab04d91d80298",
+        "actual": "09bbcdb931d5ba5ebb6eb5eb7c2db3f359207416d85943b4fd4ab04d91d80298",
+        "match": true
+      },
+      {
+        "path": "Data/Knowledge/spf-sar-compatibility.json",
+        "expected": "e14f7488eb8e53edf448924e1199deb1bac1c66a9ef15e3b6f39bab11354e389",
+        "actual": "e14f7488eb8e53edf448924e1199deb1bac1c66a9ef15e3b6f39bab11354e389",
+        "match": true
+      },
+      {
+        "path": "SPF-UE-INTERFACE.md",
+        "expected": "ca8f3096196a232aab3da2c73e1d062ee50e836be4abce6d7725fb272904e3b7",
+        "actual": "ca8f3096196a232aab3da2c73e1d062ee50e836be4abce6d7725fb272904e3b7",
+        "match": true
+      },
+      {
+        "path": "Tests/test_spf_sar_compatibility.py",
+        "expected": "6f1c2e57ba2053512e3241fb927449cc31e1f25e013941d3af278448bf110e81",
+        "actual": "6f1c2e57ba2053512e3241fb927449cc31e1f25e013941d3af278448bf110e81",
+        "match": true
+      },
+      {
+        "path": "SAR-STATUS.md",
+        "expected": "4eefa40ba25551e736a1c0e7358c2e2a2f0a440a118facc168efe2caf38f6452",
+        "actual": "4eefa40ba25551e736a1c0e7358c2e2a2f0a440a118facc168efe2caf38f6452",
+        "match": true
+      },
+      {
+        "path": "SAR-NEXT.md",
+        "expected": "3b529833fb0865e3593d4ff90153132bc83faf8a648b95d01b865673d68c0ae4",
+        "actual": "3b529833fb0865e3593d4ff90153132bc83faf8a648b95d01b865673d68c0ae4",
+        "match": true
+      },
+      {
+        "path": "ADAPTIVE-CONTROLLER-CONTRACT.md",
+        "expected": "5787f3cc772e3f54d4715066ac9874b5ead797ff28ae32452e163ea1f950e0a1",
+        "actual": "5787f3cc772e3f54d4715066ac9874b5ead797ff28ae32452e163ea1f950e0a1",
+        "match": true
+      },
+      {
+        "path": "RESOURCE-BUDGET-CONTRACT.md",
+        "expected": "c0d43d791261b0b5f65b0dc1cb74c19f03283b2b0dc7adb2fa1cbd8f91be0f4f",
+        "actual": "c0d43d791261b0b5f65b0dc1cb74c19f03283b2b0dc7adb2fa1cbd8f91be0f4f",
+        "match": true
+      }
+    ],
+    "baseline_mismatches": [],
+    "historical_old_v2_schema_sar_git_blob_sha256": "c458366b4ddd3ee118ef03b8103e8b9699be84efee4a884aa27c811cc4ace112",
+    "historical_defect_note": "SAR commit e08ef stored normalized LF bytes c458... instead of canonical SPF blob 3de6...; retained as historical fact and fixed in final tree via .gitattributes -text."
+  },
+  "game_read_only_observation": {
+    "status": "OBSERVED_READ_ONLY",
+    "path": "C:/Users/Hasee/Desktop/projekt/Game",
+    "head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+    "working_tree_dirty_entries_count": 65,
+    "note": "Read-only git observation only; SAR writes nothing to Game."
+  },
+  "generated_at_utc": "2026-12-16T00:55:41.504699+00:00"
+}

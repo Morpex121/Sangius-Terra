@@ -1,0 +1,235 @@
+{
+  "schema_version": "1.0",
+  "note": "Machine-readable contract index. Full prose: RESOURCE-BUDGET-CONTRACT.md, ADAPTIVE-CONTROLLER-CONTRACT.md, WORK-SCHEDULER-CONTRACT.md, SPF-UE-INTERFACE.md.",
+  "contracts": [
+    {
+      "id": "RESOURCE-BUDGET-CONTRACT",
+      "title": "ResourceSnapshot, BudgetEnvelope, WorkRequest, QualityOption, Decision, Acknowledgement",
+      "status": "CURRENT_CORE_CONTRACT",
+      "owner": "SAR Core",
+      "resource_axes": [
+        "cpu_game",
+        "cpu_workers",
+        "render_submission",
+        "gpu",
+        "ram",
+        "vram",
+        "io"
+      ],
+      "rules": [
+        "Missing or invalid metrics are UNKNOWN, never zero.",
+        "CPU/GPU ms are never summed into a single scale; each resource has its own soft target, hard cap and reserve.",
+        "Physical caps (grains, bodies, support) are READ-ONLY indicators for SAR; they are owned by SPF/Unreal.",
+        "Reserve is mandatory; user quality min/max bounds are hard constraints.",
+        "Pending releases are not credited as freed; only APPLIED acknowledgements credit resource.",
+        "Synthetic cost estimates are labelled SYNTHETIC_MODEL and are not measured game savings."
+      ],
+      "profiles": [
+        "terralab_33ms",
+        "standalone_60fps",
+        "standalone_33ms"
+      ],
+      "historical_reference": "SIM-LOAD-C2 vfx_pool/body_cap/grain_cap/frame_p95 triggers preserved as BASELINE_MODEL; standalone 33.3 ms is historical TerraLab reference, 16.67 ms is an extra standalone profile, not a new game acceptance."
+    },
+    {
+      "id": "ADAPTIVE-CONTROLLER-CONTRACT",
+      "title": "Bidirectional multi-resource controller cycle and safety semantics",
+      "status": "CURRENT_CORE_CONTRACT",
+      "cycle": [
+        "collect",
+        "normalize",
+        "diagnose",
+        "protect mandatory work",
+        "choose admissible actions",
+        "reserve transition resources",
+        "dispatch",
+        "ack",
+        "observe",
+        "update estimates"
+      ],
+      "rules": [
+        "Fast admission lane for hard caps/critical deadlines; slow feedback lane with dwell, cooldown and hysteresis for quality.",
+        "Overload reduces only the pressuring non-physical resource; calm restores quality gradually only with actual headroom and fresh telemetry.",
+        "Stale/reordered/duplicate/NaN/Inf/negative telemetry causes conservative hold, never an invalid decision or upgrade.",
+        "Count thresholds (VFX pool full, grain body counts) are indicators or separate admission constraints, not automatic GPU bottleneck causes.",
+        "Actuator refusal/failure is an explicit UNRESOLVED obligation; no infinite degradation of unrelated subsystems.",
+        "No physical caps, no CFL, no support disabling, no silent dropping; mandatory work conflict is explicit REFUSED/deferred."
+      ],
+      "public_api": "Core/include/sar/AdaptiveController.h; Core/include/sar/Types.h",
+      "legacy_baseline": "Core/include/sar/LegacyGovernor.h (BASELINE_MODEL port of SIM-LOAD-C2 policy, not UE runtime)"
+    },
+    {
+      "id": "WORK-SCHEDULER-CONTRACT",
+      "title": "Bounded cooperative DRR work scheduler",
+      "status": "CURRENT_CORE_CONTRACT",
+      "rules": [
+        "Work classes: 0 critical (protected physical support), 1 urgent (deadline), 2 normal, 3 background.",
+        "Reserve before allocate; hard_cap_units is never exceeded, including staging/reserved work; peak is asserted.",
+        "Protected reserve stays free from normal/background admission so urgent physical jobs fit in the headroom.",
+        "DRR quantum fairness across classes; aging within class; feasible load bounded service; impossible load reported explicitly.",
+        "Cancellation: queued cancels immediately; running cancellable stops at the next bounded unit boundary; non-cancellable protected work completes.",
+        "Stale generation: result revision checked at publish; stale result is STALE_REJECTED, never published; dependents of failed/stale work refuse explicitly.",
+        "Queue is bounded; overflow returns REFUSED_QUEUE_FULL; no blocking of Game Thread or real-time hard guarantee on Windows/UE."
+      ],
+      "public_api": "Core/include/sar/WorkScheduler.h",
+      "known_limits": "single-threaded deterministic cooperative model in standalone Core; no UE TaskGraph adapter at bootstrap; no hard real-time guarantee; fairness only under feasible load/bounded quantum/available resource."
+    },
+    {
+      "id": "SPF-UE-INTERFACE",
+      "title": "Neutral request/response interface between SPF (physical authority), SAR (budget/queue), Unreal (execution)",
+      "status": "CONTRACT_PARTIAL_SEMANTIC_MISMATCH_NOT_RUNTIME_INTEGRATION",
+      "statuses": [
+        "REQUESTED",
+        "RESERVED",
+        "PENDING",
+        "APPLIED",
+        "REFUSED",
+        "UNRESOLVED",
+        "CANCELLED"
+      ],
+      "rules": [
+        "One owner per parameter: SPF owns physical admissibility, conservation, representation transitions, required support; SAR owns cost, priority, admissible options, capacity, queues; Unreal owns native execution, GPU resources, Chaos, local visual controllers.",
+        "SAR never writes SPF or Chaos internals; SAR never unloads required physical support; visual LOD never changes collider identity.",
+        "GPU bottleneck -> SAR offers visual cost reduction; SPH/required support unchanged. VFX full -> lifecycle/release + visual admission first.",
+        "Stable ids, revision, idempotence, no double accounting; live adaptive schedule is measurement-dependent; deterministic replay only under fixed schedule.",
+        "SPF bridge not auto-integrated; Reference/SPF contains committed snapshots only; mock/reference adapter is explicitly labelled."
+      ],
+      "reference": "Reference/SPF/SPF-REPRESENTATION-MAPPING.md, Reference/SPF/SPF-ADAPTIVE-INDICATORS.md, Reference/SPF/SPF-PHYSICAL-RESIDENCY.md, Reference/SPF/SPF-SOLVER-COUPLING.md",
+      "bridge_status": "NOT_IMPLEMENTED_IN_BOOTSTRAP (reference adapter only)",
+      "mock_contract": {
+        "version": "SAR-SPF-CONTRACT-MOCK-1.0",
+        "source": "Core/include/sar/SpfContract.h, Core/src/SpfContract.cpp, CLI scenario-spf",
+        "statuses": [
+          "REQUESTED",
+          "RESERVED",
+          "PENDING",
+          "APPLIED_ACK_AWAITING_RECONCILE",
+          "APPLIED_RECONCILED",
+          "REFUSED",
+          "FAILED",
+          "CANCELLED",
+          "EXPIRED",
+          "UNRESOLVED"
+        ],
+        "rules": [
+          "Offer carries provider id/version, matter/region identity, state generation/revision, physical preconditions, protected state/support, allowed option id, resource cost vector with units/confidence/estimate-vs-measured, peak transitional reservation, deadline, dependencies, validity epoch, reason.",
+          "SPF/solver can reject at any time; SAR proposes budget only and never performs physical mutation.",
+          "ACK acceptance is separate from actual resource change reconciliation; pending/ACK never credits memory/time; reconcile credits measured change exactly once; duplicate IDs/reconcile/acks rejected.",
+          "Unexpected OS/budget shrink below committed usage sets explicit overcommitted UNRESOLVED; no forced deallocation; new allocations refused; only safe allowed releases reduce usage.",
+          "Mandatory support is never cancelled/rotated for fairness; if mandatory set does not fit, old support retained and new admission conflict is explicit.",
+          "Aging applies only among feasible optional jobs; scheduler deadlines are not guaranteed under impossible load.",
+          "Fresh SPF committed HEAD 14141044 preserved in Reference/SPF-14141044; SPF-THERMAL-BRIDGE-1 not found there (recorded discrepancy); SPF not modified."
+        ],
+        "verification": "CLI python CLI/sar.py scenario-spf + C++ test SpfContractMockChecks + UE automation test (source; not compiled due process conflict) + Evidence/scenarios.json",
+        "status_note": "LEGACY_TEST_ONLY_PRESERVED_AS_HISTORICAL_REGRESSION; not used by canonical v2 boundary; no automatic fallback."
+      },
+      "spf_schema_1_0_reconciliation": {
+        "spf_snapshot": "Reference/SPF-2169cdc (2169cdc44c89dd0b88c5cf849ee80816cc571c1e)",
+        "verdict": "PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION",
+        "schema_match": false,
+        "behavioral_invariants_aligned": true,
+        "assessment": "Data/Knowledge/spf-sar-compatibility.json",
+        "spf_fixture_schema_validation_errors": 2,
+        "proposals": [
+          "Fix SPF schema/fixture: add NOT_MEASURED_UE to cost.status enum (or use NOT_MEASURED in fixture) so committed fixture validates against committed schema; add validation test to SPF suite.",
+          "Schema 1.1: add optional ACK/reconciliation object on decisions (ack_id, status, ack_time, measured_freed/new resource vector, reconciled state) so SAR offer/ACK/reconcile lifecycle can be validated structurally, not only semantically.",
+          "Add CANCELLED/EXPIRED/FAILED/APPLIED states or explicitly scope decision.status as pre-ACK only; clarify RESERVED/APPLIED mapping.",
+          "Provide numeric state_generation/state_revision aliases alongside validity_epoch {epoch,tick,sequence,state_revision}, or a documented mapping function to SAR epoch/revision.",
+          "Allow optional locality on SAR budget offers vs required on physical operations; or provide a minimal locality kind=BODY/CELL default mapping.",
+          "Document cost vector mapping: per-resource resourceCap/cost objects vs SAR vector fields; add temporary_peak unit requirement to SAR adapter.",
+          "Clarify protected_support counters/unsatisfied_required for SAR proposals (mandatory support is SPF-owned; SAR only needs admission status + remaining optional capacity)."
+        ]
+      },
+      "canonical_v2_supersession": "SPF-SAR-CONTRACT-V2 (SPF-SAR-2.0) is the current contract-only adapter; historical schema 1.0 reconciliation kept below as history.",
+      "canonical_v21_supersession": "SPF-SAR-CONTRACT-V21 (SPF-SAR-2.1) is the current hardened contract-only adapter; v1.0/v2.0 remain immutable historical artifacts."
+    },
+    {
+      "id": "SPF-SAR-CONTRACT-V2",
+      "title": "Canonical SPF-SAR-2.0 wire contract adapter and transactional ledger (contract-only)",
+      "status": "HISTORICAL_V2_0_SUPERSEDED_BY_SPF_SAR_2_1",
+      "contract_version": "SPF-SAR-2.0",
+      "schema_version": "2.0",
+      "pinned_spf_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+      "vendored_snapshot": "Data/SPFContract/v2/Integration/SAR/spf-sar-contract.v2.schema.json (+ legacy-v1 immutable + PROVENANCE-MANIFEST.json)",
+      "canonical_schema_sha256": "3de6de13580f74fac2fe01988f0939669bb377032f975aa0e69560fe22e19563",
+      "source_boundary": "Core/include/sar/SpfContractV2.h, Core/src/SpfContractV2.cpp, Core/cli/main.cpp spf-v2-session; Core/python/sar/spf_contract_v2.py; CLI/sar.py spf-v2-scenario/spf-v2-check",
+      "legacy_mock": "Core/include/sar/SpfContract.h, Core/src/SpfContract.cpp, Core/src/SpfScenario.cpp, scenario-spf are LEGACY_TEST_ONLY preserved as historical regression; no automatic fallback to v2.",
+      "local_flags": {
+        "SAR_V2_SCHEMA_VALIDATED": true,
+        "SAR_SCHEMA_MATCH": false,
+        "runtime_integration": false,
+        "actuator_grant": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false
+      },
+      "rules": [
+        "Canonical JSON Schema Draft 2020-12 validated by real jsonschema==4.26.0 (MIT; pinned transitive dependencies); schema validity is tested separately from behavioral state machine.",
+        "Authority split on every message: SPF owns physical admissibility/hard caps/protected support; SAR owns budgets/reservations/capacity/queues and emits only resource DECISION; no physical mutation and no automatic actuator.",
+        "Explicit version negotiation: SPF-SAR-2.0 / schema 2.0 accepted; unsupported/v1 versions REJECTED_EXPLICIT with no silent downgrade.",
+        "Full validity_epoch (epoch/generation/state_revision/material/model/solver/representation/capability), structured locality and representation IDs checked before transitions; stale/missing/locality mismatch refused with no side effects.",
+        "Per-component cost vectors with explicit kind/unit/status/value/confidence/sample_age/environment; NOT_MEASURED/UNKNOWN/NOT_APPLICABLE require null values; SAR memory ledger requires MEMORY/MB and rejects implicit unit conversion; legacy NOT_MEASURED_UE maps to NOT_MEASURED + UE_RUNTIME + null.",
+        "Reserve-before-allocate for temporary peak; simultaneous pending peak overflow refused; mandatory support never rotated/cancelled/released; over-cap mandatory admission explicit REFUSED with all required unsatisfied and zero optional; optional aging only feasible remainder.",
+        "Separate decision_outcome vs lifecycle_state; ACK credits_resource=false, never credits; reconciliation requires authoritative provider and measured vectors, credits exactly once; theoretical cost never credited; duplicate/late/failed/cancelled/expired transitions no ghost credit or reservation.",
+        "Unexpected capacity shrink sets explicit overcommitted UNRESOLVED, preserves committed usage, forbids forced deallocation and new allocations.",
+        "Vendored snapshot provenance verified by SHA-256 self-audit and read-only cross-repo git show against pinned SPF commit; legacy v1.0 immutable with 2-error defect reproduced."
+      ],
+      "verification": "Evidence/spf-adapter-v2.json, Evidence/spf-adapter-v2-cross-repo.json, Tests/test_spf_contract_v2.py, compiled Core tests TestSpfContractV2Adapter (23 C++ tests), 11 new Python tests; 26/26 fixtures, legacy defect 2 errors reproduced, 14/14 behavioral scenarios, 6/6 additional regressions.",
+      "remaining": "Independent cross-repo verification/acceptance pending; SAR_SCHEMA_MATCH=false; runtime bridge/actuator not granted.",
+      "historical_note": "Retained v2.0 regression evidence; current public wire boundary accepts only SPF-SAR-2.1. Old v2.0 C++ raw CLI session disabled."
+    },
+    {
+      "id": "SPF-SAR-CONTRACT-V21",
+      "title": "SPF-SAR-2.1 hardened wire contract, strict parser and transactional ledger (contract-only)",
+      "status": "SAR_REMEDIATION_VERIFIED_LOCAL_NOT_INDEPENDENTLY_AUDITED",
+      "contract_version": "SPF-SAR-2.1",
+      "schema_version": "2.1",
+      "pinned_spf_commit": "433341086bc3736dafd903958c085bda9c60a774",
+      "pinned_spf_tag": "spf-sar-contract-v2.1",
+      "vendored_snapshot": "Data/SPFContract/v2.1/Integration/SAR/** + PROVENANCE-MANIFEST.json (61 entries, exact bytes); legacy v1.0 and v2.0 retained immutable",
+      "artifact_hashes": {
+        "schema": "880c6fa2593dc821d268d53f4972679853057fe798872ec0e534dbca6462242c",
+        "operation_result_schema": "f5ea5b909eca7f5c13b994a13c0563885e883209fa967d8543080f2763008082",
+        "semantic_spec": "4421c6761fbf5fa3e5b25e1f5314daacbbb290ecece7fffa2d7a2ae8f8b7ce04",
+        "fixture_manifest": "9061543088934ec1330c1a73e290798048b651114b059e45cec1711f226ae424",
+        "behavioral_scenarios": "a99df5535c0a6a89dc8863c1a2875929a87fa9f70481429c1f18c831a67bf488",
+        "trace_matrix": "0981ca4e6742eece6014437d86a24a401a7c3cfd2159d5d2be251ce0d4702ddf",
+        "migration_packet": "7861b5281b1edd30fd6ea265cd78de07109e5bf9a326b579487d28feb9a31c72"
+      },
+      "source_boundary": "Core/python/sar/spf_contract_v21.py::V21Session.apply_wire/apply_local; CLI/sar.py spf-v21-session/spf-v21-scenario/spf-v21-check; Tests/test_spf_contract_v21.py",
+      "legacy_isolation": "sar-core spf-v2-session disabled with LEGACY_V2_SESSION_DISABLED exit 2 before parsing; historical v2.0 ledger available only via explicit spf-v2-session-legacy test-only command and historical sar.spf_contract_v2 module; no shared state with v2.1; UE legacy shadow disconnected; no runtime fallback.",
+      "local_flags": {
+        "SAR_REMEDIATION_VERIFIED_LOCAL": true,
+        "SAR_SCHEMA_MATCH": false,
+        "runtime_integration": false,
+        "actuator_grant": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false
+      },
+      "rules": [
+        "Single unbypassable current public boundary: strict RFC-compatible UTF-8 JSON parse -> v2.1 schema validation -> operation->message_type route -> trusted sender/owner/authority/provider checks -> semantic validation before any mutation; all operation results validated against separate result schema; every DECISION wire_output validated against main schema.",
+        "Strict parser rejects BOM, invalid UTF-8, lone surrogates, duplicate keys any depth, NaN/Infinity/nonfinite/overflow, leading zero/trailing dot, trailing data, depth>64, >1 MiB, integers outside +/-9007199254740991 (INTEGER_OUT_OF_SAFE_RANGE before mutation); max safe integer exact roundtrip; canonical encode allow_nan=false.",
+        "Explicit 2.1 version only; v1.0/v2.0 rejected explicitly with migration reason, no silent downgrade or fallback.",
+        "Trusted offline context model only (not runtime authentication): owner identity/role per message type, CAPACITY_SHRINK SAR budget authority only, RECONCILE owner_role == authoritative_provider, SPF->MEASURED_STANDALONE/STANDALONE, UE_CHAOS->MEASURED_UE/UE_RUNTIME.",
+        "Full validity_epoch and locality (scope/world/region/coordinate/version/representation/count/ids) checked on every message including CANCEL/EXPIRE/CAPACITY_SHRINK; trusted refresh_epoch preserves obligations and requires reissue; stale messages refused with no mutation.",
+        "Stable ID binding offer/transaction/ACK/RECONCILE/CANCEL/EXPIRE/notice; exact replay DUPLICATE_NOOP no mutation; changed payload ID_CONFLICT_CHANGED_PAYLOAD; terminal states immutable; ACK allowed in RESERVED/PENDING, refused in REQUESTED; mandatory failed ACK releases only provisional reservation, preserves protected support, records failed mandatory requirements.",
+        "Ledger MEMORY/MB only, exact integer-valued accounting (800.0==800, fractional rejected, unsupported kind/unit fail closed UNSUPPORTED_RESOURCE_DIMENSION); derived overcommitted recomputed after every mutation and cleared on safe release; truthful authoritative actual > cap accepted ACCEPTED_OVERCOMMITTED_TRUTHFUL/UNRESOLVED with overcommitted=true, peak updated, new allocations refused; invalid/non-authoritative measurement refused no mutation.",
+        "Mandatory over-cap refusal enforced on real wire path with all required unsatisfied and zero optional; mandatory never cancelled/expired/released; optional aging mandatory-first; capacity shrink current_committed equals committed + pending reserved exactly; physical caps never modified; no actuator."
+      ],
+      "verification": "Evidence/spf-adapter-v21.json, Evidence/spf-adapter-v21-cross-repo.json, Evidence/spf-adapter-v21-baseline.json, SPF-SAR-AUDIT-REMEDIATION-1-REPORT.md; 50/50 fixtures (14+/36-), 23/23 behavioral + D-14 conformance, D-01..D-14 remediation checks, 8 deterministic randomized sequences, C++ 23/23, Python 54/54; SPF pin 4333410 tag resolved exact; 61/61 vendored exact bytes.",
+      "remaining": "Independent fresh audit required; SAR_SCHEMA_MATCH=false; runtime bridge/actuator not granted; only MEMORY/MB accounting; offline trusted-context model only."
+    },
+    {
+      "id": "SAR-UE-SHADOW-ADAPTER",
+      "title": "Independent UE 5.8 shadow adapter / telemetry schema",
+      "status": "COMPILED_LOADED_SHADOW_NULLRHI_VERIFIED_RHI_UNVERIFIED_PARTIAL",
+      "rules": [
+        "One source of truth: plugin compiles the same SAR Core C++17 sources via build adapter (no algorithm copy).",
+        "SHADOW default: AdaptiveController recommendation-only mode, no actuator registry, no CVar/GameUserSettings/Scalability/physics writes; fail-closed when provider unavailable.",
+        "Telemetry schema SAR-UE-TELEMETRY-1.0 with per-metric value/unit/source/scope/validity/age/confidence; missing metrics UNKNOWN, never zero/synthetic.",
+        "Metrics: real wall tick interval; RenderTimer raw game/render/RHI cycle counters; RHI GPU frame cycles (lagged); FPlatformMemory stats; DXGI QueryVideoMemoryInfo local/nonlocal usage+budget (<=4 Hz); RHI texture memory; worker/io/grains/vfx/bodies remain UNKNOWN.",
+        "Bounded rings: raw 256, recommendations 128, overhead 256, timing 8192; no synchronous GPU readback, no per-frame full-world census.",
+        "Recommendation fields: resource cause, evidence window/p95, reason, estimated benefit/unit, validity expiry, expected provider, action_status RECOMMENDED_NOT_APPLIED; UNRESOLVED when at quality floor."
+      ],
+      "verification": "Independent UE 5.8.4 Editor target compiled OK; module loaded; scoped NullRHI automation 5/5 Success exit 0; real RHI run blocked by foreign original Game UnrealEditor-Cmd process. Evidence: ue-build.json, ue-automation.json, ue-shadow-status.json, telemetry-source-audit.json.",
+      "telemetry_audit": "Evidence/telemetry-source-audit.json: RenderTimer cycle scopes lagged; GPU cycles lagged/0=UNKNOWN; RAM throttled <=2Hz with age; DXGI adapter match against public RHI metadata without LUID (ambiguous/mismatch=UNKNOWN); missing metrics UNKNOWN."
+    }
+  ]
+}

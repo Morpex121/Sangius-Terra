@@ -1,0 +1,199 @@
+{
+  "gate": "SPF-EM-ELECTROMECHANICAL-COUPLING-1",
+  "pack": "SPF-ELECTROMAGNETISM-PACK-2",
+  "created_before_implementation": true,
+  "change_log": [],
+  "baseline_commit": "b39f27c0c37795adabb5c777b17a610708d13a53",
+  "baseline_note": "Pack 2 Gate E1 SPF-EM-INDUCTION-REFERENCE-1 commit; E2 started only after E1 scoped PASS; ancestry baseline 234866e5a31e3f5b23f6aa35545c8ec2d7501ad4 preserved",
+  "scope": {
+    "model": "bounded reversible coupling of one lumped electrical loop (single winding) with one mechanical coordinate (rotation angle theta rad or translation x m), finite inertia/mass, constant or smooth SPD L(q), prescribed smooth external flux linkage lambda_ext(q), explicit external static field reservoir/anchored holder, ideal external voltage source or series load resistance; one physical law for motoring and generating",
+    "mechanical_modes": [
+      "free dynamic rotor/slider: one coordinate q and velocity v, finite inertia/mass M, generalized external force F_ext = F_const - b v, EM force F_em = 0.5 i^2 L'(q) + i lambda_ext'(q)",
+      "prescribed trajectory mode: constant-speed prescribed q(t)=q0+v_pres*t (sinusoidal-flux rotor or linear slider), electrical response and required external actuator work/EM reaction computed separately; not mixed with free dynamics"
+    ],
+    "flux_forms": [
+      "rotation: q=theta rad, L(q)=L0+L1 cos(q), lambda_ext(q)=lambda_pm cos(q), derivatives L'=-L1 sin(q), lambda'=-lambda_pm sin(q); L>0 everywhere in bounds",
+      "translation: q=x m, L(q)=L0+L_q q, lambda_ext(q)=k_flux q, derivatives L'=L_q, lambda'=k_flux; L>0 over declared q bounds"
+    ],
+    "explicitly_unsupported": [
+      "arbitrary machines/gearboxes/contacts/field meshes/saturation/hysteresis/Curtis/Curie",
+      "finite battery/source storage model (ideal voltage source explicit external authority; no free energy claim)",
+      "spatial Maxwell/eddy-current/radiation/wave propagation",
+      "claiming isolated total angular momentum conservation for an anchored external field holder; holder reaction is explicit external",
+      "production integration/SAR/UE coupling; material magnetic parameter inference; magnetized-matter state transfer"
+    ],
+    "production_integration": "standalone reference/native parity only; no production/UE/Game/SAR integration"
+  },
+  "units": {
+    "time": "s",
+    "current_i": "A",
+    "inductance_L": "H",
+    "resistance_R": "ohm",
+    "flux_linkage_lambda": "Wb",
+    "voltage": "V",
+    "mechanical_coordinate_q": "rad (rotation) or m (translation)",
+    "velocity_v": "rad/s or m/s",
+    "generalized_mass_inertia_M": "kg m^2 (rotation inertia) or kg (translation mass)",
+    "generalized_force_torque_F": "N m (rotation torque) or N (translation force)",
+    "damping_b": "N m s/rad or N s/m",
+    "kinetic_energy_K": "J",
+    "magnetic_energy_Wmag": "J",
+    "Joule_heat_Q": "J",
+    "mechanical_work": "J",
+    "angular_momentum_mechanical": "J s = kg m^2/s (rotation) or kg m/s (translation momentum as generalized momentum)"
+  },
+  "sign_conventions": {
+    "electrical": "lambda(q,i)=L(q) i + lambda_ext(q); passive terminal equation v_applied = R_total i + d(lambda)/dt, R_total=R_coil+R_load; if v_applied=0 closed loop with load; open circuit defined separately as i=0, v_open=d(lambda_ext)/dt, emf=-d(lambda_ext)/dt",
+    "inductance_derivative": "electrical ODE i_dot = [v_applied - R_total i - (L'(q) i + lambda_ext'(q)) v] / L(q)",
+    "electromagnetic_generalized_force": "F_em(q,i) = 0.5 i^2 L'(q) + i lambda_ext'(q) (fixed-current coenergy gradient for linear model with explicitly prescribed external field; same law for motoring/generating, no independent torque without reciprocal EMF term d(lambda_ext/dq) v)",
+    "mechanical_external": "F_ext(v) = F_const - b v; free mode M v_dot = F_em + F_ext, q_dot=v; positive F_ext drives +q, negative load work input means mechanical power delivered to external load",
+    "power_equality": "v_applied i = R_total i^2 + dWmag/dt + F_em v; dK/dt = F_em v + F_ext v; therefore W_source + W_external_mechanical_input = Delta Wmag + Delta K + Q_coil + Q_load (signed external input; for resisting load input is negative and mechanical work output to load is -input)",
+    "prescribed_actuator": "for prescribed constant-speed trajectory, EM mechanical work W_em_mech=integral F_em v dt is delivered by EM to coordinate; external actuator input required = Delta K - W_em_mech; with constant speed Delta K=0 so W_actuator = -W_em_mech; energy balance W_source + W_actuator = Delta Wmag + Q_coil + Q_load",
+    "thermal_coupling": "Q_coil = integral R_coil i^2 dt is staged once per accepted request to existing verified thermal sink; Q_load = integral R_load i^2 dt is recorded separately as load dissipation/load work and NOT double-counted into coil thermal sink; energy ledger counts Q_coil + Q_load exactly once each; compensation_J=0",
+    "reservoir": "external field holder/anchored permanent field source is prescribed static external reservoir; field energy outside lumped model not claimed closed; external reaction generalized force = -F_em (anchored holder/stator reaction) is explicit external; no isolated total angular momentum conservation claim",
+    "momentum_ledger": "free mode generalized momentum M v change equals integral (F_em + F_ext) dt; anchored field holder reaction is external and recorded separately",
+    "open_circuit": "prescribed rotation/sliding with i=0: v_open=d(lambda_ext)/dt, emf=-d(lambda_ext)/dt, useful power 0; no free energy claim"
+  },
+  "numerical_scheme": {
+    "name": "augmented_classical_rk4_explicit",
+    "order": "fourth order global for smooth bounded trajectories; augmented quadrature states integrate Q_coil, Q_load, W_source, W_external_mechanical_input, W_em_mech, impulses with same RK4 stages",
+    "state": ["i", "v", "q", "Q_coil", "Q_load", "W_source", "W_mech_ext", "W_em_mech", "impulse_em", "impulse_ext"],
+    "derivatives_free": {
+      "i_dot": "[v_applied - (R_coil+R_load) i - (L'(q) i + lambda_ext'(q)) v] / L(q)",
+      "v_dot": "[0.5 i^2 L'(q) + i lambda_ext'(q) + F_const - b v] / M",
+      "q_dot": "v",
+      "Q_coil_dot": "R_coil i^2", "Q_load_dot": "R_load i^2", "W_source_dot": "v_applied i",
+      "W_mech_ext_dot": "(F_const - b v) v",
+      "W_em_mech_dot": "F_em v",
+      "impulse_em_dot": "F_em", "impulse_ext_dot": "F_const - b v"
+    },
+    "derivatives_prescribed": "same with q(t)=q0+v_pres t, v=v_pres prescribed; integrate i, Q_coil, Q_load, W_source, W_em_mech, impulse_em; W_mech_ext/actuator computed consistently from energy balance (Delta K - W_em_mech with constant-speed Delta K=0)",
+    "energy_residual_definition": "free: W_source + W_mech_ext - (Delta Wmag + Delta K + Q_coil + Q_load); prescribed: W_source + (-W_em_mech) - (Delta Wmag + Delta K + Q_coil + Q_load), Delta K=0 for constant-speed",
+    "bounds_and_stability": {
+      "dt_s_min": 1e-9,
+      "dt_s_max_default": 0.05,
+      "stability_criterion": "dt_s * R_total / L_min <= 0.2 and dt_s * max(|v|, |v_pres|) <= 0.05 (coordinate quasistatic CFL); no implicit/hidden clamps",
+      "q_bounds": "protocol q_min/q_max finite; candidate q must stay within bounds; violation typed atomic refusal",
+      "speed_bound": "|v| <= v_max protocol default 1000.0; violation typed refusal",
+      "current_bound": "|i| <= 1e9 A; energy |...| <= 1e12 J; overflow typed refusal",
+      "L_positive": "L0-|L1| >= min_inductance_H for rotation; L(q)>=min_inductance_H on [q_min,q_max] for translation; otherwise typed refusal",
+      "valid_quasistatic_range": "declared by finite speed bound, coordinate step bound, electrical CFL and no radiation/wave term; model is lumped quasistatic only"
+    },
+    "solver": "dense explicit RK4; no matrix inversion needed; per-step finite checks and residual checks before commit"
+  },
+  "guards_and_limits": {
+    "max_steps_default": 10000,
+    "dt_s_min": 1e-9,
+    "dt_s_max_default": 0.05,
+    "electrical_cfl_max": 0.2,
+    "coordinate_step_max": 0.05,
+    "default_v_max": 1000.0,
+    "min_inductance_H": 1e-12,
+    "max_abs_inductance_H": 1e6,
+    "max_abs_resistance_ohm": 1e12,
+    "max_abs_voltage_V": 1e9,
+    "max_abs_flux_Wb": 1e9,
+    "max_abs_current_A": 1e9,
+    "max_abs_energy_J": 1e12,
+    "energy_residual_abs_tol_J": 1e-5,
+    "energy_residual_scale_rel_tol": 1e-6,
+    "compensation_J": 0.0,
+    "no_clamp_or_hidden_loss": true
+  },
+  "refusal_codes": [
+    "REFUSED_INVALID_PROTOCOL",
+    "REFUSED_NONFINITE",
+    "REFUSED_NUMERIC_DOMAIN",
+    "REFUSED_OVERFLOW",
+    "REFUSED_BUDGET_EXCEEDED",
+    "REFUSED_NEGATIVE_RESISTANCE",
+    "REFUSED_INVALID_INERTIA_OR_MASS",
+    "REFUSED_INVALID_INDUCTANCE",
+    "REFUSED_OUT_OF_Q_BOUNDS",
+    "REFUSED_SPEED_LIMIT",
+    "REFUSED_DT_STABILITY_LIMIT",
+    "REFUSED_LEDGER_RESIDUAL",
+    "REFUSED_THERMAL_SINK_FAILURE",
+    "REFUSED_REQUEST_ID_CONFLICT",
+    "REFUSED_STALE_REVISION"
+  ],
+  "tolerances": {
+    "parity_formula": "abs_err <= abs_tol + rel_tol * max(scale_floor, abs(expected))",
+    "parity_abs_tol": 1e-8,
+    "parity_rel_tol": 1e-7,
+    "near_zero_abs_tol": 1e-8,
+    "analytical_open_circuit_emf_rel_tol": 1e-9,
+    "prescribed_loaded_generator_rel_tol": 2e-4,
+    "RK4_dynamic_order_min": 3.5,
+    "reciprocity_finite_difference_rel_tol": 1e-5,
+    "energy_ledger_abs_tol_J": 1e-5,
+    "energy_ledger_scale_rel_tol": 1e-6,
+    "thermal_sink_energy_rel_tol": 1e-4
+  },
+  "fixtures": [
+    "prescribed rotation sinusoidal flux open circuit emf analytic signs; loaded loop generator with prescribed speed: actuator input pays Joule heat/field energy change, no free energy",
+    "free rotor generator with initial kinetic energy/external drive and load resistance: external mechanical work input positive/negative, K/magnetic/thermal/load ledger; no-source coasting loses K to losses; lossless R=0 total Wmag+K conserved",
+    "motor quadrant: external voltage source drives rotor/load, source work pays K+Q+load work; sign reversal of source/force flips torque/current/back-emf with consistent power; no energy gain in closed isolated system",
+    "dynamic rotor/slider finite K/M, no-source, zero coupling mechanical decoupling, resisting load, RK4 step refinement vs independent high-res oracle; linear translation analytic/high-res",
+    "reciprocity: F_em finite difference of coenergy gradient 0.5 i^2 L'+i lambda_ext'; motional emf term lambda_ext'(q)v and force i lambda_ext'(q) power equality; variable-L fixed-current/fixed-flux/coenergy checks",
+    "axis/loop orientation sign convention transformation invariance; anchored holder reaction external explicit; angular momentum ledger free vs external reaction",
+    "bounds q/speed/dt stability/L positive/nonfinite/overflow refused atomically; invalid mass/R/L; no hidden clamp",
+    "thermal coupling to existing verified SPF thermal sink (CoreThermalSink Copper) and constant-C fixture; Q_coil staged once, Q_load separate; per-step/cumulative all-step ledger; failure injection rollback; replay/conflict/stale",
+    "negative controls: deliberately wrong torque sign, wrong back-emf sign, double heat/load heat into thermal, free energy, stale/replay, invalid parameters",
+    "seeded 40 valid/boundary corpus seed 20261224 + 12 typed invalid controls Python/C++ differential parity"
+  ],
+  "acceptance_matrix": [
+    "E2_1_prescribed_rotation_open_emf_sinusoidal_sign",
+    "E2_2_prescribed_loaded_generator_mechanical_work_pays_losses",
+    "E2_3_free_rotor_generator_energy_ledger_drive_and_coast",
+    "E2_4_motor_quadrant_source_pays_kinetic_losses_sign_reversal",
+    "E2_5_no_energy_gain_closed_isolated_system_lossless_conservation",
+    "E2_6_dynamic_rotor_slider_finite_K_M_zero_coupling_resisting_load_refinement",
+    "E2_7_reciprocity_fd_force_backemf_power_equality_coenergy",
+    "E2_8_axis_loop_sign_invariance_anchored_external_reaction_momentum",
+    "E2_9_bounds_q_speed_dt_state_quasistatic_refusals_atomic",
+    "E2_10_thermal_sink_all_step_cumulative_ledger_once_load_separate",
+    "E2_11_thermal_failure_rollback_replay_conflict_stale",
+    "E2_12_negative_controls_wrong_torque_backemf_double_heat_free_energy",
+    "E2_13_seeded_40_valid_boundary_plus_12_typed_invalid_parity",
+    "E2_14_benchmark_sizes_timesteps_residuals_memory_environment",
+    "E2_15_capability_matrix_scope_limits_preserved_statuses"
+  ],
+  "seeded_corpus": {
+    "seed": 20261224,
+    "valid_boundary_count": 40,
+    "typed_invalid_count": 12,
+    "generator": "deterministic Python random.Random(seed); no result-based filtering; valid cases constructed inside declared bounds; invalid controls fixed categories with expected typed refusals",
+    "valid_modes": ["rotation_free_motor", "rotation_free_generator", "rotation_prescribed_loaded", "rotation_prescribed_open", "translation_free_generator", "translation_free_motor", "variable_L_reluctance", "lossless_R0", "zero_coupling"]
+  },
+  "benchmark": {
+    "warmup": 5,
+    "repeats": 30,
+    "step_sweep": {"mode": "rotation_free_generator", "dt_s": 0.005, "steps": [20, 80, 320]},
+    "timestep_sweep": {"mode": "rotation_free_generator", "horizon_s": 0.2, "cases": [[10, 0.02], [20, 0.01], [40, 0.005]]},
+    "report": ["median_ms", "p95_ms", "max_ms", "raw_ms", "peak_python_tracemalloc_bytes", "max_step_residual", "max_energy_residual_J", "deterministic_repeat_exact", "steps", "dt_s"],
+    "environment_required": ["python", "platform"],
+    "ue_fps_claim": "NONE"
+  },
+  "capability_matrix": {
+    "single_loop_one_coordinate_electromechanical_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "prescribed_rotation_sinusoidal_and_translation_linear": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "free_dynamic_rotor_slider_rk4": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "thermal_staging_state_journal": "REFERENCE_VERIFIED_SCOPED_PYTHON (existing verified SPF thermal sink + constant-C fixture; C++ stateless parity solver)",
+    "arbitrary_machines_field_mesh_saturation": "NOT_IMPLEMENTED",
+    "finite_battery_storage": "NOT_MODELED",
+    "ngspice_comparator": "NOT_RUN_NOT_INSTALLED",
+    "production_integration": "NOT_STARTED_OFF"
+  },
+  "status_policy": {
+    "local_status": "REFERENCE_VERIFIED_SCOPED",
+    "native_parity": "NATIVE_PARITY_VERIFIED_SCOPED",
+    "production_flags_preserved": {
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF", "PRODUCTION_SPH_STEPPING": "OFF",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED", "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+      "UE_SPEEDUP": "NOT_MEASURED", "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false, "SAR_SCHEMA_MATCH": false, "SAR_migration": "PARTIAL",
+      "runtime_integration": false
+    }
+  }
+}

@@ -1,0 +1,254 @@
+===== vec_bench.cpp exit=0 =====
+loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  488 |                         __m256i hi = _mm256_mul_epu32(_mm256_srli_epi64(va, 32), _mm256_srli_epi64(vb, 32));
+      |                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:489:53: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  489 |                         acc = _mm256_add_epi64(acc, _mm256_add_epi64(lo, hi));
+      |                                                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:489:31: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  489 |                         acc = _mm256_add_epi64(acc, _mm256_add_epi64(lo, hi));
+      |                               ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized: Cannot vectorize uncountable loop [-Rpass-analysis=loop-vectorize]
+  484 |                     for (size_t i = 0; i + 8 <= wi.size(); i += 8) {
+      |                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized: could not determine number of loop iterations [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized: loop control flow is not understood by vectorizer [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:485:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  485 |                         __m256i va = _mm256_loadu_si256((const __m256i*)&wi[i]);
+      |                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:486:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  486 |                         __m256i vb = _mm256_loadu_si256((const __m256i*)&wj[i]);
+      |                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:487:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  487 |                         __m256i lo = _mm256_mul_epu32(va, vb);
+      |                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:487:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:487:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:488:82: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  488 |                         __m256i hi = _mm256_mul_epu32(_mm256_srli_epi64(va, 32), _mm256_srli_epi64(vb, 32));
+      |                                                                                  ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:488:55: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  488 |                         __m256i hi = _mm256_mul_epu32(_mm256_srli_epi64(va, 32), _mm256_srli_epi64(vb, 32));
+      |                                                       ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:488:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  488 |                         __m256i hi = _mm256_mul_epu32(_mm256_srli_epi64(va, 32), _mm256_srli_epi64(vb, 32));
+      |                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:489:53: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  489 |                         acc = _mm256_add_epi64(acc, _mm256_add_epi64(lo, hi));
+      |                                                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:489:31: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  489 |                         acc = _mm256_add_epi64(acc, _mm256_add_epi64(lo, hi));
+      |                               ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized: Cannot vectorize uncountable loop [-Rpass-analysis=loop-vectorize]
+  484 |                     for (size_t i = 0; i + 8 <= wi.size(); i += 8) {
+      |                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized: could not determine number of loop iterations [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized: loop control flow is not understood by vectorizer [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:485:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  485 |                         __m256i va = _mm256_loadu_si256((const __m256i*)&wi[i]);
+      |                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:486:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  486 |                         __m256i vb = _mm256_loadu_si256((const __m256i*)&wj[i]);
+      |                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:487:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  487 |                         __m256i lo = _mm256_mul_epu32(va, vb);
+      |                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:487:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:487:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:488:82: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  488 |                         __m256i hi = _mm256_mul_epu32(_mm256_srli_epi64(va, 32), _mm256_srli_epi64(vb, 32));
+      |                                                                                  ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:488:55: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  488 |                         __m256i hi = _mm256_mul_epu32(_mm256_srli_epi64(va, 32), _mm256_srli_epi64(vb, 32));
+      |                                                       ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:488:38: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  488 |                         __m256i hi = _mm256_mul_epu32(_mm256_srli_epi64(va, 32), _mm256_srli_epi64(vb, 32));
+      |                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:489:53: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  489 |                         acc = _mm256_add_epi64(acc, _mm256_add_epi64(lo, hi));
+      |                                                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:489:31: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  489 |                         acc = _mm256_add_epi64(acc, _mm256_add_epi64(lo, hi));
+      |                               ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized: Cannot vectorize uncountable loop [-Rpass-analysis=loop-vectorize]
+  484 |                     for (size_t i = 0; i + 8 <= wi.size(); i += 8) {
+      |                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized: could not determine number of loop iterations [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:484:21: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vec_bench.cpp:4:
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_common.hpp:86:45: remark: loop not vectorized: cannot prove it is safe to reorder floating-point operations; allow reordering by specifying '#pragma clang loop vectorize(enable)' before the loop or by providing the compiler option '-ffast-math' [-Rpass-analysis=loop-vectorize]
+   86 |     double sum = 0; for (double x : ns) sum += x;
+      |                                             ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_common.hpp:86:21: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+   86 |     double sum = 0; for (double x : ns) sum += x;
+      |                     ^
+
+===== gravity_rd2.cpp exit=0 =====
+s\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:209:96: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  209 |                     __m256d r2 = _mm256_add_pd(_mm256_fmadd_pd(dx, dx, _mm256_fmadd_pd(dy, dy, _mm256_mul_pd(dz, dz))), veps);
+      |                                                                                                ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:209:72: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  209 |                     __m256d r2 = _mm256_add_pd(_mm256_fmadd_pd(dx, dx, _mm256_fmadd_pd(dy, dy, _mm256_mul_pd(dz, dz))), veps);
+      |                                                                        ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:209:48: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  209 |                     __m256d r2 = _mm256_add_pd(_mm256_fmadd_pd(dx, dx, _mm256_fmadd_pd(dy, dy, _mm256_mul_pd(dz, dz))), veps);
+      |                                                ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:209:34: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  209 |                     __m256d r2 = _mm256_add_pd(_mm256_fmadd_pd(dx, dx, _mm256_fmadd_pd(dy, dy, _mm256_mul_pd(dz, dz))), veps);
+      |                                  ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:210:70: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  210 |                     __m256d inv = _mm256_div_pd(_mm256_set1_pd(1.0), _mm256_sqrt_pd(r2));
+      |                                                                      ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:210:35: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  210 |                     __m256d inv = _mm256_div_pd(_mm256_set1_pd(1.0), _mm256_sqrt_pd(r2));
+      |                                   ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:211:65: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  211 |                     __m256d f = _mm256_mul_pd(vG, _mm256_mul_pd(_mm256_mul_pd(inv, inv), inv));
+      |                                                                 ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:211:51: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  211 |                     __m256d f = _mm256_mul_pd(vG, _mm256_mul_pd(_mm256_mul_pd(inv, inv), inv));
+      |                                                   ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:211:33: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  211 |                     __m256d f = _mm256_mul_pd(vG, _mm256_mul_pd(_mm256_mul_pd(inv, inv), inv));
+      |                                 ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:212:69: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  212 |                     _mm256_storeu_pd(&ax[i], _mm256_fmadd_pd(dx, f, _mm256_loadu_pd(&ax[i])));
+      |                                                                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:212:46: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  212 |                     _mm256_storeu_pd(&ax[i], _mm256_fmadd_pd(dx, f, _mm256_loadu_pd(&ax[i])));
+      |                                              ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:212:21: remark: loop not vectorized: Store instruction cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  212 |                     _mm256_storeu_pd(&ax[i], _mm256_fmadd_pd(dx, f, _mm256_loadu_pd(&ax[i])));
+      |                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:213:69: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  213 |                     _mm256_storeu_pd(&ay[i], _mm256_fmadd_pd(dy, f, _mm256_loadu_pd(&ay[i])));
+      |                                                                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:213:46: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  213 |                     _mm256_storeu_pd(&ay[i], _mm256_fmadd_pd(dy, f, _mm256_loadu_pd(&ay[i])));
+      |                                              ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:213:21: remark: loop not vectorized: Store instruction cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  213 |                     _mm256_storeu_pd(&ay[i], _mm256_fmadd_pd(dy, f, _mm256_loadu_pd(&ay[i])));
+      |                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:214:69: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  214 |                     _mm256_storeu_pd(&az[i], _mm256_fmadd_pd(dz, f, _mm256_loadu_pd(&az[i])));
+      |                                                                     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:214:46: remark: loop not vectorized: instruction return type cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  214 |                     _mm256_storeu_pd(&az[i], _mm256_fmadd_pd(dz, f, _mm256_loadu_pd(&az[i])));
+      |                                              ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:214:21: remark: loop not vectorized: Store instruction cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  214 |                     _mm256_storeu_pd(&az[i], _mm256_fmadd_pd(dz, f, _mm256_loadu_pd(&az[i])));
+      |                     ^
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:4:
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_common.hpp:11:
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vector:1942:16: remark: loop not vectorized: cannot identify array bounds [-Rpass-analysis=loop-vectorize]
+ 1942 |         return _My_data._Myfirst[_Pos];
+      |                ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:205:17: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+  205 |                 for (; i + 4 <= j; i += 4) {
+      |                 ^
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:4:
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_common.hpp:5:
+In file included from C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\chrono:13:
+In file included from C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\system_error:13:
+In file included from C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\stdexcept:11:
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\xstring:3213:9: remark: loop not vectorized: Control flow cannot be substituted for a select [-Rpass-analysis=loop-vectorize]
+ 3213 |         }
+      |         ^
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:4:
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_common.hpp:4:
+In file included from C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\algorithm:13:
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\xmemory:289:9: remark: loop not vectorized: call instruction cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  289 |         ::operator delete(_Ptr, _Bytes);
+      |         ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\xmemory:289:9: remark: loop not vectorized: call instruction cannot be vectorized [-Rpass-analysis=loop-vectorize]
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\xmemory:1106:9: remark: loop not vectorized: Cannot vectorize early exit loop with complex writes to memory [-Rpass-analysis=loop-vectorize]
+ 1106 |         for (; _First != _Last; ++_First) {
+      |         ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\xmemory:289:9: remark: loop not vectorized: instruction cannot be vectorized [-Rpass-analysis=loop-vectorize]
+  289 |         ::operator delete(_Ptr, _Bytes);
+      |         ^
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\xmemory:1106:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+ 1106 |         for (; _First != _Last; ++_First) {
+      |         ^
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\gravity_rd2.cpp:5:
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_simd.hpp:158:67: remark: loop not vectorized: cannot prove it is safe to reorder floating-point operations; allow reordering by specifying '#pragma clang loop vectorize(enable)' before the loop or by providing the compiler option '-ffast-math' [-Rpass-analysis=loop-vectorize]
+  158 |     if (n <= 16) { double s = 0; for (size_t i = 0; i < n; ++i) s += a[i]; return s; }
+      |                                                                   ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_simd.hpp:158:34: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+  158 |     if (n <= 16) { double s = 0; for (size_t i = 0; i < n; ++i) s += a[i]; return s; }
+      |                                  ^
+
+===== e2e_bench.cpp exit=0 =====
+dx+ddy*ddy+ddz*ddz); double Hj=2.0*rad[j]; if (d<Hj) { double q=Hj*Hj-d*d; r+=mass[j]*(315.0/(64.0*PI))*(1.0/gpow9(Hj))*q*q*q; } }
+      |                                                                                                                                                                                                                                                           ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:143:17: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+  143 |                 for (int t=start[c];t<start[c+1];++t) { int j=items[t]; if (j==i) continue; double ddx=px[i]-px[j], ddy=py[i]-py[j], ddz=pz[i]-pz[j]; double d=std::sqrt(ddx*ddx+ddy*ddy+ddz*ddz); double Hj=2.0*rad[j]; if (d<Hj) { double q=Hj*Hj-d*d; r+=mass[j]*(315.0/(64.0*PI))*(1.0/gpow9(Hj))*q*q*q; } }
+      |                 ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:147:9: remark: loop not vectorized: Cannot vectorize uncountable loop [-Rpass-analysis=loop-vectorize]
+  147 |         for (int i=0;i<n;++i) {
+      |         ^
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:3:
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_common.hpp:11:
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vector:1942:16: remark: loop not vectorized: cannot identify array bounds [-Rpass-analysis=loop-vectorize]
+ 1942 |         return _My_data._Myfirst[_Pos];
+      |                ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:147:9: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+  147 |         for (int i=0;i<n;++i) {
+      |         ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:164:17: remark: loop not vectorized: value that could not be identified as reduction is used outside the loop [-Rpass-analysis=loop-vectorize]
+  164 |                 for (int t=start[c]; t<start[c+1]; ++t) {
+      |                 ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:164:17: remark: loop not vectorized: Cannot vectorize uncountable loop [-Rpass-analysis=loop-vectorize]
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:3:
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_common.hpp:11:
+C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.51.36231\include\vector:1942:16: remark: loop not vectorized: cannot identify array bounds [-Rpass-analysis=loop-vectorize]
+ 1942 |         return _My_data._Myfirst[_Pos];
+      |                ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:164:17: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+  164 |                 for (int t=start[c]; t<start[c+1]; ++t) {
+      |                 ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:182:109: remark: loop not vectorized: value that could not be identified as reduction is used outside the loop [-Rpass-analysis=loop-vectorize]
+  182 |     return measure_impl([&](uint64_t){ double chk=0; for(int r=0;r<reps;++r) for(int i=0;i<N;++i){ double e=el[i].strain+1e-5; el[i].strain=e; el[i].stress=el[i].E*e; el[i].dmg=std::min(1.0,std::max(0.0,(e-0.001)/0.002)); chk+=el[i].stress*el[i].A+el[i].dmg; } return hash_bits(&chk,sizeof chk); }, (uint64_t)N*reps, kSamples, kWarmup);
+      |                                                                                                             ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:182:78: remark: loop not vectorized: Cannot vectorize uncountable loop [-Rpass-analysis=loop-vectorize]
+  182 |     return measure_impl([&](uint64_t){ double chk=0; for(int r=0;r<reps;++r) for(int i=0;i<N;++i){ double e=el[i].strain+1e-5; el[i].strain=e; el[i].stress=el[i].E*e; el[i].dmg=std::min(1.0,std::max(0.0,(e-0.001)/0.002)); chk+=el[i].stress*el[i].A+el[i].dmg; } return hash_bits(&chk,sizeof chk); }, (uint64_t)N*reps, kSamples, kWarmup);
+      |                                                                              ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:182:115: remark: loop not vectorized: cannot identify array bounds [-Rpass-analysis=loop-vectorize]
+  182 |     return measure_impl([&](uint64_t){ double chk=0; for(int r=0;r<reps;++r) for(int i=0;i<N;++i){ double e=el[i].strain+1e-5; el[i].strain=e; el[i].stress=el[i].E*e; el[i].dmg=std::min(1.0,std::max(0.0,(e-0.001)/0.002)); chk+=el[i].stress*el[i].A+el[i].dmg; } return hash_bits(&chk,sizeof chk); }, (uint64_t)N*reps, kSamples, kWarmup);
+      |                                                                                                                   ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:182:78: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+  182 |     return measure_impl([&](uint64_t){ double chk=0; for(int r=0;r<reps;++r) for(int i=0;i<N;++i){ double e=el[i].strain+1e-5; el[i].strain=e; el[i].stress=el[i].E*e; el[i].dmg=std::min(1.0,std::max(0.0,(e-0.001)/0.002)); chk+=el[i].stress*el[i].A+el[i].dmg; } return hash_bits(&chk,sizeof chk); }, (uint64_t)N*reps, kSamples, kWarmup);
+      |                                                                              ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:187:107: remark: loop not vectorized: Cannot vectorize uncountable loop [-Rpass-analysis=loop-vectorize]
+  187 |     return measure_impl([&](uint64_t){ float chk=0; for(int r=0;r<reps;++r){ std::vector<float> dst(4*N); for(int i=0;i<4*N;++i) dst[i]=float(src[i]); chk+=dst[0]; } return hash_bits(&chk,sizeof chk); }, (uint64_t)N*reps, kSamples, kWarmup);
+      |                                                                                                           ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:187:143: remark: loop not vectorized: cannot identify array bounds [-Rpass-analysis=loop-vectorize]
+  187 |     return measure_impl([&](uint64_t){ float chk=0; for(int r=0;r<reps;++r){ std::vector<float> dst(4*N); for(int i=0;i<4*N;++i) dst[i]=float(src[i]); chk+=dst[0]; } return hash_bits(&chk,sizeof chk); }, (uint64_t)N*reps, kSamples, kWarmup);
+      |                                                                                                                                               ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:187:107: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+  187 |     return measure_impl([&](uint64_t){ float chk=0; for(int r=0;r<reps;++r){ std::vector<float> dst(4*N); for(int i=0;i<4*N;++i) dst[i]=float(src[i]); chk+=dst[0]; } return hash_bits(&chk,sizeof chk); }, (uint64_t)N*reps, kSamples, kWarmup);
+      |                                                                                                           ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:278:161: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-analysis=loop-vectorize]
+  278 |     emit("e2e_stage_reduction", "FP64_kahan", "throughput", "scalar", "N=8192 force sum", measure_impl([&](uint64_t){ thread_local std::vector<double> a(8192); for(int i=0;i<8192;++i) a[i]=1.0/double(i+1); double v=simd::sum_kahan(a.data(),a.size()); return hash_bits(&v,sizeof v); }, 8192, kSamples, kWarmup));
+      |                                                                                                                                                                 ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:278:161: remark: vectorized loop (vectorization width: 4, interleaved count: 1) [-Rpass=loop-vectorize]
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:4:
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_simd.hpp:144:5: remark: loop not vectorized: value that could not be identified as reduction is used outside the loop [-Rpass-analysis=loop-vectorize]
+  144 |     for (size_t i = 0; i < n; ++i) { double y = a[i] - c, t = s + y; c = (t - s) - y; s = t; }
+      |     ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_simd.hpp:144:5: remark: loop not vectorized: value that could not be identified as reduction is used outside the loop [-Rpass-analysis=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_simd.hpp:144:5: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:279:192: remark: the cost-model indicates that interleaving is not beneficial [-Rpass-analysis=loop-vectorize]
+  279 |     emit("e2e_stage_reduction", "FP64_pairwise", "throughput", "scalar", "N=8192 force sum", measure_impl([&](uint64_t){ static std::vector<double> a(8192); static bool init=false; if(!init){for(int i=0;i<8192;++i)a[i]=1.0/double(i+1);init=true;} double v=simd::sum_pairwise(a.data(),a.size()); return hash_bits(&v,sizeof v); }, 8192, kSamples, kWarmup));
+      |                                                                                                                                                                                                ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:279:192: remark: vectorized loop (vectorization width: 4, interleaved count: 1) [-Rpass=loop-vectorize]
+In file included from C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\e2e_bench.cpp:4:
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_simd.hpp:158:67: remark: loop not vectorized: cannot prove it is safe to reorder floating-point operations; allow reordering by specifying '#pragma clang loop vectorize(enable)' before the loop or by providing the compiler option '-ffast-math' [-Rpass-analysis=loop-vectorize]
+  158 |     if (n <= 16) { double s = 0; for (size_t i = 0; i < n; ++i) s += a[i]; return s; }
+      |                                                                   ^
+C:\Users\Hasee\Desktop\projekt\Game-VectorizedPhysics\Game\docs\R&D\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tools\vp_simd.hpp:158:34: remark: loop not vectorized [-Rpass-missed=loop-vectorize]
+  158 |     if (n <= 16) { double s = 0; for (size_t i = 0; i < n; ++i) s += a[i]; return s; }
+      |                                  ^
+

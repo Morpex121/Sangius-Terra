@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "gate": "SAR-SPF-AUDIT-REMEDIATION-1",
+  "kind": "BASELINE_BEFORE_REMEDIATION",
+  "baseline_target": "e08ef546598be8f220457fa54bff06a95493d32f",
+  "baseline_method": "byte-copy of clean live repo to isolated temp baseline-sar before tracked edits; Core/build and Core/bin removed and rebuilt from scratch; no live worktree reset/checkout/stash",
+  "baseline_tests": {
+    "cpp": {
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_core.ps1",
+      "exit_code": 0,
+      "result": {
+        "suite": "sar_core_tests",
+        "tests": 23,
+        "failures": 0,
+        "result": "PASS"
+      }
+    },
+    "python": {
+      "command": "python -m unittest discover -s Tests",
+      "exit_code": 0,
+      "result": "Ran 39 tests ... OK"
+    }
+  },
+  "audit_input_provenance": [
+    {
+      "path": "C:/Users/Hasee/AppData/Local/Temp/opencode/sar-spf-independent-audit-1/SAR-SPF-INDEPENDENT-AUDIT-1.md",
+      "sha256": "8ce1c784e0a086e1d69acedd5deaeb42109070659a6852d07472ea84a3624559",
+      "size": 23110
+    },
+    {
+      "path": "C:/Users/Hasee/AppData/Local/Temp/opencode/sar-spf-independent-audit-1/evidence/audit-findings.json",
+      "sha256": "a1ac21274abc34fc02062d0840af636aaad259cda141488457f4d27ab5603f64",
+      "size": 14164
+    },
+    {
+      "path": "C:/Users/Hasee/AppData/Local/Temp/opencode/sar-spf-independent-audit-1/scratch/adversarial_probe.py",
+      "sha256": "02f3490bb4d54347e45d75e3eb389249f142daba6676e6b159293b857eb75dc5",
+      "size": 8988
+    },
+    {
+      "path": "C:/Users/Hasee/AppData/Local/Temp/opencode/sar-spf-independent-audit-1/scratch/probe3.py",
+      "sha256": "0f65aa48b0edc40a3943a6bd45034aa574b998ed0a441335b5f38514288bed1d",
+      "size": 5825
+    },
+    {
+      "path": "C:/Users/Hasee/AppData/Local/Temp/opencode/sar-spf-independent-audit-1/scratch/parser_probe.py",
+      "sha256": "c5d7e2737b49c3454c967d24a61d7482a49acb44781bf9d114d88d78fcb6311d",
+      "size": 5397
+    },
+    {
+      "path": "C:/Users/Hasee/AppData/Local/Temp/opencode/sar-spf-independent-audit-1/scratch/parser_probe2.py",
+      "sha256": "55d4e35debde633f1cab328feb25277dc59633c7e86c04f26c96150e9cdccc76",
+      "size": 2199
+    }
+  ],
+  "audit_reproducers_copied_to_isolated_env": [
+    {
+      "name": "adversarial_probe.py",
+      "source_sha256": "02f3490bb4d54347e45d75e3eb389249f142daba6676e6b159293b857eb75dc5",
+      "isolated_copy_sha256": "fc4457970d4e2543653884defea973530f912272ff651bf9781b6fcbe5ba611d",
+      "adaptation": "ROOT path redirected from audit sar-wt to isolated baseline-sar copy of e08ef"
+    },
+    {
+      "name": "probe3.py",
+      "source_sha256": "0f65aa48b0edc40a3943a6bd45034aa574b998ed0a441335b5f38514288bed1d",
+      "isolated_copy_sha256": "0ced1b51897f95a901122c217d35774b974cb5478855dcf91ad81f4af74aaceb",
+      "adaptation": "ROOT path redirected from audit sar-wt to isolated baseline-sar copy of e08ef"
+    },
+    {
+      "name": "parser_probe.py",
+      "source_sha256": "c5d7e2737b49c3454c967d24a61d7482a49acb44781bf9d114d88d78fcb6311d",
+      "isolated_copy_sha256": "eb667cc0165c4a0c60bba0394a8f32af1bac17ae26d4184be2398d7289cbbabf",
+      "adaptation": "ROOT path redirected from audit sar-wt to isolated baseline-sar copy of e08ef"
+    },
+    {
+      "name": "parser_probe2.py",
+      "source_sha256": "55d4e35debde633f1cab328feb25277dc59633c7e86c04f26c96150e9cdccc76",
+      "isolated_copy_sha256": "c14ca04970f1592bc84f90d675393bedd46b856fb6992027d3984c581e0f39a9",
+      "adaptation": "ROOT path redirected from audit sar-wt to isolated baseline-sar copy of e08ef"
+    }
+  ],
+  "baseline_probe_outputs": {
+    "path": "Evidence/spf-adapter-v21-baseline-probes.json",
+    "sha256": "79fc1ccc41f2baf8a92e5b24f0ac629d79afd8a72b0481dee4311814967f775a"
+  },
+  "before_findings": {
+    "D-01": {
+      "observed": "schema-invalid offer accepted via sar-core spf-v2-session; reserved 800MB; offers.offer_cli_bypass=RESERVED",
+      "probe": "baseline-probes.json#adversarial_probe.cli_schema_invalid_offer"
+    },
+    "D-02": {
+      "observed": "rogue CANCEL routed as expire_offer accepted and released 800MB",
+      "probe": "baseline-probes.json#adversarial_probe.op_message_type_mismatch"
+    },
+    "D-03": {
+      "observed": "stale epoch/wrong locality CANCEL/EXPIRE/CAPACITY_SHRINK accepted; cap changed 6144->5600",
+      "probe": "baseline-probes.json#adversarial_probe.stale_cancel/stale_expire/stale_shrink"
+    },
+    "D-04": {
+      "observed": "scope/count/ids mismatches accepted OFFER_REGISTERED",
+      "probe": "baseline-probes.json#probe3.locality_*"
+    },
+    "D-05": {
+      "observed": "wrong transaction_id ACK/RECONCILE accepted; 200MB credited",
+      "probe": "baseline-probes.json#adversarial_probe.transaction_mismatch"
+    },
+    "D-06": {
+      "observed": "terminal APPLIED_RECONCILED->CANCELLED->EXPIRED and double expire accepted",
+      "probe": "baseline-probes.json#adversarial_probe.terminal_after_reconcile; probe3.double_expire/expire_after_cancel"
+    },
+    "D-07": {
+      "observed": "after shrink 5700 + cancel 800: committed 5000 pending 0 cap 5700 but overcommitted=true; new offer refused",
+      "probe": "baseline-probes.json#adversarial_probe.overcommitted_after_safe_release"
+    },
+    "D-08": {
+      "observed": "reconcile measured_new 2000 accepted: committed 7000 > cap 6144, overcommitted=false, peak stale 5800",
+      "probe": "baseline-probes.json#adversarial_probe.reconcile_over_cap"
+    },
+    "D-09": {
+      "observed": "mandatory_required 60 > cap 40: mandatory offer submitted+reserved via wire path",
+      "probe": "baseline-probes.json#adversarial_probe.mandatory_over_cap_wire"
+    },
+    "D-10": {
+      "observed": "rogue owner ACK/reconcile accepted and SPF owner shrink changed cap",
+      "probe": "baseline-probes.json#adversarial_probe.reconcile_rogue_owner/shrink_rogue_owner_role; probe3.ack_timing_owner"
+    },
+    "D-11": {
+      "observed": "C++ accepts leading zero/trailing dot/extreme exponent/NaN/inf/raw invalid UTF8/lone surrogate/duplicate keys; Python accepts NaN/Inf cost and emits Infinity",
+      "probe": "baseline-probes.json#parser_probe/parser_probe2"
+    },
+    "D-12": {
+      "observed": "created_at_ms 9007199254740993 -> DECISION 9007199254740990 (double precision loss)",
+      "probe": "baseline-probes.json#parser_probe.python_parser.precision_2_53"
+    },
+    "D-13": {
+      "observed": "same notice_id shrink with changed new_cap 5700 then 6144 both accepted; cap changed",
+      "probe": "baseline-probes.json#adversarial_probe.duplicate_notice_id_changed_payload"
+    },
+    "D-14": {
+      "observed": "working v2.0 schema sha 3de6... vs SAR git blob c458... due CRLF normalization; archive extraction breaks provenance hashes",
+      "probe": "audit evidence/independent-provenance.json + provenance manifest historical_sar_blob_defect_from_audit; reproduced by Tools/vendor_spf_v21_contract.py provenance"
+    }
+  },
+  "note": "BEFORE outputs reproduced from original audit reproducers copied into isolated baseline environment with provenance; original audit input read-only, not modified."
+}

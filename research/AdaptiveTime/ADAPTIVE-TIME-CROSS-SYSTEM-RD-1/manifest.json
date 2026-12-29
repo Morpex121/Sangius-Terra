@@ -1,0 +1,314 @@
+{
+  "schema": "ADAPTIVE-TIME-CROSS-SYSTEM-RD-1-MANIFEST-1",
+  "generated_utc": "2026-12-26T11:35:11Z",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/adaptive-time-cross-system-rd-1",
+  "package_dir": "Game/docs/R&D/ADAPTIVE-TIME-CROSS-SYSTEM-RD-1",
+  "production_source_modified": false,
+  "package_bytes": 1226414,
+  "status": {
+    "cpu_rd": "PASS_WITH_RECORDED_NEGATIVES",
+    "ue_integration": "NOT_RUN",
+    "gpu_rhi": "NOT_RUN",
+    "production_readiness": "PARTIAL",
+    "independent_review": "BLOCKED_REVIEW"
+  },
+  "tests": {
+    "result_rows": 46,
+    "mutation_summary": {
+      "mutants_total": 18,
+      "detected": 18,
+      "all_detected": true,
+      "controls_total": 10,
+      "controls_pass": true
+    },
+    "acceptance_summary": {
+      "A1_determinism_no_nan": true,
+      "A2_A3_conservation": true,
+      "A4_E2_accuracy": true,
+      "A5_E3_accuracy": true,
+      "A6_E4_phase": true,
+      "A7_E5_reaction": true,
+      "A8_E6_boundary_event": true,
+      "A9_E7_snapshot": true,
+      "A10_E8_queue": true,
+      "A12_useful_gain": null,
+      "A13_E10_adverse": null,
+      "A14_mutations": true,
+      "A15_convergence": true
+    },
+    "acceptance_e3_energy_drift_clause": false,
+    "acceptance_e10_fallback": true
+  },
+  "deliverables": {
+    "report_ru": "REPORT-RU.md",
+    "report_en": "REPORT.md",
+    "baseline": "BASELINE.md",
+    "acceptance": "ACCEPTANCE.md",
+    "algorithm_matrix": "ALGORITHM-MATRIX.md",
+    "time_contracts": "TIME-CONTRACTS.md",
+    "cross_system_profile": "CROSS-SYSTEM-PROFILE.md",
+    "physical_contracts": "PHYSICAL-CONTRACTS.md",
+    "reference_map": "REFERENCE-MAP.md",
+    "test_matrix": "TEST-MATRIX.md",
+    "open_blockers": "OPEN-BLOCKERS.json",
+    "integration_handoff": "INTEGRATION-HANDOFF.md",
+    "benchmarks_json": "BENCHMARKS.json",
+    "benchmarks_csv": "BENCHMARKS.csv",
+    "reproduce": "REPRODUCE.md",
+    "manifest": "manifest.json",
+    "tests": "tests/test_package.py",
+    "prototype_sources": [
+      "tools/common.hpp",
+      "tools/event_queue.hpp",
+      "tools/grid_stepper.hpp",
+      "tools/thermal_model.hpp",
+      "tools/wave_model.hpp",
+      "tools/reaction_model.hpp",
+      "tools/controllers.hpp",
+      "tools/remote_store.hpp",
+      "tools/exp_thermal.hpp",
+      "tools/exp_wave.hpp",
+      "tools/exp_reaction.hpp",
+      "tools/exp_queue.hpp",
+      "tools/exp_combined.hpp",
+      "tools/bench_report.hpp",
+      "tools/adaptive_bench.cpp",
+      "tools/adaptive_mutations.cpp",
+      "tools/analyze_bench.py",
+      "tools/make_manifest.py"
+    ],
+    "evidence": [
+      "evidence/bench-raw.ndjson",
+      "evidence/mutations-raw.ndjson",
+      "evidence/analysis-summary.json"
+    ]
+  },
+  "raw_hashes": {
+    "bench_raw_sha256": "9ed32debfa41785d3323c7ff0e039139dd4ef407eac5949138e46d69b83c628e",
+    "mutations_raw_sha256": "4d653febc66bdc9c5bcd94e04c9acf07f8338ce080de1f330e7657e1a4496e62"
+  },
+  "hardware": {
+    "type": "meta",
+    "benchmark": "ADAPTIVE-TIME-CROSS-SYSTEM-RD-1",
+    "timer": "steady_clock",
+    "unit": "ns/ms in field names",
+    "process_peak_working_set_bytes": 3563520,
+    "base_sha": "edf378e7",
+    "cpu": "Intel Core i5-10200H @ 2.40GHz (4C/8T)",
+    "memory_gb": 31.83,
+    "gpu": "RTX 3060 Laptop 6GB (NOT_RUN)",
+    "ue_ubt_run": false
+  },
+  "overall_verdicts": {
+    "fixed_multirate_integer_multiple": "ADOPT_WITH_CONDITIONS",
+    "adaptive_event_sleep_wake_hysteresis": "ADOPT_WITH_CONDITIONS",
+    "bounded_event_queue_coalescing_generation_snapshot": "ADOPT_WITH_CONDITIONS",
+    "temporal_clock_remainder": "ADOPT_WITH_CONDITIONS",
+    "e3_wave_quadratic_energy": "DEFER_FAIL_RECORDED",
+    "e2_adaptive_small_n": "DEFER_NEGATIVE",
+    "e10_churn_without_fallback": "DEFER_NEGATIVE",
+    "existing_simload_sph_sleep_zonedisk_thermal": "ALREADY_IMPLEMENTED",
+    "refreshcontacts_simload_p95_matter_cvg": "DEFER",
+    "sms_adaptive_gpu_simd": "DEFER_REJECT_NOT_RUN",
+    "new_central_manager": "REJECT"
+  },
+  "open_blockers_count": 10,
+  "files": [
+    {
+      "path": "ACCEPTANCE.md",
+      "bytes": 5542,
+      "sha256": "ddd6ef9de4b3d72dd0d8d0270eb133e90f698a7ff24363f3ba91439c2ae76446"
+    },
+    {
+      "path": "ALGORITHM-MATRIX.md",
+      "bytes": 13413,
+      "sha256": "1e30fcf3fc20494a165be6398618ae71e334d73168388ede2dd0a627e116d1bb"
+    },
+    {
+      "path": "BASELINE.md",
+      "bytes": 7821,
+      "sha256": "cc90f2cc2edb614331d037342dc13743106b91b1aef1e8d37471ead2883af9a3"
+    },
+    {
+      "path": "BENCHMARKS.csv",
+      "bytes": 15561,
+      "sha256": "d7a49964cf359a78bc9d7906692e8ab0f77a85f2d3c9e88834ce384dde482190"
+    },
+    {
+      "path": "BENCHMARKS.json",
+      "bytes": 226065,
+      "sha256": "652b2cb551375a004e90a5d7de36cc105d306d628586786440450da3f9367a43"
+    },
+    {
+      "path": "CROSS-SYSTEM-PROFILE.md",
+      "bytes": 11112,
+      "sha256": "4838e0f297e6b41972831dad8c43d4b1a31d91fda95ff1c237966fe04d3bba1a"
+    },
+    {
+      "path": "INTEGRATION-HANDOFF.md",
+      "bytes": 7961,
+      "sha256": "f078bf6fe1f70261628bab44357034f44bca155ca8008f4dfac8fadaeaf58ce2"
+    },
+    {
+      "path": "OPEN-BLOCKERS.json",
+      "bytes": 6578,
+      "sha256": "3ead372048ede7832c28a61fc3ec587007324939f828de52f000b7561c21c51b"
+    },
+    {
+      "path": "PHYSICAL-CONTRACTS.md",
+      "bytes": 4581,
+      "sha256": "96fcda418ed5f9fea9c1ebe99a61d5f3e851ff568322a7f9b8e9bc31723e71a3"
+    },
+    {
+      "path": "REFERENCE-MAP.md",
+      "bytes": 7536,
+      "sha256": "bc60f585520e0e44001fe69752b26a50b5ce51a1bcd4261e14748d6090b1c947"
+    },
+    {
+      "path": "REPORT-RU.md",
+      "bytes": 15348,
+      "sha256": "36842dbdb0c805d9359b703665bcf431fd6c050f004345bcdef54ba6ac9341ad"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 10011,
+      "sha256": "8567bb2405c04b35b3dd6c7adf1e2afe52b39b6baf057b3fc1d4a0c63667aaf9"
+    },
+    {
+      "path": "REPRODUCE.md",
+      "bytes": 1523,
+      "sha256": "9741bc9fa2f3c2ea0be0f1d714e2a4cc83d356c6dfd8c80a9da5de438e576e7a"
+    },
+    {
+      "path": "TEST-MATRIX.md",
+      "bytes": 6108,
+      "sha256": "1cdde29c55b680de5577725884dad3e2ba122fe369315a54e28cbd52a759c1bd"
+    },
+    {
+      "path": "TIME-CONTRACTS.md",
+      "bytes": 8027,
+      "sha256": "2e3003c8bd0d715d868967e937cf464196c51346e4355f990773ea0e250e608c"
+    },
+    {
+      "path": "evidence/analysis-summary.json",
+      "bytes": 585,
+      "sha256": "f8a9dce3e46fd7424cfc7e7c0a190082f29d265fc8969f26c2e98a50bf99c6b1"
+    },
+    {
+      "path": "evidence/bench-raw.ndjson",
+      "bytes": 66101,
+      "sha256": "9ed32debfa41785d3323c7ff0e039139dd4ef407eac5949138e46d69b83c628e"
+    },
+    {
+      "path": "evidence/mutations-raw.ndjson",
+      "bytes": 4434,
+      "sha256": "4d653febc66bdc9c5bcd94e04c9acf07f8338ce080de1f330e7657e1a4496e62"
+    },
+    {
+      "path": "tests/test_package.py",
+      "bytes": 4458,
+      "sha256": "5b93eebbc732e68edb55895c90dba742fa51d24e8d838ecb03d0abf3e0789c5f"
+    },
+    {
+      "path": "tools/adaptive_bench.cpp",
+      "bytes": 2256,
+      "sha256": "9d38d4dae8e9c105668a2081c216d2b1736282df3f63344247ce9ea696892f51"
+    },
+    {
+      "path": "tools/adaptive_mutations.cpp",
+      "bytes": 12603,
+      "sha256": "f9e7306ef1716fd81a7c4d998da5601e41d28a40005383875ab1163d7db05aa0"
+    },
+    {
+      "path": "tools/analyze_bench.py",
+      "bytes": 15543,
+      "sha256": "85f28b9d6d78d8530e1e429b52c8a6ca68f1701c8fdfa885a501660e60e9aa7a"
+    },
+    {
+      "path": "tools/bench_report.hpp",
+      "bytes": 5832,
+      "sha256": "a8bb4c5cf70fbee274016b842cf4109f5d4b51ecb834607f20c37cc8cd56a71e"
+    },
+    {
+      "path": "tools/bin/adaptive_bench.exe",
+      "bytes": 416768,
+      "sha256": "c66d75c3b5362be06e20035ebd95c3695475fad6a1e231cacda23b6f834566e5"
+    },
+    {
+      "path": "tools/bin/adaptive_mutations.exe",
+      "bytes": 229376,
+      "sha256": "34ba43574df577e16f0b6b01f7aba79152e897a8864f44e4722139a56de20bc8"
+    },
+    {
+      "path": "tools/common.hpp",
+      "bytes": 2677,
+      "sha256": "9f461f9db2ee240985afe2b42947ebbbf4b64b9e7c2eb3ec6c9dc33f16b61169"
+    },
+    {
+      "path": "tools/controllers.hpp",
+      "bytes": 5641,
+      "sha256": "9a3a9b59c3b95ba989ebf5f7b05f93b05984f6c8bfdcc8961284e1a30bc9e3de"
+    },
+    {
+      "path": "tools/event_queue.hpp",
+      "bytes": 6278,
+      "sha256": "ba8f8c55ee6c70dfc0b2e6236a597ea46e2e8926f3894e81c761ac617f01b92b"
+    },
+    {
+      "path": "tools/exp_combined.hpp",
+      "bytes": 24743,
+      "sha256": "2c0312868a288d802a20e9b0229857d54cb62ec40d745ce583b1fa0446642983"
+    },
+    {
+      "path": "tools/exp_queue.hpp",
+      "bytes": 10687,
+      "sha256": "9cf2d98a0ce71512195415ee6fe6e6ed313c8ca209c5b91da32fb9ec4d7a6cac"
+    },
+    {
+      "path": "tools/exp_reaction.hpp",
+      "bytes": 5087,
+      "sha256": "d5cb958ebaebbd552f6ed5e6ea1731706226833e17914b1456e2e72321f0b807"
+    },
+    {
+      "path": "tools/exp_thermal.hpp",
+      "bytes": 11465,
+      "sha256": "ecbe2f8aeb41eb579c00f94cd813211212f3e560b170bceb21c80d8ebf3e3bd5"
+    },
+    {
+      "path": "tools/exp_wave.hpp",
+      "bytes": 17769,
+      "sha256": "75d9698f6d4ee77f151b0927d67a8e67970a70e89d6a2507b59369b8c06133d5"
+    },
+    {
+      "path": "tools/grid_stepper.hpp",
+      "bytes": 11112,
+      "sha256": "40a8404ce5db2a10e5ad4787942cd079610f7ecd71aadc7bcf6a9e7a89d53946"
+    },
+    {
+      "path": "tools/make_manifest.py",
+      "bytes": 5248,
+      "sha256": "11c7af64c658c51460760c2916e5c54f3d020c0a4facf02fabc42b4ba9fa5426"
+    },
+    {
+      "path": "tools/reaction_model.hpp",
+      "bytes": 4740,
+      "sha256": "457be7cbef1762fac7a4e467604694fd25cddb68f0e815d5dc27b2e55c491cf5"
+    },
+    {
+      "path": "tools/remote_store.hpp",
+      "bytes": 6951,
+      "sha256": "34a89890f92d7f254580b8cc1e0f24712f20dac496bfd1efa9f69c828fefc11b"
+    },
+    {
+      "path": "tools/thermal_model.hpp",
+      "bytes": 4958,
+      "sha256": "3d1f301ed914acbda627c885c8a6a91ffb696771a5c3df0e9fd671c1625bf6ab"
+    },
+    {
+      "path": "tools/wave_model.hpp",
+      "bytes": 3915,
+      "sha256": "edeef2955bc5787f76fac6cc49a4a01459834a144da421910c556bc2776482b7"
+    }
+  ]
+}

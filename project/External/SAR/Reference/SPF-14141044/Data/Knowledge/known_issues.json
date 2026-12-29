@@ -1,0 +1,573 @@
+{
+  "schema_version": "1.0",
+  "note": "Machine-readable physical/engineering limitations. Categories are intentionally separate: do not mix implementation defects, numerical defects, Chaos integration findings, representation limits and unverified hypotheses.",
+  "categories": [
+    "PHYSICAL_MODEL_DEFECT",
+    "NUMERICAL_DEFECT",
+    "ENGINE_INTEGRATION_DEFECT",
+    "PERFORMANCE_LIMITATION",
+    "REPRESENTATION_LIMITATION",
+    "UNVERIFIED_HYPOTHESIS"
+  ],
+  "issues": [
+    {
+      "id": "SPH-PRESSURE-SI-1",
+      "category": "NUMERICAL_DEFECT",
+      "title": "SPH pressure SI dimension bug: dimension fixed within scope, gate still BLOCKED",
+      "description": "SPH-PRESSURE-FORM-1 confirmed antisymmetry of internal pressure forces. SPH-PRESSURE-SI-1 applied the dimensional correction (10^10 instead of 10^2 for the current formula); the SI dimension and LOG-52 are accepted only in tested boundaries at source commit 93b7b037. The gate remains BLOCKED by energetic inconsistency, insufficient CFL, variable-resolution anomalies, three REST regressions and high cost of individual interacting workloads.",
+      "affected_subsystem": "Fluids/SPH pressure, WaterSphCore",
+      "affected_version": "Sangius Terra de595b56cc575e41d6549271fbfd3178204b9417; source correction 93b7b037",
+      "reproduction": "Source gate Game.Water.PressureSI scenarios + known-red REST tests; see Game/Source/Game/Runes/water-gates.json SPH-PRESSURE-SI-1 and Game/docs/SPH-PRESSURE-SI-1.md. Runs recorded: run-20261215-173338 (75/79, RESULT=12), diagnostic repeat run-20261215-173818 (13/13 PressureForm/Scenarios).",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Runes/water-gates.json",
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md",
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.csv",
+          "Reference/Game/docs/SPH-PRESSURE-FORM-1.md"
+        ],
+        "run_ids": [
+          "run-20261215-173338",
+          "run-20261215-173818"
+        ],
+        "decisive": "Known-red REST: Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep, Game.Water.SphSleepFullPath. Production SPH stepping disabled. Next physical gate SPH-PRESSURE-ENERGY-1."
+      },
+      "root_cause_status": "Dimension defect corrected within tested scope; pressure/energy consistency and remaining defects unresolved.",
+      "known_workarounds": [
+        "Production SPH stepping disabled; do not advertise SPH production capability as available"
+      ],
+      "rejected_approaches": [
+        "Do not treat SI correction as gate pass",
+        "Do not weaken known-red asserts",
+        "Do not fix these problems inside SPF-BOOTSTRAP-1"
+      ],
+      "remaining_uncertainty": "Physical correctness of pressure work and REST energy closure beyond tested fixtures.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "SPH-PRESSURE-ENERGY-1",
+      "category": "NUMERICAL_DEFECT",
+      "title": "Pressure work energetic inconsistency in SPH stepping",
+      "description": "The current SPH pressure formulation is not energy-consistent: measured K+Uc drift does not vanish as dt->0 in tested scenarios (examples in SPH-PRESSURE-SI-1: K=2.1592161 J, Uc drift ~3%; 0.25 s etc); pressure energy gate is the next physical gate.",
+      "affected_subsystem": "Fluids/SPH force integration",
+      "affected_version": "Sangius Terra de595b56; SPH-PRESSURE-SI-1 base 93b7b037",
+      "reproduction": "Game.Water.PressureSI.Scenarios / PressureForm tests documented in Game/docs/SPH-PRESSURE-SI-1.md; review K+Uc convergence table and PressureUnitsDiagnostic ratio=1.005296.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md",
+          "Reference/Game/Source/Game/Runes/water-gates.json"
+        ],
+        "run_ids": [
+          "run-20261215-173338",
+          "run-20261215-173818"
+        ],
+        "decisive": "K+Uc drift does not converge to zero as dt->0; PressureUnitsDiagnostic differs from oracle."
+      },
+      "root_cause_status": "OPEN",
+      "known_workarounds": [
+        "SPH production stepping disabled"
+      ],
+      "rejected_approaches": [
+        "Do not mask energy drift with clamps or criterion changes"
+      ],
+      "remaining_uncertainty": "Correct conservative pressure-work formulation and validation oracle.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SPH-CFL-INSUFFICIENT",
+      "category": "NUMERICAL_DEFECT",
+      "title": "Current SPH CFL criterion insufficient",
+      "description": "SPH-PRESSURE-SI-1 reports the current CFL criterion and substep bound are insufficient; substep counts and stability/cost trade-offs are not reconciled. CFL correction remains an open gate.",
+      "affected_subsystem": "Fluids/SPH stepping, FCore::CflSubstepCount",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "SPH-PRESSURE-SI-1 CFL section: substep counts 1..8, E-world 3 substeps per 5.556 s? see source doc/water-gates; test scenarios in run-20261215-173338.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md",
+          "Reference/Game/Source/Game/Runes/WaterSphCore.cpp",
+          "Reference/Game/Source/Game/Runes/water-gates.json"
+        ],
+        "run_ids": [
+          "run-20261215-173338"
+        ],
+        "decisive": "CFL section states insufficiency; CFL correction open."
+      },
+      "root_cause_status": "OPEN",
+      "known_workarounds": [
+        "Production SPH stepping disabled"
+      ],
+      "rejected_approaches": [
+        "Do not silently increase dt or remove substep guard as a fix"
+      ],
+      "remaining_uncertainty": "Correct acceleration/velocity/sound-speed CFL combined bound and cost.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SPH-RESOLUTION-CONSISTENCY-1",
+      "category": "NUMERICAL_DEFECT",
+      "title": "Variable-resolution SPH anomalies",
+      "description": "Variable grain resolution produces anomalies (e.g. 2 cm vs 4 cm scenarios; self/gather consistency; acceleration and pressure behavior) requiring a resolution-consistency gate.",
+      "affected_subsystem": "Fluids/SPH variable radius grains",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "SPH-PRESSURE-SI-1 scenario table rows 2 cm, 4 cm, 2x4 cm; SPH-NEIGHBOR-2 variable-radius tests; run-20261215-173338.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md",
+          "Reference/Game/docs/SPH-NEIGHBOR-2.md",
+          "Reference/Game/Source/Game/Runes/WaterSphCore.cpp"
+        ],
+        "run_ids": [
+          "run-20261215-173338"
+        ],
+        "decisive": "Scenario outcomes vary with radius; resolution consistency NOT PROVEN."
+      },
+      "root_cause_status": "OPEN",
+      "known_workarounds": [
+        "Do not claim variable-resolution SPH validity"
+      ],
+      "rejected_approaches": [
+        "Do not hide mismatch by forcing one resolution"
+      ],
+      "remaining_uncertainty": "Consistent multi-resolution kernel/volume/force formulation.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SPH-SLEEP-CRITERION",
+      "category": "NUMERICAL_DEFECT",
+      "title": "SPH full-path sleep velocity criterion unreachable / REST known-red",
+      "description": "WATER-2-FIX found the sleep velocity criterion MicroSpeedCmS=1 cm/s unreachable in full gravity+boundary path (measured max grain speed ~4303.8 cm/s over 120 steps). Criterion was not changed per canon. At de595b56 the task brief lists three known-red REST tests: Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep, Game.Water.SphSleepFullPath.",
+      "affected_subsystem": "Fluids/REST sleep/wake",
+      "affected_version": "Sangius Terra de595b56; WATER-2-FIX run-20261204-065430 and SPH-PRESSURE-SI-1 run-20261215-173338",
+      "reproduction": "Game.Water.SphSleepFullPath, Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep; documented in water-gates.json.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Runes/water-gates.json",
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md"
+        ],
+        "run_ids": [
+          "run-20261204-065430",
+          "run-20261215-173338",
+          "run-20261215-194055"
+        ],
+        "decisive": "Known-red baseline retained; do not weaken or change assertion to get green."
+      },
+      "root_cause_status": "OPEN; owner decision needed between criterion vs boundary/pressure core.",
+      "known_workarounds": [
+        "None accepted; keep tests red and visible"
+      ],
+      "rejected_approaches": [
+        "Changing sleep criterion to make test pass without physical justification"
+      ],
+      "remaining_uncertainty": "Sleep model / boundary fixed point and local REST conservation scope.",
+      "status": "KNOWN_RED"
+    },
+    {
+      "id": "CHAOS-COLLIDER-SWAP-WAKE",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "Chaos auto-wakes dormant body during terrain collider swap",
+      "description": "In verified TERRAIN-SUPPORT-1 scenarios, removing the old terrain collider or replacing it with a support proxy woke a dormant body. Both swap orders failed: A (disable visual collision first, then create proxy) and B (create proxy first, then disable visual collision) showed awakeSeen=1. This is observed integration behavior in the tested UE 5.8/Chaos fixture, not claimed universal for all Chaos versions or all collider mutation methods.",
+      "affected_subsystem": "Unreal/Chaos collision lifecycle + Terrain support residency",
+      "affected_version": "UE 5.8 / Chaos; Sangius Terra base 7c610885, work snapshot aa5f2536",
+      "reproduction": "Game.Terrain.Support.SleepingBodyOutsideNear and TerrainBudget. Attempt 1 run-20261215-205931 (remove visual then create proxy; totalCollision=40/40, awakeSeen=1). Attempt 2 run-20261215-210243 (create proxy before disabling visual; totalCollision=41/40 transient, awakeSeen=1). No third variation attempted per ANTI-LOOP.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Reference/Game/Source/Game/Terrain/StTerrainWorld.cpp",
+          "Reference/Game/Source/Game/Terrain/StTerrainSupportTests.cpp"
+        ],
+        "run_ids": [
+          "run-20261215-205931",
+          "run-20261215-210243",
+          "run-20261215-211705"
+        ],
+        "decisive": "sleepBefore=1 sleepAfter=0 awakeSeen=1 in both swap orders."
+      },
+      "root_cause_status": "Observed Chaos lifecycle behavior in this fixture; engine root cause not isolated. Anti-loop stop after two failed attempts.",
+      "known_workarounds": [
+        "None accepted. Candidate A1 (preserve collider identity / publish visual-only geometry), A2 (defer visual ring rebuild while resident) and B (restore dormant state) are unaccepted candidates requiring independent verification."
+      ],
+      "rejected_approaches": [
+        "Swap order A and B both failed; do not attempt a third variation in the same session",
+        "Do not hide physically significant wake events"
+      ],
+      "remaining_uncertainty": "Whether other Chaos collider mutation APIs or body sleep state APIs avoid the wake; A1 most interesting architectural candidate but unverified.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "TERRAIN-SUPPORT-POLICY",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Removing Near collision leaves resident bodies without physical support",
+      "description": "Baseline TERRAIN-SUPPORT-1 behavior: when Near collision is removed, an active body falls through terrain (ActiveOutsideNear finalZ=-7782.2), a sleeping body can wake spontaneously (sleepBefore=1 sleepAfter=0 awakeSeen=1), and absence of a new physical collider loses support (WakeWithSupport missing support). This is a terrain support policy defect, distinct from the Chaos wake behavior.",
+      "affected_subsystem": "Terrain physical support policy / collision residency",
+      "affected_version": "Sangius Terra 7c610885 baseline, de595b56 snapshot",
+      "reproduction": "Game.Terrain.Support.* baseline 8/8 fail with skeleton getters; draft support proxies 6/8 pass (ActiveBodyOutsideNear minZ=25, WakeWithSupport hop=30.1, CrossChunk, MultipleBodies 3/3, SupportRelease, Replay). Open: SleepingBodyOutsideNear, TerrainBudget.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Reference/Game/Source/Game/Terrain/StTerrainSupportTests.cpp"
+        ],
+        "run_ids": [
+          "run-20261215-205414",
+          "run-20261215-211705"
+        ],
+        "decisive": "ActiveOutsideNear minZ=-7782.2 finalZ=-7782.2 groundHit=0 support=0 baseline; SleepingOutsideNear sleepBefore=1 sleepAfter=0 awakeSeen=1."
+      },
+      "root_cause_status": "Policy/representation limitation: collision tied to visual Near LOD rebuild without independent physical-support residency.",
+      "known_workarounds": [
+        "Experimental collision-only proxy draft passes 6/8 support tests in automation/NullRHI; not accepted as universal physical contract."
+      ],
+      "rejected_approaches": [
+        "Do not treat absence of collision as absence of matter",
+        "Do not raise budget silently or declare hard limits universal laws"
+      ],
+      "remaining_uncertainty": "Full RHI acceptance; sleeping body wake issue; transient budget; continuous support architecture.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "TERRAIN-SUPPORT-BUDGET-TRANSIENT",
+      "category": "PERFORMANCE_LIMITATION",
+      "title": "Transient collision chunk budget 41 > 40 during synchronous proxy swap",
+      "description": "During TERRAIN-SUPPORT-1 swap order B, total collision chunks transiently reached 41 against TerraLab limit 40 even though call-boundary maxTotalCollision=40. Limit at call boundary is not equivalent to limit at every instant. Draft measured costs are automation/NullRHI, not RHI performance evidence: maxSupportBuildMs=1.805, maxSupportUpdateMs=0.056, maxSupportChunks=4, maxSupportVerts=1156, maxVisualVerts=41285, maxObservedCollision=41.",
+      "affected_subsystem": "Terrain support allocation/budget accounting",
+      "affected_version": "Sangius Terra TERRAIN-SUPPORT-1 draft aa5f2536",
+      "reproduction": "Game.Terrain.Support.TerrainBudget; run-20261215-210243 log lines totalCollision=41/40; run-20261215-211705 6/8 pass.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Reference/Game/Source/Game/Terrain/StTerrainWorld.cpp"
+        ],
+        "run_ids": [
+          "run-20261215-210243",
+          "run-20261215-211705"
+        ],
+        "decisive": "maxObservedCollision=41 > 40 transient during synchronous swap; 40/45000 are project limits, not SPF physical laws."
+      },
+      "root_cause_status": "Synchronous swap allocates new proxy before old visual collision release accounting.",
+      "known_workarounds": [
+        "Separate accounting for visual/collision/support/transient; do not claim any-instant budget compliance."
+      ],
+      "rejected_approaches": [
+        "Do not silently increase limits or claim call-boundary max equals instantaneous max."
+      ],
+      "remaining_uncertainty": "RHI timing/cost and clean budget policy.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "LAKE-CONTACT-TUNNEL-1",
+      "category": "NUMERICAL_DEFECT",
+      "title": "High-speed body tunnels through ready lake bed collision",
+      "description": "A 50 cm cube dropped at lake (500,-26000) z=+250 with PhysicsLinearVelocity z=-800 at 30fps tunneled to finalZ=-15789.3 below bed -595.7, while slow controlled vz=-100 at 60fps settles at -570.7 on the real bed. Root cause not isolated; CCD is not a proven solution.",
+      "affected_subsystem": "Terrain collision/integration, Chaos rigid body high-speed contact",
+      "affected_version": "Sangius Terra de595b56 (baseline run-20261215-181215)",
+      "reproduction": "Game.Terrain.LakeContactTunnel-1 fixture in Terrain tests; log Game/Saved/Logs/Tests-20261215-181215.log; report Game/Saved/Automation/run-20261215-181215/index.json.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+        ],
+        "run_ids": [
+          "run-20261215-181215"
+        ],
+        "decisive": "high-speed finalZ=-15789.3 vs bed -595.7; slow controlled settles -570.7."
+      },
+      "root_cause_status": "UNISOLATED; CCD candidate unverified.",
+      "known_workarounds": [
+        "None accepted; keep separate from bed-support gate."
+      ],
+      "rejected_approaches": [
+        "Do not mark CCD as proven solution",
+        "Do not invent invisible collision plane"
+      ],
+      "remaining_uncertainty": "Whether tunneling comes from step size, Chaos thin collision, CCD options or fixture; requires dedicated gate.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "TERRAIN-RING-HANDOFF-GAP",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Non-zero Near-entry to collision-ready interval and persistent streaming backlog",
+      "description": "LAKE-CONTACT-1A limited scenario verified (dry/still-lake support, focus readiness, no rescue in RHI sample) but continuous physical support is NOT complete: Near-entry to collision-ready interval is nonzero (walk max 0.53 s; jump 2.34 s/9 steps), backlog persists while moving (pending 230 walk / 334 sprint, drains ~15 s after stop), outside-Near rebuild releases collision under existing body, and non-Near seam visual queue can starve during motion.",
+      "affected_subsystem": "Terrain LOD/focus rebuild queue and collision handoff",
+      "affected_version": "Sangius Terra de595b56; LAKE-CONTACT-1A snapshot 52659029",
+      "reproduction": "terrain-gates.json LAKE-CONTACT-1A evidence; runs run-20261215-193802 (15/15), run-20261215-193935 (81/81 terrain regression), run-20261215-194055 known-red remains.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Reference/Game/Source/Game/Terrain/StTerrainWorld.cpp"
+        ],
+        "run_ids": [
+          "run-20261215-193802",
+          "run-20261215-193935"
+        ],
+        "decisive": "Walk maxNearReadyDelay=0.53s; jump 2.34s/9steps; pendingMax=334 sprint; outside-Near cube falls 25.0 -> -1857.0 after wake."
+      },
+      "root_cause_status": "Architectural coupling between visual Near LOD rebuild budget and collision/support residency.",
+      "known_workarounds": [
+        "Limited runtime scenario verified; not continuous support acceptance."
+      ],
+      "rejected_approaches": [
+        "Do not promote LAKE-CONTACT-1 to pass without continuous support contract."
+      ],
+      "remaining_uncertainty": "Support-first/visual-only representation split (A1 candidate) or owner-approved budget policy.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "REST-THERMAL-SCOPE",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "REST thermal acceptance is limited to homogeneous single-phase water",
+      "description": "REST-THERMAL-1 accepted only in homogeneous single-phase water scope. Whole-lake Cast residual +4194304 J was observed (float rounding / accumulation, 1.4e-7 relative) and no general merge energy or global stepping is accepted. LabRuneLake 32->33 grains diagnostic remains. Freeze/thaw remains an external phase transaction.",
+      "affected_subsystem": "Fluids/REST volume and SPH coupling",
+      "affected_version": "Sangius Terra de595b56; REST-THERMAL-1 3ce48bee, AM-03-ENERGY-1 6756ff05",
+      "reproduction": "Game/docs/AM-03-ENERGY-1.md; water-gates.json REST-THERMAL-1 / AM-03-ENERGY-1; Game.Terrain.LabRuneLake; Game.Water.Production.MovingFreeze.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/AM-03-ENERGY-1.md",
+          "Reference/Game/Source/Game/Runes/water-gates.json"
+        ],
+        "run_ids": [
+          "run-20261213-163603",
+          "run-20261214-164507",
+          "run-20261212-222516"
+        ],
+        "decisive": "Whole lake Cast residual +4194304 J; scope explicitly excludes general merge energy/global stepping."
+      },
+      "root_cause_status": "Known scope/representation limitation; float accumulation in huge-volume energy ledger identified, not fixed as general mechanism.",
+      "known_workarounds": [
+        "Use only homogeneous single-phase water scope; do not generalize."
+      ],
+      "rejected_approaches": [
+        "Do not claim general REST thermal/phase behavior from scoped PASS."
+      ],
+      "remaining_uncertainty": "Spatial temperature fields, general merge energy conservation, coherent solid ice mechanics (LOG-51 follow-ups).",
+      "status": "SCOPED"
+    },
+    {
+      "id": "PERSISTENCE-AM02-SCOPE",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Persistence AM-02 PASS covers only copper line in TerraLab",
+      "description": "AM-02 / WORLD-SAVE-1 confirms a concrete copper destruction/save/restore line (CopperSliceRoundTrip). It must not be extended to arbitrary materials, liquids, fields or volume planet. SchemaVersion/unified per-body container remains planned work in source.",
+      "affected_subsystem": "Persistence / world save restore",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "Game.World.TerraRestore.CopperSliceRoundTrip; Reference/Game/docs/NEXT.md; world-gates.json AM-02.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/NEXT.md",
+          "Reference/Game/Source/Game/World/world-gates.json",
+          "Reference/Game/Source/Game/World/TerraWorldRestoreTests.cpp"
+        ],
+        "run_ids": [
+          "reference: AM-02 / WORLD-SAVE-1 recorded in world-gates.json"
+        ],
+        "decisive": "Accepted only for copper line TerraLab; CopperSliceRoundTrip regression preserved."
+      },
+      "root_cause_status": "Scope limitation and unfinished unified persistence schema.",
+      "known_workarounds": [
+        "None for SPF; persistence not implemented in SPF core."
+      ],
+      "rejected_approaches": [
+        "Do not claim general persistence from one copper line"
+      ],
+      "remaining_uncertainty": "General state container, fluid/field persistence, save format limits.",
+      "status": "SCOPED"
+    },
+    {
+      "id": "COLLECTIVE-MATTER-UNPROVEN",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "title": "Collective matter production architecture not confirmed",
+      "description": "Research and individual algorithms exist (aggregate ledgers/adapters, perceptual significance, collective material studies), but full production collective matter architecture is not confirmed. Storing aggregated physical parameters is not full collective dynamics modeling.",
+      "affected_subsystem": "Adaptive/collective matter",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "Review Reference/Game/docs/ADAPTIVE-MATTER-REVIEW-20261213.md, Game/Source/Game/Runes/RuneAggregate*.{h,cpp}.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/ADAPTIVE-MATTER-REVIEW-20261213.md",
+          "Reference/Game/Source/Game/Runes/RuneAggregateAdapter.h",
+          "Reference/Game/Source/Game/Runes/RuneAggregateLedger.h"
+        ],
+        "decisive": "Task-brief and review state production collective architecture unconfirmed."
+      },
+      "root_cause_status": "UNVERIFIED_HYPOTHESIS / research incomplete.",
+      "known_workarounds": [
+        "Do not advertise collective dynamics as working capability."
+      ],
+      "rejected_approaches": [
+        "Do not present aggregated parameter storage as collective simulation."
+      ],
+      "remaining_uncertainty": "Perceptual significance metrics, collective interaction laws, validity domain.",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "AM-03B",
+      "category": "PERFORMANCE_LIMITATION",
+      "title": "Production SPH stepping paused; frame cost over budget",
+      "description": "AM-03B production SPH stepping is paused/blocked. NullRHI WorldTick FrameCost measurements show high cost (e.g. 512 grains 8 substeps ~112 ms; 128 wake ~1.7 ms etc., not FPS claim). Production stepping remains disabled and WorldTick path was not accepted.",
+      "affected_subsystem": "Fluids/SPH production stepping and work governor",
+      "affected_version": "Sangius Terra de595b56 (AM-03B ec67b1d3, docs AM-03B.md)",
+      "reproduction": "Game.Water.Production.WorldTick / FrameCost / MovingFreeze; Game/docs/AM-03B.md; water-gates.json AM-03B.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/AM-03B.md",
+          "Reference/Game/Source/Game/Runes/water-gates.json"
+        ],
+        "run_ids": [
+          "run-20261213-174454",
+          "run-20261214-164507"
+        ],
+        "decisive": "Production SPH stepping disabled; AM-03B paused; NullRHI costs not RHI performance evidence."
+      },
+      "root_cause_status": "Performance/architecture limitation; energy and energy admission issues also open.",
+      "known_workarounds": [
+        "Keep production SPH stepping off"
+      ],
+      "rejected_approaches": [
+        "Do not enable production stepping to satisfy a gate"
+      ],
+      "remaining_uncertainty": "RHI performance and bounded stepping architecture.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "UNREAL-NULLRHI-VISUAL-GATE",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "NullRHI flag checks do not prove rendering",
+      "description": "LAB-* gates accepted visual flags under -nullrhi (visible=1 = !bHidden) while PIE showed nothing. Runtime GC fragments can pass flags but not render/displace under RHI-PIE. Visual gate requires RHI screenshot with object in frame and camera look-at proof; !bHidden and LastRenderTime caveats documented.",
+      "affected_subsystem": "Verification/integration harness",
+      "affected_version": "Sangius Terra historical LAB/PIE diagnostics",
+      "reproduction": "PIE-CLAW-DIAG-20261130.md; AGENTS.md section 7; lab gates evidence.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/PIE-CLAW-DIAG-20261130.md",
+          "Reference/AGENTS.md"
+        ],
+        "decisive": "Flag-grade gate green under -nullrhi while object not in frame; camera aim proof required."
+      },
+      "root_cause_status": "Verification methodology defect / integration render visibility unresolved for runtime GC fragments.",
+      "known_workarounds": [
+        "Use RHI screenshot + camera look-at dot proof; do not claim visibility from flags."
+      ],
+      "rejected_approaches": [
+        "Do not reuse stale camera poses or NullRHI visual claims"
+      ],
+      "remaining_uncertainty": "Exact render data/scene proxy/ClusterGroupIndex cause for runtime GC invisibility.",
+      "status": "HISTORICAL_OBSERVED"
+    },
+    {
+      "id": "GC-RUNTIME-FRAGMENT-RENDER",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "Runtime Geometry Collection fragments invisible in RHI-PIE",
+      "description": "Runtime GC fragments pass all flag checks but do not render or displace in RHI-PIE; loc/extent unchanged with sim=True and collision QUERY_AND_PHYSICS. Candidates: render data not reaching scene proxy, cluster union ClusterGroupIndex holding leaves kinematic, crumble rootBroken=1 not releasing dynamic particles. Cut path owner decision = SLICE; runtime GC excluded from cut, remains for shatter; authored/baked low-poly GC is deferred gate.",
+      "affected_subsystem": "FractureGC runtime integration",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "Reference/Game/docs/PIE-CLAW-DIAG-20261130.md; AGENTS.md section 7; FractureGC.cpp:650-651, 1089.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/PIE-CLAW-DIAG-20261130.md",
+          "Reference/Game/Source/Game/Materials/FractureGC.cpp"
+        ],
+        "decisive": "Flags green; RHI-PIE transform/extent unchanged; not rendering. Not root of cut path because cut=SLICE."
+      },
+      "root_cause_status": "MULTIPLE CANDIDATES, unresolved; no third variation attempted.",
+      "known_workarounds": [
+        "Use SLICE for cut; runtime GC not accepted as visual/sim verified."
+      ],
+      "rejected_approaches": [
+        "Do not claim runtime GC visual success from flag gates; do not fix in SPF-BOOTSTRAP-1"
+      ],
+      "remaining_uncertainty": "Scene proxy data vs ClusterGroupIndex vs crumble release semantics.",
+      "status": "HISTORICAL_OBSERVED"
+    },
+    {
+      "id": "ENTHALPY-PLATEAU-COVERAGE",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Missing t_melt/t_boil fields and decomposition flags narrow enthalpy model coverage",
+      "description": "The catalog has t_melt=0 for rows without melting point and t_boil=0 for many rows (e.g. Copper, Iron, Quartz, Granite have t_boil=0). The adapted algorithm omits the missing plateau with a diagnostic warning and never invents t_boil. Materials flagged decomposes use decomposition latent plateau and forbid Liquid. Phase stays Solid/Liquid on fusion/boiling plateau respectively, with SolidFraction tracking only fusion progress. No pressure dependence, no vapor fraction, no gas plateau tracking.",
+      "affected_subsystem": "Thermodynamics/MaterialProfile + catalog",
+      "affected_version": "Sangius Terra de595b56 and SPF 0.1.0 adapted core",
+      "reproduction": "Catalog statistics: 3788 rows have t_melt>0, 478 rows have t_boil>0, 2659 flags include decomposes. Run spf-core experiment on Copper (t_boil=0) and inspect warnings; run Water fusion/boiling experiments.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Data/Materials/materials.csv",
+          "Data/Materials/catalog-metadata.json",
+          "Core/src/ThermalMaterial.cpp"
+        ],
+        "decisive": "Warnings missing_t_boil; capabilities report DATA_MISSING/BLOCKED for boiling where t_boil=0."
+      },
+      "root_cause_status": "Data coverage + explicit approximation boundaries.",
+      "known_workarounds": [
+        "Use single-phase heating where plateau not crossed; phase-transition capability is conditional on required fields present."
+      ],
+      "rejected_approaches": [
+        "Do not fill missing physical values manually or treat 0 K as real boiling point"
+      ],
+      "remaining_uncertainty": "Uncertainty of catalog parameters is not quantified by source; no pressure-dependent phase diagram.",
+      "status": "KNOWN_LIMITATION"
+    },
+    {
+      "id": "MATERIAL-CATALOG-UNCERTAINTY",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Source catalog has no explicit uncertainty table",
+      "description": "materials.csv carries scalar parameters and missing/zero fields but no per-field uncertainty or measurement provenance. SPF must not present missing values as zero physics or invent uncertainty; DATA_UNCERTAIN is reserved for contract-marked uncertain values. Catalog is 5286 rows at de595b56 (id unique).",
+      "affected_subsystem": "Materials catalog and capability reporting",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "Data/Materials/schema.json uncertainty_policy; Data/Materials/catalog-metadata.json; inspect any material.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Data/Materials/schema.json",
+          "Data/Materials/catalog-metadata.json",
+          "Reference/Game/docs/MATERIALS-DATASET.md"
+        ],
+        "decisive": "No uncertainty column in 38-column CSV; missing_parameters computed from zero/empty policy."
+      },
+      "root_cause_status": "Dataset limitation.",
+      "known_workarounds": [
+        "Report DATA_MISSING and raw values; do not fabricate uncertainty numbers."
+      ],
+      "rejected_approaches": [
+        "Do not guess missing physical values"
+      ],
+      "remaining_uncertainty": "Real-world accuracy of source catalog parameters.",
+      "status": "KNOWN_LIMITATION"
+    },
+    {
+      "id": "COLLIDER-SWAP-CANDIDATES-UNVERIFIED",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "title": "A1/A2/B terrain collider-lifecycle candidate solutions are not accepted contracts",
+      "description": "A1 preserve existing collider identity while physically necessary and publish visual-only geometry separately; A2 keep Near mesh/collision while resident; B controlled dormant-state restoration after collider swap. None are implemented or verified; A1 is an architecturally interesting candidate requiring future independent verification; B must not hide physically significant wake events. SPF-REP-1 later prototyped a policy-level representation/residency controller preserving support collider identity across visual LOD changes in isolated C++ (Evidence/representation-prototype.json); this does NOT verify Chaos runtime behavior.",
+      "affected_subsystem": "Future terrain support / collision lifecycle architecture",
+      "affected_version": "Sangius Terra de595b56 (follow-up candidate notes)",
+      "reproduction": "Task brief section 11.4; terrain-gates.json TERRAIN-SUPPORT-1 owner options.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Evidence/representation-prototype.json",
+          "SPF-PHYSICAL-RESIDENCY.md"
+        ],
+        "decisive": "Candidates listed as unaccepted; do not implement automatically."
+      },
+      "root_cause_status": "UNVERIFIED_HYPOTHESIS.",
+      "known_workarounds": [
+        "None; record as candidate for next gates."
+      ],
+      "rejected_approaches": [
+        "Do not ship candidate behavior as contract without independent proof."
+      ],
+      "remaining_uncertainty": "Which candidate preserves physical support and dormant state in real UE/Chaos without hiding wakes; SPF-REP-1 is only a standalone policy prototype.",
+      "status": "UNVERIFIED"
+    }
+  ]
+}

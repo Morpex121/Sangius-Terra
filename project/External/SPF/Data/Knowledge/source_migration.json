@@ -1,0 +1,289 @@
+{
+  "schema_version": "1.0",
+  "source_repository": "C:/Users/Hasee/Desktop/projekt/Game",
+  "source_commit_copied": "de595b56cc575e41d6549271fbfd3178204b9417",
+  "source_head_at_copy": "de595b56cc575e41d6549271fbfd3178204b9417",
+  "copy_date": "2026-12-15",
+  "reference_policy": "All committed files selected for Reference/ were copied via git ls-tree/cat-file at the source commit; local worktree changes and untracked source files were not included. Research files from outside git are tracked separately in SOURCE-MANIFEST.json.",
+  "modules": [
+    {
+      "id": "material_catalog",
+      "source_paths": [
+        "Game/docs/data/materials.csv",
+        "Game/Source/Game/Data/MaterialData.h",
+        "Game/Source/Game/Data/MaterialData.cpp"
+      ],
+      "spf_paths": [
+        "Data/Materials/materials.csv",
+        "Data/Materials/schema.json",
+        "Core/python/spf/catalog.py",
+        "Core/src/MaterialCsv.cpp"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "source_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+      "migration_status": "ADAPTED_AND_VERIFIED_CORE",
+      "local_modifications": [
+        "materials.csv copied byte-identical from git blob (LF line endings, UTF-8 BOM)",
+        "ImportFromRow/ToProfile mapping reimplemented in C++ MaterialCsv.cpp preserving fallback rules",
+        "Python catalog service adds search/inspect/schema over the same CSV; no physical values altered"
+      ],
+      "known_divergences": [
+        "C++ row reader reads the CSV directly instead of UE assets",
+        "Legacy columns cp_s/cp_l/cp_g/lf/lv are accepted if present as source fallbacks; current CSV has modern columns"
+      ],
+      "last_verification": "SPF catalog integrity + C++ MaterialCsv tests (see Evidence)"
+    },
+    {
+      "id": "thermal_enthalpy",
+      "source_paths": [
+        "Game/Source/Game/Materials/MaterialProfile.h",
+        "Game/Source/Game/Materials/MaterialProfile.cpp",
+        "Game/Source/Game/Materials/MaterialStateComponent.cpp"
+      ],
+      "spf_paths": [
+        "Core/include/spf/ThermalMaterial.h",
+        "Core/src/ThermalMaterial.cpp",
+        "Core/cli/main.cpp",
+        "Core/tests/test_thermal.cpp",
+        "Core/include/spf/ThermalSnapshot.h",
+        "Core/src/ThermalSnapshot.cpp",
+        "Core/tests/test_thermal_snapshot.cpp"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "migration_status": "ADAPTED_AND_VERIFIED_CORE",
+      "local_modifications": [
+        "UE reflection macros/USTRUCT/UENUM/UCLASS removed; plain C++17 struct/enum",
+        "FMath::Max/Min/Clamp replaced by std::max/min equivalent",
+        "UE_LOG warning-once replaced by per-profile diagnostics vector",
+        "ApplyFieldDelta/FFieldState omitted (fields not part of vertical slice)",
+        "CLI parses arguments and emits structured JSON around unchanged formula path",
+        "internal constant SMALL_NUMBER renamed to SPF_SMALL_NUMBER to avoid UE macro collision in canonical UBT compilation (formula unchanged)"
+      ],
+      "known_divergences": [
+        "No UObject/ActorComponent/world subsystem",
+        "No UE_LOG output; warnings returned in JSON diagnostics",
+        "No FFieldState coupling; no thermal propagation/contact/combustion",
+        "Canonical thermal TUs are also compiled via exact-byte staging inside UE plugin; no second formula implementation"
+      ],
+      "last_verification": "SPF-CORE-TESTS + SPF-CORE-SELFTEST + SPF-ORACLE-REPORT + SPF-THERMAL-BRIDGE-PARITY + SPF-THERMAL-BRIDGE-UE"
+    },
+    {
+      "id": "thermal_phase_change",
+      "source_paths": [
+        "Game/Source/Game/Materials/MaterialProfile.cpp"
+      ],
+      "spf_paths": [
+        "Core/src/ThermalMaterial.cpp"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "migration_status": "ADAPTED_AND_VERIFIED_CORE_SCOPED",
+      "local_modifications": [
+        "Same adaptations as thermal_enthalpy; formula branches unchanged"
+      ],
+      "known_divergences": [
+        "Decomposition plateau branch not independently exercised by SPF tests"
+      ],
+      "last_verification": "Water fusion/melting/boiling and Copper fusion experiments vs independent oracle"
+    },
+    {
+      "id": "physical_units_constants",
+      "source_paths": [
+        "Game/Source/Game/Physics/PhysicalUnits.h"
+      ],
+      "spf_paths": [
+        "Data/PhysicalConstants/physical_constants.json"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "migration_status": "COPIED_REFERENCE_AND_DATA_EXTRACT",
+      "local_modifications": [
+        "Constants mirror source header values for machine-readable consultation; no new constants"
+      ],
+      "known_divergences": [
+        "C++ conversion helper header not yet compiled in SPF Core"
+      ],
+      "last_verification": "Manual cross-check against Reference header; SPF tests verify energy in J"
+    },
+    {
+      "id": "sph_water_reference",
+      "source_paths": [
+        "Game/Source/Game/Runes/WaterSphCore.h",
+        "Game/Source/Game/Runes/WaterSphCore.cpp",
+        "Game/Source/Game/Runes/WaterSphNeighbors.h",
+        "Game/Source/Game/Runes/WaterSphCoarsen.cpp",
+        "Game/Source/Game/Runes/RuneShallowWaterSubsystem.h",
+        "Game/Source/Game/Runes/RuneShallowWaterSubsystem.cpp",
+        "Game/Source/Game/Runes/WaterIceMotion.cpp",
+        "Game/Source/Game/Terrain/StTerrainLakePatch.*",
+        "Game/Source/Game/Terrain/StTerrainLakeVolume.*"
+      ],
+      "spf_paths": [
+        "Reference/Game/Source/Game/Runes/",
+        "Reference/Game/Source/Game/Terrain/",
+        "Data/Knowledge/known_issues.json",
+        "Data/Knowledge/contracts.json"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "migration_status": "REFERENCE_ONLY_BLOCKED",
+      "local_modifications": [],
+      "known_divergences": [
+        "Not compiled into SPF core; production SPH stepping disabled; SPH-PRESSURE-SI-1 BLOCKED"
+      ],
+      "last_verification": "Not verified in SPF; historical evidence recorded only"
+    },
+    {
+      "id": "terrain_support_reference",
+      "source_paths": [
+        "Game/Source/Game/Terrain/StTerrainWorld.h",
+        "Game/Source/Game/Terrain/StTerrainWorld.cpp",
+        "Game/Source/Game/Terrain/StTerrainSupportTests.cpp",
+        "Game/Source/Game/Terrain/terrain-gates.json"
+      ],
+      "spf_paths": [
+        "Reference/Game/Source/Game/Terrain/",
+        "Data/Knowledge/known_issues.json"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "migration_status": "REFERENCE_ONLY_BLOCKED",
+      "local_modifications": [],
+      "known_divergences": [
+        "Not compiled into SPF; TERRAIN-SUPPORT-1 BLOCKED after two failed swap attempts"
+      ],
+      "last_verification": "Not verified in SPF; historical evidence recorded only"
+    },
+    {
+      "id": "geometry_slice_fracture_reference",
+      "source_paths": [
+        "Game/Source/Game/Runes/SliceGeometry.*",
+        "Game/Source/Game/Runes/CompoundGeometry.*",
+        "Game/Source/Game/Runes/SliceRouter.*",
+        "Game/Source/Game/Runes/RuneHybridPlaneCut.*",
+        "Game/Source/Game/Runes/SliceField.*",
+        "Game/Source/Game/Levels/SliceContinuation.*",
+        "Game/Source/Game/Materials/FractureGC.*"
+      ],
+      "spf_paths": [
+        "Reference/Game/Source/Game/Runes/",
+        "Reference/Game/Source/Game/Levels/",
+        "Reference/Game/Source/Game/Materials/"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "migration_status": "REFERENCE_ONLY",
+      "local_modifications": [],
+      "known_divergences": [
+        "Not compiled into SPF; UE GeometryCore/DynamicMesh dependencies remain in reference"
+      ],
+      "last_verification": "Not verified in SPF; historical evidence recorded only"
+    },
+    {
+      "id": "fields_reference",
+      "source_paths": [
+        "Game/Source/Game/Physics/StellarPhysics.*",
+        "Game/Source/Game/Runes/RuneFieldChaos.*",
+        "Game/Source/Game/Runes/RuneFieldSI.h",
+        "Game/Source/Game/Runes/RuneFieldStepSI.h",
+        "Game/Source/Game/Runes/RuneFieldLedgerSI.h",
+        "Game/Source/Game/Runes/GravityWellActor.*"
+      ],
+      "spf_paths": [
+        "Reference/Game/Source/Game/Physics/",
+        "Reference/Game/Source/Game/Runes/"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "migration_status": "REFERENCE_ONLY",
+      "local_modifications": [],
+      "known_divergences": [
+        "Not compiled into SPF; Chaos/UE dependencies remain in reference"
+      ],
+      "last_verification": "Not verified in SPF; historical evidence recorded only"
+    },
+    {
+      "id": "adaptive_persistence_reference",
+      "source_paths": [
+        "Game/Source/Game/World/SimLoadGovernor.*",
+        "Game/Source/Game/World/SimLoadShard.*",
+        "Game/Source/Game/World/ZoneSaveGame.*",
+        "Game/Source/Game/World/ZoneStateSubsystem.*",
+        "Game/Source/Game/World/TerraSaveVisual.cpp",
+        "Game/Source/Game/World/ZoneDisk.cpp",
+        "Game/Source/Game/Runes/RuneActiveBodyBudget.*"
+      ],
+      "spf_paths": [
+        "Reference/Game/Source/Game/World/",
+        "Reference/Game/Source/Game/Runes/"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "migration_status": "REFERENCE_ONLY_SCOPED",
+      "local_modifications": [],
+      "known_divergences": [
+        "Not compiled into SPF; AM-02 copper line is not general persistence"
+      ],
+      "last_verification": "Not verified in SPF; historical evidence recorded only"
+    },
+    {
+      "id": "ue_plugin_spf",
+      "source_paths": [],
+      "spf_paths": [
+        "Unreal/Plugins/SangiusPhysics/"
+      ],
+      "source_commit": null,
+      "migration_status": "NEW_SOURCE_CREATED",
+      "local_modifications": [
+        "Independent UE 5.8 plugin skeleton created in SPF; status tracked in SPF-STATUS.md"
+      ],
+      "known_divergences": [
+        "Does not connect to original Sangius Terra project"
+      ],
+      "last_verification": "See SPF-STATUS.md / Evidence/ue-plugin.json"
+    },
+    {
+      "id": "thermal_bridge_unreal",
+      "source_paths": [
+        "Game/Source/Game/Materials/MaterialProfile.h",
+        "Game/Source/Game/Materials/MaterialProfile.cpp"
+      ],
+      "spf_paths": [
+        "Core/include/spf/ThermalSnapshot.h",
+        "Core/src/ThermalSnapshot.cpp",
+        "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Public/SangiusThermalBridge.h",
+        "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Private/SangiusThermalBridge.cpp",
+        "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Private/SangiusPhysicsAutomationTests.cpp",
+        "Tools/sync_spf_core_to_ue.py"
+      ],
+      "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+      "migration_status": "IMPLEMENTED_CANONICAL_STAGED_CORE_UE_RUNTIME_PARITY_SCOPED",
+      "local_modifications": [
+        "Canonical Core thermal TUs staged exact-byte to plugin with SHA-256 fail-on-drift manifest; UBT compiles same TUs in SangiusPhysicsRuntime",
+        "Thin native FSangiusThermalBridge wrapper over canonical snapshot/session API; no formula duplication",
+        "UE nullrhi commandlet automation parity 23/23 against independent Python oracle (Water/Copper)"
+      ],
+      "known_divergences": [
+        "UE verification is isolated editor/commandlet nullrhi automation only; not packaged runtime, PIE/RHI visual, Blueprint invocation, or Chaos/SPH/fields integration",
+        "Core thermal formulas unchanged; only identifier rename SMALL_NUMBER->SPF_SMALL_NUMBER for UE macro compatibility"
+      ],
+      "last_verification": "SPF-THERMAL-BRIDGE-PARITY + SPF-THERMAL-BRIDGE-UE + SPF-CORE-STAGING"
+    }
+  ],
+  "untracked_or_research_provenance": [
+    {
+      "path": "HistoricalResearch/TERRALAB-AUDIT-20261215/",
+      "source": "C:/Users/Hasee/Desktop/projekt/TERRALAB-AUDIT-20261215/",
+      "source_state": "external read-only audit directory, files dated 2026-12-15, not in source git commit",
+      "classification": "HISTORICAL_RESEARCH_AUDIT"
+    },
+    {
+      "path": "HistoricalResearch/QwenSkills/",
+      "source": "Game/.qwen/skills/ (selected physics/UE integration skills)",
+      "source_state": "source worktree files (some tracked in commit, copied unchanged)",
+      "classification": "HISTORICAL_RESEARCH_NOTES"
+    },
+    {
+      "path": "HistoricalResearch/OrchestratorReports/",
+      "source": "Game/.orch/*REPORT.md and Game/docs/orch_report/",
+      "source_state": "source worktree reports, not part of committed physics source snapshot",
+      "classification": "HISTORICAL_RESEARCH_REPORTS"
+    }
+  ],
+  "missing_research_references": [
+    "Qwen artifacts named in SPF-PRESSURE docs (sph_si_model.py, SPH-SI-PHYSICAL-CONTRACT, SPH-PRESSURE-AUDIT, AM03-ENERGY-FOLLOWUP, sph_pressure_model.py, pending_progress_model.py) were searched in limited known project directories and not found on disk at copy time; only references in committed docs are preserved. No fabricated copies were created."
+  ]
+}

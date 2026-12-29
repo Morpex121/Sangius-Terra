@@ -1,0 +1,145 @@
+cmd: C:\Python314\python.exe -B test_sar_python.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests
+exit: 1
+seconds: 1.3
+---
+.FF.EEE.EEEE....F....
+======================================================================
+ERROR: test_profiles (__main__.TestCoreGate.test_profiles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 25, in test_profiles
+    p = core.profiles()
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 43, in profiles
+    return run_core(["profiles"])
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 34, in run_core
+    raise SarError(f"core binary missing: {SAR_CORE_EXE}", "CORE_NOT_BUILT")
+sar.paths.SarError: core binary missing: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\bin\sar-core
+
+======================================================================
+ERROR: test_all_trace_scenarios (__main__.TestOracleTraces.test_all_trace_scenarios)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 47, in test_all_trace_scenarios
+    v = experiments.verify_trace_scenario(sc)
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\experiments.py", line 71, in verify_trace_scenario
+    res = simulate(profile, str(path), sc)
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\experiments.py", line 17, in simulate
+    if profile not in _allowed_profiles():
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\experiments.py", line 13, in _allowed_profiles
+    return [p["name"] for p in core.profiles().get("profiles", [])]
+                               ~~~~~~~~~~~~~^^
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 43, in profiles
+    return run_core(["profiles"])
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 34, in run_core
+    raise SarError(f"core binary missing: {SAR_CORE_EXE}", "CORE_NOT_BUILT")
+sar.paths.SarError: core binary missing: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\bin\sar-core
+
+======================================================================
+ERROR: test_analyze_trace (__main__.TestOracleTraces.test_analyze_trace)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 85, in test_analyze_trace
+    a = experiments.analyze_trace("trace_a_cpu_only.csv")
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\experiments.py", line 59, in analyze_trace
+    res = core.analyze_trace_core(str(path))
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 70, in analyze_trace_core
+    return run_core(["analyze-trace", "--trace", trace_path])
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 34, in run_core
+    raise SarError(f"core binary missing: {SAR_CORE_EXE}", "CORE_NOT_BUILT")
+sar.paths.SarError: core binary missing: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\bin\sar-core
+
+======================================================================
+ERROR: test_baseline_vs_sar_d_defect_isolation (__main__.TestOracleTraces.test_baseline_vs_sar_d_defect_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 65, in test_baseline_vs_sar_d_defect_isolation
+    r = experiments.simulate("terralab_33ms", "trace_d_vfx_full.csv", "D")
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\experiments.py", line 17, in simulate
+    if profile not in _allowed_profiles():
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\experiments.py", line 13, in _allowed_profiles
+    return [p["name"] for p in core.profiles().get("profiles", [])]
+                               ~~~~~~~~~~~~~^^
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 43, in profiles
+    return run_core(["profiles"])
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 34, in run_core
+    raise SarError(f"core binary missing: {SAR_CORE_EXE}", "CORE_NOT_BUILT")
+sar.paths.SarError: core binary missing: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\bin\sar-core
+
+======================================================================
+ERROR: test_benchmark_real_backend (__main__.TestOracleTraces.test_benchmark_real_backend)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 76, in test_benchmark_real_backend
+    b = core.benchmark()
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 59, in benchmark
+    return run_core(["benchmark"], timeout=timeout)
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 34, in run_core
+    raise SarError(f"core binary missing: {SAR_CORE_EXE}", "CORE_NOT_BUILT")
+sar.paths.SarError: core binary missing: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\bin\sar-core
+
+======================================================================
+ERROR: test_replay_deterministic_k (__main__.TestOracleTraces.test_replay_deterministic_k)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 59, in test_replay_deterministic_k
+    r = experiments.replay("terralab_33ms", "trace_k_replay_long.csv", "K")
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\experiments.py", line 29, in replay
+    a = simulate(profile, trace, scenario)
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\experiments.py", line 17, in simulate
+    if profile not in _allowed_profiles():
+                      ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\experiments.py", line 13, in _allowed_profiles
+    return [p["name"] for p in core.profiles().get("profiles", [])]
+                               ~~~~~~~~~~~~~^^
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 43, in profiles
+    return run_core(["profiles"])
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 34, in run_core
+    raise SarError(f"core binary missing: {SAR_CORE_EXE}", "CORE_NOT_BUILT")
+sar.paths.SarError: core binary missing: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\bin\sar-core
+
+======================================================================
+ERROR: test_scheduler_actuator_scenarios (__main__.TestOracleTraces.test_scheduler_actuator_scenarios)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 52, in test_scheduler_actuator_scenarios
+    r = core.scenario(name)
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 55, in scenario
+    return run_core([f"scenario-{name}"])
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\python\sar\core.py", line 34, in run_core
+    raise SarError(f"core binary missing: {SAR_CORE_EXE}", "CORE_NOT_BUILT")
+sar.paths.SarError: core binary missing: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Core\bin\sar-core
+
+======================================================================
+FAIL: test_cli_without_mcp (__main__.TestCli.test_cli_without_mcp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 253, in test_cli_without_mcp
+    self.assertTrue(d["ok"])
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_binary_exists_and_describe (__main__.TestCoreGate.test_binary_exists_and_describe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 19, in test_binary_exists_and_describe
+    self.assertTrue(SAR_CORE_EXE.exists(), "build Core first with Tools/build_core.ps1")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : build Core first with Tools/build_core.ps1
+
+======================================================================
+FAIL: test_opencode_real_client_evidence (__main__.TestRegistryAndManifests.test_opencode_real_client_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SAR\Tests\test_sar_python.py", line 204, in test_opencode_real_client_evidence
+    self.assertTrue((ROOT / ev["raw_transcript"]).exists())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 21 tests in 1.068s
+
+FAILED (failures=3, errors=7)

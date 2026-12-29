@@ -1,0 +1,163 @@
+{
+  "status": "PASS",
+  "gate": "SPF-SAR-COMPATIBILITY-READONLY-AUDIT",
+  "classification": "AUDIT_ONLY_READ_ONLY_SAR",
+  "sar_modified": false,
+  "sar_git_observation": {
+    "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+    "head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+    "head_subject": "SAR-SPF-AUDIT-REMEDIATION-1: SPF-SAR-2.1 hardened boundary, strict parser, semantic ledger, D-01..D-14 closure evidence",
+    "worktree_dirty": false,
+    "dirty_status_lines": [],
+    "note": "Read-only observation; parallel SAR worktree changes are external and untouched."
+  },
+  "sar_assessment_file": {
+    "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime/Data/Knowledge/spf-sar-compatibility.json",
+    "present": true,
+    "verdict": "PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION",
+    "contract_match_claimed": false,
+    "spf_snapshot_pinned_commit": "2169cdc44c89dd0b88c5cf849ee80816cc571c1e",
+    "acceptance_status": {
+      "SPF_SAR_SCHEMA_MATCH": false,
+      "SPF_SAR_BEHAVIORAL_INVARIANTS_ALIGNED": true,
+      "MOCK_VERIFIED": true,
+      "NOT_RUNTIME_INTEGRATION": true,
+      "automatic_actuator": false,
+      "actuator_grant": "NONE_IN_THIS_GATE"
+    },
+    "mismatches": [
+      "locality object required by SPF schema is missing in SAR mock",
+      "cost status enum (SYNTHETIC_ESTIMATE/MEASURED_STANDALONE/MEASURED_UE/NOT_MEASURED/NOT_APPLICABLE) not represented in SAR SpfCostVector",
+      "SPF resourceCap array shape vs SAR scalar VRAM/cost fields",
+      "SPF validity_epoch object vs SAR uint64 generation/revision/validity epoch",
+      "decision enum vocabulary differs (ACCEPTED/RESERVED/APPLIED/RECONCILED/CANCELLED/EXPIRED/FAILED)",
+      "ACK/reconciliation lifecycle present in SAR mock but absent from SPF schema 1.0",
+      "cancellation/expiry lifecycle absent from SPF schema decision enum",
+      "protected_support dedicated block/counters/unsatisfied ids absent in SAR mock representation (behavior tested but shape partial)",
+      "SPF committed fixture fails SPF schema validation (NOT_MEASURED_UE not in enum; 2 errors)"
+    ],
+    "protected_support_invariant": {
+      "mandatory_never_rotated_for_fairness": true,
+      "aging_only_feasible_optional_preload": true,
+      "mandatory_over_cap_explicit_refused_or_unresolved": true,
+      "no_silent_release_or_budget_overshoot": true,
+      "spf_fixture_evidence": "Reference/SPF-2169cdc/SPF-SAR-INTERFACE.md + fixture protected_support (mandatory 20 <= cap 40 ADMITTED; protected_support_invariant REFUSED/MANDATORY_REQUIRED_OVER_HARD_CAP for 60>40)",
+      "sar_mock_evidence": "scenario-spf checks mandatory_not_cancelled, mandatory_conflict_explicit (UNRESOLVED_MANDATORY_SUPPORT_CONFLICT), fairness_mandatory_first_optional_aged, shrink_overcommitted_no_forced_dealloc, new_alloc_refused_while_overcommitted, peak_within_budget"
+    }
+  },
+  "spf_contract_read": {
+    "schema_path": "Integration/SAR/spf-sar-interface.schema.json",
+    "schema_sha256": "96e1148db033f2a3f96be3cff1b0f9236e251896dcdbb7a943320a9cec864b88",
+    "fixture_path": "Integration/SAR/spf-sar-interface.fixture.json",
+    "fixture_sha256": "7529b96f6d56f33cfe315bfa950b27fcf0740038c712e0562b6a3f85e3c2d831",
+    "cost_status_enum": [
+      "SYNTHETIC_ESTIMATE",
+      "MEASURED_STANDALONE",
+      "MEASURED_UE",
+      "NOT_MEASURED",
+      "NOT_APPLICABLE"
+    ],
+    "cost_objects_checked": 9,
+    "fixture_schema_cost_errors": [
+      {
+        "path": [
+          "physical_operations",
+          1,
+          "measured_cost",
+          "status"
+        ],
+        "value": "NOT_MEASURED_UE",
+        "message": "'NOT_MEASURED_UE' is not one of ['SYNTHETIC_ESTIMATE', 'MEASURED_STANDALONE', 'MEASURED_UE', 'NOT_MEASURED', 'NOT_APPLICABLE']"
+      },
+      {
+        "path": [
+          "safe_adaptation_options",
+          0,
+          "measured_cost",
+          "status"
+        ],
+        "value": "NOT_MEASURED_UE",
+        "message": "'NOT_MEASURED_UE' is not one of ['SYNTHETIC_ESTIMATE', 'MEASURED_STANDALONE', 'MEASURED_UE', 'NOT_MEASURED', 'NOT_APPLICABLE']"
+      }
+    ],
+    "fixture_basic_cost_status_valid": false,
+    "invariants": {
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "all_options_automatic_actuator_false": true,
+      "physical_caps_modified": false,
+      "protected_support_released": false,
+      "aging_policy": "OPTIONAL_PRELOAD_ONLY_NEVER_REQUIRED",
+      "mandatory_required_count": 20,
+      "hard_cap": 40
+    },
+    "invariant_checks": {
+      "actuator_none_in_this_gate": true,
+      "no_automatic_actuator": true,
+      "physical_caps_not_modified": true,
+      "protected_support_not_released": true,
+      "aging_optional_only": true,
+      "mandatory_stable_all_ticks": true,
+      "overcap_explicit_refused": true
+    }
+  },
+  "comparison_differences": [
+    "locality object required by SPF schema is missing in SAR mock",
+    "cost status enum (SYNTHETIC_ESTIMATE/MEASURED_STANDALONE/MEASURED_UE/NOT_MEASURED/NOT_APPLICABLE) not represented in SAR SpfCostVector",
+    "SPF resourceCap array shape vs SAR scalar VRAM/cost fields",
+    "SPF validity_epoch object vs SAR uint64 generation/revision/validity epoch",
+    "decision enum vocabulary differs (ACCEPTED/RESERVED/APPLIED/RECONCILED/CANCELLED/EXPIRED/FAILED)",
+    "ACK/reconciliation lifecycle present in SAR mock but absent from SPF schema 1.0",
+    "cancellation/expiry lifecycle absent from SPF schema decision enum",
+    "protected_support dedicated block/counters/unsatisfied ids absent in SAR mock representation (behavior tested but shape partial)",
+    "SPF committed fixture fails SPF schema validation (NOT_MEASURED_UE not in enum; 2 errors)",
+    "SPF fixture cost.status NOT_MEASURED_UE is outside SPF schema cost.status enum (2 objects); recorded for separate SPF fix gate."
+  ],
+  "findings": [
+    {
+      "id": "SAR-INTERFACE-FIXTURE-ENUM-DEFECT",
+      "status": "OPEN_RECORDED_PROPOSAL",
+      "observation": "SPF committed SAR fixture has 2 cost-status value(s) outside the committed schema enum (['SYNTHETIC_ESTIMATE', 'MEASURED_STANDALONE', 'MEASURED_UE', 'NOT_MEASURED', 'NOT_APPLICABLE']); schema/fixture were not changed in this gate.",
+      "errors": [
+        {
+          "path": [
+            "physical_operations",
+            1,
+            "measured_cost",
+            "status"
+          ],
+          "value": "NOT_MEASURED_UE",
+          "message": "'NOT_MEASURED_UE' is not one of ['SYNTHETIC_ESTIMATE', 'MEASURED_STANDALONE', 'MEASURED_UE', 'NOT_MEASURED', 'NOT_APPLICABLE']"
+        },
+        {
+          "path": [
+            "safe_adaptation_options",
+            0,
+            "measured_cost",
+            "status"
+          ],
+          "value": "NOT_MEASURED_UE",
+          "message": "'NOT_MEASURED_UE' is not one of ['SYNTHETIC_ESTIMATE', 'MEASURED_STANDALONE', 'MEASURED_UE', 'NOT_MEASURED', 'NOT_APPLICABLE']"
+        }
+      ],
+      "proposal_for_separate_spf_gate": "Fix SPF fixture/schema enum consistency (e.g. use NOT_MEASURED for measured_cost or extend schema deliberately) and add schema-validation test; SAR snapshot is read-only and unaffected."
+    }
+  ],
+  "known_issue_ids": [
+    "SAR-INTERFACE-FIXTURE-ENUM-DEFECT"
+  ],
+  "checks": {
+    "sar_head_observed": true,
+    "sar_read_only_not_modified": true,
+    "sar_assessment_observed": true,
+    "sar_does_not_claim_contract_match": true,
+    "actuator_none_in_this_gate": true,
+    "no_automatic_actuator": true,
+    "physical_caps_not_modified": true,
+    "protected_support_not_released": true,
+    "aging_optional_only": true,
+    "mandatory_stable_all_ticks": true,
+    "overcap_explicit_refused": true
+  },
+  "scope_note": "Read-only compatibility audit only. SAR repository was not modified; SPF schema/fixture were not changed in this gate. Mandatory support never rotated/released and explicit over-cap refusal invariant preserved.",
+  "generated_at_utc": "2026-12-16T12:08:07.074437+00:00"
+}

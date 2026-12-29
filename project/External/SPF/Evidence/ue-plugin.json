@@ -1,0 +1,182 @@
+{
+  "checked_at_utc": "2026-12-16T12:08:39.990257+00:00",
+  "level": "RUNTIME_VERIFIED",
+  "levels_legend": [
+    "SOURCE_CREATED",
+    "COMPILED",
+    "LOADED",
+    "RUNTIME_VERIFIED"
+  ],
+  "source_created": true,
+  "plugin_path": "Unreal/Plugins/SangiusPhysics/SangiusPhysics.uplugin",
+  "modules": [
+    "SangiusPhysicsRuntime",
+    "SangiusPhysicsEditor"
+  ],
+  "runtime_module_function": "read-only material catalog loader over canonical Data/Materials/materials.csv + subsystem/lookup Blueprint API",
+  "editor_module_function": "module skeleton only; Sangius Physics Lab UI not implemented",
+  "compiled": true,
+  "loaded": true,
+  "runtime_verified": true,
+  "thermal_solver_bridge": "IMPLEMENTED_RUNTIME_VERIFIED_NATIVE_THERMAL_BRIDGE",
+  "chaos_adapter": "NOT_IMPLEMENTED",
+  "automation_tests": "IMPLEMENTED_AND_PASSED (catalog parity + thermal bridge parity 23/23)",
+  "build_attempts": [
+    {
+      "timestamp": "2026-12-15T22:04:00+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 11,
+      "result": "EDITOR_OR_BUILD_RUNNING",
+      "observed_processes": [
+        "LiveCodingConsole:3008",
+        "UnrealEditor:14176"
+      ],
+      "action": "No conflicting UE build launched; no processes stopped or interfered with."
+    },
+    {
+      "timestamp": "2026-12-16T00:02:36+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 0,
+      "result": "BUILD_OK",
+      "log": "Evidence/logs/ue-build-20261216-000236.log",
+      "action": "UE processes free; built SangiusPhysicsTestEditor Development Win64 in 134.10s."
+    },
+    {
+      "timestamp": "2026-12-16T00:06:00+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 11,
+      "result": "EDITOR_OR_BUILD_RUNNING",
+      "observed_processes": [
+        "UnrealEditor-Cmd:17416"
+      ],
+      "action": "Transient external UE process observed; did not stop/interfere; retried after it exited."
+    },
+    {
+      "timestamp": "2026-12-16T00:06:34+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 0,
+      "result": "BUILD_OK",
+      "log": "Evidence/logs/ue-build-20261216-000634.log",
+      "action": "Rebuilt after adding catalog automation test source; 21.05s."
+    },
+    {
+      "timestamp": "2026-12-16T00:08:36+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 0,
+      "result": "BUILD_OK",
+      "log": "Evidence/logs/ue-build-20261216-000836.log",
+      "action": "Rebuilt after fixing test harness (removed invalid subsystem NewObject outer); 15.40s."
+    },
+    {
+      "timestamp": "2026-12-16T00:09:05+05:00",
+      "command": "UnrealEditor-Cmd.exe Unreal/SangiusPhysicsTest.uproject -ExecCmds=\"Automation RunTests SangiusPhysics.Catalog; Quit\" -unattended -nop4 -nosplash -nullrhi -NoSound -log -stdout -FullStdOutLogOutput",
+      "result_code": 0,
+      "result": "AUTOMATION_SUCCESS",
+      "log": "Evidence/logs/ue-automation-20261216-000905.log",
+      "action": "SangiusPhysics.Catalog.CanonicalCsvParity Result={Success}; modules loaded/started; catalog loaded 5286 rows; exit code 0. Earlier automation attempt 20261216-000714 failed only because test harness constructed GameInstance subsystem without GameInstance outer; test fixed and rerun passed."
+    },
+    {
+      "timestamp": "2026-12-16T00:10:38+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 0,
+      "result": "BUILD_OK",
+      "log": "Evidence/logs/ue-build-20261216-001038.log",
+      "action": "Rebuilt after adding explicit catalog-rows log line to automation test; 6.71s."
+    },
+    {
+      "timestamp": "2026-12-16T00:11:09+05:00",
+      "command": "UnrealEditor-Cmd.exe Unreal/SangiusPhysicsTest.uproject -ExecCmds=\"Automation RunTests SangiusPhysics.Catalog; Quit\" -unattended -nop4 -nosplash -nullrhi -NoSound -log -stdout -FullStdOutLogOutput",
+      "result_code": 0,
+      "result": "AUTOMATION_SUCCESS",
+      "log": "Evidence/logs/ue-automation-20261216-001109.log",
+      "action": "SangiusPhysics.Catalog.CanonicalCsvParity Result={Success}; modules loaded/started; logged catalog rows=5286 from canonical CSV; exit code 0."
+    },
+    {
+      "timestamp": "2026-12-16T01:02:02+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 1,
+      "result": "BUILD_FAILED",
+      "log": "Evidence/logs/ue-build-20261216-010202.log",
+      "action": "First staged Core compile failed: UE macro SMALL_NUMBER collided with canonical spf::SMALL_NUMBER in ThermalMaterial.h. Fixed by renaming canonical Core constant to SPF_SMALL_NUMBER (no formula change), resynced staged bytes."
+    },
+    {
+      "timestamp": "2026-12-16T01:04:29+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 0,
+      "result": "BUILD_OK",
+      "log": "Evidence/logs/ue-build-20261216-010429.log",
+      "action": "Staged Core thermal sources compiled by UBT and linked into SangiusPhysicsRuntime; 8.65s incremental."
+    },
+    {
+      "timestamp": "2026-12-16T01:06:10+05:00",
+      "command": "UnrealEditor-Cmd.exe ... Automation RunTests SangiusPhysics",
+      "result_code": -1,
+      "result": "AUTOMATION_FAILED",
+      "log": "Evidence/logs/ue-automation-20261216-010610.log",
+      "action": "22/23 thermal parity cases passed; water_roundtrip failed due test harness reusing a bridge mutated by RestoreAndApply. Fixed test harness to use independent restore bridge."
+    },
+    {
+      "timestamp": "2026-12-16T01:07:27+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 0,
+      "result": "BUILD_OK",
+      "log": "Evidence/logs/ue-build-20261216-010727.log",
+      "action": "Rebuilt after automation harness isolation fix; 8.59s."
+    },
+    {
+      "timestamp": "2026-12-16T01:08:26+05:00",
+      "command": "UnrealEditor-Cmd.exe ... Automation RunTests SangiusPhysics",
+      "result_code": 0,
+      "result": "AUTOMATION_SUCCESS",
+      "log": "Evidence/logs/ue-automation-20261216-010826.log",
+      "action": "Both SangiusPhysics.Catalog.CanonicalCsvParity and SangiusPhysics.ThermalBridge.Parity passed; 23/23 thermal cases; exit code 0; native parity elapsed 1553.588 ms."
+    },
+    {
+      "timestamp": "2026-12-16T01:17:00+05:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/build_ue_plugin.ps1",
+      "result_code": 11,
+      "result": "EDITOR_OR_BUILD_RUNNING",
+      "observed_processes": [
+        "LiveCodingConsole:5948",
+        "UnrealEditor:3588"
+      ],
+      "action": "External UE editor/LiveCoding became active during final doc/log cleanup attempt; stopped without interfering. Post-build textual/log edits were reverted so canonical/staged/plugin source hashes correspond to the already verified build/automation log."
+    }
+  ],
+  "compiled_artifacts": {
+    "runtime_dll_present": true,
+    "editor_dll_present": true,
+    "runtime_dll_path": "Unreal/Plugins/SangiusPhysics/Binaries/Win64/UnrealEditor-SangiusPhysicsRuntime.dll",
+    "editor_dll_path": "Unreal/Plugins/SangiusPhysics/Binaries/Win64/UnrealEditor-SangiusPhysicsEditor.dll"
+  },
+  "runtime_evidence": {
+    "automation_path": "Evidence/ue-automation.json",
+    "thermal_bridge_parity_path": "Evidence/thermal-bridge-ue.json",
+    "test_name": "SangiusPhysics.Catalog.CanonicalCsvParity; SangiusPhysics.ThermalBridge.Parity",
+    "result": "Success (2 tests)",
+    "exit_code": 0,
+    "log_path": "Evidence/logs/ue-automation-20261216-010826.log",
+    "checks": {
+      "runtime_module_dll_loaded": true,
+      "editor_module_dll_loaded": true,
+      "runtime_module_started_logged": true,
+      "editor_module_started_logged": true,
+      "catalog_test_success": true,
+      "thermal_bridge_test_success": true,
+      "thermal_parity_23_of_23": true,
+      "exit_code_zero": true,
+      "catalog_rows_5286_logged_in_ue": true,
+      "source_commit_logged": true,
+      "automation_test_success": true,
+      "automation_exit_code_zero": true
+    },
+    "thermal_bridge": {
+      "status": "PASS",
+      "case_count": 23,
+      "passed": 23,
+      "elapsed_ms": 1553.588,
+      "source_staging_entries": 7
+    }
+  },
+  "summary": "RUNTIME_VERIFIED in isolated SangiusPhysicsTest project: compiled plugin DLLs, UE editor/commandlet loaded both modules, catalog parity passed (5286 rows) and native canonical thermal bridge automation SangiusPhysics.ThermalBridge.Parity passed 23/23 parity scenarios; direct native API only, no Chaos/SPH/fields bridge, no packaged runtime, no editor panel"
+}

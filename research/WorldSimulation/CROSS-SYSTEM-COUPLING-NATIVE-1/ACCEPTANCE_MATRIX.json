@@ -1,0 +1,101 @@
+{
+  "final_verdict_flags": {
+    "BUILD": "NOT_RUN",
+    "CPU_EXPERIMENT_VERIFIED_SCOPED": "PASS for harness E01-E16 only",
+    "GPU_NOT_MEASURED": true,
+    "INDEPENDENT_REVIEW_PENDING": true,
+    "NATIVE_SOURCE_CANDIDATE_UNVERIFIED": "src/cpp",
+    "PASS_STATIC": "manifest/lf/python syntax pass",
+    "PRODUCTION_ACCEPTANCE": false,
+    "RUNTIME_NOT_RUN": true,
+    "SOURCE_VERIFIED": "static package/source map only",
+    "TEST_EXECUTION_CPP": "NOT_RUN",
+    "UE_NOT_RUN": true
+  },
+  "gates": {
+    "A_PREFLIGHT_AND_INPUT_FREEZE": {
+      "evidence": [
+        "worktree Game-CrossSystemCouplingNative-1",
+        "branch terralab/cross-system-coupling-native-1 from 7abb51be6d543091abc9835c6a63f0f2b225ccae",
+        "ancestry edf378e7 verified",
+        "INPUT_LOCK.json all 16 candidate commits + manifests verified",
+        "no UE/UBT/Editor/cook/*.cpp compile run"
+      ],
+      "status": "PASS_STATIC"
+    },
+    "B_OWNERSHIP_AND_COLLISIONS": {
+      "evidence": [
+        "OWNERSHIP_MATRIX.json",
+        "COLLISION_MATRIX.json",
+        "FILE_OWNERSHIP.md",
+        "duplicate detection/reuse-adapter-replace-defer decisions recorded"
+      ],
+      "status": "PASS_STATIC"
+    },
+    "C_SPEC_FREEZE": {
+      "evidence": [
+        "SPEC.md",
+        "SPEC.json",
+        "CHANGELOG.md",
+        "UNIT_CONTRACT.md",
+        "tolerances frozen; no threshold weakened"
+      ],
+      "status": "PASS_STATIC"
+    },
+    "D_NATIVE_SOURCE": {
+      "evidence": [
+        "src/cpp/CrossSystemTypes.h",
+        "CrossSystemLedger.h",
+        "CrossSystemTransaction.h",
+        "CrossSystemClock.h",
+        "CrossSystemFields.h",
+        "CrossSystemAdapters.h/.cpp",
+        "CrossSystemNativeTests.cpp",
+        "default OFF; no production files edited; compile NOT_RUN"
+      ],
+      "status": "NATIVE_SOURCE_CANDIDATE_UNVERIFIED"
+    },
+    "E_CPU_EXPERIMENTS": {
+      "evidence": [
+        "raw/all_results.json status=PASS scenarios=16",
+        "raw/mutations_results.json killed=16/16",
+        "raw/E01.json..raw/E16.json",
+        "scripts/run_all.py",
+        "scripts/run_mutations.py"
+      ],
+      "not_run": [
+        "E05 hydro DFSPH",
+        "E06 hydro pressure/reflection",
+        "E11 continuous fields",
+        "E16 UE gameplay/PIE"
+      ],
+      "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+    },
+    "F_INTEGRATION_DAG_PERF": {
+      "evidence": [
+        "INTEGRATION_DAG.json",
+        "PERFORMANCE.md",
+        "MEMORY_BUDGET.json",
+        "Python proxy timings measured as wall clock only, not UE timings"
+      ],
+      "status": "PASS_STATIC_ESTIMATES_ONLY"
+    },
+    "G_QWEN_CODEX_HANDOFF": {
+      "evidence": [
+        "QWEN_AUDIT_BRIEF.md",
+        "CODEX_HANDOFF.md",
+        "independent Qwen review PENDING"
+      ],
+      "status": "PASS_STATIC"
+    },
+    "H_PACKAGE_AND_MANIFEST": {
+      "evidence": [
+        "manifest.json raw SHA256 + git blob SHA1 LF-only self-excluded",
+        "scripts/verify_manifest.py"
+      ],
+      "status": "PASS_STATIC"
+    }
+  },
+  "schema": "cross-system-coupling-native-1.acceptance-matrix.v1",
+  "verdict": "PARTIAL"
+}

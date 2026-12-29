@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sangius.local/contracts/sar-am-telemetry-budget.v1.schema.json",
+  "title": "SAR-AM read-only telemetry and budget proposal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "provider", "authority", "epoch", "telemetry"],
+  "properties": {
+    "contract_version": {"const": "sar-am-telemetry-budget.v1"},
+    "provider": {"const": "AM_WATER"},
+    "authority": {
+      "type": "object", "additionalProperties": false,
+      "required": ["physical_authority", "budget_authority", "automatic_actuator", "actuator_grant"],
+      "properties": {
+        "physical_authority": {"const": "AM_SPF"},
+        "budget_authority": {"const": "SAR"},
+        "automatic_actuator": {"const": false},
+        "actuator_grant": {"const": "NONE_IN_THIS_GATE"}
+      }
+    },
+    "epoch": {
+      "type": "object", "additionalProperties": false,
+      "required": ["epoch", "generation", "state_revision", "material_revision", "solver_revision"],
+      "properties": {
+        "epoch": {"type": "integer", "minimum": 0},
+        "generation": {"type": "integer", "minimum": 0},
+        "state_revision": {"type": "integer", "minimum": 0},
+        "material_revision": {"type": "string", "minLength": 1},
+        "solver_revision": {"type": "string", "minLength": 1}
+      }
+    },
+    "telemetry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cfl_state", "caps", "governor", "counters", "resource_vector"],
+      "properties": {
+        "cfl_state": {
+          "type": "object", "additionalProperties": false,
+          "required": ["safety_factor", "acoustic_coeff", "advective_coeff", "viscous_coeff",
+                       "accel_coeff", "max_substeps", "max_pair_visits", "read_only"],
+          "properties": {
+            "safety_factor": {"type": "number", "exclusiveMinimum": 0},
+            "acoustic_coeff": {"type": "number", "exclusiveMinimum": 0},
+            "advective_coeff": {"type": "number", "exclusiveMinimum": 0},
+            "viscous_coeff": {"type": "number", "exclusiveMinimum": 0},
+            "accel_coeff": {"type": "number", "exclusiveMinimum": 0},
+            "max_substeps": {"type": "integer", "minimum": 1},
+            "max_pair_visits": {"type": "integer", "minimum": 0},
+            "read_only": {"const": true}
+          }
+        },
+        "caps": {
+          "type": "object", "additionalProperties": false,
+          "required": ["active_cap_local", "active_cap_global", "hard_particle_limit", "read_only_physical_cap"],
+          "properties": {
+            "active_cap_local": {"type": "integer", "minimum": 1},
+            "active_cap_global": {"type": "integer", "minimum": 1},
+            "hard_particle_limit": {"type": "integer", "minimum": 1},
+            "read_only_physical_cap": {"const": true}
+          }
+        },
+        "governor": {
+          "type": "object", "additionalProperties": false,
+          "required": ["frame_budget_ms", "calm_p95_ms", "levels", "cap_scales", "eval_interval_s"],
+          "properties": {
+            "frame_budget_ms": {"type": "number", "exclusiveMinimum": 0},
+            "calm_p95_ms": {"type": "number", "exclusiveMinimum": 0},
+            "levels": {"type": "integer", "minimum": 1},
+            "cap_scales": {"type": "array", "minItems": 1, "items": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}},
+            "eval_interval_s": {"type": "number", "exclusiveMinimum": 0}
+          }
+        },
+        "counters": {
+          "type": "object", "additionalProperties": false,
+          "required": ["grains", "substeps", "pair_visits", "cfl_refusals", "work_exhausted"],
+          "properties": {
+            "grains": {"type": "integer", "minimum": 0},
+            "substeps": {"type": "integer", "minimum": 0},
+            "pair_visits": {"type": "integer", "minimum": 0},
+            "cfl_refusals": {"type": "integer", "minimum": 0},
+            "work_exhausted": {"type": "integer", "minimum": 0}
+          }
+        },
+        "resource_vector": {
+          "type": "array", "maxItems": 32,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["kind", "unit", "status", "environment", "value", "confidence", "sample_age_s"],
+            "properties": {
+              "kind": {"enum": ["CPU_TIME", "GPU_TIME", "MEMORY", "IO", "WORK_UNITS"]},
+              "unit": {"type": "string", "minLength": 1, "maxLength": 16},
+              "status": {"enum": ["SYNTHETIC_ESTIMATE", "MEASURED_STANDALONE", "MEASURED_UE", "NOT_MEASURED", "NOT_APPLICABLE"]},
+              "environment": {"enum": ["UNKNOWN", "STANDALONE", "UE_RUNTIME", "REFERENCE"]},
+              "value": {"type": ["number", "null"]},
+              "confidence": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+              "sample_age_s": {"type": ["number", "null"], "minimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "proposal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["proposal_id", "epoch", "locality", "requested_level", "soft_target",
+                   "cfl_override", "physical_caps_modified", "protected_support_released",
+                   "automatic_actuator", "actuator_grant", "decision"],
+      "properties": {
+        "proposal_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "epoch": {"$ref": "#/properties/epoch"},
+        "locality": {
+          "type": "object", "additionalProperties": false,
+          "required": ["world_id", "zone_id", "body_id"],
+          "properties": {
+            "world_id": {"type": "string", "minLength": 1},
+            "zone_id": {"type": "string", "minLength": 1},
+            "body_id": {"type": "string", "minLength": 1}
+          }
+        },
+        "requested_level": {"type": "integer", "minimum": 0, "maximum": 3},
+        "soft_target": {
+          "type": "object", "additionalProperties": false,
+          "required": ["kind", "unit", "value_mb", "is_hard_limit"],
+          "properties": {
+            "kind": {"const": "MEMORY"},
+            "unit": {"const": "MB"},
+            "value_mb": {"type": "number", "minimum": 0},
+            "is_hard_limit": {"const": false}
+          }
+        },
+        "cfl_override": {"const": false},
+        "physical_caps_modified": {"const": false},
+        "protected_support_released": {"const": false},
+        "automatic_actuator": {"const": false},
+        "actuator_grant": {"const": "NONE_IN_THIS_GATE"},
+        "decision": {"enum": ["REQUESTED", "ACCEPTED", "REFUSED", "PENDING", "UNRESOLVED"]}
+      }
+    }
+  }
+}

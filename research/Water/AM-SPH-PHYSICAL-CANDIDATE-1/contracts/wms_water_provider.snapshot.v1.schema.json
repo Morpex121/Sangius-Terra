@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sangius.local/contracts/wms-water-provider.v1.schema.json",
+  "title": "WMS Water Provider Snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "provider",
+    "identity",
+    "state_revision",
+    "provider_fence",
+    "quiescence",
+    "material_profile",
+    "volume",
+    "active_particles",
+    "frozen_cells",
+    "ledger",
+    "conservation"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "wms-water-provider.v1"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "version"
+      ],
+      "properties": {
+        "type": {
+          "const": "GAME_WATER_BODY_ZONE"
+        },
+        "version": {
+          "const": "1.0"
+        }
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity_namespace",
+        "world_id",
+        "zone_id",
+        "body_id"
+      ],
+      "properties": {
+        "identity_namespace": {
+          "const": "TERRALAB/WATER_BODY"
+        },
+        "world_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+        },
+        "zone_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+        },
+        "body_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+        }
+      }
+    },
+    "state_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "provider_fence": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "quiescence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "is_quiescent",
+        "fixed_step_generation",
+        "active_patch",
+        "pending_coarsen"
+      ],
+      "properties": {
+        "is_quiescent": {
+          "type": "boolean"
+        },
+        "fixed_step_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active_patch": {
+          "type": "boolean"
+        },
+        "pending_coarsen": {
+          "type": "boolean"
+        }
+      }
+    },
+    "material_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "fingerprint_sha256"
+      ],
+      "properties": {
+        "version": {
+          "enum": [
+            "water.catalog_v1",
+            "water.legacy_make_v1"
+          ]
+        },
+        "fingerprint_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "volume": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bounds_cm_min",
+        "bounds_cm_max",
+        "mass_kg",
+        "density_kg_m3",
+        "surface_z_cm",
+        "temperature_K",
+        "bWellMixed",
+        "bFrozen"
+      ],
+      "properties": {
+        "bounds_cm_min": {
+          "$ref": "#/$defs/vec3"
+        },
+        "bounds_cm_max": {
+          "$ref": "#/$defs/vec3"
+        },
+        "mass_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "density_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "surface_z_cm": {
+          "type": "number"
+        },
+        "temperature_K": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bWellMixed": {
+          "type": "boolean"
+        },
+        "bFrozen": {
+          "type": "boolean"
+        }
+      }
+    },
+    "active_particles": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "$ref": "#/$defs/particle"
+      }
+    },
+    "frozen_cells": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "$ref": "#/$defs/particle"
+      }
+    },
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sleep_entries",
+        "wake_entries",
+        "merge_entries",
+        "split_entries",
+        "latent_enthalpy_J",
+        "unfinished_operations"
+      ],
+      "properties": {
+        "sleep_entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "wake_entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "merge_entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "split_entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "latent_enthalpy_J": {
+          "type": "number"
+        },
+        "unfinished_operations": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "status"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "SLEEP",
+                  "WAKE",
+                  "MERGE",
+                  "SPLIT",
+                  "COARSEN",
+                  "PHASE"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "PENDING",
+                  "UNRESOLVED",
+                  "REFUSED",
+                  "CANCELLED"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "conservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_mass_kg",
+        "frozen_subset_mass_kg",
+        "latent_enthalpy_J"
+      ],
+      "properties": {
+        "total_mass_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "frozen_subset_mass_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "latent_enthalpy_J": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    },
+    "particle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "pos_cm",
+        "vel_cm_s",
+        "mass_kg",
+        "radius_cm",
+        "density_kg_m3",
+        "pressure_Pa",
+        "temperature_K",
+        "tier"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "pos_cm": {
+          "$ref": "#/$defs/vec3"
+        },
+        "vel_cm_s": {
+          "$ref": "#/$defs/vec3"
+        },
+        "mass_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "radius_cm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "density_kg_m3": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pressure_Pa": {
+          "type": "number"
+        },
+        "temperature_K": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      }
+    }
+  }
+}

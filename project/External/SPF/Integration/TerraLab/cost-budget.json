@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-INTEGRATION-READINESS-1",
+  "advisory_only": true,
+  "sar_schema_change": false,
+  "sar_schema_match": false,
+  "sar_migration": "PARTIAL",
+  "new_spf_pin": null,
+  "sar_2_1_pin": "433341086bc3736dafd903958c085bda9c60a774",
+  "actuator_grant": "NONE_IN_THIS_GATE",
+  "automatic_actuator": false,
+  "ue_speedup": "NOT_MEASURED",
+  "no_distance_only_culling": true,
+  "no_dropping_stored_energy": true,
+  "no_unbounded_exactly_once_claim": true,
+  "target_context_only": {
+    "laptop": "RTX 3060 6GB / i5 10th gen / 32GB context only; not a measured UE FPS guarantee",
+    "ue_fps_guarantee": false
+  },
+  "budget_metadata_fields_proposed_advisory": {
+    "spf_model_id": "string e.g. coupled_e2_slider, rlc_state, magnetic_play_memory, conduction_graph_const_c",
+    "spf_state_id": "string <=128 safe id",
+    "spf_revision": "integer >=1",
+    "operation_class": "coupled_step | rlc_step | magnetic_step | conduction_step | snapshot_serialize | snapshot_restore | refusal",
+    "measured_metric_source": "raw wall ms p50/p95/p99/max from Evidence paths with warmup=5 repeats=30 single-thread MSVC 1951 Release",
+    "memory_metric_label": "Windows working/peak set bytes; allocation_counter NOT_MEASURED_STDLIB",
+    "advisory_estimate_only": true,
+    "actuator_effect": false,
+    "stored_energy_dropped": false,
+    "distance_only_culled": false,
+    "refusal_or_defer_reason": "typed SPF refusal/defer code if operation cannot run within declared budget"
+  },
+  "operations": [
+    {
+      "model_id": "coupled_e2_slider",
+      "operation": "step",
+      "algorithm": "RK4 conservative substeps + existing Copper thermal sink staging",
+      "idle_eligibility": "No coupling/step-free claim for active discharge; no-op only when prepared candidate has no state change or replay of journaled identical request (replay returns cached result without thermal apply)",
+      "analytical_decay": "None for coupled active step (numerical RK4); no time-skipping stored energy; no silent decay or energy drop",
+      "wake_conditions": ["new request_id with truthful payload", "not a journaled replay", "inductor/source/thermal state changed", "expected_revision matches if supplied"],
+      "event_boundaries": ["request duration [1e-9,0.05] s", "internal conservative stability substeps <=1000", "refusal atomic at constraint boundary with admissible_interval_s"],
+      "energy_preservation": "closed local ledger residual <=1e-5+1e-6*scale, compensation_J=0, terminal work not double counted; stored energy never dropped",
+      "mandatory_support": ["finite discharge-only source bounds/invariants", "external prescribed field closed coupling REFUSED", "recharge/regeneration refused", "thermal valid range refusal rollback"],
+      "budget_refusal_policy": "REFUSED_DT_STABILITY_BUDGET / REFUSED_NUMERIC_DOMAIN / REFUSED_THERMAL_SINK_FAILURE / SOURCE_* refusals; no partial publication",
+      "measured_reference": {"evidence": "Evidence/spf-integration-readiness-consumer-benchmark-raw.json", "cases": "coupled_seq_steps_1/10/100/1000 (Gate C public consumer bench) and Evidence/spf-coupled-native-state-transactions-benchmark-raw.json coupled_step_1/10/100/1000 loops (Gate B, includes per-loop session init); see PERFORMANCE.md", "caveat": "Do not treat any workload as guaranteed to fit a frame; snapshot/init and thermal sink cost included depending on harness"}
+    },
+    {
+      "model_id": "rlc_state",
+      "operation": "step",
+      "algorithm": "Gate A exact RC/RL analytic or RLC 2x2/4x4 monomial matrix exponential; underdamped/critical costly",
+      "idle_eligibility": "Zero residual current/voltage/charge steady state with zero source voltage and no pending change may be no-op (RLC Gate A explicit idle fixture); active oscillation/underdamped/critical not idle",
+      "analytical_decay": "RC/RL closed-form analytic per event-free subsegment; RLC exact matrix exponential; no approximate truncation of stored energy",
+      "wake_conditions": ["new request_id", "source/state/event boundary change", "nonzero current/voltage/charge or source voltage"],
+      "event_boundaries": ["request duration [1e-9,0.05] s", "Gate A kernel supports piecewise-constant voltage event splits in stateless protocol; transaction wrapper constant source/topology only"],
+      "energy_preservation": "kernel residual tolerance compensation 0; Q_coil staged once to Copper sink; no silent clamp",
+      "mandatory_support": ["bounded RC/RL/RLC fixture constants", "no arbitrary switching/MNA in wrapper", "refuse invalid topology/params"],
+      "budget_refusal_policy": "typed REFUSED_* no partial publication; expensive underdamped/critical workloads must be budgeted/deferred by caller, not approximated",
+      "costly_workloads": "RLC underdamped/critical matrix exponential per subsegment; measured native p50 100.14 ms for 1000 underdamped active circuits vs RC 2.09 ms for 1000; finite-storage critical RLC 29.63 ms for 1000 vs resistor 1.10 ms; see PERFORMANCE.md",
+      "safe_domain_note": "E1 scalar unforced safe domain R*dt/L<=2 preserved; defaults unchanged; no claim all workloads fit frame"
+    },
+    {
+      "model_id": "magnetic_play_memory",
+      "operation": "step",
+      "algorithm": "Passive Prandtl-Ishlinskii play implicit monotone solve, <=32 elements, <=256 history knots; incremental dissipation to Copper sink",
+      "idle_eligibility": "No claim of general idle skip; unchanged field/play state still evaluates bounded kernel; replay journal entry no-op",
+      "analytical_decay": "None (rate-independent hysteresis memory); history never silently discarded; >256 history refused REFUSED_BUDGET_EXCEEDED",
+      "wake_conditions": ["new request_id", "field step changes hysteresis history/play states or dissipation"],
+      "event_boundaries": ["field step finite; timestamp increments by 1 per accepted step in transaction wrapper; no implicit actuator"],
+      "energy_preservation": "hysteresis stored/demag/dissipation ledger in kernel compensation 0; Qdiss delta staged once; no silent compensation",
+      "mandatory_support": ["explicit fixture parameters/N/volume/temperature range", "catalog magnetic parameters refused", "cut/representation magnetic state transfer refused"],
+      "budget_refusal_policy": "REFUSED_BUDGET_EXCEEDED history bound, REFUSED_NUMERIC_DOMAIN/solver refusals; no partial publication"
+    },
+    {
+      "model_id": "conduction_graph_const_c",
+      "operation": "step",
+      "algorithm": "explicit conservative substeps O(edges+cells); uniform equilibrium no-op; constant-C only native transaction",
+      "idle_eligibility": "Exact equilibrium (all connected/active cell temperatures equal and no flux/BC change) is an exact no-op substep; active nonuniform conduction always evaluated; no distance-only culling",
+      "analytical_decay": "None / explicit integration; no dropping stored internal energy; no hidden cooling to sink",
+      "wake_conditions": ["new request_id", "temperature difference/nonzero G/BC change", "snapshot restore with active nonuniform state"],
+      "event_boundaries": ["duration [1e-9,1e6] s wrapper; automatic conservative substeps via 0.5*min(C/S) with budgets; refusal on budget exceed"],
+      "energy_preservation": "total internal energy conserved for closed graph; external reservoir separately ledgered; residual tolerance; no silent energy compensation",
+      "mandatory_support": ["constant-C graph; 1D slab/small orthogonal 2D/declared graph kernel bounds cells<=100000 edges<=500000", "native transaction cells<=10000 edges<=10000", "verified-material native stateful conduction NOT_CLAIMED"],
+      "budget_refusal_policy": "REFUSED_DT_STABILITY_BUDGET / budget/substep refusal before partial publication; native transaction snapshot <=65536 bytes",
+      "measured_reference": {"evidence": "Evidence/spf-integration-readiness-consumer-benchmark-raw.json", "cases": "conduction_chain_cells_1/10/100/1000/10000, conduction_snapshot_roundtrip_1/10/100/1000"}
+    },
+    {
+      "model_id": "stateful_journal_snapshot",
+      "operation": "journal/snapshot",
+      "algorithm": "bounded in-memory journal <=256 FIFO eviction; canonical compact JSON snapshot <=65536 bytes",
+      "idle_eligibility": "Replay of identical payload within journal window returns cached result with zero thermal apply/state change; not restored across snapshot restart",
+      "analytical_decay": "None",
+      "wake_conditions": ["new request_id", "conflict/stale/refusal"],
+      "event_boundaries": ["journal_max_entries in [1,256]; eviction oldest deterministic; snapshot size bound 65536 bytes; unknown schema/migration refused"],
+      "energy_preservation": "Replay never double-applies heat; snapshot stores cumulative thermal heat and physical state; refuses corrupt/oversized/NaN unchanged; no silent energy compensation",
+      "mandatory_support": ["WMS owns durable persistence; SPF snapshot is physical state payload only", "no unbounded exactly-once; snapshots don't restore full journal"],
+      "budget_refusal_policy": "REFUSED_BUDGET_EXCEEDED / REFUSED_SNAPSHOT_INVALID atomic unchanged; WMS coordinator must own durable idempotency across restart/eviction"
+    }
+  ]
+}

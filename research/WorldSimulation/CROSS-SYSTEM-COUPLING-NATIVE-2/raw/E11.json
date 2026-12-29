@@ -1,0 +1,144 @@
+{
+  "checks": [
+    {
+      "detail": [
+        8.0,
+        3.0,
+        2.0
+      ],
+      "name": "position_transform",
+      "ok": true
+    },
+    {
+      "detail": [
+        0.9999999999999999,
+        2.0,
+        3.0
+      ],
+      "name": "inverse_mapping",
+      "ok": true
+    },
+    {
+      "detail": [
+        6.123233995736766e-17,
+        1.0,
+        0.0
+      ],
+      "name": "vector_rotation",
+      "ok": true
+    },
+    {
+      "detail": [
+        [
+          3.0,
+          -1.0,
+          -0.5
+        ],
+        [
+          -1.0,
+          2.0,
+          3.061616997868383e-17
+        ],
+        [
+          -0.5,
+          3.061616997868383e-17,
+          4.0
+        ]
+      ],
+      "name": "tensor_transform",
+      "ok": true
+    },
+    {
+      "detail": 1,
+      "name": "crossing_once",
+      "ok": true
+    },
+    {
+      "detail": [
+        6.123233995736766e-17,
+        1.0,
+        0.0
+      ],
+      "name": "no_duplicate_materialization",
+      "ok": true
+    },
+    {
+      "detail": [
+        6.123233995736766e-16,
+        10.0,
+        0.0
+      ],
+      "name": "mass_energy_impulse_ledger",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "stale_topology_rejected",
+      "ok": true
+    }
+  ],
+  "id": "E11",
+  "inputs": {},
+  "mutations_observed": [],
+  "name": "Portal transform, crossing exactly once, inverse, stale topology",
+  "oracle": {
+    "crossing": "single CCD event with cooldown; inverse restores",
+    "position": "M p + t",
+    "tensor": "M T M^T",
+    "vector": "M v"
+  },
+  "outputs": {
+    "continuous_field_transfer": "NOT_RUN",
+    "crossing": {
+      "events": [
+        {
+          "kind": "transfer",
+          "pos": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "step": 0
+        }
+      ],
+      "final_pos": [
+        6.123233995736766e-17,
+        1.0,
+        0.0
+      ],
+      "final_vel": [
+        6.123233995736766e-16,
+        10.0,
+        0.0
+      ],
+      "positions": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          6.123233995736766e-17,
+          1.0,
+          0.0
+        ]
+      ],
+      "transferred": 1
+    },
+    "inverse": [
+      0.9999999999999999,
+      2.0,
+      3.0
+    ],
+    "mapped": [
+      8.0,
+      3.0,
+      2.0
+    ],
+    "note": "portal field transfer requires boundary contract; not simulated"
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:portal_crossing",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

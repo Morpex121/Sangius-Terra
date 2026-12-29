@@ -1,0 +1,144 @@
+{
+  "schema": "matter.separation.blockers.v1",
+  "task": "MATTER-SEPARATION-AND-BIOMECHANICS-RD-1",
+  "baseline_commit": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "blockers": [
+    {
+      "id": "B01-E3-FRACTURE-OBJECTIVITY",
+      "severity": "high",
+      "status": "OPEN_FAIL",
+      "title": "E3 objective fracture energy / resolution independence not achieved",
+      "evidence": [
+        "Game/docs/STRUCTURAL-REFERENCE-RD-1/REPORT.md (commit 61db3d35afb327d8b1f58fd684670a540488e424): E3 FAIL, solver_limit_reached, partial cracks",
+        "Game/docs/STRUCTURAL-MATTER-RD-2/REPORT.md (commit cd4ef79000e6faf0c218873d0d374866a318cf06): Gate B FAIL",
+        "Game/docs/STRUCTURAL-MATTER-RD-3/REPORT.md (commit 51b708d01fa02fc25f1c6ddbb5b1da6b23342b49): Gate B FAIL (PF-FEM spread 20.7%, peak -48..52%; SB-PD spread 29.4%)",
+        "raw/F06.json: F06 FAIL, G_f_nom=[330000,369230.77,347368.42] vs Gc=300000, spread=0.11245, max_dev=0.23077, through_crack_all=false, no_solver_limit=false, E3_OPEN_BLOCKER=true"
+      ],
+      "detail": "Do not close by partial crack, post-hoc actual-area normalization, or solver_limit_reached. Stable post-peak path not established in scoped lattice analogue."
+    },
+    {
+      "id": "B02-HIGH04-DYNAMIC-PD-LEDGER",
+      "severity": "high",
+      "status": "OPEN_UNVERIFIED",
+      "title": "HIGH-04 dynamic state-based PD velocity ledger not transferred/closed",
+      "evidence": [
+        "Game/docs/STRUCTURAL-MATTER-NATIVE-1/REPORT.md (commit 6f23e8ea053966f849fe56a5455922e5de360998): HIGH-04 full 30000-step RD-2 state-based velocity ledger not ported as separate kinetic kernel; only helpers/normalization in NB/E4",
+        "Game/docs/STRUCTURAL-MATTER-NATIVE-1/OPEN_BLOCKERS.json"
+      ],
+      "detail": "Native candidate BUILD=NOT_RUN; do not treat helper classification as closure of HIGH-04."
+    },
+    {
+      "id": "B03-NATIVE-CANDIDATES-UNVERIFIED",
+      "severity": "high",
+      "status": "NATIVE_SOURCE_CANDIDATE_UNVERIFIED",
+      "title": "Five Native task branches are source-only and uncompiled",
+      "evidence": [
+        "terralab/structural-matter-native-1 @ 6f23e8ea053966f849fe56a5455922e5de360998 REPORT: BUILD=NOT_RUN, TEST_EXECUTION=NOT_RUN",
+        "terralab/character-physics-native-1 @ 5d6dea12112d840958645c4a3f20b6a023241b51 REPORT",
+        "terralab/matter-interaction-native-1 @ e781300f8fdd00273754effaecbd5ed22f3efcef REPORT",
+        "terralab/am-numerical-core-native-1 @ 72763a869ccb2e389324a36182cabd0811cfb9cf REPORT",
+        "terralab/world-simulation-native-1 @ acce73593d514351014e3eaf91b3cd29ee588485 REPORT"
+      ],
+      "detail": "No compiler/UBT/UHT/Editor/Monolith/GPU/C++ tests were run in this task or their tasks. Possible compile/link/unity issues unknown."
+    },
+    {
+      "id": "B04-GEOMETRY-GENERALITY",
+      "severity": "high",
+      "status": "OPEN_SCOPED",
+      "title": "Arbitrary non-convex / self-intersecting / volumetric topology unsupported",
+      "evidence": [
+        "Game/Source/Game/Runes/SliceRouter.cpp:85-182 (largest convex/box hull only)",
+        "Game/Source/Game/Runes/SliceGeometry.h:40-57 (convex clip only; cm/float)",
+        "Game/Source/Game/Runes/RuneHybridSliceCut.h:18-26 (arbitrary UStaticMesh blocked)",
+        "TOPOLOGY_CONTRACT.md section 1 (fail-closed policy)",
+        "LICENSE_MATRIX.md (CGAL PMP GPL-3.0+, libigl copyleft CGAL GPL, Manifold Apache-2.0 candidate, geometry-central UNVERIFIED)"
+      ],
+      "detail": "Demonstrated scope is closed convex polyhedra/compound zero-kerf (F04). No general volumetric tetrahedral cutting, no skinning/UV/material-slot contract, no robust predicate backend integrated."
+    },
+    {
+      "id": "B05-STRUCTURAL-PERSISTENCE-PROVIDER",
+      "severity": "high",
+      "status": "OPEN",
+      "title": "WMS structural provider absent; only TT5 Copper persistence is validated",
+      "evidence": [
+        "Game/Source/Game/Levels/ZoneBodyPersistence.cpp:113-116,154-157,199-206",
+        "TERRA-LAB/RD contracts: WMS TT5 Copper scope; baseline WMS/WmsCopperBridge.h"
+      ],
+      "detail": "Non-Copper CommitCut returns true without mass/energy validation; no structural provider, no general generation/event-dedup/hash chain. F10 is Python CPU proposal evidence only."
+    },
+    {
+      "id": "B06-THERMAL-SI-LEDGER-DUPLICATION",
+      "severity": "medium",
+      "status": "OPEN_AUDIT",
+      "title": "Gameplay contact heat vs SI/enthalpy thermal state potential double accounting",
+      "evidence": [
+        "Game/Source/Game/Materials/ThermalPropagationSubsystem.cpp:34-43,555-574",
+        "Game/Source/Game/Materials/MaterialProfile.h:278-294 (Ice latent_fusion=334000 vs TerraWaterCatalog latent_fusion=350016)",
+        "Game/Source/Game/Runes/RunePhysicsTypes.h:535 (gameplay capacities, not Joules)"
+      ],
+      "detail": "Thermal conduction uses ThermalConductionScale=20000 float path; RunePhysicsComponent temperature/charge is synced manually; Ice profile duplicates water latent constant inconsistently. Not fixed here (source-only)."
+    },
+    {
+      "id": "B07-ORGANISM-SOFT-FUNCTIONAL-NOT-INTEGRATED",
+      "severity": "medium",
+      "status": "OPEN_NOT_RUN",
+      "title": "Layered soft organism and functional graph exist only as synthetic CPU/C++ proposal",
+      "evidence": [
+        "raw/F02.json (material-point NH/HGO checks only)",
+        "raw/F08.json (synthetic fixture BFS)",
+        "FUNCTIONAL_GRAPH_CONTRACT.md",
+        "src/cpp/MatterSeparationSoftMaterial.*, MatterSeparationFunctionalGraph.* (BUILD=NOT_RUN)"
+      ],
+      "detail": "No volumetric locking/large-deformation solver validation for full soft body; no integrated control -> active stress loop; no real UE character wiring; no fluid reservoir coupling."
+    },
+    {
+      "id": "B08-SPH-WATER-STEPPING-OFF",
+      "severity": "medium",
+      "status": "BLOCKED",
+      "title": "Production SPH stepping OFF; REST known-red; SPH-PRESSURE-SI-1 BLOCKED",
+      "evidence": [
+        "Game/docs/STATUS.md (2026-12-14 active decisions)",
+        "Game/docs/NEXT.md",
+        "terralab/water-system-comprehensive-rd-1 @ 40eb6a52593228ed957c2ec7ef0a656255a2a9ab",
+        "terralab/am-numerical-core-native-1 @ 72763a86 REPORT (D2 unresolved, mixed-h unsupported, AVX2 not compiled)"
+      ],
+      "detail": "Matter separation must not claim water/gas/liquid fracture capabilities beyond scoped baseline. PROPERTY_SOURCE_SPLIT open."
+    },
+    {
+      "id": "B09-RUNTIME-EXECUTION-STATUS",
+      "severity": "high",
+      "status": "NOT_RUN",
+      "title": "UE/UBT/UHT/Editor/Monolith/cook/GPU/RHI/C++ tests/GPU perf not run",
+      "evidence": [
+        "raw/run_meta.json",
+        "raw/static_check_cpp.json",
+        "ACCEPTANCE_MATRIX.json"
+      ],
+      "detail": "BUILD=NOT_RUN, TEST_EXECUTION_CPP=NOT_RUN, UE_NOT_RUN, GPU_NOT_MEASURED, RUNTIME_NOT_RUN, PRODUCTION_ACCEPTANCE=false. Static delimiter check is not a compiler."
+    },
+    {
+      "id": "B10-CROSS-SYSTEM-COUPLING-PENDING",
+      "severity": "low",
+      "status": "PENDING",
+      "title": "CROSS-SYSTEM-COUPLING-NATIVE-1 not available in repository",
+      "evidence": ["git branch -a --list has no cross-system coupling branch"],
+      "detail": "Not blocking; integration dependencies stated via baseline and Water RD-1."
+    },
+    {
+      "id": "B11-GEOMETRY-CENTRAL-UNVERIFIED",
+      "severity": "low",
+      "status": "UNVERIFIED",
+      "title": "geometry-central URL resolved 404; source/license not verified",
+      "evidence": ["raw/open_source_evidence.json repos[geometry-central/geometry-central] error 404"],
+      "detail": "Do not cite internals; re-pin in future task if needed."
+    },
+    {
+      "id": "B12-INDEPENDENT-REVIEW-PENDING",
+      "severity": "medium",
+      "status": "INDEPENDENT_REVIEW_PENDING",
+      "title": "Self-review only; independent acceptance not performed",
+      "evidence": ["REPORT.md", "manifest.json content_commit"],
+      "detail": "Owner/reviewer acceptance of exact final SHA is separate; this report is not independent acceptance."
+    }
+  ]
+}

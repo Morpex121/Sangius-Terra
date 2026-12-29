@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-MATTER-SEPARATION-1",
+  "classification": "REFERENCE_ONLY",
+  "created_before_implementation": true,
+  "change_log": [],
+  "parent_head": "b5b0c35",
+  "note": "PRE-DECLARED bounded reference SLICE partition specification (geometric plane cut, NOT chemical separation, NOT SPH split/merge, NOT phase transition or fracture propagation). Criteria/tolerances must not be changed after results; changes require logged justification.",
+  "scope": {
+    "mandatory_core": "Flat plane cut of a single closed convex polyhedron with positive volume, no kerf, homogeneous or piecewise-homogeneous non-overlapping convex volumetric regions, explicit rigid-body motion/state.",
+    "out_of_scope": ["non-planar cuts", "open/self-intersecting/non-manifold surfaces", "fracture propagation", "arbitrary deformation", "real tool geometry", "reactive chemistry", "kerf/chips/dust", "general concave mesh guarantee", "production/UE integration", "chemical mixture separation"],
+    "concave_and_multicomponent": "Core returns explicit UNSUPPORTED_CONCAVE_GEOMETRY / UNSUPPORTED_MULTI_COMPONENT_GEOMETRY (never silently accepted as convex). Bounded technology probe performs connected-component separation and per-component clipping/cap checks.",
+    "units": "SI: m, m^3, kg, kg/m^3, kg*m^2, m/s, rad/s, J, C, K, s; double precision; canonical origin_m default [0,0,0]",
+    "cut_semantics": "Plane P, unit normal N (normalized by reference); side A = {d=dot(N,x-P) <= 0}, side B = {d >= 0}. Both sides are closed with caps at the plane; caps have zero volume and do not double count. Plane kerf = 0 (NOT_IN_SCOPE). Partition is geometric math only; physical cutting work/heat/surface energy/plastic deformation/material loss are NOT_MODELED/UNKNOWN (not declared zero or free).",
+    "kernel_geometry": "Closed oriented triangle mesh with outward face normals; watertight directed-edge check (each directed edge exactly once, opposite once), convexity by all vertices inside every face plane. Input face/vertex order arbitrary; canonicalized output deterministic sorted.",
+    "material_state_scope": {
+      "supported_region_fields": ["material_id (must exist in canonical SPF catalog)", "phase (label carried, not blended)", "density_kg_m3 > 0", "temperature_K > 0 (intensive; carried per region, never summed)", "specific_internal_energy_J_per_kg (finite; extensive energy = mass*u)", "specific_charge_C_per_kg (optional; extensive charge = mass*specific_charge when present for all regions)"],
+      "homogeneous_or_regions": "state.homogeneous OR state.regions list of non-overlapping closed convex volumetric regions covering parent geometry exactly; coverage gap/overlap -> atomic refusal",
+      "regions_transfer": "Per piece intersect with each region convex volume; mass/material/phase/energy/charge from intersection, never proportional to total volume",
+      "unsupported_fields": ["temperature nonuniform field not representable as homogeneous regions", "deformed/plastic state", "missing local state after coarsening (local_state_complete=false)", "missing/ambiguous motion state", "unknown material", "unsupported chemical/species model"]
+    },
+    "rigid_motion_contract": "Parent has explicit linear_velocity_m_s at parent COM and angular_velocity_rad_s. For child: omega_child=omega_parent, v_child=v_parent+omega x (COM_child-COM_parent). Check exact M, first moment, P, L about declared common origin, K_trans+K_rot, internal energy separately. Unsupported velocity/temperature distributions are not guessed.",
+    "ledger_and_lineage": "Stable child_id deterministic from parent_snapshot_id + operation_id + side + component_index; provenance parent/body/side/region/component; ReferenceLedger commit idempotent by (parent_snapshot_id, operation_id) (pure reference ledger, not production idempotent application); refusal no partial children and input unchanged."
+  },
+  "tolerances": {
+    "geometry_rel_tol": 1e-12,
+    "plane_tol_m": 1e-12,
+    "volume_rel_tol": 1e-9,
+    "volume_abs_tol_m3": 1e-15,
+    "mass_rel_tol": 1e-9,
+    "mass_abs_tol_kg": 1e-15,
+    "com_abs_tol_m": 1e-9,
+    "inertia_rel_tol": 1e-8,
+    "inertia_abs_tol_kg_m2": 1e-12,
+    "eigenvalue_psd_abs_tol": 1e-10,
+    "momentum_abs_tol": 1e-9,
+    "angular_momentum_abs_tol": 1e-9,
+    "energy_abs_tol_J": 1e-9,
+    "material_mass_abs_tol_kg": 1e-12,
+    "min_side_volume_fraction": 1e-8,
+    "cap_area_rel_tol": 1e-9,
+    "limits": {"max_vertices": 512, "max_faces": 1024, "max_regions": 64, "max_parts_per_cut": 2},
+    "note": "All failure/refusal atomic; no nonzero material deleted; thin/degenerate cut either explicit thin-refusal or no-op per deterministic rules, never mass loss."
+  },
+  "deterministic_plane_cases": {
+    "outside_or_tangent": "If no vertex has d < -plane_tol and/or no vertex has d > plane_tol (plane misses interior/tangent/coincident face/edge/vertex within plane_tol) -> NO_OP status, parent unchanged, parts=[]; nonzero mass remains in parent.",
+    "strict_cross": "If both sides have vertices beyond plane_tol -> clip; if either side volume fraction < min_side_volume_fraction -> atomic REFUSED_THIN_PART; else PARTITION_OK with two closed convex pieces and caps.",
+    "cap_rule": "Section polygon ordered around section centroid (not cut point P), duplicates/collinear removed; cap fan oriented outward (+N for A, -N for B); cap area measured per side; total new_surface_area_m2=2*section area; zero side -> no cap."
+  },
+  "fixtures_acceptance_matrix": [
+    {"id": "A_cube_central_offcenter", "requirements": "Cube central and off-center cuts: analytic V/mass/COM/full inertia/cap area, closed convex meshes, parent moment reconstruction; nonzero material preserved", "expected": "PASS"},
+    {"id": "B_tetra_oblique_rational_oracle", "requirements": "Oblique cut of regular tetrahedron/convex polyhedron: independent exact Fraction rational oracle for volumes/COM/inertia and geometry checks", "expected": "PASS"},
+    {"id": "C_plane_edge_cases", "requirements": "Outside, tangent face/edge/vertex, coincident face, ±epsilon, near-coplanar, thin valid part and extreme thin refusal; nonzero mass never vanishes", "expected": "PASS"},
+    {"id": "D_homogeneous_regions", "requirements": "Two/three convex material/phase regions different density/temperature/u/charge; cut across regions and along boundary; local mass per material/phase matches analytic intersections; wrong swap counterexample detected; T not summed", "expected": "PASS"},
+    {"id": "E_rigid_motion_energy", "requirements": "Translation+rotation+oblique cut+shifted origin: M, P, L, child velocity/omega, K_trans/K_rot, internal energy conserved; parent inertia reconstructed; no hidden compensation", "expected": "PASS"},
+    {"id": "F_sequential_cuts_replay_idempotency", "requirements": "Two sequential cuts and repeat same snapshot/operation_id; lineage stable, no duplicates in ledger, deterministic proposal; different operation IDs give distinct children", "expected": "PASS"},
+    {"id": "G_invalid_atomic_refusals", "requirements": "Invalid mesh, negative density, NaN/Inf, unknown material, lost coarsened local state, unsupported deformation/motion/state, limits exceeded -> atomic refusal, zero parts, input unchanged; distinguish reasons", "expected": "PASS"},
+    {"id": "H_concave_multicomponent_probe", "requirements": "Core explicitly rejects concave and multi-component as unsupported (not accepted as convex); bounded probe separates disconnected components and validates caps/topology", "expected": "PASS"},
+    {"id": "I_metamorphic", "requirements": "Translation, rotation, scaling (with scaled mass/inertia volumes), plane sign flip swapping sides, input face/region permutation -> equivalent physical results within scaled tolerances (not identical triangulation required)", "expected": "PASS"},
+    {"id": "J_oracle_backend_negative_controls", "requirements": "Compare reference to independent analytic/rational/signed-tetra oracle; negative mutated proposals (material loss, wrong sign/cap/inertia/swap/missing part) are detected by validator", "expected": "PASS"},
+    {"id": "K_sar_boundary_and_regressions", "requirements": "Local diagnostic proposal only, no canonical SAR payload modification; canonical schema/migration unchanged and schema-valid; cost NOT_MEASURED value null environment UNKNOWN; no actuator; prior gates/evidence/known-red preserved", "expected": "PASS"}
+  ],
+  "technology_scout_requirements": {
+    "candidates": ["convex half-space clipping reference", "Shewchuk adaptive predicates", "Manifold", "CGAL PMP", "Mirtich polyhedral mass properties", "AABB/BVH/union-find broad-phase/components", "OpenVDB", "future peridynamics/phase-field/multiphase SPH notes"],
+    "required_probe": "At least one bounded real probe on a common geometric subtask using available permissive dependency/stdlib alternative; if external backend unavailable record BLOCKED/NOT_MEASURED separately, never claim PASS",
+    "matrix_fields": ["supported_geometry_state", "correctness_failures", "topology_guarantees", "tolerances", "material_transfer", "determinism", "latency", "peak_memory_allocations", "dependencies_license", "windows_availability", "cpp_ue_port_risk"],
+    "dependency_policy": "No new heavy/blocking dependency required; optional permissive backend only if needed; licenses/transitives/hashes verified; no GPL/LGPL embedded; no binary downloads/global installs; no Game changes",
+    "performance_budget": "bounded fixtures small tetra/cube, medium prism 16, larger prism 64; warmup+repeats, median/p95 wall ms, facet counts, tracemalloc approximate peak memory; environment recorded; no hard-cap overclaim; no UE speedup claim (UE_SPEEDUP=NOT_MEASURED)"
+  },
+  "status_fields_required": ["MATTER_SEPARATION_REFERENCE", "GEOMETRY_SCOPE", "MATERIAL_STATE_TRANSFER", "PHYSICAL_CUTTING_LAW", "TECHNOLOGY_SCOUT", "GENERAL_MESH_BACKEND", "UE_SPEEDUP", "PRODUCTION_INTEGRATION", "PRODUCTION_SPH_STEPPING", "MIXED_RESOLUTION_SUPPORT", "ACTUATOR_GRANT", "automatic_actuator", "SAR_migration", "SAR_SCHEMA_MATCH"]
+}

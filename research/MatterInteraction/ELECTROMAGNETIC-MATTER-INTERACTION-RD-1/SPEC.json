@@ -1,0 +1,33 @@
+{
+  "id": "ELECTROMAGNETIC-MATTER-INTERACTION-RD-1",
+  "frozen_utc": "2026-12-24T00:00:00Z",
+  "seed": 20261224,
+  "units_internal": "SI",
+  "ue_boundary": "cm->m divide by 100; energy cm^2->m^2 divide by 1e4",
+  "constants": {
+    "eps0": 8.8541878128e-12,
+    "mu0": 1.25663706212e-6,
+    "c": 299792458.0,
+    "production_eps0_in_PhysicalUnits_h": 8.854e-12
+  },
+  "criteria": {
+    "E01": {"coulomb_rel": 1e-12, "symmetry_rel": 1e-9, "gauss_rel": 1e-8, "poisson_rel_l2_n64": 2e-2, "poisson_order": [1.7, 2.3], "fd_grad_rel": 1e-3},
+    "E02": {"layered_rel_I": 1e-10, "layered_rel_V": 1e-10, "kirchhoff_scaled": 1e-8, "manufactured_rel_l2_n64": 2e-2, "manufactured_order": [1.6, 2.3], "flux_continuity_rel": 1e-3, "insulator_current_A": 1e-15, "contact_rel": 1e-10},
+    "E03": {"rc_rel": 1e-3, "rl_rel": 5e-3, "rlc_rel": 1e-2, "energy_rel": 1e-2, "be_order": [1.7, 2.3], "graph_reduction_rel": 1e-10},
+    "E04": {"constant_energy_rel": 1e-12, "constant_dT_K": 1e-10, "tdep_rel_final": 1e-3, "tdep_order": [3.5, 4.5], "phase_frac_abs": 1e-9, "phase_enthalpy_rel": 1e-12},
+    "E05": {"loop_near_rel": 1e-4, "loop_far_rel": 1e-3, "solenoid_rel": 1e-3, "divB_scaled": 1e-4, "curlA_rel": 1e-3, "mu_linear_rel": 1e-12},
+    "E06": {"boris_energy_rel": 1e-10, "boris_radius_rel": 1e-2, "boris_period_rel": 2e-2, "euler_energy_rel_min": 1e-2, "boris_order_min": 1.5, "drift_rel": 2e-2, "ew_work_rel": 1e-2, "momentum_rel": 1e-10},
+    "E07": {"faraday_abs_A": 5e-3, "faraday_energy_rel": 1e-2, "reciprocity_rel": 1e-10, "far_M_rel": 1e-2, "diffusion_err_rel": 5e-3, "skin_scaling_rel": 1e-12},
+    "E08": {"force_fd_rel": 1e-6, "energy_ledger_rel": 2e-2, "closed_cycle_no_free_work": 0.0},
+    "E09": {"diffusion_rel_l2_n256": 1e-3, "diffusion_order": [1.8, 2.2], "mass_drift": 1e-12, "np_flux_rel": 1e-6, "boltzmann_rel": 1e-6, "stoich_rel": 1e-12},
+    "E10": {"energy_tol": 1e-9, "deterministic": true, "hysteresis": true},
+    "E11": {"profile_rel_l2": 1e-4, "energy_rel": 1e-4, "net_current_rel": 1e-8, "poiseuille_rel": 1e-6},
+    "E12": {"energy_rel": 1e-10, "speed_rel": 1e-3, "pec_refl_rel": 1e-6, "mur_refl_max": 1e-2},
+    "E13": {"max_err_rel_peak": 2e-3, "cell_ratio_max": 0.5, "energy_rel": 1e-9, "interface_rel": 1e-8},
+    "E14": {"ledger_rel": 1e-6, "deterministic": true, "stale_rejected": true, "duplicate_rejected": true},
+    "E15": {"mutants_min": 12, "neg_controls_min": 10}
+  },
+  "status_vocabulary": ["PASS", "FAIL", "NOT_RUN", "OPEN", "DEFERRED"],
+  "production_alpha_deferred": ["E05e_nonlinear_BH", "E10_plasma_PIC", "E12_FDTD_production", "E11_full_MHD"],
+  "frozen_rule": "thresholds fixed before first run; post-run changes only via CHANGELOG.md with old raw kept"
+}

@@ -1,0 +1,1636 @@
+{
+  "schema_version": "1.0",
+  "note": "Contracts are separated by provenance and status. A historical Terra PASS is not a current SPF verification.",
+  "contracts": {
+    "thermal_enthalpy": {
+      "subsystem": "Thermodynamics / lumped material state",
+      "status": "CURRENT_CORE_CONTRACT",
+      "provenance": {
+        "source_repository": "C:/Users/Hasee/Desktop/projekt/Game",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "source_paths": [
+          "Game/Source/Game/Materials/MaterialProfile.h",
+          "Game/Source/Game/Materials/MaterialProfile.cpp",
+          "Game/Source/Game/Data/MaterialData.cpp"
+        ],
+        "spf_paths": [
+          "Core/include/spf/ThermalMaterial.h",
+          "Core/src/ThermalMaterial.cpp",
+          "Core/src/MaterialCsv.cpp"
+        ],
+        "local_modifications": [
+          "UE reflected struct/enum macros replaced by C++17 declarations",
+          "FMath helpers replaced with std::max/min",
+          "UE_LOG warning-once replaced by per-profile diagnostics strings",
+          "ApplyFieldDelta/FFieldState dependency omitted from the first vertical slice"
+        ]
+      },
+      "statement": "Material internal energy is an extensible enthalpy state anchored at 0 K: h(T) = integral cp dT + latent plateaus. AddHeatEnergy(HeatJoules, MassKg) adds heat to InternalEnergy_J, clamps at zero, and derives Temperature_K/Phase/SolidFraction from h = InternalEnergy_J / MassKg. The migrated formulas are unchanged.",
+      "equations": {
+        "specific_heat": "cp(phase) = specific_heat_phase > 0 ? specific_heat_phase : fallback (liquid->solid, gas->liquid); solid uses specific_heat_solid or legacy HeatCapacity; bDecomposesInsteadOfMelting forces cp_solid for all phases.",
+        "anchors": "H_melt_start = cp_solid*T_melt; H_melt_end = H_melt_start + latent_fusion; H_boil_start = H_melt_end + cp_liquid*(T_boil-T_melt); H_boil_end = H_boil_start + latent_vaporization.",
+        "state_inverse": "Piecewise linear inversion of h(T) with explicit phase segments; no silent else->Gas fallback; SolidFraction = clamp((H_melt_end - h)/Lf, 0, 1) when Lf > 0.",
+        "heat_step": "InternalEnergy_J = max(0, InternalEnergy_J + HeatJoules); returns actual delta InternalEnergy_after - before."
+      },
+      "units": {
+        "temperature": "K",
+        "energy": "J",
+        "mass": "kg",
+        "specific_heat": "J/(kg*K)",
+        "latent_heat": "J/kg",
+        "density": "kg/m^3",
+        "conductivity": "W/(m*K)"
+      },
+      "applicability": [
+        "Lumped state with uniform temperature per body",
+        "Heat addition/removal only; no spatial conduction in SPF core",
+        "Catalog fields with missing values reported as DATA_MISSING; no invented parameters",
+        "Float arithmetic matching source implementation; not a precision claim beyond verified tolerances"
+      ],
+      "not_claimed": [
+        "No thermal conduction/contact heat transfer",
+        "No radiation/combustion/EM Joule heating in SPF core yet",
+        "No liquid/gas transport or pressure work",
+        "No UE runtime integration"
+      ],
+      "evidence_ids": [
+        "SPF-CORE-TESTS",
+        "SPF-CORE-SELFTEST",
+        "SPF-ORACLE-REPORT"
+      ]
+    },
+    "thermal_phase_change": {
+      "subsystem": "Thermodynamics / phase transitions",
+      "status": "CURRENT_CORE_CONTRACT",
+      "provenance": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "source_paths": [
+          "Game/Source/Game/Materials/MaterialProfile.cpp",
+          "Game/Source/Game/Data/MaterialData.cpp"
+        ],
+        "spf_paths": [
+          "Core/src/ThermalMaterial.cpp"
+        ]
+      },
+      "statement": "Phase boundaries are explicit enthalpy segments. On the fusion plateau the source implementation reports Phase=Solid while SolidFraction decreases from 1 to 0; on the boiling plateau it reports Phase=Liquid. The temperature is pinned to T_melt or T_boil on the corresponding plateau. Materials flagged decomposes do not enter Liquid: after the latent plateau they go to Gas under cp_solid. If t_boil<=0 or degenerate (<=t_melt), the boiling segment is omitted with a diagnostic warning.",
+      "applicability": [
+        "Water catalog row verified through fusion plateau, full melting, boiling plateau and vaporization",
+        "Copper catalog row verified through fusion plateau and full melting with t_boil=0 boiling omitted",
+        "Decomposition plateau path follows the source branches but is not independently verified by SPF experiments"
+      ],
+      "boundaries": [
+        "SolidFraction is a fusion-plateau progress fraction, not a general phase-fraction mixture model",
+        "No separate vapor-fraction state is tracked",
+        "No pressure dependence of T_melt/T_boil",
+        "Latent heat values are catalog data; absent t_boil means boiling is not available, not guessed"
+      ],
+      "evidence_ids": [
+        "SPF-CORE-TESTS",
+        "SPF-EXP-WATER-FUSION",
+        "SPF-EXP-WATER-MELT",
+        "SPF-EXP-WATER-BOIL",
+        "SPF-EXP-COPPER-MELT"
+      ]
+    },
+    "material_catalog": {
+      "subsystem": "Matter / material catalog",
+      "status": "CURRENT_IMPLEMENTED_CONTRACT",
+      "statement": "The full committed materials.csv at de595b56 is the single material data source for every SPF interface. Catalog rows are returned with source units, raw values, missing-parameter flags and provenance; absent values are never synthesized.",
+      "source": {
+        "commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "path": "Game/docs/data/materials.csv",
+        "row_count": 5286,
+        "sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69"
+      },
+      "mapping": {
+        "heat_capacity": "specific_heat_solid -> cp_s legacy -> 840 fallback only when missing (all 5286 rows have specific_heat_solid > 0)",
+        "phase_heats": "specific_heat_solid/liquid/gas with legacy cp_s/cp_l/cp_g fallbacks; no row-count pinning in tests",
+        "latent": "latent_fusion/latent_vaporization with legacy lf/lv fallbacks; absent (zero) stays unavailable",
+        "flags": "pipe-delimited flags -> booleans (decomposes, freezable, oxidizes, chars, cracks_frozen, etc.)",
+        "uncertainty": "source catalog has no explicit uncertainty column; SPF reports DATA_MISSING vs DATA_PRESENT and does not invent DATA_UNCERTAIN"
+      },
+      "evidence_ids": [
+        "SPF-CATALOG-INTEGRITY",
+        "SPF-ORACLE-REPORT"
+      ]
+    },
+    "units_and_constants": {
+      "subsystem": "Core / SI units",
+      "status": "CURRENT_CONTRACT",
+      "provenance": {
+        "source_path": "Game/Source/Game/Physics/PhysicalUnits.h",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "spf_data": "Data/PhysicalConstants/physical_constants.json"
+      },
+      "statement": "UE boundary uses centimetres; internal physics uses SI metres/kg/seconds/J. Linear x100, area/energy/torque x10^4, volume x10^6, impulse/force x100. Constants are physical values, not tunable world rules.",
+      "units_contract": {
+        "length": "m internally, cm at UE boundary",
+        "mass": "kg",
+        "time": "s",
+        "energy": "J",
+        "temperature": "K",
+        "force": "N internally, UE force * cm/100",
+        "impulse": "N*s internally, UE impulse * cm/100"
+      }
+    },
+    "matter_representation": {
+      "subsystem": "Adaptive matter / architecture",
+      "status": "ARCHITECTURE_CONTRACT_NOT_FULLY_IMPLEMENTED",
+      "statement": "Matter exists continuously independent of actor/object/mesh/Chaos body/observer/LOD/simulation. Representations (REST/DORMANT, ACTIVE/INDIVIDUAL, COLLECTIVE, REAGGREGATION) are views over the same material state and must not destroy physically significant properties or interaction consequences.",
+      "implemented_in_spf": [
+        "lumped material state in C++ core/catalog/service layer",
+        "isolated representation mapping / physical residency policy prototype SPF-REP-1 (C++ policy only, no UE/Chaos runtime)"
+      ],
+      "not_implemented_in_spf": [
+        "REST volumes",
+        "active fluid grains",
+        "collective matter dynamics",
+        "fields",
+        "UE representation adapters",
+        "persistence representation transitions"
+      ],
+      "boundaries": [
+        "Approximations must state applicable domain",
+        "Do not claim unimplemented architecture as working capability",
+        "SPF core does not replace Chaos contacts/rigid dynamics/rendering"
+      ]
+    },
+    "sph_pressure": {
+      "subsystem": "Fluids / SPH pressure",
+      "status": "HISTORICAL_RESEARCH_BLOCKED",
+      "provenance": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "source_paths": [
+          "Game/Source/Game/Runes/WaterSphCore.cpp",
+          "Game/Source/Game/Runes/WaterSphCore.h",
+          "Game/docs/SPH-PRESSURE-FORM-1.md",
+          "Game/docs/SPH-PRESSURE-SI-1.md"
+        ]
+      },
+      "confirmed": {
+        "SPH-PRESSURE-FORM-1": "Internal pressure pair-force antisymmetry and angular-momentum conservation confirmed (21 scenarios, commit 0651c6e0 run-20261214-175225 77/77).",
+        "SPH-PRESSURE-SI-1_dimension": "Dimension correction 10^10 instead of 10^2 for the current formula accepted within tested scope only at 93b7b037; gate remains BLOCKED."
+      },
+      "blocked": [
+        "Energetic inconsistency of pressure work (K+Uc drift; no convergence as dt->0)",
+        "Current CFL insufficient",
+        "Variable-resolution anomalies (2 vs 4 cm)",
+        "Three REST regressions: LakeSleepReturnsMass, SphLedgerThawLatticeStep, SphSleepFullPath",
+        "High cost of individual interacting workloads"
+      ],
+      "next_physical_gate": "SPH-PRESSURE-ENERGY-1",
+      "open_gates": [
+        "SPH-RESOLUTION-CONSISTENCY-1",
+        "CFL correction",
+        "REST-REPRESENTATION-1",
+        "AM-03B"
+      ],
+      "production_stepping": "DISABLED",
+      "policy": "Do not include blocked algorithms as available production capability in SPF."
+    },
+    "sph_pressure_energy_reference": {
+      "subsystem": "Fluids / SPH pressure-work and energy independent reference (research only)",
+      "status": "RESEARCH_REFERENCE_ONLY",
+      "classification": "RESEARCH_ONLY",
+      "production_stepping": "OFF",
+      "provenance": {
+        "spf_paths": [
+          "Core/python/spf/sph_pressure_energy.py",
+          "Core/python/spf/sph_pressure_energy_suite.py",
+          "Data/Reference/sph_pressure_energy_cases.json",
+          "SPF-SPH-PRESSURE-ENERGY-REFERENCE-1.md",
+          "Tests/test_sph_pressure_energy.py",
+          "Evidence/sph-pressure-energy-reference.json"
+        ],
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "historical_kernel_source": "Game/Source/Game/Runes/WaterSphCore.cpp (pinned reference only; no Game modification)"
+      },
+      "statement": "Independent double-precision SI Python reference compares the historical/common-H pressure formula (Poly6 density rho_i=m_i W(0,H_i)+sum_j m_j W(r_ij,H_j), H_i=2r_i, Tait P=B((rho/rho0)^gamma-1), pair H=max(H_i,H_j)) against one mathematically consistent fixed-H variational barotropic candidate with barotropic specific internal energy u(rho) satisfying du/drho=P/rho^2. The 10-case predeclared corpus A-J measures antisymmetry/centrality/power identities, finite-difference energy gradients, uniform/compressed/acoustic lattices, mixed-resolution interface density jump and pressure amplification, closed free-expansion dt convergence, reduced hydrostatic/dam-break fixtures, event-split solid-contact impulse/work ledger, local-support CFL with explicit work refusal, and validity-domain refusals with no hidden pressure/density/velocity clamps.",
+      "equations": {
+        "kernel": "Poly6 W(r,H)=315/(64*pi*H^9)*(H^2-r^2)^3 for r<H; grad_i W=-945/(32*pi*H^9)*(H^2-r^2)^2*(x_i-x_j)",
+        "eos": "Tait P=B*((rho/rho0)^gamma-1), B=2000 Pa, gamma=7, rho0=1000 kg/m^3; declared density domain [1e-3,1e9] kg/m^3, out-of-domain refused",
+        "barotropic_energy": "u(rho)=B/rho0*[((rho/rho0)^(gamma-1)-1)/(gamma-1)+rho0/rho-1], u(rho0)=0; not canonical thermal enthalpy/latent heat",
+        "candidate_fixed_H_force": "F_i=-sum_j m_i*m_j*[(P_i/rho_i^2) grad_i W(r_ij,H_j)+(P_j/rho_j^2) grad_i W(r_ij,H_i)]; variational derivative of U=sum_i m_i u(rho_i) for fixed per-particle H",
+        "legacy_common_H_force": "F_i=-sum_j m_i*m_j*((P_i+P_j)/(rho_i*rho_j)) grad_i W(r_ij,max(H_i,H_j)); non-conservative when densities vary",
+        "power_identity": "dK/dt+dU/dt=0 for candidate pressure-only forces; dU/dt=sum_i m_i P_i/rho_i^2 drho_i/dt with drho_i/dt=sum_{j!=i} m_j grad_i W(x_i-x_j,H_j).(v_i-v_j)",
+        "grad_h_remark": "Variable h(rho) requires separate grad-h derivation/correction; not inserted mechanically into fixed-H scope"
+      },
+      "scope_limits": [
+        "Research/reference only; no production SPH/C++/Terra integration and no blocker cleared",
+        "Fixed per-particle support: H_i=2r_i held fixed; dynamic h(rho) grad-h correction excluded",
+        "Reduced fixtures explicitly labeled: hydrostatic/dam-break use smooth conservative penalty walls, not production hard-wall/REST; dam-break is NOT a quantitative reference profile; solid contact is a 1D event-split fixture",
+        "Mixed-resolution fixed-H candidate still shows a discrete density jump with Tait gamma=7 pressure amplification; strict pressure continuity NOT achieved and remains open spatial formulation work",
+        "No hidden clamping of rho/v/P, no automatic EOS switching; negative pressure is diagnostic and refused only outside declared domain / near-coincident pairs",
+        "CFL scheduler uses local per-particle support and actual state with explicit CFL_WORK_EXHAUSTED refusal; not production CFL acceptance",
+        "External SPlisHSPlasH/PySPH/DualSPHysics referenced for study only; no code copied"
+      ],
+      "evidence_ids": [
+        "SPF-SPH-PRESSURE-ENERGY-REFERENCE-1"
+      ]
+    },
+    "sph_neighbor": {
+      "subsystem": "Fluids / SPH neighbor search",
+      "status": "HISTORICAL_SCOPED_PASS",
+      "statement": "FNeighborGrid is used by density/pressure and forces with deterministic ordering, H_i=2r_i, W=max(H_i,H_j), 27 cells, no results-changing split; PENDING progress supports bounded repeated search requests.",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/Runes/WaterSphNeighbors.h",
+          "Game/docs/SPH-NEIGHBOR-2.md",
+          "Game/docs/PENDING-PROGRESS-1.md"
+        ],
+        "commits": [
+          "29daac20",
+          "4becca28"
+        ],
+        "runs": [
+          "run-20261214-171656",
+          "run-20261214-172909"
+        ]
+      },
+      "scope_limits": [
+        "Static repeated requests and tested churn only",
+        "No universal frame budget",
+        "Python 158/159 + UE 13/13 in original research, not re-verified in SPF"
+      ],
+      "spf_status": "REFERENCE_ONLY"
+    },
+    "water_rest": {
+      "subsystem": "Fluids / REST water and SPH coupling",
+      "status": "HISTORICAL_SCOPED_PASS",
+      "statement": "REST-THERMAL-1 accepted only for homogeneous single-phase water: sleep transfers heat into homogeneous REST, ordinary wake withdraws actual grain mass; freeze/thaw is an external phase transaction. Known-red REST tests remain at de595b56 per task brief.",
+      "provenance": {
+        "runs": [
+          "run-20261213-163603",
+          "run-20261213-163121"
+        ],
+        "source_paths": [
+          "Game/Source/Game/Runes/WaterSphCore.cpp",
+          "Game/Source/Game/Runes/water-gates.json"
+        ]
+      },
+      "scope_limits": [
+        "Whole-lake Cast residual +4194304 J was observed; no general merge energy or global stepping claim",
+        "LabRuneLake 32 -> 33 grains is a separate diagnostic; global mass passes, no general thaw locality/enthalpy closure claim",
+        "No RHI or throughput claim",
+        "SPH production stepping disabled"
+      ]
+    },
+    "collision_lifecycle_chaos": {
+      "subsystem": "Unreal/Chaos integration / collision lifecycle",
+      "status": "OBSERVED_ENGINE_BEHAVIOR_AND_BLOCKED",
+      "authority": "Unreal/Chaos owns native contacts, collisions, friction, supported rigid dynamics, sleep/wake, physics scene, rendering; SPF owns material state/physics laws/geometry transforms/persistence.",
+      "observed": "In tested TERRAIN-SUPPORT-1 scenarios, removing or replacing the terrain collider auto-wakes a dormant Chaos body (sleepBefore=1 sleepAfter=0 awakeSeen=1). Both swap orders A (remove old then create proxy) and B (create proxy then remove old) produced awakeSeen=1. B additionally showed a transient collision chunk budget 41 > 40.",
+      "scope_of_observation": "UE 5.8 / Chaos terrain collider swap fixture in Sangius Terra, automation run-20261215-205931 and run-20261215-210243; not claimed universal for all Chaos versions or collider mutation methods.",
+      "historical_evidence_ids": [
+        "HIST-TERRAIN-SUPPORT-1",
+        "HIST-LAKE-CONTACT-1A"
+      ],
+      "anti_loop": "No third variation attempted; both failed attempts recorded.",
+      "candidate_solutions_not_accepted_contracts": {
+        "A1": "Keep existing terrain collider identity while physically necessary; publish visual-only geometry separately. Architecturally interesting candidate requiring independent verification; NOT implemented.",
+        "A2": "Temporarily keep Near mesh and collision for physically resident bodies. NOT implemented.",
+        "B": "Controlled restoration of dormant state after collider swap. Must not hide physically significant wake events; NOT implemented."
+      },
+      "related_issue_ids": [
+        "HIST-TERRAIN-SUPPORT-1",
+        "HIST-LAKE-CONTACT-1A"
+      ]
+    },
+    "physical_support_terrain": {
+      "subsystem": "Terrain / physical support residency",
+      "status": "BLOCKED_EXPERIMENTAL",
+      "provenance": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "source_paths": [
+          "Game/Source/Game/Terrain/StTerrainWorld.cpp",
+          "Game/Source/Game/Terrain/StTerrainSupportTests.cpp",
+          "Game/Source/Game/Terrain/terrain-gates.json"
+        ],
+        "base_commit": "7c610885",
+        "work_snapshot": "aa5f2536"
+      },
+      "experiment": {
+        "mechanism": "Hidden UProceduralMeshComponent collision-only proxies derived from real terrain heightfield; canonical Near 17x17 = 289 verts per chunk; swept bounds heuristic velocity*1.0s + 100cm; residency from physical necessity; joint accounting of visual collision and support proxies.",
+        "confirmed_automation_tests": [
+          "ActiveBodyOutsideNear",
+          "WakeWithSupport",
+          "CrossChunkSupport",
+          "MultipleBodies",
+          "SupportRelease",
+          "ReplayAndRegression"
+        ],
+        "open_tests": [
+          "SleepingBodyOutsideNear",
+          "TerrainBudget"
+        ],
+        "measured_draft": {
+          "result": "6/8 support tests pass; 81/81 old terrain tests pass",
+          "maxSupportBuildMs": 1.805,
+          "maxSupportUpdateMs": 0.056,
+          "maxSupportChunks": 4,
+          "maxSupportVerts": 1156,
+          "maxVisualVerts": 41285,
+          "maxObservedCollision": 41,
+          "environment": "automation/NullRHI; not RHI performance evidence"
+        }
+      },
+      "limits_are_project_specific": "40 collision chunks and 45000 visual vertices are TerraLab project limits, not universal SPF physical laws. Track visual vertices, collision vertices, collision representations, physically required support, transient allocations and steady costs separately. Call-boundary limit is not an any-instant limit.",
+      "historical_blocker": "LAKE-CONTACT-TUNNEL-1: high-speed tunneling on guaranteed collision geometry remains unisolated; CCD not proven solution.",
+      "rhi_acceptance": "NOT_PERFORMED for TERRAIN-SUPPORT-1"
+    },
+    "terrain_matter": {
+      "subsystem": "Future volume planet / matter representation",
+      "status": "FUTURE_DESIGN_CONTRACT_NOT_IMPLEMENTED",
+      "statement": "Earth is a material volume, not merely a heightfield surface. Future planet is procedural with volumetric material chunks, geological layers, compositions, underground cavities, local destruction, phase changes and adaptive refinement.",
+      "boundaries": [
+        "Surface mesh is a representation of material boundary",
+        "Collision is a physical representation of necessary boundary/structural support",
+        "Absence of collision is not absence of matter",
+        "Negative Z is not universally empty space; depth is relative to local material structure",
+        "Future gravity direction may differ from global -Z",
+        "Current heightfield terrain limits must not be frozen as fundamental SPF constraints",
+        "Full volume planet is not implemented in SPF-BOOTSTRAP-1"
+      ]
+    },
+    "persistence": {
+      "subsystem": "Persistence / material body state",
+      "status": "HISTORICAL_SCOPED_PASS_NOT_GENERAL",
+      "statement": "AM-02 / WORLD-SAVE-1 accepted only for the copper line in TerraLab: cut, save, restore, CopperSliceRoundTrip. Identity, lineage, atomic state publication, composition/geometry/temperature/enthalpy/charge/motion persistence and restore are architectural goals, not a general SPF capability.",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/World/ZoneSaveGame.cpp",
+          "Game/Source/Game/World/TerraSaveVisual.cpp",
+          "Game/docs/NEXT.md"
+        ],
+        "gate": "AM-02 / WORLD-SAVE-1"
+      },
+      "scope_limits": [
+        "Not verified for arbitrary materials",
+        "Not verified for fluids, fields or volume planet",
+        "Known limitations of save formats remain in source report; no general format in SPF yet"
+      ],
+      "spf_status": "NOT_IMPLEMENTED"
+    },
+    "fields_gravity": {
+      "subsystem": "Fields / gravity, stellar, cosmic, local time",
+      "status": "REFERENCE_ONLY",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/Physics/StellarPhysics.cpp",
+          "Game/Source/Game/Runes/RuneFieldChaos.cpp",
+          "Game/docs/PLANET-PLAN.md",
+          "Game/docs/STELLAR-PHYSICS-INSTRUCTIONS.md"
+        ]
+      },
+      "statement": "Fields are part of physical state and future planet planning (IGravitySource direction, local time, stellar/cosmic). Reference tests exist in Terra; SPF core has no field solver yet.",
+      "historical_evidence_ids": [
+        "HIST-TERRA-GRAVITY",
+        "HIST-TERRA-COSMIC",
+        "HIST-TERRA-THERMAL-CHAIN"
+      ],
+      "spf_status": "NOT_IMPLEMENTED"
+    },
+    "adaptive_matter": {
+      "subsystem": "Adaptive matter / governance / collective matter",
+      "status": "RESEARCH_AND_SCOPED_REFERENCE",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/World/SimLoadGovernor.cpp",
+          "Game/Source/Game/Runes/WaterSphCore.cpp",
+          "Game/docs/SIM-LOAD.md",
+          "Game/docs/SIM-LOAD-ADDENDUM.md",
+          "Game/docs/AM-03A.md",
+          "Game/docs/ADAPTIVE-MATTER-REVIEW-20261213.md"
+        ]
+      },
+      "statement": "Governor, sleep/wake, budgets, spatial indexing, bounded work, PENDING continuation and safe coarsening exist as reference algorithms with scoped historical passes. Collective matter simulation architecture is NOT confirmed production; storing aggregate physical parameters is not collective dynamics.",
+      "confirmed_scoped": [
+        "AM-01 merge pair",
+        "AM-03A safe coarsening admission within LOG-50",
+        "AM-03-ENERGY-1 homogeneous transition only",
+        "PENDING-PROGRESS-1 repeated static requests/churn"
+      ],
+      "not_confirmed": [
+        "Collective matter dynamics production architecture",
+        "AM-03B production SPH stepping (paused/blocked)",
+        "Global frame budget"
+      ],
+      "spf_status": "REFERENCE_ONLY"
+    },
+    "geometry_slice": {
+      "subsystem": "Solids / procedural compounds / SLICE / fracture",
+      "status": "REFERENCE_HISTORICAL_PASS_NOT_PORTED",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/Runes/SliceGeometry.cpp",
+          "Game/Source/Game/Runes/CompoundGeometry.cpp",
+          "Game/Source/Game/Levels/SliceContinuation.cpp",
+          "Game/Source/Game/Runes/SliceRouter.cpp"
+        ],
+        "docs": [
+          "Game/docs/CANON.md",
+          "Game/docs/MASTER-PLAN.md"
+        ]
+      },
+      "confirmed_historical": [
+        "SLICE-1 pure plane-cut math pass run-20261130-204315",
+        "SLICE-2 convex simple collision pass run-20261130-213835",
+        "SLICE-5 nested-convex field integrator + tree cut pass run-20261201-123814",
+        "SLICE-GRAZE-2 cap centroid fix + exact V_kerf remainder pass run-20261202-150555",
+        "TREE-STYLE-GEO compound <=16 parts / crown 6 clusters pass run-20261203-064532",
+        "Owner decision: cut path = SLICE; runtime GC excluded from cut path; GC remains for shatter"
+      ],
+      "invariants": [
+        "Subset never larger than whole: V_A<=V_src, V_B<=V_src (rel 1e-6); violation Error log",
+        "Zero side -> no cap",
+        "Cap sorted around section centroid, not cut point P",
+        "Grazing (min side <0.1% volume): part goes whole to dominant side, kerf 0",
+        "V_kerf exact remainder V_src - V_A - V_B",
+        "Kerf canon: R up -> s down -> less mass loss, more and finer chips; k=clamp(round(L/(2s)),1,8) not to be 'fixed'"
+      ],
+      "spf_status": "NOT_IMPLEMENTED"
+    },
+    "combustion_thermal_contact": {
+      "subsystem": "Materials / contact graph thermal + chemistry",
+      "status": "REFERENCE_HISTORICAL_PASS_NOT_PORTED",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/Materials/ThermalPropagationSubsystem.cpp",
+          "Game/Source/Game/Materials/MaterialContactReactions.cpp",
+          "Game/Source/Game/Physics/MaterialReactions.cpp"
+        ],
+        "docs": [
+          "Game/docs/MATERIALS-CANON.md",
+          "Game/docs/data/SI-delta-table.md",
+          "Game/docs/data/Arrhenius-AEa-table.md"
+        ]
+      },
+      "statement": "Reference implementation extracts Chaos contact manifolds in PreSolve and propagates heat through the contact graph; combustion/oxidation uses Arrhenius Ea with tuned anchors. Historical tests exist (THERMO-2, FI1/FI2, etc.); not adapted to SPF core.",
+      "historical_evidence_ids": [
+        "HIST-THERMO-2",
+        "HIST-FI1-FI2"
+      ],
+      "spf_status": "NOT_IMPLEMENTED"
+    },
+    "verification_statuses": {
+      "subsystem": "SPF / evidence policy",
+      "status": "CURRENT_CONTRACT",
+      "statement": "Status dimensions are independent: DATA_PRESENT/DATA_MISSING/DATA_UNCERTAIN; IMPLEMENTED/NOT_IMPLEMENTED; CORE_VERIFIED/INTEGRATION_VERIFIED/RUNTIME_VERIFIED/NOT_PROVEN; AVAILABLE/BLOCKED/CONDITIONALLY_AVAILABLE.",
+      "rules": [
+        "Material parameters present do not prove algorithm correctness",
+        "Algorithm implemented does not prove integration",
+        "Historical Terra PASS does not transfer to adapted SPF implementation without re-run",
+        "Each confirmation states source commit, configuration, material, representation, process, test name, evidence path and applicability boundaries",
+        "Visual gates require RHI frame + camera aim proof; NullRHI flags are not visual proof"
+      ]
+    },
+    "mcp_security": {
+      "subsystem": "MCP / execution safety",
+      "status": "CURRENT_CONTRACT",
+      "statement": "Initial MCP is primarily read-only; isolated physical experiments inside SPF are allowlisted. No arbitrary shell command or unrestricted file access. No writes to Sangius Terra. No concurrent conflicting UE processes. No credentials in examples.",
+      "implemented_operations": [
+        "catalog search/inspect",
+        "capability/contract/evidence/knowledge queries",
+        "isolated allowlisted C++ thermal experiments",
+        "allowlisted SPF test/benchmark/replay wrappers"
+      ],
+      "not_implemented": [
+        "physics_inspect_matter",
+        "physics_inspect_support live backend",
+        "arbitrary script execution"
+      ]
+    },
+    "external_technology_registry": {
+      "subsystem": "External technology research / selective reuse",
+      "status": "CURRENT_IMPLEMENTED_REGISTRY",
+      "statement": "EXTERNAL-TECH-REGISTRY.json records external physics technologies with source URLs, observed version/commit, license/obligations, relevant algorithm, existing SPF equivalent, proposed adaptation, benefits, integration cost, limitations, verification requirements and status. No external code or commercial data was copied in SPF-EXTERNAL-TECH-1; commercial SDKs are not connected; LGPL/BSD/Apache obligations are recorded pending owner/license review before any reuse.",
+      "registry_path": "EXTERNAL-TECH-REGISTRY.json",
+      "statuses": [
+        "REFERENCE_ONLY",
+        "ALREADY_IMPLEMENTED",
+        "ADAPTATION_CANDIDATE",
+        "REUSE_CANDIDATE",
+        "PROTOTYPED",
+        "VERIFIED",
+        "REJECTED"
+      ],
+      "mcp_tools": [
+        "physics_reference_search",
+        "physics_reference_inspect"
+      ],
+      "documents": [
+        "EXTERNAL-TECH-COMPARISON.md",
+        "SPF-REPRESENTATION-MAPPING.md",
+        "SPF-SOLVER-COUPLING.md",
+        "SPF-PHYSICAL-RESIDENCY.md",
+        "SPF-SPH-REFERENCE-PLAN.md",
+        "SPF-MATERIAL-FUNCTIONS.md",
+        "SPF-ADAPTIVE-INDICATORS.md"
+      ],
+      "evidence_ids": [
+        "SPF-EXTERNAL-TECH-RESEARCH",
+        "SPF-REFERENCE-TOOLS"
+      ]
+    },
+    "representation_mapping_prototype": {
+      "subsystem": "Adaptive matter / representation mapping and physical residency",
+      "status": "ISOLATED_PROTOTYPE_NOT_UE_VERIFIED",
+      "provenance": {
+        "spf_paths": [
+          "Core/include/spf/RepresentationMapping.h",
+          "Core/src/RepresentationMapping.cpp",
+          "Core/tests/test_representation.cpp",
+          "Core/python/spf/representation.py"
+        ],
+        "external_inspiration": [
+          "SOFA multi-model mapping/topology",
+          "AGX Terrain Paging Required/Preload radius",
+          "Noita dirty-volume localization"
+        ],
+        "external_code_copied": false
+      },
+      "statement": "SPF-REP-1 is an independent C++17 policy/controller prototype: stable MatterId + Mechanical/Collision/Visual/Thermal representation slots; visual LOD/focus changes do not swap physical support collider identity; residency regions are Required Physical (tracked bodies), Predictive Physical (velocity * collision prep time + safety margin), Persistent Material (modified cells survive unload), Visual (player/LOD); support allocation obeys hard budget with release-before-create and explicit unsatisfied-required reporting; dirty cells recompute in deterministic sorted order with propagation.",
+      "measured_results": {
+        "scenario_checks": "8/8 PASS",
+        "visual_change_collider_mutations": 0,
+        "peak_support_under_limit": "2 <= 2",
+        "predictive_preloads_created": 1,
+        "predictive_preloads_used": 1,
+        "persistent_hash_stable": true,
+        "dirty_recomputed_first_tick": 9,
+        "dirty_recomputed_second_tick": 0,
+        "benchmark_residency_us_per_tick_synthetic": "tens of us (final evidence ~65 us/tick synthetic) (C++ synthetic, not RHI/FPS)",
+        "benchmark_dirty_us_per_call_synthetic": "~1 us over 20k cells"
+      },
+      "applicability_boundaries": [
+        "Policy/control prototype only; not a physics solver",
+        "Not an Unreal/Chaos adapter; Chaos collider-swap wake remains engine-level risk requiring A1 UE verification",
+        "40 collision chunks / 45000 visual verts are TerraLab project inputs, not universal SPF laws",
+        "No SOFA/AGX code, SDK, or license files used"
+      ],
+      "evidence_ids": [
+        "SPF-REPRESENTATION-PROTOTYPE"
+      ]
+    },
+    "physical_residency_policy": {
+      "subsystem": "Adaptive matter / physical support residency",
+      "status": "PROTOTYPED_POLICY_NOT_UNIVERSAL_CONTRACT",
+      "statement": "Physical residency is not determined only by player distance. Required Physical Region comes from tracked bodies requiring support; Predictive Physical Region uses body velocity and collision preparation time plus safety margin; Persistent Material Region preserves modified cell material state across visual exit; Visual Region is separate and only affects visual representation. Support colliders keep identity/generation while required/predictive; budget enforcement is instant-hard with release-before-create and explicit over-budget reporting.",
+      "not_claimed": [
+        "Universal Chaos collider-swap solution",
+        "Volumetric planet implementation",
+        "Tunneling/CCD fix for LAKE-CONTACT-TUNNEL-1",
+        "Runtime RHI performance claim"
+      ],
+      "evidence_ids": [
+        "SPF-REPRESENTATION-PROTOTYPE",
+        "SPF-EXTERNAL-TECH-RESEARCH"
+      ]
+    },
+    "thermal_bridge": {
+      "subsystem": "Thermodynamics / Unreal runtime bridge and snapshot contract",
+      "status": "CURRENT_CORE_AND_UE_RUNTIME_VERIFIED",
+      "provenance": {
+        "spf_paths": [
+          "Core/include/spf/ThermalSnapshot.h",
+          "Core/src/ThermalSnapshot.cpp",
+          "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Public/SangiusThermalBridge.h",
+          "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Private/SangiusThermalBridge.cpp",
+          "Tools/sync_spf_core_to_ue.py"
+        ],
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+      },
+      "statement": "Single physical authority: canonical thermal formulas in ThermalMaterial.cpp are compiled once in standalone Core and as exact-byte staged copies inside UBT SangiusPhysicsRuntime with SHA-256 fail-on-drift manifest. UE native FSangiusThermalBridge wraps canonical InitializeThermalSession/ApplyThermalEnergy/RestoreThermalSession/ReplayThermalSnapshot. Signed energy input, applied heat, unapplied/rejected heat, residuals and clamp status are explicit; failures are atomic and do not publish partially changed state. SolidFraction is a fusion-progress fraction only; liquid/vapor mixture fractions are NOT_SUPPORTED (not fabricated).",
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J",
+        "specific_heat": "J/(kg*K)",
+        "latent_heat": "J/kg",
+        "enthalpy": "J/kg"
+      },
+      "snapshot_contract": {
+        "schema_version": "1.0",
+        "checksum": "FNV-1a64 over canonical float32-bit string (diagnostic identity, not cryptographic/cross-platform bitwise proof)",
+        "restore": "Parse -> checksum verify -> solver/material revision verify -> canonical enthalpy inversion consistency -> exact state restore",
+        "replay": "Recompute from explicit inputs and compare checksum/state",
+        "continuation": "Atomic signed energy from restored state validated against independent Python oracle"
+      },
+      "applicability": [
+        "Lumped material thermal state only",
+        "UE verification is isolated SangiusPhysicsTest nullrhi commandlet automation; not packaged runtime, not Chaos/SPH/fields",
+        "Blueprint invocation not claimed; native C++ API only"
+      ],
+      "not_claimed": [
+        "Cross-platform bitwise equality",
+        "Cryptographic integrity",
+        "Chaos integration",
+        "Packaged runtime validation",
+        "Automatic physics actuator for SAR",
+        "UI/editor panel"
+      ],
+      "evidence_ids": [
+        "SPF-THERMAL-BRIDGE-PARITY",
+        "SPF-THERMAL-BRIDGE-UE",
+        "SPF-THERMAL-SNAPSHOT-1"
+      ]
+    },
+    "sar_interface_contract_v2": {
+      "subsystem": "SPF <-> SAR canonical wire contract v2.0 and migration packet",
+      "status": "CONTRACT_VERIFIED_IN_SPF",
+      "contract_version": "SPF-SAR-2.0",
+      "schema_version": "2.0",
+      "supersedes": "SPF-SAR-INTERFACE v1.0",
+      "sar_schema_match": false,
+      "runtime_integration": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "provenance": {
+        "spf_paths": [
+          "Integration/SAR/spf-sar-contract.v2.schema.json",
+          "Integration/SAR/spf-sar-migration-packet.json",
+          "Integration/SAR/v2/fixture-manifest.json",
+          "Integration/SAR/v2/behavioral-scenarios.json",
+          "Integration/SAR/requirements-contract.txt",
+          "Core/python/spf/sar_contract.py",
+          "Tools/build_sar_contract_v2.py",
+          "SPF-SAR-INTERFACE.md",
+          "Tests/test_sar_contract.py",
+          "Evidence/sar-contract-v2.json"
+        ],
+        "legacy_v1_paths": [
+          "Integration/SAR/spf-sar-interface.schema.json",
+          "Integration/SAR/spf-sar-interface.fixture.json"
+        ],
+        "sar_pinned_commit": "bbed321a4012885e7138f7a50497f9ff4a917856",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "validator_dependency": "jsonschema==4.26.0 (MIT) + pinned MIT transitive dependencies in Integration/SAR/requirements-contract.txt"
+      },
+      "statement": "Canonical v2.0 wire contract defines authority split (SPF physical admissibility/hard caps; SAR budgets/admissible offer choice), explicit version negotiation/reject, stable IDs/owner/locality/revision epochs, resource vectors with units/status/confidence/age/environment, measured vs theoretical separation, ACK/reconcile/cancel/expire/capacity-shrink lifecycle with idempotency and authoritative measured-only credit, protected mandatory support and overcommit behavior. Real jsonschema Draft202012Validator validates 10 positive + 16 negative committed fixtures; separate 14-scenario behavioral state machine covers transactional semantics. Legacy v1.0 fixture defect (2 NOT_MEASURED_UE enum errors) reproduced and left immutable; migration packet maps v1.0/v2.0/SAR mock 1.0 with incompatibility list INC-001..INC-012. Status PARTIAL migration packet; SAR_SCHEMA_MATCH not claimed; SAR read-only untouched; no runtime bridge or actuator.",
+      "units_and_costs": {
+        "resource_kinds": [
+          "CPU_TIME",
+          "GPU_TIME",
+          "MEMORY",
+          "IO",
+          "WORK_UNITS"
+        ],
+        "statuses": [
+          "SYNTHETIC_ESTIMATE",
+          "MEASURED_STANDALONE",
+          "MEASURED_UE",
+          "NOT_MEASURED",
+          "NOT_APPLICABLE",
+          "UNKNOWN"
+        ],
+        "non_measured_rule": "NOT_MEASURED/UNKNOWN/NOT_APPLICABLE require value=null, confidence=null, sample_age_s=null; absence of measurement is not zero and not measured savings.",
+        "legacy_mapping": "NOT_MEASURED_UE -> NOT_MEASURED + environment=UE_RUNTIME + value=null"
+      },
+      "applicability": [
+        "Contract/schema/fixture/behavioral verification in SPF only; no SAR runtime integration, no automatic actuator, no UE/gameplay claim",
+        "SAR mock compatibility remains PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION; SAR must migrate/validate its adapter in its own session before SAR_SCHEMA_MATCH",
+        "jsonschema is test/contract-validation-only dependency (MIT, pinned), not a production solver or UE dependency"
+      ],
+      "not_claimed": [
+        "SAR_SCHEMA_MATCH",
+        "Runtime bridge or automatic physics actuator",
+        "Production SPH/REST/terrain closure or UE runtime verification",
+        "Legacy v1.0 fixture defect silently fixed in place"
+      ],
+      "evidence_ids": [
+        "SPF-SAR-CONTRACT-1"
+      ]
+    },
+    "sph_mixed_resolution_reference": {
+      "subsystem": "Fluids / SPH mixed-resolution bounded reference selection and safe uniform-patch policy",
+      "status": "RESEARCH_REFERENCE_ONLY",
+      "classification": "RESEARCH_ONLY_REFERENCE_SELECTION",
+      "production_sph_stepping": "OFF",
+      "production_integration": "NOT_STARTED_OFF",
+      "candidate_acceptance": "NONE_ACCEPTED",
+      "mixed_resolution_support": "MIXED_RESOLUTION_UNSUPPORTED",
+      "provenance": {
+        "spf_paths": [
+          "Data/Reference/sph_mixed_resolution_spec.json",
+          "Core/python/spf/sph_mixed_resolution.py",
+          "SPF-SPH-MIXED-RESOLUTION-1.md",
+          "Tests/test_sph_mixed_resolution.py",
+          "Evidence/sph-mixed-resolution.json"
+        ],
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "baseline_commit": "9d61d195e8a7b412695775e8ee46477ab08d8b63",
+        "parent_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+        "predeclared_spec": "Thresholds and fixtures were predeclared in Data/Reference/sph_mixed_resolution_spec.json; baseline corpus A-J and original tolerances unchanged; new thresholds marked proposed."
+      },
+      "models": {
+        "controls": [
+          "R0_historical_common_h",
+          "R1_fixed_h_variational"
+        ],
+        "candidates": [
+          "C1_symmetric_pair_support_conservative (exact gradient of U=sum m_i u(rho_i) with symmetric pair support H_ij=max(H_i,H_j))",
+          "C2_uniform_patch_policy_fixed_h (R1 inside uniform-resolution interacting patch; explicit MIXED_RESOLUTION_UNSUPPORTED refusal on mixed-support overlap; exact M/P/L split/merge accounting only between uniform states)"
+        ],
+        "candidate_quality_status": {
+          "C1_symmetric_pair_support_conservative": "FAIL (uniform scope passes; mixed-interface density/pressure/spurious-acceleration thresholds fail)",
+          "C2_uniform_patch_policy_fixed_h": "PASS_UNIFORM_SCOPE_ONLY_MIXED_REFUSED"
+        }
+      },
+      "safe_uniform_patch_policy": {
+        "allowed": "single fixed resolution within every interacting patch; noninteracting different-resolution patches only with distance >= max(H_i,H_j) for all cross-resolution pairs",
+        "explicit_refusal": "MIXED_RESOLUTION_UNSUPPORTED before density/force/state publication; no partial state/no silent fallback/no forced merge",
+        "boundaries_and_caps": "patch boundary must not overlap different-H support; fixed H_i=2r_i; no hidden cap/threshold/mandatory-physics changes",
+        "dynamic_transitions": "split/merge only between uniform-resolution states; exact M/P/L and measured pressure/energy jump accounting without invented compensation",
+        "limitations": [
+          "No in-place mixed interface/transition; gap or global uniform resolution between resolutions required",
+          "Resolution-change pressure/energy jump is nonzero discretization artifact, reported not hidden",
+          "Reference policy only; no production integration, C++ port/parity or self-accept"
+        ]
+      },
+      "scope_limits": [
+        "RESEARCH_ONLY bounded reference selection; production SPH/Terra untouched; production stepping OFF",
+        "Main baseline checks A/D/E/I repeated with original tolerances (full A-J preserved prior); ratio 16 for dt factor 4 corresponds actual order ~2, not order 16",
+        "Previous ~4.6% Gaussian interface jump and current ~20.08% Poly6 baseline jump are different fixtures/kernels and not directly comparable",
+        "C1 energy consistency (FD ~1.4e-8, order ~2.0) is not mixed-resolution acceptance; C2 explicit refusal is not a mixed solution",
+        "Performance brute-force Python wall time/pair visits/work units/allocations are correctness-reference costs, not production speed/FPS",
+        "SPH-PRESSURE-SI-1 BLOCKED, SPH-PRESSURE-ENERGY-1/CFL/RESOLUTION-1/REST/AM-03B/Terra blockers unchanged"
+      ],
+      "next_engineering_gate_proposal": "SPF-SPH-UNIFORM-PATCH-POLICY-1: bounded reference policy specification/tests for uniform local patches, explicit mixed-support refusal, boundaries/caps and split/merge transition accounting (no production integration)",
+      "evidence_ids": [
+        "SPF-SPH-MIXED-RESOLUTION-1"
+      ]
+    },
+    "sph_uniform_patch_policy_reference": {
+      "subsystem": "Fluids / SPH uniform-patch reference policy (state, interval forecast, atomic transitions)",
+      "status": "REFERENCE_POLICY_ONLY",
+      "UNIFORM_PATCH_REFERENCE_POLICY": "VERIFIED (when all acceptance matrix A-N and independent oracle checks pass in Evidence)",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+      "CANDIDATE_ACCEPTANCE": "NONE_ACCEPTED",
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+      "PRODUCTION_SPH_STEPPING": "OFF",
+      "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "provenance": {
+        "spf_paths": [
+          "Data/Reference/sph_uniform_patch_policy_spec.json",
+          "Core/python/spf/sph_uniform_patch_policy.py",
+          "SPF-SPH-UNIFORM-PATCH-POLICY-1.md",
+          "Tests/test_sph_uniform_patch_policy.py",
+          "Evidence/sph-uniform-patch-policy.json"
+        ],
+        "parent_commit": "09c25ba",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "predeclared_spec": true
+      },
+      "statement": "Pure deterministic reference policy evaluates physical resolution classes derived from fixed compact support H_i=2r_i (not patch IDs/LOD), allows same-class interaction (UNIFORM_INTERACTION_SUPPORTED) and different-class noninteracting gap d>=max(H_i,H_j) (SEPARATE_RESOLUTIONS_NO_OVERLAP), refuses overlapping different classes (MIXED_RESOLUTION_UNSUPPORTED, no mixed physics computed), predicts conflict over declared kinematic interval (exact linear-velocity constant-support min distance; conservative upper bound for declared linear H(t); fail-closed INDETERMINATE/UNSUPPORTED otherwise), and validates proposed transitions atomically over full resulting configuration with exact M/P/L and separate pressure/energy jump accounting (compensation_J=0, safe_for_automatic_adaptation=false). Local diagnostic statuses are NOT added to canonical SPF-SAR-2.0 schema; no world mutation/scheduler/actuator; canonical schema/migration unchanged.",
+      "scope_limits": [
+        "Reference policy only; no production scheduler/world mutation/production integration; production SPH stepping OFF",
+        "Different H/kernel conventions, unknown classes, missing forecast bounds/velocities, nonzero acceleration/unsupported trajectory fail closed",
+        "Temperature/thermal enthalpy coupling NOT part of mechanical policy; no physical cutting/resolution-change law modeled",
+        "Transitions report nonzero pressure/energy jump separately and are never labeled safe-for-automatic-adaptation",
+        "Patch IDs and visual LOD ignored; center distances between patch labels are not safety evidence",
+        "MIXED_RESOLUTION_SUPPORT=MIXED_RESOLUTION_UNSUPPORTED; C1 stays FAIL; CANDIDATE_ACCEPTANCE=NONE_ACCEPTED",
+        "SAR migration PARTIAL/SAR_SCHEMA_MATCH not claimed; ACTUATOR_GRANT=NONE_IN_THIS_GATE"
+      ],
+      "evidence_ids": [
+        "SPF-SPH-UNIFORM-PATCH-POLICY-1"
+      ]
+    },
+    "matter_separation_reference": {
+      "subsystem": "Solids / reference SLICE convex partition + piecewise material/state regions + technology scout",
+      "status": "REFERENCE_ONLY",
+      "MATTER_SEPARATION_REFERENCE": "VERIFIED (when all mandatory A-K checks + independent rational/analytic oracles pass in Evidence)",
+      "GEOMETRY_SCOPE": "CLOSED_CONVEX_POLYHEDRON_FLAT_PLANE_NO_KERF; homogeneous or piecewise-homogeneous convex volumetric regions",
+      "MATERIAL_STATE_TRANSFER": "VERIFIED_IN_DECLARED_SCOPE",
+      "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+      "TECHNOLOGY_SCOUT": "EXECUTED",
+      "GENERAL_MESH_BACKEND": "EXPERIMENTAL (bounded probes only; concave/general mesh not verified)",
+      "UE_SPEEDUP": "NOT_MEASURED",
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+      "PRODUCTION_SPH_STEPPING": "OFF",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+      "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "SAR_migration": "PARTIAL",
+      "SAR_SCHEMA_MATCH": false,
+      "provenance": {
+        "spf_paths": [
+          "Data/Reference/matter_separation_spec.json",
+          "Core/python/spf/matter_separation.py",
+          "Tools/matter_separation_tech_probe.py",
+          "SPF-MATTER-SEPARATION-1.md",
+          "Tests/test_matter_separation.py",
+          "Evidence/matter-separation.json"
+        ],
+        "parent_commit": "b5b0c35",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "reference_sources": [
+          "Reference/Game/Source/Game/Runes/SliceGeometry.{h,cpp}",
+          "Reference/Game/Source/Game/Runes/CompoundGeometry.{h,cpp}",
+          "Reference/Game/Source/Game/Runes/SliceField.{h,cpp}",
+          "Reference/Game/Source/Game/Levels/MaterialLabSliceBody.h",
+          "Reference/Game/Source/Game/Levels/SliceContinuation.{h,cpp}",
+          "Reference/Game/Source/Game/Materials/MaterialStateComponent.h",
+          "Reference/Game/Source/Game/World/TerraWorldRestoreTests.cpp"
+        ]
+      },
+      "statement": "Pure reference flat-plane partition of a closed convex polyhedron (no kerf) into two closed outward-oriented watertight convex pieces with caps ordered around section centroid; volume/mass/COM/full inertia tensor (eigenvalue PSD) via signed tetrahedra in local reference frame; homogeneous or non-overlapping convex material/phase regions intersected per piece with local material mass, internal energy, temperature carried per region (not summed), optional extensive charge; rigid motion child velocity/omega transfer; M, first moment, P, L about declared origin, K_trans+K_rot and internal energy conserved separately; deterministic child IDs/lineage and pure ReferenceLedger idempotency; atomic refusal with no partial children and unchanged input. Physical cutting work/heat/new-surface energy NOT_MODELED, compensation_J=0, new surface area measured separately. Concave/multi-component rejected by core (bounded component/rational/signed-tetra probes only); technology scout matrix records licenses/availability/blocked external probes and no new dependencies.",
+      "scope_limits": [
+        "Reference only; no UE/Game/SAR/production integration; production SPH stepping OFF; no UE speedup claim",
+        "Closed convex polyhedron only; concave/multi-component/open/nonmanifold/deformed/unknown material/insufficient local state fail closed",
+        "No kerf/chips/dust, fracture propagation, plastic deformation, chemical separation, real cutting law/heat/surface energy (NOT_MODELED)",
+        "No new external dependency imported; Manifold/CGAL/OpenVDB/Shewchuk code not copied/installed; CGAL GPL/commercial risk recorded",
+        "Technology probe results are Python reference measurements only, not production performance or hard memory guarantees",
+        "No canonical SPF-SAR-2.0 schema change; local diagnostic proposal only; ACTUATOR_GRANT=NONE_IN_THIS_GATE"
+      ],
+      "evidence_ids": [
+        "SPF-MATTER-SEPARATION-1"
+      ]
+    },
+    "sar_contract_v2_1_hardening": {
+      "subsystem": "SPF <-> SAR normative contract v2.1 (strict JSON, authority, locality/epoch, transaction identity, lifecycle, accounting/overcommit, mandatory admission, output schemas)",
+      "status": "CONTRACT_ONLY_REFERENCE",
+      "contract_version": "SPF-SAR-2.1",
+      "schema_version": "2.1",
+      "local_gate_status": "SPF_CONTRACT_HARDENED_LOCAL",
+      "SAR_SCHEMA_MATCH": false,
+      "runtime_integration": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "SAR_migration": "PARTIAL",
+      "provenance": {
+        "artifacts": [
+          "Integration/SAR/spf-sar-contract.v2.1.schema.json",
+          "Integration/SAR/spf-sar-operation-result.v2.1.schema.json",
+          "Integration/SAR/spf-sar-semantic-spec.v2.1.json",
+          "Integration/SAR/v2.1/fixture-manifest.json",
+          "Integration/SAR/v2.1/behavioral-scenarios.json",
+          "Integration/SAR/v2.1/trace-matrix.json",
+          "Integration/SAR/spf-sar-migration-packet.v2.1.json",
+          "Core/python/spf/sar_contract_v21.py",
+          "Tests/test_sar_contract_hardening.py",
+          "Tools/build_sar_contract_v21.py",
+          "SPF-SAR-CONTRACT-HARDENING-1.md",
+          "Evidence/sar-contract-hardening.json"
+        ],
+        "baseline_contract_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "preserved_immutable": [
+          "Integration/SAR/spf-sar-interface.schema.json",
+          "Integration/SAR/spf-sar-interface.fixture.json",
+          "Integration/SAR/spf-sar-contract.v2.schema.json",
+          "Integration/SAR/v2/",
+          "Integration/SAR/spf-sar-migration-packet.json"
+        ]
+      },
+      "statement": "Explicit versioned SPF-SAR-2.1 hardened contract with mandatory normative semantic layer and separate strict result schema. Preserves legacy v1.0 and pinned v2.0 artifacts unchanged. Defines strict RFC-compatible UTF-8 JSON and safe integer domain, trusted sender/authority/provider-environment tables, strict operation/message_type routing, full locality and validity epoch on every message type with trusted epoch refresh/reissue recovery, transaction ID binding and exact replay/conflict semantics including notice_id, immutable terminal lifecycle with explicit ACK-in-RESERVED and mandatory-failed-ACK resolutions, derived overcommit recomputation and safe-release recovery, truthful authoritative actual-over-cap reconciliation, mandatory over-cap refusal on the wire path, MEMORY/MB only accounting, and schema validation of all canonical outputs. Provides 50 fixtures, 24 data-driven scenarios/trace D-01..D-14 and SAR migration packet v2.1. SAR remediation remains SAR-owned; no SAR/Game/UE/runtime/actuator changes; SAR_SCHEMA_MATCH not claimed.",
+      "scope_limits": [
+        "Contract/reference only; no SAR code, Game, UE, runtime bridge or actuator",
+        "Offline fixture trusted context model only; runtime session authentication/trust boundary not implemented",
+        "Sequential single-threaded in-process reference; no thread-safety/crash consistency/production atomicity guarantee",
+        "Only MEMORY/MB accounting supported; CPU/GPU/IO/WORK_UNITS in accounting vectors fail closed",
+        "UE legacy shadow adapter remains disconnected from v2/v2.1",
+        "SAR_SCHEMA_MATCH=false, runtime_integration=false, SAR_migration=PARTIAL; SAR own remediation/evidence required"
+      ],
+      "evidence_ids": [
+        "SPF-SAR-CONTRACT-HARDENING-1"
+      ]
+    },
+    "matter_separation_cpp_core": {
+      "subsystem": "Solids / standalone C++17 reference core port of closed-convex SLICE partition + reference ledger",
+      "status": "REFERENCE_CORE_VERIFIED_LOCAL",
+      "CORE_PORT": "VERIFIED",
+      "MATTER_SEPARATION_REFERENCE": "VERIFIED",
+      "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+      "GENERAL_MESH_BACKEND": "EXPERIMENTAL",
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+      "PRODUCTION_SPH_STEPPING": "OFF",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+      "UE_SPEEDUP": "NOT_MEASURED",
+      "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "SAR_migration": "PARTIAL",
+      "SAR_SCHEMA_MATCH": false,
+      "provenance": {
+        "spec_path": "Data/Reference/matter_separation_core_port_spec.json",
+        "spec_sha256": "951b8282723424ca08c21d166fe783608a458c9a204e4c177646992d26c380e6",
+        "reference_spec_sha256": "de0cb1f71f6340b3b3ae1d08870a1e4d2ed42826a39f9d164d84c85bb820493f",
+        "corpus_path": "Data/Reference/matter_separation_core_corpus.json",
+        "corpus_sha256": "7e4cf18a4f83eb302381d2d9cfbb54588e3bbbf55855ff756d05eff0a263c495",
+        "cpp_header": "Core/include/spf/MatterSeparation.h",
+        "cpp_source": "Core/src/MatterSeparation.cpp",
+        "driver": "Core/cli/matter_separation_driver.cpp",
+        "native_tests": "Core/tests/test_matter_separation.cpp",
+        "evidence": "Evidence/matter-separation-core-port.json",
+        "report": "SPF-MATTER-SEPARATION-CORE-PORT-1.md"
+      },
+      "statement": "Standalone C++17 spf_core port of the verified convex SLICE reference: mesh validation/canonicalization, plane classification/clipping/caps, signed-tetra mass properties/full inertia/PSD, convex material-region local state/T/energy/charge transfer, rigid motion/P/L/K/internal, exact deterministic SHA-256 proposal/child IDs and lineage, ReferenceLedger idempotency and proposal validation. Independent Python reference remains oracle. Native 72/72 tests Release+Debug, 176-case seeded corpus parity 0 mismatches over 43,211 checks (worst error/tolerance 0.492), ledger replay/determinism/negative controls pass, benchmark measured with raw evidence; sanitizer NOT_RUN honestly; no UE/Game/SAR/production/actuator/new-dependency changes.",
+      "scope_limits": [
+        "Closed convex single-component polyhedra, flat plane no kerf, homogeneous/piecewise-homogeneous convex regions only; concave/multi-component refused",
+        "Physical cutting law/heat/surface energy/plastic/kerf NOT_MODELED; compensation_J=0; new surface area separate",
+        "Sanitizer ASan/UBSan NOT_RUN (MSVC baseline no configured sanitizer runtime); not claimed PASS",
+        "Bitwise determinism only same toolchain/config; numeric parity tolerance-based; no cross-platform bitwise claim",
+        "Reference-only; no UE/Game/SAR/production integration, no runtime bridge/actuator; UE_SPEEDUP=NOT_MEASURED"
+      ],
+      "evidence_ids": [
+        "SPF-MATTER-SEPARATION-CORE-PORT-1"
+      ]
+    },
+    "electrostatic_reference": {
+      "subsystem": "Electromagnetic foundation Gate A: stationary point charges in vacuum/homogeneous linear isotropic dielectric",
+      "status": "REFERENCE_VERIFIED_SCOPED",
+      "NATIVE_PARITY_VERIFIED_SCOPED": "VERIFIED",
+      "units": "SI (m, C, V, V/m, N, J, F/m)",
+      "potential_gauge": "phi(|r|->infinity)=0",
+      "vacuum_convention": "epsilon0=8.8541878128e-12 F/m (CODATA 2018 declared)",
+      "near_field_policy": "explicit REFUSED_NEAR_FIELD_OR_COINCIDENT at separation <= near_field_radius_m; no clipping",
+      "self_terms": "EXCLUDED (no self-force/self-energy)",
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_electrostatic_reference_spec.json",
+        "spec_sha256": "af9388d4342dbfdb35f3c1066461defd8b9ee0198b4a08f268aeac83d56512f2",
+        "evidence": "Evidence/spf-electrostatic-reference-1.json",
+        "raw_benchmark": "Evidence/spf-electrostatic-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-electrostatic-corpus.json",
+        "report": "SPF-ELECTROSTATIC-REFERENCE-1.md"
+      },
+      "statement": "Stationary point charges only, separated noncoincident sources, homogeneous linear isotropic positive epsilon_r; potential/E/pair force/pair energy/work with explicit gauge and fixed-source vs isolated-pair bookkeeping; independent analytic oracles, seeded 40-case Python/C++ differential parity 0 mismatches, 12/12 negative controls, O(N^2) direct benchmark N=16/128/512.",
+      "scope_limits": [
+        "Point charges only; conductors, surface charge redistribution, breakdown/ionization, radiation/retardation, self-force/self-energy, nonlinear/anisotropic/inhomogeneous media, finite-size regularization unsupported",
+        "No production/UE/Game/SAR integration or SPH stepping; UE_SPEEDUP=NOT_MEASURED",
+        "Reference_VERIFIED_SCOPED / native parity scoped; not full electromagnetism"
+      ],
+      "evidence_ids": [
+        "SPF-ELECTROSTATIC-REFERENCE-1"
+      ]
+    },
+    "magnetostatic_reference": {
+      "subsystem": "Electromagnetic foundation Gate B: far-field dipoles, closed polyline loops, weak linear induced dipole, linear inductance convention",
+      "status": "REFERENCE_VERIFIED_SCOPED",
+      "NATIVE_PARITY_VERIFIED_SCOPED": "VERIFIED",
+      "units": "SI (m, A, A m^2, T, H/m, N, N m, J, Wb, H)",
+      "vacuum_convention": "mu0=4*pi*1e-7 H/m exactly declared (CODATA uncertainty not modeled)",
+      "models_and_claims": {
+        "ideal_point_dipoles_far_field": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED; r > near_field_radius_m and >5*size when size given; body-frame proper rotation; pair energy/analytic gradient forces/torques with orbital balance",
+        "closed_polyline_wire_loops": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED; analytic segment Biot-Savart; wire_radius_m singularity refusal; vector area moment; far-field dipole convergence",
+        "weak_linear_induced_dipole": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED single prescribed external field; alpha=V chi/(1+N chi) sphere; U=-1/2 m.B; F gradient; linear limit refusal",
+        "linear_inductance_held_current_held_flux": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED; supplied electrical work vs field/mechanical work distinguished",
+        "uniform_magnetization_split_probe": "REFERENCE_PROBE_ONLY_PYTHON; m=M V additive; field energy geometry-dependent; magnetic state transfer refused",
+        "boris_lorentz_uniform_test_particle": "PYTHON_REFERENCE_ONLY_OPTIONAL; no C++ parity claimed; no backreaction/radiation"
+      },
+      "unsupported": [
+        "magnetic monopoles/scalar magnet strength",
+        "finite permanent magnet cuboid/cylinder near-field fields",
+        "nonlinear/hysteresis/saturation material response approximated by constant chi",
+        "mutual induced moments",
+        "all metals as ferromagnetic; catalogue magnetic properties UNKNOWN (no verified SI mu/chi/remanence/coercivity columns; paramagnetic flag tag only)",
+        "blanket magnetic moment or field-energy conservation across arbitrary cuts; production cutting law NOT_MODELED",
+        "induction/electrodynamics/radiation; Magpylib comparison NOT_RUN (not installed)"
+      ],
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_magnetostatic_reference_spec.json",
+        "spec_sha256": "f9838420c9db36533ee931f241fe2ff15c328bbe2a0a5328b25f8c8989d78d6e",
+        "evidence": "Evidence/spf-magnetostatic-reference-1.json",
+        "raw_benchmark": "Evidence/spf-magnetostatic-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-magnetostatic-corpus.json",
+        "report": "SPF-MAGNETOSTATIC-REFERENCE-1.md"
+      },
+      "statement": "Separate capability matrix: ideal point dipoles far-field, closed finite polyline loop field/moment, single weak linear induced dipole in prescribed field, and linear inductance source convention; analytic oracles and finite differences, seeded 36-case Python/C++ differential parity 0 mismatches/300 checks/4 refusals, 15/15 negative controls, benchmark N=16/64/128 pairs and 16/64/128 loop segments raw; optional Python-only Boris probe; no blanket MAGNETISM PASS.",
+      "scope_limits": [
+        "Not full magnetism/electrodynamics; no finite magnet fields, hysteresis/saturation nonlinear model, mutual induction, induction/Faraday/RLC",
+        "Catalogue has no verified SI magnetic material parameters; explicit fixtures only",
+        "No production/UE/Game/SAR integration; UE_SPEEDUP=NOT_MEASURED"
+      ],
+      "evidence_ids": [
+        "SPF-MAGNETOSTATIC-REFERENCE-1"
+      ]
+    },
+    "dc_circuit_electrothermal": {
+      "subsystem": "Electromagnetic foundation Gate C: lumped DC circuit graph + Joule heating/thermal coupling",
+      "status": "REFERENCE_VERIFIED_SCOPED",
+      "NATIVE_PARITY_VERIFIED_SCOPED": "VERIFIED",
+      "units": "SI (V, A, ohm, ohm m, m, m^2, 1/K, K, W, J, s, J/K, kg)",
+      "sign_conventions": {
+        "resistor": "current a->b=(V_a-V_b)/R; P=I^2 R",
+        "voltage_source": "V_a-V_b=voltage_V; branch current a->b through source; delivered=-V*Ibranch",
+        "current_source": "injects +I into node_a, withdraws from node_b; delivered=(V_a-V_b)*I",
+        "reference": "one deterministic reference per independent connected component; auto lexicographically smallest if ground_nodes omitted; explicit ground_nodes exactly one per component"
+      },
+      "capabilities": {
+        "dc_mna_solver_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED dense partial-pivot Gaussian elimination, KCL/KVL/power/solver residuals checked",
+        "conductor_resistance_and_linear_R_T": "REFERENCE_VERIFIED_SCOPED explicit rho_e/L/A/alpha/T_ref/valid range fixture; catalogue electrical properties UNKNOWN (elec is catalog class not SI)",
+        "joule_to_existing_thermal_api": "REFERENCE_VERIFIED_SCOPED C++ FThermalSession/ApplyThermalEnergy native coupling test + Python cumulative CoreThermalSink over verified spf-core run_thermal; explicit energy ledger; no direct temperature increment",
+        "variable_R_T_coupling": "PURE_REFERENCE_CONSTANT_HEAT_CAPACITY_FIXTURE_VERIFIED first-order convergence order ~1.0; stability index<=1; valid-range refusal no clamp",
+        "request_journal_rollback": "REFERENCE_VERIFIED_SCOPED idempotent replay/no double thermal update/conflict/stale/invalid rollback atomic",
+        "circuit_sever_revision": "REFERENCE_ONLY_PYTHON new revision invalidates stale, severed element removed no hidden path",
+        "optional_rc_transient": "DEFERRED_NOT_IMPLEMENTED",
+        "ac_full_maxwell_rlc_motors": "NOT_IMPLEMENTED",
+        "ngspice_external_comparator": "NOT_RUN_NOT_INSTALLED",
+        "production_topology_integration": "NOT_STARTED_OFF"
+      },
+      "unsupported": [
+        "automatic arbitrary mesh contact extraction",
+        "AC/full Maxwell/RLC/motors/generators",
+        "arcs/semiconductors/dielectric breakdown/electrochemistry",
+        "finite source storage model (ideal sources explicit external authority)",
+        "spatial conductor physics/heat transport/radiation/convection/ambient losses",
+        "production cutting law/topology integration"
+      ],
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_dc_circuit_electrothermal_spec.json",
+        "spec_sha256": "3f6ccd4a008d1602eba921286e60511d7b2f8bd95c3dbf4594f27c77c5f3b0d1",
+        "evidence": "Evidence/spf-dc-circuit-electrothermal-1.json",
+        "raw_benchmark": "Evidence/spf-dc-circuit-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-dc-circuit-corpus.json",
+        "report": "SPF-DC-CIRCUIT-ELECTROTHERMAL-1.md"
+      },
+      "statement": "Bounded lumped DC graph of passive linear resistors and ideal DC voltage/current sources with dense MNA, deterministic one reference per component, explicit conductor rho/L/A and linear R(T) fixture only, systematic KCL/KVL/power residual checks, atomic refusals for contradictory/singular ideal sources and invalid topology; Joule heating coupled via explicit ledger to existing verified thermal API (C++ stateful session + Python cumulative adapter) with exactly one thermal update per accepted request and no temperature reset; pure constant-C variable R(T) convergence order ~1.0; request idempotency/conflict/rollback; reference-only sever revision; seeded 32-case Python/C++ differential parity 0 mismatches/501 checks/8 refusals; 15/15 negative controls; benchmark 4/16/64 nodes raw.",
+      "scope_limits": [
+        "Lumped graph only; not spatial conductor physics, not AC/transient/RLC/full Maxwell",
+        "Catalogue electrical properties UNKNOWN; explicit fixtures only",
+        "Ideal sources external authority; no finite source storage added; declared losses 0 reference scope",
+        "No production/UE/Game/SAR integration; UE_SPEEDUP=NOT_MEASURED"
+      ],
+      "evidence_ids": [
+        "SPF-DC-CIRCUIT-ELECTROTHERMAL-1"
+      ]
+    },
+    "em_induction_reference": {
+      "subsystem": "Electromagnetic Pack 2 Gate E1: lumped linear quasistatic induction, Faraday-Lenz/motional EMF, RL/coupled coils, variable-L energy ledger",
+      "status": "REFERENCE_VERIFIED_SCOPED",
+      "NATIVE_PARITY_VERIFIED_SCOPED": "VERIFIED",
+      "units": "SI (s, A, H, ohm, Wb, V, J, rad, rad/s, T, m^2, m, m/s)",
+      "numerical_scheme": "implicit flux-linkage trapezoidal second order (dense partial-pivot solve); SPD L(t) validated by full symmetric Jacobi eigen; no diagonal shift/clamp; typed atomic refusals",
+      "sign_conventions": {
+        "flux": "lambda = L i + lambda_ext",
+        "terminal": "v = R i + d(lambda)/dt",
+        "induced_emf": "e_ind = -d(lambda_ext)/dt; open terminal v_open = d(lambda_ext)/dt = -e_ind",
+        "energy_ledger": "W_port + W_ext_field_source_into = Delta Wmag + Q_Joule + W_mech_out_by_field; compensation_J=0; lossless R=0 Q=0; thermal sink receives total Joule heat once per accepted request"
+      },
+      "capabilities": {
+        "lumped_induction_rl_faraday_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "coupled_coils_spd_trapezoidal_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "variable_L_prescribed_motion_energy_ledger": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "state_revision_journal_thermal_staging": "REFERENCE_VERIFIED_SCOPED_PYTHON (uses existing verified thermal sinks; C++ stateless parity solver)",
+        "spatial_maxwell_eddy_hysteresis": "NOT_IMPLEMENTED",
+        "free_mechanical_dynamics": "DEFERRED_TO_E2",
+        "ngspice_comparator": "NOT_RUN_NOT_INSTALLED",
+        "production_integration": "NOT_STARTED_OFF"
+      },
+      "unsupported": [
+        "spatial Maxwell/field mesh, eddy currents, hysteresis/saturation/finite magnets",
+        "singular PSD/ideal coupling without separately proven constrained solver (typed refusal)",
+        "free mechanical dynamics (deferred to E2)",
+        "finite source storage/battery model",
+        "production integration/SAR/UE coupling; material magnetic parameter inference"
+      ],
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_em_induction_reference_spec.json",
+        "spec_sha256": "2dc394edaf9c06cad920e9cbca1268ff176e66a62f6dd03769466825ff6949e3",
+        "evidence": "Evidence/spf-em-induction-reference-1.json",
+        "raw_benchmark": "Evidence/spf-em-induction-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-em-induction-corpus.json",
+        "preflight": "Evidence/spf-em-pack2-preflight.json",
+        "report": "SPF-EM-INDUCTION-REFERENCE-1.md"
+      },
+      "statement": "Lumped linear quasistatic coupled inductive loops with SPD L(t), diagonal R>=0, prescribed external flux linkage and affine L(t); implicit flux-linkage trapezoidal second-order integration; Faraday-Lenz/open/motional emf; RL step/decay analytic refinement order ~2; coupled coils full eigen validation and reciprocity/permutation/orientation invariance; lossless R=0 exact; variable-L prescribed motion/external-time flux mechanical/external energy split; per-step/cumulative energy ledger compensation 0; thermal sink staging once per request with existing SPF CoreThermalSink and failure rollback; state revision/idempotency/conflict/stale; 40 valid/boundary + 12 invalid seeded differential parity 0 mismatches/2277 checks; Release+Debug native 24/24 each; ASan isolated TUs PASS; ngspice NOT_RUN; no production integration.",
+      "scope_limits": [
+        "Lumped linear quasistatic induction only; not spatial Maxwell/eddy/hysteresis/finite magnet",
+        "Free mechanical dynamics deferred to E2",
+        "State journal/thermal staging Python reference; C++ stateless parity solver",
+        "No production/UE/Game/SAR integration; UE_SPEEDUP=NOT_MEASURED"
+      ],
+      "evidence_ids": [
+        "SPF-EM-INDUCTION-REFERENCE-1"
+      ]
+    },
+    "em_electromechanical_coupling": {
+      "subsystem": "Electromagnetic Pack 2 Gate E2: single-loop / one-mechanical-coordinate reversible motor-generator coupling, RK4, energy/momentum/thermal",
+      "status": "REFERENCE_VERIFIED_SCOPED",
+      "NATIVE_PARITY_VERIFIED_SCOPED": "VERIFIED",
+      "units": "SI (s, A, H, ohm, Wb, V, rad, m, rad/s, m/s, kg m^2, kg, N m, N, J, J s)",
+      "models": {
+        "rotation_sinusoidal": "q=theta rad; L(q)=L0+L1 cos q; lambda_ext(q)=lambda_pm cos q",
+        "translation_linear": "q=x m; L(q)=L0+L_q q; lambda_ext(q)=k_flux q",
+        "free_mode": "M v_dot = F_em + F_const - b v; q_dot=v; augmented RK4 with energy/impulse quadrature",
+        "prescribed_mode": "constant-speed prescribed q(t)=q0+v_pres t; electrical/load/actuator response computed separately"
+      },
+      "sign_conventions": {
+        "force": "F_em=0.5 i^2 L'(q)+i lambda_ext'(q); one law for motoring/generating; reciprocal motional emf term (L' i+lambda')v in electrical equation",
+        "power_equality": "v_applied i = R_total i^2 + dWmag/dt + F_em v; dK/dt=F_em v+F_ext v; W_source+external_mechanical_work_input=Delta Wmag+Delta K+Q_coil+Q_load; compensation_J=0",
+        "thermal": "Q_coil staged once per accepted request to existing verified thermal sink; Q_load recorded separately and not double-counted into coil sink",
+        "reservoir": "static prescribed external field/anchored holder reaction explicit external; closed_isolated_system=false; no isolated total angular momentum conservation claimed"
+      },
+      "capabilities": {
+        "single_loop_one_coordinate_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "prescribed_rotation_and_translation": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "free_dynamic_rotor_slider_rk4": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "thermal_staging_state_journal": "REFERENCE_VERIFIED_SCOPED_PYTHON (existing verified thermal sink + constant-C fixture; C++ stateless parity)",
+        "arbitrary_machines_field_mesh_saturation": "NOT_IMPLEMENTED",
+        "finite_battery_storage": "NOT_MODELED",
+        "ngspice_comparator": "NOT_RUN_NOT_INSTALLED",
+        "production_integration": "NOT_STARTED_OFF"
+      },
+      "unsupported": [
+        "arbitrary machines/gearboxes/contacts/field meshes/saturation/hysteresis/Curie",
+        "finite battery/source storage model (ideal voltage source external authority)",
+        "spatial Maxwell/eddy-current/radiation/wave propagation",
+        "isolated total angular momentum conservation claim for anchored field holder",
+        "production integration/SAR/UE coupling; material parameter inference"
+      ],
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_em_electromechanical_coupling_spec.json",
+        "spec_sha256": "f70321445422bb0b2de6b8b7468d2e8744f0d570d501fbfb32c30982a897a987",
+        "evidence": "Evidence/spf-em-electromechanical-coupling-1.json",
+        "raw_benchmark": "Evidence/spf-em-electromechanical-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-em-electromechanical-corpus.json",
+        "report": "SPF-EM-ELECTROMECHANICAL-COUPLING-1.md",
+        "pack_report": "SPF-ELECTROMAGNETISM-PACK-2.md"
+      },
+      "statement": "Bounded single-loop/one-coordinate reversible electromechanical coupling with rotation sinusoidal flux/reluctance or translation linear flux/inductance, free dynamic rotor/slider or prescribed constant-speed trajectory, explicit static field reservoir/anchored holder external reaction, augmented explicit RK4 energy/impulse quadrature and one physical force/back-emf law; analytic open/loaded generator, coasting loss, motor quadrant/sign reversal, lossless closed conservation, independent high-res RK4 order ~3.96-3.98, reciprocity/coenergy finite differences, axis/loop sign invariance, bounds/refusals, thermal staging once with existing verified thermal sink and load heat separate; 40 valid/boundary + 12 invalid parity 0 mismatches/9220 checks; native Release+Debug 27/27 each; isolated ASan PASS; benchmark raw; finite battery NOT_MODELED, spatial eddy/Maxwell/machines excluded, ngspice NOT_RUN.",
+      "scope_limits": [
+        "One lumped loop + one mechanical coordinate only; no arbitrary machines/field mesh/saturation/hysteresis",
+        "Finite battery/source storage NOT_MODELED; ideal source external authority",
+        "Anchored external field holder reaction explicit; no isolated total angular momentum claim",
+        "No production/UE/Game/SAR integration; UE_SPEEDUP=NOT_MEASURED"
+      ],
+      "evidence_ids": [
+        "SPF-EM-ELECTROMECHANICAL-COUPLING-1"
+      ]
+    },
+    "em_eddy_current": {
+      "subsystem": "Electromagnetic bounded engineering gate SPF-EM-EDDY-CURRENT-1: lumped single shorted loop / exact exponential EMF step / induction heating-braking / energy-thermal ledger",
+      "status": "LUMPED_EDDY_CURRENT_REFERENCE=VERIFIED_SCOPED",
+      "LUMPED_EDDY_CURRENT_NATIVE_PARITY": "VERIFIED_SCOPED",
+      "INDUCTION_HEATING_BRAKING": "VERIFIED_LUMPED_SCOPE",
+      "SPATIAL_EDDY_CURRENT": "NOT_MODELED",
+      "units": "SI (s, A, H, ohm, Wb, V, J, m, rad, m/s, rad/s, N, N*m)",
+      "models": {
+        "shorted_loop": "lambda_total=L*i+lambda_ext; d(lambda_total)/dt+R_total*i=0; R_total=R_coil+R_load; constant L>0, R>=0",
+        "time_flux": "prescribed external flux lambda_ext(t) constant/ramp/sinusoid; e=-d(lambda_ext)/dt",
+        "prescribed_motion": "constant-speed translation lambda_ext=k_flux*q or rotation lambda_ext=lambda_pm*cos(q); e=-lambda_ext'(q)*v; F_em=i*lambda_ext'(q); F_em*v=-e*i",
+        "step": "exact analytical solution for piecewise-constant midpoint EMF with exact Q_coil/Q_load/W_source/Delta Wmag; expm1/series small-x; exact R=0 linear branch; no clamps/compensation",
+        "free_coordinate": "delegated to existing verified E2 SPF-EM-ELECTROMECHANICAL-COUPLING-1 with constant L (L1=Lq=0) and explicit lambda_ext(q)"
+      },
+      "sign_conventions": {
+        "electrical": "lambda_total=L*i+lambda_ext; L*di/dt+R_total*i=e=-d(lambda_ext)/dt; increase of external flux induces negative current for R>0 (Lenz)",
+        "mechanical": "F_em=i*d(lambda_ext)/dq; W_mech_input=-integral F_em*v dt=integral e*i dt=Delta Wmag+Q_coil+Q_load in prescribed-motion mode with W_source=0",
+        "field": "time-flux W_source=integral e*i dt=Delta Wmag+Q_coil+Q_load; prescribed-motion W_source=0 (no double count)",
+        "thermal": "Q_coil staged once per accepted request to existing verified thermal sink; Q_load separate; Q=0 (R=0/idle) makes no sink call; compensation_J=0",
+        "reservoir": "anchored external flux source/actuator reaction explicit; closed_isolated_system=false; no isolated angular momentum claim"
+      },
+      "capabilities": {
+        "lumped_shorted_loop_time_flux_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "lumped_prescribed_motion_reciprocity_braking_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "exact_exponential_piecewise_constant_emf_step": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "thermal_staging_state_journal": "REFERENCE_VERIFIED_SCOPED_PYTHON (existing verified thermal sink + constant-C fixture; C++ stateless kernel parity + existing native thermal coupling test)",
+        "free_coordinate_coasting_braking": "DELEGATED_TO_EXISTING_VERIFIED_E2_SCOPED",
+        "spatial_eddy_current_general_plate_FEM": "NOT_MODELED",
+        "skin_depth_proximity_nonlinear_material": "NOT_IMPLEMENTED",
+        "temperature_dependent_R_electrothermal_feedback": "NOT_MODELED",
+        "finite_battery_storage": "NOT_MODELED",
+        "ngspice_comparator": "NOT_RUN_NOT_INSTALLED",
+        "production_integration": "NOT_STARTED_OFF"
+      },
+      "unsupported": [
+        "spatial eddy-current distribution/arbitrary plate/metal geometry/FEM/BEM/network of coupled loops (fail closed REFUSED_UNSUPPORTED_SPATIAL_MODEL)",
+        "skin depth, proximity effect, magnetic diffusion, nonlinear permeability, hysteresis, saturation, finite permanent magnets, Maxwell radiation/waves",
+        "temperature-dependent R(T) electrothermal feedback (constant-R model only; heat output staged to existing thermal API, no feedback claimed)",
+        "equating physical conductivity with fitted R,L without calibration/uncertainty; catalog electrical/magnetic properties remain UNKNOWN for this model",
+        "finite battery/source storage; production/UE/Game/SAR/WMS/ARS/WGS integration; broad overall eddy-current physics PASS"
+      ],
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false,
+        "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_em_eddy_current_spec.json",
+        "spec_sha256": "8a717e9c6c43febbbed62861f5bc86db030650867ca3d11a15792eff1a6d1d59",
+        "evidence": "Evidence/spf-em-eddy-current-1.json",
+        "raw_benchmark": "Evidence/spf-em-eddy-current-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-em-eddy-current-corpus.json",
+        "preflight": "Evidence/spf-em-eddy-current-preflight.json",
+        "evidence_manifest": "Evidence/spf-em-eddy-current-evidence-manifest.json",
+        "report": "SPF-EM-EDDY-CURRENT-1.md"
+      },
+      "statement": "Bounded lumped single closed passive shorted loop with constant L>0, R_coil>=0, optional separate R_load>=0; prescribed time flux constant/ramp/sinusoid or prescribed constant-speed translation/rotation with explicit lambda_ext(q); exact analytical exponential step for piecewise-constant midpoint EMF with exact Q_coil/Q_load/W_source/Delta Wmag quadrature and expm1/series small-x stability (no division by zero, no small-R substitution for R=0, no clamps/clipping/hidden damping/compensation); reciprocal F_em=i*d(lambda_ext)/dq and motional EMF e=-d(lambda_ext)/dq*v with F_em*v=-e*i; energy ledger residual compensation_J=0; Q_coil staged once to existing verified thermal sink with Q_load separate and replay/conflict/stale/rollback; 40 valid/boundary + 12 typed invalid seeded differential parity; native Release+Debug tests; ASan/UBSan attempt with exact coverage; benchmark staged 1/10/100 loops kernel/state/thermal/batch active vs idle raw 5+30; ngspice NOT_RUN_NOT_INSTALLED; no spatial/plate/FEM/eddy distribution claim; SPATIAL_EDDY_CURRENT=NOT_MODELED; no production integration.",
+      "scope_limits": [
+        "Lumped single shorted loop only; model of one loop never claimed as spatial current distribution in arbitrary solid conductor/plate",
+        "Constant L and constant R only; R(T) electrothermal feedback NOT_MODELED; catalogue R/L not inferred",
+        "Temperature-dependent feedback/skin depth/proximity/magnetic diffusion/nonlinear/hysteresis/finite magnets excluded",
+        "Free coordinate path delegated to existing verified E2; no duplicate free eddy solver",
+        "No production/UE/Game/SAR integration; UE_SPEEDUP=NOT_MEASURED; broad EDDY CURRENT PHYSICS PASS not claimed"
+      ],
+      "evidence_ids": [
+        "SPF-EM-EDDY-CURRENT-1"
+      ]
+    },
+    "finite_magnet_reference": {
+      "subsystem": "Electromagnetic Pack 3 Gate A: bounded uniform prescribed finite cylinder/cuboid magnets field + fixed-M pair energy/force/torque",
+      "status": "FINITE_MAGNET_FIELD_REFERENCE=VERIFIED_SCOPED",
+      "FINITE_MAGNET_FIELD_NATIVE_PARITY": "VERIFIED_SCOPED",
+      "FINITE_MAGNET_PAIR_FORCE_TORQUE_ENERGY": "VERIFIED_SCOPED",
+      "INDUCED_RESPONSE": "NOT_MODELED_SEPARATE_GATE_B",
+      "units": "SI (m, A/m, T, N, N*m, J, A*m^2, m^3); mu0=4*pi*1e-7",
+      "models": {
+        "cylinder": "axially uniformly magnetized finite circular cylinder R,L; M along body-local z signed; only end disks sigma=+-M equivalent surface charge",
+        "cuboid": "uniformly magnetized cuboid Lx,Ly,Lz; M along body-local z signed; only end rectangles sigma=+-M",
+        "field_query": "deterministic GL surface-charge quadrature: field cylinder 16 radial x32 angular per disk (1024 nodes), cuboid 16x16 per face (512 nodes); exterior B=mu0 H; interior away band B=mu0(H+M); near-boundary band 0.02*characteristic refused no smoothing",
+        "pair": "fixed prescribed-M interaction U_int=mu0/(4*pi) intint sigma1 sigma2/r; F1=mu0 int sigma1 H2; tau about center; pair GL orders 8x8 cuboid/8x16 cylinder; conservative bounding-sphere gap >=0.05*max(rb) domain; action-reaction and orbital+intrinsic torque balance"
+      },
+      "sign_conventions": {
+        "charge": "equivalent magnetic surface charge sigma1=+M top, -M bottom; mathematical source representation, no physical monopoles; net charge zero",
+        "energy": "U_int pairwise interaction only, self energies excluded/constant; fixed-M holder/source quasi-static work=Delta U_int; no double count",
+        "force_torque": "F1=-dU/dc1=mu0 int sigma1 H2; tau1=mu0 int sigma1 (r-c1) x H2; F2=-F1; total torque balance about origin",
+        "boundary": "H normal jump sigma_m=M; B normal continuous; interior B=mu0(H+M); surface/near-band refused not clipped",
+        "superposition": "linear superposition of prescribed-M fields only; no induced magnetization"
+      },
+      "capabilities": {
+        "finite_uniform_prescribed_magnet_field_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "finite_magnet_pair_energy_force_torque_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "near_boundary_interior_validated_domain": "REFUSED_NEAR_BOUNDARY_BAND; interior away boundary verified",
+        "arbitrary_shape_FEM_nonuniform_domain_vector_magnetization": "NOT_IMPLEMENTED",
+        "induced_material_response_demagnetization_hysteresis": "SEPARATE_GATE_B",
+        "magnet_cutting_state_transfer": "REFUSED_UNSUPPORTED",
+        "far_field_switch_conservative_error_bound": "NOT_PROVEN_NOT_IMPLEMENTED",
+        "magpylib_pinned_oracle": "NOT_RUN_NOT_INSTALLED",
+        "production_integration": "NOT_STARTED_OFF"
+      },
+      "unsupported": [
+        "induced magnetization/material response/demagnetization feedback (Gate B separate)",
+        "arbitrary shapes/FEM/nonuniform/domain/vector magnetization",
+        "magnet cutting/state transfer or cutting work",
+        "center-field dipole force formula in near field; near-boundary smoothed/clipped or near-contact/overlap force",
+        "far-field truncation/switching and conservative far-field error bound NOT_PROVEN",
+        "production/UE/Game/SAR integration"
+      ],
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false,
+        "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_em_finite_magnet_spec.json",
+        "spec_sha256": "a79aec41a7e456d50045dcf382752787d36c0cddd474a978dad109ea13e80975",
+        "evidence": "Evidence/spf-em-finite-magnet-reference-1.json",
+        "raw_benchmark": "Evidence/spf-em-finite-magnet-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-em-finite-magnet-corpus.json",
+        "preflight": "Evidence/spf-em-pack3-preflight.json",
+        "remediation_diagnostic": "Evidence/spf-em-pack3-remediation-diagnostic.json",
+        "report": "SPF-EM-FINITE-MAGNET-REFERENCE-1.md"
+      },
+      "statement": "Bounded finite uniformly prescribed cylinder/cuboid magnets in vacuum with explicit proper pose; equivalent surface magnetic charge GL quadrature field queries (exterior + interior away band, near-boundary band refused no smoothing) and fixed-M pair interaction energy/force/torque with action-reaction/torque balance and finite-difference energy-force/torque checks; analytic axial oracles, independent midpoint quadrature, far-field dipole m=M*V convergence, node-order refinement, symmetry/rotation/translation/sign/superposition, invalid/overlap/cut/state-transfer refusals; 40 valid/boundary + 12 typed invalid seeded differential parity 0 mismatches/628 checks; native Release+Debug 30/30; isolated ASan PASS 30/30/UBSan NOT_RUN; native in-process Release field/pair 1/10/100 benchmark plus Python validation/kernel/driver startup separated; Magpylib NOT_RUN_NOT_INSTALLED; no induced material response/cutting/state transfer/production integration; Pack3 remediation P1-P4 diagnostic PASS attached.",
+      "scope_limits": [
+        "Uniform prescribed magnetization only; cylinder/cuboid only; no general arbitrary geometry/FEM/vector/domain magnetization",
+        "No self-consistent demagnetization/induced material response/hysteresis in Gate A (separate Gate B)",
+        "Near-boundary band/overlap/near-contact/cut/state transfer refused; no far-field switch, conservative error bound NOT_PROVEN",
+        "No production/UE/Game/SAR integration; UE_SPEEDUP=NOT_MEASURED; no overall finite-magnet physics PASS"
+      ],
+      "evidence_ids": [
+        "SPF-EM-FINITE-MAGNET-REFERENCE-1"
+      ]
+    },
+    "magnetic_material_response": {
+      "subsystem": "Electromagnetic Pack 3 Gate B: bounded scalar reversible linear/tanh + passive play/stop hysteresis material response with explicit N/V/fixed-T fixture",
+      "status": "REVERSIBLE_MAGNETIC_MATERIAL_RESPONSE=VERIFIED_SCOPED",
+      "PASSIVE_PLAY_HYSTERESIS": "VERIFIED_SCOPED",
+      "MAGNETIC_MATERIAL_NATIVE_PARITY": "VERIFIED_SCOPED",
+      "units": "SI (A/m, T, A*m^2, m^3, J, J/m^3, K); mu0=4*pi*1e-7",
+      "models": {
+        "demag": "H_int=H_applied-N*M, N in [0,1]; B=mu0*(H_int+M); explicit scalar homogeneous ellipsoid-axis/lumped-circuit scope only",
+        "reversible_linear": "M=chi*H_int; closed-form M=chi*H_applied/(1+N*chi); energy density mu0*M^2/(2chi)+0.5mu0*N*M^2; coenergy=mu0*H_int*M-mu0*M^2/(2chi)",
+        "reversible_tanh": "M=Ms*tanh(H_int/Hs), Ms>0,Hs>0; unique monotone solve f(M)=M-Ms*tanh((H_applied-N*M)/Hs); stable energy G/(HsMs)=u*(H_int/Hs)-ln(cosh(H_int/Hs)) incl saturation limit; M saturates to +-Ms while B grows",
+        "hysteresis_play": "passive Prandtl-Ishlinskii stop/play ensemble: y_i=min(x+r_i,max(y_prev_i,x-r_i)), M=sum w_i y_i, w_i>0, r_i>=0, max 32 elements; implicit monotone demag solve f(x)=x+N*sum w_i*y_i(x)-H_applied=0 (<=120 bisection iters); stored material 0.5mu0*sum w_i*y_i^2, demag 0.5mu0*N*M^2, dissipation mu0*sum w_i*r_i*|dy_i| >=0; source work=Delta U_mat+Delta U_demag+Q_diss; H_int dB cycle=Q_diss; zero r lossless linear limit; rate independent/quasistatic"
+      },
+      "sign_conventions": {
+        "internal_applied": "H_int=H_applied-N*M; B=mu0(H_int+M); positive M along H axis; reversal flips branch",
+        "energy": "W_source=Delta material stored + Delta demag stored + Q_diss; compensation_J=0; no negative heat clamp; no double counting field/vacuum/demag/eddy loss",
+        "thermal": "Q_diss total staged once per accepted hysteresis request if >0 to existing verified thermal sink; Q=0 no sink call; sink failure atomic rollback",
+        "temperature": "fixed explicit temperature_K within explicit valid_temperature_range_K only; parameters not temperature-derived; catalog/Curie/temperature dependence refused or NOT_MODELED"
+      },
+      "capabilities": {
+        "reversible_linear_demag_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "reversible_saturating_tanh_demag_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "passive_play_stop_hysteresis_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED",
+        "hysteresis_thermal_staging_state_journal": "REFERENCE_VERIFIED_SCOPED_PYTHON (existing verified thermal sink; C++ stateless kernel parity + native thermal test)",
+        "jiles_alton_preisach_fitting": "NOT_ADOPTED_SCOUTED_ONLY",
+        "vector_domain_micromagnetic_FEM": "NOT_IMPLEMENTED",
+        "curie_temperature_free_energy_magnetocaloric": "NOT_MODELED",
+        "catalog_magnetic_parameters": "UNKNOWN_REFUSED_EXPLICIT_FIXTURES_ONLY",
+        "finite_magnet_coupling": "REFUSED_UNSUPPORTED",
+        "cut_state_transfer": "REFUSED_UNSUPPORTED",
+        "production_integration": "NOT_STARTED_OFF"
+      },
+      "unsupported": [
+        "catalog-derived magnetic parameters; catalog tags/classes are not SI; unknown properties typed refusal",
+        "Curie behavior, temperature-dependent free energy/parameters, magnetocaloric effects (fixed-T fixture only)",
+        "vector/domain/micromagnetic/FEM; scalar N only for declared homogeneous ellipsoid-axis/lumped circuit scope",
+        "arbitrary finite-magnet/material coupling; magnet cut/state transfer",
+        "eddy/Joule loss in magnetic material response, double counted field/vacuum energy, clamps/negative heat compensation",
+        "production/UE/Game/SAR integration"
+      ],
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false,
+        "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_em_magnetic_material_response_spec.json",
+        "spec_sha256": "a7e199ff1597acae20e99dda2071d159be520e7475d203a48f098e95961f9c85",
+        "evidence": "Evidence/spf-em-magnetic-material-response-1.json",
+        "raw_benchmark": "Evidence/spf-em-magnetic-material-response-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-em-magnetic-material-response-corpus.json",
+        "report": "SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1.md"
+      },
+      "statement": "Bounded scalar/collinear homogeneous magnetic material with explicit N,V,H_int=H_applied-N*M,B=mu0(H_int+M); reversible linear/tanh with unique bounded solve, saturation of M not B, positive differential permeability, consistent material/coenergy/demag/source-work ledger; passive play/stop hysteresis ensemble with positive weights/nonnegative thresholds, explicit stored energy 0.5mu0 sum w y^2, demag energy 0.5mu0 N M^2, nonnegative dissipation mu0 sum w r |dy|, exact closed-cycle H_int dB=Q_diss=W_source, zero-loss r=0 linear limit, major/minor/remanence/coercivity/partition/rate consistency; thermal heat staged once existing verified sink with replay/conflict/stale/atomic rollback; fixed-T explicit range only; catalog/Curie refused; 40 valid/boundary + 12 typed invalid seed 20261227 parity 0 mismatches/2778 checks worst 2.13e-9; native Release+Debug 29/29; isolated ASan PASS 29/29/UBSan NOT_RUN; native in-process Release reversible/hysteresis/thermal bench + Python + driver separated; Jiles-Atherton/Preisach NOT_ADOPTED; no vector/FEM/production integration.",
+      "scope_limits": [
+        "Scalar/collinear homogeneous material only; scalar N only declared geometry/lumped circuit scope; no vector/domain/FEM",
+        "Fixed-T explicit parameter fixture only; Curie/temperature-dependent free energy/magnetocaloric NOT_MODELED",
+        "Catalog magnetic properties UNKNOWN/refused; explicit fixtures only; catalog 5286 rows unchanged",
+        "Finite magnet coupling/cut/state transfer refused; no production/UE/Game/SAR integration; no broad magnetic materials PASS"
+      ],
+      "evidence_ids": [
+        "SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1"
+      ]
+    },
+    "rlc_dynamics_reference": {
+      "subsystem": "Electromagnetic Pack 4 Gate A: bounded series RC/RL/RLC lumped transients with exact event splitting, independent work/heat ledger, lossless LC, Python state/thermal staging",
+      "status": "RLC_REFERENCE=VERIFIED_SCOPED; RLC_NATIVE_PARITY=VERIFIED_SCOPED; RLC_THERMAL_JOURNAL=VERIFIED_SCOPED_PYTHON; RLC_NATIVE_TRANSACTION_PARITY=NOT_CLAIMED",
+      "units": "SI: q [C], i [A], v_C [V], flux linkage L*i [Wb], R [ohm], L [H], C [F], t [s], energy/work/heat [J]",
+      "models": {
+        "rc": "R_total>0, C>0; state q; i=dq/dt; R_total*i+q/C=V_s(t); exact exponential segment update.",
+        "rl": "R_total>0, L>0; state i; flux L*i; L*di/dt+R_total*i=V_s(t); exact exponential segment update; stiff x=2.4 positive exact no oscillation.",
+        "rlc": "L>0,C>0,R_total>=0; dq/dt=i; L*di/dt=V_s-R_total*i-q/C; exact 2x2 scaling-and-squaring Taylor state transition; R>0 independent Q via exact 4x4 monomial ODE transition; R=0 exact lossless LC rotation Q=0.",
+        "voltage_source": "prescribed piecewise-constant ideal external voltage with explicit voltage_events; exact event interval splitting; source polarity reversals/negative source work supported in Gate A; no topology-changing event/disconnect/impulse/automatically deleting inductive energy.",
+        "energy": "U=0.5*L*i^2+q^2/(2C); W_source independent source integral; Q_total=integral R_total*i^2 dt; Q_coil/Q_load split proportional to R_coil/R_load; W_source=Delta U+Q_total; compensation_J=0; no hidden clamp/gmin/damping.",
+        "thermal_state": "Python-only RLCTransientState request journal replay/conflict/stale/atomic failure rollback; Q_coil staged once to existing verified thermal sink (constant-C fixture / CoreThermalSink Copper) if >0; load heat separate; native transaction parity NOT_CLAIMED."
+      },
+      "capabilities": {
+        "rc_rl_rlc_transient_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+        "lossless_R0_LC": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+        "thermal_journal_state": "VERIFIED_SCOPED_PYTHON",
+        "native_transaction_parity": "NOT_CLAIMED",
+        "independent_oracle": "VERIFIED_SCOPED",
+        "ngspice_oracle": "NOT_RUN_NOT_INSTALLED",
+        "arbitrary_mna_dae_switches_semiconductors_spatial_maxwell": "NOT_MODELED",
+        "production_integration": "NOT_STARTED_OFF"
+      },
+      "unsupported": [
+        "arbitrary topology/MNA/DAE/ideal switches/semiconductors/arcs/contacts/severing/topology jumps",
+        "spatial Maxwell/waves/radiation",
+        "catalog electrical/magnetic parameters inference",
+        "native stateful transaction parity (stateless C++ kernel parity only; native thermal application test separate)",
+        "production/UE/Game/SAR integration"
+      ],
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false,
+        "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_em_rlc_dynamics_spec.json",
+        "spec_sha256": "1c8eb5307028db776fac3a909720c3fff73c7cfab23b8ec3d761947992502624",
+        "evidence": "Evidence/spf-em-rlc-dynamics-1.json",
+        "raw_benchmark": "Evidence/spf-em-rlc-dynamics-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-em-rlc-dynamics-corpus.json",
+        "report": "SPF-EM-RLC-DYNAMICS-REFERENCE-1.md"
+      },
+      "statement": "Bounded single-source series RC/RL/RLC with exact event split and independent W_source/Q integrals, lossless R=0 exact Q=0, coil/load heat split, Python state journal + existing verified thermal sink staging; 16 acceptance items, 52 seeded cases (40+12) parity 0 mismatches / 2760 checks, 10/10 negative controls, native Release+Debug 30/30, isolated ASan PASS 30/30, UBSan NOT_RUN, raw 5+30 benchmarks native/Python/CLI separate; native transaction parity NOT_CLAIMED; ngspice NOT_RUN_NOT_INSTALLED; no production/UE/Game/SAR integration.",
+      "scope_limits": [
+        "Series RC/RL/RLC bounded single-source only; no arbitrary topology/MNA/DAE/switches/semiconductors/spatial Maxwell",
+        "Python-only stateful journal/thermal staging; native transaction parity not claimed",
+        "ngspice oracle not run (not installed); analytic/independent Python oracles only",
+        "No production/UE/Game/SAR integration; prior Pack 3 statuses/evidence preserved"
+      ],
+      "evidence_ids": [
+        "SPF-EM-RLC-DYNAMICS-REFERENCE-1"
+      ]
+    },
+    "finite_energy_storage_reference": {
+      "subsystem": "Electromagnetic Pack 4 Gate B: bounded discharge-only finite energy reservoir coupled to resistor/RC/RL/RLC from Gate A, exact depletion event split or atomic rollback, Python state journal/thermal",
+      "status": "FINITE_ENERGY_STORAGE_REFERENCE=VERIFIED_SCOPED; FINITE_ENERGY_STORAGE_NATIVE_PARITY=VERIFIED_SCOPED; FINITE_ENERGY_STORAGE_STATE_JOURNAL=VERIFIED_SCOPED_PYTHON; FINITE_ENERGY_STORAGE_NATIVE_TRANSACTION_PARITY=NOT_CLAIMED; E2_MOTOR_COUPLING=NOT_RUN_NOT_IMPLEMENTED",
+      "units": "SI: E [J], V [V], R [ohm], i [A], P [W], L [H], C [F], q [C], t [s], heat/work [J]",
+      "models": {
+        "reservoir": "E_available_J/E_capacity_J>0, 0<=E<=capacity, reservoir_id/revision/time_s; discharge-only constant V_oc>0 series R_int>=0: V_terminal=V_oc-R_int*i, P_terminal=V_terminal*i, P_internal=R_int*i^2, P_source=V_oc*i=P_terminal+P_internal, dE/dt=-V_oc*i; hard i_max/P_terminal_max bounds no regulator/clamp; E is energy not charge/SOC.",
+        "resistor": "R_load>0 (+optional R_coil>=0): algebraic constant current; exact depletion event split at t_dep=E_available/(V_oc*i), terminal state E=0,i=0,V_terminal=0,P_terminal=0, active heat only; rollback policy refuses interval atomically with exact admissible_interval_s=t_dep.",
+        "rc_rl_rlc": "R_int+R_coil+R_load>0 with Gate A exact transient kernel; RC/RL/RLC accepted only within energy/current/power/recharge limits; RLC finite-source support only overdamped/critical R_total^2>=4L/C zero initial q0=i0=0; underdamped/nonzero initial refused; any insufficient energy/limit/recharge/unsafe stored-energy depletion -> whole interval atomic refusal with conservative admissible_interval_s bisection bound, state unchanged; no abrupt inductor disconnect/capacitor discharge.",
+        "energy": "Delta E_reservoir+W_terminal+Q_internal=0; Delta E_reservoir+Delta U_circuit+Q_internal+Q_coil+Q_load=0; W_source_oc=W_terminal+Q_internal; W_terminal=Delta U+Q_coil+Q_load; Q_internal/Q_coil/Q_load by resistance ratio; 0.5*L*i^2+q^2/(2C); compensation_J=0; independent integrals/residual checks; no free energy/heat on retry.",
+        "state_thermal": "Python-only FiniteEnergySession journal replay/conflict/stale/restart/atomic sink failure rollback; Q_internal staged once to existing verified thermal sink when >0; Q_coil/Q_load separate; zero-draw exact RC steady accepted unchanged no sink call; state/history retained."
+      },
+      "capabilities": {
+        "finite_discharge_only_reservoir_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+        "resistor_rc_rl_rlc_coupling_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+        "state_journal_thermal_staging": "VERIFIED_SCOPED_PYTHON",
+        "native_transaction_parity": "NOT_CLAIMED",
+        "e2_motor_coupling": "NOT_RUN_NOT_IMPLEMENTED",
+        "battery_chemistry_soc": "NOT_MODELED",
+        "recharge_regeneration": "NOT_IMPLEMENTED_REFUSED",
+        "ngspice_oracle": "NOT_RUN_NOT_INSTALLED",
+        "production_integration": "NOT_STARTED_OFF"
+      },
+      "unsupported": [
+        "battery chemistry/SoC-voltage/aging/temperature-dependent capacity/short-circuit chemistry",
+        "recharge/regeneration/generator charging/bidirectional storage/external input into discharge-only reservoir",
+        "arbitrary MNA/DAE/switches/semiconductors/spatial Maxwell",
+        "E2 motor coupling NOT_RUN/NOT_IMPLEMENTED",
+        "native stateful transaction parity (C++ stateless kernel parity only)",
+        "production/UE/Game/SAR integration"
+      ],
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false,
+        "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_em_finite_energy_storage_spec.json",
+        "spec_sha256": "7f02805b8f403629767425a4ec9088f1ae12a39816b07a2966d4abcd7a093d40",
+        "evidence": "Evidence/spf-em-finite-energy-storage-1.json",
+        "raw_benchmark": "Evidence/spf-em-finite-energy-storage-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-em-finite-energy-storage-corpus.json",
+        "report": "SPF-EM-FINITE-ENERGY-STORAGE-1.md"
+      },
+      "statement": "Bounded discharge-only finite electrical energy reservoir E_available/E_capacity with explicit constant EMF V_oc, internal resistance R_int, current/terminal power limits, coupled to resistor/RC/RL/RLC from Gate A; exact resistor depletion event split with terminal zero state or atomic rollback with bound; RC/RL/RLC atomic refusal with conservative bound and RLC overdamped/critical zero-initial restriction; closed local/full ledger compensation 0; Python-only state journal + existing verified thermal sink Q_internal staging once; 16 acceptance items, 40+12 seed 20261229 parity 0 mismatches/2221 checks, 10/10 negative controls, native Release+Debug 29/29, isolated ASan PASS 29/29, UBSan NOT_RUN, native 32 cases + Python 23 stages + CLI long-run stateful drift 0 raw 5+30; E2 motor NOT_RUN, battery chemistry NOT_MODELED, recharge refused; native transaction parity NOT_CLAIMED; ngspice NOT_RUN_NOT_INSTALLED; no production/UE/Game/SAR.",
+      "scope_limits": [
+        "Reduced electrical energy reservoir only; no battery chemistry/SoC-voltage/aging/temperature capacity/short-circuit chemistry",
+        "Discharge-only; recharge/regeneration/generator charging/external input refused",
+        "Finite-source RLC overdamped/critical zero-initial only; arbitrary MNA/DAE/switches/spatial Maxwell unsupported",
+        "Python-only stateful journal/thermal staging; E2 motor coupling NOT_RUN; native transaction parity NOT_CLAIMED; no production/UE/Game/SAR"
+      ],
+      "evidence_ids": [
+        "SPF-EM-FINITE-ENERGY-STORAGE-1"
+      ]
+    },
+    "spatial_thermal_conduction": {
+      "subsystem": "Pack 5-7 Gate A: bounded finite control-volume thermal conduction graph (1D slab/small orthogonal 2D), symmetric edge conductance, flux/prescribed-temperature/Dirichlet external reservoir ledger, existing verified enthalpy/phase model, Python state journal/topology",
+      "status": "SPATIAL_THERMAL_CONDUCTION_REFERENCE=VERIFIED_SCOPED; SPATIAL_THERMAL_CONDUCTION_NATIVE_PARITY=VERIFIED_SCOPED; THERMAL_GRAPH_STATE_JOURNAL=VERIFIED_SCOPED_PYTHON; THERMAL_GRAPH_NATIVE_TRANSACTION_PARITY=NOT_CLAIMED; PHASE_COUPLING_EXISTING_THERMAL_API=VERIFIED_SCOPED",
+      "units": "SI: m, m^2, m^3, kg, K, J, W, W/m/K, W/m^2, W/m^2/K, W/K, m^2*K/W",
+      "models": {
+        "graph": "explicit cells/edges/bcs; bounded 1D slab/small orthogonal 2D declared examples not arbitrary FEM/CFD; mass/volume/temperature/valid range; explicit G_W_per_K or series R=length_i/(2*k_i*area)+contact_specific/area+length_j/(2*k_j*area); zero G/k insulated; one Q per edge antisymmetric.",
+        "materials": "constant-capacity SI fixture U=C*T or existing verified enthalpy/phase model by catalog material_id (C++ FThermalSession/ApplyThermalEnergy; Python existing enthalpy oracle contract); unknown material/unknown conductivity/geometry refused; clamp/out-of-range refused; no duplicated latent heat.",
+        "boundaries_ledger": "insulated; signed heat flux positive into cell Q=q*A*dt; prescribed temperature conductance G_bc=h*A -> Q=G_bc*(T_bc-T_cell)*dt; Dirichlet fixed cell state with edge exchange in external reservoir; Delta U_cells+Delta E_external_reservoir residual checked tolerance; compensation_J=0; source once.",
+        "stability": "explicit Euler conservative substeps h<=0.5*min(C_floor/S); C_floor mass*min(cp_solid,cp_liquid,cp_gas) or C fixture; auto substeps bounded by substep/work budget typed refusal; exact uniform equilibrium no-op preserving time/revision/state; nonlinear phase via verified enthalpy API with range/clamp checks.",
+        "state_split": "Python-only ThermalGraphState journal replay/conflict/stale/revision/topology update/rollback; homogeneous known-volume conservative split helper only; mixed/heterogeneous split refused; no mixed SPH claim."
+      },
+      "production_flags": {
+        "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+        "PRODUCTION_SPH_STEPPING": "OFF",
+        "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+        "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+        "UE_SPEEDUP": "NOT_MEASURED",
+        "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+        "automatic_actuator": false,
+        "SAR_SCHEMA_MATCH": false,
+        "SAR_migration": "PARTIAL",
+        "runtime_integration": false,
+        "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+      },
+      "provenance": {
+        "spec_path": "Data/Reference/spf_spatial_thermal_conduction_spec.json",
+        "spec_sha256": "223b8fa51011e01a77a8c4b1c3c1fef7da6faf18e345f22e88ed5da7584df56a",
+        "evidence": "Evidence/spf-spatial-thermal-conduction-1.json",
+        "raw_benchmark": "Evidence/spf-spatial-thermal-conduction-benchmark-raw.json",
+        "seeded_corpus": "Evidence/spf-spatial-thermal-conduction-corpus.json",
+        "report": "SPF-SPATIAL-THERMAL-CONDUCTION-1.md"
+      },
+      "statement": "Bounded finite control-volume thermal conduction graph, symmetric edges, insulated/flux/prescribed-temp/Dirichlet external reservoir ledger, constant-C fixture or existing verified enthalpy/phase model including Water plateau/latent repeated steps, conservative explicit auto-substeps/budget refusal, Python state journal/topology/rollback/homogeneous split guard; 16 acceptance items, 40+12 seed 20261230 parity 0 mismatches/1012 checks worst 0.00423, 10/10 negative controls, native Release+Debug 27/27, isolated ASan PASS 27/27, UBSan NOT_RUN, native 18 cases 1/10/100/1000/10000 cells + Python 6 + CLI subprocess raw 5+30; arbitrary FEM/CFD NOT_IMPLEMENTED, mixed SPH unsupported, native transaction parity NOT_CLAIMED; no production/UE/Game/SAR integration.",
+      "scope_limits": [
+        "Bounded 1D slab/small orthogonal 2D graph only, not arbitrary FEM/CFD",
+        "Constant-C or existing verified thermal model only; no arbitrary material property inference",
+        "Python-only state journal; native transaction parity Gate B separate",
+        "No mixed-resolution/SPH claim; no production/UE/Game/SAR integration"
+      ],
+      "evidence_ids": [
+        "SPF-SPATIAL-THERMAL-CONDUCTION-1"
+      ]
+    },
+    "coupled_native_state_transactions": {
+      "subsystem": "Pack 5-7 Gate B native stateful facade/coupled finite-source E2 slider/snapshots",
+      "status": "NATIVE_STATEFUL_FACADE=VERIFIED_SCOPED; COUPLED_FINITE_SOURCE_E2_SLIDER=VERIFIED_SCOPED; SNAPSHOT_ROUNDTRIP_RESTART=VERIFIED_SCOPED; CONDUCTION_NATIVE_TRANSACTION=VERIFIED_SCOPED_CONSTANT_C_ONLY",
+      "scope_limits": [
+        "verified-material conduction native stateful NOT_CLAIMED",
+        "prescribed external field closed REFUSED",
+        "Chaos inertia mismatch documented contract only",
+        "no production/UE/Game/SAR"
+      ],
+      "evidence_ids": [
+        "SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1"
+      ]
+    },
+    "integration_readiness_handoff": {
+      "subsystem": "Pack 5-7 Gate C public consumer/state contract/TerraLab handoff",
+      "status": "SPF_INTEGRATION_CANDIDATE_READY_LOCAL_PENDING_INDEPENDENT_REVIEW",
+      "scope_limits": [
+        "native constant-C conduction transaction only",
+        "verified-material native stateful conduction NOT_CLAIMED",
+        "external prescribed field closed REFUSED",
+        "Chaos inertia open documented only",
+        "SAR 10 decisions unresolved/no v2.2/no actuator",
+        "no production/UE/Game/SAR/WMS/WGS/ARS/LOD runtime integration",
+        "no unbounded exactly-once journal across eviction/restart"
+      ],
+      "evidence_ids": [
+        "SPF-INTEGRATION-READINESS-1"
+      ]
+    }
+  }
+}

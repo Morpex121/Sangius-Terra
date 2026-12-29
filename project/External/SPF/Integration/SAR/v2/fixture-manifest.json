@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "contract_version": "SPF-SAR-2.0",
+  "note": "All fixtures must be validated by real jsonschema Draft202012Validator. Negative fixtures are expected to fail schema validation; behavioral state-machine tests are separate in behavioral-scenarios.json.",
+  "fixture_count": 26,
+  "fixtures": [
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/contract_declaration.json",
+      "expected_valid": true,
+      "purpose": "Contract declaration v2.0: negotiation, hard caps, soft targets, protected support and lifecycle policies."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/offer_optional_preload.json",
+      "expected_valid": true,
+      "purpose": "Valid optional preload offer with locality, costs (estimate/theoretical/not-measured), temporary peak, protected support and soft target."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/offer_mandatory_support.json",
+      "expected_valid": true,
+      "purpose": "Valid mandatory support offer: protected required support, zero transitional peak."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/offer_unknown_cost.json",
+      "expected_valid": true,
+      "purpose": "Valid offer with explicit UNKNOWN/NOT_MEASURED/NOT_APPLICABLE cost components; values null, not zero."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/decision_accepted_reserved.json",
+      "expected_valid": true,
+      "purpose": "Valid SPF decision accepting reservation; physical caps and protected support not modified/released; no automatic actuator."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/ack_applied_pending_reconcile.json",
+      "expected_valid": true,
+      "purpose": "Valid ACK applied pending reconciliation; credits_resource=false (ACK is not reconciliation)."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/reconcile_measured_once.json",
+      "expected_valid": true,
+      "purpose": "Valid authoritative SPF reconciliation with measured release/new/savings and separate theoretical cost; double credit forbidden."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/cancel_optional.json",
+      "expected_valid": true,
+      "purpose": "Valid optional cancellation request releasing reservation; mandatory support never cancellable."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/expire_optional.json",
+      "expected_valid": true,
+      "purpose": "Valid optional expiry releasing reservation."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/positive/capacity_shrink_overcommitted.json",
+      "expected_valid": true,
+      "purpose": "Valid unexpected capacity shrink notice: explicit overcommitted behavior, no forced deallocation/new allocations."
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/offer_missing_units.json",
+      "expected_valid": false,
+      "purpose": "Missing unit in resource vector cost component must fail schema.",
+      "expected_error_path_contains": "resource_vector/estimated/0",
+      "expected_keyword_contains": "required"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/offer_unknown_cost_with_number.json",
+      "expected_valid": false,
+      "purpose": "UNKNOWN cost with numeric value must fail (absence of measurement is null, not 0).",
+      "expected_error_path_contains": "value",
+      "expected_keyword_contains": ""
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/offer_wrong_cost_status_enum.json",
+      "expected_valid": false,
+      "purpose": "Legacy NOT_MEASURED_UE is outside v2 cost status enum (maps to NOT_MEASURED + environment UE_RUNTIME).",
+      "expected_error_path_contains": "status",
+      "expected_keyword_contains": "enum"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/offer_unsupported_version.json",
+      "expected_valid": false,
+      "purpose": "Unsupported contract version must be rejected explicitly.",
+      "expected_error_path_contains": "contract_version",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/offer_locality_mismatch.json",
+      "expected_valid": false,
+      "purpose": "REGION locality without region_id violates locality structure.",
+      "expected_error_path_contains": "region_id",
+      "expected_keyword_contains": ""
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/offer_missing_solver_revision.json",
+      "expected_valid": false,
+      "purpose": "Validity epoch must carry model/solver/representation/capability revisions.",
+      "expected_error_path_contains": "validity_epoch",
+      "expected_keyword_contains": "required"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/offer_missing_protected_support.json",
+      "expected_valid": false,
+      "purpose": "Protected support declaration is required and non-empty.",
+      "expected_error_path_contains": "protected_support",
+      "expected_keyword_contains": "minItems"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/offer_soft_target_as_hard_limit.json",
+      "expected_valid": false,
+      "purpose": "Soft target cannot be marked as hard limit.",
+      "expected_error_path_contains": "is_hard_limit",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/offer_negative_cost_value.json",
+      "expected_valid": false,
+      "purpose": "Negative cost value must fail.",
+      "expected_error_path_contains": "value",
+      "expected_keyword_contains": ""
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/decision_releases_protected_support.json",
+      "expected_valid": false,
+      "purpose": "Decision cannot release protected support.",
+      "expected_error_path_contains": "protected_support_released",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/decision_automatic_actuator_true.json",
+      "expected_valid": false,
+      "purpose": "Decision cannot grant automatic actuator.",
+      "expected_error_path_contains": "automatic_actuator",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/ack_credits_resource.json",
+      "expected_valid": false,
+      "purpose": "ACK cannot credit resource; reconciliation is separate.",
+      "expected_error_path_contains": "credits_resource",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/reconcile_double_credit_allowed.json",
+      "expected_valid": false,
+      "purpose": "Reconcile cannot allow double credit.",
+      "expected_error_path_contains": "double_credit_allowed",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/reconcile_unmeasured_release.json",
+      "expected_valid": false,
+      "purpose": "Reconcile measured release must be measured, not NOT_MEASURED.",
+      "expected_error_path_contains": "measured_release",
+      "expected_keyword_contains": ""
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/capacity_shrink_forced_deallocation.json",
+      "expected_valid": false,
+      "purpose": "Unexpected shrink cannot allow forced deallocation.",
+      "expected_error_path_contains": "forced_deallocation_allowed",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2/fixtures/negative/capacity_shrink_new_allocations_allowed.json",
+      "expected_valid": false,
+      "purpose": "Overcommitted state forbids new allocations.",
+      "expected_error_path_contains": "new_allocations_allowed_when_overcommitted",
+      "expected_keyword_contains": "const"
+    }
+  ]
+}

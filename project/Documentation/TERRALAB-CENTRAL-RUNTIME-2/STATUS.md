@@ -1,0 +1,1 @@
+CENTRAL_RUNTIME_PARTIAL_VERIFIED. Блокер WMS.Runtime2.MovingClose, две неудачи 225817 и 225943. Остановка по AGENTS.md §6. См. D1-REPORT-RU.md, D1-RUNS.json, MOVING-RUNS.json. Fehu и две сухие TT5 прошли холодное восстановление через API компонента. 63 уникальных успешных теста UE и один новый красный. D3D12 на этом ядре не повторялся. Production OFF.

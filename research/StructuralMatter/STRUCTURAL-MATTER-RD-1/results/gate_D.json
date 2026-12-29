@@ -1,0 +1,183 @@
+{
+ "D1_coarsen_refine_invariants": {
+  "id": "D1_coarsen_refine_invariants",
+  "status": "PASS",
+  "measured": {
+   "invariants_before": {
+    "dof": 64,
+    "mass": 64.0,
+    "L": 11.974337606181543,
+    "enthalpy": 19572.915975521806,
+    "damage_integral": 0.75,
+    "plastic_total": 0.0015999999999999999
+   },
+   "coarsen_diff": {
+    "mass_abs": 0.0,
+    "mass_rel": 0.0,
+    "com_abs": 1.0842021724855044e-19,
+    "momentum_abs": 8.881784197001252e-16,
+    "momentum_rel": 1.7285923263794439e-16,
+    "L_abs": 3.552713678800501e-15,
+    "L_rel": 2.966939630102357e-16,
+    "enthalpy_abs": 0.0,
+    "enthalpy_rel": 0.0,
+    "damage_integral_abs": 0.0,
+    "damage_max_abs": 0.0,
+    "plastic_abs": 0.0,
+    "ids_equal": true,
+    "broken_equal": true,
+    "k_eff_rel": 8.336529491417513e-16,
+    "strength_rel": 0.0,
+    "invariants_ok": true
+   },
+   "refine_diff": {
+    "mass_abs": 0.0,
+    "mass_rel": 0.0,
+    "com_abs": 4.440892098500626e-16,
+    "momentum_abs": 8.881784197001252e-16,
+    "momentum_rel": 1.7285923263794439e-16,
+    "L_abs": 7.105427357601002e-15,
+    "L_rel": 5.933879260204714e-16,
+    "enthalpy_abs": 0.0,
+    "enthalpy_rel": 0.0,
+    "damage_integral_abs": 0.0,
+    "damage_max_abs": 0.0,
+    "plastic_abs": 0.0,
+    "ids_equal": true,
+    "broken_equal": true,
+    "k_eff_rel": 0.0,
+    "strength_rel": 0.0,
+    "invariants_ok": true
+   },
+   "dof_fine": 64,
+   "dof_coarse": 18,
+   "dof_coarse_ratio": 0.28125,
+   "microstate_reconstruction": {
+    "pos_err": 0.03187127501634936,
+    "vel_err": 1.325270792215685,
+    "temp_err": 52.70513588842232,
+    "pos_bound": 0.03187127501634936,
+    "vel_bound": 1.325270792215685,
+    "temp_bound": 52.70513588842232
+   },
+   "note": "microstate is NOT exactly recoverable after aggregation; residual history (damage/plastic/broken/IDs) is preserved exactly, microstate errors are bounded by stored moments"
+  },
+  "tolerance": {
+   "invariants_rel": 1e-12,
+   "enthalpy_rel": 1e-10,
+   "micro_error<=bound": true,
+   "coarse_dof_ratio": 0.5
+  },
+  "oracle": "mass, COM, p, L, enthalpy, damage, plastic, IDs, topology conservation; bounded microstate error",
+  "params": {},
+  "evidence": ""
+ },
+ "D2_no_strength_restore": {
+  "id": "D2_no_strength_restore",
+  "status": "PASS",
+  "measured": {
+   "strength_before": 40000.0,
+   "strength_after": 40000.0,
+   "strength_no_increase": true,
+   "damage_max_before_after": [
+    0.6,
+    0.6
+   ],
+   "damage_preserved": true,
+   "plastic_preserved": true,
+   "further_damage_strength": 19999.999999999996,
+   "strength_monotone_under_further_damage": true,
+   "coarsen_across_broken_refused": true,
+   "crack_persists_after_coarsen_refine": true
+  },
+  "tolerance": {
+   "strength_not_increased": true,
+   "damage_monotone": true,
+   "crack_persists": true
+  },
+  "oracle": "damage/plastic/broken are irreversible; coarse strength cannot exceed fine damaged strength",
+  "params": {},
+  "evidence": ""
+ },
+ "D3_load_coarsen_refine_fracture": {
+  "id": "D3_load_coarsen_refine_fracture",
+  "status": "PASS",
+  "measured": {
+   "reference": {
+    "fractured": true,
+    "load_N": 650.0,
+    "member_id": "E0037",
+    "position_m": 1.875,
+    "refines": 0,
+    "dof": 64
+   },
+   "adaptive": {
+    "fractured": true,
+    "load_N": 650.0,
+    "member_id": "E0037",
+    "position_m": 1.875,
+    "refines": 1,
+    "dof": 22,
+    "load_rel_err": 0.0,
+    "wall_ms": 1.126800081692636
+   },
+   "dof_ratio": 0.34375,
+   "timing_ms": {
+    "fine": {
+     "p50": 1.6283000586554408,
+     "p95": 1.6787199769169092,
+     "repeat": 7
+    },
+    "adaptive": {
+     "p50": 1.113800099119544,
+     "p95": 1.1304799932986498,
+     "repeat": 7
+    },
+    "auto_refine_cascade": {
+     "p50": 1.117299951147288,
+     "p95": 1.141704962356016,
+     "repeat": 30
+    }
+   },
+   "percent_rule": "one refine event per 64-element chain on loading; static chain has no avalanche (weakest-link single fracture)"
+  },
+  "tolerance": {
+   "load_rel": 0.02,
+   "same_member_id": true,
+   "position_tol_m": 0.05,
+   "auto_refine_on_failure": true,
+   "coarse_dof_ratio": 0.5
+  },
+  "oracle": "brittle series chain: adaptive with auto-refine at residual strength matches fine reference",
+  "params": {},
+  "evidence": ""
+ },
+ "D4_repeated_transitions": {
+  "id": "D4_repeated_transitions",
+  "status": "PASS",
+  "measured": {
+   "cycles": 50,
+   "max_invariant_diffs": {
+    "mass_rel": 0.0,
+    "com_abs": 2.168404344971009e-18,
+    "momentum_rel": 3.5181954711995886e-16,
+    "L_rel": 1.6148151314641953e-16,
+    "enthalpy_rel": 0.0,
+    "damage_abs": 0.0,
+    "plastic_abs": 0.0
+   },
+   "damage_monotone": true,
+   "active_rest_state_retained": true,
+   "wall_ms_total_50_cycles": 32.34240005258471,
+   "wall_ms_per_cycle": 0.6468480010516942
+  },
+  "tolerance": {
+   "invariant_rel": 1e-12,
+   "enthalpy_rel": 1e-10,
+   "damage_monotone": true
+  },
+  "oracle": "50 coarsen/refine cycles on one structure; invariants and damage history preserved",
+  "params": {},
+  "evidence": ""
+ }
+}

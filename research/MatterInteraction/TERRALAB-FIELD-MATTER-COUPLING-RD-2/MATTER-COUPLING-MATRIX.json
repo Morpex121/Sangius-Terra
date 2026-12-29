@@ -1,0 +1,73 @@
+{
+  "package": "TERRALAB-FIELD-MATTER-COUPLING-RD-2",
+  "baseline_commit": "2c3a6fe7e667dfa88deefd43e71a166599a671a8",
+  "baseline_tree": "9eb8f2b39c8643dee15527f7d12e635d8849483c",
+  "note": "Матрица поле×материал×состояние×process. Только существующие MaterialId и подтверждённые свойства. Статусы не повышены; BLOCKED/ISLAND сохранены.",
+  "water_property_split": {
+    "owner_decision_required": true,
+    "winner_chosen": false,
+    "sources": {
+      "csv": {"path": "Game/docs/data/materials.csv", "row": 3400, "id": "Water", "name": "Вода пресная", "category": "Liquid", "phystype": "Water"},
+      "make_water_profile": {"path": "Game/Source/Game/Materials/MaterialProfile.h", "lines": "173-194", "comment_cites": "materials.csv:3031 (citation drift; фактическая строка 3400)"},
+      "envnorm": {"path": "Game/Source/Game/Runes/FieldState.h", "reference": "EnvNorm::ReferenceFor(Water) = {1000, 4217, 0.6} constexpr"},
+      "sph_am03": {"note": "WaterSph пинит latent 350016; AM-03-ENERGY-1 lake profile сообщает CSV-значения (GATE-D §3.1)"}
+    },
+    "values": [
+      {"property": "density", "units": "kg/m3", "csv": 1000, "make_water_profile": 1000, "envnorm": 1000, "match": true},
+      {"property": "t_melt", "units": "K", "csv": 273, "make_water_profile": 273.15, "delta": 0.15, "match": false},
+      {"property": "t_boil", "units": "K", "csv": 373, "make_water_profile": 373.15, "delta": 0.15, "match": false},
+      {"property": "kth", "units": "W/(m·K)", "csv": 0.6, "make_water_profile": 0.6, "envnorm": 0.6, "match": true},
+      {"property": "specific_heat_solid", "units": "J/(kg·K)", "csv": 2217, "make_water_profile": 2090, "delta": -127, "match": false},
+      {"property": "specific_heat_liquid", "units": "J/(kg·K)", "csv": 4217, "make_water_profile": 4217, "envnorm": 4217, "match": true},
+      {"property": "specific_heat_gas", "units": "J/(kg·K)", "csv": 2067, "make_water_profile": 2020, "delta": -47, "match": false},
+      {"property": "latent_fusion", "units": "J/kg", "csv": 350016, "make_water_profile": 334000, "delta": -16016, "match": false, "impact": "заморозка 1 кг поглотит 334000 Дж (MakeWaterProfile) против 350016 Дж (CSV/WaterSph); расхождение ~4.6%"},
+      {"property": "latent_vaporization", "units": "J/kg", "csv": 2350080, "make_water_profile": 2260000, "delta": -90080, "match": false},
+      {"property": "dielectric_strength", "units": "—", "csv": 0.258, "make_water_profile": 0.1, "delta": -0.158, "match": false},
+      {"property": "magic_cond", "units": "—", "csv": 1.0, "make_water_profile": 1.0, "match": true},
+      {"property": "freezable", "units": "flag", "csv": "freezable", "make_water_profile": true, "match": true}
+    ],
+    "consumers": {
+      "make_water_profile_production": ["Magic/EnvironmentModifier.cpp:32"],
+      "make_water_profile_tests": ["EMNetworkTests.cpp:182", "EMJouleTests.cpp:532", "FluidBehaviorTests.cpp:83", "MaterialTests.cpp:35", "VfxCleanupSpreadTests.cpp:251", "MoltenMetalTests.cpp:135", "MaterialEnthalpyTests.cpp:26"],
+      "catalog_csv_path": "MaterialData.ToProfile (импорт из materials.csv, 5286 записей)",
+      "sph_latent": "WaterSphCore (latent 350016)"
+    },
+    "canon_source": "GATE-D.md §3.1 (property-source-split HIGH, open); AGENTS.md WATER-2-LEDGER (double ledger, latent cycle ±1050048 J)",
+    "resolution": "НЕ выбирать победителя без решения владельца; единый авторитет свойств воды — proposed owner diff (GATE-D §5)"
+  },
+  "coupling_matrix": [
+    {"field": "Temperature", "material": "Wood", "state": "Solid dry", "process": "нагрев→горение", "mechanism": "энтальпия до T≥450K (WoodIgnitionTemperatureK) → bIsBurning → FireSpreads", "status": "IMPLEMENTED", "evidence": "RunePhysicsComponent.cpp:171-208; data-gates FI3"},
+    {"field": "Temperature", "material": "Water", "state": "Liquid", "process": "охлаждение→заморозка", "mechanism": "отрицательная энтальпия → плато fusion → Solid; latent drift (см. water_property_split)", "status": "BLOCKED", "evidence": "SPH stepping OFF; WaterFreezeTextureSwap known-red; MakeWaterProfile drift"},
+    {"field": "Temperature", "material": "Stone/Granite", "state": "Solid", "process": "градиентный fracture", "mechanism": "σ=E·α·ΔT > tensile_strength → bThermalShock → ApplyFractureStress", "status": "IMPLEMENTED", "evidence": "RunePhysicsComponent.cpp:855-875; D2"},
+    {"field": "ThermalShock", "material": "Stone", "state": "Solid", "process": "шок→fracture", "mechanism": "[Fehu,Isa] шок 80>50 → FractureGC", "status": "IMPLEMENTED", "evidence": "CANON §13; RuneMatrix.cpp"},
+    {"field": "ThermalShock", "material": "Water", "state": "Liquid", "process": "шок (нет)", "mechanism": "brittleness 0 → шок 0, не fracture", "status": "IMPLEMENTED", "evidence": "FieldState.h ApplyMaterialDefaults Water 999/0.0"},
+    {"field": "Velocity", "material": "any simulating", "state": "Solid body", "process": "импульс→движение", "mechanism": "AddImpulse(Δv·100, velChange), кап 30 м/с", "status": "IMPLEMENTED", "evidence": "RunePhysicsComponent.cpp:382-409"},
+    {"field": "Velocity", "material": "static/Character", "state": "—", "process": "импульс (unsupported/launch)", "mechanism": "static bUnsupportedKinetics; Character LaunchCharacter", "status": "IMPLEMENTED", "evidence": "RunePhysicsComponent.cpp:382-409"},
+    {"field": "Gravity", "material": "simulating body", "state": "Solid", "process": "прижим (вниз)", "mechanism": "uniform field m·Δg·dt 3с, кап 30 м/с²; только вниз", "status": "IMPLEMENTED", "evidence": "ApplyGravityStatus:411+; Gebo Gravity.Z-=5M"},
+    {"field": "Gravity", "material": "Character", "state": "—", "process": "гравитация (unsupported)", "mechanism": "bUnsupportedGravity", "status": "IMPLEMENTED", "evidence": "ApplyGravityStatus"},
+    {"field": "Charge", "material": "Metal (conductor)", "state": "Solid", "process": "разряд→Джоуль/дуга", "mechanism": "контактный ток τ=1с (сток); lightning arc; EMNetwork Joule P=G·dV²", "status": "ISLAND", "evidence": "em-gates EM1/2/3 pass (сеть); FieldState ElectricPotential не читается (CANON §13)"},
+    {"field": "Charge", "material": "Wood (insulator)", "state": "Solid", "process": "накопление/распад", "mechanism": "пассивный распад τ=5с; K≤1 не принимает разряд", "status": "IMPLEMENTED", "evidence": "ComputeChargeOutflow; StepPassive lightning"},
+    {"field": "Entropy", "material": "any", "state": "—", "process": "хаос-импульс+урон", "mechanism": "ChaosIntensity=max(0,ΔEnt); VRand импульс + урон", "status": "IMPLEMENTED", "evidence": "ApplyChaos:336-357"},
+    {"field": "LifeForce", "material": "living (Health)", "state": "alive", "process": "лечение/реген", "mechanism": "HealAmount не аттенюируется; Nature regen 10HP/s 5с", "status": "IMPLEMENTED", "evidence": "ApplyHeal/ApplyNature"},
+    {"field": "DeathForce", "material": "living (Health)", "state": "alive", "process": "некроз+вампиризм", "mechanism": "DeathDamage×factor; Blood lifesteal 0.5→кастер", "status": "IMPLEMENTED", "evidence": "ApplyDeath:316; lifesteal:228-239"},
+    {"field": "TimeRate", "material": "any actor", "state": "—", "process": "замедление/ускорение", "mechanism": "CustomTimeDilation clamp[0,2]; истинный ноль останавливает", "status": "IMPLEMENTED", "evidence": "ApplyTime:356-362"},
+    {"field": "SpaceDistortion", "material": "any actor", "state": "—", "process": "blink", "mechanism": "sweep SetActorLocation вдоль cast dir, кап 10м", "status": "IMPLEMENTED", "evidence": "ApplySpace:325-334"},
+    {"field": "Memory", "material": "any", "state": "—", "process": "эхо (запись)", "mechanism": "EchoTemperatureK снимок; replay UNSUPPORTED", "status": "SOURCE_ONLY", "evidence": "ApplyMemory:364-372; replay только тест"},
+    {"field": "LightFlux", "material": "any", "state": "—", "process": "презентация/stellar", "mechanism": "не канал пакета; UI/stellar light", "status": "SOURCE_ONLY", "evidence": "RuneTestWidget.cpp:455; RunePhysicsComponent.cpp:777"},
+    {"field": "Void (field)", "material": "any", "state": "—", "process": "накопление", "mechanism": "не потребляется физически; Void-цена кастера отдельно", "status": "SOURCE_ONLY", "evidence": "ResonanceComponent.h:318-324"},
+    {"field": "Wind (subsystem, not channel)", "material": "FAR body", "state": "semi-static", "process": "статистический дрейф", "mechanism": "TickFarStep downwind impulse раз в игровой час через URuneWindSubsystem.GetWindAtPosition; канал FFieldState.Wind write-only (SOURCE_ONLY, читается только тестом), реальное поле обходит канал", "status": "IMPLEMENTED (subsystem); channel SOURCE_ONLY", "evidence": "RunePhysicsComponent.cpp:1388-1404; RuneWindSubsystem.cpp:106-123; SimLodRichnessTests.cpp:315 (единственный читатель канала)"}
+  ],
+  "contrast_experiments": [
+    {"id": "CT-01", "cast": "[Fehu,Isa,Fehu] M1", "envA": "Stone (brittleness 0.8, threshold 50)", "envB": "Water (brittleness 0, threshold 999)", "hypothesis": "шок fracture Stone, но не Water", "mechanism": "ThermalShock=(peak−trough)×brittleness; Water brittleness 0 → шок 0", "observable": "bFractured / ThermalShock (300 vs 0)", "negative_control": "Water никогда не fracture шоком", "falsification": "если Water fracture шоком → контракт brittleness нарушен", "status": "IMPLEMENTED (model+code)"},
+    {"id": "CT-02", "cast": "[Fehu,Isa,Fehu] M1", "envA": "Stone (brittleness 0.8)", "envB": "Metal (brittleness 0.6, threshold 120)", "hypothesis": "шок 300 vs 225, оба fracture", "mechanism": "brittleness масштабирует шок; порог 120<300", "observable": "ThermalShock 300 vs 225", "negative_control": "Metal шок строго 0.6/0.8 от Stone", "falsification": "если шок Metal ≠225 → brittleness неверен", "status": "IMPLEMENTED"},
+    {"id": "CT-03", "cast": "[Fehu]×6 M2", "envA": "Wood humidity 0", "envB": "Wood humidity 1", "hypothesis": "dT пакета вдвое меньше во влажном; поджиг достигается сухом", "mechanism": "EffectiveHeatCapacity=HC×(1+humidity); F2a один раз", "observable": "TemperatureDelta / bIsBurning / T≥450K", "negative_control": "влажное дерево греется вдвое медленнее", "falsification": "если влажность не делит dT → F2a dedup нарушен", "status": "IMPLEMENTED"},
+    {"id": "CT-04", "cast": "[Fehu] M1", "envA": "Stone (HC 1.0)", "envB": "Metal (HC 1.964)", "hypothesis": "dT пакета Stone 100 vs Metal ~50.9", "mechanism": "деление на EffectiveHeatCapacity (SI-норм к Stone)", "observable": "TemperatureDelta", "negative_control": "Metal dT строго 1/1.964 от Stone", "falsification": "если dT одинаков → деление на HC не работает", "status": "IMPLEMENTED"},
+    {"id": "CT-05", "cast": "[Isa]×5 M4", "envA": "Water (Liquid)", "envB": "Stone (Solid)", "hypothesis": "Water фазовый переход (плато fusion), Stone только охлаждение", "mechanism": "энтальпия с плато; Phase Liquid→Solid", "observable": "Phase / T плато", "negative_control": "Stone не меняет фазу", "falsification": "если Stone 'замерзает' → фазовый контракт нарушен", "status": "BLOCKED (SPH stepping OFF; энтальпия есть, но water drift)"},
+    {"id": "CT-06", "cast": "[Fehu] M1", "envA": "MagicBackground 0", "envB": "MagicBackground 1", "hypothesis": "dT удваивается (W=2), шок не меняется", "mechanism": "MagicBackgroundWeight=1/(1−0.5·MB) только Heat/Charge (RuneEffectSolver.cpp:93,151)", "observable": "TemperatureDelta 100 vs 200; ThermalShock без изменений", "negative_control": "шок не зависит от MB", "falsification": "если MB не удваивает dT или меняет шок → MagicWeight нарушен", "status": "IMPLEMENTED (mechanism); CONTRACT-ONLY in production cast path", "caveat": "ToEnvironmentState НЕ sets MagicBackground (RunePhysicsTypes.cpp:70-85), FRunePhysicsProfile без поля MB → production ApplyCast всегда MB=0; контраст достижим в тестах/fixtures (RuneMagicBackgroundTest.cpp:178), не в обычном production-касте"},
+    {"id": "CT-07", "cast": "[Gebo] M1", "envA": "simulating body", "envB": "Character", "hypothesis": "гравитация применяется к телу, unsupported к персонажу", "mechanism": "ApplyGravityStatus требует simulating root; Character исключён", "observable": "bGravityApplied vs bUnsupportedGravity", "negative_control": "Character не получает гравитационный статус", "falsification": "если Character получает gravity → контракт нарушен", "status": "IMPLEMENTED"},
+    {"id": "CT-08", "cast": "[Raidho] M1", "envA": "simulating prim", "envB": "static (non-simulating)", "hypothesis": "импульс применяется к симулирующему, unsupported к статике", "mechanism": "ApplyKinetics требует IsSimulatingPhysics", "observable": "bImpulseApplied vs bUnsupportedKinetics", "negative_control": "статика не получает импульс", "falsification": "если статика получает импульс → контракт нарушен", "status": "IMPLEMENTED"},
+    {"id": "CT-09", "cast": "[Fehu]×4 M3 (поверхностный нагрев)", "envA": "Granite (tensile_strength из CSV)", "envB": "Wood (без tensile-данных)", "hypothesis": "градиентный fracture решает на Granite, не решает на Wood", "mechanism": "σ=E·α·ΔT>tensile; тела без tensile не решают (D2)", "observable": "bThermalShock / UNIVFRACTURE", "negative_control": "Wood без tensile не fracture градиентом", "falsification": "если Wood fracture градиентом без tensile → D2 контракт нарушен", "status": "IMPLEMENTED (зависит от данных материала)"},
+    {"id": "CT-10", "cast": "[Spark]×6 M5 (зарядить A)", "envA": "B проводник (K>1)", "envB": "B изолятор (K≤1)", "hypothesis": "разряд A→B только к проводнику", "mechanism": "StepPassive lightning: ближайший проводник K>1, TimeRate>0", "observable": "OnLightningDischarge / T B", "negative_control": "изолятор не принимает разряд", "falsification": "если изолятор принимает разряд → conductivity контракт нарушен", "status": "ISLAND (EM полевые каналы не wired; discharge в StepPassive есть)"}
+  ],
+  "environment_changes_same_cast": "Одна и та же последовательность даёт РАЗНЫЙ пакет при смене: material (HC/brittleness/threshold), humidity (делит dT), MagicBackground (удваивает Heat/Charge), фазы (плато), simulating/static/Character (unsupported), tensile-данных (градиентный fracture), conductivity (разряд). Среда — часть уравнения Result=f(runes,order,magnitudes,environment,state,time), не фон."
+}

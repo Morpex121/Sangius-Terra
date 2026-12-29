@@ -1,0 +1,324 @@
+{
+ "schema": "sms-remediation-summary.v1",
+ "status": "REMEDIATION_CANDIDATE_LOCAL",
+ "gate_status": {
+  "A": "PASS_SCOPED",
+  "B": "FAIL",
+  "C": "FAIL",
+  "D": "PARTIAL",
+  "E": "PARTIAL",
+  "F": "PARTIAL",
+  "G": "REVIEW_PENDING"
+ },
+ "review": "REVIEW_PENDING",
+ "summary": [
+  {
+   "gate": "A",
+   "id": "A_provenance_baseline",
+   "status": "PASS",
+   "criterion": "committed raw counts 22/69 & 27/75; worktree 69/69 & 75/75; adversarial checks exact; baseline det diffs 0",
+   "measured": null,
+   "evidence": "results/A_provenance.json; results/A_baseline_reproduction.json"
+  },
+  {
+   "gate": "B",
+   "id": "B_pd_primary",
+   "status": "NOT_REACHED",
+   "criterion": "through-crack required; G_f_cut=E_frac_cut/A_nominal(0.15); spread<=10% and |mean-300|/300<=10%",
+   "measured": {
+    "criterion_metric": "G_f_cut = E_frac_cut/A_nominal=0.15",
+    "G_f_cut": {
+     "values": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "mean": 0.0,
+     "spread_rel": 0.0,
+     "mean_dev_from_300_rel": 1.0,
+     "n": 3
+    },
+    "G_f_total_secondary_budget": {
+     "values": [
+      500.37199145705296,
+      450.0288197300107,
+      442.951712852829
+     ],
+     "mean": 464.45084134663085,
+     "spread_rel": 0.12363047602140051,
+     "mean_dev_from_300_rel": 0.5481694711554361,
+     "n": 3
+    },
+    "all_through_crack": false,
+    "goal_spread_le": 0.1,
+    "goal_mean_dev_le": 0.1,
+    "status": "NOT_REACHED"
+   },
+   "evidence": "results/B_physical.json"
+  },
+  {
+   "gate": "B",
+   "id": "B_fem_exact_epsc",
+   "status": "FAIL",
+   "criterion": "exact energy-consistent eps_c; h-series spread<=10% and |mean-300|/300<=10%",
+   "measured": {
+    "values": [
+     457.9369587639407,
+     440.11911542480755,
+     399.1721618555164
+    ],
+    "mean": 432.4094120147549,
+    "spread_rel": 0.1359008274926706,
+    "mean_dev_from_300_rel": 0.4413647067158496,
+    "n": 3
+   },
+   "evidence": "results/B_physical.json"
+  },
+  {
+   "gate": "B",
+   "id": "B_gate_objective",
+   "status": "FAIL",
+   "criterion": "both PD primary and FEM primary must pass predeclared goal",
+   "measured": {
+    "status": "FAIL",
+    "pd_status": "NOT_REACHED",
+    "fem_status": "FAIL",
+    "criterion": "primary R PD and FEM h-series both spread<=10% and |mean-300|/300<=10%; PASS only if computed; FAIL/NOT_REACHED preserved"
+   },
+   "evidence": "results/B_physical.json"
+  },
+  {
+   "gate": "B",
+   "id": "B_fem_unit_oracles",
+   "status": "PASS",
+   "criterion": "one-element integral ratio=1 for new exact ec; damage monotone/irreversible",
+   "measured": {
+    "n_rows": 6
+   },
+   "evidence": "results/B_physical.json"
+  },
+  {
+   "gate": "B",
+   "id": "B_lattice_independent_oracle",
+   "status": "MEASURED",
+   "criterion": "independent bond enumeration (each undirected bond once, shifts/angles)",
+   "measured": {
+    "max_rel_diff": 0.0006821164199604017
+   },
+   "evidence": "results/B_physical.json"
+  },
+  {
+   "gate": "C",
+   "id": "C_initial_velocity_ledger",
+   "status": "NOT_REACHED",
+   "criterion": "W_ext=0 normalized on E0; threshold not reached -> NOT_REACHED",
+   "measured": {
+    "wall_s": 33.63777220004704,
+    "K0": 7235.858754969931,
+    "U0": 0.0,
+    "E0": 7235.858754969931,
+    "K_final": 3338.4631930484647,
+    "U_final": 3897.43331518501,
+    "W_ext": 0.0,
+    "drift_J": -0.03775326354343633,
+    "abs_residual_J": 0.03775326354343633,
+    "rel_residual_to_E0": 5.217523561734203e-06,
+    "drift_rel_legacy_denominator": -5.217523561734203e-06,
+    "steps": 30000,
+    "dt": 2.6161497509617214e-07,
+    "broken": 0,
+    "max_strain": 0.0023206899822135335,
+    "s_break": 0.02,
+    "threshold_reached": false,
+    "classification": "NOT_REACHED",
+    "status": "NOT_REACHED",
+    "note": "W_ext=0; residual normalized on E0 not on 1e-12; broken=0 expected elastic standing wave v/c=0.00231<s_break"
+   },
+   "evidence": "results/C_velocity_ledger.json"
+  },
+  {
+   "gate": "C",
+   "id": "C_cavity_load_sweep",
+   "status": "PASS_SCOPED",
+   "criterion": "first 5 breaks within 1.5dx of hole boundary at 300MPa; no-hole controls reported at 300/350MPa",
+   "measured": {
+    "nohole_300MPa_broken": 0,
+    "nohole_350MPa_broken": 36
+   },
+   "evidence": "results/C_load_sweep.json"
+  },
+  {
+   "gate": "C",
+   "id": "C_state_based_affine",
+   "status": "FAIL",
+   "criterion": "own-virial affine patch u_err<=1e-3 and |sxx/(Eeps)-1|<=0.05",
+   "measured": {
+    "u_rel_err": 0.14678653557769708,
+    "sxx_virial": 0.9445121129916274
+   },
+   "evidence": "results/C_state_based.json"
+  },
+  {
+   "gate": "C",
+   "id": "C4e_temperature_erfc",
+   "status": "PASS",
+   "criterion": "1D implicit temperature back node matches RD1 erfc result",
+   "measured": 293.1500088771751,
+   "evidence": "results/C_c4e_fixed.json"
+  },
+  {
+   "gate": "C",
+   "id": "C4e_fem_thermoelastic_stress",
+   "status": "MEASURED",
+   "criterion": "independent FEM thermoelastic stress with explicit BC; no self-comparison",
+   "measured": {
+    "first_element_rel_err": 0.0017023299480780694,
+    "surface_extrap_rel_err": 0.002393331820493729
+   },
+   "evidence": "results/C_c4e_fixed.json"
+  },
+  {
+   "gate": "C",
+   "id": "F2_phase_temporal_50",
+   "status": "PASS",
+   "criterion": "temporal 0D cycle solver 50 cycles: cycle enthalpy error<=1e-9 J, plateau violations=0, enthalpy balance<=1e-6 J; map test separated",
+   "measured": 0.0,
+   "evidence": "results/C_phase_temporal.json"
+  },
+  {
+   "gate": "D",
+   "id": "D_adaptation_study",
+   "status": "PASS",
+   "criterion": "all listed invariants in verdict; observed errors not bounds; crack info preserved; external storage readback",
+   "measured": {
+    "mass": true,
+    "com": true,
+    "momentum": true,
+    "L": true,
+    "enthalpy": true,
+    "damage_history": true,
+    "plastic_history": true,
+    "strength_history": true,
+    "elastic_series_k": true,
+    "ids_lineage_topology": true,
+    "no_healing": true,
+    "reload_50_cycles": true,
+    "auto_refine": true,
+    "external_storage_recovery": true,
+    "crack_info_preserved": true
+   },
+   "evidence": "results/D_adaptive.json"
+  },
+  {
+   "gate": "D",
+   "id": "E1_hybrid_static_uniform",
+   "status": "PASS",
+   "criterion": "force constant/reaction/energy/mass/interface mass and u checks",
+   "measured": {
+    "uniform_force_rel_err": 1.3073986337985841e-14,
+    "reaction_balance_rel_err": 1.1368683772161602e-14,
+    "energy_rel_err": 1.4094628242311554e-14
+   },
+   "evidence": "results/D_hybrid_static.json"
+  },
+  {
+   "gate": "D",
+   "id": "E1_hybrid_wave_reflection",
+   "status": "PASS",
+   "criterion": "free-end reflection observed: T_mid-T_end>0.5 for hybrid and fine; final energy drift<=1e-4; momentum<=1e-9",
+   "measured": {
+    "hybrid_T_mid": 0.9021414893620415,
+    "hybrid_T_end": 0.22216157420253418,
+    "fine_T_mid": 1.0002161455380125,
+    "fine_T_end": 0.0993760068209194
+   },
+   "evidence": "results/D_hybrid_wave_reflection.json"
+  },
+  {
+   "gate": "D",
+   "id": "E4_double_count_oracle",
+   "status": "PASS",
+   "criterion": "executable oracle passes baseline and rejects interface mass double-count",
+   "measured": {
+    "baseline": true,
+    "mutant": false
+   },
+   "evidence": "results/D_hybrid_double_count.json"
+  },
+  {
+   "gate": "D",
+   "id": "D3_ghost_dynamic",
+   "status": "BLOCKED",
+   "criterion": "dynamic ghost layer not implemented; static ghost only in RD2",
+   "measured": {
+    "gap": "time-dependent affine ghost dynamics not implemented"
+   },
+   "evidence": "RD2 OPEN-BLOCKERS SM2-D1 preserved"
+  },
+  {
+   "gate": "E",
+   "id": "E2_crack_through_interface",
+   "status": "BLOCKED",
+   "criterion": "1D hybrid has elastic FEM side; 2D damage hybrid not implemented",
+   "measured": {
+    "gap": "no 2D damage-capable FEM/PD crack crossing"
+   },
+   "evidence": "results/D_hybrid_static.json; RD2 SM2-E1 preserved"
+  },
+  {
+   "gate": "F",
+   "id": "F3_am_sph_integration",
+   "status": "BLOCKED",
+   "criterion": "canonical water/phase contract + PROPERTY_SOURCE_SPLIT unresolved",
+   "measured": {
+    "gap": "AM/SPH bridge requires owner contract"
+   },
+   "evidence": "results/F_contracts.json"
+  },
+  {
+   "gate": "E",
+   "id": "E_real_code_mutations",
+   "status": "PASS",
+   "criterion": "baseline passes and each mutant changed execution path + oracle catches",
+   "measured": {
+    "n_mutations": 9
+   },
+   "evidence": "results/E_mutations.json"
+  },
+  {
+   "gate": "F",
+   "id": "F_contracts_scope",
+   "status": "PASS_SCOPED",
+   "criterion": "read-only contract scope/ownership/wording checks; no new contracts",
+   "measured": {
+    "sar_current_memory_mb_only": true,
+    "sar_step_ms_unsupported_proposal": true,
+    "sar_observe_only_actuator_none_schema_match_false": true,
+    "wms_tt5_copper_scope": true,
+    "wms_structural_provider_absent": true,
+    "spf_am_ownership": true,
+    "property_source_split_open": true,
+    "ars_render_only_default_off_nocollision": true,
+    "ars_existing_static_mutable_present": true,
+    "ars_proposed_structural_snapshot_not_existing": true,
+    "wgs_existing_stable_id_format": true,
+    "wgs_structural_recipe_ids_not_ratified_in_wgs": true,
+    "docs_corrections_present": {
+     "N343_vs_dof686": true
+    }
+   },
+   "evidence": "results/F_contracts.json"
+  },
+  {
+   "gate": "G",
+   "id": "RD3_impact_handoff",
+   "status": "INFO",
+   "criterion": "RD3 read-only impact map; RD3 not edited and not accepted",
+   "measured": {
+    "observed_head": "51b708d01fa02fc25f1c6ddbb5b1da6b23342b49"
+   },
+   "evidence": "RD3-IMPACT.md"
+  }
+ ],
+ "wall_s": 154.91206580004655
+}

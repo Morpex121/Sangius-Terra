@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "kind": "UE_NULLRHI_AUTOMATION",
+  "generated_at_utc": "2026-12-15T21:34:02.489766+00:00",
+  "gate": "SAR-UE-SHADOW-1-CONTINUATION",
+  "command": "powershell -ExecutionPolicy Bypass -File Tools\\run_ue_automation.ps1 (UnrealEditor-Cmd.exe -ExecCmds=\"Automation RunTests SangiusAdaptiveRuntime.Shadow; Quit\" -unattended -nop4 -nosplash -nullrhi -NoSound -log -stdout -FullStdOutLogOutput)",
+  "log": "Evidence/logs/ue-automation-20261216-023255.log",
+  "log_sha256": "3e93a173495b6a6eebb1ef6cca93449ed0460865d201c5d9c1a90e4eee923b1c",
+  "exit_code": 0,
+  "tests_expected": 5,
+  "tests_started": [
+    "SangiusAdaptiveRuntime.Shadow.InvalidTelemetry",
+    "SangiusAdaptiveRuntime.Shadow.ProviderHonestyNullRhiOrReal",
+    "SangiusAdaptiveRuntime.Shadow.RecommendationFixturesAndIsolation",
+    "SangiusAdaptiveRuntime.Shadow.SpfContractMock",
+    "SangiusAdaptiveRuntime.Shadow.TraceParity"
+  ],
+  "tests_completed": [
+    {
+      "name": "InvalidTelemetry",
+      "path": "SangiusAdaptiveRuntime.Shadow.InvalidTelemetry",
+      "result": "Success"
+    },
+    {
+      "name": "ProviderHonestyNullRhiOrReal",
+      "path": "SangiusAdaptiveRuntime.Shadow.ProviderHonestyNullRhiOrReal",
+      "result": "Success"
+    },
+    {
+      "name": "RecommendationFixturesAndIsolation",
+      "path": "SangiusAdaptiveRuntime.Shadow.RecommendationFixturesAndIsolation",
+      "result": "Success"
+    },
+    {
+      "name": "SpfContractMock",
+      "path": "SangiusAdaptiveRuntime.Shadow.SpfContractMock",
+      "result": "Success"
+    },
+    {
+      "name": "TraceParity",
+      "path": "SangiusAdaptiveRuntime.Shadow.TraceParity",
+      "result": "Success"
+    }
+  ],
+  "all_success": true,
+  "module_load_lines": [
+    "[2026.12.15-21.33.05:858][  0]LogModuleManager: InternalLoadLibrary: 'SangiusAdaptiveRuntimeTest' ('C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime/Unreal/Binaries/Win64/UnrealEditor-SangiusAdaptiveRuntimeTest.dll')",
+    "[2026.12.15-21.33.07:159][  0]LogModuleManager: InternalLoadLibrary: 'SangiusAdaptiveRuntime' ('C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime/Unreal/Plugins/SangiusAdaptiveRuntime/Binaries/Win64/UnrealEditor-SangiusAdaptiveRuntime.dll')"
+  ],
+  "module_and_subsystem_lines": [
+    "[2026.12.15-21.33.07:192][  0]LogTemp: Display: SangiusAdaptiveRuntime module started (SAR 0.1.0 UE-SHADOW-1 adapter; shared Core sources; recommendation-only)",
+    "[2026.12.15-21.33.07:950][  0]LogTemp: Display: SARShadow: subsystem initialized mode=SHADOW enabled=1 auto=0 profile=terralab_33ms schema=SAR-UE-SHADOW-REPORT-1",
+    "[2026.12.15-21.33.10:003][  0]LogTemp: Display: SARShadow: subsystem deinitialized; no actuator/setting writes occurred",
+    "[2026.12.15-21.33.10:202][  0]LogTemp: Display: SARShadow: subsystem initialized mode=SHADOW enabled=1 auto=0 profile=terralab_33ms schema=SAR-UE-SHADOW-REPORT-1"
+  ],
+  "provider_and_fixture_lines": [
+    "[2026.12.15-21.33.18:900][300]LogTemp: Display: SARShadow provider: available=1 dxgi=0 frame=16.67 game=0 render=0 gpu=0 ram=2495.0MB vram=0 budget=0 adapter=NVIDIA GeForce RTX 3060 Laptop GPU",
+    "[2026.12.15-21.33.18:934][302]LogTemp: Display: SARShadow automation: CPU synthetic fixture recommendations=3 applied=0",
+    "[2026.12.15-21.33.19:074][307]LogTemp: Display: SARShadow automation: trace parity trace_a_cpu_only.csv hash=12133504000283676420 final=7687877231691718557",
+    "[2026.12.15-21.33.19:077][307]LogTemp: Display: SARShadow automation: trace parity trace_b_gpu_only.csv hash=6104607283290284965 final=8085505128836555718",
+    "[2026.12.15-21.33.19:089][307]LogTemp: Display: SARShadow automation: trace parity trace_d_vfx_full.csv hash=14014247353269572048 final=7669425814550941552",
+    "[2026.12.15-21.33.19:151][307]LogTemp: Display: SARShadow automation: trace parity trace_g_calm_upgrade_stale.csv hash=16429487824476885462 final=9131237988440159830"
+  ],
+  "exit_lines": [
+    "[2026.12.15-21.33.19:171][309]LogAutomationCommandLine: Display: **** TEST COMPLETE. EXIT CODE: 0 ****"
+  ],
+  "scope_note": "NullRHI logic/automation only; not GPU/RHI evidence. ProviderHonesty test confirms missing game/render/RHI/GPU/DXGI metrics are UNKNOWN, frame wall + RAM valid in this subset."
+}

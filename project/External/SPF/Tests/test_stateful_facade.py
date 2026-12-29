@@ -1,0 +1,32 @@
+from __future__ import annotations
+import hashlib, json, sys, tempfile, subprocess, unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT/"Core/python"))
+from spf.stateful_facade import CoupledSession, SCHEMA
+from spf.stateful_facade_suite import run_stateful_facade_suite
+from spf.experiments import run_allowlisted_test
+
+def _base(**kw):
+ p={"state_id":"c1","E_capacity_J":1000.0,"E_available_J":1000.0,"VocV":10.0,"RintOhm":1.0,"RcoilOhm":0.0,"RloadOhm":1.0,"ImaxA":100.0,"PterminalMaxW":100000.0,"L0H":1.0,"LqHPerM":0.1,"MassKg":1.0,"Q0":0.1,"V0":0.0,"I0":0.0,"QMin":0.0,"QMax":1.0,"VMax":100.0,"ThermalMassKg":0.2,"ThermalInitialK":300.0,"ThermalValidMaxK":400.0,"journal_max_entries":256}
+ p.update(kw); return p
+class StatefulFacadeTests(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  cls.spec_path=ROOT/"Data/Reference/spf_coupled_native_state_transactions_spec.json"; cls.ev_path=ROOT/"Evidence/spf-coupled-native-state-transactions-1.json"; cls.raw_path=ROOT/"Evidence/spf-coupled-native-state-transactions-benchmark-raw.json"
+  cls.spec=json.loads(cls.spec_path.read_text(encoding="utf-8")); cls.evidence=json.loads(cls.ev_path.read_text(encoding="utf-8")) if cls.ev_path.exists() else {}; cls.live=run_stateful_facade_suite()
+ def test_spec_and_coupled_transaction_snapshot(self):
+  s=self.spec; self.assertEqual(s["gate"],"SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1"); self.assertTrue(s["created_before_implementation"]); self.assertEqual(s["change_log"],[]); self.assertEqual(s["baseline_commit"],"37e777aeda037f182b985b2f0f29a46fe9edd7f3"); self.assertEqual(len(s["acceptance_matrix"]),16); self.assertEqual(hashlib.sha256(self.spec_path.read_bytes()).hexdigest(),self.live["spec_sha256"])
+  c=CoupledSession(_base()); r=c.step("r1",0.001); self.assertTrue(r["ok"]); self.assertAlmostEqual(r["W_terminal_J"],r["W_source_oc_J"]-r["Q_internal_J"],places=8); self.assertAlmostEqual(r["W_source_oc_J"],r["delta_Wmag_J"]+r["delta_K_J"]+r["Q_internal_J"]+r["Q_coil_J"]+r["Q_load_J"],places=5); self.assertAlmostEqual(r["Q_joule_J"],r["Q_internal_J"]+r["Q_coil_J"]+r["Q_load_J"],places=10); self.assertEqual(r["compensation_J"],0.0)
+  rep=c.step("r1",0.001); self.assertTrue(rep["idempotent_replay"]); self.assertEqual(c.step("r1",0.002)["status"],"REFUSED_REQUEST_ID_CONFLICT"); self.assertEqual(c.step("r2",0.001,expected_revision=1)["status"],"REFUSED_STALE_REVISION")
+  txt=c.snapshot(); o=json.loads(txt); self.assertEqual(o["schema_version"],SCHEMA); rest=CoupledSession.restore(txt); self.assertEqual(rest.revision,c.revision); a=c.step("a",0.002); b=rest.step("a",0.002); self.assertAlmostEqual(a["E_after_J"],b["E_after_J"],places=8)
+ def test_prepare_commit_abort_and_journal_bounds(self):
+  c=CoupledSession(_base(journal_max_entries=2)); p=c.prepare("a",0.001); self.assertEqual(c.revision,1); self.assertTrue(c.abort(p)["aborted"]); self.assertEqual(c.revision,1); out=c.commit(p); self.assertTrue(out["ok"]); self.assertEqual(c.revision,2); c.step("b",0.001); c.step("d",0.001); self.assertEqual(list(c.journal.keys()),["b","d"])
+ def test_live_suite_parity_controls_and_capability(self):
+  l=self.live; self.assertEqual(l["status"],"VERIFIED",[k for k,v in l["checks"].items() if not v]); p=l["parity"]; self.assertEqual((p["status"],p["case_count"],p["valid_cases"],p["refusal_cases"],p["mismatch_count"],p["refusal_matches"]),("PASS",52,40,12,0,12)); self.assertGreater(p["numeric_checks"],900); self.assertLessEqual(p["max_error_to_tolerance_ratio"],1.0)
+  self.assertEqual(l["NATIVE_STATEFUL_FACADE"],"VERIFIED_SCOPED"); self.assertEqual(l["COUPLED_FINITE_SOURCE_E2_SLIDER"],"VERIFIED_SCOPED"); self.assertEqual(l["SNAPSHOT_ROUNDTRIP_RESTART"],"VERIFIED_SCOPED"); self.assertEqual(l["CONDUCTION_NATIVE_TRANSACTION"],"VERIFIED_SCOPED_CONSTANT_C_ONLY"); self.assertEqual(l["VERIFIED_MATERIAL_CONDUCTION_TRANSACTION"],"NOT_CLAIMED_NATIVE_STATEFUL"); self.assertTrue(all(l["analytic"]["values"]["B12_negative_checks"].values()))
+ def test_evidence_native_sanitizer_benchmark_preserved(self):
+  e=self.evidence; self.assertTrue(e,"Gate B evidence missing"); self.assertEqual(e["status"],"VERIFIED"); self.assertEqual(e["gate"],"SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1"); self.assertEqual(e["baseline_commit_expected"],"37e777aeda037f182b985b2f0f29a46fe9edd7f3"); self.assertEqual(e["predeclared_spec"]["change_log"],[]); self.assertTrue(all(x["passed"] for x in e["acceptance_matrix"])); self.assertTrue(all(e["checks"].values())); self.assertTrue(e["native_build"]["release_tests"]["passed"]); self.assertTrue(e["native_build"]["debug_tests"]["passed"]); self.assertGreaterEqual(e["native_build"]["release_tests"]["pass_count"],20); self.assertIn(e["sanitizer_attempts"]["asan"]["status"],("PASS","NOT_RUN")); self.assertIn(e["sanitizer_attempts"]["ubsan"]["status"],("PASS","NOT_RUN")); self.assertEqual(e["NATIVE_STATEFUL_FACADE"],"VERIFIED_SCOPED"); self.assertEqual(e["CONDUCTION_NATIVE_TRANSACTION"],"VERIFIED_SCOPED_CONSTANT_C_ONLY")
+  raw=json.loads(self.raw_path.read_text(encoding="utf-8")); self.assertEqual(raw["gate"],"SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1"); self.assertEqual(raw["protocol"]["warmup"],5); self.assertEqual(raw["protocol"]["repeats"],30); self.assertEqual(raw["ue_speedup"],"NOT_MEASURED"); self.assertIn("coupled_step_1000_loops",raw["native_in_process"]["cases"]); self.assertTrue(all(c["valid"] and c["deterministic_repeat_exact"] and len(c["raw_ms"])==30 for sec in ("native_in_process","python_stage") for c in raw[sec]["cases"].values())); ps=e["preserved_statuses"]; self.assertEqual(ps["PRODUCTION_INTEGRATION"],"NOT_STARTED_OFF"); self.assertEqual(ps["MIXED_RESOLUTION_SUPPORT"],"MIXED_RESOLUTION_UNSUPPORTED"); self.assertFalse(ps["automatic_actuator"]); self.assertTrue(e["historical_evidence_manifest"]["preexisting_tracked_evidence_unchanged"]); self.assertEqual(e["archive_reproducibility"]["status"],"PASS")
+ def test_allowlisted_cli_mcp(self):
+  res=run_allowlisted_test("coupled_native_state_transactions"); self.assertEqual(res["status"],"OK"); self.assertTrue(res["passed"],res); self.assertEqual(res["checks"][0]["status"],"VERIFIED"); self.assertIn("coupled_native_state_transactions",(ROOT/"MCP/Server/server.py").read_text(encoding="utf-8")); self.assertIn("coupled_native_state_transactions",(ROOT/"CLI/spf.py").read_text(encoding="utf-8"))
+if __name__=="__main__": unittest.main()

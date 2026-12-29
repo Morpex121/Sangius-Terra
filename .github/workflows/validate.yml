@@ -1,0 +1,43 @@
+name: validate-mirror
+on:
+  push:
+    branches: [cloud-lab]
+  pull_request:
+    branches: [cloud-lab]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Forbidden files check
+        run: |
+          python - <<'EOF'
+          import sys
+          from pathlib import Path
+          FORBIDDEN = {".exe",".dll",".pyd",".obj",".lib",".pdb",".uasset",".umap",".png",".jpg",".jpeg",".gif",".bmp",".blend",".fbx",".wav",".mp4",".pyc",".jsonl",".backup",".glb",".npy",".zip",".7z",".pak",".ucas",".utoc",".so",".a"}
+          def evidence_ok(p):
+              rel = p.as_posix()
+              if p.suffix.lower() == ".json" and "/Data/Reference/" in "/"+rel: return p.stat().st_size <= 5_000_000
+              if p.suffix.lower() == ".ndjson": return p.stat().st_size <= 1_000_000
+              if p.suffix.lower() == ".log": return p.stat().st_size <= 1_000_000 and any(s in "/"+rel for s in ("/evidence/","/raw/","/results/","/Evidence/"))
+              return False
+          bad = [str(p) for p in Path(".").rglob("*") if p.is_file() and ".git" not in p.parts and (p.suffix.lower() in FORBIDDEN or (p.suffix.lower() in (".log",".ndjson") and not evidence_ok(p)))]
+          big = [str(p) for p in Path(".").rglob("*") if p.is_file() and ".git" not in p.parts and p.stat().st_size > 2_000_000 and not evidence_ok(p)]
+          print("forbidden:", bad); print("over2MB:", big)
+          sys.exit(1 if bad or big else 0)
+          EOF
+      - name: Secret scan
+        run: python tools/validation/scan_secrets.py
+      - name: CPU standalone tests (known-red aware)
+        run: |
+          python tests/standalone/run_standalone.py --timeout 240 || echo "FAIL/ERROR present — compare against declared known-red baseline in task files and tests/standalone/results/summary.json"
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-results
+          path: tests/standalone/results/

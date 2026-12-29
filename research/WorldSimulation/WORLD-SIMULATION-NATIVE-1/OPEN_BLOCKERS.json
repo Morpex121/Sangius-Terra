@@ -1,0 +1,84 @@
+{
+  "gate": "WORLD-SIMULATION-NATIVE-1",
+  "status": "OPEN_BLOCKERS_PRESENT",
+  "verdict": "NATIVE_SOURCE_CANDIDATE_UNVERIFIED",
+  "independent_review_pending": true,
+  "build": "NOT_RUN",
+  "test_execution": "NOT_RUN",
+  "runtime": "NOT_RUN",
+  "production_acceptance": false,
+  "blockers": [
+    {
+      "id": "WSN-B1",
+      "severity": "verification",
+      "title": "C++ source not compiled and tests not executed",
+      "detail": "Source-only gate forbids any build/compiler/UBT/UHT/Editor/Monolith run. Compile correctness and numeric parity are unverified.",
+      "owner": "central integrator / UE slot holder",
+      "stop_condition": "Allowed GameEditor build and Game.WorldSim.* automation run."
+    },
+    {
+      "id": "WSN-B2",
+      "severity": "integration",
+      "title": "No production call sites; adapters are PROPOSED only",
+      "detail": "No existing World/Terrain/WMS/ARS/Runes file was changed. Clock persistence, WMS durable seam, WGS request pipeline remain contracts to ratify.",
+      "owner": "owner / Codex",
+      "stop_condition": "Owner-approved integration branch and exact patch points."
+    },
+    {
+      "id": "WSN-B3",
+      "severity": "parity",
+      "title": "Cross-language float/canonical parity unverified",
+      "detail": "Golden expectations come from Python 3.14.7 reference. C++ uses to_chars shortest round-trip formatted to Python repr rules; must be checked by building/running canonical vectors.",
+      "owner": "future UE implementation owner",
+      "stop_condition": "Run Game.WorldSim.Canonical.GoldenVectorsAndHashes and compare fixed hashes."
+    },
+    {
+      "id": "WSN-B4",
+      "severity": "contract_gap",
+      "title": "Clock persistence and region simulator provider missing in baseline",
+      "detail": "UGameTimeSubsystem::GameTimeSeconds is transient; no production region coordinator exists.",
+      "owner": "World/Time + WMS owners",
+      "stop_condition": "Persisted cursor contract + crash/reload test."
+    },
+    {
+      "id": "WSN-B5",
+      "severity": "contract_gap",
+      "title": "WMS/WGS/ARS/SAR blockers remain open",
+      "detail": "WMS scoped copper only; WGS TEST_ONLY offline; ARS shadow only; SAR proposal only with actuator NONE. No global PASS claimed.",
+      "owner": "WMS/WGS/ARS/SAR owners",
+      "stop_condition": "Their own remediation gates and exact-pin reviews."
+    },
+    {
+      "id": "WSN-B6",
+      "severity": "design",
+      "title": "Water shape unresolved in materialization adapter",
+      "detail": "Water biome chunks are rejected with explicit water_shape_unresolved until an approved water shape contract exists.",
+      "owner": "WGS/Water owners",
+      "stop_condition": "Ratified water shape/materialization contract."
+    },
+    {
+      "id": "WSN-B7",
+      "severity": "calibration",
+      "title": "Economy/society constants are calibration hypotheses, not canon",
+      "detail": "Yields, fuel J/person/day, spoilage, shock hazard and society archetypes are illustrative model inputs; no gameplay balance claim.",
+      "owner": "game design / Data owners",
+      "stop_condition": "Owner calibration decision or data-driven authority."
+    },
+    {
+      "id": "WSN-B8",
+      "severity": "environment",
+      "title": "Atomic disk semantics and crash points are logical simulation only",
+      "detail": "Store uses OS temp, fsync/FlushFileBuffers and MoveFileExW/rename where available; no hardware power-loss or NTFS cache-loss proof; production Saved untouched.",
+      "owner": "future validation owner",
+      "stop_condition": "Real crash/torn-write harness on target storage if adopted."
+    },
+    {
+      "id": "WSN-B9",
+      "severity": "process",
+      "title": "Independent review and owner acceptance pending",
+      "detail": "Agent does not self-accept; Qwen static audit and Codex integration are separate acts.",
+      "owner": "owner / independent reviewer",
+      "stop_condition": "Recorded independent review and owner acceptance."
+    }
+  ]
+}

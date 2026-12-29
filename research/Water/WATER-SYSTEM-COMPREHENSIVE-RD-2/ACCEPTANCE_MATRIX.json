@@ -1,0 +1,25 @@
+{
+  "package": "WATER-SYSTEM-COMPREHENSIVE-RD-2",
+  "baseline": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "rd1_preserved": "terralab/water-system-comprehensive-rd-1 @ 40eb6a52 (untouched)",
+  "readonly_branches": {
+    "terralab/am-numerical-core-native-1": "72763a869ccb2e389324a36182cabd0811cfb9cf",
+    "terralab/matter-interaction-native-1": "e781300f8fdd00273754effaecbd5ed22f3efcef"
+  },
+  "statuses_legend": ["SOURCE_VERIFIED", "CPU_EXPERIMENT_VERIFIED", "NATIVE_SOURCE_UNVERIFIED", "GPU_NOT_MEASURED", "UE_NOT_RUN", "PRODUCTION_NOT_INTEGRATED", "REVIEW_PENDING"],
+  "items": [
+    {"id": "baseline_reconciliation", "file": "BASELINE_RECONCILIATION.md", "status": "SOURCE_VERIFIED"},
+    {"id": "rc_reclassification", "file": "RC_RECLASSIFICATION.json", "status": "SOURCE_VERIFIED+CPU_EXPERIMENT_VERIFIED", "result": "CONFIRMED 14, PARTIALLY_FIXED 1 (RC-08)"},
+    {"id": "solver_comparison_S1_S5", "file": "SOLVER_COMPARISON_RD2.md", "status": "CPU_EXPERIMENT_VERIFIED", "fail_preserved": true},
+    {"id": "df_sph_port", "file": "scripts/rd2_lab.py, raw/rd2_results.json", "status": "CPU_EXPERIMENT_VERIFIED", "criteria": {"max_density_1pct": false, "vmax_0.01": false, "no_penetration": true, "core_rho_5pct": true, "momentum": true, "KE_gain_S4": true}},
+    {"id": "energy_balance", "file": "ENERGY_BALANCE.md", "status": "CPU_EXPERIMENT_VERIFIED", "criteria": {"AM_R_le_1e-3": false, "DFSPH_R_le_1e-2": true, "WCSPH_current_energy": false}},
+    {"id": "mixed_resolution", "file": "MIXED_RESOLUTION.md", "status": "CPU_EXPERIMENT_VERIFIED", "criteria": {"M1_interface_accel_le_0.981": false, "M1_theta_le_0.05": false, "M1_momentum": true, "M2_vmax": false, "M2_pressure_le_25pct": false}},
+    {"id": "surface_methods", "file": "SURFACE_METHODS.md", "status": "CPU_EXPERIMENT_VERIFIED", "winner": "M3 number-density (volume -5.90%, temporal std 0.075%)", "fail": ["M4_aniso_prototype"]},
+    {"id": "cpp_candidate", "file": "src/cpp/WaterDfsphCandidate.h/.cpp", "status": "NATIVE_SOURCE_UNVERIFIED", "note": "complete DFSPH port, not compiled"},
+    {"id": "hlsl_candidate", "file": "src/hlsl/WaterDfsph.hlsl", "status": "NATIVE_SOURCE_UNVERIFIED+GPU_NOT_MEASURED"},
+    {"id": "production_runtime", "status": "PRODUCTION_NOT_INTEGRATED", "detail": "no Source changes in RD-2 package; only Game/docs/WATER-SYSTEM-COMPREHENSIVE-RD-2 added"},
+    {"id": "ue_automation", "status": "UE_NOT_RUN"},
+    {"id": "independent_review", "status": "REVIEW_PENDING", "targets": ["CROSS-SYSTEM-COUPLING-NATIVE-1", "Qwen audit", "Codex central integration"]}
+  ],
+  "owner_acceptance": false
+}

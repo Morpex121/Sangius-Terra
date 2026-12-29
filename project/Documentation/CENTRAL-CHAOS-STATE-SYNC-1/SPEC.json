@@ -1,0 +1,42 @@
+{
+  "baseline": "6efd7aa0e48fdca033bf0c533ffecbed062adf7a",
+  "test": "WMS.Sync.Matrix",
+  "matrix": {
+    "body": [
+      "box",
+      "mineral",
+      "mineral_session",
+      "mineral_close"
+    ],
+    "move": [
+      "birth",
+      "teleport"
+    ],
+    "gravity": [
+      0,
+      1
+    ],
+    "delta_v_cm_s": [
+      0,
+      37
+    ],
+    "samples": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "dt_s": 0.016666666666666666,
+  "seed": "no RNG in geometry; GUID for storage only",
+  "origin_cm": [
+    22000,
+    0,
+    5000
+  ],
+  "oracle": "No contacts. Detect jump >100 cm per step. Check sign of velocity change and displacement, no analytic integration assumed. Compare BI/proxy vs component within 1e-6 cm at commands. Report each divergence, no PASS for diagnosis without controlled cause. Preserve MovingClose thresholds and original launch positions; after fix repeat both twice. Require exact identity, no duplicate, velocity and position 1e-6 in same-world comparison.",
+  "observability": "GT boundary sampling only. External rigid handle, solver times after completion. Internal PT command queue, exact substeps, unpublished particle state and acknowledgment NOT_OBSERVABLE. No extra physics flush.",
+  "change_log": [
+    "Initial paired diagnosis. Test-only controls in transient worlds. Activation with fresh GUID session + lease before adding TT5. Close path polls after first tick."
+  ]
+}

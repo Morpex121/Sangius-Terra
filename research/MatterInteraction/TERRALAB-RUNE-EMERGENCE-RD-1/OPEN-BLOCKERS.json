@@ -1,0 +1,122 @@
+{
+  "package": "TERRALAB-RUNE-EMERGENCE-RD-1",
+  "baseline_commit": "b2f8c86889e02de101a673810c7593bc092ac0cb",
+  "verdict": "RD_COMPLETE_SCOPED",
+  "verdict_meaning": "Исследование и анализатор выполнены в разрешённой области; ни один статус не означает runtime PASS. UE-прогоны не выполнялись.",
+  "blockers": [
+    {
+      "id": "RB-01",
+      "severity": "HIGH",
+      "kind": "subsystem_blocked",
+      "title": "SPH production stepping OFF / SPH-PRESSURE-SI-1 BLOCKED",
+      "detail": "Pressure SI / CFL / REST не приняты; REST known-red trio (SphRestCanonicalHash / SphLedgerThawLatticeStep / SphSleepFullPath). Водные эксперименты EXP-06/07 заблокированы.",
+      "owner_decision": "Решение владельца по SPH model/CFL/REST (GATE-D §5 шаг 0).",
+      "evidence": "docs/NEXT.md; docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-D.md §4; AGENTS.md WATER-2-LEDGER"
+    },
+    {
+      "id": "RB-02",
+      "severity": "HIGH",
+      "kind": "property_split",
+      "title": "Расхождение свойств воды между CSV и MakeWaterProfile",
+      "detail": "MakeWaterProfile hardcodes cp_solid 2090 / latent_fusion 334000 / t_melt 273.15 против CSV cp_solid 2217 / latent_fusion 350016 / t_melt 273; EnvNorm::ReferenceFor(Water) constexpr {1000,4217,0.6}. Точные водные эксперименты требуют единого авторитета свойств.",
+      "owner_decision": "Единый авторитет: CSV/catalog или pinned resolver; MakeWaterProfile пометить TEST_ONLY до согласования (proposed diff NOT applied).",
+      "evidence": "GATE-D.md §3.1"
+    },
+    {
+      "id": "RB-03",
+      "severity": "HIGH",
+      "kind": "subsystem_scope",
+      "title": "WMS multibody / crash recovery / menu load не верифицированы",
+      "detail": "MovingClose принят только для одного медного TT5 в контролируемой автоматизации; production OFF. Вода/SPH/REST/лёд вне WMS v1. Долгоживущие рунические схемы не могут опираться на WMS-save.",
+      "owner_decision": "Отдельный гейт multibody (см. CENTRAL-WMS-MULTIBODY-PREFLIGHT-1) до любых WMS-зависимых экспериментов.",
+      "evidence": "docs/CENTRAL-CHAOS-STATE-SYNC-1/manifest.json:3186 (база b2f8c868); REPORT-RU.md, OPEN-BLOCKERS.json (docs-only потомок 47b9e8a0)"
+    },
+    {
+      "id": "RB-04",
+      "severity": "MEDIUM",
+      "kind": "island",
+      "title": "EM-остров: MagneticField не пишется, ElectricPotential не читается",
+      "detail": "EXP-05/20/21 (молния/конденсатор/молниеотвод) зависят от EM-пути; lightning discharge в StepPassive есть, FEATURE 19 калибровка есть, но полный EM-путь не принят; EMNetworkSubsystem отдельный.",
+      "owner_decision": "Принять EM-интеграцию или оставить островом; не обходить CANON §13.",
+      "evidence": "CANON.md §13; RunePhysicsComponent.cpp:530; RunePhysicsTypes.h FEATURE 19"
+    },
+    {
+      "id": "RB-05",
+      "severity": "MEDIUM",
+      "kind": "island",
+      "title": "Stellar-остров не принят целиком",
+      "detail": "EXP-09/10/11 (BlackHole/Star/Supernova): 5 дефектов LOG-26, часть исправлена H1 (run-20261123-001333), но владелец не принял целиком.",
+      "owner_decision": "Приёмка Stellar-пути или явный запрет в играбельной TerraLab.",
+      "evidence": "CANON.md §13; STATUS.md H1; RunePhysicsComponent.cpp TriggerCosmicFromRune/TickStellarPhysics"
+    },
+    {
+      "id": "RB-06",
+      "severity": "MEDIUM",
+      "kind": "design_gap",
+      "title": "Order-руны вырождены на уровне пакета",
+      "detail": "Wunjo/Synthesis/Cosmos сами по себе не дают package-исходов (positive-part сбрасывает отрицательную энтропию; LightFlux/Void не каналы пакета). 31 вырожденная пара. EXP-23 требует дизайн-решения: средовой эффект vs прямой исход.",
+      "owner_decision": "Решить, должны ли Order-руны иметь прямой пакетный исход или остаться средовыми/парными.",
+      "evidence": "analyzer/results/pairs.json degenerate; RuneEffectSolver.cpp max(0,ΔEntropy)"
+    },
+    {
+      "id": "RB-07",
+      "severity": "MEDIUM",
+      "kind": "unsupported_feature",
+      "title": "Воспроизведение эха памяти не реализовано",
+      "detail": "ApplyMemory записывает EchoTemperatureK/MemoryEchoLevel, но replay потребляется только тестом. EXP-19 — запись есть, воспроизведение UNSUPPORTED (канон §6 «эхо через Casting/Snapshot»).",
+      "owner_decision": "Реализовать replay эха или зафиксировать как пробел.",
+      "evidence": "RunePhysicsComponent.cpp:364-372; PlayRoomSchool4Tests.cpp SchoolMemoryEcho"
+    },
+    {
+      "id": "RB-08",
+      "severity": "LOW",
+      "kind": "unsupported_feature",
+      "title": "Левитация через гравитационный канал невозможна",
+      "detail": "Все руны дают только нисходящую дельту гравитации (Gebo Gravity.Z −= 5·M); восходящей дельты нет, магнитуды положительные. Левитация/полёт через Gebo UNSUPPORTED; только прижим/колодец.",
+      "owner_decision": "Если нужна левитация — отдельная руна/канал (расширение алфавита запрещено этой задачей).",
+      "evidence": "RuneEffects.cpp ApplyGebo; analyzer selftest gebo_gravity_down5"
+    },
+    {
+      "id": "RB-09",
+      "severity": "LOW",
+      "kind": "doc_code_delta",
+      "title": "Устаревшие документы относительно кода (не дефекты кода)",
+      "detail": "(a) CANON.md §11 «бюджет 200» против SIM-LOAD.md §4 и WorldRulesData.h:43 = 350 (SIM-LOAD: пин 200 был ошибкой, исправлен). (b) PHYSICS_RUNTIME.md §1 «1–5 рун» против ValidateChain Resonance_MaxChainLength=15. (c) ResonanceComponent.h:8/90 и RuneCastSpeed.h комментарии о '(1+Practice)^0.7' и 'resonance to zero' устарели: код non-depleting (+1/руна, ZeroChannel no-op). (d) FCastCost.bZeroesResonance=true не используется кодом.",
+      "owner_decision": "Обновить документы (docs-only), код не менять.",
+      "evidence": "SIM-LOAD.md §4; WorldRulesData.h:43; ResonanceComponent.cpp:59-95; RuneCastSpeed.h"
+    },
+    {
+      "id": "RB-10",
+      "severity": "LOW",
+      "kind": "nondeterminism",
+      "title": "Perthro стохастичен в gameplay",
+      "detail": "Фактор [0.75,1.25] per-cast FRand, никогда не seeded; CI seam только в тестах. Побитовые оракулы для Perthro невозможны; анализатор фиксирует фактор 1.0 (среднее).",
+      "owner_decision": "Статистические критерии для Perthro-экспериментов (EXP-29).",
+      "evidence": "RuneEffects.cpp:60-100"
+    },
+    {
+      "id": "RB-11",
+      "severity": "LOW",
+      "kind": "research_limit",
+      "title": "Внешнее исследование ограничено; анализатор — не runtime-оракул",
+      "detail": "Один web-запрос (Noita) вернул community-источники (слабое свидетельство); принципы остальных игр — интерпретация из внутренних знаний. Анализатор моделирует поле/пакет, не Chaos/энтальпию/контакты; синтаксически допустимая комбинация ≠ физически работоспособная.",
+      "owner_decision": "UE-прогоны только Codex после разрешения владельца; не выдавать количество комбинаций за количество эффектов.",
+      "evidence": "GAMEPLAY-RD.md §0; COMBINATION-ANALYSIS.md §5"
+    },
+    {
+      "id": "RB-12",
+      "severity": "MEDIUM",
+      "kind": "visual_blocked",
+      "title": "SLICE/TREE-визуал RHI blocked",
+      "detail": "EXP-13 коготь-рез: механика SLICE-5 pass, но визуал кроны/разреза под RHI blocked (TREE-VIS, D3D12 not initialized в headless). Cut GC vs SLICE — HUMAN-QUEUE.",
+      "owner_decision": "RHI-прогон визуала за Codex/владельцем; решение cut GC vs SLICE.",
+      "evidence": "AGENTS.md SLICE canon; level-gates.json SLICE-5; NEXT.md TERRALAB-VISUAL-TREE-1"
+    }
+  ],
+  "not_available": [
+    "Свежие UE/RHI FPS-замеры (LEASE_BLOCKED; только historical NullRHI diagnostics).",
+    "Per-test runtime статус School-тестов в текущих gate-файлах (покрытие S5 batch C2 есть, индивидуальные результаты не верифицированы в этом RD).",
+    "Официальные дизайн-документы референсных игр (только community-источники по Noita).",
+    "WMS water provider / ARS mutable contract / SAR schema match (NOT_AVAILABLE / false по GATE-D)."
+  ]
+}

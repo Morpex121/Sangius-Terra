@@ -1,0 +1,117 @@
+{
+  "gate": "AM-SPH-INTEGRATION-PREFLIGHT-1/D",
+  "status": "BLOCKED_WITH_REPRODUCER",
+  "scope_note": "Read-only map for Codex; no foreign contract amended or implemented; missing dependency is NOT compatibility PASS",
+  "base_sha": "9058f15d63cf09731f010c7a13bc63494ad06069",
+  "observed_external_pins": {
+    "note": "observed read-only during this session; external agents may move heads; exact hashes recorded in evidence/gate-d-pins.json",
+    "spf": {"repo": "C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework", "head": "d737d47a310926d629fcc4bb116c65addcd1e052", "branch": "master", "working_tree": "dirty by foreign agent; only committed blobs via git show HEAD used", "sph_reference_commits": ["9d61d19", "09c25ba", "b5b0c35"], "sar_v21_pin": "433341086bc3736dafd903958c085bda9c60a774"},
+    "sar": {"repo": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime", "head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24", "branch": "main", "working_tree": "clean"},
+    "wms_worktree": {"repo": "C:/Users/Hasee/Desktop/projekt/Game-WMS-01C-R2", "head_at_audit": "905aec264f1d126aef0c1d522b52ece5ca32c1c1", "accepted_core_r2": "89026028328ef287a6b189b829c6162c6d2096b6", "candidate_r3": "ca09822087fdcd73ed1658ec4ed2616cad51f223"},
+    "ars_worktree": {"repo": "C:/Users/Hasee/Desktop/projekt/Game-ARS-02", "head_at_audit": "7b42032cbf71fe0001b9a0b199b29384c4f2bb02", "branch": "terralab/ars-02-geometry-instancing-lod", "committed_ars02_header_sha256": "33c42f1c469e7ec7b5082aecf730061abc332cb81742c7b4ce19aee01f189110", "ars03_08_sources_and_integration_docs": "uncommitted working-tree files at observed HEAD (not immutable pin)"},
+    "wgs_worktree": {"repo": "C:/Users/Hasee/Desktop/projekt/Game-WGS", "head_at_audit": "4da50c0d1ef1611cf7d5e9463a0f1f04c8acaafa", "note": "moved during session; not touched"}
+  },
+  "dependencies": [
+    {
+      "id": "AM_FCORE", "owner": "AM/TerraLab (Game master)", "pin": "base 9058f15d + files hashes in gate-d-pins.json",
+      "files": ["Runes/WaterSphCore.h", "Runes/WaterSphCore.cpp", "Runes/WaterSphCoarsen.cpp", "Runes/WaterSphNeighbors.h", "Runes/WaterIceMotion.cpp", "Runes/RuneShallowWaterSubsystem.h", "Runes/RuneShallowWaterSubsystem.cpp"],
+      "schema_version": "internal C++ structs FParticle/FVolume/FLedgerEntry/FCoreParams; no serialization schema",
+      "data_owner": "AM; single FCore per world owned by URuneShallowWaterSubsystem",
+      "units": "positions/radii cm, vel/accel cm/s, mass kg, density kg/m^3, pressure Pa, energy/enthalpy J, temperature K",
+      "flow": "REST volume -> WakeFromVolume/LakeWake -> active FParticle[] -> Step density/CFL/forces/boundary/StepSleep -> volume; FreezeMovingPatch <-> FrozenCells <-> ThawMovingPatch; MergePair/SplitGrain/EnforceCaps",
+      "lifetime": "FCore lives with world subsystem; particles removed on sleep/drain/merge; IceCells resolve subset of Volume.MassKg; ledger grows per event (no trimming)",
+      "errors": "AdmissionRefusals counter; SetVolume frozen-mass mismatch refusal; FreezeMovingPatch/ThawMovingPatch return -1 with state unchanged; facade Drain/Undrain return -1 and SyncLakePhase logs Error and retries next tick; no OOM protection",
+      "idempotency": "deterministic fixed order HashState; PENDING search snapshot validity; no persistence idempotency schema",
+      "rollback": "pre-publication checks for freeze/thaw; external paid MaterialState not rolled back; no general snapshot/restore API"
+    },
+    {
+      "id": "PHYSICAL_PROPERTIES", "owner": "Game catalog vs SPF catalog vs EnvNorm/MakeWaterProfile", "pin": "Game docs/data/materials.csv raw sha256 cc40118c...; SPF Data/Materials/materials.csv raw sha256 4d1e1bbb...; normalized LF sha256 both 4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+      "schema_version": "materials.csv 38 columns, 5286 data rows; schema in SPF Data/Materials/schema.json",
+      "data_owner": "CSV catalog content currently identical after LF normalization; Game copies EnvNorm hardcoded triple and MakeWaterProfile literals",
+      "units": "density kg/m^3, cp J/(kg K), kth W/(m K), t K, latent J/kg",
+      "flow": "CSV row -> UMaterialData::ImportFromRow -> FMaterialProfile for catalog lake body; EnvNorm::ReferenceFor(Water) hardcoded {1000,4217,0.6} -> MakeWaterProfile density/cp_liquid/kth + SPH rest density; WaterSph Params.LatentFusionJPerKg=350016 pin",
+      "compatibility_status": "PROPERTY_SOURCE_SPLIT (not resolved)",
+      "finding": "Water logical record 3400 in both CSVs (docs/comments cite :3031 = citation drift): density 1000, t_melt 273, t_boil 373, kth 0.6, cp_solid 2217, cp_liquid 4217, cp_gas 2067, latent_fusion 350016, latent_vaporization 2350080. MakeWaterProfile literals differ: t_melt 273.15, t_boil 373.15, cp_solid 2090, cp_gas 2020, latent_fusion 334000, latent_vaporization 2260000. AM-03-ENERGY-1 lake profile reports CSV values (273/2217/4217/350016).",
+      "proposed_diff_owner": "Game Materials owner: derive all Water thermal fields in MakeWaterProfile from CSV/catalog resolver (or make it fail-closed/test-pinned); do not change here.",
+      "stubs": "MakeWaterProfile fallback used by tests/legacy; mark as TEST_ONLY/default until reconciled"
+    },
+    {
+      "id": "SPF_SPH_REFERENCE", "owner": "SPF", "pin": "d737d47; SPH gates 9d61d19/09c25ba/b5b0c35; committed artifacts hashes in gate-a-audit.json",
+      "schema_version": "RESEARCH_ONLY reference solver v0.1.0-style python module; no runtime wire schema for AM",
+      "data_owner": "SPF owns physical laws/admissibility; Game does not link SPF (grep 0 refs)",
+      "units": "SI metres/seconds/kilograms in SPF double reference; Game mirrors with cm conversions",
+      "flow": "read-only comparison: Game R0 legacy/common-H vs SPF R0/R1/C1/C2; SPF C2 uniform-patch policy is reference only",
+      "compatibility_status": "NOT_INTEGRATED; Game law == SPF R0; candidates none accepted; MIXED_RESOLUTION_UNSUPPORTED",
+      "errors": "SPF explicit refusal codes DENSITY_OUT_OF_DOMAIN/REFUSED_NEAR_COINCIDENT/CFL_WORK_EXHAUSTED/MIXED_RESOLUTION_UNSUPPORTED; Game none of these guards",
+      "idempotency": "deterministic ordered pair loops in both; no shared runtime state",
+      "rollback": "not applicable (no runtime link)"
+    },
+    {
+      "id": "WMS_DURABLE", "owner": "WMS", "pin": "accepted core R2 89026028; integration worktree observed 905aec26; R3 candidate ca098220",
+      "schema_version": "envelope 1.1, canonical WMS-CANONICAL-JSON-1.1, provider GAME_COPPER_BODY_ZONE 1.1, payload 1.1, metadata 1.0, durability DCP_WIN_PROCESS_CRASH_V1; schema sha256 717f0801f49f1005fe0c4a87a192365ec46b6c069773174002417c81ef5949e4",
+      "data_owner": "WMS owns envelope/revision/epoch/tx/receipt/HEAD/backup/identity_namespace/lineage/tombstone",
+      "units": "canonical UTF-8 bytes, revision int64 safe range <=2^53-1, checksum SHA-256, envelope cap 4,194,304 bytes, raw read cap 8,388,608 bytes",
+      "flow": "provider capture/validate -> staging -> DurableStore Commit (CAS base_revision, receipt after read-back) -> evict/restore; currently copper provider only",
+      "lifetime": "durable store per world/zone root; HandoffLease/SessionLease; staging actors",
+      "errors": "typed API/core errors; open blockers B1/C1/D1/D2/E1/F/PROV-1; WMS_INTEGRATION_READY_BLOCKED",
+      "idempotency": "same tx_id+canonical bytes -> UNCHANGED_IDEMPOTENT; same tx different payload -> CONFLICT_TX_ID; STALE_REVISION/STALE_RECEIPT",
+      "rollback": "atomic HEAD/generation, LKG backup; never auto-rollback over newer durable revision; never resurrect tombstone",
+      "compatibility_status": "AM_WATER_PROVIDER_ABSENT; AM-03-ENERGY-1 states FCore/ice not in legacy AM-02 save format; water/SPH/REST/ice explicitly out of WMS-INTEGRATION-READY v1 scope",
+      "proposed_contract_only": "Future AM-WMS provider: identity_namespace=TERRALAB/WATER_BODY + stable volume/lake body_id; record FVolume fields (bounds, MassKg double, DensityKgM3, SurfaceZCm, TemperatureK, bWellMixed, bFrozen), active FParticle fields with stable Id, FrozenCells mapping, aggregate ledger counters/pending ops; exclude raw pointer/index/particle-array index from identity; require quiescent fixed-step boundary; missing/not implemented - not PASS"
+    },
+    {
+      "id": "ARS_VISUAL", "owner": "ARS/Game docs ars", "pin": "observed worktree 7b42032c; committed ARS-02 header sha 33c42f1c...; ARS-03..08 sources and integration docs uncommitted",
+      "schema_version": "committed ARS-02 snapshot ars.static.snapshot.v1; proposed/working-tree ars.mutable.snapshot.v1; ARS-06/07 contract matrix; ARS_SAR_SCHEMA_MATCH=NOT_VERIFIED",
+      "data_owner": "ARS owns render-only visual backends, default OFF, NoCollision; WMS owns authoritative state; AM owns water geometry/physics",
+      "units": "transforms cm/degrees, sizes cm, time s, telemetry ms/MB explicit; visual only",
+      "flow": "immutable snapshot (EntityId, Generation, Revision, GeometryKey, Transform, Bounds) -> ARS backend invalidation/stale rejection/tombstone; currently test adapter only, no AM adapter",
+      "lifetime": "game-thread visuals; DefaultOff until explicit Initialize; Shutdown clears pending/actors; unload visual != delete entity",
+      "errors": "fail closed BLOCKED_SCHEMA; stale token/generation/revision rejected; caps explicit",
+      "idempotency": "authoritative digest; duplicate snapshots/unchanged active skip; tombstones permanent",
+      "rollback": "Shutdown/feature off; no save/config/CVar writes",
+      "compatibility_status": "ARS_AM_RUNTIME_INTEGRATION=false; ARS_AM_MUTABLE_CONTRACT_NOT_AVAILABLE (test adapter only)",
+      "proposed_contract_only": "Read-only AM visual invalidation port: entity_id(lake/body/ice cell), generation, visual_revision incremented on phase/freeze/thaw/local-cell change, bounds_cm, material_state; ARS never mutates AM/Chaos collider identity; water surface/ice shard rendering currently owned directly by StTerrainLakeVolume (LocalLakeCells + PMC ice + BlockAllDynamic convex), not ARS"
+    },
+    {
+      "id": "SAR_BUDGET", "owner": "SAR (SangiusAdaptiveRuntime)", "pin": "head 20b3162c; SPF-SAR-2.1 contract pin 4333410 (tag resolves exact in SPF)",
+      "schema_version": "SPF-SAR-2.1 schema sha256 880c6fa2... == SPF committed and SAR vendored; result schema f5ea5b90...; semantic spec 4421c676... (30 clauses); SAR_SCHEMA_MATCH=false",
+      "data_owner": "SAR owns budget/priority/optional proposals; SPF owns physics/admissibility; UE/Chaos owns native execution; AM/SimLoadGovernor is local budget/quality authority",
+      "units": "MEMORY/MB only in current SAR contract; CPU_TIME/GPU_TIME/IO/WORK_UNITS exist in schema but SAR accounting rejects unsupported dimensions; no UE runtime bridge",
+      "flow": "SAR contract-only sequential wire apply -> reserve_offer/mark_pending/refresh_epoch; DECISION messages validated; actuator_grant=NONE_IN_THIS_GATE, automatic_actuator=false, runtime_integration=false",
+      "lifetime": "in-process session; offline trusted-context model only; no transport/auth/threading",
+      "errors": "strict JSON/UTF-8/duplicate-key/limits; typed refusals; protected support release denied; mandatory over-cap refused all unsatisfied zero optional; overcommit no forced dealloc",
+      "idempotency": "exact replay noop; changed payload conflict; duplicate IDs rejected; credits only authoritative measured reconcile once",
+      "rollback": "capacity shrink safe releases only; reservation released on cancel/expire/fail; no physical state rollback",
+      "compatibility_status": "SAR_AM_ADAPTER_ABSENT; SAR_SCHEMA_MATCH=false; runtime_integration=false; actuator_grant=NONE_IN_THIS_GATE",
+      "proposed_contract_only": "AM emits read-only measured telemetry (grains, substeps, hits/candidates, stage us, bytes, dropped steps) outside SAR actuator path; SAR may propose budget envelopes/quality options mapped to existing USimLoadGovernorSubsystem inputs only; SAR must not write FCore.Params.ActiveCap*/CFL/REST thresholds or delete matter; current SAR accounting accepts MEMORY/MB only, so time/work proposals unsupported until separate contract gate"
+    }
+  ],
+  "double_accounting_audit": {
+    "single_solver_owner": "one FCore per world in URuneShallowWaterSubsystem; SPF/SAR/ARS not linked to Game solver; Chaos owns rigid contacts",
+    "mass": "global water mass = FVolume.MassKg + sum(active liquid FParticle.MassKg); FrozenCells resolve a subset of Volume.MassKg -> never add FrozenCells again (AM-03-ENERGY-1)",
+    "latent_heat": "FCore ledger EnthalpyJ +m*Lf on freeze/SleepToVolume, -m*Lf on thaw/WakeFromVolume; external phase owner/MaterialState enthalpy is the authority for phase; patch heat must enter lake body once; do not sum patch energy with whole-lake Cast ledger again",
+    "cast_residual": "whole-lake Cast ledger residual +4,194,304 J (~1.4e-7 of transfer) at 6.7858e7 kg; float precision limit, not exact closure claim (AM-03-ENERGY-1)",
+    "contact_heat": "ExchangeLakeHeat (StTerrainLakeContact.cpp) moves heat from hot body MaterialState to lake Water MaterialState with wetted-area transient conduction, credits LocalHeatCarryJ and updates Rest.TemperatureK; it explicitly does not attribute to Cast ledger; risk: only REST volume temperature is updated, active patch grains retain own TemperatureK until sleep mixing",
+    "open_risks": ["property source split MakeWaterProfile vs CSV", "no serialization/quiescence contract for active FCore", "FCore ledger unbounded growth per event", "MakeWaterProfile latent 334000 vs WaterSph 350016 if fallback path used"],
+    "verdict": "NO_DOUBLE_SIMULATION_FOUND; NO_DOUBLE_ENERGY_PATH_PROVEN; PROPERTY_SOURCE_SPLIT and persistence/quiescence are open blockers"
+  },
+  "runtime_budget": {
+    "sph_hard_limits": {"HardParticleLimit": 4096, "ActiveCapGlobal": 4096, "ActiveCapLocal": 512, "GrainRadiusNearCm": 2.0, "GrainRadiusFarCm": 8.0, "SplitRadiusMaxCm": 12.0},
+    "simload_governor": {"FrameBudgetMs": 33.3, "CalmP95Ms": 28.0, "WindowSeconds": 2.0, "MinWindowFrames": 8, "MaxWindowSamples": 2048, "EvalIntervalSeconds": 0.25, "WindowsToRise": 2, "CalmHoldSeconds": 8.0, "MinSecondsBetweenTransitions": 3.0, "MaxLevel": 3, "CapScaleLevel1": 0.5, "CapScaleLevel2": 0.25, "VfxCapScaleLevel2": 0.5, "note": "VfxCapScale telemetry only (facade VfxCap constexpr, foreign edit left to owner); EnforceCaps merges on level>0, restoring caps never splits"},
+    "allocation_caps": {"gpio_probe_bytes": "only under WITH_DEV_AUTOMATION_TESTS FNeighborProbe.Bytes; production index O(N) grid/rows; no UE allocator measurement", "vfx_pool_cap": 3000, "wms_envelope_cap": 4194304},
+    "worst_case_neighbor_work": {"dense_512_directed_density_contributions": 261632, "dense_512_pressure_pairs_note": "dense cell produces quadratic work; FNeighborGrid memory O(N) + row; two builds per substep (density + forces)", "grid_fallback": "full O(N) scan if invalid width/coords; 27 buckets otherwise"},
+    "unfinished_progress": {"coarsen_max_visits_per_call": 32768, "coarsen_max_merges_per_call": 256, "coarsen_max_passes_per_call": 4, "static_prefix_512_requests_needed": 9, "static_prefix_512_total_visits": 262146, "complete_no_pair_pairs": 130816, "eight_calls_per_frame_median_us": 1935.35, "cursor_persisted_or_hashed": false, "guarantee": "progress requires repeated caller requests; no universal frame budget/scheduler; governor wall-time"},
+    "measured_cost_historical": {"source": "AM-03B.md AM-03B/FrameCost and SPH-PRESSURE-SI-1.md TickCost (NullRHI diagnostic, not current lease)", "128grain_wake_total_us": 826.2, "512grain_wake_total_us": 16538.8, "512grain_long_8step_total_us": 111797.39, "pressure_si_512_4steps_median_ms": 148.144, "pressure_si_512_4steps_max_ms": 178.289},
+    "lease_status": "LEASE_BLOCKED for new UE runs; above costs are historical only"
+  },
+  "integration_order_proposal": [
+    "0 freeze pins and owner decision bundle for SPH model/CFL/REST (Gate C OPT-M2+F1/CFL)",
+    "1 resolve property source split MakeWaterProfile vs CSV (Game Materials owner diff)",
+    "2 define AM-WMS water provider snapshot schema/quiescence (WMS owner + AM owner; no WMS runtime merge)",
+    "3 define AM-ARS read-only visual snapshot/invalidation port (ARS owner; test adapter only first)",
+    "4 define AM-SAR read-only telemetry + budget proposal mapping to existing SimLoadGovernor (SAR owner; no actuator)",
+    "5 only then UE 5.8 build/runtime slot with fresh independent review and integration smoke"
+  ],
+  "rollback": "AM default: production SPH stepping OFF; SimLoad governor opt-in; no foreign contracts edited; removing docs/tests leaves production code at base 9058f15d; future features must be flag-off default and revert atomically; never rollback WMS durable state to older backup over newer revision or resurrect tombstone",
+  "authority_summary": {"AM": "water physical state/solver (Game)", "SPF": "physical laws/reference/contracts (read-only)", "WMS": "durable envelope/revisions/identity/tombstones", "ARS": "render-only visual lifecycle", "SAR": "budget/priority proposals only, no actuator", "UE_Chaos": "rigid contacts/collision lifecycle"}
+}

@@ -1,0 +1,177 @@
+{
+  "experiment": "E1_affine_patch",
+  "seed": 20261224,
+  "criteria": {
+    "displacement_rel_error_max": 1e-10,
+    "stress_rel_error_max": 1e-08,
+    "rigid_motion_rel_error_max": 1e-12
+  },
+  "models": {
+    "lattice": {
+      "model": "lattice",
+      "n_nodes": 92,
+      "n_bonds": 238,
+      "k_N_m": 25980762113.53316,
+      "oracle_constants": {
+        "C11": 33750000000.000008,
+        "C22": 33750000000.00001,
+        "C12": 11249999999.999998,
+        "C66": 11250000000.000002,
+        "E": 30000000000.000008,
+        "nu": 0.3333333333333332,
+        "isotropy_residual": 5.65140335648148e-17
+      },
+      "eps": [
+        [
+          0.001,
+          0.0004
+        ],
+        [
+          0.0004,
+          0.0005
+        ]
+      ],
+      "displacement_rel_error": 3.6499395694996054e-16,
+      "free_force_residual_rel": 2.791732538990263e-15,
+      "stress_virial_Pa": [
+        39375000.000000015,
+        28124999.999999993,
+        9000000.000000002
+      ],
+      "stress_analytic_Pa": [
+        39375000.0,
+        28125000.0,
+        9000000.000000002
+      ],
+      "stress_rel_error": 3.384945105940432e-16,
+      "rigid_motion_stress_rel": 9.005618295841833e-14,
+      "n_free_nodes": 34,
+      "verdict": "PASS"
+    },
+    "node_beam": {
+      "model": "node_beam",
+      "n_nodes": 92,
+      "n_bonds": 238,
+      "k_N_m": 25980762113.53316,
+      "oracle_constants": {
+        "C11": 33750000000.000008,
+        "C22": 33750000000.00001,
+        "C12": 11249999999.999998,
+        "C66": 11250000000.000002,
+        "E": 30000000000.000008,
+        "nu": 0.3333333333333332,
+        "isotropy_residual": 5.65140335648148e-17
+      },
+      "eps": [
+        [
+          0.001,
+          0.0004
+        ],
+        [
+          0.0004,
+          0.0005
+        ]
+      ],
+      "displacement_rel_error": 3.6499395694996054e-16,
+      "free_force_residual_rel": 2.791732538990263e-15,
+      "stress_virial_Pa": [
+        39375000.000000015,
+        28124999.999999993,
+        9000000.000000002
+      ],
+      "stress_analytic_Pa": [
+        39375000.0,
+        28125000.0,
+        9000000.000000002
+      ],
+      "stress_rel_error": 3.384945105940432e-16,
+      "rigid_motion_stress_rel": 9.005618295841833e-14,
+      "n_free_nodes": 34,
+      "verdict": "PASS"
+    },
+    "fem_crack_band": {
+      "model": "fem_crack_band",
+      "n_nodes": 20,
+      "n_elems": 12,
+      "E_Pa": 30000000000.0,
+      "nu": 0.3333333333333333,
+      "eps": [
+        [
+          0.001,
+          0.0004
+        ],
+        [
+          0.0004,
+          0.0005
+        ]
+      ],
+      "displacement_rel_error": 7.82222750418802e-17,
+      "stress_gp_avg_Pa": [
+        39375000.0,
+        28125000.0,
+        9000000.000000002
+      ],
+      "stress_analytic_Pa": [
+        39375000.0,
+        28125000.0,
+        9000000.000000002
+      ],
+      "stress_rel_error": 0.0,
+      "rigid_motion_stress_rel": 1.4021254069047694e-13,
+      "verdict": "PASS"
+    },
+    "peridynamics": {
+      "model": "peridynamics",
+      "a_m": 0.02,
+      "horizon_m": 0.06,
+      "horizon_factor": 3.0,
+      "n_nodes": 162,
+      "n_bonds": 2271,
+      "bonds_per_cell": 18,
+      "k_N_m": 838089100.4365536,
+      "oracle_constants": {
+        "C11": 33749999999.999996,
+        "C22": 33750000000.000004,
+        "C12": 11249999999.99999,
+        "C66": 11250000000.0,
+        "E": 30000000000.000004,
+        "nu": 0.3333333333333331,
+        "isotropy_residual": 1.1302806712962964e-16
+      },
+      "eps": [
+        [
+          0.001,
+          0.0004
+        ],
+        [
+          0.0004,
+          0.0005
+        ]
+      ],
+      "n_free_nodes": 26,
+      "displacement_rel_error": 1.4018821308240486e-16,
+      "free_force_residual_rel": 1.1893728021355902e-15,
+      "stress_virial_Pa": [
+        39375000.00000002,
+        28125000.0,
+        9000000.0
+      ],
+      "stress_analytic_Pa": [
+        39375000.0,
+        28125000.0,
+        9000000.000000002
+      ],
+      "stress_rel_error": 4.557121814648148e-16,
+      "rigid_motion_stress_rel": 9.073984944073858e-14,
+      "verdict": "PASS"
+    }
+  },
+  "voxel": {
+    "model": "voxel_connectivity",
+    "status": "NOT_APPLICABLE_CONTINUUM",
+    "note": "voxel adjacency is a discrete topology/connectivity representation, not an elasticity model; evaluated in E5/E6"
+  },
+  "status": "PASS",
+  "notes": "Node-beam and lattice share the axial-network elastic operator in this test; PD is bond-based (nu=1/3); state-based PD affine failure is prior-art (independent audit 2026-12-20) and was not re-run.",
+  "wall_s": 0.015482899965718389
+}

@@ -1,0 +1,23 @@
+{
+  "id": "WMS.Sync.Flight",
+  "gate": "D supplemental",
+  "condition": "Only after fixed matrix, source review and MovingClose success",
+  "test": "Separate test worlds per recipe, fresh root, matched control and writer execute 3 world steps. Apply Fehu, linear velocity-change impulse and angular velocity-change impulse. Verify separate late angular input refuses detach. No user files. Record start and next-step state of uninterrupted control, saved pose, and before and after the first step of independently activated restoration.",
+  "aim": "Different process for reactivation. Both restore and uninterrupted control perform one 1/60 tick with gravity. Compare fresh GUID folders. Same TT5 recipe, world ID, revision 1 and single source. Unit actor scale, derived inertia diagnostic (no new WMS schema).",
+  "limits": {
+    "position_cm": 0.0001,
+    "velocity_cm_s": 0.0001,
+    "angular_rad_s": 0.00001,
+    "quat_sign_invariant": 0.000001,
+    "inertia_rel": 0.00001,
+    "mass_energy_temperature": "equal round-tripped float prior to first step; after-step energy relative 1e-6 and temperature 1e-4 K for float rounding",
+    "original_MovingClose": "unchanged 1e-6"
+  },
+  "unsupported": [
+    "commands in external queues without admission or proxy publication",
+    "general engine pause",
+    "arbitrary physical worlds",
+    "engine atomic shutdown",
+    "owner acceptance"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "package": "AM-VECTORIZED-PHYSICS-KERNELS-RD-2",
+  "status": "REVIEW_PENDING",
+  "blockers": [
+    {"id": "GPU_NOT_RUN", "severity": "scope", "detail": "No exclusive GPU/UE slot; D3D12 compute plan only; RTX3060/RTX5080 NOT_RUN; no GPU/FPS extrapolation."},
+    {"id": "UE_UBT_MONOLITH_NOT_RUN", "severity": "scope", "detail": "Offline CPU harness only; no UE/UBT/Editor/RHI/Monolith execution; speedups are captured-memory loops, not game frame FPS."},
+    {"id": "SMS_STRUCTURAL_BLOCKED", "severity": "high", "detail": "SMS solver not selected; strength NOT_MODELED; structural 1D bar is reference-only; no fracture/SMS acceptance from bar or tidal tests."},
+    {"id": "SPH_KNOWN_RED_B2_B4", "severity": "high", "detail": "Pinned SPH B2 resting bath and B4 dam break remain FAIL under precision variants; production SPH stepping OFF; model/CFL/REST blockers unchanged; C++ offline B2-like differs from pinned awlib and is only FAIL evidence."},
+    {"id": "SPH_CURRENT_PIN_BUNDLE_READ_ONLY", "severity": "medium", "detail": "Pinned SPH bundle used read-only; parallel SPH RD2 model work not duplicated or fixed here."},
+    {"id": "PROPERTY_SOURCE_SPLIT", "severity": "high", "detail": "Water CSV authority vs legacy MakeWaterProfile drift remains an owner decision from preflight; not changed here."},
+    {"id": "FIXED_POINT_DYNAMIC_RANGE", "severity": "medium", "detail": "Fixed Q32 fails gravity dynamic range (~1e-18 coupling underflow, physical r_s ->0) and structural N=256 stiffness range (k=5.12e9 > Q32 +-2.1e9, explicit overflow refusal); narrow-scale only."},
+    {"id": "LOCAL_FRAME_CANDIDATE_BUDGET", "severity": "medium", "detail": "Local-frame x error 0.477 mm matches RD1; 3D norm 2.73 mm (z accumulation 2.69 mm) still fails strict 0.1 mm and candidate 2 mm; needs FP64/residual state for those budgets; moving-origin rebase 10.4 mm."},
+    {"id": "THERMAL_FP32_AND_ENTHALPY_DRIFT", "severity": "medium", "detail": "FP32 weak heat T drift -0.1269 K at 1e4 and +5.15 K at 1e5; enthalpy FP32 per-step rounding loses 289.8 J/kg at 1e4 and 2899.55 J/kg at 1e5; FP32 rejected for ledger."},
+    {"id": "RUNE_FP32_WEAK_ACCUMULATION", "severity": "medium", "detail": "FP32 weak repeat error 1.56e-3 K at 1e4 (strict FAIL, candidate PASS) and 0.025 K at 1e5 (candidate FAIL); only Fehu/Isa/Raidho verified, other 41 runes not claimed."},
+    {"id": "GRAVITY_MIXED_CANCELLATION", "severity": "medium", "detail": "FP32/MIXED fail cancellation and long-orbit precision/range; FP16/fixed fail special/range; AVX2 gain requires FP64 state/residual and guarded rsqrt; rsqrt unguarded specials fail."},
+    {"id": "BF16_STRICT_BUDGET", "severity": "low", "detail": "BF16 normalized chain rel error 7.75e-3 exceeds strict 5e-3; reported strict FAIL with candidate 1e-2 only."},
+    {"id": "BARNES_HUT_PROPOSED_ONLY", "severity": "scope", "detail": "BH monopole theta 0.5 measured as proposed algorithm with mean/max error and build/traverse cost; not faster than direct at N=256/512 and not a production solver choice."},
+    {"id": "GRAVITY_COUPLING_SCOPE", "severity": "medium", "detail": "Gravity+cosmic well heat/rune field coupling offline mock only; gravity+validated SPH water coupling BLOCKED; synthetic tidal load != SMS fracture."},
+    {"id": "RELATIVISTIC_OUT_OF_SCOPE", "severity": "scope", "detail": "Strong fields Newtonian-scoped; no GR implemented; stellar horizon formula checked only as formula; relativistic regimes OUT_OF_SCOPE_BLOCKED."},
+    {"id": "ASAN_THERMAL_SENSOR", "severity": "low", "detail": "ASan kernel tests PASS; ACPI thermal zone unavailable/absent (NOT_RUN); no hardware perf counters; short batches, TSC cycles recorded."},
+    {"id": "INDEPENDENT_REVIEW_PENDING", "severity": "gate", "detail": "Independent read-only review of exact final commit required; self-acceptance forbidden; owner acceptance separate."}
+  ],
+  "not_claimed": ["production acceptance", "contract ratification", "GPU/RHI/FPS", "SMS fracture", "all 44 runes", "SPH B2/B4 promotion", "Barnes-Hut production solver", "GR/relativistic validation"]
+}

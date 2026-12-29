@@ -1,0 +1,146 @@
+{
+  "adapters": [
+    {
+      "compiled": "NOT_RUN",
+      "decision": "reuse_generic_AM_primitives_via_adapter",
+      "default": "OFF",
+      "evidence": "Harness E01; C++ static only",
+      "future_callsite": "Runes/Fields/World shared headers",
+      "id": "D1",
+      "requirement": "Common typed quantity/id/generation/epoch, finite validation, SI conversions, canonical ordering, schema version",
+      "reuse_basis": "AMNumericalCore.h@72763a8 for shared primitive contract where compatible; no competing numerical core",
+      "source_files": "CrossSystemTypes.h"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_contract_only_in_memory_WMS_durability",
+      "default": "OFF",
+      "evidence": "E02; rollback hash; C++ static only",
+      "future_callsite": "Runes/RunePhysicsComponent / Materials owner transactions",
+      "id": "D2",
+      "requirement": "Snapshot -> proposal -> validate -> reserve -> commit/rollback; idempotency; stale/conflict; atomic multi-owner; bounded continuation; crash recovery boundaries",
+      "reuse_basis": "WaterTransferLedger.h@b51c5ea7 pattern; WorldSim/WMS persistence boundary",
+      "source_files": "CrossSystemTransaction.h"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_local_ledgers_private",
+      "default": "OFF",
+      "evidence": "E04,E06,E07,E08,E10; C++ static only",
+      "future_callsite": "system commit boundaries",
+      "id": "D3",
+      "requirement": "Unified ledger source/sink, paired flows, p/L about point, mechanical/thermal/chemical/EM, separate physical loss/numerical/unresolved",
+      "reuse_basis": "FSmsLedger@6f23e8ea, FTransferLedger@b51c5ea7, Em JOULE@3e2d2f22 mapped into one ledger",
+      "source_files": "CrossSystemLedger.h"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_policy_OWNER_DECISION_REQUIRED",
+      "default": "OFF",
+      "evidence": "E10; policy A/B explicit; fictional policy flagged",
+      "future_callsite": "WorldRun/RuneScheduler facade (planned)",
+      "id": "D4",
+      "requirement": "Global monotonic event order, local clocks, fixed/substep/CFL, snapshot barrier, pair-clock min/mean policies, stopped domain, no zero dt/backward journal",
+      "reuse_basis": "StSpacetimeFields FClockScheduler@70bbb4de; WorldSimNative clock cursor@acce7359",
+      "source_files": "CrossSystemClock.h"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_use_AM_primitives",
+      "default": "OFF",
+      "evidence": "E16 field checks; C++ static only",
+      "future_callsite": "Runes field sampling / Matter field capture",
+      "id": "D5",
+      "requirement": "Field sampling interface with coords/units/time/generation/validity; linear-only superposition; nonlinear refused; rune 44 preserved, no hardcoded pairs/immunities",
+      "reuse_basis": "AM ApplyFieldScalarF64@72763a8; rune pipeline untouched",
+      "source_files": "CrossSystemFields.h"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_reuse_contracts_no_production_wiring",
+      "default": "OFF",
+      "evidence": "E03,E13; C++ static only",
+      "future_callsite": "CharacterPhysics/Contact, SMS commit, SliceRouter proposal consumer",
+      "id": "D6",
+      "requirement": "Contact impulse once, effective mass, fracture proposal separate from commit, stable fragment IDs, topology generations, mass/p/L/inertia/enthalpy transfer; functional anatomy separate; E3/HIGH04 open",
+      "reuse_basis": "CharacterPhysicsNative Contact/Adapters@5d6dea12; SmsFragments@6f23e8ea; production Chaos/SliceRouter untouched",
+      "source_files": "CrossSystemAdapters.h/.cpp (SolvePointContactOnce, ProposeFracture, CommitFracture)"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_reuse_RD3_ledger_pattern_candidate_ONLY",
+      "default": "OFF",
+      "evidence": "E05 analytic only; E06 ledger PASS / hydro NOT_RUN",
+      "future_callsite": "Runes/WaterSphCore future facade (OFF)",
+      "id": "D7",
+      "requirement": "Water/Matter/SMS DFSPH RD3 candidate, homogeneous h patches, TransferLedger, REST/heightfield only with preconditions, refuse deep/tilted/zero-g, no parallel FCore/AM SPH, C8 two-way exchange, mixed resolution/tilted/vmax/projection loss open, no hidden damping",
+      "reuse_basis": "WaterDfsphR3.h@b51c5ea7, WaterTransferLedger.h@b51c5ea7",
+      "source_files": "CrossSystemAdapters.h (FWaterTransferLedger)"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_history_and_ledger_gate",
+      "default": "OFF",
+      "evidence": "E12; C++ static only",
+      "future_callsite": "Crafting operation commit / WorldSim production",
+      "id": "D8",
+      "requirement": "Thermal expansion, J2/cohesive single owner, melt/solidify representation, separation/joining, waste/composition, DAG physical operations, history/provenance, no item from recipe, E06 mesh objectivity open",
+      "reuse_basis": "CraftRD1 CraftProcessGraph/Transaction@84bee5b0; MatterNative phase@e781300f; MatterSeparation@f6082f32",
+      "source_files": "CrossSystemAdapters.h/.cpp (CraftSplit/Heat/Deform/Assemble/Properties)"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_unsupported_status_explicit",
+      "default": "OFF",
+      "evidence": "E07,E08; C++ static only",
+      "future_callsite": "EM subsystem circuit/Joule event commit",
+      "id": "D9",
+      "requirement": "Circuit<->field, charge/current, Joule heat once, Lorentz force/work, electromechanical reaction, conductivity state-dependent when data present, B-H/PIC/MHD/FDTD explicit status",
+      "reuse_basis": "EmChargeThermalTransaction@3e2d2f22; EmTypes.h; MatterNative thermal commit",
+      "source_files": "CrossSystemAdapters.h/.cpp (ComputeLorentz, CommitJouleHeatOnce)"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_policy_OWNER_DECISION_REQUIRED",
+      "default": "OFF",
+      "evidence": "E09,E10,E11; S06 open",
+      "future_callsite": "Spacetime/SMS/Water/EM portal boundary (future)",
+      "id": "D10",
+      "requirement": "Acceleration field, tidal loads, local clocks, portal mapping/topology event, vector/tensor transform, external work ledger, crossing CCD/cooldown, inverse, stale reject, no continuous field transfer, S06 FAIL",
+      "reuse_basis": "StSpacetimeFields FPortalTransform@70bbb4de; FClockScheduler@70bbb4de",
+      "source_files": "CrossSystemAdapters.h/.cpp (MapPortalPoint/Vector/Tensor, CrossPortalOnce, ComputeTidalTensor)"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_WMS_persistence_boundary",
+      "default": "OFF",
+      "evidence": "E14; C++ static only",
+      "future_callsite": "WorldSim/Native adapters + WMS provider registry",
+      "id": "D11",
+      "requirement": "WMS/WGS/WorldSim stable identity, provider/version, journal/snapshot, region handoff, deterministic replay, local clocks, topology state, generation ownership, copper-only scope, new providers test-only, no pointers/GPU buffers as authority, seed determinism, no resource creation without ledger",
+      "reuse_basis": "WorldSimNativeAdapters.h@acce7359; WMS branches; WGS seed@4da50c0d",
+      "source_files": "CrossSystemAdapters.h (FWorldSimState)"
+    },
+    {
+      "compiled": "NOT_RUN",
+      "decision": "adapter_observe_only_no_FPS_promise",
+      "default": "OFF",
+      "evidence": "E15; GPU_NOT_MEASURED",
+      "future_callsite": "ARS representation planner / SAR diagnostics (fallback only)",
+      "id": "D12",
+      "requirement": "ARS/SAR plan/commit views, hysteresis, budgets, epoch, fallback, quantity preservation, gradient/info loss; SAR observe-only; RTX3060 6GB shared budget; bytes/work separately from timings; GPU layout/barriers/readback/overflow refusal; HLSL only if needed",
+      "reuse_basis": "ARS foundation branches; SAR handoff; no HLSL needed for CPU contract",
+      "source_files": "CrossSystemAdapters.h (FArsPlanner/FSarAdvice)"
+    }
+  ],
+  "baseline": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "note": "No production callsite wired; future callsites are planned hooks only.",
+  "predecessor": "ca49a8b7b7cafe372bc7dc6d412b109415dceff6",
+  "refreshed_in": "CROSS-SYSTEM-COUPLING-NATIVE-2",
+  "remediation_source": "7016de18",
+  "schema": "cross-system-coupling-native-1.adapter-matrix.v1",
+  "successor_additions": [
+    "E17-S24 inter-system defect scenarios",
+    "MASTER-REMEDIATION-1 remediation evidence referenced"
+  ]
+}

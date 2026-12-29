@@ -1,0 +1,317 @@
+{
+  "gate": "WORLD-SIMULATION-NATIVE-1",
+  "base_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "rd_source_sha": "f774594c",
+  "status": "NATIVE_SOURCE_CANDIDATE_UNVERIFIED",
+  "unit_tests": [
+    {
+      "rd_suite": "worldgen",
+      "rd_test": "test_determinism_and_seed_sensitivity",
+      "cpp_function": "WsWorldgenGenerate / WsWorldgenAllDiscCoords",
+      "cpp_test": "Game.WorldSim.Worldgen.DeterminismAndSeedSensitivity",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "worldgen",
+      "rd_test": "test_order_independence",
+      "cpp_function": "WsWorldgenGenerate(order)",
+      "cpp_test": "Game.WorldSim.Worldgen.OrderIndependence",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "worldgen",
+      "rd_test": "test_resolution_independence",
+      "cpp_function": "WsWorldgenSampleHeightPoints / WsWorldgenHeightAtM",
+      "cpp_test": "Game.WorldSim.Worldgen.ResolutionIndependence",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "worldgen",
+      "rd_test": "test_negative_order_rejected",
+      "cpp_function": "WsWorldgenGenerate negative order",
+      "cpp_test": "Game.WorldSim.Worldgen.NegativeOrderRejected",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "events",
+      "rd_test": "test_snapshot_tail_replay",
+      "cpp_function": "WsMakeSnapshot / WsReplayFromSnapshot / WsReplayFromGenesis",
+      "cpp_test": "Game.WorldSim.Events.SnapshotTailReplay",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "events",
+      "rd_test": "test_duplicate_idempotent",
+      "cpp_function": "FWsEventLog::Append / WsApplyEvent",
+      "cpp_test": "Game.WorldSim.Events.DuplicateIdempotent",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "events",
+      "rd_test": "test_conflict_key_rejected",
+      "cpp_function": "FWsEventLog::Append conflict",
+      "cpp_test": "Game.WorldSim.Events.ConflictKeyRejected",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "events",
+      "rd_test": "test_out_of_order_rejected",
+      "cpp_function": "FWsEventLog::Append seq guard",
+      "cpp_test": "Game.WorldSim.Events.OutOfOrderRejected",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "events",
+      "rd_test": "test_tamper_detected",
+      "cpp_function": "WsVerifyEventChain / Append schema",
+      "cpp_test": "Game.WorldSim.Events.TamperDetected",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "events",
+      "rd_test": "test_schema_migration_preserves_ids",
+      "cpp_function": "WsMigrateSnapshot",
+      "cpp_test": "Game.WorldSim.Events.SchemaMigrationPreservesIds",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "events",
+      "rd_test": "test_load_order_independent_state_hash",
+      "cpp_function": "WsStateHash canonical",
+      "cpp_test": "Game.WorldSim.Events.LoadOrderIndependentStateHash",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "store",
+      "rd_test": "test_commit_and_recover",
+      "cpp_function": "FWsTestStore::Commit/Recover",
+      "cpp_test": "Game.WorldSim.Store.CommitAndRecover",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "store",
+      "rd_test": "test_crash_points_recover_last_committed",
+      "cpp_function": "FWsTestStore::Commit crash points / Recover",
+      "cpp_test": "Game.WorldSim.Store.CrashPointsRecoverLastCommitted",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "store",
+      "rd_test": "test_corrupt_latest_falls_back_or_fails_closed",
+      "cpp_function": "FWsTestStore::Recover fail-closed",
+      "cpp_test": "Game.WorldSim.Store.CorruptLatestFallsBackOrFailsClosed",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "region",
+      "rd_test": "test_moving_object_exactly_once_and_conserved",
+      "cpp_function": "WsRegionAdvanceTo / WsRegionTotalCargo",
+      "cpp_test": "Game.WorldSim.Region.MovingObjectExactlyOnceAndConserved",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "region",
+      "rd_test": "test_save_load_all_split_times",
+      "cpp_function": "WsRegionSerializeState / DeserializeState",
+      "cpp_test": "Game.WorldSim.Region.SaveLoadAllSplitTimes",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "region",
+      "rd_test": "test_boundary_ownership_and_unload_reload",
+      "cpp_function": "WsRegionSnapshotView/AdvanceTo membership",
+      "cpp_test": "Game.WorldSim.Region.BoundaryOwnershipAndUnloadReload",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "region",
+      "rd_test": "test_backwards_time_rejected",
+      "cpp_function": "WsRegionAdvanceTo guard",
+      "cpp_test": "Game.WorldSim.Region.BackwardsTimeRejected",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "economy",
+      "rd_test": "test_single_tank_event_vs_analytic",
+      "cpp_function": "WsEconSingleTankNetwork / WsEconSimulateEventDriven / WsEconSingleTankAnalytic",
+      "cpp_test": "Game.WorldSim.Economy.SingleTankEventVsAnalytic",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "economy",
+      "rd_test": "test_mass_conservation_event_driven",
+      "cpp_function": "WsEconSimulateEventDriven / WsEconLedgerResidual",
+      "cpp_test": "Game.WorldSim.Economy.MassConservationEventDriven",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "economy",
+      "rd_test": "test_full_tick_convergence_and_thresholds",
+      "cpp_function": "WsEconSimulateFullTick / WsEconRelErrorVsOracle",
+      "cpp_test": "Game.WorldSim.Economy.FullTickConvergenceAndThresholds",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "economy",
+      "rd_test": "test_causal_deficit_trace",
+      "cpp_function": "WsEconCausalTrace",
+      "cpp_test": "Game.WorldSim.Economy.CausalDeficitTrace",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "economy",
+      "rd_test": "test_transition_no_double_count",
+      "cpp_function": "FWsEconSim::AdvanceEvent/AdvanceActive mixed schedule",
+      "cpp_test": "Game.WorldSim.Economy.TransitionNoDoubleCount",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "agents",
+      "rd_test": "test_deterministic_event_driven",
+      "cpp_function": "WsAgentsRunEventDriven",
+      "cpp_test": "Game.WorldSim.Agents.DeterministicEventDriven",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "agents",
+      "rd_test": "test_budget_and_frame_cap",
+      "cpp_function": "WsAgentsRunEventDriven budget/cap",
+      "cpp_test": "Game.WorldSim.Agents.BudgetAndFrameCap",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "agents",
+      "rd_test": "test_full_tick_convergence_and_thresholds",
+      "cpp_function": "WsAgentsRunFullTick",
+      "cpp_test": "Game.WorldSim.Agents.FullTickConvergenceAndThresholds",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "agents",
+      "rd_test": "test_scaling_and_event_budget_ratio",
+      "cpp_function": "WsAgentsRunEventDriven N=100/400/1600",
+      "cpp_test": "Game.WorldSim.Agents.ScalingAndEventBudgetRatio",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "society",
+      "rd_test": "test_deterministic",
+      "cpp_function": "WsSocietyRunEmpire",
+      "cpp_test": "Game.WorldSim.Society.Deterministic",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "society",
+      "rd_test": "test_ledger_closure_and_transfer_cap",
+      "cpp_function": "WsSocietyRunEmpire ledger/transfers",
+      "cpp_test": "Game.WorldSim.Society.LedgerClosureAndTransferCap",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "society",
+      "rd_test": "test_physical_truth_separate_from_social_estimates",
+      "cpp_function": "WsSocietyRunEmpire ESTIMATE separation",
+      "cpp_test": "Game.WorldSim.Society.PhysicalTruthSeparateFromSocialEstimates",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "society",
+      "rd_test": "test_ensemble_no_hardcoded_winner",
+      "cpp_function": "WsSocietyRunEnsemble 32x3650",
+      "cpp_test": "Game.WorldSim.Society.EnsembleNoHardcodedWinner32x3650",
+      "status": "NOT_RUN"
+    },
+    {
+      "rd_suite": "society",
+      "rd_test": "test_cost_independent_of_population",
+      "cpp_function": "WsSocietyCostProbe",
+      "cpp_test": "Game.WorldSim.Society.CostIndependentOfPopulation",
+      "status": "NOT_RUN"
+    }
+  ],
+  "mutation_controls": [
+    {
+      "mutant": "worldgen_global_rng",
+      "cpp_invariant_helper": "InvWorldgenOrder",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "event_no_dedupe",
+      "cpp_invariant_helper": "InvEventDedupe",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "event_skip_hash_chain",
+      "cpp_invariant_helper": "InvEventHashChain",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "migration_drop_id",
+      "cpp_invariant_helper": "InvMigrationIds",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "region_cross_duplicate",
+      "cpp_invariant_helper": "InvRegionExactlyOnce",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "transition_double_tick",
+      "cpp_invariant_helper": "InvTransitionNoDoubleCount",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "economy_create_mass",
+      "cpp_invariant_helper": "InvEconomyMass",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "agents_ignore_budget",
+      "cpp_invariant_helper": "InvAgentsBudget",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "store_nonatomic_no_checksum",
+      "cpp_invariant_helper": "InvStoreCrash",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "society_inject_grain",
+      "cpp_invariant_helper": "InvSocietyLedger",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    },
+    {
+      "mutant": "economy_mutate_causal_root",
+      "cpp_invariant_helper": "InvEconomyCausal",
+      "cpp_test": "Game.WorldSim.Mutations.AllElevenMutantsBreakTargetedInvariants",
+      "status": "NOT_RUN"
+    }
+  ],
+  "extra_tests": [
+    {
+      "rrf_scope": "canonical cross-language golden vectors",
+      "cpp_test": "Game.WorldSim.Canonical.GoldenVectorsAndHashes",
+      "status": "NOT_RUN"
+    },
+    {
+      "rrf_scope": "PROPOSED adapters domain seed/clock/materialization",
+      "cpp_test": "Game.WorldSim.Adapters.DomainSeedClockAndMaterialization",
+      "status": "NOT_RUN"
+    },
+    {
+      "rrf_scope": "PROPOSED zone delta fail-closed + handoff rollback",
+      "cpp_test": "Game.WorldSim.Adapters.ZoneDeltaFailClosedAndHandoffRollback",
+      "status": "NOT_RUN"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "gate": "SPF-ELECTROSTATIC-REFERENCE-1",
+  "pack": "SPF-ELECTROMAGNETISM-FOUNDATION-PACK-1",
+  "created_before_implementation": true,
+  "change_log": [],
+  "baseline_commit": "2e1223852a0838055bff9133cf60bbcff97e5e7b",
+  "scope": {
+    "model": "stationary point charges separated by > declared near_field_radius_m, in vacuum or homogeneous linear isotropic dielectric of declared positive relative permittivity epsilon_r",
+    "geometry": "3D SI Cartesian positions in metres; no conductors, surface charge redistribution, breakdown, ionization, radiation, or self-force/self-energy",
+    "near_field": "point-source singularity and query/source separation <= near_field_radius_m are explicitly refused; no clipping or regularization",
+    "self_terms": "excluded by definition (no self-force, no self-energy)",
+    "production_integration": "reference/standalone only; no SPH/UE/Game/SAR integration"
+  },
+  "units": {
+    "position": "m",
+    "charge": "C",
+    "potential": "V = J/C",
+    "electric_field": "V/m = N/C",
+    "force": "N",
+    "energy_work": "J",
+    "permittivity": "F/m",
+    "relative_permittivity": "1 (dimensionless positive)"
+  },
+  "conventions": {
+    "potential_gauge": "phi(|r|->infinity)=0; phi(r)=k q/|r-r_source| for each source, superposition",
+    "coulomb_constant": "k = 1/(4*pi*epsilon0*epsilon_r), epsilon0 = 8.8541878128e-12 F/m (CODATA 2018 declared vacuum convention)",
+    "electric_field": "E(r) = k q (r-r_source)/|r-r_source|^3; superposition; E = -grad(phi)",
+    "force_on_charge": "F_i = sum_{j!=i} k q_i q_j (r_i-r_j)/|r_i-r_j|^3; self excluded",
+    "pair_energy": "U_ij = k q_i q_j/|r_i-r_j|; total_potential_energy = sum_{i<j} U_ij",
+    "work": "electric field work on a moved test charge = integral F_electric·dr = q*(phi_start - phi_end) for fixed external sources; external agent work = -work_by_field; isolated pair W_field = U_start - U_end",
+    "sign": "same-sign charges repel (force along +r_i-r_j for q_i q_j>0); opposite-sign attract; negative work by field means external agent input is positive",
+    "dielectric": "homogeneous linear isotropic epsilon_r>0 scales phi, E, F and U by 1/epsilon_r relative to vacuum"
+  },
+  "tolerances": {
+    "formula": "abs_err <= abs_tol + rel_tol * max(scale_floor, abs(expected))",
+    "abs_tol_default": 1e-11,
+    "rel_tol_default": 1e-9,
+    "scale_floor": 1.0,
+    "near_zero": "near-zero/cancellation outputs use the absolute tolerance 1e-11 (no relative division by near-zero expected value); zero expected values must be within abs_tol",
+    "finite_difference_energy_force": {
+      "step_m": 1e-5,
+      "rel_tol": 1e-4
+    },
+    "cancellation_rel_tol_of_sum_scale": 1e-11
+  },
+  "guards": {
+    "near_field_radius_m_default": 1e-6,
+    "near_field_radius_m_min": 1e-12,
+    "max_sources_default": 2048,
+    "require_finite": true,
+    "require_positive_epsilon_r": true,
+    "unique_nonempty_source_ids": true,
+    "stale_revision_refusal": "model methods accept optional expected_revision; mismatch -> REFUSED_STALE_REVISION",
+    "atomic_refusal": "typed status REFUSED_* with no partial value fields; inputs unchanged"
+  },
+  "refusal_codes": [
+    "REFUSED_INVALID_SOURCE_ID",
+    "REFUSED_NONFINITE",
+    "REFUSED_INVALID_EPSILON_R",
+    "REFUSED_INVALID_NEAR_FIELD_RADIUS",
+    "REFUSED_NEAR_FIELD_OR_COINCIDENT",
+    "REFUSED_UNKNOWN_SOURCE_ID",
+    "REFUSED_BUDGET_EXCEEDED",
+    "REFUSED_STALE_REVISION"
+  ],
+  "fixtures": [
+    "two equal opposite charges +1 C / -1 C at 1 m -> F magnitude k = 8.9875517923e9 N, attraction; U = -k J",
+    "two same charges +/- signs, zero charges -> zero forces/energy",
+    "Coulomb inverse-square scaling distances 1,2,4 m and charge scaling",
+    "potential gradient vs E at generic point (central finite difference)",
+    "force vs -grad(U) and work path vs potential difference",
+    "permutation invariance by source IDs and order",
+    "rigid translation and rotation covariance of fields/forces/energies",
+    "query at source / source-source near-field refusal, no clipping",
+    "dielectric scaling epsilon_r in {1, 2.5, 10.0}",
+    "symmetric three-charge cancellation at centroid -> zero E and zero net force; pair forces action-reaction",
+    "extreme finite values 1e-6 C..1e3 C and 1e-3..1e4 m within guards; NaN/Inf refusal",
+    "analytic 2-charge and 3-charge closed-form oracles",
+    "fixed prescribed external source vs isolated pair energy/work bookkeeping",
+    "seeded 40-case corpus seed 20261220 with valid and refusal cases, differential Python vs C++"
+  ],
+  "acceptance_matrix": [
+    "A1_opposite_same_zero_charges",
+    "A2_inverse_square_scaling",
+    "A3_potential_gradient_force_energy_finite_differences",
+    "A4_permutation_rigid_transforms",
+    "A5_coincidence_nearfield_refusal",
+    "A6_dielectric_scaling",
+    "A7_cancellation_symmetry_action_reaction",
+    "A8_extreme_finite_and_nonfinite_guards",
+    "A9_fixed_external_work_vs_isolated_pair",
+    "A10_analytic_two_three_charge_oracles",
+    "A11_seeded_corpus_and_cpp_differential_parity",
+    "A12_negative_controls_atomic_refusal",
+    "A13_benchmark_direct_O_N2_sizes_16_128_512",
+    "A14_applicability_limitations_and_no_self_terms"
+  ],
+  "seeded_corpus": {
+    "seed": 20261220,
+    "case_count": 40,
+    "generator": "deterministic Python random.Random(seed); no result-based filtering",
+    "modes": ["potential_and_field", "forces_energy", "pair_energy_work"]
+  },
+  "benchmark": {
+    "sizes_N": [16, 128, 512],
+    "warmup_per_size": 2,
+    "repeats_per_size": 5,
+    "operations": ["potential_and_field_queries_at_N_points", "pair_energy_O_N2", "net_force_all_charges_O_N2"],
+    "report": ["median_ms", "p95_ms", "max_ms", "raw_ms", "peak_python_tracemalloc_bytes"],
+    "ue_speedup": "NOT_MEASURED"
+  },
+  "status_policy": {
+    "local_status": "REFERENCE_VERIFIED_SCOPED",
+    "native_parity": "NATIVE_PARITY_VERIFIED_SCOPED",
+    "production_flags_preserved": {
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+      "PRODUCTION_SPH_STEPPING": "OFF",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+      "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+      "UE_SPEEDUP": "NOT_MEASURED",
+      "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "SAR_SCHEMA_MATCH": false,
+      "SAR_migration": "PARTIAL",
+      "runtime_integration": false
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "physical-crafting-rd1.spec.v1",
+  "status": "FROZEN_BEFORE_FINAL_RAW_RUN",
+  "baseline_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "units": {"contracts": "SI double (m, kg, s, K, J, Pa, N, kg m^2)", "ue_boundary": "cm; converted only at boundaries"},
+  "default_seed": 1337,
+  "runner": "python tests/run_all.py --out raw/results.json",
+  "mutation_runner": "python tests/run_mutations.py --out raw/mutations.json",
+  "oracles_independent": "tests/test_experiments.py does not call implementation functions for reference values",
+  "experiments": [
+    {"id": "E01_GEOMETRY", "tolerances": {"volume_closure_rel": 1e-12, "mass_closure_rel": 1e-10, "com_inertia_rel": 1e-9, "cylinder_geom_error_max": 0.01, "voxel_error_max": 0.01}, "negative": ["grazing", "empty", "negative_box", "zero_vector"], "scope": "convex_only"},
+    {"id": "E02_PLASTICITY", "inputs": {"E_Pa": 210e9, "nu": 0.3, "sigma_y0_Pa": 250e6, "H_Pa": 2e9}, "tolerances": {"stress_rel": 1e-6, "incremental_dissipation_rel": 2e-3, "objectivity_rel": 1e-5, "two_step_rel": 1e-8}, "steps": 2000, "rotation": {"axis": [0.3, -0.5, 0.8], "angle": 0.7}, "scope": "small_strain_J2"},
+    {"id": "E03_THERMAL", "inputs": {"T0": 500.0, "Tamb": 300.0, "tau_s": 120.0, "t_end_s": 600.0, "cool_steps": [60, 240, 960, 3840], "cp_solid": 500.0, "cp_liquid": 700.0, "Tm_K": 1000.0, "L": 200000.0, "mass_kg": 2.0, "q_in_J": 1.2e6, "q_out_J": 0.4e6, "cycle_steps": 100, "L_domain_m": 1.0, "alpha": 1e-4, "nx": 81, "nt": 200, "t_cond_s": 100.0}, "tolerances": {"explicit_finest_abs_K": 1e-2, "explicit_ratio_min": 12.0, "implicit_rel_range": 0.01, "plateau_T_K": 1e-9, "plateau_fs": 1e-9, "ledger_rel": 1e-6, "conduction_mid_rel": 3e-3, "conduction_quarter_abs_rel_T0": 1e-2}},
+    {"id": "E04_CASTING", "inputs": {"mold_m3": 0.001, "Q_m3s": 1e-4, "t_s": 15.0, "ladle_kg": 100.0, "rho_liquid": 7000.0, "rho_solid": 7800.0, "overflow_cap_m3": 2e-4, "solid_mass_kg": 2.0, "cp_s": 500.0, "cp_l": 700.0, "L": 200000.0, "Tpour": 1100.0, "Tmelt": 1000.0, "fs": 0.25}, "tolerances": {"volume_abs": 1e-12, "mass_residual_kg": 1e-9, "enthalpy_residual_J": 1e-9}, "scope": "reduced_order_only"},
+    {"id": "E05_MIXING", "inputs": {"Fe_kg": 2.0, "C_kg": 1.0, "partial_fraction": 0.5, "molar_mass_Fe": 55.845, "molar_mass_C": 12.011}, "tolerances": {"balance_kg": 1e-9, "fraction": 1e-12}, "labels": ["ESTIMATE_strength_rule"]},
+    {"id": "E06_JOINING", "inputs": {"k1": 2e6, "k2": 3e6, "F": 1200.0, "sigma_max_Pa": 30e6, "delta_c_m": 2e-5, "quadrature_n": 20000}, "tolerances": {"spring_rel": 1e-12, "Gc_rel": 1e-12, "quadrature_rel_or_abs": [0.01, 1.0], "inertia_rel": 1e-12, "momentum_abs": 1e-9}, "open_cases": ["E06_MESH_OBJECTIVITY"]},
+    {"id": "E07_TOOL_WEAR", "inputs": {"K": 2e-4, "Fn_N": 400.0, "s_m": 25.0, "H_Pa": 2.5e9, "rho": 7800.0, "integral_n": 1000}, "tolerances": {"closed_form_rel": 1e-12, "integral_rel": 1e-9}, "label": "CALIBRATED_SYNTHETIC_NOT_MACHINE_PREDICTION"},
+    {"id": "E08_COMPOSITE", "inputs": {"quadrature_n": 30, "handle": [0.30, 0.03, 0.03, -0.10, 0.0, 0.0, 700.0, 12e9, 30e6, 0.0], "head": [0.08, 0.10, 0.04, 0.09, 0.0, 0.0, 7800.0, 210e9, 250e6, 1e9], "head_alpha": 0.002}, "tolerances": {"analytic_inertia_rel": 1e-9, "mass_oracle_rel": 0.02, "com_abs_m": 0.01, "izz_oracle_rel": 0.03, "interface_work_rel": 1e-12}},
+    {"id": "E09_PROCESS_GRAPH", "adapters": ["manual", "automation", "rune"], "tolerances": {"mass_abs": 1e-12, "enthalpy_abs": 1e-12}, "required_rejections": ["cycle", "missing_resource", "unknown_adapter"]},
+    {"id": "E10_TRANSACTIONS", "tolerances": {"resource_abs": 1e-12, "mass_abs": 1e-12}, "required_rejections": ["stale_generation", "conflict", "duplicate_entity_id", "failure_after_reserve_rollback", "generation_overflow"], "exact_checks": ["save_load_canonical_hash_equal", "duplicate_idempotent_no_double_spend"]},
+    {"id": "E11_ADAPTIVE", "tolerances": {"totals_rel": 1e-12, "physical_time_abs": 1e-12}, "lod_budget": 3, "required_rejections": ["coarse_without_equivalence", "non_monotonic_time"], "open_system": "E3"},
+    {"id": "E12_PERFORMANCE", "n_values": [2000, 10000, 50000], "seeds": [1, 2, 3], "repeats": 5, "warmup": 1, "dirty_fraction_linear": 0.1414213562373095, "label": "PYTHON_ONLY", "caveat": "C++/GPU speedup NOT_MEASURED"},
+    {"id": "E13_SLICE", "seed": 1337, "tolerances": {"removal_closure_kg": 1e-12, "thermal_residual_J": 1e-9, "j2_rel": 1e-6, "assembly_mass_rel": 0.01, "final_mass_closure_kg": 1e-12}, "required_rejections": ["sph_operation_disabled"], "offline_only": true},
+    {"id": "E14_NEGATIVE_CONTROLS", "expected_controls": 14},
+    {"id": "E14_MUTATIONS", "expected_count": 13, "expected_killed": 13, "apply_exactly_once": true, "temp_copy_removed": true}
+  ],
+  "status_policy": {"pass_if": "no FAIL", "open_is_reported": true, "overall_package": "PARTIAL"},
+  "no_threshold_relaxation_after_freeze": true
+}

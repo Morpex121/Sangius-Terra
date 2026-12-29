@@ -1,0 +1,872 @@
+{
+  "generated_at_utc": "2026-12-16T12:08:09.215069+00:00",
+  "gate": "SPF-EXTERNAL-TECH-EXPAND-1",
+  "registry_path": "EXTERNAL-TECH-REGISTRY.json",
+  "registry_meta": {
+    "schema_version": "1.0",
+    "generated_at_utc": "2026-12-15T18:45:00+00:00",
+    "gate": "SPF-EXTERNAL-TECH-EXPAND-1",
+    "path": "EXTERNAL-TECH-REGISTRY.json",
+    "status_legend": {
+      "REFERENCE_ONLY": "Studied as reference/architecture; no integration planned or approved yet",
+      "ALREADY_IMPLEMENTED": "SPF already has an equivalent capability (with evidence)",
+      "ADAPTATION_CANDIDATE": "Proposed adaptation documented; not prototyped yet",
+      "REUSE_CANDIDATE": "Candidate for direct reuse after license/owner decision; not adopted yet",
+      "PROTOTYPED": "An independent isolated SPF prototype implements the relevant principle with independent tests",
+      "VERIFIED": "Verified in SPF runtime/integration scope; none of the external technologies are marked VERIFIED here",
+      "REJECTED": "Rejected for SPF"
+    },
+    "category_legend": {
+      "geometry": "Exact predicates, mesh processing, booleans, cuts",
+      "physics": "Rigid body, contact, coupling, representation architecture",
+      "fluid": "SPH/liquid simulation references",
+      "mathematics": "Fixed-point, deterministic/replay math infrastructure",
+      "material": "Material data/property-function architecture",
+      "persistence": "Snapshots, transactions, saves, databases",
+      "testing": "Automation, validation, performance evidence frameworks",
+      "gpu": "GPU compute/render scheduling references",
+      "visual": "Visual/representation/localization relevance",
+      "destruction": "Fracture/destruction runtime candidates",
+      "determinism": "Deterministic replay/rollback candidates",
+      "representation": "Representation mapping/identity architecture",
+      "mapping": "Model-to-model mapping",
+      "coupling": "Multi-solver coupling",
+      "terrain": "Terrain residency and streaming",
+      "residency": "Physical residency/preload policy",
+      "sph": "Smoothed-particle hydrodynamics",
+      "boundary": "Boundary conditions and contact",
+      "solver": "Solver architecture or engine",
+      "properties": "Computed material properties",
+      "adaptivity": "Error indicators/refinement",
+      "robustness": "Robust/exact computational geometry",
+      "localization": "Dirty-region/local activation",
+      "simulation": "Simulation scheduling/architecture",
+      "automation": "Automated test orchestration",
+      "validation": "Data/asset validation",
+      "performance": "Performance benchmark frameworks",
+      "rendering": "Render graph/scheduling",
+      "replay": "Replay/rollback determinism",
+      "transactions": "Transactions/two-phase commit",
+      "database": "Embedded database/persistence backend",
+      "architecture": "Solver/model/state architecture"
+    },
+    "summary": {
+      "technology_count": 26,
+      "status_counts": {
+        "REFERENCE_ONLY": 21,
+        "ALREADY_IMPLEMENTED": 0,
+        "ADAPTATION_CANDIDATE": 2,
+        "REUSE_CANDIDATE": 0,
+        "PROTOTYPED": 3,
+        "VERIFIED": 0,
+        "REJECTED": 0
+      },
+      "category_counts": {
+        "adaptivity": 1,
+        "architecture": 1,
+        "automation": 1,
+        "boundary": 1,
+        "coupling": 1,
+        "database": 1,
+        "destruction": 3,
+        "determinism": 3,
+        "fluid": 2,
+        "geometry": 7,
+        "gpu": 2,
+        "localization": 1,
+        "mapping": 1,
+        "material": 2,
+        "mathematics": 5,
+        "performance": 1,
+        "persistence": 2,
+        "physics": 6,
+        "properties": 2,
+        "rendering": 2,
+        "replay": 1,
+        "representation": 1,
+        "residency": 1,
+        "robustness": 1,
+        "simulation": 1,
+        "solver": 5,
+        "sph": 2,
+        "terrain": 1,
+        "testing": 3,
+        "transactions": 1,
+        "validation": 1,
+        "visual": 8
+      },
+      "commercial_or_proprietary_count": 13,
+      "open_source_count": 13,
+      "code_copied_from_external_projects": false,
+      "commercial_sdks_connected": false,
+      "gpl_lgpl_code_used": false
+    },
+    "prototype": {
+      "id": "SPF-REP-1",
+      "selected_direction": "independent management of physical representations / physical residency policy (preferred candidate chosen because SPF Core has no representation controller yet and TERRAIN-SUPPORT-1/Chaos collider-swap lifecycle is an active blocker; SPH pressure-energy reference benchmark remains a documented plan only because SPF has no SPH core solver and mixing formulations is high risk).",
+      "title": "Stable Matter Identity + Representation Mapping + Physical Residency Policy Prototype",
+      "status": "PROTOTYPED",
+      "implementation_paths": [
+        "Core/include/spf/RepresentationMapping.h",
+        "Core/src/RepresentationMapping.cpp",
+        "Core/cli/main.cpp",
+        "Core/tests/test_representation.cpp",
+        "Core/python/spf/representation.py"
+      ],
+      "test_command": "Core/bin/spf_representation_tests.exe; python CLI/spf.py representation; python -m unittest Tests/test_representation_prototype.py",
+      "independent_oracle": "Core/python/spf/representation.py recalculates example region plan independently and checks invariants/budget policies.",
+      "scope": "Policy/control prototype only; no physics solver; no UE/Chaos binding; Chaos collider-swap wake remains engine-level risk and candidate A1 requires independent UE verification.",
+      "tests": [
+        "stable_matter_identity_across_visual_lod_change",
+        "matter_survives_visual_removal_and_thermal_mapping",
+        "visual_lod_change_does_not_swap_physical_support_collider",
+        "predictive_physical_region_uses_velocity_and_prep_time",
+        "player_distance_only_baseline_misses_required_support",
+        "persistent_material_region_survives_visual_exit",
+        "budget_hard_cap_no_transient_overshoot_and_required_retained",
+        "dirty_volume_localization_and_deterministic_propagation"
+      ],
+      "evidence_path": "Evidence/representation-prototype.json"
+    }
+  },
+  "technologies": [
+    {
+      "id": "sofa",
+      "name": "SOFA Framework — Multi-Model Representation / Mapping / Topology",
+      "source_urls": [
+        "https://sofa-framework.github.io/doc/simulation-principles/multi-model-representation/mapping/",
+        "https://sofa-framework.github.io/doc/simulation-principles/topology/",
+        "https://github.com/sofa-framework/sofa"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "7fe496ad5cfddb2b67e00e649a0aac9859a808f7",
+        "observed_at_utc": "2026-12-15",
+        "docs_source": "sofa-framework.github.io/doc"
+      },
+      "license": {
+        "name": "LGPL-2.1",
+        "spdx": "LGPL-2.1",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "LGPL-2.1; no SOFA code copied; any future linking/copying requires license-compatibility review and owner decision",
+        "code_copied": false
+      },
+      "status": "PROTOTYPED",
+      "code_copied": false,
+      "prototype_refs": [
+        "SPF-REP-1"
+      ],
+      "spf_artifacts": [
+        "SPF-REPRESENTATION-MAPPING.md",
+        "Core/include/spf/RepresentationMapping.h",
+        "Core/src/RepresentationMapping.cpp",
+        "Tests/test_representation_prototype.py",
+        "Evidence/representation-prototype.json"
+      ]
+    },
+    {
+      "id": "genesis",
+      "name": "Genesis — Multi-Solver Coupling",
+      "source_urls": [
+        "https://genesis-world.readthedocs.io/en/latest/user_guide/physics/coupling/index.html",
+        "https://github.com/Genesis-Embodied-AI/genesis-world"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "d944444e32759a0656cc53868289f74e1bc7d3d6",
+        "observed_at_utc": "2026-12-15",
+        "release_note_from_commit": "Update release v1.6.0"
+      },
+      "license": {
+        "name": "Apache License 2.0",
+        "spdx": "Apache-2.0",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "Apache-2.0 NOTICE/attribution if code reused; no code copied",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "SPF-SOLVER-COUPLING.md"
+      ]
+    },
+    {
+      "id": "agx-dynamics",
+      "name": "AGX Dynamics for Unreal — Physical Terrain Residency / Terrain Paging",
+      "source_urls": [
+        "https://us.download.algoryx.se/AGXUnreal/documentation/current/terrain.html",
+        "https://us.download.algoryx.se/AGXUnreal/documentation/current/licensing.html"
+      ],
+      "version_or_commit": {
+        "docs_version": "2.4.0",
+        "observed_at_utc": "2026-12-15",
+        "kind": "commercial documentation; no repository commit"
+      },
+      "license": {
+        "name": "Commercial proprietary (Algoryx)",
+        "spdx": null,
+        "source": "AGXUnreal licensing.html",
+        "commercial": true,
+        "obligations": "Requires valid per-installation/executable license (legacy agx.lic or service agx.lfx/agx.rtlfx); license files must never be distributed. Do not connect AGX SDK without owner decision. No code/data copied.",
+        "code_copied": false
+      },
+      "status": "PROTOTYPED",
+      "code_copied": false,
+      "prototype_refs": [
+        "SPF-REP-1"
+      ],
+      "spf_artifacts": [
+        "SPF-PHYSICAL-RESIDENCY.md",
+        "Core/include/spf/RepresentationMapping.h",
+        "Core/src/RepresentationMapping.cpp",
+        "Evidence/representation-prototype.json"
+      ]
+    },
+    {
+      "id": "pysph",
+      "name": "PySPH — Fluid Reference Models / SPH Equations",
+      "source_urls": [
+        "https://pysph.readthedocs.io/en/main/design/overview.html",
+        "https://pysph.readthedocs.io/en/main/reference/equations.html",
+        "https://github.com/pypr/pysph"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "1cd3dea9cfaac7d9f1bda2a2491ce4b42a31dbe5",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "BSD 3-Clause (unless individual directories specify another LICENSE.txt)",
+        "spdx": "BSD-3-Clause",
+        "source": "raw LICENSE.txt; GitHub API reported NOASSERTION because license is per-directory",
+        "commercial": false,
+        "obligations": "Retain copyright/conditions/disclaimer if code reused; per-file license check required; no code copied",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "SPF-SPH-REFERENCE-PLAN.md"
+      ]
+    },
+    {
+      "id": "dualsphysics",
+      "name": "DualSPHysics — WCSPH Formulation Reference",
+      "source_urls": [
+        "https://github.com/DualSPHysics/DualSPHysics/wiki/3.-SPH-formulation",
+        "https://github.com/DualSPHysics/DualSPHysics"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "92c27e03c0fdcd082c306915934cf25194886f67",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "LGPL-2.1",
+        "spdx": "LGPL-2.1",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "LGPL-2.1; no code copied; reuse requires license-compatibility review and owner decision",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "SPF-SPH-REFERENCE-PLAN.md"
+      ]
+    },
+    {
+      "id": "comsol-material-library",
+      "name": "COMSOL Material Library — Computed Material Property Architecture",
+      "source_urls": [
+        "https://www.comsol.com/material-library"
+      ],
+      "version_or_commit": {
+        "observed_at_utc": "2026-12-15",
+        "kind": "commercial product web page; no version/commit",
+        "published_scale": "20,706 materials; up to 50 key property functions; 240,449 property datasets"
+      },
+      "license": {
+        "name": "Commercial proprietary (COMSOL)",
+        "spdx": null,
+        "source": "COMSOL product/licensing terms",
+        "commercial": true,
+        "obligations": "Closed commercial product/data; do not copy data or code. Only public architecture ideas studied. No data/code copied.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "SPF-MATERIAL-FUNCTIONS.md"
+      ]
+    },
+    {
+      "id": "moose",
+      "name": "MOOSE Framework — Materials / Adaptivity Indicators & Markers",
+      "source_urls": [
+        "https://mooseframework.inl.gov/moose/syntax/Materials/",
+        "https://mooseframework.inl.gov/moose/syntax/Adaptivity/",
+        "https://github.com/idaholab/moose"
+      ],
+      "version_or_commit": {
+        "repo_default_branch_head_observed": "ea725dfde346c39c06a4b3afd7daee7cdf9dc57f",
+        "default_branch": "next",
+        "observed_at_utc": "2026-12-15",
+        "docs_mirror": "raw GitHub framework/doc/content/syntax/Materials,Adaptivity"
+      },
+      "license": {
+        "name": "LGPL-2.1",
+        "spdx": "LGPL-2.1",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "LGPL-2.1; no code copied; reuse requires license-compatibility review and owner decision",
+        "code_copied": false
+      },
+      "status": "ADAPTATION_CANDIDATE",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "SPF-MATERIAL-FUNCTIONS.md",
+        "SPF-ADAPTIVE-INDICATORS.md"
+      ]
+    },
+    {
+      "id": "newton",
+      "name": "Newton Physics — Model / State / Solver Architecture",
+      "source_urls": [
+        "https://newton-physics.github.io/newton/stable/",
+        "https://github.com/newton-physics/newton"
+      ],
+      "version_or_commit": {
+        "docs_version": "1.9.0",
+        "repo_default_branch_head_observed": "b2b2f858020e2316fe596be001ee43a1042f97e5",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Apache License 2.0 (code); documentation CC-BY-4.0",
+        "spdx": "Apache-2.0",
+        "source": "GitHub API license field; docs footer",
+        "commercial": false,
+        "obligations": "Apache-2.0 attribution/NOTICE + doc CC-BY-4.0 attribution if copied; no code/docs copied; NVIDIA Warp is a dependency of Newton, not adopted",
+        "code_copied": false
+      },
+      "status": "ADAPTATION_CANDIDATE",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "SPF-SOLVER-COUPLING.md",
+        "SPF-EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "noita",
+      "name": "Noita — Localized Continuous World Simulation (GDC 2019 talk)",
+      "source_urls": [
+        "https://www.gdcvault.com/play/1025695/Exploring-the-Tech-and-Design"
+      ],
+      "version_or_commit": {
+        "kind": "GDC 2019 Independent Games Summit talk",
+        "speaker": "Petri Purho (Nolla Games)",
+        "observed_at_utc": "2026-12-15",
+        "source_page_abstract": "Scaling falling-sand simulation to large continuous worlds and integrating destructible rigid-body physics for emergent gameplay."
+      },
+      "license": {
+        "name": "Talk/content copyright GDC/Informa/Nolla Games; no source code license",
+        "spdx": null,
+        "source": "GDC Vault session page",
+        "commercial": false,
+        "obligations": "No code/data copied. Use only general localization principles described in talk/task brief; no falling-sand implementation copied.",
+        "code_copied": false
+      },
+      "status": "PROTOTYPED",
+      "code_copied": false,
+      "prototype_refs": [
+        "SPF-REP-1"
+      ],
+      "spf_artifacts": [
+        "SPF-ADAPTIVE-INDICATORS.md",
+        "Core/include/spf/RepresentationMapping.h",
+        "Core/src/RepresentationMapping.cpp",
+        "Evidence/representation-prototype.json"
+      ]
+    },
+    {
+      "id": "cgal",
+      "name": "CGAL — Computational Geometry Algorithms Library",
+      "source_urls": [
+        "https://github.com/CGAL/cgal",
+        "https://www.cgal.org/license.html"
+      ],
+      "version_or_commit": {
+        "repo_default_branch": "main",
+        "repo_head_observed": "172aae39f218cfe9bb05b58dc1190b9f40b8f9b8",
+        "observed_at_utc": "2026-12-15",
+        "observed_commit_date": "2026-12-12T15:52:01Z"
+      },
+      "license": {
+        "name": "GPL-3.0-or-later / LGPL-3.0-or-later per file, or commercial license from GeometryFactory",
+        "spdx": "GPL-3.0-or-later OR LGPL-3.0-or-later OR Commercial",
+        "source": "Repository Installation/LICENSE + GitHub API (NOASSERTION: per-file licenses)",
+        "commercial": true,
+        "obligations": "Per-file GPL/LGPL or commercial terms; any future use needs license compatibility review and owner decision; no code copied.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "libigl",
+      "name": "libigl — Geometry Processing Library",
+      "source_urls": [
+        "https://github.com/libigl/libigl",
+        "https://libigl.github.io/"
+      ],
+      "version_or_commit": {
+        "repo_default_branch": "main",
+        "repo_head_observed": "fef4d6da6a192c91eed6b269c3e9c420c495907a",
+        "observed_at_utc": "2026-12-15",
+        "observed_commit_date": "2026-12-04T02:54:41Z"
+      },
+      "license": {
+        "name": "MPL-2.0 (README/LICENSE.MPL2); GitHub API also detects GPL-3.0 because of bundled/optional components",
+        "spdx": "MPL-2.0",
+        "source": "README/LICENSE.MPL2 raw file + GitHub API license field",
+        "commercial": false,
+        "obligations": "MPL-2.0 file-level copyleft and attribution if code reused; per-file/bundled license check required; no code copied.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "shewchuk-predicates",
+      "name": "Shewchuk Robust Predicates (adaptive precision)",
+      "source_urls": [
+        "https://www.cs.cmu.edu/~quake/robust.html"
+      ],
+      "version_or_commit": {
+        "page_title": "Adaptive Precision Floating-Point Arithmetic and Fast Robust Predicates for Computational Geometry",
+        "page_date": "Last revised May 18, 1996",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Public domain (page states code is in the public domain)",
+        "spdx": "Public-Domain",
+        "source": "Author page https://www.cs.cmu.edu/~quake/robust.html",
+        "commercial": false,
+        "obligations": "Public domain, attribution good practice; verify chosen source files and warnings; no code copied.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "manifold",
+      "name": "Manifold — Robust Mesh Booleans",
+      "source_urls": [
+        "https://github.com/elalish/manifold"
+      ],
+      "version_or_commit": {
+        "repo_default_branch": "master",
+        "repo_head_observed": "b41aec4b5a6d85cd41bae2f2ca430a929c021c2b",
+        "observed_at_utc": "2026-12-15",
+        "observed_commit_date": "2026-12-15T13:56:43Z"
+      },
+      "license": {
+        "name": "Apache-2.0",
+        "spdx": "Apache-2.0",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "Apache-2.0 NOTICE/attribution if code reused; no code copied.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "jolt-physics",
+      "name": "Jolt Physics — Deterministic-friendly Rigid Body Engine",
+      "source_urls": [
+        "https://github.com/jrouwe/JoltPhysics",
+        "https://jrouwe.github.io/JoltPhysics/"
+      ],
+      "version_or_commit": {
+        "repo_default_branch": "master",
+        "repo_head_observed": "7eeabd2c0e95f018d55d0c73f4a03027ff1b7949",
+        "observed_at_utc": "2026-12-15",
+        "observed_commit_date": "2026-12-14T17:33:10Z"
+      },
+      "license": {
+        "name": "MIT",
+        "spdx": "MIT",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "MIT attribution/license notice if code reused; no code copied.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "box3d",
+      "name": "Box3D — 3D Physics Engine",
+      "source_urls": [
+        "https://github.com/erincatto/box3d"
+      ],
+      "version_or_commit": {
+        "repo_default_branch": "main",
+        "repo_head_observed": "acf14675405ef8071bdbfbf054b4d7ebb5a5bd1a",
+        "observed_at_utc": "2026-12-15",
+        "observed_commit_date": "2026-12-14T22:56:59Z"
+      },
+      "license": {
+        "name": "MIT",
+        "spdx": "MIT",
+        "source": "GitHub API license field",
+        "commercial": false,
+        "obligations": "MIT attribution/license notice if code reused; no code copied.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "deterministic-math",
+      "name": "DeterministicMath — Fixed-Point Math for UE5",
+      "source_urls": [
+        "https://github.com/Parad0x84/DeterministicMath"
+      ],
+      "version_or_commit": {
+        "repo_default_branch": "main",
+        "repo_head_observed": "0ea02fd83e37e0bbd902bb9ca651aa0ec198e4ce",
+        "observed_at_utc": "2026-12-15",
+        "observed_commit_date": "2026-06-05T18:03:22Z"
+      },
+      "license": {
+        "name": "MIT",
+        "spdx": "MIT",
+        "source": "GitHub API license field (MIT License)",
+        "commercial": false,
+        "obligations": "MIT attribution/license notice if code reused; no code copied.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "ue-exact-predicates",
+      "name": "UE GeometryCore ExactPredicates / TExactIntrTriangle3Triangle3",
+      "source_urls": [
+        "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/GeometryCore"
+      ],
+      "version_or_commit": {
+        "engine_version_observed": "Unreal Engine 5.8.4",
+        "reference_note": "UE GeometryCore exact predicates API cited in owner historical document",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Epic Games Unreal Engine EULA / proprietary engine API",
+        "spdx": null,
+        "source": "Unreal Engine 5.8.4 local reference/docs and owner historical file; no engine code copied",
+        "commercial": true,
+        "obligations": "No engine code extracted; any future use stays inside licensed Unreal Engine/project scope and is not copied into standalone SPF Core.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "HistoricalResearch/OwnerHistorical/Факты и технологии.txt",
+        "Reference/Game/Source/"
+      ]
+    },
+    {
+      "id": "ue-geometry-scripting",
+      "name": "UE Geometry Scripting / Dynamic Mesh",
+      "source_urls": [
+        "https://dev.epicgames.com/documentation/en-us/unreal-engine/geometry-scripting-in-unreal-engine"
+      ],
+      "version_or_commit": {
+        "engine_version_observed": "Unreal Engine 5.8.4",
+        "historical_owner_line": "1047-1053",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Epic Games Unreal Engine EULA / proprietary engine API",
+        "spdx": null,
+        "source": "Unreal Engine 5.8.4 local reference/docs and owner historical file; no engine code copied",
+        "commercial": true,
+        "obligations": "No engine code extracted; any future use stays inside licensed Unreal Engine/project scope and is not copied into standalone SPF Core.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "HistoricalResearch/OwnerHistorical/Факты и технологии.txt",
+        "Reference/Game/Source/"
+      ]
+    },
+    {
+      "id": "gauntlet",
+      "name": "UE Gauntlet Test Framework",
+      "source_urls": [
+        "https://dev.epicgames.com/documentation/en-us/unreal-engine/gauntlet-automation-framework-in-unreal-engine"
+      ],
+      "version_or_commit": {
+        "engine_version_observed": "Unreal Engine 5.8.4",
+        "historical_owner_line": "1013-1015",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Epic Games Unreal Engine EULA / proprietary engine API",
+        "spdx": null,
+        "source": "Unreal Engine 5.8.4 local reference/docs and owner historical file; no engine code copied",
+        "commercial": true,
+        "obligations": "No engine code extracted; any future use stays inside licensed Unreal Engine/project scope and is not copied into standalone SPF Core.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "HistoricalResearch/OwnerHistorical/Факты и технологии.txt",
+        "Reference/Game/Source/"
+      ]
+    },
+    {
+      "id": "automated-perf-test",
+      "name": "UE AutomatedPerfTest (APT)",
+      "source_urls": [
+        "https://dev.epicgames.com/documentation/en-us/unreal-engine/automated-performance-testing-in-unreal-engine"
+      ],
+      "version_or_commit": {
+        "engine_version_observed": "Unreal Engine 5.8.4",
+        "historical_owner_line": "1079-1081",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Epic Games Unreal Engine EULA / proprietary engine API",
+        "spdx": null,
+        "source": "Unreal Engine 5.8.4 local reference/docs and owner historical file; no engine code copied",
+        "commercial": true,
+        "obligations": "No engine code extracted; any future use stays inside licensed Unreal Engine/project scope and is not copied into standalone SPF Core.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "HistoricalResearch/OwnerHistorical/Факты и технологии.txt",
+        "Reference/Game/Source/"
+      ]
+    },
+    {
+      "id": "data-validation",
+      "name": "UE Data Validation Plugin",
+      "source_urls": [
+        "https://dev.epicgames.com/documentation/en-us/unreal-engine/data-validation-in-unreal-engine"
+      ],
+      "version_or_commit": {
+        "engine_version_observed": "Unreal Engine 5.8.4",
+        "historical_owner_line": "1081",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Epic Games Unreal Engine EULA / proprietary engine API",
+        "spdx": null,
+        "source": "Unreal Engine 5.8.4 local reference/docs and owner historical file; no engine code copied",
+        "commercial": true,
+        "obligations": "No engine code extracted; any future use stays inside licensed Unreal Engine/project scope and is not copied into standalone SPF Core.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "HistoricalResearch/OwnerHistorical/Факты и технологии.txt",
+        "Reference/Game/Source/"
+      ]
+    },
+    {
+      "id": "d3d12-work-graphs",
+      "name": "D3D12 Work Graphs",
+      "source_urls": [
+        "https://microsoft.github.io/DirectX-Specs/d3d/WorkGraphs.html"
+      ],
+      "version_or_commit": {
+        "spec": "DirectX D3D12 Work Graphs specification",
+        "historical_owner_line": "1023-1025",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Microsoft D3D12 specification/documentation (proprietary terms; no code copied)",
+        "spdx": "Proprietary-Documentation",
+        "source": "Microsoft DirectX-Specs specification page; observed; no code copied",
+        "commercial": true,
+        "obligations": "No spec text/code copied; reference only.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "rdg-async-compute",
+      "name": "UE RDG / Async Compute / RHI Validation",
+      "source_urls": [
+        "https://dev.epicgames.com/documentation/en-us/unreal-engine/render-dependency-graph-in-unreal-engine"
+      ],
+      "version_or_commit": {
+        "engine_version_observed": "Unreal Engine 5.8.4",
+        "historical_owner_line": "1027,1083",
+        "observed_at_utc": "2026-12-15"
+      },
+      "license": {
+        "name": "Epic Games Unreal Engine EULA / proprietary engine API",
+        "spdx": null,
+        "source": "Unreal Engine 5.8.4 local reference/docs and owner historical file; no engine code copied",
+        "commercial": true,
+        "obligations": "No engine code extracted; any future use stays inside licensed Unreal Engine/project scope and is not copied into standalone SPF Core.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "HistoricalResearch/OwnerHistorical/Факты и технологии.txt",
+        "Reference/Game/Source/"
+      ]
+    },
+    {
+      "id": "shatterkit-pro",
+      "name": "ShatterKit Pro — UE Runtime Fracture Plugin",
+      "source_urls": [
+        "https://www.shatterkit.com/"
+      ],
+      "version_or_commit": {
+        "historical_owner_line": "1001",
+        "observed_at_utc": "2026-12-15",
+        "verification_note": "Historical recommendation only; public product/license/version not independently verified in this gate."
+      },
+      "license": {
+        "name": "Proprietary commercial plugin (terms not verified; no license obtained)",
+        "spdx": "Commercial-Proprietary",
+        "source": "Historical owner document; no product purchase/license verification",
+        "commercial": true,
+        "obligations": "No code/data/plugin obtained; commercial/proprietary terms require owner purchase and license review.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "aegis-save",
+      "name": "Aegis Save — Persistent World State / Incremental Saves",
+      "source_urls": [
+        "https://github.com/mueeznarejo/AegisSave"
+      ],
+      "version_or_commit": {
+        "repo_full_name": "mueeznarejo/AegisSave",
+        "repo_default_branch": "main",
+        "observed_at_utc": "2026-12-15",
+        "repo_note": "GitHub search result points to documentation repository; GitHub API license field is null; product/plugin terms not verified."
+      },
+      "license": {
+        "name": "Unverified / no license detected on repository",
+        "spdx": "NOASSERTION",
+        "source": "GitHub search/API observation; historical owner recommendation line 1072; not adopted",
+        "commercial": true,
+        "obligations": "No code/data copied; license and product availability unverified; owner decision required before any evaluation.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    },
+    {
+      "id": "usqlite",
+      "name": "USQLite — SQLite Backend for Unreal",
+      "source_urls": [
+        "https://github.com/BrUnOXaVIeRLeiTE/USQLitePluginAPI.github.io"
+      ],
+      "version_or_commit": {
+        "repo_full_name": "BrUnOXaVIeRLeiTE/USQLitePluginAPI.github.io",
+        "repo_default_branch": "master",
+        "observed_at_utc": "2026-12-15",
+        "repo_note": "API documentation repository observed; plugin distribution/license terms not verified."
+      },
+      "license": {
+        "name": "SQLite public domain; USQLite plugin license unverified",
+        "spdx": "NOASSERTION",
+        "source": "GitHub search/API observation; SQLite itself is public domain; plugin terms not verified; historical owner line 1073",
+        "commercial": true,
+        "obligations": "No code/data copied; verify plugin license and distribution before use.",
+        "code_copied": false
+      },
+      "status": "REFERENCE_ONLY",
+      "code_copied": false,
+      "prototype_refs": [],
+      "spf_artifacts": [
+        "EXTERNAL-TECH-REGISTRY.json",
+        "EXTERNAL-TECH-COMPARISON.md"
+      ]
+    }
+  ]
+}

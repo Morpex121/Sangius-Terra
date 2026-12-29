@@ -1,0 +1,53 @@
+{
+  "status": "pass",
+  "gates": {
+    "CS1": "pass",
+    "CS2": "pass",
+    "CS3": "pass",
+    "CS4": "pass"
+  },
+  "evidence": {
+    "CS1": {
+      "title": "Cast limits from resonance, chain cap no longer hardcoded to 5",
+      "files": [
+        "Source/Game/Runes/RuneCastSpeed.h (new)",
+        "Source/Game/Runes/ResonanceComponent.h/.cpp (GetCastLimits)",
+        "Source/Game/Runes/RuneLoadoutComponent.h/.cpp (GetMaxChainLength)",
+        "Source/Game/Magic/CastSpeedTests.cpp (new, 5 tests)"
+      ],
+      "tests": "Game.Magic.CastLimits.BelowThreshold, AtCastThreshold, AtRitualThreshold, LongChain, CostTable",
+      "verified_by": "RESULT=0 TESTS_OK total=5, errors=0 warnings=0 (Tests-20261116-131832.log)"
+    },
+    "CS2": {
+      "title": "Caster resolves speed and applies its cost",
+      "todo": "Add integration tests for caster rejection, ritual zeroing, and speed-scaled Void cost.",
+      "reason": "In progress. The fixture now compiles and links in main (CR2 run RESULT=0, build log C:/Temp/ue-runs/build-20261116-234500.log), but the two positive CS2 tests still fail in isolated CS2-work because the cast trace starts at CamLoc origin; SetControlRotation and SetViewTarget did not fix it. Next step is the camera fixture, task A1.",
+      "evidence": "Game.Magic.CastLimits.CasterRejectsLong+Game.Magic.CastLimits.CasterRitualZeroes+Game.Magic.CastLimits.CasterVoidScales; build log C:\\Temp\\ue-runs\\build-20261116-154158.log; RESULT=1 BUILD_FAILED exit=6; 14 unresolved URuneCasterComponent symbols because owned Source/Game/Runes/RuneCasterComponent.cpp does not define the declared methods", 
+      "coordinator_note_20261116": "CastSpeedTests.cpp already contains the three requested CS2 test names and a possessed-controller/dummy-target fixture. The required build could not reach test execution.",
+      "sync0_note_20261116": "Fixture ported from isolated CS2-work: SetControlRotation and SetViewTarget on the controller after BeginPlay, and chain rune IDs alternating Fehu/Isa. Isolated evidence: Game.Magic.CastLimits.CasterRejectsLong Success errors=0 in run-20261116-231320; CasterRitualZeroes and CasterVoidScales Fail in runs 231320, 232402 and 232740 with cast rejected, trace miss, CamLoc origin (log C:/Users/Hasee/Documents/kimi/tasks/2026-11-16/21-18-30-903d41bb/CS2-work/Game/Saved/Logs/Tests-20261116-232402.log). SetViewTarget alone is insufficient; the camera fixture is follow-up task A1. CS2 tests were not run in main during SYNC-0; CS2 stays in_progress.",
+      "a1_fixture": "CastSpeedTests.cpp now has a registered active UCameraComponent attached to the pawn root at zero relative transform, and changes the controller from Spectating to Playing after BeginPlay. Production trace logic and assertions are unchanged.",
+      "a1_first_run": "RESULT=1 BUILD_FAILED exit=6 before tests; incorrect fixture include Components/CameraComponent.h. Log C:/Temp/ue-runs/build-20261117-090341.log. Corrected to Camera/CameraComponent.h.",
+      "a1_second_run": "RESULT=1 BUILD_FAILED exit=6 before tests; foreign unity macro leakage from Physics/StellarPhysics.cpp caused C2039/C2614 in Runes and engine headers. Log C:/Temp/ue-runs/build-20261117-090536.log. ANTI-LOOP exhausted; no third A1 run.",
+      "a1_compile_status": "The later shared GameEditor build succeeded in C:/Temp/ue-runs/build-20261117-092029.log, so the fixture compiles, but both exact A1 tests remain not run in main after that fix.",
+      "main_run_20261117_092851": "RESULT=12 TEST_FAILED failed=2 total=2; build log C:/Temp/ue-runs/build-20261117-092851.log; test log Game/Saved/Logs/Tests-20261117-092851.log; report Game/Saved/Automation/run-20261117-092851/index.json",
+      "main_diagnostic_20261117_094129": "RESULT=12 TEST_FAILED failed=2 total=2 after explicit camera-manager SetViewTarget and UpdateCamera. CS2DIAG proves PlayerCameraManager is null: State=Playing, PawnLoc=(15000,500,300), ViewTarget=PlayerController_0 at origin, CamLoc=(0,0,0), CacheTime=-1 sentinel, direct trace bHit=0. Build log C:/Temp/ue-runs/build-20261117-094129.log; test log Game/Saved/Logs/Tests-20261117-094129.log lines 2504-2505,2522-2529; report Game/Saved/Automation/run-20261117-094129/index.json. ANTI-LOOP exhausted; CS2 not passed. Next fixture-only hypothesis is SpawnPlayerCameraManager when null, not run.",
+      "closure_20261119": "RESULT=0 TESTS_OK total=3 in run-20261119-142952 (report Game/Saved/Automation/run-20261119-142952/index.json; log Game/Saved/Logs/Tests-20261119-142952.log; build C:/Temp/ue-runs/build-20261119-142952.log): CasterRitualZeroes, CasterVoidScales, CasterRejectsLong all Success errors=0. Fixture-only fix (coder CS2): real ULocalPlayer attached via NewObject<ULocalPlayer>(GEngine, GEngine->LocalPlayerClass) + PC->SetPlayer (marks controller local, PlayerController.cpp:5371-5377), SpawnPlayerCameraManager when null, Possess(pawn), World->BeginPlay, SetViewTarget(pawn) on PC and camera manager, World->TimeSeconds += 0.1 then UpdateCamera(0) so GetPlayerViewPoint trusts the camera cache (PlayerController.cpp:1010-1014) and the trace starts at the pawn camera looking +X at the dummy target. Main session applied one compile fix: TestNotNull requires raw pointer -> PlayerCameraManager.Get(). Production trace and assertions unchanged. CS4 BlocksAim needs the same ULocalPlayer pattern in UI/ChainBuilderTests.cpp (follow-up).",
+      "build_log": "C:/Temp/ue-runs/build-20261116-152302.log"
+    },
+    "CS3": {
+      "title": "Per-speed presentation",
+      "todo": "Impulse: no animation, immediate. Cast: short anim, interruptible at the start. Ritual: long channel, cancel on damage, refund 50 percent and add Void.",
+      "status": "pass",
+      "evidence": "CLOSED 2026-11-19: UCastPresentationComponent (Magic/CastPresentationComponent.h/.cpp, timer-driven per CANON §2) + caster presentation hooks (RuneCasterComponent: channel capture before payment, StartCastPresentation after acceptance incl. room path, RefundPresentationResonance via existing friend access). Impulse synchronous; Cast 0.4s with 0.15s early-interrupt window (full cost refund); Ritual 2.5s channel, damage -> 50% pre-cast channel refund + Void growth (CANON §7 overrides stale plan '0 Void'). Production trace/admission/payment unchanged. 3/3 green: Game.Magic.Presentation.ImpulseInstant+CastWindow+RitualInterrupt in run-20261119-161353 (RESULT=0 TESTS_OK total=10 incl. CR4+Creature regression; report Game/Saved/Automation/run-20261119-161353/index.json; log Game/Saved/Logs/Tests-20261119-161353.log; build C:/Temp/ue-runs/build-20261119-161353.log). Fixture root causes fixed by main session: ++GFrameCounter per World->Tick (TimerManager.h:466 LastTickedFrame==GFrameCounter guard; TickTaskManager.cpp:624 same for tick functions) and NotifyBeginPlay for GameMode-less worlds. FOLLOWUP: public UResonanceComponent::RefundChannel(float) recommended (refund currently via caster friend hook); room-reservation hook inert until room protocol populates reservation state."
+    },
+    "CS4": {
+      "title": "Chain builder menu (5x3) at 200+ resonance",
+      "todo": "Resolve the read-only RuneCasterComponent.cpp link errors, then rerun the exact ChainBuilder test names and complete end-to-end aim-blocking coverage.",
+      "status": "in_progress",
+      "evidence": "Implemented the permitted ChainBuilder widget paths: generated 5x3 cells now append known runes, Apply validates resolved speed and invokes CastAtCursor, and the live preview remains driven by PreviewFieldState and PreviewThermalShock. The mandated exact test command was rerun: Game.UI.ChainBuilder.LockedBelow200, Game.UI.ChainBuilder.FifteenSlots, Game.UI.ChainBuilder.TruncatesEmpty, Game.UI.ChainBuilder.PreviewMatchesApply, Game.UI.ChainBuilder.BlocksAim. Build failed at link with 14 unresolved URuneCasterComponent symbols, including CastAtCursor, from the pre-existing read-only Source/Game/Runes/RuneCasterComponent.cpp omission; log C:/Temp/ue-runs/build-20261116-154312.log.",
+      "integration_run_20261117": "INT-UI added production ChainBuilder creation on local-player possession, Tab toggle and aim blocking in PlayerCharacter; BlocksAim now requires the production-created widget. First run RESULT=1 BUILD_FAILED (private BlueprintReadOnly UHT error), C:/Temp/ue-runs/build-20261117-115858.log. Second run build Succeeded but RESULT=12 TEST_FAILED failed=1 total=5: four tests passed, BlocksAim failed because the fixture PC is not local and CreateWidget returned null. Log Game/Saved/Logs/Tests-20261117-120309.log lines 2510-2522; report Game/Saved/Automation/run-20261117-120309/index.json. A later local-controller guard removed the non-local widget error from CombatIntegration, but UI was not rerun because ANTI-LOOP was exhausted. Current fixture needs a real ULocalPlayer; CS4 is not passed.",
+      "closure_20261119": "RESULT=0 TESTS_OK total=5 in run-20261119-145015 (report Game/Saved/Automation/run-20261119-145015/index.json; log Game/Saved/Logs/Tests-20261119-145015.log; build C:/Temp/ue-runs/build-20261119-145015.log): LockedBelow200, FifteenSlots, TruncatesEmpty, PreviewMatchesApply, BlocksAim all Success errors=0. Fixes: (1) BlocksAim fixture attaches a real ULocalPlayer (CS2 pattern) so possession creates the widget; (2) UChainBuilderWidget::OnChainChanged marked UFUNCTION() (BindDynamic ensure at ChainBuilderWidget.cpp:25); (3) DT_RunePresentation retyped to native FRunePresentationRow (L3 fix, UDataTableTools + commandlet); (4) unique fixture world name ChainBuilderBlocksAimWorld (NAME_None WorldSettings collision, LevelActor.cpp:586). Production menu logic unchanged."
+    }
+  },
+  "reason": "ALL CAST-SPEED GATES CLOSED 2026-11-19. CS1 limits from resonance; CS2 caster speed/cost integration (ULocalPlayer camera fixture, run-20261119-142952); CS3 per-speed presentation component (run-20261119-161353); CS4 ChainBuilder 5x3 + BlocksAim (run-20261119-145015). Production trace/admission/payment never changed by fixture work. Followups: public RefundChannel API; PRESENTATION_ART_PENDING (icons/gestures null)."
+}

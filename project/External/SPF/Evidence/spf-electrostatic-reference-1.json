@@ -1,0 +1,451 @@
+{
+  "gate": "SPF-ELECTROSTATIC-REFERENCE-1",
+  "pack": "SPF-ELECTROMAGNETISM-FOUNDATION-PACK-1",
+  "generated_at_utc": "2026-12-16T12:07:50.728230+00:00",
+  "baseline_commit_expected": "2e1223852a0838055bff9133cf60bbcff97e5e7b",
+  "actual_head_before_commit": "8d181cd0975ca89f8368b0898fbaabb07354162c",
+  "worktree_dirty_before_run": true,
+  "predeclared_spec": {
+    "path": "Data/Reference/spf_electrostatic_reference_spec.json",
+    "sha256": "af9388d4342dbfdb35f3c1066461defd8b9ee0198b4a08f268aeac83d56512f2",
+    "created_before_implementation": true,
+    "change_log": []
+  },
+  "spec_sha256": "af9388d4342dbfdb35f3c1066461defd8b9ee0198b4a08f268aeac83d56512f2",
+  "status": "VERIFIED",
+  "REFERENCE_VERIFIED_SCOPED": "VERIFIED",
+  "NATIVE_PARITY_VERIFIED_SCOPED": "VERIFIED",
+  "checks": {
+    "A1_opposite_same_zero": true,
+    "A1_same_charge": true,
+    "zero_charge": true,
+    "A2_inverse_square": true,
+    "charge_product_scaling": true,
+    "A3_field_minus_gradient": true,
+    "A3_force_minus_grad_energy": true,
+    "A3_work_equals_q_delta_phi": true,
+    "A3_work_line_integral": true,
+    "A4_permutation_invariance": true,
+    "A4_rigid_transform_covariance": true,
+    "A5_coincidence_nearfield_refusal": true,
+    "A6_dielectric_scaling": true,
+    "A7_symmetric_cancellation": true,
+    "A7_action_reaction_multi": true,
+    "A7_superposition": true,
+    "A8_extreme_finite": true,
+    "A8_nonfinite_refusal": true,
+    "A8_budget_refusal": true,
+    "A9_fixed_vs_isolated_work": true,
+    "A10_analytic_two_charge": true,
+    "A10_analytic_three_charge": true,
+    "per_charge_potential_bookkeeping": true,
+    "A14_no_self_terms": true,
+    "A12_stale_revision_refusal": true,
+    "A11_seeded_corpus_and_cpp_differential_parity": true,
+    "A12_negative_controls": true,
+    "A13_benchmark_measured": true
+  },
+  "acceptance_matrix": [
+    {
+      "id": "A1_opposite_same_zero_charges",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A1_opposite_same_zero,A1_same_charge,zero_charge"
+    },
+    {
+      "id": "A2_inverse_square_scaling",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A2_inverse_square,charge_product_scaling"
+    },
+    {
+      "id": "A3_potential_gradient_force_energy_finite_differences",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A3_field_minus_gradient,A3_force_minus_grad_energy,A3_work_equals_q_delta_phi,A3_work_line_integral"
+    },
+    {
+      "id": "A4_permutation_rigid_transforms",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A4_permutation_invariance,A4_rigid_transform_covariance"
+    },
+    {
+      "id": "A5_coincidence_nearfield_refusal",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A5_coincidence_nearfield_refusal"
+    },
+    {
+      "id": "A6_dielectric_scaling",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A6_dielectric_scaling"
+    },
+    {
+      "id": "A7_cancellation_symmetry_action_reaction",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A7_symmetric_cancellation,A7_action_reaction_multi,A7_superposition"
+    },
+    {
+      "id": "A8_extreme_finite_and_nonfinite_guards",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A8_extreme_finite,A8_nonfinite_refusal,A8_budget_refusal"
+    },
+    {
+      "id": "A9_fixed_external_work_vs_isolated_pair",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A9_fixed_vs_isolated_work"
+    },
+    {
+      "id": "A10_analytic_two_three_charge_oracles",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A10_analytic_two_charge,A10_analytic_three_charge,per_charge_potential_bookkeeping"
+    },
+    {
+      "id": "A11_seeded_corpus_and_cpp_differential_parity",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A11_seeded_corpus_and_cpp_differential_parity"
+    },
+    {
+      "id": "A12_negative_controls_atomic_refusal",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A12_negative_controls,A12_stale_revision_refusal"
+    },
+    {
+      "id": "A13_benchmark_direct_O_N2_sizes_16_128_512",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A13_benchmark_measured"
+    },
+    {
+      "id": "A14_applicability_limitations_and_no_self_terms",
+      "passed": true,
+      "evidence": "analytic/parity/negative/benchmark suite checks: A14_no_self_terms"
+    }
+  ],
+  "analytic": {
+    "checks": {
+      "A1_opposite_same_zero": true,
+      "A1_same_charge": true,
+      "zero_charge": true,
+      "A2_inverse_square": true,
+      "charge_product_scaling": true,
+      "A3_field_minus_gradient": true,
+      "A3_force_minus_grad_energy": true,
+      "A3_work_equals_q_delta_phi": true,
+      "A3_work_line_integral": true,
+      "A4_permutation_invariance": true,
+      "A4_rigid_transform_covariance": true,
+      "A5_coincidence_nearfield_refusal": true,
+      "A6_dielectric_scaling": true,
+      "A7_symmetric_cancellation": true,
+      "A7_action_reaction_multi": true,
+      "A7_superposition": true,
+      "A8_extreme_finite": true,
+      "A8_nonfinite_refusal": true,
+      "A8_budget_refusal": true,
+      "A9_fixed_vs_isolated_work": true,
+      "A10_analytic_two_charge": true,
+      "A10_analytic_three_charge": true,
+      "per_charge_potential_bookkeeping": true,
+      "A14_no_self_terms": true,
+      "A12_stale_revision_refusal": true
+    },
+    "details": {
+      "coulomb_constant_vacuum_N_m2_per_C2": 8987551792.261171,
+      "work_line_integral_J": 35819.21891618933
+    },
+    "values": {
+      "two_charge_U_J": -1731984063.7018743,
+      "three_charge_U_J": -13089366358.35413,
+      "coulomb_constant": 8987551792.261171,
+      "work_field_external_J": 1123443974.0326464,
+      "work_field_isolated_J": 1123443974.0326464
+    }
+  },
+  "seeded_corpus": {
+    "seed": 20261220,
+    "case_count": 40,
+    "valid_cases": 34,
+    "refusal_cases": 6,
+    "cases_sha256": "bc38ee69f423bdc3d1e6f397962c2a5e3b012f5653f88dc16298ea933b112e5f"
+  },
+  "parity": {
+    "case_count": 40,
+    "valid_cases": 34,
+    "refusal_cases": 6,
+    "numeric_checks": 162,
+    "refusal_matches": 6,
+    "mismatch_count": 0,
+    "max_error_to_tolerance_ratio": 4.056474096376002e-06,
+    "worst_check": "es_seed_25:force[4][0]",
+    "python_repeat_semantic_exact": true,
+    "cpp_driver_repeat_bitwise_text": true,
+    "status": "PASS"
+  },
+  "negative_controls": {
+    "force_sign_mutation_detected": true,
+    "energy_shift_detected": true,
+    "missed_dielectric_scaling_detected": true,
+    "source_coincidence_detected": true,
+    "near_query_detected": true,
+    "duplicate_id_detected": true,
+    "unknown_source_detected": true,
+    "nonfinite_detected": true,
+    "nonpositive_epsilon_detected": true,
+    "budget_exceeded_detected": true,
+    "stale_revision_detected": true,
+    "atomic_refusal_no_partial_value": true
+  },
+  "applicability": {
+    "model": "stationary point charges in vacuum or homogeneous linear isotropic dielectric",
+    "self_terms": "EXCLUDED",
+    "near_field": "explicit refusal <= near_field_radius_m; never clipped",
+    "unsupported": [
+      "conductors/surface charge redistribution",
+      "dielectric breakdown/ionization",
+      "radiation/electrodynamic retardation",
+      "self-force/self-energy",
+      "nonlinear/anisotropic/inhomogeneous dielectrics",
+      "finite-size regularization"
+    ],
+    "potential_gauge": "phi(infinity)=0",
+    "vacuum_convention": "epsilon0=8.8541878128e-12 F/m (CODATA 2018 declared)"
+  },
+  "preserved_statuses": {
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+    "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+    "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "UE_SPEEDUP": "NOT_MEASURED",
+    "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "SAR_SCHEMA_MATCH": false,
+    "SAR_migration": "PARTIAL",
+    "runtime_integration": false
+  },
+  "benchmark": {
+    "status": "MEASURED",
+    "scope": "CPython direct O(N^2) reference over prevalidated immutable ElectrostaticModel (validation done once in constructor; query/pair/force loops only); no UI/UE/GPU claim; UE_SPEEDUP=NOT_MEASURED",
+    "warmup_per_size": 2,
+    "repeats_per_size": 5,
+    "sizes": {
+      "16": {
+        "N": 16,
+        "operations": {
+          "potential_and_field_queries_at_N_points": {
+            "raw_ms": [
+              0.4716000403277576,
+              0.4755000118166208,
+              0.4676000098697841,
+              0.4737999988719821,
+              0.4697999684140086
+            ],
+            "median_ms": 0.4716000403277576,
+            "p95_ms": 0.4755000118166208,
+            "max_ms": 0.4755000118166208,
+            "min_ms": 0.4676000098697841,
+            "repeats": 5
+          },
+          "pair_energy_O_N2": {
+            "raw_ms": [
+              0.1700000138953328,
+              0.16769999638199806,
+              0.16739999409765005,
+              0.16769999638199806,
+              0.16719999257475138
+            ],
+            "median_ms": 0.16769999638199806,
+            "p95_ms": 0.1700000138953328,
+            "max_ms": 0.1700000138953328,
+            "min_ms": 0.16719999257475138,
+            "repeats": 5
+          },
+          "net_force_all_charges_O_N2": {
+            "raw_ms": [
+              0.16380002489313483,
+              0.16409996896982193,
+              0.16300001880154014,
+              0.17750001279637218,
+              0.2080000122077763
+            ],
+            "median_ms": 0.16409996896982193,
+            "p95_ms": 0.2080000122077763,
+            "max_ms": 0.2080000122077763,
+            "min_ms": 0.16300001880154014,
+            "repeats": 5
+          }
+        },
+        "peak_python_tracemalloc_bytes_pair_energy_call": 4288,
+        "source_count_after_validation": 16
+      },
+      "128": {
+        "N": 128,
+        "operations": {
+          "potential_and_field_queries_at_N_points": {
+            "raw_ms": [
+              28.147800010629,
+              27.868500037584454,
+              28.672899992670864,
+              27.927299961447716,
+              28.02780002821237
+            ],
+            "median_ms": 28.02780002821237,
+            "p95_ms": 28.672899992670864,
+            "max_ms": 28.672899992670864,
+            "min_ms": 27.868500037584454,
+            "repeats": 5
+          },
+          "pair_energy_O_N2": {
+            "raw_ms": [
+              9.694500011391938,
+              9.731400001328439,
+              9.725100011564791,
+              10.511200001928955,
+              10.176499956287444
+            ],
+            "median_ms": 9.731400001328439,
+            "p95_ms": 10.511200001928955,
+            "max_ms": 10.511200001928955,
+            "min_ms": 9.694500011391938,
+            "repeats": 5
+          },
+          "net_force_all_charges_O_N2": {
+            "raw_ms": [
+              13.630000001285225,
+              10.017800028435886,
+              10.997099976520985,
+              9.636899980250746,
+              9.564600011799484
+            ],
+            "median_ms": 10.017800028435886,
+            "p95_ms": 13.630000001285225,
+            "max_ms": 13.630000001285225,
+            "min_ms": 9.564600011799484,
+            "repeats": 5
+          }
+        },
+        "peak_python_tracemalloc_bytes_pair_energy_call": 54392,
+        "source_count_after_validation": 128
+      },
+      "512": {
+        "N": 512,
+        "operations": {
+          "potential_and_field_queries_at_N_points": {
+            "raw_ms": [
+              476.2691999785602,
+              442.58860003901646,
+              431.53120001079515,
+              441.32039998658,
+              419.4820999982767
+            ],
+            "median_ms": 441.32039998658,
+            "p95_ms": 476.2691999785602,
+            "max_ms": 476.2691999785602,
+            "min_ms": 419.4820999982767,
+            "repeats": 5
+          },
+          "pair_energy_O_N2": {
+            "raw_ms": [
+              162.85439999774098,
+              162.02000004705042,
+              165.18439998617396,
+              162.5171999912709,
+              156.14539996022359
+            ],
+            "median_ms": 162.5171999912709,
+            "p95_ms": 165.18439998617396,
+            "max_ms": 165.18439998617396,
+            "min_ms": 156.14539996022359,
+            "repeats": 5
+          },
+          "net_force_all_charges_O_N2": {
+            "raw_ms": [
+              151.58030000748113,
+              151.7329999478534,
+              157.12089999578893,
+              160.78890004428104,
+              154.51930003473535
+            ],
+            "median_ms": 154.51930003473535,
+            "p95_ms": 160.78890004428104,
+            "max_ms": 160.78890004428104,
+            "min_ms": 151.58030000748113,
+            "repeats": 5
+          }
+        },
+        "peak_python_tracemalloc_bytes_pair_energy_call": 237688,
+        "source_count_after_validation": 512
+      }
+    },
+    "environment": {
+      "python": "3.14.7",
+      "platform": "win32"
+    }
+  },
+  "native_build": {
+    "command": "powershell -ExecutionPolicy Bypass -File Tools/build_em_core.ps1",
+    "returncode": 0,
+    "toolchain": "MSVC C++17 /W4 /permissive- /utf-8 (CMake Visual Studio 18 2026 Release)",
+    "stdout_tail": "PASS C2_conductor_R_rho_L_over_A\nPASS C2_conductor_invalid_rho_refused\nPASS C2_linear_R_T_fixture\nPASS C2_R_T_out_of_range_refused\nPASS C1_simple_V10_R2_MNA_KCL_KVL_power\nPASS C3_auto_ground_lexicographic\nPASS C1_series_divider_power_balance\nPASS C1_current_source_injection_sign_power\nPASS C4_open_circuit_zero_current_power\nPASS C6_open_current_source_inconsistent_refused\nPASS C6_zero_open_current_source_singular_refused\nPASS C5_contradictory_parallel_voltage_sources_refused\nPASS C5_consistent_parallel_voltage_source_loop_singular_refused\nPASS C5_three_voltage_source_loop_contradictory_refused\nPASS C3_two_components_one_reference_each_auto\nPASS C3_explicit_ground_reference_ok\nPASS C3_two_grounds_same_component_refused\nPASS C3_missing_component_ground_refused\nPASS C7_unknown_node_refused\nPASS C7_unused_node_refused\nPASS C7_self_loop_element_refused\nPASS C7_negative_resistor_refused\nPASS C7_nonfinite_source_refused\nPASS C7_duplicate_element_id_refused\nPASS C7_invalid_revision_refused\nPASS C8_thermal_session_initialize_copper_catalogue\nPASS C8_solve_for_joule_heat\nPASS C8_thermal_apply_joule_once_energy_ledger\nPASS C8_second_step_no_temperature_reset_energy_conserved\nALL TESTS PASSED\n"
+  },
+  "artifacts": {
+    "raw_benchmark": "Evidence/spf-electrostatic-benchmark-raw.json",
+    "raw_benchmark_sha256": "129988a1f83d1d5da7db55fab69df04cdcf4d288775eba229d208f805a46072d",
+    "seeded_corpus": "Evidence/spf-electrostatic-corpus.json",
+    "seeded_corpus_sha256": "422f5f81db3644939284ab0be99ea0232b15dc62f7f887c40299a145d6c54306",
+    "native_driver": "Core/bin/spf-electrostatics-driver.exe",
+    "native_driver_source_sha256": "6b7643b9c4010a95e4e753b2df6e8724f4e0f3c34d0c9ab64d2e95a637f757e4"
+  },
+  "workspace_audit_before": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty_observed": true
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty_observed": false
+    },
+    "WMS": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusWorldModel",
+      "read_only": true,
+      "spf_modified": false
+    },
+    "SPF_UE_Lab": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": null,
+      "worktree_dirty_observed": null
+    }
+  },
+  "workspace_audit_after": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty_observed": true
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty_observed": false
+    },
+    "WMS": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusWorldModel",
+      "read_only": true,
+      "spf_modified": false
+    },
+    "SPF_UE_Lab": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": null,
+      "worktree_dirty_observed": null
+    }
+  },
+  "toolchain_note": "Python reference + MSVC C++17 native driver/tests; no external runtime dependency; no UE/Game/SAR/WMS execution"
+}

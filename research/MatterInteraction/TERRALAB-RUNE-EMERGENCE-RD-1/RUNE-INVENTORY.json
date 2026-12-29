@@ -1,0 +1,1663 @@
+{
+  "commit": "b2f8c86889e02de101a673810c7593bc092ac0cb",
+  "count": 44,
+  "runes": [
+    {
+      "id": "Fehu",
+      "canon_name": "Fehu",
+      "enum": "ERuneId::Fehu",
+      "level": 1,
+      "school": "Fire",
+      "solo_channels_per_magnitude": {
+        "Temperature": 100.0,
+        "LightFlux": 50.0
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [
+        [
+          "Fehu",
+          "Fehu",
+          "Isa"
+        ],
+        [
+          "Fehu",
+          "Isa",
+          "Fehu"
+        ],
+        [
+          "Fehu",
+          "Raidho",
+          "Fehu"
+        ],
+        [
+          "Isa",
+          "Fehu",
+          "Isa"
+        ],
+        [
+          "Isa",
+          "Isa",
+          "Fehu"
+        ],
+        [
+          "Raidho",
+          "Fehu",
+          "Raidho"
+        ],
+        [
+          "Raidho",
+          "Raidho",
+          "Fehu"
+        ]
+      ],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "термошоковый fracture [Fehu,Isa] ломает камень (CANON §13, room gates); нагрев через энтальпию (ApplyCast)"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyFehu fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Isa",
+      "canon_name": "Isa",
+      "enum": "ERuneId::Isa",
+      "level": 1,
+      "school": "Ice",
+      "solo_channels_per_magnitude": {
+        "Temperature": -100.0,
+        "Entropy": 0.02
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [
+        [
+          "Fehu",
+          "Fehu",
+          "Isa"
+        ],
+        [
+          "Fehu",
+          "Isa",
+          "Fehu"
+        ],
+        [
+          "Isa",
+          "Fehu",
+          "Isa"
+        ],
+        [
+          "Isa",
+          "Isa",
+          "Fehu"
+        ],
+        [
+          "Isa",
+          "Raidho",
+          "Isa"
+        ],
+        [
+          "Raidho",
+          "Isa",
+          "Raidho"
+        ],
+        [
+          "Raidho",
+          "Raidho",
+          "Isa"
+        ]
+      ],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "термошоковый fracture [Fehu,Isa] (CANON §13); охлаждение/заморозка через энтальпию (WaterFreezeTextureSwap known-red S5)"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyIsa fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Raidho",
+      "canon_name": "Raido",
+      "enum": "ERuneId::Raidho",
+      "level": 1,
+      "school": "Motion",
+      "solo_channels_per_magnitude": {
+        "Velocity": 10.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [
+        [
+          "Fehu",
+          "Raidho",
+          "Fehu"
+        ],
+        [
+          "Isa",
+          "Raidho",
+          "Isa"
+        ],
+        [
+          "Raidho",
+          "Fehu",
+          "Raidho"
+        ],
+        [
+          "Raidho",
+          "Isa",
+          "Raidho"
+        ],
+        [
+          "Raidho",
+          "Raidho",
+          "Fehu"
+        ],
+        [
+          "Raidho",
+          "Raidho",
+          "Isa"
+        ]
+      ],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyRaidho fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Uruz",
+      "canon_name": "Uruz",
+      "enum": "ERuneId::Uruz",
+      "level": 2,
+      "school": "Life",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyUruz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Ansuz",
+      "canon_name": "Ansuz",
+      "enum": "ERuneId::Ansuz",
+      "level": 2,
+      "school": "Knowledge",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAnsuz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Gebo",
+      "canon_name": "Gebo",
+      "enum": "ERuneId::Gebo",
+      "level": 2,
+      "school": "Gravity",
+      "solo_channels_per_magnitude": {
+        "GravityZ": 5.0
+      },
+      "special_semantics": [
+        "GRAVITY_STATUS: adds DOWNWARD acceleration (Gravity.Z -= 5*M; no upward/levitation delta exists for any rune); granted via RuneFieldChaos uniform field controller, 3 s (ApplyGravityStatus); ritual Gebo x5 counts chainLength*3 stellar casts (H2)"
+      ],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "гравитационный статус через RuneFieldChaos (ApplyGravityStatus); ритуал H2 chainLength*3; Stellar H1 run-20261123-001333 (частично)"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "левитация/восходящая гравитация (дельта только вниз)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyGebo fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Wunjo",
+      "canon_name": "Wunjo",
+      "enum": "ERuneId::Wunjo",
+      "level": 2,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "LightFlux": 30.0,
+        "Entropy": -0.02
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "прямой пакетный исход (positive-part; LightFlux не канал пакета)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyWunjo fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Hagalaz",
+      "canon_name": "Hagalaz",
+      "enum": "ERuneId::Hagalaz",
+      "level": 2,
+      "school": "Chaos",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.05,
+        "Velocity": 20.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolChaosUnstable (PlayRoomSchoolTests.cpp:139)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyHagalaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Nauthiz",
+      "canon_name": "Nauthiz",
+      "enum": "ERuneId::Nauthiz",
+      "level": 2,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "Resistance": 0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyNauthiz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Perthro",
+      "canon_name": "Perthro",
+      "enum": "ERuneId::Perthro",
+      "level": 2,
+      "school": "Illusion",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.08
+      },
+      "special_semantics": [
+        "STOCHASTIC: per-cast random factor [0.75,1.25] on Memory (RuneEffects.cpp DrawPerthroRandom); pinned to 1.0 in this analysis"
+      ],
+      "pair_partners_first10": [
+        "Ansuz",
+        "Fehu",
+        "Gebo",
+        "Hagalaz",
+        "Isa",
+        "Nauthiz",
+        "Perthro",
+        "Raidho",
+        "Uruz",
+        "Wunjo"
+      ],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": true,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyPerthro fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Jera",
+      "canon_name": "Jera",
+      "enum": "ERuneId::Jera",
+      "level": 3,
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "TimeRate": 0.25
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyJera fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Eihwaz",
+      "canon_name": "Eihwaz",
+      "enum": "ERuneId::Eihwaz",
+      "level": 3,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "Resistance": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyEihwaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Algiz",
+      "canon_name": "Algiz",
+      "enum": "ERuneId::Algiz",
+      "level": 3,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.08,
+        "Resistance": 0.12
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAlgiz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Sowilo",
+      "canon_name": "Sowilo",
+      "enum": "ERuneId::Sowilo",
+      "level": 3,
+      "school": "Fire",
+      "solo_channels_per_magnitude": {
+        "LightFlux": 40.0,
+        "Memory": 0.06
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplySowilo fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Tiwaz",
+      "canon_name": "Tiwaz",
+      "enum": "ERuneId::Tiwaz",
+      "level": 3,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "Velocity": 15.0,
+        "Resistance": 0.1
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyTiwaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Berkana",
+      "canon_name": "Berkano",
+      "enum": "ERuneId::Berkana",
+      "level": 3,
+      "school": "Nature",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolNatureRegen (PlayRoomSchool4Tests.cpp:154)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyBerkana fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Ehwaz",
+      "canon_name": "Ehwaz",
+      "enum": "ERuneId::Ehwaz",
+      "level": 3,
+      "school": "Space",
+      "solo_channels_per_magnitude": {
+        "SpaceDistortion": 0.08
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolSpaceBlink (PlayRoomSchoolTests.cpp:110)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyEhwaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Mannaz",
+      "canon_name": "Mannaz",
+      "enum": "ERuneId::Mannaz",
+      "level": 3,
+      "school": "Memory",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolMemoryEcho (PlayRoomSchool4Tests.cpp:129, только запись)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "воспроизведение эха памяти (replay UNSUPPORTED, только запись)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyMannaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Laguz",
+      "canon_name": "Laguz",
+      "enum": "ERuneId::Laguz",
+      "level": 3,
+      "school": "Wind",
+      "solo_channels_per_magnitude": {
+        "Velocity": 12.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyLaguz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Inguz",
+      "canon_name": "Inguz",
+      "enum": "ERuneId::Inguz",
+      "level": 3,
+      "school": "Nature",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.12
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolNatureRegen (PlayRoomSchool4Tests.cpp:154)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyInguz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Dagaz",
+      "canon_name": "Dagaz",
+      "enum": "ERuneId::Dagaz",
+      "level": 4,
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "TimeRate": 0.2
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyDagaz fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Othala",
+      "canon_name": "Othala",
+      "enum": "ERuneId::Othala",
+      "level": 4,
+      "school": "Memory",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.2
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolMemoryEcho (PlayRoomSchool4Tests.cpp:129, только запись)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "воспроизведение эха памяти (replay UNSUPPORTED)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyOthala fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Wyrd",
+      "canon_name": "Wird",
+      "enum": "ERuneId::Wyrd",
+      "level": 4,
+      "school": "Illusion",
+      "solo_channels_per_magnitude": {
+        "Void": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "прямой пакетный исход (Void поля не канал пакета; Void-цена кастера отдельно)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyWyrd fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Anaerobic",
+      "canon_name": "Anaerob",
+      "enum": "ERuneId::Anaerobic",
+      "level": 4,
+      "school": "Death",
+      "solo_channels_per_magnitude": {
+        "DeathForce": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolDeathNecrosis (PlayRoomSchoolTests.cpp:68)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAnaerobic fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Chronos",
+      "canon_name": "Chronos",
+      "enum": "ERuneId::Chronos",
+      "level": 4,
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "TimeRate": 0.5
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyChronos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Kairos",
+      "canon_name": "Kairos",
+      "enum": "ERuneId::Kairos",
+      "level": 4,
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "TimeRate": -0.25
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyKairos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Entropia",
+      "canon_name": "Entropy",
+      "enum": "ERuneId::Entropia",
+      "level": 4,
+      "school": "Chaos",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolChaosUnstable (PlayRoomSchoolTests.cpp:139)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyEntropia fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Synthesis",
+      "canon_name": "Synthesis",
+      "enum": "ERuneId::Synthesis",
+      "level": 4,
+      "school": "Order",
+      "solo_channels_per_magnitude": {
+        "Entropy": -0.1
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "прямой пакетный исход (отрицательная энтропия сбрасывается)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplySynthesis fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Aether",
+      "canon_name": "Aether",
+      "enum": "ERuneId::Aether",
+      "level": 4,
+      "school": "Space",
+      "solo_channels_per_magnitude": {
+        "SpaceDistortion": 0.15
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolSpaceBlink (PlayRoomSchoolTests.cpp:110)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAether fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Anima",
+      "canon_name": "Anima",
+      "enum": "ERuneId::Anima",
+      "level": 4,
+      "school": "Life",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.2
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAnima fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Physis",
+      "canon_name": "Physis",
+      "enum": "ERuneId::Physis",
+      "level": 5,
+      "school": "Nature",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.25
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolNatureRegen (PlayRoomSchool4Tests.cpp:154)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyPhysis fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Logos",
+      "canon_name": "Logos",
+      "enum": "ERuneId::Logos",
+      "level": 5,
+      "school": "Knowledge",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyLogos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Chaos",
+      "canon_name": "Chaos",
+      "enum": "ERuneId::Chaos",
+      "level": 5,
+      "school": "Chaos",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.15,
+        "SpaceDistortion": 0.15
+      },
+      "special_semantics": [
+        "COSMIC_TRIGGER: seeds stellar phase Star/Supernova/BlackHole (RunePhysicsComponent.cpp TriggerCosmicFromRune ~line 660)"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "Supernova-фаза (Stellar H1); Chaos-импульс SchoolChaosUnstable тест; Stellar island не принят целиком"
+      ],
+      "school_test_coverage": "Game.Levels.SchoolChaosUnstable (PlayRoomSchoolTests.cpp:139)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyChaos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Cosmos",
+      "canon_name": "Cosmos",
+      "enum": "ERuneId::Cosmos",
+      "level": 5,
+      "school": "Gravity",
+      "solo_channels_per_magnitude": {
+        "Entropy": -0.15
+      },
+      "special_semantics": [
+        "COSMIC_TRIGGER: seeds stellar phase Star/Supernova/BlackHole (RunePhysicsComponent.cpp TriggerCosmicFromRune ~line 660)"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "BlackHole-фаза + self-force cancel (Stellar H1-fix); Stellar island не принят целиком"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "прямой пакетный исход от энтропии (но BlackHole-триггер есть)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyCosmos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Zoe",
+      "canon_name": "Zoe",
+      "enum": "ERuneId::Zoe",
+      "level": 5,
+      "school": "Life",
+      "solo_channels_per_magnitude": {
+        "LifeForce": 0.35
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyZoe fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Thanatos",
+      "canon_name": "Thanatos",
+      "enum": "ERuneId::Thanatos",
+      "level": 5,
+      "school": "Death",
+      "solo_channels_per_magnitude": {
+        "DeathForce": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolDeathNecrosis (PlayRoomSchoolTests.cpp:68)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyThanatos fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Balance",
+      "canon_name": "Balance",
+      "enum": "ERuneId::Balance",
+      "level": 5,
+      "school": "Blood",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.5,
+        "LifeForce": 0.5,
+        "DeathForce": 0.5
+      },
+      "special_semantics": [
+        "RELAXATION: pulls LifeForce/DeathForce/Entropy toward NormalTarget=0.5, rate 0.5*M; nonlinear, order-dependent, fixed point 0.5"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolBloodLifesteal (PlayRoomSchool4Tests.cpp:190)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyBalance fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Antagonia",
+      "canon_name": "Antagonia",
+      "enum": "ERuneId::Antagonia",
+      "level": 5,
+      "school": "Chaos",
+      "solo_channels_per_magnitude": {
+        "Entropy": 0.12,
+        "Velocity": 25.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolChaosUnstable (PlayRoomSchoolTests.cpp:139)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAntagonia fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Akasha",
+      "canon_name": "Akasha",
+      "enum": "ERuneId::Akasha",
+      "level": 6,
+      "school": "Memory",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.4,
+        "TimeRate": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolMemoryEcho (PlayRoomSchool4Tests.cpp:129, только запись)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [
+        "воспроизведение эха памяти (replay UNSUPPORTED)"
+      ],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyAkasha fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "TheOne",
+      "canon_name": "TheOne",
+      "enum": "ERuneId::TheOne",
+      "level": 6,
+      "school": "Gravity",
+      "solo_channels_per_magnitude": {
+        "Temperature": 10.0,
+        "LightFlux": 10.0,
+        "Entropy": 0.02,
+        "Velocity": 5.0,
+        "LifeForce": 0.05,
+        "Memory": 0.05,
+        "GravityZ": 1.0,
+        "Resistance": 0.05,
+        "TimeRate": 0.05,
+        "SpaceDistortion": 0.05,
+        "Void": 0.05,
+        "Charge": 5.0,
+        "DeathForce": 0.05
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes",
+        "COSMIC_TRIGGER: seeds stellar phase Star/Supernova/BlackHole (RunePhysicsComponent.cpp TriggerCosmicFromRune ~line 660)"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "Star-фаза (TriggerCosmicFromRune, Stellar H1 run-20261123-001333); Stellar island не принят целиком"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyTheOne fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Spark",
+      "canon_name": "Spark",
+      "enum": "ERuneId::Spark",
+      "level": "Dragon",
+      "school": "Fire",
+      "solo_channels_per_magnitude": {
+        "Charge": 25.0
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplySpark fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Scale",
+      "canon_name": "Scale",
+      "enum": "ERuneId::Scale",
+      "level": "Dragon",
+      "school": "Time",
+      "solo_channels_per_magnitude": {
+        "Resistance": 0.25
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "Game.Levels.SchoolTimeDilation (PlayRoomSchool4Tests.cpp:92)",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyScale fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Claw",
+      "canon_name": "Claw",
+      "enum": "ERuneId::Claw",
+      "level": "Dragon",
+      "school": "Motion",
+      "solo_channels_per_magnitude": {
+        "Velocity": 30.0
+      },
+      "special_semantics": [
+        "VELOCITY_FEEDBACK: adds along current field velocity direction (+X when zero); amplifies existing motion, order-sensitive with direction changes",
+        "CUT_RUNE: lead position routes production cast to FractureGC source-mesh cutting (RuneTypes.h RuneCutMapping::IsCutRune); no thermal shock required"
+      ],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [
+        "production-рез ведущей руной (RuneCutMapping, owner decision SLICE; SLICE-5 pass level-gates.json); визуал RHI blocked (TREE-VIS)"
+      ],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyClaw fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    },
+    {
+      "id": "Eye",
+      "canon_name": "Eye",
+      "enum": "ERuneId::Eye",
+      "level": "Dragon",
+      "school": "Knowledge",
+      "solo_channels_per_magnitude": {
+        "Memory": 0.3
+      },
+      "special_semantics": [],
+      "pair_partners_first10": [],
+      "triple_patterns": [],
+      "status": "IMPLEMENTED_SOURCE",
+      "status_rationale": "соло-эффект в коде + asset==RuneTuning parity закреплён (Game.Data.RuneEffectParity); декларация не считается реализацией",
+      "verified_runtime_aspects": [],
+      "school_test_coverage": "",
+      "school_test_note": "покрытие S5 batch C2 (2026-12-06); индивидуальный per-test результат не верифицирован в этом RD",
+      "unsupported_aspects": [],
+      "stochastic": false,
+      "sources": {
+        "enum": "Game/Source/Game/Runes/RuneTypes.h",
+        "solo_csv": "Game/docs/data/runes.csv",
+        "solo_code": "Game/Source/Game/Runes/RuneEffects.cpp (ApplyRuneById asset-first; ApplyEye fallback)",
+        "pairs": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyPairInteraction",
+        "triples": "Game/Source/Game/Runes/RuneMatrix.cpp ApplyTripleInteraction",
+        "package": "Game/Source/Game/Runes/RuneEffectSolver.cpp BuildEffectPackage",
+        "application": "Game/Source/Game/Runes/RunePhysicsComponent.cpp ApplyCast (line 124)",
+        "school": "Game/docs/data/assign_rune_schools.py SCHOOL",
+        "parity_gate": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json DATA-1-F1-Runes)"
+      }
+    }
+  ]
+}

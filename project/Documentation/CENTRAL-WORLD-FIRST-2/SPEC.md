@@ -1,0 +1,6 @@
+Start 32f5e385d69c82c4d477dde612f40d893614cc5c. UE 5.8 lease 22:07–03:07 +05. No production flags.
+A. Compare possessor without local player vs explicit local controller, same movement tick. Require pending unchanged for nonlocal then consumed once with local. Free horizontal displacement v*dt within 0.1 cm, increments within 0.1 cm/s. Preserve WORLD-FIRST-1 checks. Test handlers separately from routed keys. Manual input separate.
+B. Block 2 cm wall before near face minus radius plus 0.1 cm, travel within 2 cm of contact. Vary sign, dt, origin and speed. Unloaded control crosses. Record vector change and kinetic energy SI, distinguish external work and unresolved losses. Dynamic response separately.
+C. Exact names from runtime2/genesis.txt, cold pair, Fehu, Flight, Sync and CutGroup. Retain prior tolerances, no replay. Negative and zero channels. Native separately.
+D/E. Reference only if production structural interfaces unavailable. Require force and moment equilibrium and impulse/energy ledger within 1e-8 relative or absolute SI, deterministic repeats and invalid input rejection.
+F. Same perf.ps1 -Repeats 1 baseline and candidate 720p/1080p offscreen D3D12, 480 frames, stats.py last 240. Descriptive only.

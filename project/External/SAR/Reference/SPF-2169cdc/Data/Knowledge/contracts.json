@@ -1,0 +1,599 @@
+{
+  "schema_version": "1.0",
+  "note": "Contracts are separated by provenance and status. A historical Terra PASS is not a current SPF verification.",
+  "contracts": {
+    "thermal_enthalpy": {
+      "subsystem": "Thermodynamics / lumped material state",
+      "status": "CURRENT_CORE_CONTRACT",
+      "provenance": {
+        "source_repository": "C:/Users/Hasee/Desktop/projekt/Game",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "source_paths": [
+          "Game/Source/Game/Materials/MaterialProfile.h",
+          "Game/Source/Game/Materials/MaterialProfile.cpp",
+          "Game/Source/Game/Data/MaterialData.cpp"
+        ],
+        "spf_paths": [
+          "Core/include/spf/ThermalMaterial.h",
+          "Core/src/ThermalMaterial.cpp",
+          "Core/src/MaterialCsv.cpp"
+        ],
+        "local_modifications": [
+          "UE reflected struct/enum macros replaced by C++17 declarations",
+          "FMath helpers replaced with std::max/min",
+          "UE_LOG warning-once replaced by per-profile diagnostics strings",
+          "ApplyFieldDelta/FFieldState dependency omitted from the first vertical slice"
+        ]
+      },
+      "statement": "Material internal energy is an extensible enthalpy state anchored at 0 K: h(T) = integral cp dT + latent plateaus. AddHeatEnergy(HeatJoules, MassKg) adds heat to InternalEnergy_J, clamps at zero, and derives Temperature_K/Phase/SolidFraction from h = InternalEnergy_J / MassKg. The migrated formulas are unchanged.",
+      "equations": {
+        "specific_heat": "cp(phase) = specific_heat_phase > 0 ? specific_heat_phase : fallback (liquid->solid, gas->liquid); solid uses specific_heat_solid or legacy HeatCapacity; bDecomposesInsteadOfMelting forces cp_solid for all phases.",
+        "anchors": "H_melt_start = cp_solid*T_melt; H_melt_end = H_melt_start + latent_fusion; H_boil_start = H_melt_end + cp_liquid*(T_boil-T_melt); H_boil_end = H_boil_start + latent_vaporization.",
+        "state_inverse": "Piecewise linear inversion of h(T) with explicit phase segments; no silent else->Gas fallback; SolidFraction = clamp((H_melt_end - h)/Lf, 0, 1) when Lf > 0.",
+        "heat_step": "InternalEnergy_J = max(0, InternalEnergy_J + HeatJoules); returns actual delta InternalEnergy_after - before."
+      },
+      "units": {
+        "temperature": "K",
+        "energy": "J",
+        "mass": "kg",
+        "specific_heat": "J/(kg*K)",
+        "latent_heat": "J/kg",
+        "density": "kg/m^3",
+        "conductivity": "W/(m*K)"
+      },
+      "applicability": [
+        "Lumped state with uniform temperature per body",
+        "Heat addition/removal only; no spatial conduction in SPF core",
+        "Catalog fields with missing values reported as DATA_MISSING; no invented parameters",
+        "Float arithmetic matching source implementation; not a precision claim beyond verified tolerances"
+      ],
+      "not_claimed": [
+        "No thermal conduction/contact heat transfer",
+        "No radiation/combustion/EM Joule heating in SPF core yet",
+        "No liquid/gas transport or pressure work",
+        "No UE runtime integration"
+      ],
+      "evidence_ids": [
+        "SPF-CORE-TESTS",
+        "SPF-CORE-SELFTEST",
+        "SPF-ORACLE-REPORT"
+      ]
+    },
+    "thermal_phase_change": {
+      "subsystem": "Thermodynamics / phase transitions",
+      "status": "CURRENT_CORE_CONTRACT",
+      "provenance": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "source_paths": [
+          "Game/Source/Game/Materials/MaterialProfile.cpp",
+          "Game/Source/Game/Data/MaterialData.cpp"
+        ],
+        "spf_paths": [
+          "Core/src/ThermalMaterial.cpp"
+        ]
+      },
+      "statement": "Phase boundaries are explicit enthalpy segments. On the fusion plateau the source implementation reports Phase=Solid while SolidFraction decreases from 1 to 0; on the boiling plateau it reports Phase=Liquid. The temperature is pinned to T_melt or T_boil on the corresponding plateau. Materials flagged decomposes do not enter Liquid: after the latent plateau they go to Gas under cp_solid. If t_boil<=0 or degenerate (<=t_melt), the boiling segment is omitted with a diagnostic warning.",
+      "applicability": [
+        "Water catalog row verified through fusion plateau, full melting, boiling plateau and vaporization",
+        "Copper catalog row verified through fusion plateau and full melting with t_boil=0 boiling omitted",
+        "Decomposition plateau path follows the source branches but is not independently verified by SPF experiments"
+      ],
+      "boundaries": [
+        "SolidFraction is a fusion-plateau progress fraction, not a general phase-fraction mixture model",
+        "No separate vapor-fraction state is tracked",
+        "No pressure dependence of T_melt/T_boil",
+        "Latent heat values are catalog data; absent t_boil means boiling is not available, not guessed"
+      ],
+      "evidence_ids": [
+        "SPF-CORE-TESTS",
+        "SPF-EXP-WATER-FUSION",
+        "SPF-EXP-WATER-MELT",
+        "SPF-EXP-WATER-BOIL",
+        "SPF-EXP-COPPER-MELT"
+      ]
+    },
+    "material_catalog": {
+      "subsystem": "Matter / material catalog",
+      "status": "CURRENT_IMPLEMENTED_CONTRACT",
+      "statement": "The full committed materials.csv at de595b56 is the single material data source for every SPF interface. Catalog rows are returned with source units, raw values, missing-parameter flags and provenance; absent values are never synthesized.",
+      "source": {
+        "commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "path": "Game/docs/data/materials.csv",
+        "row_count": 5286,
+        "sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69"
+      },
+      "mapping": {
+        "heat_capacity": "specific_heat_solid -> cp_s legacy -> 840 fallback only when missing (all 5286 rows have specific_heat_solid > 0)",
+        "phase_heats": "specific_heat_solid/liquid/gas with legacy cp_s/cp_l/cp_g fallbacks; no row-count pinning in tests",
+        "latent": "latent_fusion/latent_vaporization with legacy lf/lv fallbacks; absent (zero) stays unavailable",
+        "flags": "pipe-delimited flags -> booleans (decomposes, freezable, oxidizes, chars, cracks_frozen, etc.)",
+        "uncertainty": "source catalog has no explicit uncertainty column; SPF reports DATA_MISSING vs DATA_PRESENT and does not invent DATA_UNCERTAIN"
+      },
+      "evidence_ids": [
+        "SPF-CATALOG-INTEGRITY",
+        "SPF-ORACLE-REPORT"
+      ]
+    },
+    "units_and_constants": {
+      "subsystem": "Core / SI units",
+      "status": "CURRENT_CONTRACT",
+      "provenance": {
+        "source_path": "Game/Source/Game/Physics/PhysicalUnits.h",
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "spf_data": "Data/PhysicalConstants/physical_constants.json"
+      },
+      "statement": "UE boundary uses centimetres; internal physics uses SI metres/kg/seconds/J. Linear x100, area/energy/torque x10^4, volume x10^6, impulse/force x100. Constants are physical values, not tunable world rules.",
+      "units_contract": {
+        "length": "m internally, cm at UE boundary",
+        "mass": "kg",
+        "time": "s",
+        "energy": "J",
+        "temperature": "K",
+        "force": "N internally, UE force * cm/100",
+        "impulse": "N*s internally, UE impulse * cm/100"
+      }
+    },
+    "matter_representation": {
+      "subsystem": "Adaptive matter / architecture",
+      "status": "ARCHITECTURE_CONTRACT_NOT_FULLY_IMPLEMENTED",
+      "statement": "Matter exists continuously independent of actor/object/mesh/Chaos body/observer/LOD/simulation. Representations (REST/DORMANT, ACTIVE/INDIVIDUAL, COLLECTIVE, REAGGREGATION) are views over the same material state and must not destroy physically significant properties or interaction consequences.",
+      "implemented_in_spf": [
+        "lumped material state in C++ core/catalog/service layer",
+        "isolated representation mapping / physical residency policy prototype SPF-REP-1 (C++ policy only, no UE/Chaos runtime)"
+      ],
+      "not_implemented_in_spf": [
+        "REST volumes",
+        "active fluid grains",
+        "collective matter dynamics",
+        "fields",
+        "UE representation adapters",
+        "persistence representation transitions"
+      ],
+      "boundaries": [
+        "Approximations must state applicable domain",
+        "Do not claim unimplemented architecture as working capability",
+        "SPF core does not replace Chaos contacts/rigid dynamics/rendering"
+      ]
+    },
+    "sph_pressure": {
+      "subsystem": "Fluids / SPH pressure",
+      "status": "HISTORICAL_RESEARCH_BLOCKED",
+      "provenance": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "source_paths": [
+          "Game/Source/Game/Runes/WaterSphCore.cpp",
+          "Game/Source/Game/Runes/WaterSphCore.h",
+          "Game/docs/SPH-PRESSURE-FORM-1.md",
+          "Game/docs/SPH-PRESSURE-SI-1.md"
+        ]
+      },
+      "confirmed": {
+        "SPH-PRESSURE-FORM-1": "Internal pressure pair-force antisymmetry and angular-momentum conservation confirmed (21 scenarios, commit 0651c6e0 run-20261214-175225 77/77).",
+        "SPH-PRESSURE-SI-1_dimension": "Dimension correction 10^10 instead of 10^2 for the current formula accepted within tested scope only at 93b7b037; gate remains BLOCKED."
+      },
+      "blocked": [
+        "Energetic inconsistency of pressure work (K+Uc drift; no convergence as dt->0)",
+        "Current CFL insufficient",
+        "Variable-resolution anomalies (2 vs 4 cm)",
+        "Three REST regressions: LakeSleepReturnsMass, SphLedgerThawLatticeStep, SphSleepFullPath",
+        "High cost of individual interacting workloads"
+      ],
+      "next_physical_gate": "SPH-PRESSURE-ENERGY-1",
+      "open_gates": [
+        "SPH-RESOLUTION-CONSISTENCY-1",
+        "CFL correction",
+        "REST-REPRESENTATION-1",
+        "AM-03B"
+      ],
+      "production_stepping": "DISABLED",
+      "policy": "Do not include blocked algorithms as available production capability in SPF."
+    },
+    "sph_neighbor": {
+      "subsystem": "Fluids / SPH neighbor search",
+      "status": "HISTORICAL_SCOPED_PASS",
+      "statement": "FNeighborGrid is used by density/pressure and forces with deterministic ordering, H_i=2r_i, W=max(H_i,H_j), 27 cells, no results-changing split; PENDING progress supports bounded repeated search requests.",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/Runes/WaterSphNeighbors.h",
+          "Game/docs/SPH-NEIGHBOR-2.md",
+          "Game/docs/PENDING-PROGRESS-1.md"
+        ],
+        "commits": [
+          "29daac20",
+          "4becca28"
+        ],
+        "runs": [
+          "run-20261214-171656",
+          "run-20261214-172909"
+        ]
+      },
+      "scope_limits": [
+        "Static repeated requests and tested churn only",
+        "No universal frame budget",
+        "Python 158/159 + UE 13/13 in original research, not re-verified in SPF"
+      ],
+      "spf_status": "REFERENCE_ONLY"
+    },
+    "water_rest": {
+      "subsystem": "Fluids / REST water and SPH coupling",
+      "status": "HISTORICAL_SCOPED_PASS",
+      "statement": "REST-THERMAL-1 accepted only for homogeneous single-phase water: sleep transfers heat into homogeneous REST, ordinary wake withdraws actual grain mass; freeze/thaw is an external phase transaction. Known-red REST tests remain at de595b56 per task brief.",
+      "provenance": {
+        "runs": [
+          "run-20261213-163603",
+          "run-20261213-163121"
+        ],
+        "source_paths": [
+          "Game/Source/Game/Runes/WaterSphCore.cpp",
+          "Game/Source/Game/Runes/water-gates.json"
+        ]
+      },
+      "scope_limits": [
+        "Whole-lake Cast residual +4194304 J was observed; no general merge energy or global stepping claim",
+        "LabRuneLake 32 -> 33 grains is a separate diagnostic; global mass passes, no general thaw locality/enthalpy closure claim",
+        "No RHI or throughput claim",
+        "SPH production stepping disabled"
+      ]
+    },
+    "collision_lifecycle_chaos": {
+      "subsystem": "Unreal/Chaos integration / collision lifecycle",
+      "status": "OBSERVED_ENGINE_BEHAVIOR_AND_BLOCKED",
+      "authority": "Unreal/Chaos owns native contacts, collisions, friction, supported rigid dynamics, sleep/wake, physics scene, rendering; SPF owns material state/physics laws/geometry transforms/persistence.",
+      "observed": "In tested TERRAIN-SUPPORT-1 scenarios, removing or replacing the terrain collider auto-wakes a dormant Chaos body (sleepBefore=1 sleepAfter=0 awakeSeen=1). Both swap orders A (remove old then create proxy) and B (create proxy then remove old) produced awakeSeen=1. B additionally showed a transient collision chunk budget 41 > 40.",
+      "scope_of_observation": "UE 5.8 / Chaos terrain collider swap fixture in Sangius Terra, automation run-20261215-205931 and run-20261215-210243; not claimed universal for all Chaos versions or collider mutation methods.",
+      "historical_evidence_ids": [
+        "HIST-TERRAIN-SUPPORT-1",
+        "HIST-LAKE-CONTACT-1A"
+      ],
+      "anti_loop": "No third variation attempted; both failed attempts recorded.",
+      "candidate_solutions_not_accepted_contracts": {
+        "A1": "Keep existing terrain collider identity while physically necessary; publish visual-only geometry separately. Architecturally interesting candidate requiring independent verification; NOT implemented.",
+        "A2": "Temporarily keep Near mesh and collision for physically resident bodies. NOT implemented.",
+        "B": "Controlled restoration of dormant state after collider swap. Must not hide physically significant wake events; NOT implemented."
+      },
+      "related_issue_ids": [
+        "HIST-TERRAIN-SUPPORT-1",
+        "HIST-LAKE-CONTACT-1A"
+      ]
+    },
+    "physical_support_terrain": {
+      "subsystem": "Terrain / physical support residency",
+      "status": "BLOCKED_EXPERIMENTAL",
+      "provenance": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "source_paths": [
+          "Game/Source/Game/Terrain/StTerrainWorld.cpp",
+          "Game/Source/Game/Terrain/StTerrainSupportTests.cpp",
+          "Game/Source/Game/Terrain/terrain-gates.json"
+        ],
+        "base_commit": "7c610885",
+        "work_snapshot": "aa5f2536"
+      },
+      "experiment": {
+        "mechanism": "Hidden UProceduralMeshComponent collision-only proxies derived from real terrain heightfield; canonical Near 17x17 = 289 verts per chunk; swept bounds heuristic velocity*1.0s + 100cm; residency from physical necessity; joint accounting of visual collision and support proxies.",
+        "confirmed_automation_tests": [
+          "ActiveBodyOutsideNear",
+          "WakeWithSupport",
+          "CrossChunkSupport",
+          "MultipleBodies",
+          "SupportRelease",
+          "ReplayAndRegression"
+        ],
+        "open_tests": [
+          "SleepingBodyOutsideNear",
+          "TerrainBudget"
+        ],
+        "measured_draft": {
+          "result": "6/8 support tests pass; 81/81 old terrain tests pass",
+          "maxSupportBuildMs": 1.805,
+          "maxSupportUpdateMs": 0.056,
+          "maxSupportChunks": 4,
+          "maxSupportVerts": 1156,
+          "maxVisualVerts": 41285,
+          "maxObservedCollision": 41,
+          "environment": "automation/NullRHI; not RHI performance evidence"
+        }
+      },
+      "limits_are_project_specific": "40 collision chunks and 45000 visual vertices are TerraLab project limits, not universal SPF physical laws. Track visual vertices, collision vertices, collision representations, physically required support, transient allocations and steady costs separately. Call-boundary limit is not an any-instant limit.",
+      "historical_blocker": "LAKE-CONTACT-TUNNEL-1: high-speed tunneling on guaranteed collision geometry remains unisolated; CCD not proven solution.",
+      "rhi_acceptance": "NOT_PERFORMED for TERRAIN-SUPPORT-1"
+    },
+    "terrain_matter": {
+      "subsystem": "Future volume planet / matter representation",
+      "status": "FUTURE_DESIGN_CONTRACT_NOT_IMPLEMENTED",
+      "statement": "Earth is a material volume, not merely a heightfield surface. Future planet is procedural with volumetric material chunks, geological layers, compositions, underground cavities, local destruction, phase changes and adaptive refinement.",
+      "boundaries": [
+        "Surface mesh is a representation of material boundary",
+        "Collision is a physical representation of necessary boundary/structural support",
+        "Absence of collision is not absence of matter",
+        "Negative Z is not universally empty space; depth is relative to local material structure",
+        "Future gravity direction may differ from global -Z",
+        "Current heightfield terrain limits must not be frozen as fundamental SPF constraints",
+        "Full volume planet is not implemented in SPF-BOOTSTRAP-1"
+      ]
+    },
+    "persistence": {
+      "subsystem": "Persistence / material body state",
+      "status": "HISTORICAL_SCOPED_PASS_NOT_GENERAL",
+      "statement": "AM-02 / WORLD-SAVE-1 accepted only for the copper line in TerraLab: cut, save, restore, CopperSliceRoundTrip. Identity, lineage, atomic state publication, composition/geometry/temperature/enthalpy/charge/motion persistence and restore are architectural goals, not a general SPF capability.",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/World/ZoneSaveGame.cpp",
+          "Game/Source/Game/World/TerraSaveVisual.cpp",
+          "Game/docs/NEXT.md"
+        ],
+        "gate": "AM-02 / WORLD-SAVE-1"
+      },
+      "scope_limits": [
+        "Not verified for arbitrary materials",
+        "Not verified for fluids, fields or volume planet",
+        "Known limitations of save formats remain in source report; no general format in SPF yet"
+      ],
+      "spf_status": "NOT_IMPLEMENTED"
+    },
+    "fields_gravity": {
+      "subsystem": "Fields / gravity, stellar, cosmic, local time",
+      "status": "REFERENCE_ONLY",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/Physics/StellarPhysics.cpp",
+          "Game/Source/Game/Runes/RuneFieldChaos.cpp",
+          "Game/docs/PLANET-PLAN.md",
+          "Game/docs/STELLAR-PHYSICS-INSTRUCTIONS.md"
+        ]
+      },
+      "statement": "Fields are part of physical state and future planet planning (IGravitySource direction, local time, stellar/cosmic). Reference tests exist in Terra; SPF core has no field solver yet.",
+      "historical_evidence_ids": [
+        "HIST-TERRA-GRAVITY",
+        "HIST-TERRA-COSMIC",
+        "HIST-TERRA-THERMAL-CHAIN"
+      ],
+      "spf_status": "NOT_IMPLEMENTED"
+    },
+    "adaptive_matter": {
+      "subsystem": "Adaptive matter / governance / collective matter",
+      "status": "RESEARCH_AND_SCOPED_REFERENCE",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/World/SimLoadGovernor.cpp",
+          "Game/Source/Game/Runes/WaterSphCore.cpp",
+          "Game/docs/SIM-LOAD.md",
+          "Game/docs/SIM-LOAD-ADDENDUM.md",
+          "Game/docs/AM-03A.md",
+          "Game/docs/ADAPTIVE-MATTER-REVIEW-20261213.md"
+        ]
+      },
+      "statement": "Governor, sleep/wake, budgets, spatial indexing, bounded work, PENDING continuation and safe coarsening exist as reference algorithms with scoped historical passes. Collective matter simulation architecture is NOT confirmed production; storing aggregate physical parameters is not collective dynamics.",
+      "confirmed_scoped": [
+        "AM-01 merge pair",
+        "AM-03A safe coarsening admission within LOG-50",
+        "AM-03-ENERGY-1 homogeneous transition only",
+        "PENDING-PROGRESS-1 repeated static requests/churn"
+      ],
+      "not_confirmed": [
+        "Collective matter dynamics production architecture",
+        "AM-03B production SPH stepping (paused/blocked)",
+        "Global frame budget"
+      ],
+      "spf_status": "REFERENCE_ONLY"
+    },
+    "geometry_slice": {
+      "subsystem": "Solids / procedural compounds / SLICE / fracture",
+      "status": "REFERENCE_HISTORICAL_PASS_NOT_PORTED",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/Runes/SliceGeometry.cpp",
+          "Game/Source/Game/Runes/CompoundGeometry.cpp",
+          "Game/Source/Game/Levels/SliceContinuation.cpp",
+          "Game/Source/Game/Runes/SliceRouter.cpp"
+        ],
+        "docs": [
+          "Game/docs/CANON.md",
+          "Game/docs/MASTER-PLAN.md"
+        ]
+      },
+      "confirmed_historical": [
+        "SLICE-1 pure plane-cut math pass run-20261130-204315",
+        "SLICE-2 convex simple collision pass run-20261130-213835",
+        "SLICE-5 nested-convex field integrator + tree cut pass run-20261201-123814",
+        "SLICE-GRAZE-2 cap centroid fix + exact V_kerf remainder pass run-20261202-150555",
+        "TREE-STYLE-GEO compound <=16 parts / crown 6 clusters pass run-20261203-064532",
+        "Owner decision: cut path = SLICE; runtime GC excluded from cut path; GC remains for shatter"
+      ],
+      "invariants": [
+        "Subset never larger than whole: V_A<=V_src, V_B<=V_src (rel 1e-6); violation Error log",
+        "Zero side -> no cap",
+        "Cap sorted around section centroid, not cut point P",
+        "Grazing (min side <0.1% volume): part goes whole to dominant side, kerf 0",
+        "V_kerf exact remainder V_src - V_A - V_B",
+        "Kerf canon: R up -> s down -> less mass loss, more and finer chips; k=clamp(round(L/(2s)),1,8) not to be 'fixed'"
+      ],
+      "spf_status": "NOT_IMPLEMENTED"
+    },
+    "combustion_thermal_contact": {
+      "subsystem": "Materials / contact graph thermal + chemistry",
+      "status": "REFERENCE_HISTORICAL_PASS_NOT_PORTED",
+      "provenance": {
+        "source_paths": [
+          "Game/Source/Game/Materials/ThermalPropagationSubsystem.cpp",
+          "Game/Source/Game/Materials/MaterialContactReactions.cpp",
+          "Game/Source/Game/Physics/MaterialReactions.cpp"
+        ],
+        "docs": [
+          "Game/docs/MATERIALS-CANON.md",
+          "Game/docs/data/SI-delta-table.md",
+          "Game/docs/data/Arrhenius-AEa-table.md"
+        ]
+      },
+      "statement": "Reference implementation extracts Chaos contact manifolds in PreSolve and propagates heat through the contact graph; combustion/oxidation uses Arrhenius Ea with tuned anchors. Historical tests exist (THERMO-2, FI1/FI2, etc.); not adapted to SPF core.",
+      "historical_evidence_ids": [
+        "HIST-THERMO-2",
+        "HIST-FI1-FI2"
+      ],
+      "spf_status": "NOT_IMPLEMENTED"
+    },
+    "verification_statuses": {
+      "subsystem": "SPF / evidence policy",
+      "status": "CURRENT_CONTRACT",
+      "statement": "Status dimensions are independent: DATA_PRESENT/DATA_MISSING/DATA_UNCERTAIN; IMPLEMENTED/NOT_IMPLEMENTED; CORE_VERIFIED/INTEGRATION_VERIFIED/RUNTIME_VERIFIED/NOT_PROVEN; AVAILABLE/BLOCKED/CONDITIONALLY_AVAILABLE.",
+      "rules": [
+        "Material parameters present do not prove algorithm correctness",
+        "Algorithm implemented does not prove integration",
+        "Historical Terra PASS does not transfer to adapted SPF implementation without re-run",
+        "Each confirmation states source commit, configuration, material, representation, process, test name, evidence path and applicability boundaries",
+        "Visual gates require RHI frame + camera aim proof; NullRHI flags are not visual proof"
+      ]
+    },
+    "mcp_security": {
+      "subsystem": "MCP / execution safety",
+      "status": "CURRENT_CONTRACT",
+      "statement": "Initial MCP is primarily read-only; isolated physical experiments inside SPF are allowlisted. No arbitrary shell command or unrestricted file access. No writes to Sangius Terra. No concurrent conflicting UE processes. No credentials in examples.",
+      "implemented_operations": [
+        "catalog search/inspect",
+        "capability/contract/evidence/knowledge queries",
+        "isolated allowlisted C++ thermal experiments",
+        "allowlisted SPF test/benchmark/replay wrappers"
+      ],
+      "not_implemented": [
+        "physics_inspect_matter",
+        "physics_inspect_support live backend",
+        "arbitrary script execution"
+      ]
+    },
+    "external_technology_registry": {
+      "subsystem": "External technology research / selective reuse",
+      "status": "CURRENT_IMPLEMENTED_REGISTRY",
+      "statement": "EXTERNAL-TECH-REGISTRY.json records external physics technologies with source URLs, observed version/commit, license/obligations, relevant algorithm, existing SPF equivalent, proposed adaptation, benefits, integration cost, limitations, verification requirements and status. No external code or commercial data was copied in SPF-EXTERNAL-TECH-1; commercial SDKs are not connected; LGPL/BSD/Apache obligations are recorded pending owner/license review before any reuse.",
+      "registry_path": "EXTERNAL-TECH-REGISTRY.json",
+      "statuses": [
+        "REFERENCE_ONLY",
+        "ALREADY_IMPLEMENTED",
+        "ADAPTATION_CANDIDATE",
+        "REUSE_CANDIDATE",
+        "PROTOTYPED",
+        "VERIFIED",
+        "REJECTED"
+      ],
+      "mcp_tools": [
+        "physics_reference_search",
+        "physics_reference_inspect"
+      ],
+      "documents": [
+        "EXTERNAL-TECH-COMPARISON.md",
+        "SPF-REPRESENTATION-MAPPING.md",
+        "SPF-SOLVER-COUPLING.md",
+        "SPF-PHYSICAL-RESIDENCY.md",
+        "SPF-SPH-REFERENCE-PLAN.md",
+        "SPF-MATERIAL-FUNCTIONS.md",
+        "SPF-ADAPTIVE-INDICATORS.md"
+      ],
+      "evidence_ids": [
+        "SPF-EXTERNAL-TECH-RESEARCH",
+        "SPF-REFERENCE-TOOLS"
+      ]
+    },
+    "representation_mapping_prototype": {
+      "subsystem": "Adaptive matter / representation mapping and physical residency",
+      "status": "ISOLATED_PROTOTYPE_NOT_UE_VERIFIED",
+      "provenance": {
+        "spf_paths": [
+          "Core/include/spf/RepresentationMapping.h",
+          "Core/src/RepresentationMapping.cpp",
+          "Core/tests/test_representation.cpp",
+          "Core/python/spf/representation.py"
+        ],
+        "external_inspiration": [
+          "SOFA multi-model mapping/topology",
+          "AGX Terrain Paging Required/Preload radius",
+          "Noita dirty-volume localization"
+        ],
+        "external_code_copied": false
+      },
+      "statement": "SPF-REP-1 is an independent C++17 policy/controller prototype: stable MatterId + Mechanical/Collision/Visual/Thermal representation slots; visual LOD/focus changes do not swap physical support collider identity; residency regions are Required Physical (tracked bodies), Predictive Physical (velocity * collision prep time + safety margin), Persistent Material (modified cells survive unload), Visual (player/LOD); support allocation obeys hard budget with release-before-create and explicit unsatisfied-required reporting; dirty cells recompute in deterministic sorted order with propagation.",
+      "measured_results": {
+        "scenario_checks": "8/8 PASS",
+        "visual_change_collider_mutations": 0,
+        "peak_support_under_limit": "2 <= 2",
+        "predictive_preloads_created": 1,
+        "predictive_preloads_used": 1,
+        "persistent_hash_stable": true,
+        "dirty_recomputed_first_tick": 9,
+        "dirty_recomputed_second_tick": 0,
+        "benchmark_residency_us_per_tick_synthetic": "tens of us (final evidence ~65 us/tick synthetic) (C++ synthetic, not RHI/FPS)",
+        "benchmark_dirty_us_per_call_synthetic": "~1 us over 20k cells"
+      },
+      "applicability_boundaries": [
+        "Policy/control prototype only; not a physics solver",
+        "Not an Unreal/Chaos adapter; Chaos collider-swap wake remains engine-level risk requiring A1 UE verification",
+        "40 collision chunks / 45000 visual verts are TerraLab project inputs, not universal SPF laws",
+        "No SOFA/AGX code, SDK, or license files used"
+      ],
+      "evidence_ids": [
+        "SPF-REPRESENTATION-PROTOTYPE"
+      ]
+    },
+    "physical_residency_policy": {
+      "subsystem": "Adaptive matter / physical support residency",
+      "status": "PROTOTYPED_POLICY_NOT_UNIVERSAL_CONTRACT",
+      "statement": "Physical residency is not determined only by player distance. Required Physical Region comes from tracked bodies requiring support; Predictive Physical Region uses body velocity and collision preparation time plus safety margin; Persistent Material Region preserves modified cell material state across visual exit; Visual Region is separate and only affects visual representation. Support colliders keep identity/generation while required/predictive; budget enforcement is instant-hard with release-before-create and explicit over-budget reporting.",
+      "not_claimed": [
+        "Universal Chaos collider-swap solution",
+        "Volumetric planet implementation",
+        "Tunneling/CCD fix for LAKE-CONTACT-TUNNEL-1",
+        "Runtime RHI performance claim"
+      ],
+      "evidence_ids": [
+        "SPF-REPRESENTATION-PROTOTYPE",
+        "SPF-EXTERNAL-TECH-RESEARCH"
+      ]
+    },
+    "thermal_bridge": {
+      "subsystem": "Thermodynamics / Unreal runtime bridge and snapshot contract",
+      "status": "CURRENT_CORE_AND_UE_RUNTIME_VERIFIED",
+      "provenance": {
+        "spf_paths": [
+          "Core/include/spf/ThermalSnapshot.h",
+          "Core/src/ThermalSnapshot.cpp",
+          "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Public/SangiusThermalBridge.h",
+          "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Private/SangiusThermalBridge.cpp",
+          "Tools/sync_spf_core_to_ue.py"
+        ],
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+      },
+      "statement": "Single physical authority: canonical thermal formulas in ThermalMaterial.cpp are compiled once in standalone Core and as exact-byte staged copies inside UBT SangiusPhysicsRuntime with SHA-256 fail-on-drift manifest. UE native FSangiusThermalBridge wraps canonical InitializeThermalSession/ApplyThermalEnergy/RestoreThermalSession/ReplayThermalSnapshot. Signed energy input, applied heat, unapplied/rejected heat, residuals and clamp status are explicit; failures are atomic and do not publish partially changed state. SolidFraction is a fusion-progress fraction only; liquid/vapor mixture fractions are NOT_SUPPORTED (not fabricated).",
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J",
+        "specific_heat": "J/(kg*K)",
+        "latent_heat": "J/kg",
+        "enthalpy": "J/kg"
+      },
+      "snapshot_contract": {
+        "schema_version": "1.0",
+        "checksum": "FNV-1a64 over canonical float32-bit string (diagnostic identity, not cryptographic/cross-platform bitwise proof)",
+        "restore": "Parse -> checksum verify -> solver/material revision verify -> canonical enthalpy inversion consistency -> exact state restore",
+        "replay": "Recompute from explicit inputs and compare checksum/state",
+        "continuation": "Atomic signed energy from restored state validated against independent Python oracle"
+      },
+      "applicability": [
+        "Lumped material thermal state only",
+        "UE verification is isolated SangiusPhysicsTest nullrhi commandlet automation; not packaged runtime, not Chaos/SPH/fields",
+        "Blueprint invocation not claimed; native C++ API only"
+      ],
+      "not_claimed": [
+        "Cross-platform bitwise equality",
+        "Cryptographic integrity",
+        "Chaos integration",
+        "Packaged runtime validation",
+        "Automatic physics actuator for SAR",
+        "UI/editor panel"
+      ],
+      "evidence_ids": [
+        "SPF-THERMAL-BRIDGE-PARITY",
+        "SPF-THERMAL-BRIDGE-UE",
+        "SPF-THERMAL-SNAPSHOT-1"
+      ]
+    }
+  }
+}

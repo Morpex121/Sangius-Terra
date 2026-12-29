@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-INTEGRATION-READINESS-1",
+  "note": "Proposed read-only boundary map only; NOT a ratified cross-repo contract; no live Game/UE/SAR/WMS/WGS/ARS/LOD integration performed in Gate C.",
+  "read_only_observation": {
+    "observed_at_gate_c": true,
+    "repositories": {
+      "Game": {"head": "edf378e7f6949f5e3a51b5ea863ffaf34461367d", "branch": "master", "worktree_dirty_observed": ["Saved/Logs/MonolithCalls.jsonl"], "read_only": true},
+      "Game-WGS": {"head": "4da50c0d1ef1611cf7d5e9463a0f1f04c8acaafa", "branch": "terralab/wgs-genesis-foundation-1", "read_only": true},
+      "Game-WMS-01C-R2": {"head": "d46865db81fd4430a82ced03110fbd3233087123", "branch": "terralab/wms-01c-r2", "read_only": true},
+      "Game-AM-SPH-CANDIDATE": {"head": "de40b0c4aa66c237bbd8961d499fc17f162c620d", "branch": "terralab/am-sph-physical-candidate-1", "read_only": true},
+      "Game-ARS-Native": {"head": "b4a310523c372507e0b9da545ebf70b6881b49a0", "branch": "terralab/ars-01-native", "read_only": true},
+      "SangiusAdaptiveRuntime": {"head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24", "branch": "main", "read_only": true},
+      "SPF-UE-Lab": {"head": null, "note": "not a git repository at observed path; untouched/read-only", "read_only": true}
+    },
+    "available_handoffs_checked": {
+      "WGS_integration_handoff": {"path": "C:/Users/Hasee/Desktop/projekt/Game-WGS/Game/docs/WGS-INTEGRATION-READY-1/INTEGRATION_HANDOFF.md", "sha256": "53b256ad7f6453b231e753e085aa3d5140add9f96b4c5baa8e03d62c86c08580", "status": "TEST_ONLY_OFFLINE_CANDIDATE"},
+      "WGS_water_shape_candidate": {"path": "C:/Users/Hasee/Desktop/projekt/Game-WGS/Game/docs/WGS-REFERENCE-REMEDIATION-1/WATER-SHAPE-CONTRACT-CANDIDATE.md", "sha256": "6c0836de07d52685c1a2b84b2a0c157bd2ca5174042d404147aa9b9423a89460", "status": "CANDIDATE_CONTRACT_ONLY_NOT_IMPLEMENTED_NOT_RATIFIED"},
+      "WMS_integration_handoff": {"path": "C:/Users/Hasee/Desktop/projekt/Game-WMS-01C-R2/docs/WMS/WMS-INTEGRATION-READY-1/INTEGRATION_HANDOFF.md", "sha256": "fa6cf52c9ca1c6f922573aa621c250ff34fb28a10bb5ffcfb0d23c72d268fc89", "status": "BLOCKED_PREPARATION_NOT_FOR_MERGE_ACTIVATION"},
+      "AM_SPH_candidate_handoff": {"path": "C:/Users/Hasee/Desktop/projekt/Game-AM-SPH-CANDIDATE/Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/INTEGRATION_HANDOFF.md", "sha256": "1e1d566a19dc7ca9c3e3ca28aae31e8f7b03c7422fec8ebc05b0f87cdaeae94c", "status": "OFFLINE_VERIFIED_PENDING_OWNER_AND_UE_REBASELINE"},
+      "ARS_art_handoff": {"path": "C:/Users/Hasee/Desktop/projekt/Game-ARS-Native/Game/docs/ars/ARS-ART-HANDOFF.md", "sha256": "35b72723e713b6fa125ba65025667e2db6e8f8ba159866c5ca26fb79327906bf", "status": "RECIPE_VALIDATOR_DRAFT_REFERENCE_ONLY"},
+      "SPF_SAR_normative_register": {"path": "Integration/SAR/spf-sar-normative-decision-register-2.json", "sha256": "9d21e15541fe67946af0907387d8eb69398c8cfd64440b6372646da4062132d5", "status": "BLOCKED_OWNER_DECISION"}
+    }
+  },
+  "boundaries": [
+    {
+      "system": "WGS",
+      "title": "World generation materialization -> SPF physical state",
+      "caller": "Integration coordinator / WGS materialization orchestrator (proposed future)",
+      "callee": "SPF public API material/catalog lookup + explicit consumer/session initialization; no runtime call implemented in Gate C",
+      "data_owner": "WGS owns procedural plan/recipe/provenance; SPF owns material catalog/physical properties and supported physical state once materialized; Game/AM owns live body records after creation; WMS owns durable commit/receipt.",
+      "units": "WGS plan uses integer mm coordinates; SPF uses SI m/kg/s (see UNIT-CONTRACT.md); explicit x_cm=x_mm/10.0 or x_m=x_mm/1000 boundary conversion; WGS temperature K and mass kg align with SPF SI; no implicit unit conversion in SPF.",
+      "lifecycle": "plan validation -> WMS authority precheck -> SPF material resolution -> ARS/SAR advisory -> terrain staging -> WMS commit -> provider finalize; WGS generator ownership ends at materialization/commit; later physical history belongs to AM/SPF/WMS.",
+      "error": "WGS reference fail-closed statuses/codes; SPF typed refusals via EmStatus/TxResult; unknown material/ambiguous units -> refusal; no fallback coefficients.",
+      "atomicity": "Pre-commit failures leave WMS state untouched and compensate staged providers; SPF physical mutations use prepare/commit/abort; cross-system coordinator protocol proposed not ratified.",
+      "supported_subset": "Single bounded lab recipe descriptors; initial declarative material_ref with pinned catalog hashes; no water shape physical materialization.",
+      "invalid_or_refused": "Water body shape materialization is BLOCKED_SHAPE_CONTRACT; lossy disc-to-AABB substitution refused; unknown/ambiguous units/properties refused; no production generation.",
+      "dependencies": ["SPF Data/Materials/materials.csv (SHA-256 4d1e1bbb...)", "WGS handoff Gate A-D", "WMS authority precheck"],
+      "blockers": [
+        "WGS water shape/occupancy/temperature/material/energy contract BLOCKED_SHAPE_CONTRACT (AABB-only FWaterVolumeDescriptor; no material id/enthalpy; 293.15 K vs fixture 283 K; candidate NOT_RATIFIED)",
+        "SPF catalog authority resolved? NOT RESOLVED across Game/SPF pins (Game docs/data/materials.csv observed hash cc40118c... vs SPF 4d1e1bbb...)",
+        "WMS contract ratified=false; no durable commit authority in WGS handoff",
+        "No live runtime adapter; runtime integration NOT_RUN"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "system": "WMS",
+      "title": "Durable persistence / eviction / reload of SPF supported physical state",
+      "caller": "WMS durable core (proposed provider interface) / integration coordinator",
+      "callee": "SPF snapshot serialize/parse/restore (spf.state.v1) and public session state; WMS wraps SPF physical snapshot inside its own durable envelope",
+      "data_owner": "WMS owns durable envelope v1.1, canonical JSON, SHA-256, revision/epoch/tx/receipt/HEAD/backup/recovery, identity/lineage/tombstone/dust, namespace/IO, session/lease primitives; SPF owns supported physical state semantics/snapshot and tolerances; coordinator owns cross-system commit protocol (proposed).",
+      "units": "SPF physical state is SI; WMS provider map declares domain units per provider (copper provider cm/J/s/K in Game legacy map); conversion explicitly defined by provider adapter, not inside SPF snapshot.",
+      "lifecycle": "Session acquire -> capture/validate/stage -> WMS commit/receipt -> publish; eviction/reload; cold restore stages provider state then publishes; single active authority per canonical (root,world_id,zone_id) across processes/UWorld/PIE/travel (proposed).",
+      "error": "Typed WMS refusal/IO errors; SPF snapshot refusal leaves session state unchanged; corrupt/missing snapshot must not fall back to legacy generator or zero state; Forget requires explicit owner domain-Forget transaction.",
+      "atomicity": "WMS commit/backup/recovery owns durable atomicity; SPF restore is atomic on failure (state unchanged); no silent auto-rollback to older backup over newer durable revision.",
+      "supported_subset": "In-memory SPF physical snapshot spf.state.v1 <=65536 bytes for coupled/RLC/magnetic/constant-C conduction transactions; WMS durable envelope/provider for copper opt-in only in WMS-01C-R2 handoff (not active).",
+      "invalid_or_refused": "Unknown schema/migration, corrupt/truncated/oversized snapshot refused; post-eviction/post-restart replay not recognized by SPF (caller/WMS must own durable idempotency); water/SPH/REST/ice providers out of WMS v1 scope; SPF doesn't implement durable store.",
+      "dependencies": ["WMS-01C-R2 accepted R2 core pin 89026028...", "SPF snapshot contract", "Game/Source/Game/WMS/WmsCopperRuntime.* (read-only observed)"],
+      "blockers": [
+        "WMS handoff status BLOCKED preparation do not merge/activate; blockers B1 stale token/HandoffPending/lease, C1 session runtime proof/corrupt-HEAD side-effect, D1 writer inventory/per-zone admission/Chaos quiescence, D2 managed close/teardown, E1 worker async lifetime/telemetry, F crash barriers/helper provenance, PROV-1 CRLF mismatch",
+        "WMS-01C-R2 independent review verdict WMS_INTEGRATION_READY_BLOCKED_REVIEW (candidate c96827ec...); real UE/UBT/runtime/crash tests NOT_RUN (no owner slot)",
+        "WMS contract ratified=false; water/SPH/REST/ice and other providers not supported"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "system": "AM/SPH",
+      "title": "Adaptive Matter / SPH physical state boundary",
+      "caller": "Game/AM owner (future isolated adapter); SPF consumer for material/thermal only where explicitly scoped",
+      "callee": "SPF stateless kernels/public facade for supported thermal/SPF models; no SPH stepping delegated to SPF production",
+      "data_owner": "AM/Game owns live adaptive matter/body state and AM-03 energy slice; SPF owns catalog/physical laws/contracts for supported SPF models only; Chaos owns rigid body contacts/dynamics; SPH candidate remains standalone research, not production.",
+      "units": "AM-SPH candidate SI m/kg/s/m/s/Pa/J for reference; Game legacy storage cm/float; SPF SI; explicit boundary conversion and float-safe tolerances required (proposal only).",
+      "lifecycle": "AM mixed-resolution evaluation must be atomic: any interacting mixed pair returns MIXED_RESOLUTION_UNSUPPORTED before publishing density/force/state; SPF models operate on explicit homogeneous supported models only.",
+      "error": "AM candidate typed CFL/post-check/mixed-resolution refusals; SPF typed EmStatus/TxResult; no silent state publication on refusal.",
+      "atomicity": "AM candidate substep rollback on mixed resolution/CFL failure; SPF transaction prepare/commit/abort; cross-owner transaction coordinator proposed only.",
+      "supported_subset": "SPF supported standalone models and homogeneous convex matter-separation reference; AM-SPH candidate C1/C2 offline reference only; no production SPH stepping.",
+      "invalid_or_refused": "MIXED_RESOLUTION_UNSUPPORTED; PRODUCTION_SPH_STEPPING=OFF; physical cutting law NOT_MODELED; general mesh EXPERIMENTAL; heterogeneous/SPH transfer refused; cut magnetic/electrical state transfer refused.",
+      "dependencies": ["AM-SPH candidate handoff (read-only observed)", "SPF MatterSeparation core/public API", "SPF catalog"],
+      "blockers": [
+        "AM-SPH candidate status OFFLINE_VERIFIED_PENDING_OWNER_AND_UE_REBASELINE; UE/UBT/RHI NOT_RUN (LEASE_BLOCKED)",
+        "Production SPH stepping OFF; known-red REST/water/terrain blockers preserved (see AGENTS.md/SPF status)",
+        "Material catalog migration SPF target pin and water provider/quiescence contract owner ratification required",
+        "Mixed resolution unsupported; no production integration"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "system": "Chaos/Unreal",
+      "title": "Rigid body authority, contacts, sleep/wake and exact inertia handoff",
+      "caller": "UE isolated adapter (proposed stage; requires owner slot); SPF does not drive Chaos directly",
+      "callee": "Chaos/UE owns rigid body dynamics/contacts/collision/rendering/native sleep-wake; SPF owns material/physical state/contracts/geometry transforms; adapter converts SI<->UE and publishes/reads state through explicit APIs.",
+      "data_owner": "Unreal/Chaos authoritative for contacts/rigid-body dynamics/rendering/sleep-wake and published body transform; SPF authoritative for supported physical/material state; one mass/energy source per body; no second motion solver.",
+      "units": "SPF SI: m, kg, s, N, kg*m^2, J, K, rad; UE/Chaos cm-based: length cm=m*100; velocity cm/s=m/s*100; acceleration cm/s^2=m/s^2*100; force N=kg*m/s^2 -> kg*cm/s^2 numeric *100; torque N*m -> kg*cm^2/s^2 numeric *10000; inertia kg*m^2 -> kg*cm^2 numeric *10000; energy/power J/W -> UE mass*cm^2 units *10000; mass kg same; temperature K same; angles SPF rad -> adapter must explicitly convert/verify UE convention (no implicit assumption).",
+      "lifecycle": "Isolated adapter stage: convert units/frame/principal axes, set body mass/COM/inertia via public Chaos API when available, read back full tensor/mass/COM/transform via UE oracle, compare SPF vs UE within declared tolerances; on mismatch refuse publication and keep feature gate off.",
+      "error": "SPF typed refusals; adapter must map to structured UE diagnostics; collider swap/load race and Chaor wake behavior remain engine-level risks; no silent clamp/fit of inertia.",
+      "atomicity": "No live publication in Gate C; future stage requires prepare/fence/commit with rollback and no double authority; engine sleep/wake remains Chaos-owned.",
+      "supported_subset": "Only explicit stateless/stateful SPF models through public C++ target; legacy UE plugin thermal bridge staging evidence R1 PARTIAL only; no Chaos/SPH/fields/collision adapter in current plugin.",
+      "invalid_or_refused": "Exact inertia tensor handoff not solved; cross-toolchain binary compatibility not promised; packaged/UE runtime NOT_RUN in Gate C; UE R1 PARTIAL_RUNTIME_VERIFIED_SCOPED preserved; UE_CORE_RUNTIME_VERIFIED_SCOPED not awarded; UE_SPEEDUP=NOT_MEASURED.",
+      "dependencies": ["UE 5.8 / Chaos", "UE R1 runtime evidence", "SPF public API/CMake target + consumer conversion/oracle"],
+      "blockers": [
+        "CHAOS_INERTIA_MISMATCH_SOLVED=NOT_CLAIMED_DOCUMENTED_CONTRACT_ONLY: exact full inertia tensor setter unavailable in tested UE 5.8; readback mismatch recorded (no fitting); requires isolated UE oracle for principal axes/frame/units/COM/mass",
+        "Owner slot required for UE build/PIE/RHI/packaged acceptance; no UE/UBT/editor/GPU-heavy execution in Gate C",
+        "Collider mutation wake behavior known engine-level risk (Chaos README)"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "system": "ARS/LOD",
+      "title": "Presentation/representation/LOD advisory integration",
+      "caller": "ARS/LOD presentation and representation policy (proposed future)",
+      "callee": "SPF representation policy prototype FRepresentationController and/or read-only SPF state snapshots; ARS/LOD must not call physical mutation APIs without coordinator authority",
+      "data_owner": "ARS owns visual/representation recipes/LOD presentation; SPF owns physical state/material semantics; SPF FRepresentationController prototype only policy; ARS/LOD must not mutate physical mass/energy/charge/temperature/state revision.",
+      "units": "LOD/display distances in presentation units (cm per ARS/UE handoff); physical quantities remain SPF SI; screen-space/priority heuristics presentation-only.",
+      "lifecycle": "ARS/LOD select representation/LOD and publish visual/collision representation changes; physical state changes only via authorized coordinator/AM/SPF transaction; no distance-only culling of stored physical state or energy.",
+      "error": "ARS handoff fail-closed schema/asset fallback diagnostics; SPF representation policy deterministic budget block results; no hidden physical state mutation.",
+      "atomicity": "Presentation updates transactional within presentation owner; physical state untouched (tested GC_ars_lod_presentation_does_not_mutate_physical_state); no cross-repo commit protocol implemented.",
+      "supported_subset": "SPF FRepresentationController prototype policy (visual/collision/thermal representation presence/LOD, budget); ARS art handoff is RECIPE/VALIDATOR DRAFT reference only; no runtime integration.",
+      "invalid_or_refused": "ARS representation contract not ratified; LOD kind->category contract not found in available handoffs (UNKNOWN/NOT_VERIFIED); no production ARS/LOD integration; no mutation of physical state allowed.",
+      "dependencies": ["SPF RepresentationMapping.h", "ARS art handoff (read-only observed)", "Integration/Unreal README"],
+      "blockers": [
+        "ARS representation recipe/revision contract not ratified (WGS handoff); ARS handoff reference-only draft",
+        "LOD/SIM-LOAD cross-system contract for generated objects not found in available handoffs -> UNKNOWN/NOT_VERIFIED",
+        "No live runtime integration or owner slot"
+      ],
+      "status": "NOT_RUN"
+    },
+    {
+      "system": "SAR",
+      "title": "Advisory budget requests (no actuator, no schema change)",
+      "caller": "Integration coordinator/SPF performance metadata adapter proposal (not implemented live)",
+      "callee": "SAR budget authority (advisory consumption only); SPF returns advisory cost metadata/model/version; no SPF call mutates SAR; no SAR call changes SPF physics.",
+      "data_owner": "SAR owns budgets/queues/schema/implementation; SPF owns physical admissibility and advisory measured cost metadata; integration coordinator owns cross-system commit protocol proposed; no actuator grant.",
+      "units": "SAR budget MB/ms conceptual per v2.1; SPF public advisory metadata uses SI wall milliseconds and process bytes with labels; conversion/reporting advisory only and must keep units explicit.",
+      "lifecycle": "Advisory request/response outside normative SAR v2.1 wire; no v2.2 schema, no new pin/tag, no runtime mutation; SAR may ignore/defer; SPF refuses over-budget/complexity operations according to own contracts.",
+      "error": "SPF typed refusals/deterministic budgets; SAR v2.1 unresolved diagnostics decisions F-02..F-13 remain pending; no fabricated savings/credits; no actuator requests.",
+      "atomicity": "Advisory metadata has no state mutation; SPF physical steps remain atomic; no cross-system commit protocol implemented.",
+      "supported_subset": "Proposed advisory budget metadata in SAR-ADAPTER-PROPOSAL.md/cost-budget.json only; exact SAR 2.1 pin 433341086bc3736dafd903958c085bda9c60a774; SAR_SCHEMA_MATCH=false; SAR_migration=PARTIAL; NEW_SPF_PIN=null; ACTUATOR_GRANT=NONE_IN_THIS_GATE; automatic_actuator=false.",
+      "invalid_or_refused": "Any actuator/schema publication/v2.2/automatic adaptation assumed refused; no SAR runtime integration.",
+      "dependencies": ["Integration/SAR/spf-sar-contract.v2.1.schema.json SHA-256 880c6fa2...", "Integration/SAR/spf-sar-semantic-spec.v2.1.json SHA-256 4421c676...", "Integration/SAR/spf-sar-normative-decision-register-2.json SHA-256 9d21e155..."],
+      "blockers": [
+        "10 unresolved owner decisions: F-02, F-04, F-05, F-06, F-07, F-09, F-10, F-11, F-12, F-13 (register status BLOCKED_OWNER_DECISION; no v2.2 publication)",
+        "No new compatibility pin/tag; NEW_SPF_PIN=null; SAR_SCHEMA_MATCH=false; SAR_migration=PARTIAL",
+        "No actuator grant; no runtime integration"
+      ],
+      "status": "REFUSED"
+    }
+  ]
+}

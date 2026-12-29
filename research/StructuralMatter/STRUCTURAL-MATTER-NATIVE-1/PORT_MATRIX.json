@@ -1,0 +1,145 @@
+{
+  "schema": "structural-matter-native-1.port-matrix.v1",
+  "task": "STRUCTURAL-MATTER-NATIVE-1",
+  "base_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "verdict": "PARTIAL",
+  "environment": {
+    "build": "NOT_RUN",
+    "test_execution": "NOT_RUN",
+    "runtime": "NOT_RUN",
+    "performance": "NOT_MEASURED",
+    "independent_review": "PENDING",
+    "production_acceptance": false
+  },
+  "rows": [
+    {
+      "id": "E1_affine",
+      "rd_criterion": "E1 affine patch: disp<=1e-10, stress<=1e-8, rigid<=1e-12 for NB/LAT/FEM/PD; voxel N/A continuum",
+      "function": "SmsLatticeAffinePatch; SmsFemAffinePatch; SmsPdAffinePatch; SmsSelectModel",
+      "test": "Game.SMS.Native.E1AffinePatch",
+      "status": "IMPLEMENTED_TEST_NOT_RUN"
+    },
+    {
+      "id": "E2_beam",
+      "rd_criterion": "E2 Timoshenko cantilever: finest<=5% NB/LAT/FEM, <=15% PD, finest<coarsest",
+      "function": "SmsLatticeCantilever; SmsFemCantilever; SmsPdCantilever; SmsTimoshenkoCantilever",
+      "test": "Game.SMS.Native.E2Cantilever",
+      "status": "IMPLEMENTED_TEST_NOT_RUN"
+    },
+    {
+      "id": "E3_lattice_source",
+      "rd_criterion": "E3 fixed A_nominal=0.15, through-crack and Gc objectivity; known FAIL preserved",
+      "function": "SmsFractureLattice; SmsCrossingDensityOracle",
+      "test": "Game.SMS.Native.E3FixedNominalGc",
+      "status": "IMPLEMENTED_FAIL_PRESERVED_TEST_NOT_RUN",
+      "note": "LAT work ledger includes work before first break (CHANGED_LEDGER); G_f/A_nominal unchanged"
+    },
+    {
+      "id": "E3_fem_source",
+      "rd_criterion": "E3 FEM crack-band source model V1, limit/snap FAIL preserved, ledger residual",
+      "function": "SmsFemFracture; SmsBuildFemSentMesh",
+      "test": "Game.SMS.Native.E3FixedNominalGc",
+      "status": "IMPLEMENTED_FAIL_PRESERVED_TEST_NOT_RUN"
+    },
+    {
+      "id": "E3_postpeak",
+      "rd_criterion": "E3 post-peak test-only continuation with step control/rollback/zero-tangent detection; not runtime",
+      "function": "SmsFemPostPeakCandidate",
+      "test": "Game.SMS.Native.E3PostPeakCandidateIsolated",
+      "status": "EXPERIMENTAL_UNVERIFIED_BLOCKED_TEST_NOT_RUN"
+    },
+    {
+      "id": "E4_impact",
+      "rd_criterion": "E4 dynamic impact fracture, Yoshida-4, dt refinement, ductile/damped ledger separation",
+      "function": "SmsRunImpact; FSmsNodeBeamSystem",
+      "test": "Game.SMS.Native.E4ImpactFracture",
+      "status": "IMPLEMENTED_TEST_NOT_RUN"
+    },
+    {
+      "id": "E5_fragments_lifecycle",
+      "rd_criterion": "E5 fragments mass/p/L conservation, proxy rebuild, disk collision, static/sleep/wake/impulse",
+      "function": "SmsAggregateFragments; SmsConservationFromEdges; SmsDiskCollision; FSmsLifecycleManager; FSmsFragmentRegistry::TryCommitSplit",
+      "test": "Game.SMS.Native.E5FragmentsLifecycle",
+      "status": "IMPLEMENTED_TEST_NOT_RUN"
+    },
+    {
+      "id": "E6_connectivity",
+      "rd_criterion": "E6 graph+voxel local vs full partition equality; worst case O(component) honest",
+      "function": "SmsComponentsFull; FSmsLocalGraphConnectivity::RemoveEdge; FSmsLocalVoxelConnectivity::Remove",
+      "test": "Game.SMS.Native.E6Connectivity",
+      "status": "IMPLEMENTED_TEST_NOT_RUN"
+    },
+    {
+      "id": "E7_benchmark",
+      "rd_criterion": "E7 cost scaling measured only, no universal speedup claim",
+      "function": "FSmsNodeBeamSystem::Step; FSmsLocalVoxelConnectivity; FSmsLocalGraphConnectivity",
+      "test": "Game.SMS.Native.E7CostBenchmark",
+      "status": "MEASURED_TEST_NOT_RUN"
+    },
+    {
+      "id": "HIGH-01",
+      "rd_criterion": "Canonical raw/LF hash without semantic fallback; byte corruption MISMATCH",
+      "function": "SmsHashWithLfPolicy; SmsCompareHashRecord",
+      "test": "Game.SMS.Native.High01ManifestEol",
+      "status": "IMPLEMENTED_TEST_NOT_RUN"
+    },
+    {
+      "id": "HIGH-02",
+      "rd_criterion": "Nominal A=0.15 fixed for all dx; actual crack geometry separate; no post-fracture overdrive",
+      "function": "SmsFractureLattice; SmsCriteriaE3Series",
+      "test": "Game.SMS.Native.High02NominalGf",
+      "status": "IMPLEMENTED_TEST_NOT_RUN"
+    },
+    {
+      "id": "HIGH-03",
+      "rd_criterion": "Exact crack-band epsc and one-element dissipation integral; legacy factor separated",
+      "function": "SmsExactEpscCrackBand; SmsExactOneElementDissipation",
+      "test": "Game.SMS.Native.High03CrackBandIntegral",
+      "status": "IMPLEMENTED_TEST_NOT_RUN"
+    },
+    {
+      "id": "HIGH-04",
+      "rd_criterion": "W_ext=0 residual normalized by E0; initial-velocity NOT_REACHED classification",
+      "function": "SmsResidualToE0; SmsClassifyVelocityLedger; SmsRunImpact ledger",
+      "test": "Game.SMS.Native.High04VelocityLedger",
+      "status": "PARTIAL_IMPLEMENTED_TEST_NOT_RUN",
+      "note": "full RD-2 30000-step dynamic state-based PD velocity-ledger kernel not ported"
+    },
+    {
+      "id": "HIGH-05",
+      "rd_criterion": "State-based affine FAIL exposed with own virial/local stress and force balance",
+      "function": "SmsRunStateBasedAffineCheck; SmsStateBasedForce",
+      "test": "Game.SMS.Native.High05StateBasedAffine",
+      "status": "IMPLEMENTED_FAIL_PRESERVED_TEST_NOT_RUN"
+    },
+    {
+      "id": "HIGH-06",
+      "rd_criterion": "Independent thermoelastic FEM stress measured, no tautological oracle",
+      "function": "SmsThermoShockC4eFixed",
+      "test": "Game.SMS.Native.High06ThermalOracle",
+      "status": "IMPLEMENTED_MEASURED_TEST_NOT_RUN"
+    },
+    {
+      "id": "HIGH-07",
+      "rd_criterion": "Independent undirected lattice crossing enumeration over shifts/angles",
+      "function": "SmsCrossingDensityOracle; SmsAnalyticCrossingNc",
+      "test": "Game.SMS.Native.High07LatticeOracle",
+      "status": "IMPLEMENTED_TEST_NOT_RUN"
+    },
+    {
+      "id": "MUTATIONS",
+      "rd_criterion": "Negative mutation paths on frozen criteria without corrupting production",
+      "function": "SmsCriteriaAffine; SmsCriteriaE2; SmsCriteriaE3Series; SmsCriteriaE4Baseline",
+      "test": "negative asserts inside E3/E4/E5/High01 tests",
+      "status": "PARTIAL_IMPLEMENTED_TEST_NOT_RUN",
+      "note": "criteria/copy mutations and EOL/collision/crack-band negatives; full isolated code-mutation harness not built in C++"
+    },
+    {
+      "id": "ADAPTATION_HYBRID",
+      "rd_criterion": "RD adaptation/hybrid/phase-field scope",
+      "function": "NONE",
+      "test": "NONE",
+      "status": "NOT_IN_SCOPE_NOT_PORTED"
+    }
+  ]
+}

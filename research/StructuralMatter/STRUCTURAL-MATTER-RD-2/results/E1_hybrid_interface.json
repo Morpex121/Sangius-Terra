@@ -1,0 +1,67 @@
+{
+ "id": "E1_hybrid_interface",
+ "status": "PASS",
+ "measured": {
+  "static": {
+   "energy_hybrid": 0.00012499999999999827,
+   "energy_analytic": 0.00012500000000000003,
+   "total_mass": 0.30000000000000004,
+   "mass_exact": 0.3,
+   "interface_mass": 0.0075,
+   "interface_u_hybrid": 5e-06,
+   "interface_u_fine_oracle": 4.999999999999992e-06,
+   "force_uniform_rel_err": null
+  },
+  "unload_reload": {
+   "residual_norm_after_unload": 0.0,
+   "reload_energy_rel_diff": 0.0,
+   "stiffness_equals": 0.0
+  },
+  "wave": {
+   "hybrid": {
+    "N": 46,
+    "dof": 46,
+    "dt": 5.773502691896258e-07,
+    "steps": 226,
+    "T_fraction": 0.9840530811750205,
+    "R_fraction": 0.015952132364149985,
+    "energy_drift_rel": 5.213539170547729e-06,
+    "momentum_abs_change": 2.879234394306818e-17
+   },
+   "fine_pd_oracle": {
+    "N": 61,
+    "dof": 61,
+    "dt": 5.773502691896258e-07,
+    "steps": 226,
+    "T_fraction": 0.9979453567916017,
+    "R_fraction": 0.0020570311132731126,
+    "energy_drift_rel": 2.387904874816933e-06,
+    "momentum_abs_change": 6.527854225593134e-16
+   },
+   "T_diff_abs": 0.013892275616581129,
+   "hybrid_wall_ms": {
+    "p50": 6.0304999351501465,
+    "p95": 6.299009965732694,
+    "repeat": 7,
+    "fine_wall_ms": 2.7691000141203403
+   },
+   "cost_phys_per_wall": 0.021636872935909702
+  },
+  "H_over_2_m": 0.04,
+  "h_p_m": 0.02,
+  "node_count_check": 46,
+  "mass_per_length": 0.25
+ },
+ "tolerance": {
+  "mass_rel": 1e-12,
+  "static_energy_rel": 1e-09,
+  "interface_u_rel": 1e-06,
+  "energy_drift": 0.0001,
+  "momentum_change": 1e-09,
+  "T_diff": 0.05,
+  "R": 0.05
+ },
+ "oracle": "shared interface node mass=0.5*rho*A*h_f+0.5*rho*A*h_p; two-way internal force; fine-only oracle",
+ "params": {},
+ "evidence": ""
+}

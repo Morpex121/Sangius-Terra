@@ -1,0 +1,63 @@
+{
+  "status": "pass",
+  "gates": {
+    "CR1": "pass",
+    "CR2": "pass",
+    "CR3": "pass",
+    "CR4": "pass"
+  },
+  "evidence": [
+    {
+      "gate": "CR1",
+      "test": "Game.Creature.DefinitionValid",
+      "result": "pass",
+      "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261116-151157.log",
+      "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261116-151157/index.json",
+      "reason": "GameEditor build succeeded and the exact test passed with errors=0 and warnings=0. Canonical definitions contain all eleven section 2-5 creature IDs with no empty CreatureId."
+    },
+    {
+      "gate": "CR2",
+      "test": "Game.Creature.DropChance",
+      "result": "pass",
+      "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261116-234500.log",
+      "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261116-234500/index.json",
+      "reason": "RESULT=0 TESTS_OK total=2. Success with errors=0 warnings=1270 in the main repository after porting the confirmed unity qualifications and the DispatchBeginPlay lifecycle fix from isolated CS2-work. Warnings are world-context cleanup messages."
+    },
+    {
+      "gate": "CR2",
+      "test": "Game.Creature.DropBlockedByConstraint",
+      "result": "pass",
+      "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261116-234500.log",
+      "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261116-234500/index.json",
+      "reason": "RESULT=0 TESTS_OK total=2. Success with errors=0 warnings=14. Both raw fallback and full authorized drop paths passed without weakening assertions. Warnings are world-context cleanup messages."
+    },
+    {
+      "gate": "CR3",
+      "test": "Game.Creature.EcologicalSalt",
+      "result": "failed",
+      "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261117-092029.log",
+      "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261117-092029/index.json",
+      "build_log": "C:/Temp/ue-runs/build-20261117-092029.log",
+      "reason": "First attempt RESULT=1 before tests on foreign StellarPhysics unity macro leakage (C:/Temp/ue-runs/build-20261117-091649.log). After BUILD-FIX-1 restored the leaked macros, GameEditor build succeeded, but the exact test returned RESULT=12 TEST_FAILED errors=1: Soil outside 20 m is untouched expected Soil, actual SaltPanSoil. CR3 remains open; no third attempt under ANTI-LOOP."
+    },
+    {
+      "gate": "CR3",
+      "test": "Game.Creature.EcologicalSalt",
+      "result": "pass",
+      "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261119-145214.log",
+      "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261119-145214/index.json",
+      "build_log": "C:/Temp/ue-runs/build-20261119-145214.log",
+      "reason": "CLOSED 2026-11-19: RESULT=0 TESTS_OK total=1, Success errors=0. Root cause (proven in UE 5.8 source by delegated coder): the TEST HARNESS spawned rootless AActor (only non-scene UMaterialStateComponent/UHealthComponent); UE discards the spawn transform without a native scene-root (Actor.cpp:4305-4325) and GetActorLocation() returns ZeroVector (Actor.h:4463-4466), so OutsideSoil at 3000 uu collapsed to the corpse location and passed the radius filter. Production radius logic was mathematically correct (DistSquared > Square(2000), strict >, single application). Fix: AnchorActorLocation helper in EcologicalSaltTests.cpp gives actors a registered USceneComponent root and restores the location; asserts byte-identical, production unchanged. CR4 unblocked."
+    },
+    {
+      "gate": "CR4",
+      "test": "Game.Creature.DevourerFight+Game.Creature.ScorpionPatrol+Game.Creature.YearnerAnchor",
+      "result": "pass",
+      "log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261119-161353.log",
+      "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261119-161353/index.json",
+      "build_log": "C:/Temp/ue-runs/build-20261119-161353.log",
+      "reason": "CLOSED 2026-11-19: RESULT=0 TESTS_OK total=10 (3 CR4 fights + 3 CS3 presentation + 4 Creature regression), all Success errors=0. Delegated coder implemented CreatureBehaviorComponent base + UCreatureCombatLibrary, Devourer (stationary life-drain 600uu, self-heal, elemental Resistance routing, death salts soil via CR3 integration), Scorpion (waypoint patrol 300uu/s, detection 800uu no omniscience, bone-shard projectile 1500uu/s 20dmg, tail 150uu 15dmg + Curse.WhisperingBones 10s), Yearner (bUnkillable, leash 500uu drift, will-loss aura 800uu timed 5s, anchor death -> fade 180s default -> peace, killer 30s will-loss penalty). Native gameplay tags registered from C++ (CreatureGameplayTags). Canonical data for the three added to CreatureData.cpp (CR1-3 invariants preserved). Main session fixed fixture time-stepping: ++GFrameCounter per World->Tick (TickTaskManager.cpp:624 / TimerManager.h:466 frame guards) and small dt steps (World->Tick clamps large deltas delivered to tick functions: 1.0s call decremented 0.4s). Asserts unchanged. FOLLOWUP: numeric resonance penalty awaits public drain API on UResonanceComponent (DEPENDENCY flagged); combat numbers are EditAnywhere balance defaults (bestiary gives mechanics, not numbers - CANON_AMBIGUITY flagged)."
+    }
+  ],
+  "reason": "ALL CREATURE GATES CLOSED 2026-11-19: CR1 definitions, CR2 drops, CR3 ecology (harness root fix), CR4 three monster fights (run-20261119-161353, 10/10 with CS3+regression). Followups: bestiary completeness to 15 (CR1 covers 11 canonical + 3 CR4 = 14; verify against CANON §9), public UResonanceComponent drain API for numeric will-loss penalties, combat-number balance pass (CANON_AMBIGUITY)."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1",
+  "open_blockers": [
+    {"id": "OB-01", "severity": "fail", "where": "raw/S06.json analytic_far_field_within_budget", "text": "Monopole far-field patch at r>=4*R_box gives p95=2.39% > frozen 1% threshold. Not weakened. Next candidate: quadrupole patch (analytic, same error budget) to be specified in a new SPEC revision.", "owner": "next session"},
+    {"id": "OB-02", "severity": "fail", "where": "raw/S06.json tree_scaling_growth_slope_lt", "text": "Python wall-clock tree scaling slope 1.53 > frozen 1.5 threshold. Operation counts show O(N log N) node visits; overhead is Python tree construction/traversal. Not weakened; C++/AVX2 measurement required (BUILD/TEST_CPP NOT_RUN).", "owner": "next session"},
+    {"id": "OB-03", "severity": "open", "where": "S12/nonconvex", "text": "Arbitrary nonconvex 3D volume cut/reconnect geometry is OPEN; only region graph transactions verified.", "owner": "later"},
+    {"id": "OB-04", "severity": "open", "where": "production billing", "text": "E3 mesh objectivity / fracture energy FAIL and HIGH-04 dynamic PD ledger remain OPEN per task; SMS tidal load mapping is PROPOSED only, not implemented/tested on production.", "owner": "owner/SMS"},
+    {"id": "OB-05", "severity": "open", "where": "Water/SPH", "text": "SPH stepping OFF; DFSPH preferred candidate; mixed resolution/hydrostatic FAIL. Water/SPH gravity coupling not implemented; S09 boundary is not SPH.", "owner": "Water branch"},
+    {"id": "OB-06", "severity": "open", "where": "persistence", "text": "Production save/load (ZoneState/ZoneSaveGame/WMS) does not persist gravity fields, TimeRate domains, wells or CustomTimeDilation; migration contract designed only, not implemented.", "owner": "Codex integration"},
+    {"id": "OB-07", "severity": "unverified", "where": "GATE B", "text": "GADGET-4 and Einstein Toolkit official repos/licenses UNVERIFIED; SpECTRE/AMReX file-level licenses not verified (API NOASSERTION/Other). No external code imported.", "owner": "future audit"},
+    {"id": "OB-08", "severity": "unverified", "where": "C++/HLSL", "text": "src/cpp and src/hlsl were never compiled; golden tests were not executed; GPU design not measured. BUILD=NOT_RUN, TEST_EXECUTION_CPP=NOT_RUN, GPU_NOT_MEASURED.", "owner": "Codex CI"},
+    {"id": "OB-09", "severity": "proposed", "where": "EM", "text": "EM coupling interface (frame, local time, charge/current flux, boundary exchange) is PROPOSED only; EM branch is read-only at base SHA 7abb51be.", "owner": "EM + Codex"},
+    {"id": "OB-10", "severity": "scope", "where": "S09", "text": "S09 scenario generated only 2 deferred items (no overflow in that scenario); bounded-backlog overflow/coalescing stress is covered in S06 (200 events, cap 64), not duplicated in S09.", "owner": "note"},
+    {"id": "OB-11", "severity": "open", "where": "context packages", "text": "SAR package and Cross-System Coupling not found (UNKNOWN); not modified or awaited. WMS timestamps and WGS regions are not present in production base; not ratified.", "owner": "orchestrator"},
+    {"id": "OB-12", "severity": "process", "where": "review", "text": "No fresh independent review performed; INDEPENDENT_REVIEW_PENDING. PRODUCTION_ACCEPTANCE=false.", "owner": "Qwen/owner"}
+  ]
+}

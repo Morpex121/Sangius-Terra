@@ -1,0 +1,81 @@
+{
+  "schema_version": "2.1",
+  "contract_version": "SPF-SAR-2.1",
+  "message_type": "CAPACITY_SHRINK",
+  "message_id": "msg_shrink_1",
+  "created_at_ms": 200,
+  "owner": {
+    "owner_id": "sar_budget_authority",
+    "owner_role": "SAR"
+  },
+  "authority": {
+    "physical_authority": "SPF",
+    "budget_authority": "SAR",
+    "authority_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false
+  },
+  "validity_epoch": {
+    "epoch": "epoch-2026-12-16-v21",
+    "generation": 3,
+    "state_revision": 7,
+    "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+    "model_revision": "spf-model-0.1.0",
+    "solver_revision": "spf-core-0.1.0",
+    "representation_revision": "physical-residency-1",
+    "capability_revision": "core-capabilities-1.0"
+  },
+  "locality": {
+    "scope": "REGION",
+    "world_id": "sangius_terra",
+    "region_id": "region_test",
+    "coordinate_system": "SPF_WORLD",
+    "coordinate_system_version": "v1",
+    "representation_ids": [
+      "physical_support",
+      "thermal",
+      "visual"
+    ],
+    "count": 1,
+    "ids": [
+      "cell_0001"
+    ]
+  },
+  "version_negotiation": {
+    "supported_versions": [
+      "2.1"
+    ],
+    "minimum_required_version": "2.1",
+    "unsupported_version_behavior": "REJECT_EXPLICIT",
+    "silent_downgrade_allowed": false
+  },
+  "notice_id": "shrink_1",
+  "new_cap": [
+    {
+      "kind": "MEMORY",
+      "unit": "MB",
+      "status": "SYNTHETIC_ESTIMATE",
+      "value": 5600.0,
+      "confidence": 0.9,
+      "sample_age_s": null,
+      "environment": "STANDALONE",
+      "measurement_source": "synthetic_model"
+    }
+  ],
+  "current_committed": [
+    {
+      "kind": "MEMORY",
+      "unit": "MB",
+      "status": "MEASURED_STANDALONE",
+      "value": 5800.0,
+      "confidence": 0.95,
+      "sample_age_s": 0.1,
+      "environment": "STANDALONE",
+      "measurement_source": "authoritative_provider_sample"
+    }
+  ],
+  "forced_deallocation_allowed": false,
+  "new_allocations_allowed_when_overcommitted": true,
+  "overcommitted_behavior": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+  "capacity_domain": "SAR_BUDGET",
+  "physical_caps_modified": false
+}

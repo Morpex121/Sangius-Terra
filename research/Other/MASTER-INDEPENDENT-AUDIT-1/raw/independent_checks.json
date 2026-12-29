@@ -1,0 +1,563 @@
+{
+  "R01_crack_band": {
+    "candidate_rows": [
+      {
+        "W_ext_equals_reported": true,
+        "all_other_energy_buckets_zero": true,
+        "h_m": 0.03,
+        "independent_closed_form_Jm2": 120.0,
+        "numerical_residual_identically_zero": true,
+        "rel_err": 8.127218045217433e-08,
+        "reported_Jm2": 120.00000975266165,
+        "row_verdict": "PASS"
+      },
+      {
+        "W_ext_equals_reported": true,
+        "all_other_energy_buckets_zero": true,
+        "h_m": 0.015,
+        "independent_closed_form_Jm2": 120.0,
+        "numerical_residual_identically_zero": true,
+        "rel_err": 8.127218045217433e-08,
+        "reported_Jm2": 120.00000975266165,
+        "row_verdict": "PASS"
+      },
+      {
+        "W_ext_equals_reported": true,
+        "all_other_energy_buckets_zero": true,
+        "h_m": 0.0075,
+        "independent_closed_form_Jm2": 120.0,
+        "numerical_residual_identically_zero": true,
+        "rel_err": 8.127218080744569e-08,
+        "reported_Jm2": 120.0000097526617,
+        "row_verdict": "PASS"
+      }
+    ],
+    "ledger_is_circular": true,
+    "mutation_argument_ignored": true,
+    "original_E3": {
+      "A_nominal_m2": 0.15,
+      "E_Pa": 30000000000.0,
+      "Gc_J_m2": 300000.0,
+      "lattice_Gf_over_Gc": [
+        0.6834401590229289,
+        0.7670597718746816,
+        0.8123498009019539
+      ],
+      "lattice_dx_m": [
+        0.04,
+        0.025,
+        0.02
+      ],
+      "lattice_through_crack": [
+        false,
+        false,
+        false
+      ],
+      "lattice_verdict_status": "FAIL",
+      "sigma0_Pa": 30000000.0
+    },
+    "parameter_delta": {
+      "Gf_ratio_original_over_new": 2500.0,
+      "mesh_changed": true,
+      "model_law_changed": "1D exponential softening integral vs original lattice/FEM crack-band simulation",
+      "strength_ratio_original_over_new": 10.0
+    },
+    "partial_crack": {
+      "derivation": "code sets area = A_nom * 0.5, not geometry",
+      "derived_from_geometry": false,
+      "raw_ligament": 0.075,
+      "through_crack": false,
+      "verdict": "FAIL_NO_THROUGH_CRACK"
+    },
+    "raw_mutation_results": {
+      "fixed_epsf_mesh": {
+        "killed": false
+      },
+      "overdrive_in_Gf": {
+        "killed": false
+      }
+    },
+    "remediation_model": {
+      "A_nom_m2": 0.15,
+      "E_Pa": 30000000000.0,
+      "Gf_Jm2": 120.0,
+      "ft_Pa": 3000000.0,
+      "h_m": [
+        0.03,
+        0.015,
+        0.0075
+      ]
+    },
+    "verdict": {
+      "analytic_coupon_within_own_model": "PASS (exact exponential integral; numeric err ~1e-8 rel)",
+      "ledger_oracle": "CIRCULAR (W_ext:=reported; residual:=reported-fracture=0)",
+      "mutation_harness": "BROKEN (0/2 killed; argument ignored; ignored by pass aggregator)",
+      "original_E3_E06_closure": "FAIL_NOT_CLOSED (parameters, mesh, law and geometry changed)",
+      "partial_crack": "FAIL_NO_THROUGH_CRACK_RETAINED"
+    }
+  },
+  "R02_pd_high04_07": {
+    "all_rows_own_verdict_FAIL": true,
+    "baseline": {
+      "bonds_broken": 21,
+      "dt_s": 0.0002,
+      "own_verdict": "FAIL",
+      "residual_over_KE_start": 0.015638965442159765
+    },
+    "high05_06_07_source_audit": {
+      "HIGH05": "tautology: computes f=F*v and checks F*b-F*a == f using same F; no PD force/virial; affine field substituted directly",
+      "HIGH06": "tautology: sigma_num=-E*alpha*dT compared to sigma_oracle=-200e9*12e-6*50, identical formula",
+      "HIGH07": "tautology: omega_analytic=2*sqrt(k/m)*sin(qdx/2) vs omega_numeric=sqrt(4k/m*sin^2(qdx/2)), algebraically identical",
+      "original_native_HIGH04": "NOT_REACHED broken=0; full RD-2 dynamic PD velocity-ledger kernel NOT ported",
+      "original_native_HIGH05": "SmsStateBasedPD FAIL ~14.7% preserved (native PORT_MATRIX)",
+      "present_in_raw_evidence": false
+    },
+    "independent_energy_closure": [
+      {
+        "angular_momentum_drift": 1.3877787807814457e-17,
+        "dt_s": 2e-05,
+        "indep_residual_J": -0.0001467657482143725,
+        "momentum_drift": -2.7755575615628914e-17,
+        "raw_residual_J": -0.0001467657482143725
+      },
+      {
+        "angular_momentum_drift": 1.5265566588595902e-16,
+        "dt_s": 1e-05,
+        "indep_residual_J": -3.465692980353374e-05,
+        "momentum_drift": -3.885780586188048e-16,
+        "raw_residual_J": -3.465692980353374e-05
+      },
+      {
+        "angular_momentum_drift": -5.689893001203927e-16,
+        "dt_s": 5e-06,
+        "indep_residual_J": -8.446260078232015e-06,
+        "momentum_drift": 1.4155343563970746e-15,
+        "raw_residual_J": -8.446260078232015e-06
+      }
+    ],
+    "independent_initial_state": {
+      "KE_start_oracle": 1.7156250000000002,
+      "KE_start_raw": 1.7156250000000002,
+      "L_definition": "L = -0.4*p_x (line y=0.4, purely 1D motion); not a 2D/3D angular momentum solve",
+      "L_start_is_fake_offset": true,
+      "p_start_oracle": 0.19999999999999998,
+      "p_start_raw": 0.19999999999999998
+    },
+    "raw_after_keys": "list of 3 rows (no high05/high06/high07/oracle keys in raw)",
+    "raw_rows": [
+      {
+        "abs_resid_over_KE_start": 8.554651990637375e-05,
+        "bonds_broken": 23,
+        "damage_frac": 0.5897435897435898,
+        "dt_s": 2e-05,
+        "own_verdict": "FAIL",
+        "residual_J": -0.0001467657482143725,
+        "steps": 5000,
+        "time_s": 0.1
+      },
+      {
+        "abs_resid_over_KE_start": 2.020076054122185e-05,
+        "bonds_broken": 23,
+        "damage_frac": 0.5897435897435898,
+        "dt_s": 1e-05,
+        "own_verdict": "FAIL",
+        "residual_J": -3.465692980353374e-05,
+        "steps": 10000,
+        "time_s": 0.1
+      },
+      {
+        "abs_resid_over_KE_start": 4.9231388434139246e-06,
+        "bonds_broken": 23,
+        "damage_frac": 0.5897435897435898,
+        "dt_s": 5e-06,
+        "own_verdict": "FAIL",
+        "residual_J": -8.446260078232015e-06,
+        "steps": 20000,
+        "time_s": 0.1
+      }
+    ],
+    "verdict": {
+      "HIGH05_06_07": "NOT_INDEPENDENT_ORACLES; no raw evidence; not accepted",
+      "dt_refinement": "23/39 bonds and damage identical; residual decreases 1.47e-4 -> 3.47e-5 -> 8.45e-6 J; all own verdicts FAIL",
+      "fixture": "1D velocity-Verlet linear bond chain (invented params), not a port/rebuild of original HIGH04 state-based PD",
+      "native_HIGH04_ledger": "OPEN (not compiled/not ported)"
+    }
+  },
+  "R03_water": {
+    "confounded_change": {
+      "baseline": "with_boundary=False, shepard=False",
+      "candidate": "with_boundary=True, shepard=True",
+      "sole active change": "adding 3 boundary particles; shepard normalization identical to m*sum(ws)",
+      "two_variables_changed": true
+    },
+    "error_path_checks_are_tautological": {
+      "candidate_S1_full_dfsp_still_not_proven": "literal True lib:381",
+      "coincident_particles_safe": "kernel_grad returns 0.0 at r<1e-12 literal lib:367-371",
+      "invalid_dt_rejected": "not (0.0 > 0.0) trivial lib:365",
+      "no_hidden_clamp_or_damping_in_candidate": "literal True lib:375",
+      "non_finite_rejected": "not isfinite(nan) trivial lib:364",
+      "stale_epoch_rejected": "literal True in lib:363"
+    },
+    "kernel_variants": {
+      "boundary_no_shepard": {
+        "deficiency": 0.08256880733944945,
+        "interior_rho": 1000.0000000000001,
+        "surface_rho": 917.4311926605506
+      },
+      "boundary_shepard_candidate_reported": {
+        "deficiency": 0.08256880733944945,
+        "interior_rho": 1000.0,
+        "surface_rho": 917.4311926605506
+      },
+      "no_boundary_no_shepard_baseline_reported": {
+        "deficiency": 0.4364351245085189,
+        "interior_rho": 1000.0000000000001,
+        "surface_rho": 563.5648754914811
+      }
+    },
+    "raw_after_kernel": [
+      {
+        "free_surface_deficiency_frac": 0.4364351245085189,
+        "interior_rho": 1000.0000000000001,
+        "surface_rho_baseline": 563.5648754914811
+      },
+      {
+        "free_surface_deficiency_frac": 0.08256880733944945,
+        "interior_rho": 1000.0,
+        "surface_rho_baseline": 917.4311926605506
+      }
+    ],
+    "rd3_baseline": {
+      "V0_criteria_vmax_le_0_01": false,
+      "V0_vmax": 0.1364,
+      "V1_criteria_interface_le_0.981": false,
+      "V1_interface_accel": 611.608,
+      "V2_criteria_interface_le_0.981": false,
+      "V2_criteria_vmax_le_0_01": false,
+      "V2_interface_accel": 191.1853,
+      "V2_xsph_vmax": 0.0884,
+      "threshold_interface_accel": 0.981,
+      "threshold_vmax": 0.01
+    },
+    "shepard_fp_only_diff": {
+      "interior_rho_diff": 1.1368683772161603e-13,
+      "surface_rho_diff": 0.0
+    },
+    "shepard_is_noop": true,
+    "split_merge_oracle": {
+      "matches_raw_16_8": true,
+      "note": "remediation computes sum KE - KE_cm; independent reduced-mass oracle gives 16.8 J",
+      "reduced_mass_kg": 2.1,
+      "unresolved_KE_J": 16.8,
+      "v_rel_m_s": 4.0
+    },
+    "verdict": {
+      "C8": "NOT_RUN",
+      "S1_S5_baseline_from_RD3": "CONFIRMED (FAIL retained truthfully by copying values)",
+      "full_DFSPH_and_projection_loss": "OPEN",
+      "kernel_shepard_claim": "INVALID: shepard branch mathematically identical; improvement comes only from boundary particles; no conservation/pressure gradient/tilted hydrostatic checks",
+      "reproduction": "NOT_REPRODUCED as solver execution; values are hardcoded literals in lib:303-309",
+      "split_merge_unresolved_KE": "16.8 J independently confirmed; kept separate from heat"
+    }
+  },
+  "R04_matter_em_thermal": {
+    "MaterialProfile_cpp": {
+      "contains_273.15": false,
+      "contains_334000": false,
+      "line_290": null,
+      "line_count": 289,
+      "path": "C:\\Users\\Hasee\\Desktop\\projekt\\Game-WaterAdaptiveRD3\\Game\\Source\\Game\\Materials\\MaterialProfile.cpp",
+      "sha256": "69199200b41d2f15b969e9c380eca8ff9896b87448812cfa06f43e68942e134d"
+    },
+    "MaterialProfile_h": {
+      "MakeIceProfile_278_294": [
+        "inline FMaterialProfile MakeIceProfile()",
+        "{",
+        "FMaterialProfile P;",
+        "P.MaterialName = FName(TEXT(\"Ice\"));",
+        "P.Density_kgm3 = 917.f;",
+        "P.HeatCapacity_JkgK = 2090.f;",
+        "P.ThermalConductivity_WmK = 2.2f;",
+        "P.MeltingPoint_K = 273.15f;",
+        "P.BoilingPoint_K = 373.15f;",
+        "P.SpecificHeatSolid_JkgK = 2090.f;",
+        "// B2: liquid-phase cp is water - one source (EnvNorm, materials.csv:3031).",
+        "P.SpecificHeatLiquid_JkgK = EnvNorm::ReferenceFor(EMaterialType::Water).SpecificHeatJPerKgK;",
+        "P.LatentHeatFusion_JPerKg = 334000.f;",
+        "P.LatentHeatVaporization_JPerKg = 2260000.f;",
+        "P.Brittleness = 0.05f;",
+        "return P;",
+        "}"
+      ],
+      "MakeWaterProfile_174_188": [
+        "inline FMaterialProfile MakeWaterProfile()",
+        "{",
+        "FMaterialProfile P;",
+        "P.MaterialName = FName(TEXT(\"Water\"));",
+        "// Same generated CSV revision as the packaged liquid profile.",
+        "P.Density_kgm3 = TerraWaterCatalog::density;",
+        "P.HeatCapacity_JkgK = TerraWaterCatalog::specific_heat_liquid;",
+        "P.ThermalConductivity_WmK = TerraWaterCatalog::kth;",
+        "P.MeltingPoint_K = TerraWaterCatalog::t_melt;",
+        "P.BoilingPoint_K = TerraWaterCatalog::t_boil;",
+        "P.SpecificHeatSolid_JkgK = TerraWaterCatalog::specific_heat_solid;",
+        "P.SpecificHeatLiquid_JkgK = TerraWaterCatalog::specific_heat_liquid;",
+        "P.SpecificHeatGas_JPerKgK = TerraWaterCatalog::specific_heat_gas;",
+        "P.LatentHeatFusion_JPerKg = TerraWaterCatalog::latent_fusion;",
+        "P.LatentHeatVaporization_JPerKg = TerraWaterCatalog::latent_vaporization;"
+      ],
+      "line_290": "P.LatentHeatFusion_JPerKg = 334000.f;",
+      "path": "C:\\Users\\Hasee\\Desktop\\projekt\\Game-WaterAdaptiveRD3\\Game\\Source\\Game\\Materials\\MaterialProfile.h",
+      "sha256": "fd929905f4e738195b4e90bb4ffdf6c893ee3fa16a8d16140f4b2b8b91d1733f"
+    },
+    "TerraWaterCatalog": {
+      "lines_11_to_14": [
+        "inline constexpr float t_melt = 273.0f;",
+        "inline constexpr float t_boil = 373.0f;",
+        "inline constexpr float latent_fusion = 350016.0f;",
+        "inline constexpr float latent_vaporization = 2350080.0f;"
+      ],
+      "path": "C:\\Users\\Hasee\\Desktop\\projekt\\Game-WaterAdaptiveRD3\\Game\\Source\\Game\\Materials\\TerraWaterCatalog.h",
+      "sha256": "16602a3de1f66c04880ab706fb633c1f5f44b2233ad1523f6bb554b540d94ac3"
+    },
+    "claim_audit": {
+      "MakeWaterProfile_source": "TerraWaterCatalog (273,373,350016)",
+      "actual": "334000 is MaterialProfile.h:290 MakeIceProfile (Ice melting latent), not MaterialProfile.cpp and not a water fallback",
+      "claim": "MaterialProfile.cpp:290 fallback 334000"
+    },
+    "csv": {
+      "header_len": 38,
+      "latent_fusion": 350016.0,
+      "line_3400_id": "Вода пресная",
+      "path": "C:\\Users\\Hasee\\Desktop\\projekt\\Game-WaterAdaptiveRD3\\Game\\docs\\data\\materials.csv",
+      "present_in_row": true,
+      "raw_row_preview_nonascii": [
+        "Water",
+        "Вода пресная",
+        "Liquid",
+        "Water",
+        "1000",
+        "273",
+        "373",
+        "0",
+        "0",
+        "0.6",
+        "0",
+        "None"
+      ],
+      "row_len": 38,
+      "sha256": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1",
+      "sha_matches_provenance": true,
+      "t_boil": 373.0,
+      "t_melt": 273.0
+    },
+    "independent_oracles": {
+      "MNA_KCL": {
+        "Vmid_independent": 8.0,
+        "raw_oracle": 8.0
+      },
+      "RC": "uses analytic exponential update; q_integral == q by telescoping; energy closure checked to 1e-9",
+      "joule_once_source": "event-id dedup valid, but mutation 'joule_twice' is hardcoded killed=True (lib:495) and never executed",
+      "lorentz_magnetic_power": "v dot (v x B) == 0 identically; valid but trivial identity",
+      "reaction_A_plus_2B": {
+        "A_left": 0.25,
+        "B_left": 0.0,
+        "P": 0.75,
+        "extent": 0.75,
+        "limiting": "B",
+        "matches_0.75": true
+      }
+    },
+    "production_consumers": {
+      "files_334000": [
+        "Game/Materials/MaterialEnthalpyTests.cpp",
+        "Game/Materials/MaterialProfile.h",
+        "Game/Physics/EMJouleTests.cpp"
+      ],
+      "files_350016": [
+        "Game/Data/RuneDataParityTests.cpp",
+        "Game/Runes/WaterCouplingTests.cpp",
+        "Game/Runes/WaterEnergyOracle.h",
+        "Game/Runes/WaterIceMotionTests.cpp",
+        "Game/Runes/WaterProductionStepTests.cpp",
+        "Game/Runes/WaterRestThermalTests.cpp",
+        "Game/Runes/WaterSphCore.h",
+        "Game/Runes/WaterSphCoreTests.cpp"
+      ],
+      "hits": {
+        "273.15": 16,
+        "334000": 5,
+        "350016": 22,
+        "373.15": 8
+      },
+      "save_migration_found": "NOT_VERIFIED (not implemented in remediation; owner decision needed)"
+    },
+    "verdict": {
+      "WATER_PROFILE_OPEN": "correctly left owner decision; options A/B/C not ratified by auditor",
+      "evidence_path_error": "MaterialProfile.cpp:290 misattributed; real location MaterialProfile.h:290 MakeIceProfile",
+      "oracles": "MNA/reaction results correct but MNA oracle is same formula vs literal; mutations for matter_em are hardcoded killed=True",
+      "profile_value_check": "catalog 273/373/350016 and tests 273.15/373.15 confirmed; dual authority real; save migration not audited/not present"
+    }
+  },
+  "R05_spacetime": {
+    "adversarial_own": [
+      {
+        "N": 64,
+        "label": "cube corners (octupole)",
+        "monopole_below_1pct_already": true,
+        "monopole_max": 0.010165703574803961,
+        "monopole_p95_idx44": 0.009245188296329561,
+        "monopole_p95_idx45": 0.009381177047716408,
+        "quadrupole_below_1pct": true,
+        "quadrupole_max": 0.010165703574803961,
+        "quadrupole_p95_idx44": 0.009245188296329561,
+        "quadrupole_p95_idx45": 0.009381177047716408
+      },
+      {
+        "N": 64,
+        "label": "line along x",
+        "monopole_below_1pct_already": false,
+        "monopole_max": 0.01980986212934326,
+        "monopole_p95_idx44": 0.016260787575803005,
+        "monopole_p95_idx45": 0.01752674537102136,
+        "quadrupole_below_1pct": true,
+        "quadrupole_max": 0.00069974714248296,
+        "quadrupole_p95_idx44": 0.00033258398544558663,
+        "quadrupole_p95_idx45": 0.0004540392719764621
+      },
+      {
+        "N": 64,
+        "label": "two clusters",
+        "monopole_below_1pct_already": true,
+        "monopole_max": 0.00011849380317781048,
+        "monopole_p95_idx44": 6.179561543378778e-05,
+        "monopole_p95_idx45": 6.325719273749255e-05,
+        "quadrupole_below_1pct": true,
+        "quadrupole_max": 2.79916340751125e-08,
+        "quadrupole_p95_idx44": 1.966974424959727e-08,
+        "quadrupole_p95_idx45": 2.5021389786545545e-08
+      }
+    ],
+    "aggregator_and_tautology_audit": {
+      "baseline_values_hardcoded_not_remeasured": true,
+      "hardcoded_true_checks": [
+        "adversarial_check_required_open",
+        "clock_monotonicity_and_ledger_coupling",
+        "portal_transform_ccd_from_coupling_E11"
+      ],
+      "mutation_included_in_pass": "no: pass = all(checks.values()) (lib:586); surviving mutation ignored",
+      "p95_index": "int(0.95*48)-1 = 44 (45th of 48 = 93.75th percentile), not 95th",
+      "quadrupole_off_killed": false,
+      "reason": "killed = p95m > 0.01; synthetic monopole p95=0.00923 < 0.01, so mutation is not killed"
+    },
+    "baseline_raw": {
+      "S06_pass": false,
+      "criteria_far_field_pass": false,
+      "far_radius_m": 31.803959962762477,
+      "monopole_rel_err_max": 0.027112018304057225,
+      "monopole_rel_err_p95": 0.023878882798235405,
+      "slope_tree": 1.5327848459498543,
+      "slope_tree_criterion_pass": false
+    },
+    "frozen_spec": {
+      "baseline_p95": 0.023878882798235405,
+      "baseline_slope_tree": 1.5327848459498543,
+      "monopole_p95_threshold": 0.01
+    },
+    "synthetic_reproduced": {
+      "N": 64,
+      "label": "remediation synthetic cloud",
+      "monopole_below_1pct_already": true,
+      "monopole_max": 0.011256972869765212,
+      "monopole_p95_idx44": 0.00922739188188276,
+      "monopole_p95_idx45": 0.009341791061078002,
+      "quadrupole_below_1pct": true,
+      "quadrupole_max": 0.0022823045181700344,
+      "quadrupole_p95_idx44": 0.0016552526778939262,
+      "quadrupole_p95_idx45": 0.001848934427807987
+    },
+    "verdict": {
+      "mutation": "SURVIVED (quadrupole_off killed=false) and ignored by aggregator",
+      "original_S06": "FAIL_RETAINED (raw confirms 2.3879% > 1%, tree slope 1.5328 vs 1.5)",
+      "performance": "Python synthetic timing only; no native/GPU measurement",
+      "synthetic_candidate": "PASS on one easy synthetic cloud (quadrupole 0.166%), but monopole on that same cloud also <1% (0.923%), so it does not exercise the original failure mode",
+      "threshold_weakened": false
+    }
+  },
+  "R06_native_static": {
+    "AM": {
+      "bStaminaResourcePresent_lines": [],
+      "files": 7,
+      "reaper_lines": [],
+      "std_chrono_includes": 0,
+      "std_filesystem_includes": 0,
+      "std_random_includes": 0,
+      "unordered_map_or_set_tokens": 0
+    },
+    "Character": {
+      "bStaminaResourcePresent_lines": [
+        "TestTrue(TEXT(\"S7 stamina_resource_present == false\"), !Dash.bStaminaResourcePresent);",
+        "TestTrue(TEXT(\"no stamina resource\"), !Dash.bStaminaResourcePresent);",
+        "Out.bStaminaResourcePresent = false;",
+        "bool bStaminaResourcePresent = false;"
+      ],
+      "files": 20,
+      "reaper_lines": [
+        "*  actor role/faction field: the same rules apply to every actor (player, AI, Reaper)."
+      ],
+      "std_chrono_includes": 0,
+      "std_filesystem_includes": 0,
+      "std_random_includes": 0,
+      "unordered_map_or_set_tokens": 0
+    },
+    "Crafting": {
+      "bStaminaResourcePresent_lines": [],
+      "files": 9,
+      "reaper_lines": [],
+      "std_chrono_includes": 0,
+      "std_filesystem_includes": 0,
+      "std_random_includes": 0,
+      "unordered_map_or_set_tokens": 0
+    },
+    "Matter": {
+      "bStaminaResourcePresent_lines": [],
+      "files": 15,
+      "reaper_lines": [],
+      "std_chrono_includes": 0,
+      "std_filesystem_includes": 0,
+      "std_random_includes": 0,
+      "unordered_map_or_set_tokens": 0
+    },
+    "SMS": {
+      "bStaminaResourcePresent_lines": [],
+      "files": 33,
+      "reaper_lines": [],
+      "std_chrono_includes": 0,
+      "std_filesystem_includes": 0,
+      "std_random_includes": 1,
+      "unordered_map_or_set_tokens": 0
+    },
+    "WorldSim": {
+      "bStaminaResourcePresent_lines": [],
+      "files": 31,
+      "reaper_lines": [],
+      "std_chrono_includes": 2,
+      "std_filesystem_includes": 3,
+      "std_random_includes": 0,
+      "unordered_map_or_set_tokens": 0
+    },
+    "production_default_off_check": {
+      "adapter_namespace_in_audit_source_tree": "no matches for CrossSystemCoupling / CrossSystemTransaction / CrossSystemAdapters in Game/Source (checked in audit worktree master)",
+      "note": "all coupling/native additions live under Game/docs/... packages only",
+      "production_FEnergyLedger_unrelated": "Game/Source/Game/Runes/RunePhysicsTypes.h has its own FEnergyLedger; not the coupling type"
+    },
+    "verdict": {
+      "bStaminaResourcePresent_false": "confirmed: CharacterPhysicsTransition.cpp:200 sets false; Transition.h:79 default false; two test asserts; no true gate found",
+      "compile_build_runtime": "BUILD=NOT_RUN; CPP_TEST=NOT_RUN; UE=NOT_RUN; RUNTIME=NOT_RUN; no compile PASS",
+      "reaper_special_case": "no conditional special-case found; only comment CharacterPhysicsAI.h:36 same rules for every actor",
+      "unordered_containers": "0 tokens in six dirs; does not prove determinism (Random/chrono/filesystem/std::map ordering not exhaustively proven)"
+    }
+  },
+  "schema": "master-independent-audit-1.independent-checks.v1",
+  "scope": "read-only audit; no UE/UBT/compile/GPU/cook; Python CPU only"
+}

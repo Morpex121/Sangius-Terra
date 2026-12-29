@@ -1,0 +1,83 @@
+{
+  "checks": [
+    {
+      "detail": 3.463750000000001,
+      "name": "free_fall_y_analytic",
+      "ok": true
+    },
+    {
+      "detail": -11.715,
+      "name": "free_fall_v_analytic",
+      "ok": true
+    },
+    {
+      "detail": 3.463749999999998,
+      "name": "adaptive_integration_y",
+      "ok": true
+    },
+    {
+      "detail": -11.714999999999998,
+      "name": "adaptive_integration_v",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "tidal_symmetric",
+      "ok": true
+    },
+    {
+      "detail": 0.0,
+      "name": "tidal_trace_zero",
+      "ok": true
+    },
+    {
+      "detail": {
+        "Tr": [
+          0.2677272149049304,
+          -0.4015908223573956,
+          0.20079541117869779
+        ],
+        "exp": [
+          0.2677272149049304,
+          -0.40159082235739557,
+          0.20079541117869779
+        ]
+      },
+      "name": "tidal_radial_eigenvalue",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "tidal_arbitrary_orientation_trace",
+      "ok": true
+    }
+  ],
+  "id": "E09",
+  "inputs": {},
+  "mutations_observed": [],
+  "name": "Gravity free fall, tidal gradient arbitrary orientation, adaptive dt",
+  "oracle": {
+    "free_fall": "y=y0+v0 t - 0.5 g t^2",
+    "tidal": "T=mu/r^5(3 r r^T - r^2 I); tr=0",
+    "tilted": "NOT_RUN (not closed by this test)"
+  },
+  "outputs": {
+    "free_fall": {
+      "g": 9.81,
+      "v": -11.715,
+      "y": 3.463750000000001
+    },
+    "integrated": {
+      "steps": 30,
+      "t": 1.5,
+      "v": -11.714999999999998,
+      "y": 3.463749999999998
+    },
+    "tidal_trace": 0.0,
+    "tilted_hydrostatic": "NOT_RUN"
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:gravity_free_fall/tidal_tensor",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

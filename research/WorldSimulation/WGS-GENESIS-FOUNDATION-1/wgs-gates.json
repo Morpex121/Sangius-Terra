@@ -1,0 +1,76 @@
+{
+  "gate": "WGS-GENESIS-FOUNDATION-1",
+  "status": "pass_reference_scope",
+  "base_commit": "9058f15d63cf09731f010c7a13bc63494ad06069",
+  "branch": "terralab/wgs-genesis-foundation-1",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+  "verdicts": {
+    "WGS_ARCHITECTURE_DEFINED": "PASS",
+    "WGS_REFERENCE_GENERATION": "PASS",
+    "WGS_DETERMINISM_REFERENCE": "PASS",
+    "WGS_WORLD_MEMORY_CONTRACT_REFERENCE": "PASS",
+    "WGS_THREE_RECIPES_REFERENCE": "PASS",
+    "WGS_EXISTING_TERRAIN_INTEGRATION": "PARTIAL",
+    "WGS_REAL_WORLD_SAVE_INTEGRATION": "NOT RUN",
+    "WGS_SPF_INTEGRATION": "PARTIAL",
+    "WGS_SAR_INTEGRATION": "NOT RUN",
+    "WGS_LOD_INTEGRATION": "NOT RUN",
+    "WGS_ASSET_LIBRARY_INTEGRATION": "NOT RUN",
+    "WGS_UE_RUNTIME_INTEGRATION": "NOT RUN"
+  },
+  "flags": {
+    "production_generation_enabled": false,
+    "automatic_world_mutation": false,
+    "master_merge": false
+  },
+  "evidence": {
+    "selftest": "tools/wgs/evidence/result.json",
+    "tests": "tools/wgs/tests/test_wgs.py",
+    "report": "Game/docs/WGS-GENESIS-FOUNDATION-1/REPORT.md",
+    "audit": "Game/docs/WGS-GENESIS-FOUNDATION-1/AUDIT.md",
+    "architecture": "Game/docs/WGS-GENESIS-FOUNDATION-1/ARCHITECTURE.md",
+    "contract": "Game/docs/WGS-GENESIS-FOUNDATION-1/CONTRACT.md",
+    "handoff": "Game/docs/WGS-GENESIS-FOUNDATION-1/INTEGRATION_HANDOFF.md",
+    "agent_interface": "Game/docs/WGS-GENESIS-FOUNDATION-1/AGENT-INTERFACE.md",
+    "golden_manifest": "tools/wgs/golden/golden_manifest.json",
+    "golden_expected": "tools/wgs/golden/golden_expected.json",
+    "golden_plans": [
+      "tools/wgs/golden/water_lab.plan.json",
+      "tools/wgs/golden/metal_lab.plan.json",
+      "tools/wgs/golden/mixed_lab.plan.json",
+      "tools/wgs/golden/boundary_region_a.plan.json",
+      "tools/wgs/golden/boundary_region_b.plan.json"
+    ],
+    "recipes": [
+      "tools/wgs/recipes/water_lab.json",
+      "tools/wgs/recipes/metal_lab.json",
+      "tools/wgs/recipes/mixed_lab.json"
+    ],
+    "schemas": [
+      "tools/wgs/schemas/wgs-recipe.schema.json",
+      "tools/wgs/schemas/wgs-plan.schema.json",
+      "tools/wgs/schemas/wgs-memory-store.schema.json"
+    ],
+    "test_matrix": "T01..T17 PASS, 17/17, run via python tools/wgs/run_wgs.py selftest",
+    "world_data_check": "python Game/docs/data/world/check_world.py -> PASS (seed=1337 zones=9 materials=5286 raster hash=12188749168393421555 anchors n=10 fails=0 water n=3 fails=0)",
+    "material_catalog": {
+      "source": "Game/docs/data/materials.csv",
+      "material_count": 5286,
+      "sha256": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1"
+    },
+    "canonical_hashes": {
+      "water_lab": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+      "metal_lab": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+      "mixed_lab": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+      "boundary_region_a": "64a5d09730c06f1c928040ca728a3a17b0f46576633f9d00b938ac6c665f6f15",
+      "boundary_region_b": "2610f8ff914148ae5ad1e8053d4c881a64319a27c9ec3e48f38cc97821b16acd"
+    }
+  },
+  "limitations": [
+    "Reference scope only; no production generation and no automatic world mutation.",
+    "WorldMemoryStore is an in-memory semantic contract model, not real Game save integration and not a production transaction proof.",
+    "No UE editor/build/PIE/Monolith MCP run; no SPF/SAR/LOD/asset runtime integration.",
+    "Existing terrain integration is read-only audit and world CSV check; no StTerrain code changed or called at runtime."
+  ],
+  "next_gate_recommended": "WGS-TERRALAB-READONLY-ADAPTER-1"
+}

@@ -1,0 +1,181 @@
+{
+  "gate": "SPF-MAGNETOSTATIC-REFERENCE-1",
+  "pack": "SPF-ELECTROMAGNETISM-FOUNDATION-PACK-1",
+  "created_before_implementation": true,
+  "change_log": [],
+  "baseline_commit": "91db8fe92db5d5fcd39862dc76ef542a4a9e359e",
+  "baseline_commit_note": "Gate A SPF-ELECTROSTATIC-REFERENCE-1 commit; parent 2e1223852a0838055bff9133cf60bbcff97e5e7b",
+  "scope": {
+    "models": [
+      "prescribed permanent magnetic point dipoles with fixed moment in body coordinates (ideal point dipole, far-field validity only)",
+      "prescribed steady currents in closed finite polyline wire loops via analytic straight-segment Biot-Savart, linear vacuum background",
+      "weak linear induced dipole in prescribed external field with explicit effective polarizability and linear-regime limit",
+      "bounded geometry/source-accounting probes (uniform magnetization moment integral, split field-energy work probe, linear inductance held-current/held-flux convention, optional uniform-field Boris test particle)"
+    ],
+    "explicitly_unsupported": [
+      "magnetic monopoles or scalar magnet strength",
+      "finite permanent magnet cuboid/cylinder near-field fields",
+      "wire singularity or query inside conductor",
+      "strong nonlinear/hysteresis/saturation material response silently approximated by constant susceptibility",
+      "mutual coupled induced moments beyond single prescribed-field induced dipole",
+      "all metals identified as ferromagnetic; material catalogue has no verified mu/susceptibility/remanence/coercivity data",
+      "blanket conservation of magnetic moment or magnetic field energy across arbitrary cuts; production cutting law unchanged",
+      "electrodynamics/induction/radiation/backreaction of test particle/full Maxwell"
+    ],
+    "production_integration": "standalone/reference only; no UE/Game/SAR/SPF production integration"
+  },
+  "units": {
+    "position": "m",
+    "magnetic_moment_m": "A m^2",
+    "magnetic_flux_density_B": "T = kg/(A s^2) = N/(A m)",
+    "magnetic_field_strength_H": "A/m; vacuum H = B/mu0",
+    "magnetization_M": "A/m",
+    "current_I": "A",
+    "force": "N",
+    "torque": "N m",
+    "energy_work": "J",
+    "permeability_mu": "H/m = N/A^2",
+    "effective_magnetic_polarizability_alpha_m": "m^3 with m = alpha_m H",
+    "volume_susceptibility_chi": "1 (dimensionless volume susceptibility)",
+    "inductance_L": "H",
+    "flux_linkage_lambda": "Wb = V s"
+  },
+  "conventions": {
+    "vacuum_permeability": "mu0 = 4*pi*1e-7 H/m exactly (declared SI vacuum convention for this reference; CODATA measured uncertainty not modeled)",
+    "dipole_field": "B(r) = (mu0/(4*pi)) * [3 (m.rhat) rhat - m] / r^3, r = r_query - r_dipole, r > near_field_radius_m and far-field validity r > far_field_factor * characteristic_size_m",
+    "body_frame": "dipole orientation is a proper rotation matrix R (world = R * body), det R = +1, R^T R = I within 1e-9; world moment m_world = R m_body",
+    "pair_energy": "U_pair = -m1.B2(r1) = -m2.B1(r2) = (mu0/(4*pi*r^3)) [m1.m2 - 3 (m1.rhat)(m2.rhat)] with rhat = (r1-r2)/|r1-r2|",
+    "pair_force": "F_i,j = grad_{r_i}(m_i . B_j) with m_i held fixed in body/world; pairwise +F/-F symmetric; torque intrinsic tau_i = m_i x B_ext(r_i); total angular momentum balance about origin includes orbital r_i x F_i",
+    "uniform_field": "tau = m x B, U = -m.B; permanent dipole orientation work by external agent = Delta U; field is prescribed external authority",
+    "loop_field": "B(r) = (mu0 I/(4*pi)) sum_segments (d x a)/|d x a|^2 * [(a.d)/|a| - (b.d)/|b|], a = r - A, b = r - B, d = B - A; closed polyline implicit closing edge; refuse query within wire_radius_m of any segment",
+    "loop_moment": "m_loop = (I/2) sum_i r_i x r_{i+1} (vector area form; far-field leading dipole moment)",
+    "induced_dipole": "m_ind = alpha_m H_ext = alpha_m B_ext/mu0; U = -1/2 m_ind.B_ext = -1/2 alpha_m |B_ext|^2/mu0; F = (alpha_m/(2 mu0)) grad(|B_ext|^2) = (alpha_m/mu0) (B_ext . grad) B_ext for prescribed source field; alpha_m_eff = V chi / (1 + N chi), sphere N=1/3",
+    "source_accounting": "prescribed fixed dipoles/currents/fields are external authority (open system); no free energy from field switching; linear inductance held-current uses coenergy W'=1/2 L I^2, fixed-flux uses field energy W=lambda^2/(2L); supplied electrical work distinguished from mechanical work and field energy change",
+    "boris_lorentz": "optional uniform prescribed E/B nonrelativistic test particle q(E + v x B), Boris rotation preserves |v| under B-only (no magnetic work), gyro-radius/period checked with dt convergence; test particle has no backreaction/radiation claim"
+  },
+  "tolerances": {
+    "formula": "abs_err <= abs_tol + rel_tol * max(scale_floor, abs(expected))",
+    "abs_tol_default": 1e-12,
+    "rel_tol_default": 1e-9,
+    "scale_floor": 1.0,
+    "near_zero": "near-zero/cancellation outputs use absolute tolerance 1e-12; zero expected must be within abs_tol",
+    "finite_difference_force": {"step_m": 1e-5, "rel_tol": 1e-3},
+    "finite_difference_orientation_torque": {"step_rad": 1e-5, "rel_tol": 1e-3},
+    "loop_vs_circle_on_axis": {"segments": 128, "rel_tol": 2e-3},
+    "far_field_convergence": {"radii_over_a": [10.0, 20.0, 50.0], "max_rel_error_at_50a": 1e-3, "decay_factor_min": 4.0},
+    "boris": {"max_relative_kinetic_energy_drift": 1e-12, "dt_convergence_only": true}
+  },
+  "guards": {
+    "near_field_radius_m_default": 1e-6,
+    "near_field_radius_m_min": 1e-12,
+    "far_field_factor_default": 5.0,
+    "wire_radius_m_default": 1e-6,
+    "wire_radius_m_min": 1e-12,
+    "max_dipoles_default": 512,
+    "max_loop_segments_default": 4096,
+    "weak_linear_chi_abs_max": 0.1,
+    "unique_nonempty_source_ids": true,
+    "require_finite_all": true,
+    "stale_revision_refusal": "magnetostatic model methods accept optional expected_revision -> REFUSED_STALE_REVISION",
+    "atomic_refusal": "typed status REFUSED_* with no partial value fields"
+  },
+  "refusal_codes": [
+    "REFUSED_INVALID_SOURCE_ID",
+    "REFUSED_NONFINITE",
+    "REFUSED_INVALID_ROTATION",
+    "REFUSED_INVALID_NEAR_FIELD_RADIUS",
+    "REFUSED_INVALID_WIRE_RADIUS",
+    "REFUSED_NEAR_FIELD_OR_COINCIDENT",
+    "REFUSED_NEAR_FIELD_DIPOLE_VALIDITY",
+    "REFUSED_INSIDE_WIRE_OR_SINGULAR",
+    "REFUSED_INVALID_LOOP_GEOMETRY",
+    "REFUSED_INVALID_EPSILON_R",
+    "REFUSED_OUT_OF_WEAK_LINEAR_REGIME",
+    "REFUSED_NONLINEAR_HYSTERESIS_UNSUPPORTED",
+    "REFUSED_MUTUAL_INDUCED_MOMENTS_UNSUPPORTED",
+    "REFUSED_MAGNETIC_STATE_TRANSFER_UNSUPPORTED",
+    "REFUSED_BUDGET_EXCEEDED",
+    "REFUSED_STALE_REVISION"
+  ],
+  "fixtures": [
+    "axial dipole: m=+z at origin, B on +z axis = (mu0/4pi) 2m/z^3; equatorial on x = -(mu0/4pi) m/z^3",
+    "loop: regular 128-gon radius a current I on axis vs exact circular loop B_z = mu0 I a^2/(2(a^2+z^2)^(3/2)); far-field z=10a/20a/50a converges to dipole with polygon area moment",
+    "attraction/repulsion: coaxial parallel dipoles attract (F_z<0 on upper); anti-parallel repel; side-by-side parallel repel/anti-parallel attract signs",
+    "orientation symmetry/permutation/rigid rotation transforms of fields/forces/torques/energies",
+    "uniform-field torque sign m x B and orientation work Delta U; torque via orientation perturbation",
+    "pair force vs -grad U finite differences; torque vs -dU/dtheta finite differences",
+    "closed pair net force zero; total torque about origin intrinsic+orbital zero; intrinsic alone not generally zero",
+    "dipole near-field/query coincidence refusal; loop wire/near-segment/endpoint refusal; invalid loop geometry open/degenerate refused",
+    "induced weak linear paramagnetic attraction and diamagnetic repulsion in gradient field; U=-1/2 alpha B^2/mu0 and F=-grad U; nonmagnetic chi=0 zero response; saturation/linear-limit refusal; hysteresis material refusal; mutual induced refusal",
+    "explicit material fixtures only: weak paramagnetic, weak diamagnetic, nonmagnetic; no catalogue metal inferred ferromagnetic; catalog magnetic fields absent/UNKNOWN",
+    "uniform magnetization m=M V additivity under volume-conserving split; separated half-field energy d-dependence; magnetic state transfer refusal",
+    "linear inductance held-current vs held-flux energy/coenergy force equality and source electrical work distinction",
+    "optional uniform-B Boris rotation gyro-radius/period, no magnetic work, dt convergence",
+    "seeded 36-case corpus seed 20261221 differential Python vs C++ for dipole field/pairs/loop/induced/inductance"
+  ],
+  "acceptance_matrix": [
+    "B1_axial_equatorial_dipole_analytic",
+    "B2_loop_axis_analytic_and_farfield_dipole",
+    "B3_attraction_repulsion_and_polarity",
+    "B4_orientation_symmetry_rotation_transforms",
+    "B5_torque_sign_uniform_field_energy",
+    "B6_force_energy_torque_orientation_derivatives",
+    "B7_closed_pair_force_angular_momentum_balance",
+    "B8_near_source_wire_singularity_refusal",
+    "B9_induced_weak_linear_gradient_force_energy",
+    "B10_nonmagnetic_control_saturation_hysteresis_refusal",
+    "B11_material_fixtures_no_metals_as_ferromagnetic",
+    "B12_geometry_magnetization_moment_field_energy_probe",
+    "B13_source_accounting_held_current_coenergy_held_flux",
+    "B14_lorentz_boris_optional_energy_rotation_convergence",
+    "B15_seeded_corpus_and_cpp_differential_parity",
+    "B16_negative_controls_atomic_refusal",
+    "B17_benchmark_pairs_loops_memory_determinism",
+    "B18_capability_matrix_and_limits"
+  ],
+  "seeded_corpus": {
+    "seed": 20261221,
+    "case_count": 36,
+    "generator": "deterministic Python random.Random(seed); no result-based filtering",
+    "modes": ["dipole_field", "dipole_pairs", "loop_field", "induced_force", "inductance"]
+  },
+  "benchmark": {
+    "warmup": 2,
+    "repeats": 5,
+    "cases": [
+      "dipole_pair_energy_forces_N_16_64_128",
+      "loop_field_segments_16_64_128",
+      "induced_force_single_dipole"
+    ],
+    "report": ["median_ms", "p95_ms", "max_ms", "raw_ms", "peak_python_tracemalloc_bytes"],
+    "ue_speedup": "NOT_MEASURED"
+  },
+  "capability_matrix_separate_models": {
+    "dipole_far_field_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "closed_polyline_loop_field_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "weak_linear_induced_dipole_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "inductance_held_current_held_flux_python_cpp": "REFERENCE_VERIFIED_SCOPED/NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "uniform_magnetization_geometry_probe": "REFERENCE_PROBE_ONLY (Python)",
+    "boris_lorentz_uniform_test_particle": "PYTHON_REFERENCE_ONLY (optional; no C++ parity claimed)",
+    "finite_permanent_magnets": "NOT_IMPLEMENTED",
+    "nonlinear_hysteresis_material_model": "UNSUPPORTED_REFUSED",
+    "mutual_induced_moments": "UNSUPPORTED_REFUSED",
+    "magpylib_external_comparison": "NOT_RUN_NOT_INSTALLED"
+  },
+  "status_policy": {
+    "local_status": "REFERENCE_VERIFIED_SCOPED",
+    "native_parity": "NATIVE_PARITY_VERIFIED_SCOPED",
+    "production_flags_preserved": {
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+      "PRODUCTION_SPH_STEPPING": "OFF",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+      "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+      "UE_SPEEDUP": "NOT_MEASURED",
+      "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "SAR_SCHEMA_MATCH": false,
+      "SAR_migration": "PARTIAL",
+      "runtime_integration": false
+    }
+  }
+}

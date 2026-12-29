@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "kind": "UE_BUILD_ATTEMPTS",
+  "generated_at_utc": "2026-12-15T21:34:02.489766+00:00",
+  "gate": "SAR-UE-SHADOW-1-CONTINUATION",
+  "attempts": [
+    {
+      "attempt": 1,
+      "timestamp_utc": "2026-12-15T20:39:04.573169+00:00",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "script_exit_code": 11,
+      "script_output": "RESULT=11 EDITOR_OR_BUILD_RUNNING",
+      "outcome": "not_attempted_build_editor_running",
+      "observed_processes": [
+        {
+          "pid": 3588,
+          "name": "UnrealEditor.exe",
+          "command_line": "\"C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor.exe\" \"C:\\Users\\Hasee\\Desktop\\projekt\\Game\\Game\\Game.uproject\" "
+        },
+        {
+          "pid": 5948,
+          "name": "LiveCodingConsole.exe",
+          "command_line": "-Group=UE_Game_0x903bb48d -Hidden -ProjectName=\"Game\""
+        }
+      ],
+      "processes_stopped_or_interfered": false,
+      "note": "Historical prior-gate conflict attempt preserved from commit d3dfb268 (original Game UnrealEditor PID 3588/LiveCodingConsole 5948 active; no processes stopped)."
+    },
+    {
+      "attempt": 2,
+      "timestamp_utc_derived_from_log": "20261216-022955.err",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-022955.err.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "succeeded": false,
+      "error_lines": [],
+      "result_lines": [],
+      "repair_within_sar_scope": ""
+    },
+    {
+      "attempt": 3,
+      "timestamp_utc_derived_from_log": "20261216-022955",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-022955.log",
+      "log_sha256": "981117d535c5a5a97ae5b1ca13dd46f2a0518615b3877af0cf130c4231d8d0af",
+      "succeeded": false,
+      "error_lines": [
+        "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusAdaptiveRuntime\\Unreal\\Plugins\\SangiusAdaptiveRuntime\\Source\\SangiusAdaptiveRuntime\\Private\\SarCoreUnityAdapter.cpp(5,1): fatal error C1083: ?? ??????? ??????? ???? ?????????: AdaptiveController.cpp: No such file or directory,",
+        "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusAdaptiveRuntime\\Unreal\\Plugins\\SangiusAdaptiveRuntime\\Source\\SangiusAdaptiveRuntime\\Private\\SARShadowRuntime.h(12,1): fatal error C1083: ?? ??????? ??????? ???? ?????????: sar/Types.h: No such file or directory,",
+        "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusAdaptiveRuntime\\Unreal\\Plugins\\SangiusAdaptiveRuntime\\Source\\SangiusAdaptiveRuntime\\Private\\SARShadowRuntime.h(12,1): fatal error C1083: ?? ??????? ??????? ???? ?????????: sar/Types.h: No such file or directory,"
+      ],
+      "result_lines": [
+        "Result: Failed (OtherCompilationError)",
+        "Total execution time: 76.05 seconds"
+      ],
+      "repair_within_sar_scope": "fixed CoreRoot relative depth in SangiusAdaptiveRuntime.Build.cs (../../../../../Core); include path error C1083"
+    },
+    {
+      "attempt": 4,
+      "timestamp_utc_derived_from_log": "20261216-023123.err",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-023123.err.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "succeeded": false,
+      "error_lines": [],
+      "result_lines": [],
+      "repair_within_sar_scope": ""
+    },
+    {
+      "attempt": 5,
+      "timestamp_utc_derived_from_log": "20261216-023123",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-023123.log",
+      "log_sha256": "d14e41aee167e113f25a5ae1863a8f688166a650985a48ab294518c2500d0559",
+      "succeeded": false,
+      "error_lines": [
+        "Module.SangiusAdaptiveRuntime.cpp.obj : error LNK2019: ?????? ?? ????????????? ??????? ?????? \"class std::basic_string<char,struct std::char_traits<char>,class std::allocator<char> > __cdecl sar::RunScenarioSpf(void)\" (?RunScenarioSpf@sar@@YA?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ) ? ??????? \"protected: virtual bool __cdecl FSarShadowSpfContractTest::RunTest(class FString const &)\" (?RunTest@FSarShadowSpfContractTest@@MEAA_NAEBVFString@@@Z).",
+        "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusAdaptiveRuntime\\Unreal\\Plugins\\SangiusAdaptiveRuntime\\Binaries\\Win64\\UnrealEditor-SangiusAdaptiveRuntime.dll : fatal error LNK1120: ????????????? ??????? ?????????: 1"
+      ],
+      "result_lines": [
+        "Result: Failed (OtherCompilationError)",
+        "Total execution time: 69.27 seconds"
+      ],
+      "repair_within_sar_scope": "added SpfScenario.cpp to SarCoreUnityAdapter.cpp for RunScenarioSpf link symbol; different cause than first failure"
+    },
+    {
+      "attempt": 6,
+      "timestamp_utc_derived_from_log": "20261216-023236.err",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-023236.err.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "succeeded": false,
+      "error_lines": [],
+      "result_lines": [],
+      "repair_within_sar_scope": ""
+    },
+    {
+      "attempt": 7,
+      "timestamp_utc_derived_from_log": "20261216-023236",
+      "command": "powershell -ExecutionPolicy Bypass -File Tools\\build_ue_shadow.ps1",
+      "log": "Evidence/logs/ue-build-20261216-023236.log",
+      "log_sha256": "307b3a89e79991da7c06509a0b8ebf383072fab37163d522abf6fc8f36072ad8",
+      "succeeded": true,
+      "error_lines": [],
+      "result_lines": [
+        "Result: Succeeded",
+        "Total execution time: 13.69 seconds"
+      ],
+      "repair_within_sar_scope": ""
+    }
+  ],
+  "last_known_historical_conflict_exit_code": 11,
+  "processes_stopped_or_interfered": false
+}

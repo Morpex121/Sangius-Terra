@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "generated_at_utc": "2026-12-16T12:08:09.213388+00:00",
+  "gate": "SPF-SAR-INTERFACE-CONTRACT-1",
+  "schema_path": "Integration/SAR/spf-sar-interface.schema.json",
+  "schema_sha256": "96e1148db033f2a3f96be3cff1b0f9236e251896dcdbb7a943320a9cec864b88",
+  "fixture_path": "Integration/SAR/spf-sar-interface.fixture.json",
+  "fixture_sha256": "7529b96f6d56f33cfe315bfa950b27fcf0740038c712e0562b6a3f85e3c2d831",
+  "schema_schema": "https://json-schema.org/draft/2020-12/schema",
+  "fixture_schema_version": "1.0",
+  "actuator_grant": "NONE_IN_THIS_GATE",
+  "protected_support_invariant": {
+    "aging_policy": "OPTIONAL_PRELOAD_ONLY_NEVER_REQUIRED",
+    "mandatory_over_cap_admission": "REFUSED",
+    "reason": "MANDATORY_REQUIRED_OVER_HARD_CAP",
+    "unsatisfied_required_count": 60,
+    "optional_admitted": 0
+  },
+  "observed_sar_repo": {
+    "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+    "read_only": true,
+    "pinned_commit_observed": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+    "worktree_dirty_observed": false,
+    "compatibility_verdict_observed": "PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION",
+    "note": "SAR observed READ-ONLY at head 20b3162ca1ce0ee64bca16523cc376f42d8fab24 (worktree dirty observed: False; external SAR work state changed during the gate); not modified by SPF; compatibility audit recorded in Evidence/sar-compatibility-audit.json."
+  },
+  "compatibility_audit_path": "Evidence/sar-compatibility-audit.json",
+  "fixture_schema_cost_status_errors": 2,
+  "known_issue_ids": [
+    "SAR-INTERFACE-FIXTURE-ENUM-DEFECT"
+  ],
+  "scope_note": "CONTRACT ONLY; no automatic physics actuator, no SAR modification, no duplication of residency policy in SAR; physical authority stays with SPF/solver. Known fixture/schema cost-status enum defect recorded for a separate SPF gate; mandatory-support invariant preserved."
+}

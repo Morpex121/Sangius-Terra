@@ -1,0 +1,193 @@
+{
+  "collisions": [
+    {
+      "decision": "reuse AMNumericalCore primitives via adapter; WaterDfsphR3 candidate only; production WaterSphCore stays baseline; AMSphHydroCandidate test-only; no parallel stepping.",
+      "finding": "AMNumericalCore is shared scalar/field primitive kernel; WaterDfsphR3 is a DFSPH research candidate; production WaterSphCore is separate legacy stepping; AMSphHydroCandidate must not run as second production SPH.",
+      "id": "C01",
+      "kind": "numerical core",
+      "objects": [
+        "AMNumericalCore (AM, 72763a8)",
+        "WaterDfsphR3 (RD3, b51c5ea7)",
+        "WaterSphCore production legacy",
+        "AM AMSphHydroCandidate"
+      ]
+    },
+    {
+      "decision": "adapter: keep subsystem local DTOs private, map commits into D3 FEnergyLedger with source/sink and separate physical/numerical/unresolved buckets.",
+      "finding": "Each package has its own local ledger DTO; semantics differ (structural, water transfer, separation, EM joule). They must publish into ONE D3 ledger at system boundaries instead of duplicating accounting.",
+      "id": "C02",
+      "kind": "ledger / energy buckets",
+      "objects": [
+        "FSmsLedger (SmsTypes.h:103)",
+        "FTransferLedger (WaterTransferLedger.h:59)",
+        "MatterSeparation FLedger",
+        "EmChargeThermalTransaction FJouleEvent",
+        "our FEnergyLedger D3"
+      ]
+    },
+    {
+      "decision": "adapter: Spacetime owns geometry/field/local clock domain; WorldSim owns aggregated causal event journal; D4 scheduler defines global monotonic event order and pair policy A/B; policy remains OWNER_DECISION_REQUIRED.",
+      "finding": "Two clock schedulers exist with different responsibilities; merging blindly would duplicate global event order and local clock ownership.",
+      "id": "C03",
+      "kind": "scheduler / clocks",
+      "objects": [
+        "StSpacetimeFields FClockScheduler (SPACETIME_FIELDS_CORE.h:98)",
+        "WorldSim local clocks (WorldSimNativeAdapters.h:56/65)",
+        "CrossSystemClock FClockScheduler"
+      ]
+    },
+    {
+      "decision": "reuse MatterNative for enthalpy/phase DTO; reuse project catalog as single material authority; water profile remains WATER_PROFILE_OPEN with explicit authority refusal; AM only numerical primitives.",
+      "finding": "Multiple enthalpy implementations; no second material table may be created.",
+      "id": "C04",
+      "kind": "material provider / enthalpy",
+      "objects": [
+        "MatterNative FMatterPhaseCV/FMatterThermalGraph (e781300f)",
+        "SPF/AM unified matter core",
+        "project materials.csv catalog",
+        "WaterSphCore FVolume enthalpy"
+      ]
+    },
+    {
+      "decision": "defer production switch; single active solver decision belongs to owner; harness does NOT model DFSPH hydro (E05/E06 hydro NOT_RUN).",
+      "finding": "Parallel SPH implementations; RD3 is candidate only; production stepping must not run two authorities.",
+      "id": "C05",
+      "kind": "SPH / water solvers",
+      "objects": [
+        "WaterSphCore production",
+        "WaterDfsphR3 candidate",
+        "AM AMSphHydroCandidate",
+        "RD1/RD2 prototypes"
+      ]
+    },
+    {
+      "decision": "adapter: SMS topology/fragment IDs proposal -> commit; MatterSeparation functional/soft layers consume SMS ids; no arbitrary nonconvex cutting claim; production cut path untouched.",
+      "finding": "SMS owns mechanical topology; MatterSeparation owns separation/biomechanical topology semantics; production SliceRouter remains authoritative runtime cut path.",
+      "id": "C06",
+      "kind": "structural topology / fracture",
+      "objects": [
+        "SmsFragments/SmsConnectivity (6f23e8ea)",
+        "SmsFEM/SmsPeridynamics",
+        "MatterSeparation topology (f6082f32)",
+        "production SliceRouter/FractureGC"
+      ]
+    },
+    {
+      "decision": "single owner by material regime: SMS constitutive for structural bodies; crafting plasticity only as operation on Matter state; RD references oracle only; document OPEN E3/E06 and HIGH04 not closed.",
+      "finding": "Overlapping constitutive kernels for J2/cohesive in RD references, SMS native, crafting.",
+      "id": "C07",
+      "kind": "J2 / cohesive / plasticity",
+      "objects": [
+        "STRUCTURAL-REFERENCE-RD-1 models",
+        "SmsFEMPostPeak/SmsStateBasedPD",
+        "Crafting plasticity",
+        "MatterSeparation fracture"
+      ]
+    },
+    {
+      "decision": "WMS is durable persistence owner; WorldSim journal and Crafting transactions produce event DTOs persisted through WMS provider; D2 transaction engine is in-memory atomic boundary, not durable store.",
+      "finding": "Three append-only stores with different scopes; duplicating persistence would break recovery authority.",
+      "id": "C08",
+      "kind": "event store / journal",
+      "objects": [
+        "WorldSimNative events/store (acce7359)",
+        "WMS journal provider",
+        "Crafting operation transaction",
+        "D2 transaction engine"
+      ]
+    },
+    {
+      "decision": "reuse CharacterPhysics contact DTO via adapter; SMS only receives proposal with event id; Chaos remains runtime contact owner; no mode-specific physics.",
+      "finding": "Contact impulse must be computed once and consumed by fracture proposal; duplication between CharacterPhysics and SMS would double impulse/damage.",
+      "id": "C09",
+      "kind": "character contact / impulse",
+      "objects": [
+        "CharacterPhysicsNative SolvePointContact (5d6dea12)",
+        "SmsFragments conservation",
+        "production Chaos/Character"
+      ]
+    },
+    {
+      "decision": "reuse operation DAG contract; adapter requires mass/species/energy ledger closure; no free output.",
+      "finding": "Crafting DAG can be misused as item generator; recipes must be sequences of physical operations.",
+      "id": "C10",
+      "kind": "crafting process vs recipe output",
+      "objects": [
+        "CraftRD1 CraftProcessGraph/CraftOperationTransaction (84bee5b0)",
+        "Matter state",
+        "WorldSim economy"
+      ]
+    },
+    {
+      "decision": "reuse EM event id idempotency; thermal commit via MatterNative exactly once; D3 ledger records paired transfer once; verified E07.",
+      "finding": "Joule heat can be committed by both EM and thermal subsystems.",
+      "id": "C11",
+      "kind": "EM Joule/thermal double commit",
+      "objects": [
+        "EmChargeThermalTransaction (3e2d2f22)",
+        "MatterNative heat",
+        "D3 ledger"
+      ]
+    },
+    {
+      "decision": "adapter CrossPortalOnce: topology generation check, event dedup/cooldown, inverse mapping; no continuous field transfer claim.",
+      "finding": "Portal crossing can duplicate objects or act on stale topology.",
+      "id": "C12",
+      "kind": "spacetime portal vs topology events",
+      "objects": [
+        "StSpacetimeFields FPortalTransform (70bbb4de)",
+        "SMS topology generation",
+        "WMS entity ids"
+      ]
+    },
+    {
+      "decision": "adapter: ARS planner consumes advisory budget, schema mismatch fail closed; SAR never actuates; no FPS promise.",
+      "finding": "Budget proposals exist in crafting and ARS; SAR must remain advisory observe-only.",
+      "id": "C13",
+      "kind": "ARS/SAR",
+      "objects": [
+        "ARS foundation/01/02 branches",
+        "SAR handoff",
+        "CraftBudgetProposal (84bee5b0)",
+        "D12 FArsPlanner"
+      ]
+    },
+    {
+      "decision": "adapter: remote production and handoff through ledger/owner checks; new WMS providers test-only; no double materialization.",
+      "finding": "WorldSim aggregate transitions may create resources unless ledger-bound; WMS copper-only scope cannot be silently widened.",
+      "id": "C14",
+      "kind": "worldsim aggregates vs resources",
+      "objects": [
+        "WorldSim RD1/Native economy/society",
+        "WGS seed",
+        "WMS copper-only provider"
+      ]
+    },
+    {
+      "decision": "reuse RD oracles as independent references only; do not port RD code wholesale; native sources remain candidates.",
+      "finding": "Reference oracles and native implementations overlap by design; RD packages include Python oracles not runtime code.",
+      "id": "C15",
+      "kind": "structural reference RD vs native",
+      "objects": [
+        "STRUCTURAL-REFERENCE-RD-1",
+        "STRUCTURAL-MATTER-NATIVE-1",
+        "MATTER-SEPARATION-RD-1"
+      ]
+    },
+    {
+      "decision": "defer accuracy fix; record S06 FAIL open; no weakening threshold.",
+      "finding": "S06 monopole p95 FAIL remains; quadrupole only separate candidate.",
+      "id": "C16",
+      "kind": "spacetime S06 solver",
+      "objects": [
+        "Spacetime RD1 S06 monopole",
+        "quadrupole candidate"
+      ]
+    }
+  ],
+  "policy": "detect duplicates before reuse; never merge similar names blindly; reuse only when contract matches; adapters otherwise; no parallel production authorities.",
+  "predecessor": "ca49a8b7b7cafe372bc7dc6d412b109415dceff6",
+  "refreshed_in": "CROSS-SYSTEM-COUPLING-NATIVE-2",
+  "remediation_source": "7016de18",
+  "schema": "cross-system-coupling-native-1.collision-matrix.v1"
+}

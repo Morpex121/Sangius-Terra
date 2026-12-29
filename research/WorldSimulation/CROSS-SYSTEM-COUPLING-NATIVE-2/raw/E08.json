@@ -1,0 +1,85 @@
+{
+  "checks": [
+    {
+      "detail": [
+        6.0,
+        -4.0,
+        0.0
+      ],
+      "name": "lorentz_force",
+      "ok": true
+    },
+    {
+      "detail": 0.0,
+      "name": "magnetic_force_zero_work",
+      "ok": true
+    },
+    {
+      "detail": 6.0,
+      "name": "electric_power_matches",
+      "ok": true
+    },
+    {
+      "detail": 6.0,
+      "name": "total_power_matches_F_dot_v",
+      "ok": true
+    },
+    {
+      "detail": 2.0,
+      "name": "bounded_geometry_work",
+      "ok": true
+    },
+    {
+      "detail": 2.0,
+      "name": "bounded_geometry_ke",
+      "ok": true
+    },
+    {
+      "detail": [
+        -6.0,
+        4.0,
+        -0.0
+      ],
+      "name": "reaction_on_source",
+      "ok": true
+    },
+    {
+      "detail": 2.0,
+      "name": "external_work_once",
+      "ok": true
+    }
+  ],
+  "id": "E08",
+  "inputs": {},
+  "mutations_observed": [],
+  "name": "Electromechanics analytic force/work, reaction, zero magnetic work",
+  "oracle": {
+    "F": "q(E+vxB)",
+    "magnetic_power": "v.(q vxB)=0",
+    "work": "q E d = KE"
+  },
+  "outputs": {
+    "F": [
+      6.0,
+      -4.0,
+      0.0
+    ],
+    "P_electric": 6.0,
+    "P_magnetic": 0.0,
+    "geometry": {
+      "F_N": 2.0,
+      "KE_J": 2.0,
+      "v": 2.0,
+      "work_J": 2.0
+    },
+    "reaction": [
+      -6.0,
+      4.0,
+      -0.0
+    ]
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:lorentz_force/em_uniform_geometry",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

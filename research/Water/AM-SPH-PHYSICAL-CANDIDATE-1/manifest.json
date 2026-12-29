@@ -1,0 +1,129 @@
+{
+  "gate": "AM-SPH-PHYSICAL-CANDIDATE-1",
+  "status": "OFFLINE_VERIFIED_PENDING_OWNER_AND_UE_REBASELINE",
+  "production_sph_stepping": "OFF",
+  "owner_decision_reference": "OWNER DECISION — AM-SPH-PREFLIGHT CONTINUATION (bounded gate; not production acceptance)",
+  "base_commit": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/am-sph-physical-candidate-1",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-AM-SPH-CANDIDATE",
+  "candidate_commit": "377004545ea54cff1089f810b3b72f3162b5c713",
+  "gate_commits": {
+    "predeclared_spec": "77879ebc3889f16bc2ae305d4e4f9e42d20a27e2",
+    "implementation_research": "5de008ae",
+    "contracts_proposals": "53d59a13",
+    "handoff_candidate": "69bcf67edd02205ec119041e483f9cabb4ddea2f",
+    "review_remediation_candidate": "377004545ea54cff1089f810b3b72f3162b5c713"
+  },
+  "spec": {
+    "path": "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/SPEC.json",
+    "sha256": "975058c6bf45386e31ac59c577ba26de32186c2aae41f1aa732afb68b7afcf6a",
+    "math_spec": "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/MATH-SPEC.md"
+  },
+  "review_verdict": "INDEPENDENT_REVIEW_ACCEPT_WITH_NOTES",
+  "review_round1_sha": "69bcf67edd02205ec119041e483f9cabb4ddea2f",
+  "review_round1_verdict": "BLOCKED_REVIEW (remediated in 37700454)",
+  "review_round2_sha": "377004545ea54cff1089f810b3b72f3162b5c713",
+  "review_round2_verdict": "INDEPENDENT_REVIEW_ACCEPT_WITH_NOTES",
+  "review_commit": "final docs/evidence commit HEAD after candidate 37700454 (self-referential hash reported in handoff message)",
+  "review_evidence": "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/independent-review.md",
+  "review_low_notes": [
+    "ars_contract_check.py retains harmless no-op pass blocks (dead code; semantics unaffected; left after freeze to preserve exact reviewed candidate)",
+    "SPF external repo head moved to 37e777ae during evidence generation; evidence/spf-parity.json archived that HEAD, but C1/C2 source blobs e3412e69.../774ea384..., docs and material CSV blob/hash are identical to pinned d737d47a; pin constant hardening is a future separate change",
+    "research_runner.cpp comment says 1e-4 m perturbation while code/docs/evidence use 1e-3 m (comment-only)",
+    "low bookkeeping notes resolved in final docs/evidence commit (attribution, wording, manifest/review paths)"
+  ],
+  "api_versions": {
+    "candidate_core": "WaterSphCandidate namespace C++17 standalone (SPEC.md/SPEC.json); not linked into Game",
+    "water_profile_contract": "water-profile-contract.v1 (profiles water.legacy_make_v1 / water.catalog_v1)",
+    "wms_water_provider": "wms-water-provider.v1 (provider GAME_WATER_BODY_ZONE 1.0, target WMS envelope 1.1)",
+    "ars_water_visual_port": "ars-water-visual-port.v1",
+    "sar_am_telemetry_budget": "sar-am-telemetry-budget.v1 (aligns SPF-SAR-2.1 vocabulary)",
+    "production_water_core": "unchanged Game WaterSph::FCore cm/float; production stepping OFF"
+  },
+  "dependencies": [
+    {"id": "SPF", "head": "d737d47a310926d629fcc4bb116c65addcd1e052", "c1_c2_blobs": {"uniform_policy": "774ea384b5789c555b33d371d10d33aa822518be", "mixed_resolution": "e3412e69b594c84c55bdd3d1502d9a6e940bcb27"}, "status": "reference/parity only; no edits"},
+    {"id": "SPF_SAR_v2_1", "tag_commit": "433341086bc3736dafd903958c085bda9c60a774", "status": "contract-only vocabulary reference"},
+    {"id": "SAR", "head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24", "status": "contract proposal only; SAR_SCHEMA_MATCH=false; actuator NONE"},
+    {"id": "WMS", "observed_head": "d46865db81fd4430a82ced03110fbd3233087123", "status": "contract proposal only; no WMS edits"},
+    {"id": "ARS", "observed_head": "538e9766975d4d771d898a1ace9628dba06d08b1", "status": "contract proposal only; no ARS edits"},
+    {"id": "MATERIAL_CATALOG", "row_id": "Water", "logical_record": 3400, "normalized_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69", "target_authority": "SPF catalog"}
+  ],
+  "authority": {
+    "AM": "water physical math/state in candidate; production WaterSph owner for future port",
+    "SPF": "C1/C2 reference laws and material catalog target authority",
+    "WMS": "durable envelope/revision/epoch/identity/tombstone",
+    "ARS": "render-only visual lifecycle; NoCollision",
+    "SAR": "advisory budget proposals; no actuator; CFL/caps not overridable",
+    "UE_Chaos": "native contacts/execution"
+  },
+  "build_test_commands": {
+    "offline_native_lightweight": "tools/build_native.ps1 (MSVC cl standalone C++17 -> temp); candidate_tests.exe --out/--emit-fixtures; research_runner.exe --out",
+    "offline_python": "tools/oracle.py, spf_parity.py, legacy_cfl_compare.py, material_migration.py, wms_contract_check.py, ars_contract_check.py, sar_contract_check.py, summarize.py",
+    "ue_heavy": "NOT_RUN / LEASE_BLOCKED; exact future commands and test names in UE-REBASELINE-PLAN.md"
+  },
+  "evidence_paths": [
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/REPORT.md",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/INTEGRATION_HANDOFF.md",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/MATH-SPEC.md",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/SPEC.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/SPEC.sha256",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/REST-TOPOLOGY-RESEARCH.md",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/UE-REBASELINE-PLAN.md",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/DEPENDENCY-MAP.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/offline-summary.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/native-tests.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/candidate-fixtures.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/oracle-parity.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/spf-parity.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/legacy-cfl-reproducer.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/rest-research.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/rest-research-comparison.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/material-migration.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/wms-contract.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/ars-contract.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/sar-contract.json",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/native-build.log",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/spf-parity-run.log",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/rest-research-compare-run.log",
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1/evidence/independent-review.md"
+  ],
+  "offline_results": {
+    "all_offline_checks_pass": true,
+    "native_tests": {"count": 9, "all_pass": true, "tests": ["T1_policy_refusals_gap_boundary_invalid", "T2_kernel_eos_normalization_derivatives", "T4_conservation_mass_momentum_angular", "T5_discrete_work_power_identity_fd_force", "T6_energy_convergence_closed_patch", "T7_local_cfl_limits_and_work_budget", "T8_determinism_repeat_and_input_order", "T9_transitions_invariants_policy_compensation", "T11_uniform_merge_split_uc_pressure_jump"]},
+    "oracle_parity": {"all_pass": true, "max_rel": {"F1": 1.445231553488663e-16, "F2": 0.0, "F3": 0.0}},
+    "spf_parity": {"all_pass": true, "fixture_C1_max_rel": {"F1": 6.073550247622858e-16, "F2": 1.3807653249092248e-15, "F3": 2.902615236641191e-16}, "policy_5_cases": true, "transition_T11_delta_U_J": -0.40712410413727695, "transition_T11_pressure_jump_Pa": 20.591213325646095},
+    "legacy_cfl_reproducer": {"all_pass": true, "ratios": [2.567106118306796, 1.029327141604609]},
+    "contracts": {"material_migration": "14/14", "wms": "21/21", "ars": "19/19", "sar": "15/15"},
+    "rest_research_candidate": {"bath_vmax_final_m_s": 0.9485583414163331, "l_column_vmax_final_m_s": 1.0190178980666111, "gravity_m_s2": -9.8, "r0_bath_with_viscosity_vmax_cm_s": 11.293737233340769, "r0_bath_without_viscosity_vmax_cm_s": 221.75071344481003, "sleep_implemented": false, "viscosity_implemented": false},
+    "ue_acceptance": "NOT_CLAIMED / LEASE_BLOCKED"
+  },
+  "feature_flags": {
+    "production_sph_stepping": "OFF",
+    "candidate_implementation": "standalone reference only; future UE port default-OFF flag required",
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "SAR_SCHEMA_MATCH": false,
+    "runtime_integration": false,
+    "WMS_water_provider": "CONTRACT_PROPOSAL_ONLY",
+    "ARS_water_visual_port": "CONTRACT_PROPOSAL_ONLY",
+    "stub_flags": ["candidate core OFFLINE_REFERENCE_CANDIDATE", "contract session models TEST_ONLY", "UE port not implemented"]
+  },
+  "known_blockers": [
+    "LEASE_BLOCKED: no UE/UBT/RHI/Monolith evidence; candidate standalone only",
+    "REST non-termination: no physical dissipation model; candidate no sleep/viscosity; known-red remains",
+    "merge/split Uc jump uncompensated/direction-dependent; owner policy decision needed",
+    "integrator explicit Euler first-order retained (change not authorized)",
+    "material/WMS/ARS/SAR contracts proposal-only; no runtime bridges/ratification",
+    "mixed-resolution SPH unsupported (explicit refusal only)",
+    "no production stepping / no production code change in this gate"
+  ],
+  "integration_order": "see DEPENDENCY-MAP.json/integration_order and UE-REBASELINE-PLAN.md",
+  "rollback": "revert/delete Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1 candidate-branch files returns to base edf378e7; production untouched; future UE flag default OFF; no WMS durable rollback/auto-fallback; no foreign worktree changes",
+  "owner_decisions_needed": [
+    "accept/reject candidate v1 and grant exclusive UE re-baseline slot",
+    "REST/sleep dissipation model decision (keep stepping OFF or approve OPT-R2 physical dissipation + thermal ledger)",
+    "merge/split Uc jump policy (C2 report/jump compensation=0 vs physical law)",
+    "ratify material migration and WMS/ARS/SAR contracts"
+  ],
+  "next_codex_step": "Read INTEGRATION_HANDOFF.md, MATH-SPEC.md, UE-REBASELINE-PLAN.md, REST-TOPOLOGY-RESEARCH.md, contracts/, evidence/offline-summary.json; rerun offline checks; do not enable production stepping; request slot for UE re-baseline; port candidate behind default-OFF flag with exact tests T1-T11 and full legacy regression; independent review."
+}

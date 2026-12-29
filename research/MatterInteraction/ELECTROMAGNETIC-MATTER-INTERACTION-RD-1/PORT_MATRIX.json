@@ -1,0 +1,28 @@
+{
+  "id": "ELECTROMAGNETIC-MATTER-INTERACTION-RD-1",
+  "status": {
+    "BUILD": "NOT_RUN",
+    "TEST_EXECUTION_CPP": "NOT_RUN",
+    "GPU_NOT_MEASURED": true,
+    "UE_NOT_RUN": true,
+    "RUNTIME_NOT_RUN": true,
+    "NATIVE_SOURCE_CANDIDATE_UNVERIFIED": true
+  },
+  "ports": [
+    {"id": "E01", "python_symbol": "scripts/em_core.py:exp_E01/poisson_fd_2d", "cpp": "NOT_PORTED", "hlsl": "src/hlsl/EmPoissonRedBlackCS.hlsl (candidate stencil only, not compiled)", "test": "tests/test_em_core.py FrozenCriteriaTests/E01 + GoldenFixtureTests.test_coulomb_golden", "unported": "2D Poisson manufactured test not in C++; HLSL no solver/readback harness"},
+    {"id": "E02", "python_symbol": "scripts/em_core.py:conduction_solve/exp_E02", "cpp": "src/cpp/EmLayeredConduction.h:SolveLayeredConduction1D", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py + src/cpp/EmTests.cpp TestLayered", "unported": "2D manufactured variable sigma, insulator/disconnected/contact edge cases in C++ tests only partially (negative sigma); HLSL not provided"},
+    {"id": "E03", "python_symbol": "scripts/em_core.py:MNACircuit/mna_step/run_mna/exp_E03", "cpp": "src/cpp/EmInduction.h:AdvanceRLBackwardEuler only", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py test_rc_golden + EmTests.cpp TestInduction (RL)", "unported": "full MNA (RLC, sources conflict, floating, graph reduction) stays Python model; no production MNA candidate"},
+    {"id": "E04", "python_symbol": "scripts/em_core.py:ThermalBody/exp_E04", "cpp": "src/cpp/EmChargeThermalTransaction.h:PlanJouleDeposit/CommitPlan/RollbackPlan", "hlsl": "NOT_PORTED", "test": "EmTests.cpp TestTransaction + python tests", "unported": "temperature-dependent sigma ODE reference (DOP853) only Python; phase plateau full thermal enthalpy not in C++ (plateau fields exist but RecomputePhase implemented)"},
+    {"id": "E05", "python_symbol": "scripts/em_core.py:loop_B_axis/dipole_B/dipole_A/exp_E05", "cpp": "NOT_PORTED", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py FrozenCriteriaTests/E05", "unported": "Biot-Savart/elliptic/vector potential in C++ absent; nonlinear BH NOT_RUN (no data)"},
+    {"id": "E06", "python_symbol": "scripts/em_core.py:boris_step/exp_E06", "cpp": "src/cpp/EmBorisPusher.h:BorisPush", "hlsl": "src/hlsl/EmBorisPushCS.hlsl (candidate, not compiled)", "test": "EmTests.cpp TestBoris + python tests", "unported": "E+B drift and external reservoir ledger not in C++ tests; HLSL not dispatched"},
+    {"id": "E07", "python_symbol": "scripts/em_core.py:mutual_A_loop/exp_E07", "cpp": "src/cpp/EmInduction.h:AdvanceRLBackwardEuler,RunMagneticDiffusion1D", "hlsl": "NOT_PORTED", "test": "EmTests.cpp TestInduction + python tests", "unported": "mutual inductance elliptic integral only Python; energy ledger not asserted in C++ test beyond RL error"},
+    {"id": "E08", "python_symbol": "scripts/em_core.py:exp_E08", "cpp": "NOT_PORTED", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py FrozenCriteriaTests/E08", "unported": "electromechanical transducer absent in C++; only DTO contract documented"},
+    {"id": "E09", "python_symbol": "scripts/em_core.py:bernoulli/exp_E09", "cpp": "NOT_PORTED", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py test_nernst_planck_flux_golden + E09", "unported": "all transports Python only"},
+    {"id": "E10", "python_symbol": "scripts/em_core.py:exp_E10", "cpp": "NOT_PORTED", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py FrozenCriteriaTests/E10", "unported": "GAMEPLAY_ABSTRACT model only Python; not production"},
+    {"id": "E11", "python_symbol": "scripts/em_core.py:exp_E11", "cpp": "NOT_PORTED", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py test_hartmann_golden + E11", "unported": "MHD only Python; DFSPH/REST adapter not implemented"},
+    {"id": "E12", "python_symbol": "scripts/em_core.py:cn_operators_periodic/exp_E12", "cpp": "NOT_PORTED", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py FrozenCriteriaTests/E12", "unported": "FDTD only Python; production DEFERRED"},
+    {"id": "E13", "python_symbol": "scripts/em_core.py:_fem_sim/exp_E13", "cpp": "NOT_PORTED", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py test_e13_adaptive", "unported": "adaptive FEM equidistribution only Python; C++ remesh not ported"},
+    {"id": "E14", "python_symbol": "scripts/em_core.py:exp_E14", "cpp": "partial: EmChargeThermalTransaction.h only (not coupled segment run)", "hlsl": "NOT_PORTED", "test": "tests/test_em_core.py FrozenCriteriaTests/E14 + EmTests.cpp TestTransaction", "unported": "coupled electro-thermo-mechanical scenario only Python"},
+    {"id": "E15", "python_symbol": "scripts/em_core.py:validate_si/validate_bh_curve/iterative_solver_bounded/exp_E15", "cpp": "src/cpp/EmTypes.h validation + EmLayered/EmCharge transaction/Boris checks (subset)", "hlsl": "finite guards in both shaders (source only)", "test": "tests/test_em_core.py test_negative_controls_all_safe + test_mutants_killed", "unported": "17-mutant runner only Python; C++ negative tests subset (negative sigma, NaN, dt<=0, duplicate, stale)"}
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "gate": "CHARACTER-PHYSICS-RD-1/E",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "status": "OPEN_BLOCKERS",
+  "blockers": [
+    {
+      "id": "UE_GPU_RUNTIME_NOT_RUN",
+      "severity": "HIGH",
+      "scope": "production validation",
+      "detail": "No UE/UBT/Editor/RHI/Monolith/GPU run was performed (no lease requested). Offline CPU results are not production acceptance; UE 5.8 Chaos/ControlRig/PhysicsControl/IKRig runtime behavior on RTX 3060 is unverified.",
+      "next_step": "Owner grants UE slot/lease; build GameEditor and add default-OFF prototype tests with exact automation names, RHI screenshot for visual pose, and frame timing via USimLoadGovernorSubsystem."
+    },
+    {
+      "id": "BODY_BUDGET_LOD",
+      "severity": "HIGH",
+      "scope": "architecture / performance",
+      "detail": "WorldRules::ActiveBodyBudget=350; 50 characters x 8 rigid bodies = 400 > budget before any world props. Full-body active ragdoll at 50 characters cannot fit without LOD/reduced body count; offline S9 is CPython only and does not measure Chaos cost.",
+      "next_step": "Owner defines character body-count LOD (e.g. 1-3 authoritative bodies per character + visual-only rig) and target cost split; measure under UE slot."
+    },
+    {
+      "id": "SMS_SPF_WMS_CHARACTER_PROVIDER_ABSENT",
+      "severity": "MEDIUM",
+      "scope": "cross-system interface",
+      "detail": "Baseline has no SMS production runtime, no Game-SPF link, and WMS accepted core is copper-only (no character provider/quiescence schema). Gate D adapters are proposals only; existing RuneRoomContact/RuneRoomPairImpact are SI ledgers but not character APIs.",
+      "next_step": "Register proposed character contact/impulse event schema with SMS/SPF/WMS owners; no WMS persistence for transient ragdoll; owner approves durable character fields before any WMS provider."
+    },
+    {
+      "id": "MODEL_REDUCED_ORDER_AND_RECOVERY_PROJECTION",
+      "severity": "MEDIUM",
+      "scope": "Gate C evidentiary limits",
+      "detail": "Models are reduced-order planar/1-DOF/2-DOF; not full humanoid muscle/skin. S10 recovery uses position projection: post-solve penetration is 0 by construction while raw pre-projection trial violation is ~2.25e-3 m at dt=1/240; this is not an independent CCD or biomechanics proof.",
+      "next_step": "Validate contact/CCD and fall recovery against Chaos under UE lease; consider swept probes with 0.25*min(thickness) rule as in offline S8 and existing RuneRoomContact travel gate."
+    },
+    {
+      "id": "UNIFORM_GRAVITY_CONSTANTS_SPLIT",
+      "severity": "LOW",
+      "scope": "units / movement",
+      "detail": "PhysicalUnits::StandardGravity=9.81 m/s^2 but PlayerCharacter uses UE CharacterMovement world gravity -980 cm/s^2 with GravityScale=1.6; JumpZVelocity=620, dash passes Distance as LaunchCharacter velocity (cm/s). Offline model documents both and uses SI; production reconciliation is an owner decision.",
+      "next_step": "Owner decides whether character movement keeps legacy UE constants or maps through PhysicalUnits; do not change existing gates/behavior silently."
+    },
+    {
+      "id": "CLOSED_SOURCE_INTERNALS_UNKNOWN",
+      "severity": "LOW",
+      "scope": "Gate A evidence",
+      "detail": "Exanima, Toribash, Rain World internals are unknown (closed source); only official public documentation statements recorded. Overgrowth/Lugaru code inspected read-only; Lugaru GPL code cannot be copied into proprietary path.",
+      "next_step": "No reconstruction claimed; if deeper reference needed, cite further public official material only."
+    }
+  ],
+  "independent_review": {
+    "status": "COMPLETE",
+    "review_1": "REJECT (fixed)",
+    "review_2": "ACCEPT_WITH_NOTES (docs notes closed)",
+    "owner_acceptance": "NOT_CLAIMED",
+    "evidence": "evidence/independent-review.md"
+  }
+}

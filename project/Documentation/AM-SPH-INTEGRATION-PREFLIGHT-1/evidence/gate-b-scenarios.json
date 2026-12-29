@@ -1,0 +1,618 @@
+{
+  "gate": "AM-SPH-INTEGRATION-PREFLIGHT-1/B",
+  "classification": "OFFLINE_MODEL_ONLY",
+  "ue_lease": "LEASE_BLOCKED (foreign cl/MSBuild/dotnet active; no exclusive slot)",
+  "base_sha": "9058f15d63cf09731f010c7a13bc63494ad06069",
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.2",
+    "platform": "Windows-10-10.0.19045-SP0"
+  },
+  "units": "positions/radii cm, velocities/accel cm/s & cm/s^2, mass kg, density kg/m^3, pressure Pa, energy J, enthalpy J; SI conversions explicit in metrics",
+  "seed": 11,
+  "fixed_dt_s": 0.016666666666666666,
+  "tolerances": {
+    "mass_kg": 1e-09,
+    "motion_si": 1e-09,
+    "energy_j": 1e-06,
+    "force_relative": 1e-06,
+    "determinism": "bitwise arrays"
+  },
+  "scenarios": {
+    "S1_two_particle_mixed_mass_radius": {
+      "initial": {
+        "r_cm": [
+          2.0,
+          8.0
+        ],
+        "m_kg": [
+          0.00800000037997961,
+          0.5120000243186951
+        ],
+        "d_cm": 3.0,
+        "rho": [
+          1050.0,
+          970.0
+        ],
+        "P_Pa": [
+          700.0,
+          350.0
+        ],
+        "v_cm_s": [
+          5.0,
+          -5.0
+        ],
+        "dt_s": 0.004166666666666667,
+        "g": 0.0
+      },
+      "measured": {
+        "accel0_m_s2": 1.3214950325774433,
+        "accel1_m_s2": 0.02064835988402255,
+        "oracle_accel0_m_s2": 1.321494930816003,
+        "si_relative_error": 7.700479032202168e-08,
+        "net_internal_force_rel": 0.0
+      },
+      "assertions": {
+        "force_anticentral_rel<=1e-12": true,
+        "si_relative_error<=5e-6": true,
+        "finite": true
+      }
+    },
+    "S1b_step_sensitivity": {
+      "measured": [
+        {
+          "dt_s": 0.004166666666666667,
+          "steps": 16,
+          "dK_J": -0.00016547092402686807,
+          "dP": 0.0
+        },
+        {
+          "dt_s": 0.0010416666666666667,
+          "steps": 64,
+          "dK_J": -0.00016036081398098506,
+          "dP": 0.0
+        },
+        {
+          "dt_s": 0.00026041666666666666,
+          "steps": 256,
+          "dK_J": -0.00015907092305308262,
+          "dP": 6.938893903907228e-17
+        }
+      ],
+      "note": "explicit kick-drift Euler; momentum drift bounded by pair antisymmetry; not an exact energy integrator"
+    },
+    "S2_resting_liquid_free_surface": {
+      "initial": {
+        "lattice": "3x3x3 dx=2cm",
+        "n": 27,
+        "g": 0.0,
+        "boundary": null,
+        "dt_s": 0.00025,
+        "steps": 16
+      },
+      "measured": {
+        "rho_min_kg_m3": 520.1871948242188,
+        "rho_max_kg_m3": 1009.7750854492188,
+        "P_min_Pa": -1979.38671875,
+        "P_max_Pa": 140.92970275878906,
+        "negative_pressure_count": 26,
+        "K_initial_J": 0.0,
+        "K_final_J": 0.05693923500031928,
+        "mass_initial": 0.21600001025944948,
+        "mass_final": 0.21600001025944948,
+        "momentum_drift": 5.147892387644517e-18,
+        "angular_drift": 5.108781460201748e-19
+      },
+      "assertions": {
+        "negative_pressure_unclamped_reported": true,
+        "spontaneous_KE_growth_from_free_surface": true,
+        "momentum_drift<=1e-12": true,
+        "mass_closure<=1e-12": true
+      }
+    },
+    "S2b_hydrostatic_column_scaled": {
+      "scope": "3x3x3 dx=2cm (27 grains) scaled representative; full 512-grain SphSleepFullPath historical UE run is known-red",
+      "initial": {
+        "n": 27,
+        "basin_cm": [
+          [
+            -100,
+            -100,
+            0
+          ],
+          [
+            100,
+            100,
+            100
+          ]
+        ],
+        "g_cm_s2": 980.0,
+        "dt_s": 0.016666666666666666,
+        "frames": 600,
+        "seed": 11
+      },
+      "measured": {
+        "frames_run": 600,
+        "remaining_active": 26,
+        "vmax_final_cm_s": 11.293737233340769,
+        "volume_mass_kg": 4000.00800000038,
+        "global_mass_kg": 4000.2160000102594,
+        "heat_delta_J": 7.450580596923828e-09,
+        "elapsed_offline_s": 3.1947624683380127,
+        "first_sleep_possible_frame": 239,
+        "sleep_entries": 1
+      },
+      "assertions": {
+        "mass_closure<=1e-6": true,
+        "non_settling_reproduces_known_red_pattern": true,
+        "heat_delta<=1e-6": true
+      }
+    },
+    "S3_moving_water_ice_water": {
+      "rest": {
+        "initial": {
+          "m_patch_kg": 0.00800000037997961,
+          "vol_mass_kg": 8.0,
+          "T_K": 273.15,
+          "positions_cm": [
+            [
+              0,
+              0,
+              20
+            ]
+          ],
+          "vel_cm_s": [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        },
+        "liquid_before": {
+          "M": 0.00800000037997961,
+          "P": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "L": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "K": 0.0,
+          "U": 0.015680000744760038,
+          "H": 2800.1281329989433,
+          "Pnorm": 0.0,
+          "Lnorm": 0.0
+        },
+        "ice": {
+          "M": 0.00800000037997961,
+          "P": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "L": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "K": 0.0,
+          "U": 0.015680000744760038,
+          "H": 0.0,
+          "Pnorm": 0.0,
+          "Lnorm": 0.0
+        },
+        "liquid_after": {
+          "M": 0.00800000037997961,
+          "P": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "L": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "K": 0.0,
+          "U": 0.015680000744760038,
+          "H": 2800.1281329989433,
+          "Pnorm": 0.0,
+          "Lnorm": 0.0
+        },
+        "measured": {
+          "freeze_count": 1,
+          "thaw_count": 1,
+          "volume_mass_ice_kg": 8.00800000037998,
+          "volume_mass_after_kg": 8.0,
+          "freeze_latent_J": 2800.1281329989433,
+          "thaw_latent_J": -2800.1281329989433,
+          "latent_ledger_sum_J": 0.0,
+          "expected_latent_J": 2800.1281329989433,
+          "cycle_error_J": 0.0
+        },
+        "assertions": {
+          "motion_preserved": true,
+          "momentum_L_preserved": true,
+          "latent_cycle_zero<=1e-6": true,
+          "heat_liquid_ice_liquid": true
+        }
+      },
+      "transfer": {
+        "initial": {
+          "m_patch_kg": 0.00800000037997961,
+          "vol_mass_kg": 8.0,
+          "T_K": 273.15,
+          "positions_cm": [
+            [
+              0,
+              0,
+              20
+            ]
+          ],
+          "vel_cm_s": [
+            [
+              100,
+              0,
+              0
+            ]
+          ]
+        },
+        "liquid_before": {
+          "M": 0.00800000037997961,
+          "P": [
+            0.00800000037997961,
+            0.0,
+            0.0
+          ],
+          "L": [
+            0.0,
+            0.001600000075995922,
+            0.0
+          ],
+          "K": 0.004000000189989805,
+          "U": 0.015680000744760038,
+          "H": 2800.1281329989433,
+          "Pnorm": 0.00800000037997961,
+          "Lnorm": 0.001600000075995922
+        },
+        "ice": {
+          "M": 0.00800000037997961,
+          "P": [
+            0.00800000037997961,
+            0.0,
+            0.0
+          ],
+          "L": [
+            0.0,
+            0.001600000075995922,
+            0.0
+          ],
+          "K": 0.004000000189989805,
+          "U": 0.015680000744760038,
+          "H": 0.0,
+          "Pnorm": 0.00800000037997961,
+          "Lnorm": 0.001600000075995922
+        },
+        "liquid_after": {
+          "M": 0.00800000037997961,
+          "P": [
+            0.00800000037997961,
+            0.0,
+            0.0
+          ],
+          "L": [
+            0.0,
+            0.001600000075995922,
+            0.0
+          ],
+          "K": 0.004000000189989805,
+          "U": 0.015680000744760038,
+          "H": 2800.1281329989433,
+          "Pnorm": 0.00800000037997961,
+          "Lnorm": 0.001600000075995922
+        },
+        "measured": {
+          "freeze_count": 1,
+          "thaw_count": 1,
+          "volume_mass_ice_kg": 8.00800000037998,
+          "volume_mass_after_kg": 8.0,
+          "freeze_latent_J": 2800.1281329989433,
+          "thaw_latent_J": -2800.1281329989433,
+          "latent_ledger_sum_J": 0.0,
+          "expected_latent_J": 2800.1281329989433,
+          "cycle_error_J": 0.0
+        },
+        "assertions": {
+          "motion_preserved": true,
+          "momentum_L_preserved": true,
+          "latent_cycle_zero<=1e-6": true,
+          "heat_liquid_ice_liquid": true
+        }
+      },
+      "counter": {
+        "initial": {
+          "m_patch_kg": 0.01600000075995922,
+          "vol_mass_kg": 8.0,
+          "T_K": 273.15,
+          "positions_cm": [
+            [
+              10,
+              0,
+              20
+            ],
+            [
+              -10,
+              0,
+              20
+            ]
+          ],
+          "vel_cm_s": [
+            [
+              100,
+              0,
+              0
+            ],
+            [
+              -100,
+              0,
+              0
+            ]
+          ]
+        },
+        "liquid_before": {
+          "M": 0.01600000075995922,
+          "P": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "L": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "K": 0.00800000037997961,
+          "U": 0.031360001489520076,
+          "H": 5600.256265997887,
+          "Pnorm": 0.0,
+          "Lnorm": 0.0
+        },
+        "ice": {
+          "M": 0.01600000075995922,
+          "P": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "L": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "K": 0.00800000037997961,
+          "U": 0.031360001489520076,
+          "H": 0.0,
+          "Pnorm": 0.0,
+          "Lnorm": 0.0
+        },
+        "liquid_after": {
+          "M": 0.01600000075995922,
+          "P": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "L": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "K": 0.00800000037997961,
+          "U": 0.031360001489520076,
+          "H": 5600.256265997887,
+          "Pnorm": 0.0,
+          "Lnorm": 0.0
+        },
+        "measured": {
+          "freeze_count": 2,
+          "thaw_count": 2,
+          "volume_mass_ice_kg": 8.01600000075996,
+          "volume_mass_after_kg": 8.0,
+          "freeze_latent_J": 5600.256265997887,
+          "thaw_latent_J": -5600.256265997887,
+          "latent_ledger_sum_J": 0.0,
+          "expected_latent_J": 5600.256265997887,
+          "cycle_error_J": 0.0
+        },
+        "assertions": {
+          "motion_preserved": true,
+          "momentum_L_preserved": true,
+          "latent_cycle_zero<=1e-6": true,
+          "heat_liquid_ice_liquid": true
+        }
+      },
+      "cycle_4096": {
+        "cycles": 4096,
+        "max_cycle_error_J": 0.0,
+        "assert_no_drift<=1e-6": true
+      }
+    },
+    "S3b_rest_latent_cycle": {
+      "initial": {
+        "cell_dx_cm": 5.0,
+        "m_kg": 0.125,
+        "T_K": 273.15
+      },
+      "measured": {
+        "liquid_enthalpy_J": 43752.0,
+        "ice_mass_kg": 0.125,
+        "latent_freeze_J": 43752.0,
+        "latent_thaw_J": -43752.0,
+        "woke": 1,
+        "particle_temp_K": 273.15
+      },
+      "assertions": {
+        "freeze_latent_matches<=1e-6": true,
+        "thaw_latent_counter<=1e-6": true,
+        "thawed_at_Tm": true
+      }
+    },
+    "S4_active_rest": {
+      "hysteresis": {
+        "initial_particles": 1,
+        "after_4_cooldown_frames": 1,
+        "after_12_more_frames": 0,
+        "volume_grew_kg": 1.0,
+        "assert_cooldown_blocks": true,
+        "assert_sleeps_after": true
+      },
+      "thermal_mix": {
+        "initial_heat_J": 1012.0800480712205,
+        "final_volume_T_K": 300.0000003166497,
+        "final_heat_J": 1012.0800480712211,
+        "remaining": 0,
+        "assert_T_300": true,
+        "assert_heat_closed<=1e-6": true
+      },
+      "spatial_front": {
+        "remaining": 1,
+        "volume_T_K": 290.0,
+        "assert_retained_active": true
+      },
+      "rest_residual": {
+        "cycles_slept": 2,
+        "loss_J": 2.0000000949949027e-07,
+        "sum_absP": 8.000000379979611e-05,
+        "remaining_active": 1,
+        "assert_finite_bound_loss<=1e-6": true,
+        "assert_active_blocks_further": true
+      },
+      "thaw_locality": {
+        "volume_before_kg": 800000.0,
+        "spawned": 375,
+        "volume_after_kg": 799996.9999998575,
+        "drained_kg": 3.000000142492354,
+        "expected_375x0.008_kg": 3.0000001425,
+        "assert_375": true
+      }
+    },
+    "S5_merge_split_resolution": {
+      "merge": {
+        "m_before": 0.01600000075995922,
+        "m_after": 0.01600000075995922,
+        "impulse_before": [
+          0.0800000037997961,
+          0.1600000075995922,
+          0.0
+        ],
+        "impulse_after": [
+          0.0800000037997961,
+          0.1600000075995922,
+          0.0
+        ],
+        "V_cm3": 16.00000075995922,
+        "rho_kg_m3": 1000.0,
+        "r_cm": 2.5198421478271484,
+        "T_mix_K": 305.0,
+        "ledger": {
+          "event": "Merge",
+          "mass": 0.01600000075995922,
+          "volume": 16.00000075995922,
+          "impulse": 0.17888544669658554,
+          "energy": 9.999999747378752e-05,
+          "delta_energy": 9.999999747378752e-05,
+          "temperature": 305.0,
+          "count": 2,
+          "enthalpy": 0.0
+        },
+        "assert_mass<=1e-9": true,
+        "assert_impulse<=1e-6": true,
+        "assert_T_mass_weighted": true
+      },
+      "split": {
+        "n": 2,
+        "masses": [
+          0.00800000037997961,
+          0.00800000037997961
+        ],
+        "radius_cm": [
+          2.0,
+          2.0
+        ],
+        "vel_equal": true,
+        "ledger_delta_energy_J": 0.0
+      },
+      "resolution": {
+        "fine": {
+          "n": 512,
+          "rho_min": 520.1871948242188,
+          "rho_max": 1009.7750854492188,
+          "P_min_Pa": -1979.38671875,
+          "P_max_Pa": 140.92970275878906,
+          "central_sample_count": 8,
+          "central_max_accel_m_s2": 0.0,
+          "all_max_accel_m_s2": 272.95815197515685
+        },
+        "coarse": {
+          "n": 64,
+          "rho_min": 520.1871948242188,
+          "rho_max": 1009.7750854492188,
+          "P_min_Pa": -1979.38671875,
+          "P_max_Pa": 140.92970275878906,
+          "central_sample_count": 8,
+          "central_max_accel_m_s2": 36.32297741558387,
+          "all_max_accel_m_s2": 136.47906605018196
+        },
+        "mixed": {
+          "n": 288,
+          "rho_min": 520.1871948242188,
+          "rho_max": 1154.5941162109375,
+          "P_min_Pa": -1979.38671875,
+          "P_max_Pa": 3470.603515625,
+          "central_sample_count": 8,
+          "central_max_accel_m_s2": 82.27230809877906,
+          "all_max_accel_m_s2": 272.4122428359326
+        }
+      },
+      "internal_energy_topology": {
+        "Uc_original_J": 2.253649680053699,
+        "Uc_after_merge_J": 2.27503284053928,
+        "delta_merge_J": 0.021383160485580976,
+        "Uc_after_split_J": 2.2604326877440566,
+        "delta_split_J": -0.014600152795223309,
+        "note": "merge delta matches SPH-PRESSURE-SI-1 2.253649->2.275032; split RNG differs from UE FRandomStream"
+      },
+      "determinism": {
+        "steps": 20,
+        "bitwise_pos_vel_density_equal": true,
+        "hash_like_sums": [
+          1.0231815394945443e-12,
+          1.0231815394945443e-12
+        ]
+      }
+    },
+    "S6_terrain_contact": {
+      "status": "NOT_RUN_OFFLINE / EXISTING_REPRODUCER_PRESERVED",
+      "reason": "FCore boundary is FBox; real terrain/Chaos contact requires UE runtime (LEASE_BLOCKED)",
+      "existing_reproducer": {
+        "gate": "LAKE-CONTACT-TUNNEL-1",
+        "status": "blocked",
+        "source": "Game/Source/Game/Terrain/terrain-gates.json",
+        "params": "50cm cube at lake (500,-26000), z=+250 cm, vz=-800 cm/s at 30fps tunnels to finalZ=-15789.3 below bed -595.7; slow vz=-100 at 60fps settles -570.7 on bed",
+        "evidence": "Game/Saved/Logs/Tests-20261215-181215.log; Game/Saved/Automation/run-20261215-181215/index.json"
+      },
+      "related": "LAKE-CONTACT-1A blocked (readiness interval/collision tied to Near LOD; RHI log/CSV cited in terrain-gates.json)",
+      "no_terrain_edits": true
+    }
+  },
+  "summary": {
+    "scenarios": 9,
+    "all_assertion_blocks_pass": true,
+    "known_red_pattern_reproduced": true,
+    "ue_acceptance": "NOT_CLAIMED (LEASE_BLOCKED; historical UE evidence only)"
+  }
+}

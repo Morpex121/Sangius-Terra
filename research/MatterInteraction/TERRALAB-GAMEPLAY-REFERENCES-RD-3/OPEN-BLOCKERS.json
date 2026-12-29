@@ -1,0 +1,113 @@
+{
+  "package": "TERRALAB-GAMEPLAY-REFERENCES-RD-3",
+  "base_commit": "0d35d8039d01b7827ea79bfa296550372795e687",
+  "verdict": "RD_COMPLETE_SCOPED",
+  "runtime": "NOT RUN",
+  "inference": "NOT RUN (LLM mock only)",
+  "blockers": [
+    {
+      "id": "RB3-01", "severity": "HIGH", "kind": "missing_infrastructure",
+      "title": "Combat-инфраструктура MISSING/ISLAND (блокирует Slice 2)",
+      "evidence": "Stamina 0 hits (аудит B Q5); attack/parry/dodge/LMB/RMB bindings отсутствуют (PlayerCharacter.cpp:236-283); SwordComponent ISLAND no production owner, IsParrying не читается при ударе (SwordComponent.cpp:18-25); TickStagger no production caller, IsStaggered не читается AI (HealthComponent.cpp:23-29); EnemyComponent instant damage без телеграфа (EnemyComponent.cpp:10-25); combat animation MISSING.",
+      "owner_decision": "Принять Slice 2 scope (G2/G3); D2 механизм защиты; числа-заглушки ретюн.",
+      "next_action": "RD3-G2/G3 за Codex после G1 + OWNER D2/D3; не строить большой framework."
+    },
+    {
+      "id": "RB3-02", "severity": "HIGH", "kind": "economy_drift",
+      "title": "Void-авторитет: канон таблица vs код flat (КРИТИЧНО до G2)",
+      "evidence": "WorldRulesData.h:24-26 void prices 0.01/0.02/0.05; ResonanceComponent.cpp:176 flat VoidGainPerCast (+0.2/каст); резонанс non-depleting (LOG-42/43). Модель использует 0.01/импульс (канон таблица).",
+      "owner_decision": "D3: выбрать авторитет Void-цены (таблица/flat/гибрид) + числа стамины.",
+      "next_action": "OWNER D3 ДО реализации перехвата (G2); reconcile отдельным docs/test-гейтом."
+    },
+    {
+      "id": "RB3-03", "severity": "MEDIUM", "kind": "missing_system",
+      "title": "Affordance-реестр / структурный граф опор MISSING",
+      "evidence": "Нет body-to-body connectivity/support graph (аудит D Q2); GC ConnectionGraph intra-collection, ThermalPropagation тепловой граф; SimLoadShard.bCritical classifier data; island-wake NOT implemented. structure_model.py — offline-оракул.",
+      "owner_decision": "D4: принять D2 граф опор (новый канон) / остаться D1 (Chaos fall). Slice 1 — малый affordance-реестр (PROPOSED, не канон).",
+      "next_action": "Slice 1 реестр поверх identity (G1); D2 граф — отдельный гейт после OWNER D4."
+    },
+    {
+      "id": "RB3-04", "severity": "HIGH", "kind": "missing_system",
+      "title": "NPC когниция/летопись/perception/persistence MISSING (блокирует Slice 3)",
+      "evidence": "NPC=64-line stub (BasicNPC), Narrative ISLAND 0 callers; нет event ledger/Event Bus/belief/perception; NPC persistence nowhere; швы: OnRuneCastObserved (1 VFX subscriber), FNPCCastRequest contract, clock, FBodyStateContainer. npc_memory_model.py — offline mock.",
+      "owner_decision": "D6: принять архитектуру NPC/летопись/память/persistence/perception (новый канон); новые NPC/сюжет — владелец.",
+      "next_action": "RD3-G4 mock (без LLM) за Codex после G1-G3 + OWNER D6."
+    },
+    {
+      "id": "RB3-05", "severity": "HIGH", "kind": "blocked_subsystem",
+      "title": "LLM inference MISSING / 6GB VRAM не замерен (G5 BLOCKED)",
+      "evidence": "0 gameplay LLM/RAG/inference/ONNX hits; Monolith/Autonomix editor-only; UnrealGenAISupport пуст. E11 §7: 25 агентов×2 дня = тысячи $/дни. RTX 3060 Laptop 6GB делится с UE.",
+      "owner_decision": "D7: модель/VRAM-бюджет/отдельный гейт G5; mock сначала.",
+      "next_action": "НЕ загружать модели/НЕ запускать inference/сеть/GPU в RD-3; G5 после OWNER D7 + замеров на RTX3060 + lease."
+    },
+    {
+      "id": "RB3-06", "severity": "MEDIUM", "kind": "missing_system",
+      "title": "Navigation после разрушения MISSING (AI unswept сквозь debris)",
+      "evidence": "0 navmesh/NavigationSystem/AIController; Game.Build.cs без AIModule; Creature SetActorLocation unswept (ScorpionBehaviorComponent.cpp:49,138) → проходит сквозь обломки (inference). Debris меняет маршрут игрока (physics), не AI.",
+      "owner_decision": "Принять gap / отдельный navigation-гейт (не в первых срезах).",
+      "next_action": "Не заявлять navigation solved; fail-closed affordance для игрока; AI re-routing — later."
+    },
+    {
+      "id": "RB3-07", "severity": "MEDIUM", "kind": "missing_system",
+      "title": "Runtime terrain deformation MISSING",
+      "evidence": "StTerrain heightfield no height-edit/carve API; ALandscape editor-only (LandscapeAuthorHelper.h:11-16); voxel room pipeline ISLAND (RuneRoomSparseVoxel 4096/128 constants, TestItem/TestRoom only); WGS terrain_step UNSUPPORTED.",
+      "owner_decision": "Не заявлять terrain deformation; отдельный гейт если нужно.",
+      "next_action": "Разрушение объектов (D1) — production; terrain deformation — не в scope RD-3."
+    },
+    {
+      "id": "RB3-08", "severity": "MEDIUM", "kind": "ledger_gap",
+      "title": "MagicInjectionJBySource НЕ наследуется при fracture (находка аудита)",
+      "evidence": "InheritThermalState/Transfer копируют T/charge/profile/energy, но per-source injection map теряется при fracture (аудит D Q2); persisted только в save records.",
+      "owner_decision": "D9: наследовать по mass share / принять потерю атрибуции.",
+      "next_action": "Рекомендация: наследовать в G1/G2 (малое расширение Transfer); не заявлять замкнутость (FB-09)."
+    },
+    {
+      "id": "RB3-09", "severity": "MEDIUM", "kind": "canon_violation",
+      "title": "LOG-09 hardcoded movement (mantle/dash/grapple distances)",
+      "evidence": "TryMantle LaunchCharacter(250,650) hardcoded 30-200uu (PlayerCharacter.cpp:492-539); VDashDistanceUU/ShiftDashUU hardcoded; канон §10 запрещает 'дэш N метров за M секунд'. Grapple force-authored (LOG-09 compliant) но no re-check LOS/integrity.",
+      "owner_decision": "D1: A-phys импульсные переходы (SI на границе).",
+      "next_action": "A-min починка дефектов первым; A-phys LOG-09 compliance следующим гейтом."
+    },
+    {
+      "id": "RB3-10", "severity": "MEDIUM", "kind": "defect",
+      "title": "Parkour cost/air-jump/teleport дефекты",
+      "evidence": "RuneParkour.Spend default Fehu + non-depleting TrySpend → parkour растит резонанс+1/Void+0.2, ничто не гейтится (RuneParkour.cpp:11-16); ExplosionJump no counter/cooldown → бесконечные air-jumps (cpp:22-23); HandleTeleportInput unbound ISLAND (PlayerCharacter.cpp:437-440); RuneParkour не читает runes.csv (семантика hardcoded).",
+      "owner_decision": "D1/D3: cost gating + air-jump cap + bind teleport + reconcile семантику.",
+      "next_action": "A-min починка в Slice 1/2 гейте; не канонизировать hardcoded семантику."
+    },
+    {
+      "id": "RB3-11", "severity": "MEDIUM", "kind": "proposed_contract",
+      "title": "Event-accurate combat-окна под TimeRate (найдено моделью)",
+      "evidence": "combat_model.py O5: без event-accurate субшагов грубый dt сдвигает контакт относительно ввода → Kairos меняет исход (нечестно). SPEC §1 PROPOSED контракт: субшаги до границы / fixed-step 1/60 (RunePhysicsTypes.h:50).",
+      "owner_decision": "Принять event-accurate контракт для combat-окон (G3).",
+      "next_action": "RD3-G3: event-accurate окна; не менять канон TimeRate-контракт (pair-clock min/clamp[0,2]/true-zero)."
+    },
+    {
+      "id": "RB3-12", "severity": "LOW", "kind": "doc_code_delta",
+      "title": "Doc/code drift (наследие FB-12 + находки RD-3)",
+      "evidence": "CANON §11 бюджет 200 vs WorldRulesData.h:43=350; ResonanceComponent.h:1-18 stale depleting text vs LOG-43; CanonicalSpells.cpp:119 stale 'channel decreased' assertion (fail против non-depleting); CANON §13 RuneParkour под Combat, фактически Runes; CanonicalSpells movement STUB (ApplyChain result discarded :81), Hover MISSING, 0 production callers.",
+      "owner_decision": "D8: docs-only reconciliation после решения; stale assertion исправить в G2 (не ослаблять тест).",
+      "next_action": "Docs-only правка отдельной сессией; RD-3 не меняет canonical docs/production."
+    }
+  ],
+  "inherited_blockers_referenced_not_reopened": [
+    "FB-01 вода CSV vs MakeWaterProfile (RD-2)", "FB-02 SPH stepping OFF/BLOCKED", "FB-03 WMS scoped copper TT5/multibody",
+    "FB-04 EM field island", "FB-05 Stellar island", "FB-06 Order-руны вырожденность", "FB-07 replay эха/регулятор T",
+    "FB-08 spatial persistent fields/вариант B", "FB-09 FEnergyLedger contract-only", "FB-10 левитация Gebo невозможна",
+    "FB-11 Perthro/Chaos стохастика", "FB-12 doc/code drift", "FB-13 C1 опровергнута",
+    "CENTRAL: WMS.Runtime2.MovingClose (CENTRAL_RUNTIME_PARTIAL_VERIFIED, production OFF) — не трогать"
+  ],
+  "not_available": [
+    "Свежие UE/RHI FPS/latency замеры (LEASE_BLOCKED; только historical NullRHI/dev-машина, НЕ RTX3060).",
+    "Real LLM inference/tokens/s/VRAM замеры (NOT RUN; mock only).",
+    "Видео GDC-докладов (не просматривались; содержание по описаниям/вторичным).",
+    "Sekiro traversal-детали (grapple points/air control) во внешних источниках слабо документированы — INFERRED (E03).",
+    "Bloodborne rally точные числа/окна (secondary snippets, не primary)."
+  ],
+  "subsystem_statuses_not_raised": {
+    "SPH": "stepping OFF сохранён", "SAR": "observe-only сохранён", "ARS": "default OFF сохранён",
+    "WMS": "experimental OFF, scoped один copper TT5 сохранён", "EM": "island (полевые каналы) сохранён",
+    "Stellar": "island сохранён", "WGS": "test-only harness, generator unratified", "SimLoadShard": "Aggregate adoption ISLAND"
+  },
+  "external_access": "AVAILABLE; tvtropes/fandom 403; Noita gdcvault direct not found; Sekiro traversal weak — помечено в REFERENCE-EVIDENCE.json"
+}

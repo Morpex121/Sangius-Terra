@@ -1,0 +1,20 @@
+{
+  "package": "AM-ARITHMETIC-THROUGHPUT-RD-1",
+  "status": "REVIEW_PENDING",
+  "blockers": [
+    {"id": "GPU_NOT_RUN", "severity": "scope", "detail": "No exclusive GPU slot requested; no dispatch/kernel timestamps/FPS claim; GPU verdict NOT_RUN."},
+    {"id": "UE_UBT_MONOLITH_NOT_RUN", "severity": "scope", "detail": "No UE/UBT/Editor/RHI/Monolith run; offline transcriptions are not production runtime profiling; UE profiling NOT_RUN."},
+    {"id": "SMS_STRUCTURAL_BLOCKED", "severity": "high", "detail": "SMS solver not selected, strength NOT_MODELED; structural 1D bar is reference-only; no fracture/SMS PASS claim."},
+    {"id": "SPH_KNOWN_FAILS_B2_B4", "severity": "high", "detail": "B2 resting bath and B4 dam break remain FAIL across precision variants; production SPH stepping OFF; model/CFL/REST blockers unchanged."},
+    {"id": "PROPERTY_SOURCE_SPLIT", "severity": "high", "detail": "Water approved CSV row vs legacy MakeWaterProfile drift remains an owner decision from preflight; not changed here."},
+    {"id": "FIXED_POINT_DYNAMIC_RANGE", "severity": "medium", "detail": "Fixed Q32 underflows small gravity coefficients (~1e-18) and physical r_s (~1.5e-24 -> 0); requires per-quantity scale + overflow tests; slower than FP64 in tested kernels."},
+    {"id": "LOCAL_FRAME_STRICT_BUDGET", "severity": "medium", "detail": "LOCAL_FRAME_FP32 fixes large-coordinate world loss (>1 m -> 4.8e-4 m) but still exceeds strict 1e-4 m local accumulation budget over 1000 steps; needs FP64/residual state for that budget."},
+    {"id": "NBODY_MOMENTUM_STABILITY_BUDGET", "severity": "medium", "detail": "Random 8-body cluster absolute momentum/COM budget is dominated by pair-summation rounding in FP64 too; flagged stability_model_issue, needs compensated summation if absolute 1e-9 is required."},
+    {"id": "FAST_MATH_ANOMALY", "severity": "medium", "detail": "fast-math build changes semantics/optimization (implausible 965x chain speedup); not admissible for gated paths. Subnormal checksum unchanged in probe, no FTZ claim beyond declared semantic change."},
+    {"id": "INT128_MICROBENCH_ANOMALY", "severity": "medium", "detail": "INT128 exact chain microbenchmark 4.12x faster than FP64; possible loop-invariant integer optimization; flagged for assembly review, not used as production claim."},
+    {"id": "BARNES_HUT_NOT_IMPLEMENTED", "severity": "scope", "detail": "Algorithmic N-body speedup was not mixed with arithmetic results; direct pairs only."},
+    {"id": "RELATIVISTIC_OUT_OF_SCOPE", "severity": "scope", "detail": "Physical r_s formula and game horizon verified only as formulas; relativistic regimes OUT_OF_SCOPE_BLOCKED."},
+    {"id": "INDEPENDENT_REVIEW_PENDING", "severity": "gate", "detail": "Independent read-only review of exact final commit required; self-acceptance forbidden; owner acceptance separate."}
+  ],
+  "not_claimed": ["production acceptance", "contract ratification", "GPU PASS", "UE/RHI/FPS", "SMS fracture", "SPH promotion of B2/B4", "Barnes-Hut algorithmic gain"]
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "structural-matter-native-1.open-blockers.v1",
+  "task": "STRUCTURAL-MATTER-NATIVE-1",
+  "verdict": "PARTIAL",
+  "blockers": [
+    {
+      "id": "BUILD-NOT-RUN",
+      "severity": "blocker",
+      "text": "Source-only mode: no build/compiler/syntax-only/UBT/UHT/Editor/Monolith/GPU/RHI was run; C++ compile/link status unverified",
+      "evidence": "REPORT.md; manifest.json environment"
+    },
+    {
+      "id": "TEST-EXECUTION-NOT-RUN",
+      "severity": "blocker",
+      "text": "All Game.SMS.Native.* automation tests and mutation scenarios are NOT_RUN; performance NOT_MEASURED",
+      "evidence": "PORT_MATRIX.json"
+    },
+    {
+      "id": "RUNTIME-NOT-RUN",
+      "severity": "blocker",
+      "text": "No UE runtime/PIE/Chaos integration was executed; new code is not called by production",
+      "evidence": "FILE_OWNERSHIP.md; INTEGRATION_HANDOFF.md"
+    },
+    {
+      "id": "INDEPENDENT-REVIEW-PENDING",
+      "severity": "blocker",
+      "text": "Independent static review/audit of this candidate not performed; self-review is not acceptance",
+      "evidence": "REPORT.md"
+    },
+    {
+      "id": "SMS-CONTRACT-UNRATIFIED",
+      "severity": "blocker",
+      "text": "SMS structural contract is a proposal; production integration not authorized",
+      "evidence": "STRUCTURAL-MATTER-RD-1 contract candidate; INTEGRATION_HANDOFF.md"
+    },
+    {
+      "id": "WMS-STRUCTURAL-PROVIDER-ABSENT",
+      "severity": "blocker",
+      "text": "WMS durable scope remains TT5 Copper; no structural provider/lineage persistence; FSmsWmsIdentityMapping is proposed only (bProviderAvailable=false)",
+      "evidence": "Game/Source/Game/WMS/WmsCopperRuntime.h; SmsFragments.h"
+    },
+    {
+      "id": "SPF-RUNTIME-LINK-ABSENT",
+      "severity": "blocker",
+      "text": "SPF runtime link and PROPERTY_SOURCE_SPLIT remain open; SMS uses explicit DTO/material parameters, no SPF linkage",
+      "evidence": "SOURCE_MAP.md; INTEGRATION_HANDOFF.md"
+    },
+    {
+      "id": "SPH-OFF",
+      "severity": "blocker",
+      "text": "AM water production SPH stepping remains OFF; SMS has only proposed water exchange DTO/plan, no runtime coupling",
+      "evidence": "SOURCE_MAP.md; INTEGRATION_HANDOFF.md"
+    },
+    {
+      "id": "E3-OBJECTIVITY-FAIL",
+      "severity": "research_fail",
+      "text": "E3 Gc(dx) objectivity not achieved: LAT zero-tangent mechanism, FEM V1 limit/snap; FAIL preserved, no normalization/tuning; through-crack not demonstrated",
+      "evidence": "SmsTestsFracture.cpp; RD STRUCTURAL-REFERENCE E3 raw"
+    },
+    {
+      "id": "E3-POSTPEAK-EXPERIMENTAL",
+      "severity": "blocked",
+      "text": "Post-peak solver candidate is incomplete (no validated monolithic arc-length/cohesive/phase-field); explicitly ExperimentalUnverified/Blocked and excluded from runtime selection",
+      "evidence": "SmsFEMPostPeak.cpp; SmsSelectModel"
+    },
+    {
+      "id": "HIGH-04-FULL-LEDGER-NOT-PORTED",
+      "severity": "scope_gap",
+      "text": "Full RD-2 30000-step dynamic state-based PD velocity-ledger kernel was not ported; classification/E0 normalization helper and NB/E4 energy ledger are implemented",
+      "evidence": "SmsCriteria.h; PORT_MATRIX.json HIGH-04"
+    },
+    {
+      "id": "FULL-MUTATION-HARNESS-NOT-BUILT",
+      "severity": "scope_gap",
+      "text": "Isolated source-mutation runner from RD-1/RD-2 was not recreated as a separate executable; test-local negative scenarios on frozen criteria are present",
+      "evidence": "PORT_MATRIX.json MUTATIONS"
+    },
+    {
+      "id": "ADAPTATION-HYBRID-OUT-OF-SCOPE",
+      "severity": "scope_gap",
+      "text": "Adaptive coarse/fine, 2D hybrid FEM-PD interface, ghost dynamic, phase-field and WMS/ARS/SAR runtime bridges were not implemented in this task",
+      "evidence": "SOURCE_MAP.md section 4"
+    }
+  ]
+}

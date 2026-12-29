@@ -1,0 +1,120 @@
+{
+  "pin": "1d30178d4d621edb0cf54ff137e4eed317d905ba",
+  "source": "C:/Users/Hasee/Desktop/projekt/Game-SPH-ADAPTIVE-WATER-RD-1/Game/docs/SPH-ADAPTIVE-WORLD-WATER-RD-1",
+  "reference": {
+    "gate-b-scenarios.json": {
+      "sha256": "243906242fdc8eecf436cb21ec67e3e590e73350759016e4d69ca4830ff9c376",
+      "path": "C:/Users/Hasee/Desktop/projekt/Game-SPH-ADAPTIVE-WATER-RD-1/Game/docs/SPH-ADAPTIVE-WORLD-WATER-RD-1/evidence/gate-b-scenarios.json"
+    },
+    "BENCHMARKS.csv": {
+      "sha256": "62fdc918c655336e29cc7440797099189c776a9e35a4e7f371ba4b5f41d0c271",
+      "path": "C:/Users/Hasee/Desktop/projekt/Game-SPH-ADAPTIVE-WATER-RD-1/Game/docs/SPH-ADAPTIVE-WORLD-WATER-RD-1/BENCHMARKS.csv"
+    },
+    "SPEC.md": {
+      "sha256": "f1bae916973af6cbf3967099cbae287cd3a8a2542aae7c8b0675c73d97d63b32",
+      "path": "C:/Users/Hasee/Desktop/projekt/Game-SPH-ADAPTIVE-WATER-RD-1/Game/docs/SPH-ADAPTIVE-WORLD-WATER-RD-1/SPEC.md"
+    },
+    "B2_reference": {
+      "status": "FAIL",
+      "vmax_cm_s": 11.45132889870975,
+      "pressure_bottom_rel_err": 0.8755131751888705
+    },
+    "B4_reference": {
+      "status": "FAIL",
+      "front_rel_err": 0.7552728983736432
+    }
+  },
+  "variants": {
+    "B2_resting_bath": {
+      "FP64": {
+        "kind": "FP64",
+        "frames": 120,
+        "n": 27,
+        "mass_drift_rel": 0.0,
+        "vmax_cm_s": 11.45132889870975,
+        "pressure_bottom_rel_err": 0.8755131751888706,
+        "pressure_min": -202.48257716515772,
+        "pressure_max": 331.0274794742347,
+        "energy_j": 0.0008610073124960822,
+        "status": "FAIL",
+        "finite": true
+      },
+      "FP32_STORAGE": {
+        "kind": "FP32_STORAGE",
+        "frames": 120,
+        "n": 27,
+        "mass_drift_rel": 0.0,
+        "vmax_cm_s": 12.929022699919152,
+        "pressure_bottom_rel_err": 0.9925636667861389,
+        "pressure_min": -236.79573163194246,
+        "pressure_max": 348.3897513311147,
+        "energy_j": 0.0009492915649196072,
+        "status": "FAIL",
+        "finite": true
+      },
+      "MIXED_FP32RES": {
+        "kind": "MIXED_FP32RES",
+        "frames": 120,
+        "n": 27,
+        "mass_drift_rel": 0.0,
+        "vmax_cm_s": 11.45132889870975,
+        "pressure_bottom_rel_err": 0.8755131751888706,
+        "pressure_min": -202.48257716515772,
+        "pressure_max": 331.0274794742347,
+        "energy_j": 0.0008610073124960822,
+        "status": "FAIL",
+        "finite": true
+      }
+    },
+    "B4_dam_break": {
+      "FP64": {
+        "kind": "FP64",
+        "steps": 14,
+        "n": 50,
+        "mass_drift_rel": 0.0,
+        "front_m": 0.029086925361163623,
+        "oracle_front_m": 0.11885453293837808,
+        "front_rel_err": 0.7552728983736432,
+        "density_min": 783.7657324463337,
+        "density_max": 1135.3961742745687,
+        "leak": false,
+        "energy_j": 0.10150767312082021,
+        "status": "FAIL",
+        "finite": true
+      },
+      "FP32_STORAGE": {
+        "kind": "FP32_STORAGE",
+        "steps": 14,
+        "n": 50,
+        "mass_drift_rel": 0.0,
+        "front_m": 0.0290869140625,
+        "oracle_front_m": 0.11885453293837808,
+        "front_rel_err": 0.7552729934366025,
+        "density_min": 783.7654850423247,
+        "density_max": 1135.396329520186,
+        "leak": false,
+        "energy_j": 0.10150768403748114,
+        "status": "FAIL",
+        "finite": true
+      },
+      "MIXED_FP32RES": {
+        "kind": "MIXED_FP32RES",
+        "steps": 14,
+        "n": 50,
+        "mass_drift_rel": 0.0,
+        "front_m": 0.029086925361163623,
+        "oracle_front_m": 0.11885453293837808,
+        "front_rel_err": 0.7552728983736432,
+        "density_min": 783.7657324463337,
+        "density_max": 1135.3961742745687,
+        "leak": false,
+        "energy_j": 0.10150767312082021,
+        "status": "FAIL",
+        "finite": true
+      }
+    }
+  },
+  "known_fail_preserved": true,
+  "note": "Precision variants do not promote known B2/B4 FAIL; production SPH stepping remains OFF.",
+  "elapsed_s": 1.1258800029754639
+}

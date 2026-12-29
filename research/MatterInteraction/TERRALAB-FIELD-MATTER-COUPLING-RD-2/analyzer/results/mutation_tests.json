@@ -1,0 +1,87 @@
+{
+  "mutations": [
+    {
+      "mutation": "BASELINE",
+      "description": "no mutation",
+      "detected": false,
+      "failed_checks": [],
+      "expected_checks_hit": [],
+      "oracle_gap": false,
+      "note": "baseline must have 0 failures"
+    },
+    {
+      "mutation": "M1_gebo_sign_flip",
+      "description": "Gebo gravity += instead of -=",
+      "detected": true,
+      "failed_checks": [
+        "gebo_gravity_down5",
+        "gebo_package_down"
+      ],
+      "expected_checks_hit": [
+        "gebo_gravity_down5",
+        "gebo_package_down"
+      ],
+      "oracle_gap": false
+    },
+    {
+      "mutation": "M2_no_shock_request",
+      "description": "Fehu-Isa adjacency does not request shock",
+      "detected": true,
+      "failed_checks": [
+        "fehu_isa_shock80",
+        "fehu_isa_fractures_stone",
+        "isa_fehu_shock80",
+        "fif_shock300",
+        "resist_shock_half",
+        "mb1_shock_unchanged",
+        "metal_fif300_fractures",
+        "fifi_chain_shock"
+      ],
+      "expected_checks_hit": [
+        "fehu_isa_shock80",
+        "fehu_isa_fractures_stone",
+        "isa_fehu_shock80"
+      ],
+      "oracle_gap": false
+    },
+    {
+      "mutation": "M3_no_velocity_cap",
+      "description": "velocity cap 30 m/s removed",
+      "detected": true,
+      "failed_checks": [
+        "velocity_cap30"
+      ],
+      "expected_checks_hit": [
+        "velocity_cap30"
+      ],
+      "oracle_gap": false
+    },
+    {
+      "mutation": "M4_no_positive_part",
+      "description": "ChaosIntensity uses signed entropy delta",
+      "detected": true,
+      "failed_checks": [
+        "negative_entropy_no_chaos"
+      ],
+      "expected_checks_hit": [
+        "negative_entropy_no_chaos"
+      ],
+      "oracle_gap": false
+    },
+    {
+      "mutation": "M5_no_humidity_divide",
+      "description": "humidity no longer divides temperature delta",
+      "detected": true,
+      "failed_checks": [
+        "humidity_halves_heat"
+      ],
+      "expected_checks_hit": [
+        "humidity_halves_heat"
+      ],
+      "oracle_gap": false
+    }
+  ],
+  "all_injected_faults_detected": true,
+  "post_restore_failures": [],
+  "note": "a mutation NOT detected would be an oracle gap (red result)"
+}

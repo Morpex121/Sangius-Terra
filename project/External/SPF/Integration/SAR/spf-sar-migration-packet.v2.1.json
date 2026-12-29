@@ -1,0 +1,433 @@
+{
+  "schema_version": "1.0",
+  "packet_id": "SPF-SAR-MIGRATION-2.1",
+  "generated_gate": "SPF-SAR-CONTRACT-HARDENING-1",
+  "contract_version": "SPF-SAR-2.1",
+  "schema_version_target": "2.1",
+  "supersedes": "SPF-SAR-2.0 (Integration/SAR/spf-sar-contract.v2.schema.json, preserved immutable)",
+  "status": "PARTIAL",
+  "local_gate_status": "SPF_CONTRACT_HARDENED_LOCAL",
+  "sar_schema_match": false,
+  "runtime_integration": false,
+  "actuator_grant": "NONE_IN_THIS_GATE",
+  "automatic_actuator": false,
+  "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+  "contract_baseline_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+  "spf_pre_gate_head": "d1b8a17",
+  "new_spf_pin_resolution": {
+    "method": "Resolve the corrective commit containing this packet (or git tag spf-sar-contract-v2.1 created on that commit). Packet content cannot self-reference its own commit hash.",
+    "command": "git -C C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework rev-parse spf-sar-contract-v2.1",
+    "expected_tag": "spf-sar-contract-v2.1",
+    "fallback_command": "git -C C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework log -1 --format=%H -- Integration/SAR/spf-sar-migration-packet.v2.1.json",
+    "contract_revision_sha256": "1d0ec8d865ecd2817eaba3f6454af477a2550477a7a1ea96561a71aa2f4d07b7"
+  },
+  "sar_observed": {
+    "repository": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+    "audited_target_commit": "e08ef546598be8f220457fa54bff06a95493d32f",
+    "historical_baseline_pinned_commit": "bbed321a4012885e7138f7a50497f9ff4a917856",
+    "live_head_observed": "e08ef546598be8f220457fa54bff06a95493d32f",
+    "worktree_dirty_observed": false,
+    "read_only": true,
+    "sar_modified": false,
+    "mock_contract_version": "SAR-SPF-CONTRACT-MOCK-1.0",
+    "mock_status": "MOCK_VERIFIED_NOT_RUNTIME_INTEGRATION",
+    "compatibility_verdict": "AUDIT_BLOCKED_CONTRACT_HARDENED_LOCAL_SAR_REMEDIATION_REQUIRED",
+    "file_sha256_at_pinned_commit": {
+      "Core/include/sar/SpfContract.h": "394079a578e383eceaada6d847d2dde460b46f2c949b3888ae7121f9cfe3b064",
+      "Core/src/SpfContract.cpp": "d673529edb6e87e84c82fde4baa3507628acd50e00f5f68d7d18974a50e9dd4c",
+      "Core/src/SpfScenario.cpp": "09bbcdb931d5ba5ebb6eb5eb7c2db3f359207416d85943b4fd4ab04d91d80298",
+      "Data/Knowledge/spf-sar-compatibility.json": "e14f7488eb8e53edf448924e1199deb1bac1c66a9ef15e3b6f39bab11354e389",
+      "SPF-UE-INTERFACE.md": "ca8f3096196a232aab3da2c73e1d062ee50e836be4abce6d7725fb272904e3b7",
+      "Tests/test_spf_sar_compatibility.py": "6f1c2e57ba2053512e3241fb927449cc31e1f25e013941d3af278448bf110e81",
+      "SAR-STATUS.md": "4eefa40ba25551e736a1c0e7358c2e2a2f0a440a118facc168efe2caf38f6452",
+      "SAR-NEXT.md": "3b529833fb0865e3593d4ff90153132bc83faf8a648b95d01b865673d68c0ae4",
+      "ADAPTIVE-CONTROLLER-CONTRACT.md": "5787f3cc772e3f54d4715066ac9874b5ead797ff28ae32452e163ea1f950e0a1",
+      "RESOURCE-BUDGET-CONTRACT.md": "c0d43d791261b0b5f65b0dc1cb74c19f03283b2b0dc7adb2fa1cbd8f91be0f4f"
+    },
+    "hash_algorithm": "sha256",
+    "note": "SAR and Game were read READ-ONLY only; no SAR remediation implemented in this gate. SAR must own its adapter/ledger/parser/evidence remediation and validate in its own session; SAR_SCHEMA_MATCH remains NOT claimed."
+  },
+  "spf_artifacts": {
+    "legacy_v1_schema": {
+      "path": "Integration/SAR/spf-sar-interface.schema.json",
+      "sha256": "96e1148db033f2a3f96be3cff1b0f9236e251896dcdbb7a943320a9cec864b88",
+      "immutable": true
+    },
+    "legacy_v1_fixture": {
+      "path": "Integration/SAR/spf-sar-interface.fixture.json",
+      "sha256": "7529b96f6d56f33cfe315bfa950b27fcf0740038c712e0562b6a3f85e3c2d831",
+      "immutable": true,
+      "known_defect": "2 NOT_MEASURED_UE values reproduced with real jsonschema; immutable legacy v1.0."
+    },
+    "pinned_v2_0_schema": {
+      "path": "Integration/SAR/spf-sar-contract.v2.schema.json",
+      "sha256": "3de6de13580f74fac2fe01988f0939669bb377032f975aa0e69560fe22e19563",
+      "immutable": true,
+      "contract_version": "SPF-SAR-2.0"
+    },
+    "pinned_v2_0_migration_packet": {
+      "path": "Integration/SAR/spf-sar-migration-packet.json",
+      "sha256": "cf8be2b615b2407721c0b307b6d6158e827cdb35077f6aa37dde9fbf6008c97f",
+      "immutable_history": true
+    },
+    "v2_1_schema": {
+      "path": "Integration/SAR/spf-sar-contract.v2.1.schema.json",
+      "sha256": "880c6fa2593dc821d268d53f4972679853057fe798872ec0e534dbca6462242c",
+      "contract_version": "SPF-SAR-2.1",
+      "schema_version": "2.1",
+      "json_schema_draft": "2020-12"
+    },
+    "v2_1_operation_result_schema": {
+      "path": "Integration/SAR/spf-sar-operation-result.v2.1.schema.json",
+      "sha256": "f5ea5b909eca7f5c13b994a13c0563885e883209fa967d8543080f2763008082"
+    },
+    "v2_1_semantic_spec": {
+      "path": "Integration/SAR/spf-sar-semantic-spec.v2.1.json",
+      "sha256": "4421c6761fbf5fa3e5b25e1f5314daacbbb290ecece7fffa2d7a2ae8f8b7ce04",
+      "rule_count": 30
+    },
+    "v2_1_fixture_manifest": {
+      "path": "Integration/SAR/v2.1/fixture-manifest.json",
+      "sha256": "9061543088934ec1330c1a73e290798048b651114b059e45cec1711f226ae424",
+      "fixture_count": 50,
+      "positive_count": 14,
+      "negative_count": 36,
+      "parsed_json_count": 36,
+      "raw_text_count": 14
+    },
+    "v2_1_behavioral_scenarios": {
+      "path": "Integration/SAR/v2.1/behavioral-scenarios.json",
+      "sha256": "a99df5535c0a6a89dc8863c1a2875929a87fa9f70481429c1f18c831a67bf488",
+      "scenario_count": 24,
+      "findings_covered": [
+        "D-01",
+        "D-02",
+        "D-03",
+        "D-04",
+        "D-05",
+        "D-06",
+        "D-07",
+        "D-08",
+        "D-09",
+        "D-10",
+        "D-11",
+        "D-12",
+        "D-13",
+        "D-14"
+      ]
+    },
+    "v2_1_trace_matrix": {
+      "path": "Integration/SAR/v2.1/trace-matrix.json",
+      "sha256": "0981ca4e6742eece6014437d86a24a401a7c3cfd2159d5d2be251ce0d4702ddf",
+      "findings_total": 14
+    },
+    "interface_doc": "SPF-SAR-INTERFACE.md",
+    "hardening_report_doc": "SPF-SAR-CONTRACT-HARDENING-1.md",
+    "reference_module": "Core/python/spf/sar_contract_v21.py",
+    "tests": "Tests/test_sar_contract_hardening.py",
+    "builder": "Tools/build_sar_contract_v21.py",
+    "requirements_contract": "Integration/SAR/requirements-contract.txt",
+    "evidence": "Evidence/sar-contract-hardening.json"
+  },
+  "changes_from_v2_0": [
+    "Explicit version bump: schema_version 2.1, contract_version SPF-SAR-2.1, supported_versions [2.1], minimum_required_version 2.1; no silent downgrade/fallback; v2.0 preserved immutable in history.",
+    "Strict RFC-compatible UTF-8 JSON parser mandatory at every external boundary: no BOM/invalid UTF-8/lone surrogates/duplicate keys/nonfinite/overflow/trailing data/depth>64/leading zero/trailing dot; raw textual negatives separate from parsed JSON fixtures.",
+    "Explicit safe integer domain [-9007199254740991, 9007199254740991] (unsigned fields non-negative): 9007199254740993 rejected INTEGER_OUT_OF_SAFE_RANGE; max safe integer exact roundtrip. Fractional accounting values rejected; integer-valued 800.0 normalized to 800; no hidden epsilon.",
+    "Operation->message_type exact table; owner identity must match trusted session context and allowed per message type; authority role table; RECONCILE owner_role==authoritative_provider; provider/environment table SPF->MEASURED_STANDALONE/STANDALONE, UE_CHAOS->MEASURED_UE/UE_RUNTIME; estimates/theoretical/NOT_MEASURED never credited.",
+    "Full locality comparison scope/world/region/coord/version/representation_ids/count/ids (order-insensitive canonical set) on transaction-bound messages; CAPACITY_SHRINK uses trusted budget-domain locality (not forced body scope).",
+    "Full validity_epoch comparison on ALL message types including CANCEL/EXPIRE/CAPACITY_SHRINK; trusted SPF epoch refresh/reissue recovery preserves obligations/reservations.",
+    "ID binding/replay: exact accepted replay returns DUPLICATE_NOOP with zero mutation; changed payload/owner under same ID refused ID_CONFLICT_CHANGED_PAYLOAD; notice_id included; transaction_id must match offer.",
+    "Lifecycle table: ACK allowed in RESERVED or PENDING (A-01); terminal states immutable; late/repeated terminal transitions rejected; failed ACK releases unexecuted reservation only, mandatory support preserved and failed mandatory requirements recorded.",
+    "Derived overcommit recomputed after every mutation; safe releases clear flag and allow allocation within cap; CAPACITY_SHRINK.current_committed must equal committed_steady+pending_reserved_total (includes pending reserve); shrink requires SAR_BUDGET domain, physical_caps_modified=false, new_cap<=cap.",
+    "Authoritative measured actual over cap on RECONCILE is truthful accepted overcommit (ACCEPTED_OVERCOMMITTED_TRUTHFUL / DECISION outcome UNRESOLVED, overcommitted=true reason AUTHORITATIVE_ACTUAL_OVER_CAP, peak updated, new allocations forbidden); non-authoritative/invalid measurements refused no mutation.",
+    "Mandatory over-cap admission enforced on real wire path: explicit REFUSED MANDATORY_REQUIRED_OVER_HARD_CAP with all required unsatisfied, zero optional admitted, no reserve/caps mutation; trusted context is source of required/admitted/cap.",
+    "Supported ledger dimension MEMORY/MB only; unsupported kinds/units in accounting vectors fail closed UNSUPPORTED_RESOURCE_DIMENSION; estimated/theoretical descriptive components never credited.",
+    "Separate strict operation-result schema; all canonical outputs schema-valid; DECISION wire outputs validated against main schema; diagnostic results not masqueraded as wire messages; DECISION optional overcommitted/overcommit_reason.",
+    "Canonical bytes/EOL: SPF repository has .gitattributes '* -text' (exact bytes in blobs/archive); v2.1 fixture manifest and packet hashes from bytes; clean git archive proof for pinned v2.0/legacy; SAR must adopt byte-preserving EOL recipe (D-14)."
+  ],
+  "old_canonical_snapshot_handling": {
+    "policy": "v1.0 and v2.0 files remain immutable in history for reproduction; v2.1 is a new explicit version. SAR must reject v1.0/v2.0 explicitly with UNSUPPORTED_CONTRACT_VERSION / no silent downgrade, and migrate to v2.1 fixtures/scenarios in its own session.",
+    "legacy_v1_defect": "Reproduced 2 NOT_MEASURED_UE enum errors; unchanged; maps to NOT_MEASURED+UE_RUNTIME+value=null.",
+    "v2_0_supersession": "v2.1 supersedes v2.0 contract/handoff (migration packet v2.0 history untouched); v2.0 fixtures/scenarios preserved for regression evidence.",
+    "clean_read_only_extraction": [
+      "git -C C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework show spf-sar-contract-v2.1:Integration/SAR/spf-sar-contract.v2.1.schema.json",
+      "git -C C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework archive spf-sar-contract-v2.1 Integration/SAR | tar -x -C <temp>",
+      "Verify SHA-256 against spf_artifacts hashes in this packet; do not copy working-tree bytes over git objects."
+    ]
+  },
+  "unsupported_features": [
+    "SAR adapter C++/Python implementation changes (owned by SAR remediation session; not modified here).",
+    "Runtime session authentication/trust boundary (offline fixture trusted context model only; runtime auth not implemented).",
+    "Thread-safety/concurrent/crash consistency or production atomicity (reference ledger sequential single-threaded in-process only).",
+    "Multi-resource accounting beyond MEMORY/MB (CPU/GPU/IO/WORK_UNITS fail closed in accounting vectors in this version).",
+    "UE shadow adapter integration (legacy SpfContract/SpfScenario remains disconnected; no runtime bridge/actuator).",
+    "Automatic actuator or any SAR_SCHEMA_MATCH claim (false/PARTIAL)."
+  ],
+  "field_mapping": [
+    {
+      "concept": "authority",
+      "spf_v1": "authority {spf_owns, sar_owns, ue_chaos_owns, actuator_grant=NONE_IN_THIS_GATE}",
+      "spf_v2": "authority {physical_authority=SPF, budget_authority=SAR, authority_grant=NONE_IN_THIS_GATE, automatic_actuator=false} on every message",
+      "sar_mock": "provider_id/owner_id/mandatory_support plus scenario actuator_grant=NONE_IN_THIS_GATE, automatic_actuator=false; no serialized authority block",
+      "migration": "SAR adapter must serialize authority block; preserve provider_id/owner mapping; no actuator"
+    },
+    {
+      "concept": "contract_version_negotiation",
+      "spf_v1": "schema_version const '1.0'; no explicit negotiation/reject fields",
+      "spf_v2": "schema_version const '2.0', contract_version const 'SPF-SAR-2.0', version_negotiation {supported_versions contains '2.0', minimum_required_version='2.0', unsupported_version_behavior='REJECT_EXPLICIT', silent_downgrade_allowed=false}",
+      "sar_mock": "kSpfContractVersion='SAR-SPF-CONTRACT-MOCK-1.0'; SubmitsOffer only checks provider_version nonempty",
+      "migration": "SAR adapter must send contract_version='SPF-SAR-2.0'+schema_version='2.0' or explicit REJECT_UNSUPPORTED_CONTRACT_VERSION; mock version is NOT schema match"
+    },
+    {
+      "concept": "stable_ids_and_owner",
+      "spf_v1": "no offer/decision/transaction/ack/reconcile IDs; authority object only",
+      "spf_v2": "message_id, offer_id, transaction_id, decision_id, ack_id, reconcile_id, cancel_id, expiry_id, notice_id; owner {owner_id, owner_role SPF|SAR|UE_CHAOS}",
+      "sar_mock": "offer_id, ack_id, owner_id, provider_id, provider_version; no transaction_id/decision_id/cancel_id/expiry_id",
+      "migration": "Generate stable transaction_id; map offer_id/ack_id; SAR ack_id/offer_id map to v2; add decision/cancel/expiry ids"
+    },
+    {
+      "concept": "locality_representation",
+      "spf_v1": "locality {kind, unit, count, ids?} on operations/options",
+      "spf_v2": "locality {scope WORLD|REGION|CELL|BODY|SINGLE_MATERIAL, world_id, region_id, coordinate_system, coordinate_system_version, representation_ids[], count, ids?} with conditional requirements",
+      "sar_mock": "matter_id + region_id strings only; no structured locality/coordinate system/representation IDs",
+      "migration": "SAR must add structured locality; matter_id can map to region/cell id, region_id to region_id; coordinate_system/version/representation_ids must be supplied; explicit incompatibility until added"
+    },
+    {
+      "concept": "cost_vector_units",
+      "spf_v1": "separate cost objects {value, unit, kind, status} and resourceCap array",
+      "spf_v2": "costComponent {kind CPU_TIME|GPU_TIME|MEMORY|IO|WORK_UNITS, unit ms|us|s|bytes|MB|GB|io_ops|work_units|chunks|cells, status, value nullable, confidence nullable, sample_age_s nullable, environment, measurement_source}; resource_vector {estimated, theoretical, measured, temporary_peak, old_resource_release, new_resource_resident}",
+      "sar_mock": "SpfCostVector {cpu_ms_estimate, gpu_ms_estimate, vram_mb_estimate, confidence, units='ms,ms,mb', measured bool}; scalar old_vram_mb/new_vram_mb/peak_transitional_vram_mb",
+      "migration": "Map cpu_ms_estimate->kind CPU_TIME/ms, gpu_ms_estimate->GPU_TIME/ms, vram_mb_estimate->MEMORY/MB; split measured bool into explicit status/environment; add per-axis units/sample_age_s/measurement_source"
+    },
+    {
+      "concept": "cost_status_semantics",
+      "spf_v1": "status enum SYNTHETIC_ESTIMATE|MEASURED_STANDALONE|MEASURED_UE|NOT_MEASURED|NOT_APPLICABLE (legacy fixture wrongly used NOT_MEASURED_UE in 2 places)",
+      "spf_v2": "status enum SYNTHETIC_ESTIMATE|MEASURED_STANDALONE|MEASURED_UE|NOT_MEASURED|NOT_APPLICABLE|UNKNOWN; not-measured/unknown/not-applicable require value=null, confidence=null, sample_age_s=null; NOT_MEASURED may carry environment=UE_RUNTIME to express 'not measured in UE'",
+      "sar_mock": "measured bool + confidence; no status enum/environment/sample age; cannot distinguish estimated vs measured vs unknown vs not applicable",
+      "migration": "SAR adapter must emit explicit status/environment; NOT_MEASURED_UE -> NOT_MEASURED + environment='UE_RUNTIME' + value=null; absence is NOT zero and NOT measured savings"
+    },
+    {
+      "concept": "measured_vs_theoretical_savings",
+      "spf_v1": "estimated_cost/measured_cost per operation; no reconciliation credit ledger",
+      "spf_v2": "separate estimated/theoretical/measured vectors; reconcile measured_release/measured_new/measured_savings vs theoretical_cost; only authoritative-provider measured savings may credit after reconciliation; double_credit_allowed=false",
+      "sar_mock": "Reconcile(measured_freed_mb, measured_new_mb) credits once; no explicit theoretical cost field/status",
+      "migration": "SAR must keep theoretical_cost separate from measured_savings and only grant resource credit after authoritative reconciliation; never credit estimate/theoretical"
+    },
+    {
+      "concept": "validity_epoch",
+      "spf_v1": "validity_epoch {epoch string, tick, sequence, state_revision}; note runtime callers reject stale",
+      "spf_v2": "validity_epoch {epoch, generation, state_revision, material_revision, model_revision, solver_revision, representation_revision, capability_revision}; missing/stale -> refusal",
+      "sar_mock": "uint64 validity_epoch/current_epoch + state_generation/state_revision; no string epoch/model/solver/material/representation/capability revisions",
+      "migration": "Map state_generation->generation, state_revision->state_revision; add epoch string and material/model/solver/representation/capability revision strings; reject missing/stale with explicit code"
+    },
+    {
+      "concept": "predicates_protected_support_preconditions",
+      "spf_v1": "predicates array + transition_preconditions + protected_state; protected_support block at top level",
+      "spf_v2": "per-offer physical_predicates[{id,expression,required}], protected_state[], protected_support[], transition_preconditions[], atomic_transition_required=true, requires_reserve_before_allocate=true; declaration protected_support_policy",
+      "sar_mock": "physical_preconditions string; protected_state vector; dependencies vector; mandatory_support bool; no structured predicates/atomic transition fields",
+      "migration": "SAR adapter must map physical_preconditions string into structured predicate list or explicitly reject until adapter exists; preserve protected_state and mandatory_support protection"
+    },
+    {
+      "concept": "temporary_peak_reserve_before_allocate",
+      "spf_v1": "temporary_peak cost object; no explicit reserve-before-allocate or overcommit field",
+      "spf_v2": "resource_vector.temporary_peak costVector; requires_reserve_before_allocate=true; reserve before allocate; old_resource_release/new_resource_resident explicit; capacity shrink overcommitted behavior",
+      "sar_mock": "peak_transitional_vram_mb scalar; old/new/peak scalar MB; transitional_reserved_mb ledger; overcommitted on shrink",
+      "migration": "Map old/new/peak scalar MB into costVector MEMORY/MB with explicit status/unit; preserve reserve-before-allocate and overcommitted no-forced-deallocation semantics"
+    },
+    {
+      "concept": "lifecycle_states_decision_enums",
+      "spf_v1": "decision.status ACCEPTED|REFUSED|PENDING|UNRESOLVED; accepted/refused/pending/unresolved option lists",
+      "spf_v2": "decision_outcome ACCEPTED|REFUSED|PENDING|UNRESOLVED and separate lifecycle_state REQUESTED|RESERVED|PENDING|APPLIED_ACK_AWAITING_RECONCILE|APPLIED_RECONCILED|REFUSED|FAILED|CANCELLED|EXPIRED|UNRESOLVED",
+      "sar_mock": "SpfStatus REQUESTED|RESERVED|PENDING|ACK_AWAITING_RECONCILE|APPLIED_RECONCILED|REFUSED|FAILED|CANCELLED|EXPIRED|UNRESOLVED; no ACCEPTED literal",
+      "migration": "Map SAR status values to v2 lifecycle_state; decision_outcome is a separate SPF decision-level enum; do not conflate ACK state with reconciled state"
+    },
+    {
+      "concept": "ack_reconciliation_lifecycle",
+      "spf_v1": "no ACK/RECONCILE/CANCEL/EXPIRE message objects (decision object only)",
+      "spf_v2": "explicit ACK (credits_resource=false, acknowledged_generation/revision), RECONCILE (authoritative_provider, measured_*, theoretical_cost, credits_resource=true, double_credit_allowed=false), CANCEL, EXPIRE, CAPACITY_SHRINK; lifecycle state machine idempotency",
+      "sar_mock": "DeliverAck/Reconcile/CancelOffer/Expire/SetVramBudget implemented behaviorally; ACK separate from resource credit; duplicate ACK/reconcile idempotent",
+      "migration": "SAR adapter must expose typed messages matching v2 fields and preserve behavioral semantics; no runtime bridge yet; SAR own session must implement and test"
+    },
+    {
+      "concept": "idempotency_duplicates",
+      "spf_v1": "not specified in schema",
+      "spf_v2": "duplicate offer_id refused/idempotent; duplicate ack_id ignored; duplicate reconcile_id/offer reconciled no double credit; duplicate request/ACK/reconcile produce no extra reservation/credit",
+      "sar_mock": "SubmitOffer duplicate_offer_id refused; DeliverAck duplicate_ackId ignored; Reconcile reconciled flag returns duplicate reason no double credit",
+      "migration": "Preserve SAR idempotency; v2 state machine tests duplicate request/ACK/reconcile separately from JSON schema"
+    },
+    {
+      "concept": "cancellation_expiry_owner_conflict",
+      "spf_v1": "absent",
+      "spf_v2": "CANCEL requested_by_owner_id, mandatory_support_cancellable const false, releases_reservation; EXPIRE expired_at_ms, releases_reservation const true; owner conflict refused; mandatory protected",
+      "sar_mock": "CancelOffer owner conflict refused, mandatory_support protected, releases reservation; Expire releases; late ACK rejected",
+      "migration": "SAR adapter must expose cancel/expiry/owner conflict messages; mandatory support is never cancellable/released"
+    },
+    {
+      "concept": "protected_support_invariant",
+      "spf_v1": "protected_support {mandatory_required_count, hard_cap, admission_status, aging_policy, unsatisfied_required}; decision protected_support_released=false",
+      "spf_v2": "per-message protected_support[], declaration protected_support_policy mandatory never rotated/released, optional aging only, mandatory over cap REFUSED all unsatisfied; decision protected_support_released=false const",
+      "sar_mock": "mandatory_support bool, AdmissionOrder mandatory first optional aged, mandatory not cancellable, mandatory conflict UNRESOLVED_MANDATORY_SUPPORT_CONFLICT; no dedicated counters/unsatisfied list shape",
+      "migration": "Preserve mandatory-never-rotated/released and over-cap explicit refusal/unsatisfied report; add counters/unsatisfied list in SAR adapter if it needs full schema match"
+    },
+    {
+      "concept": "overcommitted_capacity_shrink",
+      "spf_v1": "no capacity shrink/overcommit behavior",
+      "spf_v2": "CAPACITY_SHRINK new_cap/current_committed, forced_deallocation_allowed=false const, new_allocations_allowed_when_overcommitted=false const, overcommitted_behavior=UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+      "sar_mock": "SetVramBudget sets overcommitted explicit, forbids forced dealloc/new allocations, safe releases only; mock has no serialized CAPACITY_SHRINK message",
+      "migration": "SAR adapter must emit/accept typed CAPACITY_SHRINK notice and keep overcommitted refusal semantics; do not force-deallocate"
+    }
+  ],
+  "enum_mappings": {
+    "legacy_v1_fixture_cost_status_NOT_MEASURED_UE": {
+      "v2_status": "NOT_MEASURED",
+      "v2_environment": "UE_RUNTIME",
+      "v2_value": null,
+      "v2_confidence": null,
+      "v2_sample_age_s": null,
+      "semantics": "Measurement absent in UE runtime; absence is NOT zero and NOT measured savings."
+    },
+    "cost_status_new_values": {
+      "UNKNOWN": "explicit unknown value (value null, env UNKNOWN)",
+      "NOT_APPLICABLE": "explicit not applicable (value null, env NOT_APPLICABLE)",
+      "NOT_MEASURED": "explicit absence of measurement (value null; environment says where not measured)"
+    },
+    "lifecycle_states": [
+      "REQUESTED",
+      "RESERVED",
+      "PENDING",
+      "APPLIED_ACK_AWAITING_RECONCILE",
+      "APPLIED_RECONCILED",
+      "REFUSED",
+      "FAILED",
+      "CANCELLED",
+      "EXPIRED",
+      "UNRESOLVED"
+    ],
+    "decision_outcomes": [
+      "ACCEPTED",
+      "REFUSED",
+      "PENDING",
+      "UNRESOLVED"
+    ],
+    "ack_statuses": [
+      "APPLIED_ACK_AWAITING_RECONCILE",
+      "FAILED",
+      "REFUSED"
+    ]
+  },
+  "incompatibilities": [
+    {
+      "id": "INC-001",
+      "severity": "HIGH",
+      "area": "version_negotiation",
+      "description": "SAR mock uses SAR-SPF-CONTRACT-MOCK-1.0 and only checks provider_version nonempty; does not negotiate/reject SPF-SAR-2.0/schema 2.0 explicitly.",
+      "migration_action": "SAR adapter must negotiate contract_version/schema_version and return explicit REJECT_UNSUPPORTED_CONTRACT_VERSION; never silently downgrade."
+    },
+    {
+      "id": "INC-002",
+      "severity": "HIGH",
+      "area": "locality",
+      "description": "SAR mock has matter_id + region_id strings only; v2 requires structured locality world/region scope, coordinate_system/version, representation_ids, count/ids.",
+      "migration_action": "Add structured locality fields in SAR adapter; map matter_id/region_id and supply coordinate system/version and representation IDs."
+    },
+    {
+      "id": "INC-003",
+      "severity": "HIGH",
+      "area": "cost_vector_units_status",
+      "description": "SAR SpfCostVector is VRAM/cpu/gpu scalar bundle with units string and measured bool/confidence; v2 requires per-component kind/unit/status/value/confidence/sample_age_s/environment and resource_vector phases.",
+      "migration_action": "Emit canonical costComponent vectors; split estimated/theoretical/measured/temporary_peak/old_release/new_resident; map scalar units to explicit per-kind units."
+    },
+    {
+      "id": "INC-004",
+      "severity": "HIGH",
+      "area": "measured_vs_theoretical",
+      "description": "SAR mock has measured_freed/new reconciliation but no explicit theoretical cost/top-level separation and no schema fields for measured savings provenance.",
+      "migration_action": "Add theoretical_cost separate from measured_savings; credit only authoritative measured reconciliation; never credit estimate/theoretical."
+    },
+    {
+      "id": "INC-005",
+      "severity": "HIGH",
+      "area": "validity_epoch",
+      "description": "SAR uses uint64 validity_epoch/current_epoch + state_generation/state_revision; v2 requires string epoch plus generation/state_revision plus material/model/solver/representation/capability revisions.",
+      "migration_action": "Map generation/revision and populate full validity_epoch revision strings; reject missing/stale epochs explicitly."
+    },
+    {
+      "id": "INC-006",
+      "severity": "MEDIUM",
+      "area": "predicates_preconditions",
+      "description": "SAR mock uses physical_preconditions string/dependencies; v2 requires structured physical_predicates[{id,expression,required}], transition_preconditions[], atomic_transition_required=true.",
+      "migration_action": "Adapter converts or exposes structured predicates; until then explicit incompatibility and server-side validation gap must be reported."
+    },
+    {
+      "id": "INC-007",
+      "severity": "MEDIUM",
+      "area": "lifecycle_decision_enums",
+      "description": "SAR SpfStatus has REQUESTED/RESERVED/PENDING/ACK_AWAITING_RECONCILE/APPLIED_RECONCILED/REFUSED/FAILED/REFUSED_OR_UNRESOLVED/CANCELLED/EXPIRED; v1 SPF decision enum lacked lifecycle states and used ACCEPTED; v2 separates decision_outcome and lifecycle_state.",
+      "migration_action": "Map SAR status to v2 lifecycle_state and add separate SPF decision_outcome; rename ACK_AWAITING_RECONCILE mapping carefully without changing semantics."
+    },
+    {
+      "id": "INC-008",
+      "severity": "HIGH",
+      "area": "typed_messages_ack_reconcile_cancel_expire",
+      "description": "SAR mock implements ACK/reconcile/cancel/expire/capacity-shrink behaviorally in C++ methods but has no serialized typed message fields matching v2 ACK/RECONCILE/CANCEL/EXPIRE/CAPACITY_SHRINK.",
+      "migration_action": "Add typed message schema/adapter in SAR future gate; preserve behavior (ACK pending reconcile/no credit, duplicate idempotency, authoritative reconcile once, late ACK rejection, owner conflict, mandatory protection)."
+    },
+    {
+      "id": "INC-009",
+      "severity": "MEDIUM",
+      "area": "protected_support_shape",
+      "description": "SAR mock has mandatory_support bool and behavior but no dedicated protected_support block with counters/unsatisfied_required list and policy fields.",
+      "migration_action": "Add protected_support_policy/protected_support counters in adapter; preserve mandatory never rotated/released and over-cap explicit refusal."
+    },
+    {
+      "id": "INC-010",
+      "severity": "MEDIUM",
+      "area": "overcommitted_capacity_shrink_typed_notice",
+      "description": "SAR mock SetVramBudget sets overcommitted behavior but has no typed CAPACITY_SHRINK notice with explicit const flags.",
+      "migration_action": "Add typed CAPACITY_SHRINK notice mapping; preserve forced_deallocation_allowed=false and new allocations refused while overcommitted."
+    },
+    {
+      "id": "INC-011",
+      "severity": "HIGH",
+      "area": "legacy_v1_fixture_defect",
+      "description": "Published SPF-SAR-INTERFACE v1.0 fixture uses NOT_MEASURED_UE in 2 measured_cost.status fields outside its own schema enum; v1.0 left immutable and superseded by v2.0 canonical schema/migration.",
+      "migration_action": "Consume v2.0 fixtures and map NOT_MEASURED_UE -> NOT_MEASURED + environment UE_RUNTIME + value null; do not treat fixed v1.0 fixture as complete solution."
+    },
+    {
+      "id": "INC-012",
+      "severity": "HIGH",
+      "area": "schema_match_not_claimed",
+      "description": "SPF cannot claim SAR_SCHEMA_MATCH without SAR's own session validating/migrating its adapter against SPF-SAR-2.0.",
+      "migration_action": "SAR must implement adapter and run its own contract verification; SPF status remains CONTRACT_VERIFIED_IN_SPF with PARTIAL migration packet, no runtime integration."
+    },
+    {
+      "id": "INC-013",
+      "summary": "v2.1 hardening is wire-breaking by explicit version (2.1/SPF-SAR-2.1): strict parser, trusted authority table, operation routing, full epoch/locality on all messages, terminal guards, derived overcommit/truthful actual reconcile, mandatory wire refusal, safe integer domain, duplicate notice conflict; v2.0 adapter is not v2.1-compliant.",
+      "required_action": "SAR must implement v2.1 semantics/parser/output checks and prove with its own tests; no SAR_SCHEMA_MATCH claim in SPF."
+    }
+  ],
+  "sar_actions": [
+    "Make raw C++ CLI spf-v2-session and Python raw methods non-public or validate strict JSON+schema+semantic before mutation; validate all outputs; separate diagnostic result type from wire messages (D-01/D-11/D-12).",
+    "Route strictly by operation->message_type; enforce trusted session identity/role/owner table; provider/environment correlation; SAR-only CAPACITY_SHRINK; no SPF role self-assignment (D-02/D-10).",
+    "Enforce full validity_epoch and locality (scope/count/ids/world/region/coord/representation) on every message incl CANCEL/EXPIRE/CAPACITY_SHRINK; implement trusted epoch refresh + reissue recovery preserving reservations (D-03/D-04).",
+    "Bind ACK/RECONCILE/CANCEL/EXPIRE to offer_id+transaction_id; exact replay DUPLICATE_NOOP; changed payload/owner conflict no mutation; track notice_id (D-05/D-13).",
+    "Enforce immutable terminal states and full lifecycle table; ACK in RESERVED allowed; mandatory failed ACK preserves existing support and records failed requirements (D-06, A-01/A-02).",
+    "Recompute derived overcommitted after every mutation; make safe release clear flag; reconcile valid authoritative actual > cap truthfully overcommitted/UNRESOLVED and update peak; reject invalid/non-authoritative no mutation (D-07/D-08).",
+    "Enforce mandatory over-cap refusal on real wire path with all unsatisfied required/zero optional/no reserve (D-09).",
+    "Replace permissive JSON parser with strict RFC-compatible UTF-8 parser (duplicates/nonfinite/surrogates/BOM/leading-zero/trailing-dot/extreme exponent/depth) and exact safe-integer serializer (no double precision loss) (D-11/D-12).",
+    "Adopt byte-preserving EOL policy (.gitattributes * -text or equivalent), recompute provenance from clean blobs/archive, verify clean checkout tests (D-14).",
+    "Run its own session against explicit pin spf-sar-contract-v2.1 / resolved commit; consume semantic spec/scenarios/trace matrix as data; do not depend on SPF Python runtime; only after its remediation+evidence may SAR_SCHEMA_MATCH be reconsidered by independent audit."
+  ],
+  "sar_self_test_handoff": {
+    "data_files": [
+      "Integration/SAR/spf-sar-contract.v2.1.schema.json",
+      "Integration/SAR/spf-sar-operation-result.v2.1.schema.json",
+      "Integration/SAR/spf-sar-semantic-spec.v2.1.json",
+      "Integration/SAR/v2.1/fixture-manifest.json",
+      "Integration/SAR/v2.1/behavioral-scenarios.json",
+      "Integration/SAR/v2.1/trace-matrix.json"
+    ],
+    "scenario_format": "behavioral-scenarios.json holds trusted_context, steps (operation, fixture/patch or raw_fixture, sender, expect) and final_expect; SAR can translate directly to its own test harness and compare data outcomes. Expected snapshots: refusals require whole ledger unchanged (snapshot_unchanged=true).",
+    "fixture_validation": "Parsed JSON fixtures validated with real jsonschema Draft202012Validator; raw_text fixtures validated with strict parser; positive controls included."
+  }
+}

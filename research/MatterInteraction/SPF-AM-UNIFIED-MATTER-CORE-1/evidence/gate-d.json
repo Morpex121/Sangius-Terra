@@ -1,0 +1,323 @@
+{
+  "criteria": {
+    "D1_spf_homogeneous_partition": true,
+    "D2_spf_mixture_and_heterogeneous": true,
+    "D3_merge_conservation_and_ledger": true,
+    "D4_heterogeneous_join_not_mixing": true,
+    "D5_mcs_bond_interface_synthetic": true,
+    "D6_split_dust_tombstone_no_double_count": true,
+    "D7_transactions_atomic_idempotent_rollback": true,
+    "D8_sms_scope_review_pending_no_solver_claim": true
+  },
+  "gate": "D",
+  "merge_heterogeneous": {
+    "H_after": 1780316.6666666667,
+    "H_before": 1780316.0,
+    "K_loss_J": 0.6666666666666666,
+    "bonds": [
+      {
+        "a": "mc:water",
+        "b": "mc:copper",
+        "kind": "CONTACT",
+        "strength": "NOT_MODELED"
+      }
+    ],
+    "components": [
+      {
+        "damage": 0.1,
+        "mass_kg": 1.0,
+        "material_id": "Water",
+        "plastic_deformation": 0.0,
+        "source": "approved",
+        "specific_enthalpy_J_per_kg": 1069116.2222222222
+      },
+      {
+        "damage": 0.4,
+        "mass_kg": 2.0,
+        "material_id": "Copper",
+        "plastic_deformation": 0.02,
+        "source": "approved",
+        "specific_enthalpy_J_per_kg": 355600.22222222225
+      }
+    ],
+    "mass": 3.0,
+    "momentum": [
+      1.0,
+      2.0,
+      0.0
+    ]
+  },
+  "merge_homogeneous": {
+    "H_after": 3123012.694166667,
+    "H_before": 3123008.0,
+    "K_after": 0.38333333333333336,
+    "K_before": 5.0775,
+    "K_loss_J": 4.694166666666666,
+    "L_after": [
+      0.1,
+      0.2,
+      0.0
+    ],
+    "L_before": [
+      0.1,
+      0.2,
+      0.0
+    ],
+    "bonds": [
+      {
+        "a": "mc:a",
+        "b": "mc:b",
+        "kind": "BOND",
+        "strength": "NOT_MODELED"
+      }
+    ],
+    "damage": 0.5,
+    "entry": {
+      "delta_energy_J": 4.694166666666666,
+      "delta_mass_kg": 0.0,
+      "event": "InelasticMerge",
+      "kinetic_loss_J": 4.694166666666666,
+      "operation_id": "merge-op-1",
+      "revision_after": 1,
+      "revision_before": 0,
+      "source": "InelasticMerge(kinetic->internal)",
+      "work_J": 0.0
+    },
+    "lineage": [
+      "mc:a",
+      "mc:b"
+    ],
+    "mass": 3.0,
+    "momentum": [
+      1.5,
+      0.0,
+      0.0
+    ],
+    "plastic": 0.03
+  },
+  "sms_contract": {
+    "exists": true,
+    "fracture_solver_selected": false,
+    "gate_b_fail_observed": true,
+    "note": "SMS remediation results reused as-is; fracture objectivity remains open; solver not declared chosen.",
+    "review_pending_observed": true,
+    "source": "C:/Users/Hasee/Desktop/projekt/Game-SMS-RD1-RD2-REMEDIATION-1/Game/docs/SMS-RD1-RD2-REMEDIATION-1/REPORT.md"
+  },
+  "spf_core": {
+    "exists": true,
+    "homogeneous_central": {
+      "diagnostics": {
+        "cap_area_A_m2": 1.0,
+        "cap_area_B_m2": 1.0,
+        "checks_tol": true,
+        "conservation_errors": {
+          "angular_momentum_error": [
+            -1.4210854715202004e-14,
+            -2.842170943040401e-14,
+            2.842170943040401e-14
+          ],
+          "first_moment_error": [
+            -1.7053025658242404e-13,
+            -1.1368683772161603e-13,
+            -1.1368683772161603e-13
+          ],
+          "inertia_reconstruction_error_kg_m2": 5.684341886080802e-14,
+          "internal_energy_error_J": -2.9103830456733704e-11,
+          "kinetic_energy_error_J": -7.105427357601002e-15,
+          "linear_momentum_error": [
+            -5.684341886080802e-14,
+            1.4210854715202004e-14,
+            -7.105427357601002e-15
+          ],
+          "mass_remainder_kg": -2.2737367544323206e-13,
+          "volume_remainder_m3": -2.220446049250313e-16
+        },
+        "geometric_remainder_m3": -2.220446049250313e-16,
+        "lineage_unique_children": true,
+        "mass_children_sum_kg": 999.9999999999998,
+        "mass_remainder_kg": -2.2737367544323206e-13,
+        "new_surface_area_m2": 2.0,
+        "nonzero_material_preserved": true,
+        "physical_remainder_J": -2.9103830456733704e-11,
+        "section_area_m2": 1.0,
+        "volume_children_sum_m3": 0.9999999999999998,
+        "volume_parent_m3": 1.0
+      },
+      "input_unchanged": true,
+      "masses": [
+        500.0,
+        500.0
+      ],
+      "parent_unchanged": true,
+      "parent_unchanged_flag": true,
+      "status": "PARTITION_OK",
+      "validate_proposal": true,
+      "validate_proposal_checks": {
+        "angular_momentum_conservation": true,
+        "first_moment_conservation": true,
+        "inertia_parent_reconstruction": true,
+        "inertia_symmetric_psd": true,
+        "internal_energy_conservation": true,
+        "kinetic_energy_conservation": true,
+        "linear_momentum_conservation": true,
+        "mass_conservation": true,
+        "material_distribution_conservation": true,
+        "parts_cap_areas_match_section": true,
+        "parts_child_geometry_convex_closed": true,
+        "parts_ids_unique_lineage_parent": true,
+        "parts_no_kerf_and_positive_mass": true,
+        "parts_reported_mass_props_match": true,
+        "status_partition_ok": true,
+        "two_parts": true,
+        "volume_conservation": true
+      },
+      "volumes": [
+        0.5,
+        0.5
+      ]
+    },
+    "homogeneous_offcenter": {
+      "masses": [
+        300.0,
+        700.0
+      ],
+      "status": "PARTITION_OK",
+      "volumes": [
+        0.3,
+        0.7
+      ]
+    },
+    "mixture_boundary": {
+      "parts": [
+        {
+          "internal_energy_J": 49999.99999999998,
+          "mass_by_material": {
+            "Water": 499.9999999999998
+          },
+          "mass_kg": 499.9999999999998,
+          "side": "A",
+          "temperature_by_region": [
+            {
+              "mass_kg": 499.9999999999998,
+              "material_id": "Water",
+              "phase": "Liquid",
+              "region_id": "water-region",
+              "temperature_K": 293.0
+            }
+          ],
+          "volume_m3": 0.4999999999999998
+        },
+        {
+          "internal_energy_J": 895999.9999999998,
+          "mass_by_material": {
+            "Copper": 4479.999999999999
+          },
+          "mass_kg": 4479.999999999999,
+          "side": "B",
+          "temperature_by_region": [
+            {
+              "mass_kg": 4479.999999999999,
+              "material_id": "Copper",
+              "phase": "Solid",
+              "region_id": "copper-region",
+              "temperature_K": 400.0
+            }
+          ],
+          "volume_m3": 0.49999999999999994
+        }
+      ],
+      "status": "PARTITION_OK"
+    },
+    "mixture_through_water": {
+      "parts": [
+        {
+          "internal_energy_J": 25000.0,
+          "mass_by_material": {
+            "Water": 250.0
+          },
+          "mass_kg": 250.0,
+          "side": "A",
+          "temperature_by_region": [
+            {
+              "mass_kg": 250.0,
+              "material_id": "Water",
+              "phase": "Liquid",
+              "region_id": "water-region",
+              "temperature_K": 293.0
+            }
+          ],
+          "volume_m3": 0.25
+        },
+        {
+          "internal_energy_J": 921000.0,
+          "mass_by_material": {
+            "Copper": 4480.0,
+            "Water": 249.9999999999999
+          },
+          "mass_kg": 4730.0,
+          "side": "B",
+          "temperature_by_region": [
+            {
+              "mass_kg": 249.9999999999999,
+              "material_id": "Water",
+              "phase": "Liquid",
+              "region_id": "water-region",
+              "temperature_K": 293.0
+            },
+            {
+              "mass_kg": 4480.0,
+              "material_id": "Copper",
+              "phase": "Solid",
+              "region_id": "copper-region",
+              "temperature_K": 400.0
+            }
+          ],
+          "volume_m3": 0.7499999999999999
+        }
+      ],
+      "status": "PARTITION_OK"
+    },
+    "module": "C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework/Core/python/spf/matter_separation.py",
+    "pin": "f57118eccb26c433a677d8bf6a07b0d2f1e6f3e8",
+    "sha256": "3e38b06ea53aa9471fc4b8a82668e85bd3786389a738f62ed5de0b544675bb30",
+    "spf_head_observed": "f57118eccb26c433a677d8bf6a07b0d2f1e6f3e8",
+    "temperature_by_region": [
+      [
+        {
+          "mass_kg": 250.0,
+          "material_id": "Water",
+          "phase": "Liquid",
+          "region_id": "water-region",
+          "temperature_K": 293.0
+        }
+      ],
+      [
+        {
+          "mass_kg": 249.9999999999999,
+          "material_id": "Water",
+          "phase": "Liquid",
+          "region_id": "water-region",
+          "temperature_K": 293.0
+        },
+        {
+          "mass_kg": 4480.0,
+          "material_id": "Copper",
+          "phase": "Solid",
+          "region_id": "copper-region",
+          "temperature_K": 400.0
+        }
+      ]
+    ]
+  },
+  "transactions": {
+    "abort": true,
+    "commit": "COMMITTED",
+    "conflict_refused": true,
+    "merge_commit": "COMMITTED",
+    "merge_replay": "NOOP_EXACT_REPLAY",
+    "negative_rollback": true,
+    "replay": "NOOP_EXACT_REPLAY",
+    "stale_refused": true
+  },
+  "verdict": "PASS_SCOPED"
+}

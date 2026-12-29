@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "one_element_dissipation_energy_consistency",
+      "pass": true,
+      "rows": [
+        {
+          "h": 0.05,
+          "epsc": 0.03417347689517162,
+          "closed_form": 6000000.000000001,
+          "target": 6000000.0,
+          "rel_closed": 1.5522042910257976e-16,
+          "simpson_rel_diff": 6.9849193096160875e-15,
+          "ok": true
+        },
+        {
+          "h": 0.03,
+          "epsc": 0.044246508243660755,
+          "closed_form": 10000000.0,
+          "target": 10000000.0,
+          "rel_closed": 0.0,
+          "simpson_rel_diff": 4.656612873077393e-15,
+          "ok": true
+        },
+        {
+          "h": 0.02,
+          "epsc": 0.05429279149669234,
+          "closed_form": 15000000.000000004,
+          "target": 15000000.0,
+          "rel_closed": 2.483526865641276e-16,
+          "simpson_rel_diff": 7.947285970052082e-15,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "name": "affine_patch_models",
+      "pass": true,
+      "details": {
+        "lattice": {
+          "displacement_rel_error": 3.6499395694996054e-16,
+          "stress_rel_error": 3.384945105940432e-16,
+          "rigid_motion_stress_rel": 9.005618295841833e-14
+        },
+        "fem": {
+          "displacement_rel_error": 7.82222750418802e-17,
+          "stress_rel_error": 0.0,
+          "rigid_motion_stress_rel": 1.4021254069047694e-13
+        },
+        "pd": {
+          "displacement_rel_error": 1.4018821308240486e-16,
+          "stress_rel_error": 4.557121814648148e-16,
+          "rigid_motion_stress_rel": 9.073984944073858e-14
+        }
+      }
+    },
+    {
+      "name": "disk_collision_identity",
+      "pass": true,
+      "details": {
+        "p_conserved_rel": 0.0,
+        "KE_loss_pred": 7.679999999999997,
+        "KE_loss_actual": 7.680000000000003,
+        "KE_loss_rel_error": 8.095376221225103e-16,
+        "penetration_m": 0.0
+      }
+    },
+    {
+      "name": "fragment_conservation",
+      "pass": true,
+      "details": {
+        "n_fragments": 2,
+        "mass_rel_error": 0.0,
+        "p_rel_error": 0.0,
+        "L_rel_error": 0.0,
+        "com_rel_error": 1.39060888756572e-16
+      }
+    },
+    {
+      "name": "connectivity_partition_small",
+      "pass": true,
+      "details": {
+        "graph_ok": true,
+        "voxel_ok": true,
+        "voxel_ncomp": 2
+      }
+    },
+    {
+      "name": "lifecycle_static_dynamic_sleep_wake",
+      "pass": true,
+      "details": {
+        "s0": "static",
+        "s1": "dynamic",
+        "sleep": "sleeping",
+        "zero_updates_while_sleep": true,
+        "wake": "dynamic"
+      }
+    },
+    {
+      "name": "impact_fracture_energy_closure",
+      "pass": true,
+      "details": {
+        "bonds_broken": 8,
+        "fragments": 2,
+        "E_frac_J": 20009.41876908255,
+        "closure_rel": 0.00019792077249795387,
+        "momentum_rel_error": 1.02960198214733e-15
+      }
+    }
+  ]
+}

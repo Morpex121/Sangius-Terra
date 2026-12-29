@@ -1,0 +1,60 @@
+{
+  "task": "AM-NUMERICAL-CORE-NATIVE-1",
+  "verdict": "PARTIAL",
+  "blockers": [
+    {
+      "id": "AMN-B1-AVX2-NOT-COMPILED",
+      "severity": "HIGH",
+      "status": "BLOCKED_BY_CONTRACT",
+      "detail": "Game.Build.cs has no AVX2/FMA compiler target; guarded AVX2 kernel is present but not compiled in default module build; AVX2 parity/performance NOT_RUN. Proposal only for sixth agent."
+    },
+    {
+      "id": "AMN-B2-MIXED-RESOLUTION-D1",
+      "severity": "HIGH",
+      "status": "DEFER_BLOCKED",
+      "detail": "Different-h/m pressure symmetry correction not implemented as physics; mixed-h overlapping pairs remain atomically refused per SPF C2 (SPH-B1)."
+    },
+    {
+      "id": "AMN-B3-D2-PRODUCTION-UNTOUCHED",
+      "severity": "HIGH",
+      "status": "BLOCKED_SCOPE",
+      "detail": "D2 SI pressure-form defect exists in production WaterSphCore.cpp; not edited (production untouched, stepping OFF). Regression test asserts SI form against long-double oracle and unit-scale guard only."
+    },
+    {
+      "id": "AMN-B4-FULL-SPF-AM-SUITE-NOT-PORTED",
+      "severity": "MEDIUM",
+      "status": "DEFER_BLOCKED",
+      "detail": "147 checks / 8 mutants / 50 thermal cycles from SPF-AM Python evidence are not ported to C++; thermal/gas belongs to Matter Interaction, not SPH."
+    },
+    {
+      "id": "AMN-B5-GPU-RHI-ABSENT",
+      "severity": "MEDIUM",
+      "status": "NOT_APPLICABLE_SOURCE_ONLY",
+      "detail": "Shader/GPU parity fixtures and RHI evidence absent; GPU/RHI runs forbidden in source-only mode."
+    },
+    {
+      "id": "AMN-B6-SAR-SCHEMA-MISMATCH",
+      "severity": "HIGH",
+      "status": "DEFER_BLOCKED",
+      "detail": "SAR v2/v2.1 schema mismatch (SAR_SCHEMA_MATCH=false) preserved; only v1 proposal validation adapter provided; no actuator."
+    },
+    {
+      "id": "AMN-B7-LEGACY-LUMP-VISCOSITY",
+      "severity": "LOW",
+      "status": "UNSUPPORTED_OPERATION",
+      "detail": "LegacyLump viscosity is explicitly refused instead of being silently substituted; Monaghan viscosity implemented and tested (NOT_RUN)."
+    },
+    {
+      "id": "AMN-B8-BENCHMARK-TIMINGS",
+      "severity": "MEDIUM",
+      "status": "NOT_MEASURED",
+      "detail": "No benchmark source executed; p50/p95/working set NOT_MEASURED; EstimateWork yields bounded work units and NOT_MEASURED CPU time unless caller provides throughput."
+    },
+    {
+      "id": "AMN-B9-HYDRO-DAM-CONVERGENCE",
+      "severity": "MEDIUM",
+      "status": "PARTIAL",
+      "detail": "Reference builders and L1 helper exist; full dx/dt convergence sweep and RD-2 holdout FAIL preservation not claimed as C++ PASS."
+    }
+  ]
+}

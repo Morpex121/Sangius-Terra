@@ -1,0 +1,103 @@
+{
+  "schema": "SIMULATION-OPTIMIZATION-RD-2-OPEN-BLOCKERS-1",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/simulation-optimization-rd-2",
+  "blockers": [
+    {
+      "id": "RD2-B1",
+      "severity": "high",
+      "status": "blocked_by_physics_gate",
+      "title": "Production SPH stepping is OFF and SPH-PRESSURE-SI-1 is BLOCKED",
+      "detail": "FCore::Step is called only under WITH_DEV_AUTOMATION_TESTS && Core.bProbeWorldStep (default false); known-red REST tests remain: Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep, Game.Water.SphSleepFullPath.",
+      "dependency": "Owner/Codex decision on SPH pressure/CFL blockers; NEXT.md currently says preserve neighbor search, CFL, REST and production SPH stepping remains off.",
+      "recommended_action": "Keep prototype behind NeighborMode=0 default; do not enable production path until owner unfreezes; no physics formula or tolerance touched."
+    },
+    {
+      "id": "RD2-B2",
+      "severity": "high",
+      "status": "NOT_RUN",
+      "title": "No UE/UBT/editor/RHI run in this session",
+      "detail": "UE 5.8 exists on disk but no build/editor/monolith/lease was used; all prototype timings are standalone clang CPU. GPU/RHI/VRAM are NOT_RUN.",
+      "dependency": "Exclusive UE lease/explicit permission and quiet host; target RTX 3060 Laptop 6 GB.",
+      "recommended_action": "Codex runs GameEditor build + exact Game.Water.SphNeighbor/Water tests and PIE/RHI profiling in a separate session."
+    },
+    {
+      "id": "RD2-B3",
+      "severity": "medium",
+      "status": "needs_design_guard",
+      "title": "C3 Verlet pair list worst-case memory/latency in dense clusters",
+      "detail": "Dense layouts show negative result for skin 0.25: static dense_128 speedup 0.927x, dense_512 0.967x; pair list is O(N^2) in all-coincident case while HardParticleLimit=4096.",
+      "dependency": "Memory cap / auto-disable policy in INTEGRATION-HANDOFF.md.",
+      "recommended_action": "Cap pair list entries (proposal 1,048,576 entries / ~8 MB), fall back to C2 on overflow/dense/thrash; default Mode 1 first."
+    },
+    {
+      "id": "RD2-B4",
+      "severity": "medium",
+      "status": "NOT_VERIFIED_IN_UE",
+      "title": "Bitwise parity proved only in extracted harness replica",
+      "detail": "Golden all-pairs parity and baseline-vs-optimized parity are true in standalone clang harness (10 layouts + 9 dynamic scenarios, every frame); UE FVector/FMath binary build was not run.",
+      "dependency": "UE automation test matrix added in WaterSphNeighborTests.cpp.",
+      "recommended_action": "Run Mode 0/1/2 bitwise Same() matrix in UE before switching default; keep Probe.Count/Trace on baseline ordered path."
+    },
+    {
+      "id": "RD2-B5",
+      "severity": "high",
+      "status": "ownership_decision",
+      "title": "Protected SPH files cannot be edited by RD task without owner/Codex approval",
+      "detail": "AGENTS.md / NEXT.md: Runes conditionally open, but preserve WaterSph neighbor search and physics; production files byte-identical to base SHA in this session.",
+      "dependency": "Owner acceptance + Codex integration window.",
+      "recommended_action": "Handoff INTEGRATION-HANDOFF.md contains exact symbols, flags, rollback and tests; no production edit made."
+    },
+    {
+      "id": "RD2-B6",
+      "severity": "medium",
+      "status": "NOT_APPLICABLE",
+      "title": "Cross-system runtime exchange cost cannot be measured because ARS/WMS/WGS/SAR/SPF are not linked",
+      "detail": "Grep on master: no ArsStaticVisual/ArsSpatial/WmsCopperRuntime/AdaptiveController/WorkScheduler references in Game/Source/Game; WGS Python-only; SAR/SPF standalone.",
+      "dependency": "Separate integration decision for those RD systems.",
+      "recommended_action": "Do not create central manager; profile linked production systems first (R3A Tickables p95 ~178-200 ms at 182 bodies)."
+    },
+    {
+      "id": "RD2-B7",
+      "severity": "medium",
+      "status": "open_physics",
+      "title": "SMS/Structural physics blockers remain unresolved",
+      "detail": "Structural Matter RD-1/2/3 and Remediation report fracture-energy objectivity spread ~12.8-50% FAIL, affine consistency fail 14.7%, hybrid crack crossing BLOCKED; no production SMS solver selected.",
+      "dependency": "Physics remediation before any SMS optimization work.",
+      "recommended_action": "Do not optimize/mask; keep production cut path SLICE and known-red FullRoom/F2a unchanged."
+    },
+    {
+      "id": "RD2-B8",
+      "severity": "high",
+      "status": "BLOCKED_REVIEW",
+      "title": "Independent read-only review unavailable in this session",
+      "detail": "No independent reviewer/agent review is claimed; package self-check is not independent review.",
+      "dependency": "Independent review of exact package SHA after commit.",
+      "recommended_action": "Archive review verdict and remediate before handoff acceptance."
+    },
+    {
+      "id": "RD2-B9",
+      "severity": "low",
+      "status": "DEFER",
+      "title": "Secondary micro-optimizations unmeasured or low impact",
+      "detail": "SimLoadGovernor p95 window allocates/sorts TArray per frame; RefreshContacts uses TSet<uint64> dedup; neither was profile-gated in this session and both are in other zones.",
+      "dependency": "UE profile on R3A/forest workload and owner/zone approval.",
+      "recommended_action": "Profile first; only then consider stamp dedup for contacts or scratch p95 buffer."
+    },
+    {
+      "id": "RD2-B10",
+      "severity": "medium",
+      "status": "existing_blockers",
+      "title": "Existing production/known-red gates untouched",
+      "detail": "SPH-PRESSURE-SI-1 BLOCKED (75/79), AM-03B paused, LAKE-CONTACT-1A/TUNNEL-1 blocked, SIMLOAD-RHI blocked, SIMLOAD/VfxCapScale telemetry-only, REST known-red 3.",
+      "dependency": "Owner queue (HUMAN-QUEUE.md).",
+      "recommended_action": "Do not claim green on these; RD-2 changes none of their criteria."
+    }
+  ],
+  "review": {
+    "independent_review": "BLOCKED_REVIEW",
+    "ue_integration": "NOT_RUN",
+    "gpu_rhi": "NOT_RUN",
+    "cpu_rd": "PASS"
+  }
+}

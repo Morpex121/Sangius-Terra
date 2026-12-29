@@ -1,0 +1,258 @@
+{
+  "gate": "WORLD-SIMULATION-RD-1",
+  "gate_a_status": "PASS_OFFLINE_EVIDENCE",
+  "accessed_date": "2026-12-24",
+  "baseline": {
+    "repository": "C:/Users/Hasee/Desktop/projekt/Game",
+    "master_head": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+    "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WorldSimulation-RD1",
+    "branch": "terralab/world-simulation-rd-1",
+    "foreign_dirty_paths_not_touched": ["Saved/Logs/MonolithCalls.jsonl", ".codex-attachments/", ".orch/", ".qwen/tmp/", "docs/"],
+    "environment": {
+      "os": "Microsoft Windows NT 10.0.19045.0",
+      "python": "3.14.7",
+      "git": "2.55.0.windows.5",
+      "cpu": "Intel(R) Core(TM) i5-10200H CPU @ 2.40GHz (4 cores / 8 logical)",
+      "ram_gb": 31.8,
+      "ue_ubt_gpu_run": false,
+      "lease": "NOT_REQUESTED_OFFLINE_ONLY"
+    }
+  },
+  "classification_counts": {
+    "SOURCE_VERIFIED": 7,
+    "DOCUMENTED": 4,
+    "OBSERVED": 0,
+    "HYPOTHESIS": 8,
+    "UNKNOWN": 4
+  },
+  "sources": [
+    {
+      "id": "S-01",
+      "class": "SOURCE_VERIFIED",
+      "name": "Cataclysm-DDA license",
+      "url": "https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/39571268b92b8e63777a2b2986ad86e83eb0ff15/LICENSE.txt",
+      "repo": "https://github.com/CleverRaven/Cataclysm-DDA",
+      "commit": "39571268b92b8e63777a2b2986ad86e83eb0ff15",
+      "accessed": "2026-12-24",
+      "license": "CC-BY-SA-3.0 (code and content); separate font/component notices OFL/GPLv2+/Apache",
+      "files": [
+        {"path": "LICENSE.txt", "line": 1, "sha256": "6e3d17bae7a8f0dee4b0d0c6af5bdf4396a0e685455efa8c2ad4ce52acdd99e2"},
+        {"path": "README.md", "sha256": "d66acaf7543640490215b858d92512a990a66804e463624db951849104a8ae6e"}
+      ],
+      "claim": "LICENSE.txt:1 states Cataclysm is licensed under Creative Commons Attribution-ShareAlike 3.0 Unported License; README lists separate licenses for some distributed code."
+    },
+    {
+      "id": "S-02",
+      "class": "SOURCE_VERIFIED",
+      "name": "CDDA seed is persisted and passed to overmap noise generators",
+      "commit": "39571268b92b8e63777a2b2986ad86e83eb0ff15",
+      "accessed": "2026-12-24",
+      "files": [
+        {"path": "src/savegame.cpp", "lines": "1843-1865", "symbol": "game::serialize_master", "quote": "json.member( \"seed\", seed );", "sha256": "a1b7baff33e79cbadfc6b9215efbf43204c52a76fce893197d4a5c8da1a06d01"},
+        {"path": "src/overmap.cpp", "lines": "2048,2076,2090,2137,3584", "quote": "om_noise_layer_forest f( global_base_point(), g->get_seed() )", "sha256": "85734ae4f73ceff547c2b87f81d74dfe8b12e068052b72968b23908ae8a73ff1"},
+        {"path": "src/rng.cpp", "lines": "200-218", "symbol": "rng_get_first_seed / rng_set_engine_seed", "quote": "static rep seed = std::chrono::high_resolution_clock::now().time_since_epoch().count(); ... void rng_set_engine_seed( unsigned int seed )", "sha256": "291c06f255be4990953c3cfa293fb319a489166768bb9f12be2d33406d52333c"}
+      ],
+      "claim": "World seed is serialized in the master save and supplied to overmap noise layers; explicit engine reseeding exists; default first seed is non-deterministic clock based, so determinism comes from stored seed."
+    },
+    {
+      "id": "S-03",
+      "class": "SOURCE_VERIFIED",
+      "name": "CDDA on-demand overmap/map loading, reality bubble eviction, uniform-quad skip",
+      "commit": "39571268b92b8e63777a2b2986ad86e83eb0ff15",
+      "accessed": "2026-12-24",
+      "files": [
+        {"path": "src/overmapbuffer.cpp", "lines": "101-125", "symbol": "overmapbuffer::get", "quote": "That constructor loads an existing overmap or creates a new one. ... new_om.populate();", "sha256": "72943b000964b52591ef06f4c8950477b4b3d7ef771906ec6e1d670014159de9"},
+        {"path": "src/overmapbuffer.cpp", "lines": "247-252", "symbol": "overmapbuffer::save", "quote": "for ... omp.second->save();"},
+        {"path": "src/mapbuffer.cpp", "lines": "68-82", "symbol": "mapbuffer::clear_outside_reality_bubble", "sha256": "7802f8905280df0ab3ffef6ebb9e2d8c56c7811848750a772f6880d2e2107055"},
+        {"path": "src/mapbuffer.cpp", "lines": "178-231", "symbol": "mapbuffer::save", "quote": "bool inside_reality_bubble = here.inbounds( om_addr ); ... delete_after_save || !inside_reality_bubble"},
+        {"path": "src/mapbuffer.cpp", "lines": "270-290", "symbol": "mapbuffer::save_quad", "quote": "if( all_uniform ) { // Nothing to save - this quad will be regenerated faster than it would be re-read"}
+      ],
+      "claim": "Regions are loaded lazily by coordinate; submaps outside the reality bubble are erased/dropped after save; uniform quads are skipped on save because regeneration is cheaper."
+    },
+    {
+      "id": "S-04",
+      "class": "SOURCE_VERIFIED",
+      "name": "CDDA timed event queue is per-turn and serialized",
+      "commit": "39571268b92b8e63777a2b2986ad86e83eb0ff15",
+      "accessed": "2026-12-24",
+      "files": [
+        {"path": "src/timed_event.cpp", "lines": "399-410", "symbol": "timed_event_manager::process", "quote": "if( it->when <= calendar::turn ) { it->actualize(); it = events.erase( it ); }", "sha256": "04850bc98ade78c4462d865bf49ae5d04d04b764bb3b4089bf1ef1ea2f56377f"},
+        {"path": "src/savegame.cpp", "lines": "1654-1655,1855-1856,1916", "symbol": "timed_event_manager::unserialize_all / serialize_all", "quote": "json.member( \"timed_events\" ); timed_event_manager::serialize_all( json );", "sha256": "a1b7baff33e79cbadfc6b9215efbf43204c52a76fce893197d4a5c8da1a06d01"}
+      ],
+      "claim": "Events are queued with absolute due time and processed against calendar::turn; queue is part of master save."
+    },
+    {
+      "id": "S-05",
+      "class": "SOURCE_VERIFIED",
+      "name": "CDDA stable id counters and save schema migrations",
+      "commit": "39571268b92b8e63777a2b2986ad86e83eb0ff15",
+      "accessed": "2026-12-24",
+      "files": [
+        {"path": "src/savegame.cpp", "lines": "84", "symbol": "savegame_version", "quote": "const int savegame_version = 40;"},
+        {"path": "src/savegame.cpp", "lines": "1642-1645,1849-1850", "symbol": "next_npc_id / next_item_uid", "quote": "json.member( \"next_npc_id\", next_npc_id ); json.member( \"next_item_uid\", next_item_uid );"},
+        {"path": "src/savegame.cpp", "lines": "413,494,537-538,599-600", "symbol": "load_legacy_monstergroups / migrate_oter_ids", "quote": "Legacy data ... A load and save cycle will migrate this to 'connections_out'."}
+      ],
+      "claim": "Identity counters persist across saves; loader version gating and explicit migration paths exist."
+    },
+    {
+      "id": "S-06",
+      "class": "SOURCE_VERIFIED",
+      "name": "CDDA NPC throttled updates",
+      "commit": "39571268b92b8e63777a2b2986ad86e83eb0ff15",
+      "accessed": "2026-12-24",
+      "files": [
+        {"path": "src/npc.cpp", "lines": "3557,3694-3705", "symbol": "npc::process_turn", "quote": "if( calendar::once_every( 1_minutes ) ... ) / if( is_player_ally() && calendar::once_every( 1_hours ) ...", "sha256": "858c9dbea6e134c1ed8ab753b45e6de679bcecf76f3d227c87cc920821518bb4"}
+      ],
+      "claim": "Agent bookkeeping runs on time intervals (10s/1min/1hour) rather than every frame."
+    },
+    {
+      "id": "S-07",
+      "class": "SOURCE_VERIFIED",
+      "name": "CDDA basecamp missions/crafting gated by calendar, inventory and food supply",
+      "commit": "39571268b92b8e63777a2b2986ad86e83eb0ff15",
+      "accessed": "2026-12-24",
+      "files": [
+        {"path": "src/faction_camp.cpp", "lines": "325,1142,1809,4642-4663", "symbol": "companion_travel_time_calc / basecamp::recipe_batch_max", "quote": "comp->companion_mission_time_ret = calendar::turn + total_time; ... if( can_make && fac()->food_supply().kcal() > food_req )", "sha256": "b8ba89ebe046a427ba0211e9cf128c4996d81a1bb8ac265771d8088ba832f488"},
+        {"path": "src/requirements.cpp", "lines": "952+", "symbol": "requirement_data::can_make_with_inventory", "quote": "bool requirement_data::can_make_with_inventory(...)", "sha256": "6b499f39e2ad386ee3b06786721fdf7c7f3f40ec16b5510c3b40536fecae6211"}
+      ],
+      "claim": "Multi-day production uses elapsed calendar time and explicit requirement checks against inventory and food supply."
+    },
+    {
+      "id": "S-08",
+      "class": "DOCUMENTED",
+      "name": "Dwarf Fortress persistent world, history, retire/unretire, invisible sites",
+      "urls": [
+        "https://www.bay12games.com/dwarves/features.html",
+        "https://www.bay12games.com/dwarves/",
+        "https://www.bay12games.com/dwarves/dev_now.html"
+      ],
+      "accessed": "2026-12-24",
+      "quotes": [
+        "The world is randomly generated with distinct civilizations spanning centuries of detailed history",
+        "The world persists as long as you like, over many games, recording historical events and tracking changes.",
+        "Retire your fortress, then unretire it after spending time playing other roles in the world.",
+        "dev_now 01/20/2010: I had to create weird invisible sites to store the changes permanently"
+      ],
+      "sha256_of_features_html_utf8": "0e307a32cda06e97e42325e0ed65134f1e448b29042e92f07d2ee90f430f0a7e",
+      "internal_implementation": "UNKNOWN (closed source)"
+    },
+    {
+      "id": "S-09",
+      "class": "DOCUMENTED",
+      "name": "Rain World dynamic ecosystem and region scale",
+      "url": "https://rainworldgame.com/",
+      "accessed": "2026-12-24",
+      "quotes": [
+        "Sneak, climb, and pounce your way through a dynamic, ever-changing ecosystem of predators and prey",
+        "Explore a vast world of over 1600 rooms, spanning 12 diverse regions",
+        "The creatures of Rain World are animated with a combination of code and traditional animation ... responsive to their surroundings."
+      ],
+      "devlog_reference": "https://forums.tigsource.com/index.php?topic=25183.0",
+      "devlog_fetch_status": "HTTP 403 on 2026-12-24 (not fetched; cited only as official link)",
+      "internal_implementation": "UNKNOWN (closed source)"
+    },
+    {
+      "id": "S-10",
+      "class": "DOCUMENTED",
+      "name": "Caves of Qud generated sultan histories, historic sites, cults, generated villages, world seeds",
+      "urls": [
+        "https://cavesofqud.com/",
+        "https://cavesofqud.com/roadmap/",
+        "https://wiki.cavesofqud.com/wiki/Sultan"
+      ],
+      "accessed": "2026-12-24",
+      "quotes": [
+        "We'll add generated histories for the Five Great Sultans, and shrines, paintings, and engravings that reveal pieces of their histories ... four generated historic sites whose names, descriptions, contents, historical significance ... are based on the generated histories",
+        "Each village will have its own generated faction, history, architecture, relationship with local resources ...",
+        "World Seeds: We'll refactor world generation and expose world seeds that'll let you replay or share a specific world-instance of Qud.",
+        "every monster and NPC is as fully simulated as the player"
+      ],
+      "internal_implementation": "UNKNOWN (closed source); marketing wording is not treated as architecture proof"
+    },
+    {
+      "id": "S-11",
+      "class": "DOCUMENTED",
+      "name": "Kenshi seamless world, factions, base building, world keeps moving",
+      "urls": [
+        "https://www.lofigames.com/about-kenshi/",
+        "https://www.lofigames.com/",
+        "https://store.steampowered.com/app/233860/Kenshi/"
+      ],
+      "accessed": "2026-12-24",
+      "quotes": [
+        "seamless 870 sq/km world map",
+        "the world will never stop moving",
+        "no level-scaling, the world does not level up along with you",
+        "Dynamic, ever changing world. Support or hinder whoever you wish, or keep to yourself, the world won't stop moving."
+      ],
+      "internal_implementation": "UNKNOWN (closed source; off-screen simulation details not officially published)"
+    },
+    {
+      "id": "S-12",
+      "class": "SOURCE_VERIFIED_LOCAL",
+      "name": "Project GEN-2 world configuration",
+      "path": "Game/docs/data/world/world.csv",
+      "accessed": "2026-12-24",
+      "quote": "seed,diameter_m,chunk_m,heightfield_m / 1337,1024,32,2",
+      "note": "R&D prototype world uses seed=1337, diameter=1024 m, chunk=32 m to align with the project world contract; generator is independent."
+    },
+    {
+      "id": "S-13",
+      "class": "SOURCE_VERIFIED_LOCAL",
+      "name": "Project SimLOD rules and governor",
+      "paths": ["Game/Source/Game/World/WorldRulesData.h", "Game/Source/Game/World/SimLoadGovernor.h", "Game/Source/Game/World/SimLoadShard.h"],
+      "accessed": "2026-12-24",
+      "facts": [
+        "WorldRulesData.h:34-39: NEAR 5000 uu, MEDIUM 15000 uu, MediumTickSeconds=0.5, FarTickGameHours=1",
+        "WorldRulesData.h:30-32: DayLengthSeconds=86400, HoursPerDay=24",
+        "SimLoadGovernor.h:44-60: FrameBudgetMs=33.3, CalmP95Ms=28, p95 time window 2s, hysteresis/cooldown",
+        "SimLoadShard.h:60-75: explicit double mass ledger Bodies+Aggregates+Dust, caps BodyCap=ActiveBodyBudget, VfxCap=3000"
+      ]
+    },
+    {
+      "id": "S-14",
+      "class": "SOURCE_VERIFIED_LOCAL",
+      "name": "Project WD3 zone persistence format/atomic replace",
+      "paths": ["Game/Source/Game/World/ZoneDisk.cpp", "Game/Source/Game/World/ZoneStateSubsystem.cpp", "Game/Source/Game/World/ZoneBodyEvents.cpp", "Game/Source/Game/World/GameTimeSubsystem.cpp"],
+      "accessed": "2026-12-24",
+      "facts": [
+        "ZoneDisk.cpp:13,23-38,69-95: FNV hash + footer, temp file + MoveFileExW(MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH), loaded-hash guard against overwriting unseen/modified slot",
+        "ZoneDisk.cpp:97-131: RestoreZoneEx fail-closed statuses Missing/Loaded/UnsupportedVersion/Corrupt/Dirty; SchemaVersion 1/2",
+        "ZoneStateSubsystem.cpp:16-57: RecordZoneChange dedupes by TargetId and auto-saves discrete events; no per-frame Tick",
+        "GameTimeSubsystem.cpp:11-18,45-60: 1s timer advance, double GameTimeSeconds, OnDayChanged boundary broadcast"
+      ]
+    },
+    {
+      "id": "S-15",
+      "class": "SOURCE_VERIFIED_LOCAL_WORKTREES",
+      "name": "WMS/WGS/ARS/SAR scoped statuses",
+      "paths": [
+        "C:/Users/Hasee/Desktop/projekt/Game-WMS-01C-R2/docs/WMS/WMS-INTEGRATION-HANDOFF-1/README.md",
+        "C:/Users/Hasee/Desktop/projekt/Game-WGS/Game/docs/WGS-INTEGRATION-READY-1/REPORT.md",
+        "C:/Users/Hasee/Desktop/projekt/Game-ARS-02/Game/docs/ars/ARS-SAR-CONTRACT-DRAFT.md"
+      ],
+      "accessed": "2026-12-24",
+      "facts": [
+        "WMS: WMS_01B_INDEPENDENT_ACCEPTED_SCOPED only for exact R2 89026028 standalone; integrated runtime/crash/durability flags false; WMS_INTEGRATION_READY blocked",
+        "WGS: WGS_INTEGRATION_CANDIDATE_READY offline TEST_ONLY candidate only; not production/UE/native PASS; wms_contract_ratified=false",
+        "ARS: render-only visual lifecycle, NoCollision, default OFF; ARS_SAR_SCHEMA_MATCH=NOT_VERIFIED",
+        "SAR: budget/priority/optional proposals only, no actuator; actuator_grant=NONE_IN_THIS_GATE"
+      ]
+    }
+  ],
+  "hypotheses_for_gate_b": [
+    "H-01: Детерминированная генерация региона по seed + координате не зависит от порядка генерации чанков.",
+    "H-02: Снимок состояния + хвост журнала событий эквивалентен полному журналу; дубликаты событий идемпотентны.",
+    "H-03: Переход active<->remote без двойного учёта времени/ресурсов достигается единым владельцем часов региона и явным разбиением интервалов.",
+    "H-04: Событийная модель точнее и дешевле полного тика на разреженных изменениях; агрегированная модель дешевле, но с контролируемой ошибкой.",
+    "H-05: Сеть производства сохраняет массы/запасы при явных источниках/стоках и даёт причинную трассировку дефицита.",
+    "H-06: Краш-безопасная запись через temp+fsync+replace+checksum+manifest восстанавливает последнее подтверждённое состояние.",
+    "H-07: Агрегированная социально-экономическая модель империй масштабируется независимо от численности населения и не имеет жёстко заданного победителя.",
+    "H-08: Физическая истина (kg, J, persons) и социальные оценки (индексы) разделимы: оценки не создают массу/энергию вне явного ledger-потока."
+  ],
+  "unknowns": [
+    "Внутренняя архитектура Dwarf Fortress, Rain World, Caves of Qud, Kenshi (closed source).",
+    "Реальное быстродействие и требования к памяти в UE 5.8 на RTX 3060 Laptop: не измерялось (offline CPU only).",
+    "Production-интеграция WMS/WGS/ARS/SAR: их собственные open blockers остаются открытыми."
+  ]
+}

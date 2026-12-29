@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "kind": "UE_SHADOW_STATUS",
+  "generated_at_utc": "2026-12-15T22:00:00+00:00",
+  "gate": "SAR-UE-SHADOW-RHI-1",
+  "ue_status": "PARTIAL",
+  "statuses": {
+    "compiled": true,
+    "loaded": true,
+    "telemetry_verified": false,
+    "telemetry_verified_nullrhi_subset": true,
+    "shadow_nullrhi_verified": true,
+    "shadow_rhi_verified": false,
+    "actuator_verified": false
+  },
+  "separations": {
+    "CORE_VERIFIED": true,
+    "COMPILED": true,
+    "LOADED": true,
+    "TELEMETRY_VERIFIED": false,
+    "TELEMETRY_VERIFIED_NULLRHI_SUBSET": true,
+    "SHADOW_NULLRHI_VERIFIED": true,
+    "SHADOW_RHI_VERIFIED": false,
+    "NO_WRITE_VERIFIED_SCOPE": "Automation CVar before/after probe + applied_acks=0 + source audit (previous NullRHI gate); no RHI runtime no-write probe executed this gate",
+    "ACTUATOR_VERIFIED": false
+  },
+  "blocking_reason": "SAR-UE-SHADOW-RHI-1 real RHI OFF/ON run blocked: Tools/run_ue_shadow_rhi.ps1 returned RESULT=11 EDITOR_OR_BUILD_RUNNING pids=LiveCodingConsole:4128,UnrealEditor:11856 (foreign original Game/Game/Game.uproject editor). No foreign process stopped, no polling/retry loop.",
+  "observed_processes_at_record": [
+    {
+      "pid": 16540,
+      "name": "UnrealEditor-Cmd.exe",
+      "command_line": "\"C:\\Program Files\\Epic Games\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe\" \"C:\\Users\\Hasee\\Desktop\\projekt\\Game\\Game\\Game.uproject\" -ExecCmds=\"Automation RunTests Game.Terrain.VisualFoliageBudget;quit\" -ReportExportPath=\"C:\\Users\\Hasee\\Desktop\\projekt\\Game\\Game\\Saved\\Automation\\run-20261216-023"
+    }
+  ],
+  "build_evidence": "Evidence/ue-build.json",
+  "automation_evidence": "Evidence/ue-automation.json",
+  "rhi_evidence": {
+    "ran": false,
+    "files": [],
+    "off_on_pairs_completed": 0,
+    "reason": "foreign original Game UnrealEditor active"
+  },
+  "telemetry_source_audit": "Evidence/telemetry-source-audit.json",
+  "actual_shadow_traces": [],
+  "overhead_threshold_proposed_before_measurement": {
+    "p95_cpu_ms_per_frame_max": 0.2,
+    "allocations": "bounded_no_growth",
+    "rationale": "proposed engineering threshold before real UE measurements; NOT measured; canonical 33.3ms target and physical caps unchanged"
+  },
+  "rhi_attempts": [
+    {
+      "timestamp_utc": "2026-12-15T22:00:00+00:00",
+      "shadow_enabled": 0,
+      "command": "powershell -ExecutionPolicy Bypass -File Tools/run_ue_shadow_rhi.ps1 -ShadowEnabled 0 -WarmupSec 10 -MeasureSec 30 -OutPath Evidence/ue-shadow-rhi-off-attempt.json",
+      "exit_code": 11,
+      "script_output": "RESULT=11 EDITOR_OR_BUILD_RUNNING pids=LiveCodingConsole:4128,UnrealEditor:11856",
+      "observed_processes": [
+        {
+          "pid": 11856,
+          "name": "UnrealEditor.exe",
+          "command_line": "C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe C:/Users/Hasee/Desktop/projekt/Game/Game/Game.uproject"
+        },
+        {
+          "pid": 4128,
+          "name": "LiveCodingConsole.exe",
+          "command_line": "-Group=UE_Game_0x903bb48d -Hidden -ProjectName=Game"
+        }
+      ],
+      "outcome": "BLOCKED_PROCESS_CONFLICT",
+      "processes_stopped": false,
+      "polling_or_force_kill": false
+    }
+  ],
+  "off_on_overhead": {
+    "measured": false,
+    "p95_threshold_proposed_ms": 0.2,
+    "result": "NOT_MEASURED_BLOCKED_PROCESS_CONFLICT",
+    "note": "No real RHI telemetry, off/on frame timings, direct shadow overhead, allocations or refresh-frame timings measured this gate; no performance claim."
+  },
+  "provider_matrix_runtime_status": {
+    "frame_ms": {
+      "nullrhi_subset": "VERIFIED_VALID",
+      "real_rhi": "NOT_RUN",
+      "unit": "ms",
+      "source": "FPlatformTime::Seconds wall delta"
+    },
+    "game_thread_ms": {
+      "nullrhi_subset": "UNKNOWN_ZERO_UNSUPPORTED",
+      "real_rhi": "NOT_RUN"
+    },
+    "render_thread_ms": {
+      "nullrhi_subset": "UNKNOWN_ZERO_UNSUPPORTED",
+      "real_rhi": "NOT_RUN"
+    },
+    "rhi_thread_ms": {
+      "nullrhi_subset": "UNKNOWN_ZERO_UNSUPPORTED",
+      "real_rhi": "NOT_RUN"
+    },
+    "gpu_frame_ms": {
+      "nullrhi_subset": "UNKNOWN_ZERO_UNSUPPORTED",
+      "real_rhi": "NOT_RUN"
+    },
+    "ram_used_physical_mb": {
+      "nullrhi_subset": "VERIFIED_VALID_CACHED_THROTTLED_2HZ",
+      "real_rhi": "NOT_RUN"
+    },
+    "vram_used_mb": {
+      "nullrhi_subset": "UNKNOWN_NO_RHI_DXGI_MATCH",
+      "real_rhi": "NOT_RUN"
+    },
+    "vram_budget_mb": {
+      "nullrhi_subset": "UNKNOWN_NO_RHI_DXGI_MATCH",
+      "real_rhi": "NOT_RUN"
+    },
+    "texture_streaming_mb": {
+      "nullrhi_subset": "UNKNOWN_NO_RHI",
+      "real_rhi": "NOT_RUN"
+    },
+    "worker_io_grains_vfx_bodies_queue_age": {
+      "status": "UNKNOWN_PROVIDER_ABSENT"
+    }
+  },
+  "spf_contract_recheck": {
+    "spf_head": "9d61d195e8a7b412695775e8ee46477ab08d8b63",
+    "new_schema_published": false,
+    "schema_match": false,
+    "discrepancy_packet": "Data/Knowledge/spf-sar-discrepancy-packet.json"
+  }
+}

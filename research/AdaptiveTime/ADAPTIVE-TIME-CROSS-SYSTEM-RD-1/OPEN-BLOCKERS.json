@@ -1,0 +1,104 @@
+{
+  "schema": "ADAPTIVE-TIME-CROSS-SYSTEM-RD-1-OPEN-BLOCKERS-1",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/adaptive-time-cross-system-rd-1",
+  "blockers": [
+    {
+      "id": "ATRD1-B1",
+      "severity": "high",
+      "status": "NOT_RUN",
+      "title": "No UE/UBT/editor/RHI/GPU execution in this session",
+      "detail": "All experiments are offline C++17 synthetic/surrogate models; no production build/test/PIE/GPU was run. UE integration and GPU/RHI are NOT_RUN; target RTX 3060 6 GB VRAM not exercised.",
+      "dependency": "Exclusive UE lease/owner permission and quiet host; GameEditor build/tests.",
+      "recommended_action": "Codex runs offline-selected candidates behind flags only after UE parity tests and dedicated profile."
+    },
+    {
+      "id": "ATRD1-B2",
+      "severity": "high",
+      "status": "BLOCKED_REVIEW",
+      "title": "Independent read-only review unavailable",
+      "detail": "Package self-check and subagent read-only exploration are not independent review. No reviewer available in session.",
+      "dependency": "Independent review of exact frozen package commit.",
+      "recommended_action": "Archive review verdict and remediate before handoff acceptance."
+    },
+    {
+      "id": "ATRD1-B3",
+      "severity": "high",
+      "status": "blocked_by_physics_gate",
+      "title": "Production SPH stepping OFF / SPH-PRESSURE-SI-1 BLOCKED / known-red REST",
+      "detail": "No production SPH stepping enabled; known-red Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep, Game.Water.SphSleepFullPath untouched; mixed resolution unsupported; CFL/EOS/REST preserved.",
+      "dependency": "Owner/Codex SPH physics gate decision.",
+      "recommended_action": "Keep candidate offline/handoff only; do not enable SPH stepping or change CFL/neighbors/EOS/REST."
+    },
+    {
+      "id": "ATRD1-B4",
+      "severity": "medium",
+      "status": "FAIL_RECORDED",
+      "title": "E3 wave quadratic-energy drift bound failed (surrogate scheme)",
+      "detail": "First-order Rusanov flux conserves linear invariants (~1e-16) but dissipates quadratic energy; adaptive drift 0.609 vs fixed-coarse 0.553 (A5 amended energy clause FAIL). L2 accuracy (0.59% of amplitude) and linear invariants pass.",
+      "dependency": "Higher-order/symplectic surrogate or different accuracy criterion; no production claim.",
+      "recommended_action": "Keep FAIL recorded; do not adopt wave energy claims; require UE/physical reference before any acoustic/SPH integration."
+    },
+    {
+      "id": "ATRD1-B5",
+      "severity": "medium",
+      "status": "negative_result",
+      "title": "Adaptive controller not always faster; E2 small-N/global reaction overhead and E10 churn slowdown",
+      "detail": "E2 adaptive total 0.984x vs fixed-fine (work reduction 11.5% <20%); E10 rapid wake/sleep adaptive 1.13x slower without fallback (309 switches/118 wakes); aging adds ~2.9x pure queue time in E8 starvation scenario (3.56 ms vs 1.24 ms).",
+      "dependency": "Workload-dependent controller cost budget; fallback threshold tuning.",
+      "recommended_action": "ADOPT_WITH_CONDITIONS only with fallback/hysteresis, controller-cost telemetry, and regime gating; DEFER general automatic adaptation."
+    },
+    {
+      "id": "ATRD1-B6",
+      "severity": "high",
+      "status": "ownership_decision",
+      "title": "Production Game/Source/Game must not be modified in this RD",
+      "detail": "Candidate changes (remainder preservation in existing accumulators, adaptive stepping, event queue, snapshot) are handoff only; production source is byte-identical to base edf378e7.",
+      "dependency": "Owner/Codex integration window and existing zone ownership.",
+      "recommended_action": "Follow INTEGRATION-HANDOFF.md order, flags, rollback and acceptance; no direct production edits."
+    },
+    {
+      "id": "ATRD1-B7",
+      "severity": "medium",
+      "status": "partial_surrogate",
+      "title": "E7/E9 snapshot does not serialize pending EventQueue tail; E9 damage is surrogate NOT_SMS",
+      "detail": "E7 verifies GridSnapshot version/checksum/generation/stale/alias and migration continuation; EventQueue items are not embedded in GridSnapshot (snapshot+event-tail replay is only covered conceptually from prior WorldSim RD-1). E9 structural damage is an explicit ledger-only SURROGATE_NOT_SMS, not SMS fracture.",
+      "dependency": "Full event-tail serialization contract and verified SMS surrogate (currently absent; SMS physics G_f/affine FAIL).",
+      "recommended_action": "Before production snapshot/migration of active schedulers, include pending event tail + generation; keep E9 damage label; do not call it SMS."
+    },
+    {
+      "id": "ATRD1-B8",
+      "severity": "medium",
+      "status": "NOT_APPLICABLE",
+      "title": "Cross-system ARS/WMS/WGS/SAR/SPF exchange cannot be measured at runtime",
+      "detail": "Those systems are not linked into master; no runtime seam exists. RD-1 measured only local surrogate seams (queue/controller/snapshot/cross-level counters).",
+      "dependency": "Separate integration decisions for those RD systems.",
+      "recommended_action": "No central manager; keep existing owners; re-profile linked systems only."
+    },
+    {
+      "id": "ATRD1-B9",
+      "severity": "low",
+      "status": "DEFER",
+      "title": "Prior DEFER items remain deferred: RefreshContacts stamp-dedup, SimLoadGovernor p95 scratch, MatterInteraction CVG",
+      "detail": "No UE profile/bottleneck proof in this RD; earlier RD-2 and RD-1 evidence retained. R3A p95 ~199 ms at 182 bodies is prior evidence, not re-measured.",
+      "dependency": "UE profile on target laptop and owner/zone approval.",
+      "recommended_action": "Revisit only with measured hot-path profile; do not add speculative micro-optimizations."
+    },
+    {
+      "id": "ATRD1-B10",
+      "severity": "medium",
+      "status": "existing_blockers",
+      "title": "Existing production blockers untouched",
+      "detail": "SIMLOAD-RHI blocked; AM-03B paused; LAKE-CONTACT-1A/TUNNEL-1 blocked; WMS integration BLOCKED; ARS frozen; SMS physics FAIL (G_f 12.8-50%, affine 14.7%); GPU raw D3D12 unaccepted; WATER_PROFILE_OPEN.",
+      "dependency": "Owner HUMAN-QUEUE/decision.",
+      "recommended_action": "Do not claim these green; no gate criteria weakened."
+    }
+  ],
+  "review": {
+    "independent_review": "BLOCKED_REVIEW",
+    "ue_integration": "NOT_RUN",
+    "gpu_rhi": "NOT_RUN",
+    "cpu_rd": "PASS_WITH_RECORDED_NEGATIVES",
+    "production_readiness": "PARTIAL"
+  }
+}

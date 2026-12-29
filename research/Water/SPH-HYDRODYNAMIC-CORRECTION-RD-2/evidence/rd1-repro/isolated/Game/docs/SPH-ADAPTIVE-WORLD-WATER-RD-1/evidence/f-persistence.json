@@ -1,0 +1,75 @@
+{
+  "F1": {
+    "snapshot_path": "C:/Users/Hasee/Desktop/projekt/Game-SPH-HYDRODYNAMIC-CORRECTION-RD-2/Game/docs/SPH-HYDRODYNAMIC-CORRECTION-RD-2/evidence/rd1-repro/isolated/Game/docs/SPH-ADAPTIVE-WORLD-WATER-RD-1/evidence/f-files/f-snapshot.json",
+    "write": {
+      "path": "C:\\Users\\Hasee\\Desktop\\projekt\\Game-SPH-HYDRODYNAMIC-CORRECTION-RD-2\\Game\\docs\\SPH-HYDRODYNAMIC-CORRECTION-RD-2\\evidence\\rd1-repro\\isolated\\Game\\docs\\SPH-ADAPTIVE-WORLD-WATER-RD-1\\evidence\\f-files\\f-snapshot.json",
+      "sha256": "1bc6412122e69442d5be5383bf15341c9dfd181bae2d4fbe757fe488898da07f",
+      "bytes": 1059
+    },
+    "hash_saved": "6b96bbf32939283dc13cdee04bf8638c142d1c5423e27674b778e6322c8f6ba8",
+    "hash_loaded": "6b96bbf32939283dc13cdee04bf8638c142d1c5423e27674b778e6322c8f6ba8",
+    "state_equal": true,
+    "replay_hash_1": "6673fd2dac534ae1bdc5f78254f0feb7fe242f6d7f34d01446f4680f47307ec6",
+    "replay_hash_2": "6673fd2dac534ae1bdc5f78254f0feb7fe242f6d7f34d01446f4680f47307ec6",
+    "replay_equal": true,
+    "status": "PASS_SCOPED"
+  },
+  "F2": {
+    "bitflip_rejected": true,
+    "bitflip_error": "CORRUPT: json decode: Expecting property name enclosed in double quotes: line 1 column 36 (char 35)",
+    "truncated_rejected": true,
+    "status": "PASS_SCOPED"
+  },
+  "F3": {
+    "first": {
+      "tx_id": "tx-100",
+      "entity": "vol-1",
+      "from_owner": "zone-A",
+      "to_owner": "zone-B",
+      "revision": 8,
+      "payload_sha": "76d87236a84d7d3cf4fab069d02a3fb8ac031ca5db802aad81a72ecbb609235c",
+      "receipt_sha": "5b8b4a5cd71dfba86b01c7b90648191dbf6a2a31554ac09a9a3071554c7a89bf",
+      "replayed": false
+    },
+    "repeat": {
+      "tx_id": "tx-100",
+      "entity": "vol-1",
+      "from_owner": "zone-A",
+      "to_owner": "zone-B",
+      "revision": 8,
+      "payload_sha": "76d87236a84d7d3cf4fab069d02a3fb8ac031ca5db802aad81a72ecbb609235c",
+      "receipt_sha": "5b8b4a5cd71dfba86b01c7b90648191dbf6a2a31554ac09a9a3071554c7a89bf",
+      "replayed": true
+    },
+    "revision_after_first": 8,
+    "revision_after_repeat": 8,
+    "idempotent": true,
+    "conflict_rejected": true,
+    "owners": {
+      "vol-1": "zone-B"
+    },
+    "single_owner": true,
+    "status": "PASS_SCOPED"
+  },
+  "F4": {
+    "stale_rejected": true,
+    "error": "STALE_REVISION",
+    "status": "PASS_SCOPED"
+  },
+  "F5": {
+    "wrong_expected_owner_rejected": true,
+    "duplicate_particle_owner_rejected": true,
+    "duplicate_error": "DOUBLE_OWNER_PARTICLE:p0",
+    "registry_single_owner": true,
+    "status": "PASS_SCOPED"
+  },
+  "F6": {
+    "status": "BLOCKED",
+    "blocker": "WGS water shape is NOT ratified; world generation exposes water descriptors only (StTerrainWaterBridge BuildWaterBodies maps descriptors+chunk mesh to one REST volume, largest body applied, skipped counted). No water body/shape contract for lakes/rivers/streams exists.",
+    "candidate": "awc.water.shape.v1 candidate: per-body stable volume_id, geometry (bounds/free-surface descriptor/terrain grid ref), material (catalog row id), mass/H/p, boundary revision, active/rest, rigid-body links; requires WGS owner ratification"
+  },
+  "F7": {
+    "status": "NOT_RUN",
+    "note": "WMS v1 scope is copper-only; this prototype is a mock snapshot, not native WMS persistence. No WMS files/tree fragment IDs changed; native persistence requires WMS owner contract"
+  }
+}

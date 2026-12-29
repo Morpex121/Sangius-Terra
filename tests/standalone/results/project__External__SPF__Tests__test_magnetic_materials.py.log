@@ -1,0 +1,40 @@
+cmd: C:\Python314\python.exe -B test_magnetic_materials.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests
+exit: 1
+seconds: 3.5
+---
+FFF...
+======================================================================
+FAIL: test_allowlisted_cli_mcp_suite_additive (__main__.MagneticMaterialsTests.test_allowlisted_cli_mcp_suite_additive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_magnetic_materials.py", line 225, in test_allowlisted_cli_mcp_suite_additive
+    self.assertTrue(res["passed"], res)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'status': 'OK', 'suite': 'em_magnetic_material_response', 'checks': [{'name': 'SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1 bounded reversible linear/tanh + passive play hysteresis scalar material response (VERIFIED_SCOPED)', 'passed': False, 'status': 'FAIL', 'REVERSIBLE_MAGNETIC_MATERIAL_RESPONSE': 'FAIL', 'PASSIVE_PLAY_HYSTERESIS': 'NOT_ACCEPTED', 'MAGNETIC_MATERIAL_NATIVE_PARITY': 'VERIFIED_SCOPED', 'checks': {'B_1_reversible_linear_lowfield_demag_feedback_analytic': True, 'B_2_reversible_tanh_saturation_monotonic_positive_diff_permeability_unique_solve': True, 'B_3_reversible_energy_coenergy_field_source_work_reversal_no_creation': True, 'B_4_hysteresis_play_model_major_minor_reversal_remanence_coercivity': True, 'B_5_hysteresis_stored_dissipation_source_work_Hint_dB_cycle': True, 'B_6_hysteresis_zero_loss_limit_and_partition_substep_rate_independence': True, 'B_7_thermal_staging_once_no_negative_clamp_existing_api_replay_rollback': True, 'B_8_demag_geometry_volume_temperature_fixed_range_catalog_refusals': True, 'B_9_invalid_parameters_cut_state_transfer_coupling_safety_refusals': True, 'B_10_negative_controls_units_sign_energy_heat_state': True, 'B_14_technology_scout_play_vs_jiles_alton_preisach_no_dependency': True, 'B_15_capability_matrix_reversible_hysteresis_separate_limits_preserved': True, 'B_16_scope_isolation_baseline_read_only': False, 'B_11_native_parity_controls_release_debug_scope': True, 'B_12_sanitizer_scope_honest_no_false_claim': True, 'B_11b_seeded_40_valid_boundary_plus_12_typed_invalid_parity': True, 'B_13_python_benchmark_stages_raw': True}, 'parity': {'case_count': 52, 'valid_cases': 40, 'refusal_cases': 12, 'numeric_checks': 2778, 'mismatch_count': 0, 'max_error_to_tolerance_ratio': 2.1253456877532417e-09}, 'capability_matrix': {'reversible_linear_demag_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'reversible_saturating_tanh_demag_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'passive_play_stop_hysteresis_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'hysteresis_thermal_staging_state_journal': 'REFERENCE_VERIFIED_SCOPED_PYTHON (existing verified thermal sink + constant-C; C++ stateless kernel parity + existing native thermal test)', 'jiles_alton_preisach_fitting': 'NOT_ADOPTED_SCOUTED_ONLY', 'vector_domain_micromagnetic_FEM': 'NOT_IMPLEMENTED', 'curie_temperature_free_energy_magnetocaloric': 'NOT_MODELED', 'catalog_magnetic_parameters': 'UNKNOWN_REFUSED_EXPLICIT_FIXTURES_ONLY', 'finite_magnet_coupling': 'REFUSED_UNSUPPORTED', 'cut_state_transfer': 'REFUSED_UNSUPPORTED', 'production_integration': 'NOT_STARTED_OFF'}, 'preserved_statuses': {'PRODUCTION_INTEGRATION': 'NOT_STARTED_OFF', 'PRODUCTION_SPH_STEPPING': 'OFF', 'MIXED_RESOLUTION_SUPPORT': 'MIXED_RESOLUTION_UNSUPPORTED', 'PHYSICAL_CUTTING_LAW': 'NOT_MODELED', 'UE_SPEEDUP': 'NOT_MEASURED', 'ACTUATOR_GRANT': 'NONE_IN_THIS_GATE', 'automatic_actuator': False, 'SAR_SCHEMA_MATCH': False, 'SAR_migration': 'PARTIAL', 'runtime_integration': False, 'GENERAL_MESH_BACKEND': 'EXPERIMENTAL'}}], 'passed': False}
+
+======================================================================
+FAIL: test_evidence_acceptance_benchmark_native_and_preserved_statuses (__main__.MagneticMaterialsTests.test_evidence_acceptance_benchmark_native_and_preserved_statuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_magnetic_materials.py", line 170, in test_evidence_acceptance_benchmark_native_and_preserved_statuses
+    self.assertEqual(anc.returncode, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 128 != 0
+
+======================================================================
+FAIL: test_live_suite_parity_and_capability (__main__.MagneticMaterialsTests.test_live_suite_parity_and_capability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_magnetic_materials.py", line 140, in test_live_suite_parity_and_capability
+    self.assertEqual(live["status"], "VERIFIED", [k for k, v in live["checks"].items() if not v])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAIL' != 'VERIFIED'
+- FAIL
++ VERIFIED
+ : ['B_16_scope_isolation_baseline_read_only']
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.211s
+
+FAILED (failures=3)

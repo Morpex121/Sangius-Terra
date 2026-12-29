@@ -1,0 +1,17 @@
+state,owner,readers,writers,units,lifecycle,persistence,evidence
+mass per live body,MaterialStateComponent,AM + WMS,spawn and CommitCut,kg,live to retired,Zone,Levels/ZoneBodyPersistence.cpp
+enthalpy,material profile,SPF + MatterNative,material state thermal API,J,live plus dust,Zone,Levels/ZoneBodyPersistence.cpp
+charge,URunePhysicsComponent,fields + save,rune physics,API scale not verified,live plus dust,Zone,Levels/ZoneBodyPersistence.cpp
+linear and angular motion,Chaos,Character Physics + Zone,physics impulses,cm/s and rad/s,active rigid body,partial,Playable/PlayableWoodGrip.cpp
+craft operation,Cuts,EventLog + HUD,CommitCut,kg J K s,one per parent,Systems,World/TerraSystemLinks.cpp
+active constraints,Chaos,SMS,SetYardJoint,edge ID,link to release,Yard,Playable/PlayableYardJoint.cpp
+visual proxy,ARS,renderer,Project + RetireMeshes,cm,attachment lifetime,rebuilt,World/TerraSystemLinks.cpp
+load level,SIM-LOAD,Project,governor,level,world,transient,World/SimLoadGovernor.h
+sample history,SAR shadow,HUD,SubmitSample,ms MiB,world,transient,World/TerraSystemLinks.cpp
+generation plan,WmsDry,StTerrainLabTargets,authored plan,binding,startup,Systems binding,Terrain/StTerrainLabTargets.cpp
+active gravity,GravityWellActor,FrameScene,SpawnWell + Tick,m3/s2 and s,spawn to expiry,Systems,Runes/GravityWellActor.cpp
+lake local cells,StTerrainLakeVolume,FrameLake,thermal subsystem,kg J K,local,Systems,Terrain/StTerrainLakeThermal.cpp
+snapshot generation,TerraWorldFrame,ZoneDisk + WMS,Commit,ordinal,checkpoint,A/B,World/TerraWorldFrame.cpp
+exchange time,TerraSystemLinks,world events,Clock.Step,s,world,Systems,World/TerraSystemLinks.cpp
+remote population,UNKNOWN,UNKNOWN,UNKNOWN,count,UNKNOWN,UNKNOWN,DESIGN_ONLY
+elemental inventory,UNKNOWN,UNKNOWN,UNKNOWN,mol,UNKNOWN,UNKNOWN,DESIGN_ONLY

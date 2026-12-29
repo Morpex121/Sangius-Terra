@@ -1,0 +1,154 @@
+{
+  "gate": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1",
+  "candidate": "manifold_v4.0.0",
+  "tag": "v4.0.0",
+  "pinned_commit": "2800e3b453e4c16b4c28530d8cdaa6451d423369",
+  "pinned_tree": "d0f9067ffb298dfb82011a3a3be3f884946cfabf",
+  "license": "Apache-2.0",
+  "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "authors_sha256": "074a43d4b1626a34a0a14a036d00100524dd463604b2570c4d76c7baa63608f3",
+  "default_build_touched": false,
+  "commands": [
+    {
+      "cmd": [
+        "cmake",
+        "-S",
+        "manifold_src",
+        "-B",
+        "build-manifold",
+        "... static Release options"
+      ],
+      "returncode": 0
+    },
+    {
+      "cmd": [
+        "cmake",
+        "--build",
+        "build-manifold",
+        "--config",
+        "Release",
+        "--target",
+        "manifold",
+        "--parallel",
+        "4"
+      ],
+      "returncode": 0
+    },
+    {
+      "cmd": [
+        "cmake",
+        "-S",
+        "Experiments/MatterSeparationBackend",
+        "-B",
+        "build-probe",
+        "-DMANIFOLD_LIBRARY=C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\build-manifold\\lib\\Release\\manifold.lib"
+      ],
+      "returncode": 0
+    },
+    {
+      "cmd": [
+        "cmake",
+        "--build",
+        "build-probe",
+        "--config",
+        "Release",
+        "--clean-first"
+      ],
+      "returncode": 0
+    },
+    {
+      "cmd": [
+        "cmake",
+        "--build",
+        "build-manifold",
+        "--config",
+        "Debug",
+        "--target",
+        "manifold",
+        "--parallel",
+        "4"
+      ],
+      "returncode": 0
+    },
+    {
+      "cmd": [
+        "cmake",
+        "-S",
+        "Experiments/MatterSeparationBackend",
+        "-B",
+        "build-probe-debug",
+        "-DMANIFOLD_LIBRARY=C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\build-manifold\\lib\\Debug\\manifold.lib"
+      ],
+      "returncode": 0
+    },
+    {
+      "cmd": [
+        "cmake",
+        "--build",
+        "build-probe-debug",
+        "--config",
+        "Debug",
+        "--clean-first"
+      ],
+      "returncode": 0
+    }
+  ],
+  "status": "BUILT",
+  "manifold_upstream_warning_note": "Upstream manifold static library build is incremental when cache exists; compiler warnings are only emitted on actual compilation. Probe builds use --clean-first so probe header warnings are observed every run.",
+  "source": {
+    "archive_url": "https://github.com/elalish/manifold/archive/refs/tags/v4.0.0.tar.gz",
+    "archive_sha256_expected": "9de660d74004d2fd0ee13f5c05638069130e3ca9afc4ef75d2089283788ab13e",
+    "archive_sha256_actual": "9de660d74004d2fd0ee13f5c05638069130e3ca9afc4ef75d2089283788ab13e",
+    "source_dir": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/source",
+    "license_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "authors_sha256": "074a43d4b1626a34a0a14a036d00100524dd463604b2570c4d76c7baa63608f3",
+    "source_file_count": 509,
+    "source_content_sha256": "d0a0394626f602d306ffb54c2a9e3e88f01f43e13eebf9cfe62a34b57253bb19"
+  },
+  "configs": {
+    "Release": {
+      "manifold_build_returncode": 0,
+      "upstream_warning_count": 0,
+      "upstream_warning_sample": [],
+      "lib": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/build-manifold/lib/Release/manifold.lib",
+      "lib_sha256": "e425cc6138e84d0be055835c1584bd4a8bac39d9a0ac254599a4b78f3d68b5a9",
+      "probe_warning_count": 1,
+      "probe_warning_sample": [
+        "C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\source\\include\\manifold\\math.h(174,10): warning C4244: =: преобразование \"uint64_t\" в \"uint32_t\", возможна потеря данных [C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\build-probe\\spf-manifold-probe.vcxproj]"
+      ],
+      "probe_exe": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/bin/spf-manifold-probe.exe",
+      "probe_exe_sha256": "dc90b03a4b86c7e8b8333a9c6eaf076621aec14659f7952665e88b15c1141644",
+      "status": "BUILT"
+    },
+    "Debug": {
+      "manifold_build_returncode": 0,
+      "upstream_warning_count": 0,
+      "upstream_warning_sample": [],
+      "lib": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/build-manifold/lib/Debug/manifold.lib",
+      "lib_sha256": "7463edb74741e3841362edb50aded962be82ee7c7b500760587a96ad0ab5e1a5",
+      "probe_warning_count": 1,
+      "probe_warning_sample": [
+        "C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\source\\include\\manifold\\math.h(174,10): warning C4244: =: преобразование \"uint64_t\" в \"uint32_t\", возможна потеря данных [C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\build-probe-debug\\spf-manifold-probe.vcxproj]"
+      ],
+      "probe_exe": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/bin/spf-manifold-probe-debug.exe",
+      "probe_exe_sha256": "f3b9eec3820c7a90dce61e48501390678f1336ba1f8c9363cca95626acb7d15e",
+      "status": "BUILT"
+    }
+  },
+  "upstream_compiler_warning_count_observed": 0,
+  "upstream_compiler_warning_sample": [],
+  "probe_compiler_warning_count_observed": 1,
+  "probe_compiler_warning_sample": [
+    "C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\source\\include\\manifold\\math.h(174,10): warning C4244: =: преобразование \"uint64_t\" в \"uint32_t\", возможна потеря данных [C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\build-probe\\spf-manifold-probe.vcxproj]"
+  ],
+  "probe_exe": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/bin/spf-manifold-probe.exe",
+  "probe_exe_sha256": "dc90b03a4b86c7e8b8333a9c6eaf076621aec14659f7952665e88b15c1141644",
+  "manifold_lib_path": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/build-manifold/lib/Release/manifold.lib",
+  "manifold_lib_sha256": "e425cc6138e84d0be055835c1584bd4a8bac39d9a0ac254599a4b78f3d68b5a9",
+  "debug_probe_compiler_warning_count_observed": 1,
+  "debug_probe_compiler_warning_sample": [
+    "C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\source\\include\\manifold\\math.h(174,10): warning C4244: =: преобразование \"uint64_t\" в \"uint32_t\", возможна потеря данных [C:\\Users\\Hasee\\AppData\\Local\\Temp\\opencode\\spf-manifold-v4.0.0\\build-probe-debug\\spf-manifold-probe.vcxproj]"
+  ],
+  "debug_probe_exe": "C:/Users/Hasee/AppData/Local/Temp/opencode/spf-manifold-v4.0.0/bin/spf-manifold-probe-debug.exe",
+  "debug_probe_exe_sha256": "f3b9eec3820c7a90dce61e48501390678f1336ba1f8c9363cca95626acb7d15e"
+}

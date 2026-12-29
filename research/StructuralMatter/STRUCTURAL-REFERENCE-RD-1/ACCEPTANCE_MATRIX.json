@@ -1,0 +1,490 @@
+{
+  "package": "STRUCTURAL-REFERENCE-RD-1",
+  "baseline_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/structural-reference-rd-1",
+  "overall_status": "RD_COMPLETE_SCOPED_FAIL_PRESERVED_REVIEW_PENDING",
+  "independent_review": "REVIEW_PENDING",
+  "production_acceptance": "NONE (offline tests are not production acceptance)",
+  "gates": [
+    {
+      "gate": "A_sources_license_project_map",
+      "status": "PASS",
+      "evidence": [
+        "SOURCE_MAP.md",
+        "LICENSE_MATRIX.md"
+      ],
+      "notes": "RigsOfRods/CortexCommand SOURCE_VERIFIED at pinned commits; BeamNG/Teardown DOCUMENTED official docs; closed internals UNKNOWN; licenses GPL-3.0/AGPL-3.0/proprietary; no code copied; project interfaces read-only mapped"
+    },
+    {
+      "gate": "B_spec_freeze",
+      "status": "PASS",
+      "evidence": [
+        "SPEC.md",
+        "SPEC.json",
+        "results/raw/E4_v1_verlet_diagnostic.json"
+      ],
+      "notes": "V1 frozen at commit 3adc308a158e4ea2dce22be4123a2154ce614af8 before src/results; V2 changelog commit ceb71d2e... changes E4 no-damping integrator to Yoshida composition, criteria unchanged, V1 diagnostic preserved"
+    },
+    {
+      "gate": "C_experiments",
+      "status": "FAIL",
+      "evidence": [
+        "results/raw/E1_affine.json",
+        "results/raw/E2_beam.json",
+        "results/raw/E3_fracture_gc.json",
+        "results/raw/E4_impact.json",
+        "results/raw/E5_fragments_lifecycle.json",
+        "results/raw/E6_connectivity.json",
+        "results/raw/E7_cost_scaling.json",
+        "results/summary.csv"
+      ],
+      "notes": "E1/E2/E4/E5/E6 correctness PASS; E7 MEASURED; E3 FAIL preserved (LAT mechanism, FEM limit-point/snap; no objective Gc demonstrated)"
+    },
+    {
+      "gate": "D_integration_mapping",
+      "status": "PASS",
+      "evidence": [
+        "INTEGRATION_HANDOFF.md",
+        "SOURCE_MAP.md"
+      ],
+      "notes": "proposal only; no production changes; ownership/lifecycle/rollback/blockers explicit"
+    },
+    {
+      "gate": "E_handoff",
+      "status": "PASS_LOCAL_REVIEW_PENDING",
+      "evidence": [
+        "REPORT.md",
+        "manifest.json",
+        "results/raw/tests.json",
+        "results/raw/mutations.json",
+        "ACCEPTANCE_MATRIX.json",
+        "OPEN_BLOCKERS.json",
+        "INTEGRATION_HANDOFF.md",
+        "SOURCE_MAP.md",
+        "LICENSE_MATRIX.md"
+      ],
+      "notes": "manifest canonical LF hashes verified by tools/verify_manifest.py; 9/9 real-code mutations caught; independent review pending; no self-acceptance"
+    }
+  ],
+  "experiments": {
+    "E1_affine_patch": {
+      "status": "PASS",
+      "criteria": {
+        "displacement_rel_error_max": 1e-10,
+        "stress_rel_error_max": 1e-08,
+        "rigid_motion_rel_error_max": 1e-12
+      },
+      "models": {
+        "lattice": {
+          "verdict": "PASS",
+          "stress_rel_error": 3.384945105940432e-16,
+          "displacement_rel_error": 3.6499395694996054e-16
+        },
+        "node_beam": {
+          "verdict": "PASS",
+          "stress_rel_error": 3.384945105940432e-16,
+          "displacement_rel_error": 3.6499395694996054e-16
+        },
+        "fem_crack_band": {
+          "verdict": "PASS",
+          "stress_rel_error": 0.0,
+          "displacement_rel_error": 7.82222750418802e-17
+        },
+        "peridynamics": {
+          "verdict": "PASS",
+          "stress_rel_error": 4.557121814648148e-16,
+          "displacement_rel_error": 1.4018821308240486e-16
+        }
+      }
+    },
+    "E2_beam_cantilever": {
+      "status": "PASS",
+      "oracle_Timoshenko_m": 0.0001344,
+      "models": {
+        "node_beam": {
+          "verdict": "PASS",
+          "finest_rel_error": 0.010135688682860161,
+          "coarsest_rel_error": 0.19799030313710245
+        },
+        "lattice": {
+          "verdict": "PASS",
+          "finest_rel_error": 0.010135688682860161,
+          "coarsest_rel_error": 0.19799030313710245
+        },
+        "fem_crack_band": {
+          "verdict": "PASS",
+          "finest_rel_error": 0.0043110115655454525,
+          "coarsest_rel_error": 0.03388083927368102
+        },
+        "peridynamics": {
+          "verdict": "PASS",
+          "finest_rel_error": 0.05900145859450719,
+          "coarsest_rel_error": 0.37904450472235546
+        }
+      }
+    },
+    "E3_fracture_gc": {
+      "status": "FAIL",
+      "Gc_J_m2": 300000.0,
+      "A_nominal_m2": 0.15,
+      "lattice": {
+        "verdict": "FAIL",
+        "spread_rel": 0.17090349403339442,
+        "mean_dev_rel": -0.24571675606681198,
+        "G_f_over_Gc": [
+          0.6834401590229289,
+          0.7670597718746816,
+          0.8123498009019539
+        ],
+        "through_all": false
+      },
+      "fem_crack_band": {
+        "verdict": "FAIL",
+        "spread_rel": 0.5027076727902408,
+        "mean_dev_rel": -0.5774022027672243,
+        "G_f_over_Gc": [
+          0.5464393792850692,
+          0.3873577883013592,
+          0.33399622411189855
+        ],
+        "through_all": false
+      }
+    },
+    "E4_impact": {
+      "status": "PASS",
+      "baseline": {
+        "bonds_broken": 8,
+        "fragments": 2,
+        "closure_rel": 0.00019792077249795387,
+        "E_frac_J": 20009.41876908255,
+        "momentum_rel_error": 1.02960198214733e-15
+      },
+      "refinement_half_closure": 1.1019803690147259e-05,
+      "refinement_quarter_closure": 7.184897278975202e-07,
+      "ductile_E_plast_J": 108524.12926698712,
+      "ductile_closure": 0.0568023685164622,
+      "damped_E_damp_J": 40252.101842390366
+    },
+    "E5_fragments_lifecycle": {
+      "status": "PASS",
+      "checks": {
+        "mass": true,
+        "momentum": true,
+        "angular_momentum": true,
+        "count_vs_oracle": true,
+        "collision_identity": true,
+        "no_penetration": true,
+        "proxy_rebuild": true,
+        "lifecycle": true
+      },
+      "n_fragments": 2,
+      "mass_rel_error": 0.0,
+      "p_rel_error": 0.0,
+      "L_rel_error": 0.0,
+      "collision_KE_loss_rel_error": 8.095376221225103e-16
+    },
+    "E6_connectivity": {
+      "status": "PASS",
+      "perf_status": "PASS_SCOPED",
+      "graph_correctness_ok": true,
+      "voxel_correctness_ok": true,
+      "voxel_typical": [
+        {
+          "shape": [
+            8,
+            8,
+            8
+          ],
+          "local_p50_ms": 0.10994996409863234,
+          "full_p50_ms": 1.4806000981479883,
+          "median_speedup": 13.46612625375478
+        },
+        {
+          "shape": [
+            16,
+            16,
+            16
+          ],
+          "local_p50_ms": 0.1493501476943493,
+          "full_p50_ms": 12.668250012211502,
+          "median_speedup": 84.82248064553343
+        },
+        {
+          "shape": [
+            24,
+            24,
+            24
+          ],
+          "local_p50_ms": 0.15949993394315243,
+          "full_p50_ms": 44.92939996998757,
+          "median_speedup": 281.689144686423
+        },
+        {
+          "shape": [
+            32,
+            32,
+            32
+          ],
+          "local_p50_ms": 0.16459997277706861,
+          "full_p50_ms": 103.5297499038279,
+          "median_speedup": 628.9779284717551
+        }
+      ],
+      "voxel_plane_cut": {
+        "shape": [
+          8,
+          8,
+          8
+        ],
+        "events": 64,
+        "splits": 1,
+        "local_p50_ms": 0.10660011321306229,
+        "local_p95_ms": 0.1782648614607751,
+        "local_max_ms": 1.4033999759703875,
+        "full_p50_ms": 1.4440501108765602,
+        "full_p95_ms": 1.7359950346872204,
+        "local_work_nodes": 2279
+      },
+      "chain_middle_break": [
+        {
+          "chain_n": 256,
+          "events_in_sequence": 21,
+          "middle_break_local_ms": 0.17099990509450436,
+          "all_local_p50_ms": 0.0012998934835195541,
+          "all_local_p95_ms": 0.002800021320581436,
+          "full_recompute_one_event_ms": 0.6862001027911901,
+          "local_work_nodes_total": 275
+        },
+        {
+          "chain_n": 512,
+          "events_in_sequence": 21,
+          "middle_break_local_ms": 0.33909990452229977,
+          "all_local_p50_ms": 0.0012998934835195541,
+          "all_local_p95_ms": 0.002200016751885414,
+          "full_recompute_one_event_ms": 1.4484000857919455,
+          "local_work_nodes_total": 531
+        },
+        {
+          "chain_n": 1024,
+          "events_in_sequence": 21,
+          "middle_break_local_ms": 0.7096000481396914,
+          "all_local_p50_ms": 0.001300126314163208,
+          "all_local_p95_ms": 0.002499902620911598,
+          "full_recompute_one_event_ms": 3.1319998670369387,
+          "local_work_nodes_total": 1043
+        },
+        {
+          "chain_n": 2048,
+          "events_in_sequence": 21,
+          "middle_break_local_ms": 1.4882998075336218,
+          "all_local_p50_ms": 0.0013997778296470642,
+          "all_local_p95_ms": 0.002800021320581436,
+          "full_recompute_one_event_ms": 6.393000017851591,
+          "local_work_nodes_total": 2067
+        },
+        {
+          "chain_n": 4096,
+          "events_in_sequence": 21,
+          "middle_break_local_ms": 2.9843999072909355,
+          "all_local_p50_ms": 0.001400010660290718,
+          "all_local_p95_ms": 0.003700144588947296,
+          "full_recompute_one_event_ms": 13.028900139033794,
+          "local_work_nodes_total": 4115
+        }
+      ],
+      "graph_random_typical": {
+        "n": 1500,
+        "edges": 3000,
+        "deletions": 20,
+        "local_p50_ms": 0.04630000330507755,
+        "local_p95_ms": 0.08251992985606195,
+        "full_p50_ms": 9.115500026382506,
+        "full_p95_ms": 9.331669937819242,
+        "median_speedup": 196.87903619183635
+      }
+    },
+    "E7_cost_scaling": {
+      "status": "MEASURED",
+      "node_beam_step_loglog_slope": 0.6492808992377926,
+      "node_beam_step_scaling": [
+        {
+          "a_m": 0.04,
+          "n_nodes": 62,
+          "n_bonds": 139,
+          "step_p50_ms": 0.18700002692639828,
+          "step_p95_ms": 0.19597988575696942
+        },
+        {
+          "a_m": 0.025,
+          "n_nodes": 130,
+          "n_bonds": 318,
+          "step_p50_ms": 0.28300005942583084,
+          "step_p95_ms": 0.2933800220489502
+        },
+        {
+          "a_m": 0.02,
+          "n_nodes": 203,
+          "n_bonds": 518,
+          "step_p50_ms": 0.38970005698502064,
+          "step_p95_ms": 0.40609994903206825
+        },
+        {
+          "a_m": 0.0125,
+          "n_nodes": 516,
+          "n_bonds": 1404,
+          "step_p50_ms": 0.7323999889194965,
+          "step_p95_ms": 0.7962800096720457
+        }
+      ],
+      "static_solve_single_spacing": [
+        {
+          "model": "lattice_cantilever",
+          "wall_ms": 6.203000200912356,
+          "row": {
+            "model": "lattice",
+            "spacing_m": 0.00625,
+            "n_nodes": 805,
+            "n_bonds": 2235,
+            "k_N_m": 25980762113.53316,
+            "oracle_constants": {
+              "C11": 33750000000.000008,
+              "C22": 33750000000.00001,
+              "C12": 11249999999.999998,
+              "C66": 11250000000.000002,
+              "E": 30000000000.000008,
+              "nu": 0.3333333333333332,
+              "isotropy_residual": 5.65140335648148e-17
+            },
+            "n_fixed": 10,
+            "n_loaded": 10,
+            "tip_deflection_m": -0.00010473425885658609,
+            "x_max_m": 0.5,
+            "y_max_m": 0.04871392896287467
+          }
+        },
+        {
+          "model": "fem_cantilever",
+          "wall_ms": 131.69530010782182,
+          "row": {
+            "model": "fem_crack_band",
+            "spacing_m": 0.00625,
+            "n_nodes": 729,
+            "n_elems": 640,
+            "tip_deflection_m": -0.00013298849264969627,
+            "nx": 80,
+            "ny": 8
+          }
+        },
+        {
+          "model": "pd_cantilever",
+          "wall_ms": 26.952599873766303,
+          "row": {
+            "model": "peridynamics",
+            "spacing_m": 0.00625,
+            "n_nodes": 805,
+            "n_bonds": 12019,
+            "k_N_m": 838089100.4365535,
+            "oracle_constants": {
+              "C11": 33750000000.000004,
+              "C22": 33749999999.999992,
+              "C12": 11250000000.000011,
+              "C66": 11250000000.0,
+              "E": 29999999999.999992,
+              "nu": 0.33333333333333365,
+              "isotropy_residual": 1.1302806712962962e-16
+            },
+            "n_fixed": 10,
+            "n_loaded": 10,
+            "tip_deflection_m": -0.000138903326460188,
+            "x_max_m": 0.5,
+            "y_max_m": 0.04871392896287467
+          }
+        }
+      ]
+    }
+  },
+  "tests": {
+    "status": "PASS",
+    "checks": [
+      {
+        "name": "one_element_dissipation_energy_consistency",
+        "pass": true
+      },
+      {
+        "name": "affine_patch_models",
+        "pass": true
+      },
+      {
+        "name": "disk_collision_identity",
+        "pass": true
+      },
+      {
+        "name": "fragment_conservation",
+        "pass": true
+      },
+      {
+        "name": "connectivity_partition_small",
+        "pass": true
+      },
+      {
+        "name": "lifecycle_static_dynamic_sleep_wake",
+        "pass": true
+      },
+      {
+        "name": "impact_fracture_energy_closure",
+        "pass": true
+      }
+    ]
+  },
+  "mutations": {
+    "status": "PASS",
+    "caught": 9,
+    "total": 9,
+    "items": [
+      {
+        "id": "M1_wrong_bond_stiffness_oracle",
+        "status": "CAUGHT"
+      },
+      {
+        "id": "M2_fem_epsc_scaled_half",
+        "status": "CAUGHT"
+      },
+      {
+        "id": "M3_nodebeam_break_energy_dropped",
+        "status": "CAUGHT"
+      },
+      {
+        "id": "M4_fragment_mass_loss",
+        "status": "CAUGHT"
+      },
+      {
+        "id": "M5_collision_ignores_restitution",
+        "status": "CAUGHT"
+      },
+      {
+        "id": "M6_graph_local_no_relabel",
+        "status": "CAUGHT"
+      },
+      {
+        "id": "M7_voxel_local_no_relabel",
+        "status": "CAUGHT"
+      },
+      {
+        "id": "M8_nodebeam_force_sign_double",
+        "status": "CAUGHT"
+      },
+      {
+        "id": "M9_lifecycle_sleep_immediate",
+        "status": "CAUGHT"
+      }
+    ]
+  },
+  "not_run": [
+    "UE/UBT/Editor/Monolith",
+    "GPU/RHI",
+    "production integration",
+    "WMS provider persistence",
+    "SPF runtime link",
+    "production SPH stepping"
+  ]
+}

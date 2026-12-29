@@ -1,0 +1,192 @@
+{
+ "C4a_free_expansion": {
+  "id": "C4a_free_expansion",
+  "status": "PASS",
+  "measured": {
+   "u_rel_err": 2.4512396943150534e-15,
+   "max_stress_over_EaDT": 3.9237514924479715e-15
+  },
+  "tolerance": {
+   "u_rel": 1e-09,
+   "stress_rel": 1e-08
+  },
+  "oracle": "u=alpha*dT*x, stress=0",
+  "params": {},
+  "evidence": ""
+ },
+ "C4b_constrained_bar": {
+  "id": "C4b_constrained_bar",
+  "status": "PASS",
+  "measured": {
+   "sigma_xx_mean_Pa": -160999999.99999994,
+   "expected_Pa": -161000000.0,
+   "rel_err": 3.7021518494031445e-16,
+   "max_lateral_or_shear_over_scale": 2.835442098687164e-15
+  },
+  "tolerance": {
+   "sigma_rel": 1e-07,
+   "lateral_rel": 1e-07
+  },
+  "oracle": "sigma_xx=-E*alpha*dT, sigma_yy=sigma_zz=0",
+  "params": {},
+  "evidence": ""
+ },
+ "C4c_fully_constrained": {
+  "id": "C4c_fully_constrained",
+  "status": "PASS",
+  "measured": {
+   "sigma_diag_Pa": [
+    -473529411.76470584,
+    -473529411.76470584,
+    -473529411.76470584
+   ],
+   "expected_Pa": -473529411.7647059,
+   "rel_err": 1.2587316287970692e-16,
+   "max_offdiag_Pa": 0.0
+  },
+  "tolerance": {
+   "sigma_rel": 1e-08
+  },
+  "oracle": "sigma_ii=-E*alpha*dT/(1-2nu)",
+  "params": {},
+  "evidence": ""
+ },
+ "C4d_linear_gradient_fixed": {
+  "id": "C4d_linear_gradient_fixed",
+  "status": "PASS",
+  "measured": {
+   "volume_mean_sigma_xx_Pa": -80499999.99999997,
+   "oracle_-E_alpha_mean_dT_Pa": -80500000.0,
+   "mean_rel_err": 3.7021518494031445e-16,
+   "mean_dT_K": 50.0,
+   "local_element_spread_over_mean": 0.16094864414040735,
+   "sigma_range_Pa": [
+    -86978182.92665137,
+    -74021817.07334858
+   ],
+   "note": "SPEC V3: equilibrium with both ends fixed requires constant axial resultant; V1 pointwise oracle -E*alpha*dT(x) was incompatible with equilibrium; V1 result kept in report (mean matched, pointwise spread 0.08)"
+  },
+  "tolerance": {
+   "volume_mean_sigma_rel": 1e-09,
+   "local_spread": "measured and reported (mesh-dependent, not a pass threshold)"
+  },
+  "oracle": "global axial equilibrium: volume-mean sigma_xx = -E*alpha*volume-mean dT",
+  "params": {},
+  "evidence": ""
+ },
+ "C4e_thermal_shock": {
+  "id": "C4e_thermal_shock",
+  "status": "PASS",
+  "measured": {
+   "L2_rel_err_vs_erfc": 0.00019465963503885393,
+   "T_surface_K": 393.15,
+   "T_back_K": 293.1500088771751,
+   "Fo_t2s": 0.016460905349794237,
+   "thermal_diffusivity_m2s": 8.23045267489712e-05,
+   "sigma_surface_plane_stress_Pa": -240298507.4626866,
+   "profile_x": [
+    0.0,
+    0.004,
+    0.008,
+    0.012,
+    0.016,
+    0.02,
+    0.024,
+    0.028,
+    0.032,
+    0.036000000000000004,
+    0.04,
+    0.044,
+    0.048,
+    0.052000000000000005,
+    0.056,
+    0.06,
+    0.064,
+    0.068,
+    0.07200000000000001,
+    0.076,
+    0.08,
+    0.084,
+    0.088,
+    0.092,
+    0.096,
+    0.1
+   ],
+   "profile_T_K": [
+    393.15,
+    375.6838229265047,
+    359.04667307042934,
+    343.95102076813305,
+    330.903189896812,
+    320.15907802875086,
+    311.7297809262269,
+    305.428133082125,
+    300.93838111498553,
+    297.88929599635355,
+    295.91515120754974,
+    294.69632034100215,
+    293.9785843012478,
+    293.5753535773381,
+    293.35916678567196,
+    293.24852515455154,
+    293.19445511114503,
+    293.1692153217401,
+    293.1579574950047,
+    293.15315774581285,
+    293.1512009820983,
+    293.15043789491654,
+    293.1501531683586,
+    293.150051645884,
+    293.1500176241328,
+    293.1500088771751
+   ],
+   "profile_T_erfc_K": [
+    393.15,
+    375.7017533914071,
+    359.07794905406763,
+    343.98800415182825,
+    330.9376151545276,
+    320.184414065478,
+    311.74270258370655,
+    305.42874631446705,
+    300.9293852914789,
+    297.8746176466691,
+    295.898633611151,
+    294.68086041149405,
+    293.9658260273669,
+    293.5658216366324,
+    293.35262533159346,
+    293.24436448512074,
+    293.191987593397,
+    293.1678449791721,
+    293.15724256340866,
+    293.15280646669794,
+    293.151038099384,
+    293.15036648669377,
+    293.1501234678914,
+    293.1500396889173,
+    293.15001217173415,
+    293.1500035608793
+   ],
+   "phase_transitions": "NOT_IMPLEMENTED / BLOCKED: no phase-change or water-in-crack model"
+  },
+  "tolerance": {
+   "L2_rel": 0.005,
+   "sigma_rel": 1e-06
+  },
+  "oracle": "semi-infinite erfc(x/(2 sqrt(a t))); surface biaxial stress -E alpha dT/(1-nu)",
+  "params": {},
+  "evidence": ""
+ },
+ "C4_phase_and_water": {
+  "id": "C4_phase_and_water",
+  "status": "BLOCKED",
+  "measured": {
+   "gap": "No phase-transition/enthalpy/freezing or water-in-crack coupling in structural prototype"
+  },
+  "tolerance": {},
+  "oracle": "cannot be claimed without model",
+  "params": {},
+  "evidence": ""
+ }
+}

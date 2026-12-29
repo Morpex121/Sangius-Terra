@@ -1,0 +1,140 @@
+{
+ "criteria": [
+  {
+   "id": "F13.mutations_caught",
+   "metric": "F13.mutations_caught",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "negative_control",
+   "threshold": 12,
+   "value": 12
+  },
+  {
+   "id": "F13.negative_controls",
+   "metric": "F13.negative_controls",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "negative_control",
+   "threshold": true,
+   "value": true
+  }
+ ],
+ "data": {
+  "caught": 12,
+  "mutations": [
+   {
+    "description": "volume omits 2% per triangle",
+    "file": "geometry.py",
+    "id": "M01",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "state transfer loses 1% mass",
+    "file": "topology.py",
+    "id": "M02",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "angular velocity field sign flipped",
+    "file": "topology.py",
+    "id": "M03",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "latent heat fusion dropped",
+    "file": "thermal.py",
+    "id": "M04",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "ignores structural support and resource connectivity loss",
+    "file": "functional.py",
+    "id": "M05",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "applies contact impulse twice",
+    "file": "contact.py",
+    "id": "M06",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "skips stale generation check",
+    "file": "wms.py",
+    "id": "M07",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "drops 1% momentum on coarsen",
+    "file": "handoff.py",
+    "id": "M08",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "post-hoc fracture area normalization",
+    "file": "fracture.py",
+    "id": "M09",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "local component relabel skipped",
+    "file": "connectivity.py",
+    "id": "M10",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "accepts no-split/tangent as valid",
+    "file": "geometry.py",
+    "id": "M11",
+    "status": "CAUGHT"
+   },
+   {
+    "description": "wrong sign in pressure term",
+    "file": "mechanics.py",
+    "id": "M12",
+    "status": "CAUGHT"
+   }
+  ],
+  "negative_controls": [
+   {
+    "id": "N01_geometry_invalid",
+    "rejected": true
+   },
+   {
+    "id": "N02_geometry_nan",
+    "rejected": true
+   },
+   {
+    "id": "N03_topology_nan",
+    "rejected": true
+   },
+   {
+    "id": "N04_topology_nosplit_rollback",
+    "rejected": true
+   },
+   {
+    "id": "N05_thermal_negative_enthalpy",
+    "rejected": true
+   },
+   {
+    "id": "N06_wms_negative_energy_rejected",
+    "rejected": true
+   },
+   {
+    "id": "N07_contact_negative_mass",
+    "rejected": true
+   },
+   {
+    "id": "N08_contact_negative_energy",
+    "rejected": true
+   },
+   {
+    "id": "N09_handoff_nan",
+    "rejected": true
+   }
+  ],
+  "negative_ok": true,
+  "total": 12
+ },
+ "status": "PASS"
+}

@@ -1,0 +1,105 @@
+{
+ "id": "B_objective_fracture_criterion",
+ "status": "FAIL",
+ "measured": {
+  "target_G_c_kJ_m2": 300.0,
+  "criterion": "spread<=10% AND |mean-300|/300<=10% on primary series",
+  "pd_primary_R": {
+   "values_kJ_m2": [
+    660.5522177594797,
+    539.4772937033385,
+    485.81891713706085
+   ],
+   "mean_kJ_m2": 561.9494761999598,
+   "spread_rel": 0.310941299926122,
+   "mean_dev_from_300_rel": 0.8731649206665327,
+   "n": 3
+  },
+  "fem_primary": {
+   "values_kJ_m2": [
+    461.01410682387416,
+    496.15530283457156,
+    524.2362285183966
+   ],
+   "mean_kJ_m2": 493.8018793922808,
+   "spread_rel": 0.1280313508979139,
+   "mean_dev_from_300_rel": 0.646006264640936,
+   "n": 3
+  },
+  "pd_pass": false,
+  "fem_pass": false,
+  "influence_breakdown_pd": {
+   "R_fixed_delta_over_dx": [
+    {
+     "dx": 0.04,
+     "delta": 0.12,
+     "G_f": 660.5522177594797
+    },
+    {
+     "dx": 0.025,
+     "delta": 0.07500000000000001,
+     "G_f": 539.4772937033385
+    },
+    {
+     "dx": 0.02,
+     "delta": 0.06,
+     "G_f": 485.81891713706085
+    }
+   ],
+   "H_fixed_delta_0.10": [
+    {
+     "dx": 0.04,
+     "delta": 0.1,
+     "G_f": 572.6418112999324
+    },
+    {
+     "dx": 0.025,
+     "delta": 0.1,
+     "G_f": 698.4402224831377
+    },
+    {
+     "dx": 0.02,
+     "delta": 0.1,
+     "G_f": 1372.898056259616
+    }
+   ],
+   "T_dt": [
+    {
+     "dx": 0.025,
+     "dt_factor": 0.1,
+     "G_f": 542.7912587838837
+    },
+    {
+     "dx": 0.025,
+     "dt_factor": 0.025,
+     "G_f": 537.591987285753
+    }
+   ],
+   "S_size": [
+    {
+     "dx": 0.025,
+     "G_f": 545.1243931510395,
+     "A_nominal": 0.09485571585149868
+    }
+   ],
+   "R_uncorrected": [
+    {
+     "dx": 0.04,
+     "G_f": 1230.406274827432
+    },
+    {
+     "dx": 0.025,
+     "G_f": 842.5452931747226
+    }
+   ]
+  },
+  "brittle_verdict": "FAIL"
+ },
+ "tolerance": {
+  "spread_rel": 0.1,
+  "mean_dev_rel": 0.1
+ },
+ "oracle": "G_f=E_frac/E_diss divided by nominal ligament area; both methods evaluated on same S_STRUCT/G_c",
+ "params": {},
+ "evidence": ""
+}

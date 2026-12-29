@@ -1,0 +1,20 @@
+{
+  "package": "WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3",
+  "base": "021b09293a4fc14e98d69517fb16bba51f3cb20c (RD-2) -> central 7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "statuses_legend": ["SOURCE_VERIFIED", "CPU_EXPERIMENT_VERIFIED_SCOPED", "NATIVE_SOURCE_UNVERIFIED", "BUILD_NOT_RUN", "GPU_NOT_MEASURED", "UE_NOT_RUN", "PRODUCTION_NOT_INTEGRATED", "INDEPENDENT_REVIEW_PENDING"],
+  "overall_verdict": "PARTIAL",
+  "gates": [
+    {"gate": "A", "name": "reproduction & sources", "status": "CPU_EXPERIMENT_VERIFIED_SCOPED", "key_result": "RD-2 canonical digest reproduced exactly (equal=true, diff keys []); source/port findings logged", "doc": "BASELINE_REPRODUCTION.md"},
+    {"gate": "B", "name": "frozen SPEC", "status": "FROZEN_BEFORE_RUN", "key_result": "SPEC.md/json committed before experiments; RD-2 criteria preserved; CHANGELOG documents only implementation fixes", "doc": "SPEC.md"},
+    {"gate": "C", "name": "free surface & stability", "status": "PARTIAL", "PASS": ["C2 closed density", "C7 moving piston mass/finite/escapes", "V2 XSPH density criteria 0.03%"], "FAIL": ["S1 vmax<=0.01 (0.1364/0.0884/0.0437)", "V1 boundary factor2", "C6 inclined pressure slope", "C3/C4 surface density deficit", "long rest 2s vmax"], "NOT_RUN": ["C8 floating body"], "doc": "STABILITY_ABLATION.md"},
+    {"gate": "D", "name": "energy & pressure", "status": "PARTIAL", "PASS": ["W_pressure_indep identity 6.5e-19", "angular ledger residual 2.4e-19", "R_num/KE0 <=1e-2"], "FAIL": ["single-step vs ideal mass-weighted projection <=0.01 (all fields)", "unilateral QP oracle convergence"], "key_result": "S5 -70.41% KE vs ideal equality 5.07%; policy open", "doc": "ENERGY_AUDIT.md"},
+    {"gate": "E", "name": "mixed resolution", "status": "FAIL", "PASS": ["momentum/antisymmetry", "M4 split/merge ledger conservation"], "FAIL": ["M1 V0/V1/V2 interface accel & theta", "M2 hydrostatic V1/V2", "M3 shear stability"], "doc": "MIXED_RESOLUTION.md"},
+    {"gate": "F", "name": "DFSPH/REST/shallow adaptive interface", "status": "CPU_EXPERIMENT_VERIFIED_SCOPED", "PASS": ["F1 conservation/dedup/stale/rollback", "F2 interface flux", "F3 determinism/DTO", "F4 shallow oracle 6/6", "F5 event budget no loss", "M4 unresolved ledger"], "note": "prototype only; not WMS provider; SPF/SAR open", "doc": "ADAPTIVE_INTERFACE_CONTRACT.md"},
+    {"gate": "G", "name": "compute acceleration", "status": "PARTIAL", "PASS": ["neighbor completeness 7/7", "overflow explicit refusal", "Verlet rebuild 1 vs 10 complete", "sparse surface identical volume", "event budget"], "TRADE_OFF_FAIL": ["warmstart iter -18.33% but vmax diff 1.606% >1%", "active residual set no gain, vmax diff 10.8%"], "NOT_MEASURED": ["GPU/UE", "AVX2", "active chunk halo"], "doc": "PERFORMANCE_REPORT.md"},
+    {"gate": "H", "name": "arbitrary acceleration fields", "status": "PARTIAL", "PASS": ["H1 freefall 5/5", "H3 exact field + CFL", "H4 time-varying", "H5 impulse+ledger", "H7 spike/no-NaN/guard-retry", "H8 all negative rejected"], "FAIL": ["H2/C6 tilted hydrostatic pressure slope", "H6 hydrostatic effective-gravity oracle partial"], "doc": "ACCELERATION_FIELDS.md"},
+    {"gate": "I", "name": "experimental C++/HLSL", "status": "NATIVE_SOURCE_UNVERIFIED+BUILD_NOT_RUN+GPU_NOT_MEASURED", "files": ["src/cpp/WaterDfsphR3.h/.cpp", "src/cpp/WaterTransferLedger.h", "src/cpp/WaterDfsphR3Tests.cpp", "src/hlsl/WaterDfsphR3.hlsl"], "note": "real code, never compiled/dispatched"},
+    {"gate": "J", "name": "reproducibility & mutations", "status": "CPU_EXPERIMENT_VERIFIED_SCOPED", "key_result": "9/9 mutations detected; canonical digest stable; runner exit0 not proof", "doc": "raw/rd3_results.json:J_mutations"}
+  ],
+  "production_acceptance": false,
+  "independent_review": "INDEPENDENT_REVIEW_PENDING"
+}

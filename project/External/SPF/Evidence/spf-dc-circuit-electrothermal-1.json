@@ -1,0 +1,576 @@
+{
+  "gate": "SPF-DC-CIRCUIT-ELECTROTHERMAL-1",
+  "pack": "SPF-ELECTROMAGNETISM-FOUNDATION-PACK-1",
+  "generated_at_utc": "2026-12-16T12:08:00.940035+00:00",
+  "baseline_commit_expected": "8d181cd0975ca89f8368b0898fbaabb07354162c",
+  "actual_head_before_commit": "8d181cd0975ca89f8368b0898fbaabb07354162c",
+  "worktree_dirty_before_run": true,
+  "predeclared_spec": {
+    "path": "Data/Reference/spf_dc_circuit_electrothermal_spec.json",
+    "sha256": "3f6ccd4a008d1602eba921286e60511d7b2f8bd95c3dbf4594f27c77c5f3b0d1",
+    "created_before_implementation": true,
+    "change_log": []
+  },
+  "spec_sha256": "3f6ccd4a008d1602eba921286e60511d7b2f8bd95c3dbf4594f27c77c5f3b0d1",
+  "status": "VERIFIED",
+  "REFERENCE_VERIFIED_SCOPED": "VERIFIED",
+  "NATIVE_PARITY_VERIFIED_SCOPED": "VERIFIED",
+  "checks": {
+    "C1_simple_fixed_R": true,
+    "C1_series_divider": true,
+    "C1_current_source_sign_power": true,
+    "C1_multi_source_kcl_kvl_power": true,
+    "C2_conductor_geometry": true,
+    "C2_linear_R_T": true,
+    "C2_material_audit_and_explicit_fixture": true,
+    "C3_reference_per_component_deterministic_order": true,
+    "C4_open_circuit_zero_current": true,
+    "C5_contradictory_singular_ideal_source_loop_refusal": true,
+    "C6_floating_singular_network_refusal": true,
+    "C7_numeric_guards_atomic_refusals": true,
+    "C8_joule_thermal_core_api_coupling_once_no_reset": true,
+    "C9_fixed_R_constant_C_analytic": true,
+    "C10_variable_R_T_convergence": true,
+    "C10_stability_limit_refusal_atomic": true,
+    "C11_thermal_runaway_valid_range_refusal_atomic": true,
+    "C12_idempotency_conflict_rollback": true,
+    "C13_sever_revision_no_hidden_path": true,
+    "C17_capability_matrix_and_scope_exclusions": true,
+    "C14_seeded_corpus_and_cpp_differential_parity": true,
+    "C15_negative_controls": true,
+    "C16_benchmark_sizes_4_16_64": true
+  },
+  "acceptance_matrix": [
+    {
+      "id": "C1_units_signs_mna_kcl_kvl_fixedR",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C1_simple_fixed_R,C1_series_divider,C1_current_source_sign_power,C1_multi_source_kcl_kvl_power"
+    },
+    {
+      "id": "C2_conductor_resistance_explicit_fixture_catalog_audit_unknown",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C2_conductor_geometry,C2_linear_R_T,C2_material_audit_and_explicit_fixture"
+    },
+    {
+      "id": "C3_topology_reference_per_component_deterministic_order",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C3_reference_per_component_deterministic_order"
+    },
+    {
+      "id": "C4_open_circuit_zero_current_zero_heat",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C4_open_circuit_zero_current"
+    },
+    {
+      "id": "C5_contradictory_singular_ideal_source_loop_refusal",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C5_contradictory_singular_ideal_source_loop_refusal"
+    },
+    {
+      "id": "C6_floating_singular_network_refusal",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C6_floating_singular_network_refusal"
+    },
+    {
+      "id": "C7_numeric_guards_and_atomic_refusals",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C7_numeric_guards_atomic_refusals"
+    },
+    {
+      "id": "C8_joule_thermal_core_api_coupling_once_no_reset",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C8_joule_thermal_core_api_coupling_once_no_reset"
+    },
+    {
+      "id": "C9_fixed_R_constant_heat_capacity_analytic",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C9_fixed_R_constant_C_analytic"
+    },
+    {
+      "id": "C10_variable_R_T_convergence_step_stability",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C10_variable_R_T_convergence,C10_stability_limit_refusal_atomic"
+    },
+    {
+      "id": "C11_thermal_runaway_valid_range_refusal_atomic",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C11_thermal_runaway_valid_range_refusal_atomic"
+    },
+    {
+      "id": "C12_invalid_state_rollback_request_idempotency_conflict",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C12_idempotency_conflict_rollback"
+    },
+    {
+      "id": "C13_circuit_sever_revision_no_hidden_path",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C13_sever_revision_no_hidden_path"
+    },
+    {
+      "id": "C14_seeded_corpus_and_cpp_differential_parity",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C14_seeded_corpus_and_cpp_differential_parity"
+    },
+    {
+      "id": "C15_negative_controls_atomic_refusal",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C15_negative_controls"
+    },
+    {
+      "id": "C16_benchmark_sizes_4_16_64_residuals_memory_time",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C16_benchmark_sizes_4_16_64"
+    },
+    {
+      "id": "C17_capability_matrix_and_scope_exclusions",
+      "passed": true,
+      "evidence": "analytic/coupling/parity/negative/benchmark suite checks: C17_capability_matrix_and_scope_exclusions"
+    }
+  ],
+  "analytic": {
+    "checks": {
+      "C1_simple_fixed_R": true,
+      "C1_series_divider": true,
+      "C1_current_source_sign_power": true,
+      "C1_multi_source_kcl_kvl_power": true,
+      "C2_conductor_geometry": true,
+      "C2_linear_R_T": true,
+      "C2_material_audit_and_explicit_fixture": true,
+      "C3_reference_per_component_deterministic_order": true,
+      "C4_open_circuit_zero_current": true,
+      "C5_contradictory_singular_ideal_source_loop_refusal": true,
+      "C6_floating_singular_network_refusal": true,
+      "C7_numeric_guards_atomic_refusals": true,
+      "C8_joule_thermal_core_api_coupling_once_no_reset": true,
+      "C9_fixed_R_constant_C_analytic": true,
+      "C10_variable_R_T_convergence": true,
+      "C10_stability_limit_refusal_atomic": true,
+      "C11_thermal_runaway_valid_range_refusal_atomic": true,
+      "C12_idempotency_conflict_rollback": true,
+      "C13_sever_revision_no_hidden_path": true,
+      "C17_capability_matrix_and_scope_exclusions": true
+    },
+    "values": {
+      "catalog_audit": {
+        "status": "AUDITED",
+        "catalog_path": "C:\\Users\\Hasee\\Desktop\\projekt\\SangiusPhysicsFramework\\Data\\Materials\\materials.csv",
+        "row_count": 5286,
+        "columns_present": [
+          "id",
+          "name",
+          "category",
+          "phystype",
+          "density",
+          "t_melt",
+          "t_boil",
+          "strength",
+          "mohs",
+          "kth",
+          "elec",
+          "aff1",
+          "aff1v",
+          "aff2",
+          "aff2v",
+          "lifedrain",
+          "memory",
+          "timeres",
+          "proc",
+          "flags",
+          "origin",
+          "yield_pct",
+          "gangue",
+          "flammable",
+          "magic_cond",
+          "brittle_response",
+          "specific_heat_solid",
+          "specific_heat_liquid",
+          "specific_heat_gas",
+          "latent_fusion",
+          "latent_vaporization",
+          "young_modulus",
+          "thermal_expansion",
+          "dielectric_strength",
+          "emissivity",
+          "porosity",
+          "tensile_strength",
+          "activation_energy"
+        ],
+        "verified_si_electrical_property_columns": [],
+        "elec_column_present": true,
+        "elec_column_semantics": "catalog conductivity class (not SI S/m or ohm m); UNKNOWN/not used as SI resistivity",
+        "dielectric_strength_semantics": "catalog unit (not used for DC resistance); insufficient for breakdown model",
+        "all_catalog_electrical_resistivity_and_alpha": "UNKNOWN_NOT_INFERRED",
+        "explicit_fixture_values_allowed_separately": true,
+        "catalog_modified": false
+      },
+      "thermal_api_audit": {
+        "callable": true,
+        "material": "Copper",
+        "mass_kg": 0.2,
+        "initial_temperature_K": 300.0,
+        "heat_J": 1.0,
+        "state_after": {
+          "temperature_K": 300.005615,
+          "temperature_unit": "K",
+          "phase": "Solid",
+          "solid_fraction": 1,
+          "internal_energy_J": 53341,
+          "enthalpy_J_per_kg": 266705
+        },
+        "energy_balance": {
+          "internal_energy_before_J": 53340,
+          "requested_heat_J": 1,
+          "applied_heat_J": 1,
+          "internal_energy_after_J": 53341,
+          "residual_J": 0,
+          "applied_residual_J": 0,
+          "requested_residual_J": 0,
+          "clamped_heat_J": 0,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED",
+          "signed_energy_input_J": 1,
+          "unapplied_energy_J": 0,
+          "rejected_energy_J": 0,
+          "rejection_reason": "NONE"
+        },
+        "verified": true,
+        "python_adapter": "CoreThermalSink cumulative energy -> existing verified spf-core run_thermal",
+        "cxx_adapter": "FThermalSession + ApplyThermalEnergy verified in Core/tests/test_circuit.cpp",
+        "capability_status": "AVAILABLE_CALLABLE_EXISTING_VERIFIED_THERMAL_API",
+        "limitation": "Python layer exposes stateless run_thermal; cumulative adapter passes total cumulative heat from original reference initial state; C++ fast path uses stateful FThermalSession directly"
+      },
+      "variable_R_T": {
+        "analytic_T_end_K": 302.00601201802164,
+        "errors_K": {
+          "0.4": 0.00024140561777130642,
+          "0.2": 0.00012071248551137614,
+          "0.1": 6.035866249476385e-05
+        },
+        "orders": [
+          0.9998843451904291,
+          0.9999421621454602
+        ]
+      },
+      "capability_matrix": {
+        "dc_lumped_resistor_source_graph_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+        "explicit_conductor_R_geometry_fixture": "REFERENCE_VERIFIED_SCOPED",
+        "joule_heating_to_existing_thermal_api": "REFERENCE_VERIFIED_SCOPED (C++ stateful session test + Python cumulative adapter)",
+        "variable_R_T_coupled_convergence": "PURE_REFERENCE_CONSTANT_HEAT_CAPACITY_FIXTURE_VERIFIED",
+        "circuit_sever_revision_event": "REFERENCE_ONLY_PYTHON",
+        "rc_transient": "DEFERRED_NOT_IMPLEMENTED",
+        "ac_full_maxwell": "NOT_IMPLEMENTED",
+        "ngspice_external_comparator": "NOT_RUN_NOT_INSTALLED",
+        "production_topology_integration": "NOT_STARTED_OFF"
+      }
+    }
+  },
+  "seeded_corpus": {
+    "seed": 20261222,
+    "case_count": 32,
+    "valid_cases": 24,
+    "refusal_cases": 8,
+    "cases_sha256": "6d5ae0f6086a6baa56a4d3b2e686000b041dba8adf5789a59de2b7eac582aca6"
+  },
+  "parity": {
+    "case_count": 32,
+    "valid_cases": 24,
+    "refusal_cases": 8,
+    "numeric_checks": 501,
+    "refusal_matches": 8,
+    "mismatch_count": 0,
+    "max_error_to_tolerance_ratio": 7.098329028572428e-06,
+    "worst_check": "dc_seed_06:power_balance_residual_W",
+    "python_repeat_semantic_exact": true,
+    "cpp_driver_repeat_semantic_exact": true,
+    "status": "PASS"
+  },
+  "negative_controls": {
+    "voltage_mutation_detected": true,
+    "current_sign_mutation_detected": true,
+    "source_power_mutation_detected": true,
+    "contradictory_voltage_loop_refused": true,
+    "redundant_voltage_loop_refused": true,
+    "open_current_source_refused": true,
+    "negative_resistor_refused": true,
+    "missing_electrical_fixture_refused": true,
+    "nonfinite_value_refused": true,
+    "unused_node_refused": true,
+    "stale_solve_refused": true,
+    "atomic_refusal_no_partial_fields": true,
+    "conflict_refused": true,
+    "replay_does_not_double_apply": true,
+    "runaway_refused_no_clamp": true
+  },
+  "capability_matrix": {
+    "dc_lumped_resistor_source_graph_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED",
+    "explicit_conductor_R_geometry_fixture": "REFERENCE_VERIFIED_SCOPED",
+    "joule_heating_to_existing_thermal_api": "REFERENCE_VERIFIED_SCOPED (C++ stateful session test + Python cumulative adapter)",
+    "variable_R_T_coupled_convergence": "PURE_REFERENCE_CONSTANT_HEAT_CAPACITY_FIXTURE_VERIFIED",
+    "circuit_sever_revision_event": "REFERENCE_ONLY_PYTHON",
+    "rc_transient": "DEFERRED_NOT_IMPLEMENTED",
+    "ac_full_maxwell": "NOT_IMPLEMENTED",
+    "ngspice_external_comparator": "NOT_RUN_NOT_INSTALLED",
+    "production_topology_integration": "NOT_STARTED_OFF"
+  },
+  "applicability": {
+    "model": "lumped DC graph passive linear resistors + ideal voltage/current sources; dense MNA; one reference per independent component",
+    "coupling": "explicit Joule energy transfer to existing verified thermal API or pure constant-C fixture; no direct arbitrary temperature increment; first-order staggered explicit step with stability index <=1 and valid-range refusal; no clamp",
+    "unsupported": [
+      "automatic mesh contact extraction",
+      "AC/full Maxwell",
+      "RLC/motors/generators",
+      "arcs/semiconductors/dielectric breakdown/electrochemistry",
+      "finite source storage model",
+      "spatial conductor heat transport/thermal radiation/convection/ambient losses",
+      "production topology integration/cutting law"
+    ],
+    "optional_rc_transient": "DEFERRED_NOT_IMPLEMENTED",
+    "ngspice_external_comparator": "NOT_RUN_NOT_INSTALLED",
+    "catalog_electrical_properties": "UNKNOWN_NOT_INFERRED (elec column is catalog conductivity class, not SI)"
+  },
+  "preserved_statuses": {
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+    "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+    "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "UE_SPEEDUP": "NOT_MEASURED",
+    "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "SAR_SCHEMA_MATCH": false,
+    "SAR_migration": "PARTIAL",
+    "runtime_integration": false
+  },
+  "benchmark": {
+    "status": "MEASURED",
+    "scope": "CPython reference dense MNA solve; no UE/GPU/FPS claim; UE_SPEEDUP=NOT_MEASURED",
+    "warmup": 5,
+    "repeats": 30,
+    "cases": {
+      "nodes_4": {
+        "nodes": 4,
+        "elements": 6,
+        "raw_ms": [
+          0.10520004434511065,
+          0.10270002530887723,
+          0.11059996904805303,
+          0.1094000181183219,
+          0.1018000184558332,
+          0.10410003596916795,
+          0.10949996067211032,
+          0.1045000390149653,
+          0.1066999975591898,
+          0.10279996786266565,
+          0.09980000322684646,
+          0.10439998004585505,
+          0.1037000329233706,
+          0.10820000898092985,
+          0.10529998689889908,
+          0.11929997708648443,
+          0.10800000745803118,
+          0.10519998613744974,
+          0.10040000779554248,
+          0.10990002192556858,
+          0.10749994544312358,
+          0.10610005119815469,
+          0.10919995838776231,
+          0.11020002420991659,
+          0.11339999036863446,
+          0.10930001735687256,
+          0.10340003063902259,
+          0.10720000136643648,
+          0.10810000821948051,
+          0.10789994848892093
+        ],
+        "median_ms": 0.10694999946281314,
+        "p95_ms": 0.11339999036863446,
+        "max_ms": 0.11929997708648443,
+        "min_ms": 0.09980000322684646,
+        "repeats": 30,
+        "peak_python_tracemalloc_bytes": 4656,
+        "max_kcl_residual_A": 2.3314683517128287e-15,
+        "max_kvl_residual_V": 0.0,
+        "power_balance_residual_W": 7.105427357601002e-15,
+        "solver_residual_max": 8.881784197001252e-16,
+        "deterministic_repeat_exact": true,
+        "valid": true
+      },
+      "nodes_16": {
+        "nodes": 16,
+        "elements": 30,
+        "raw_ms": [
+          0.6166999810375273,
+          0.6190999993123114,
+          0.6232999730855227,
+          0.6433000089600682,
+          0.6267999997362494,
+          0.6648999988101423,
+          0.6356000085361302,
+          0.6675999611616135,
+          0.6427000043913722,
+          0.6345000001601875,
+          0.6472999812103808,
+          0.6570999976247549,
+          0.4288000054657459,
+          0.36210002144798636,
+          0.35829999251291156,
+          0.35639997804537416,
+          0.35470002330839634,
+          0.35529996966943145,
+          0.3557000309228897,
+          0.3768999595195055,
+          0.37289998726919293,
+          0.3728000447154045,
+          0.4045999958179891,
+          0.40929997339844704,
+          0.4154000198468566,
+          0.37109997356310487,
+          0.38350000977516174,
+          0.37019996671006083,
+          0.3644000389613211,
+          0.3626999678090215
+        ],
+        "median_ms": 0.4069499846082181,
+        "p95_ms": 0.6648999988101423,
+        "max_ms": 0.6675999611616135,
+        "min_ms": 0.35470002330839634,
+        "repeats": 30,
+        "peak_python_tracemalloc_bytes": 27912,
+        "max_kcl_residual_A": 1.3322676295501878e-15,
+        "max_kvl_residual_V": 0.0,
+        "power_balance_residual_W": 3.552713678800501e-15,
+        "solver_residual_max": 2.220446049250313e-16,
+        "deterministic_repeat_exact": true,
+        "valid": true
+      },
+      "nodes_64": {
+        "nodes": 64,
+        "elements": 126,
+        "raw_ms": [
+          3.4484000061638653,
+          3.512399969622493,
+          3.5815000301226974,
+          3.5167000023648143,
+          3.446900052949786,
+          3.4892999683506787,
+          3.500299993902445,
+          3.638199996203184,
+          3.5382999922148883,
+          3.6265000235289335,
+          3.647899953648448,
+          3.6652000271715224,
+          3.620399977080524,
+          3.8902999949641526,
+          3.6407000152394176,
+          3.634000022429973,
+          3.7498000310733914,
+          3.652399987913668,
+          3.6669999826699495,
+          3.6478000110946596,
+          3.7284999853000045,
+          3.5946000134572387,
+          3.68759996490553,
+          3.634900029283017,
+          3.785400011111051,
+          3.4805999603122473,
+          3.5168000031262636,
+          3.4580000210553408,
+          3.65059997420758,
+          3.500399994663894
+        ],
+        "median_ms": 3.630250022979453,
+        "p95_ms": 3.785400011111051,
+        "max_ms": 3.8902999949641526,
+        "min_ms": 3.446900052949786,
+        "repeats": 30,
+        "peak_python_tracemalloc_bytes": 209816,
+        "max_kcl_residual_A": 1.3322676295501878e-15,
+        "max_kvl_residual_V": 0.0,
+        "power_balance_residual_W": 2.842170943040401e-14,
+        "solver_residual_max": 1.3322676295501878e-15,
+        "deterministic_repeat_exact": true,
+        "valid": true
+      }
+    },
+    "environment": {
+      "python": "3.14.7",
+      "platform": "win32"
+    }
+  },
+  "native_build": {
+    "command": "powershell -ExecutionPolicy Bypass -File Tools/build_em_core.ps1",
+    "returncode": 0,
+    "toolchain": "MSVC C++17 /W4 /permissive- /utf-8 (CMake Visual Studio 18 2026 Release)",
+    "stdout_tail": "SS A_nonfinite_charge_refused\nPASS A_nonfinite_epsilon_refused\nPASS A_four_charges_ok\nPASS A_duplicate_source_id_refused\nPASS A_budget_exceeded_refused\nALL TESTS PASSED\nPASS B1_axial_dipole_analytic\nPASS B1_equatorial_dipole_analytic\nPASS B1_axial_equatorial_ratio\nPASS B4_body_to_world_rotation\nPASS B4_invalid_rotation_refused\nPASS B4_rotated_field_covariance\nPASS B3_parallel_coaxial_attract_action_reaction\nPASS B3_antiparallel_coaxial_repel\nPASS B7_closed_pair_total_force_and_torque_balance\nPASS B5_uniform_field_torque_sign_and_energy\nPASS B2_loop_on_axis_vs_circular_formula\nPASS B2_loop_moment_vector_area\nPASS B8_loop_wire_singularity_refused\nPASS B8_invalid_loop_geometry_refused\nPASS B8_far_field_dipole_validity_refused\nPASS B8_far_field_dipole_outside_5x_size_ok\nPASS B8_dipole_coincident_refused\nPASS B9_induced_paramagnetic_attraction_and_energy\nPASS B10_nonmagnetic_zero_response\nPASS B10_linear_regime_limit_refused\nPASS B13_inductance_held_current_flux_convention\nALL TESTS PASSED\nPASS C2_conductor_R_rho_L_over_A\nPASS C2_conductor_invalid_rho_refused\nPASS C2_linear_R_T_fixture\nPASS C2_R_T_out_of_range_refused\nPASS C1_simple_V10_R2_MNA_KCL_KVL_power\nPASS C3_auto_ground_lexicographic\nPASS C1_series_divider_power_balance\nPASS C1_current_source_injection_sign_power\nPASS C4_open_circuit_zero_current_power\nPASS C6_open_current_source_inconsistent_refused\nPASS C6_zero_open_current_source_singular_refused\nPASS C5_contradictory_parallel_voltage_sources_refused\nPASS C5_consistent_parallel_voltage_source_loop_singular_refused\nPASS C5_three_voltage_source_loop_contradictory_refused\nPASS C3_two_components_one_reference_each_auto\nPASS C3_explicit_ground_reference_ok\nPASS C3_two_grounds_same_component_refused\nPASS C3_missing_component_ground_refused\nPASS C7_unknown_node_refused\nPASS C7_unused_node_refused\nPASS C7_self_loop_element_refused\nPASS C7_negative_resistor_refused\nPASS C7_nonfinite_source_refused\nPASS C7_duplicate_element_id_refused\nPASS C7_invalid_revision_refused\nPASS C8_thermal_session_initialize_copper_catalogue\nPASS C8_solve_for_joule_heat\nPASS C8_thermal_apply_joule_once_energy_ledger\nPASS C8_second_step_no_temperature_reset_energy_conserved\nALL TESTS PASSED\n"
+  },
+  "artifacts": {
+    "raw_benchmark": "Evidence/spf-dc-circuit-benchmark-raw.json",
+    "raw_benchmark_sha256": "ee9d34f5484fc482209936d2c4c142514257cb87d31762bf82c3c423bd9912cb",
+    "seeded_corpus": "Evidence/spf-dc-circuit-corpus.json",
+    "seeded_corpus_sha256": "bd1bc30ff80b47478f37f2176b2079a73e73b4fa98175ccfe7b20a7368a8b0b7",
+    "native_driver": "Core/bin/spf-circuit-driver.exe",
+    "native_source": "Core/src/Circuits.cpp",
+    "native_source_sha256": "29aa07cce47b4880030c296f3d0aed4c15565863c9ae24b2502ec91af0611648",
+    "native_tests": "Core/tests/test_circuit.cpp",
+    "native_tests_sha256": "647569d47bdd8d103d2cc679f8a59fca778eb3775aea4113e4886d8b28463764",
+    "technology_scout": "Evidence/spf-em-technology-scout.json"
+  },
+  "workspace_audit_before": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty_observed": true
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty_observed": false
+    },
+    "WMS": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusWorldModel",
+      "read_only": true,
+      "spf_modified": false
+    },
+    "SPF_UE_Lab": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": null,
+      "worktree_dirty_observed": null
+    }
+  },
+  "workspace_audit_after": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty_observed": true
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty_observed": false
+    },
+    "WMS": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusWorldModel",
+      "read_only": true,
+      "spf_modified": false
+    },
+    "SPF_UE_Lab": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab",
+      "read_only": true,
+      "spf_modified": false,
+      "head_observed": null,
+      "worktree_dirty_observed": null
+    }
+  },
+  "toolchain_note": "Python reference + MSVC C++17 native driver/tests; existing verified spf-core thermal CLI invoked by Python cumulative adapter and FThermalSession/ApplyThermalEnergy native test; no UE/Game/SAR/WMS execution"
+}

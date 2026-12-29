@@ -1,0 +1,37 @@
+{
+ "commands": [
+  {
+   "argv": [
+    "python",
+    "tests/run_all.py",
+    "--out",
+    "raw/results.json"
+   ],
+   "id": "suite",
+   "returncode": 0,
+   "stderr_tail": "",
+   "stdout_tail": "{\"out\": \"C:\\\\Users\\\\Hasee\\\\Desktop\\\\projekt\\\\Game-PhysicalCraftingRD1\\\\Game\\\\docs\\\\PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1\\\\raw\\\\results.json\", \"summary\": {\"FAIL\": 0, \"OPEN\": 1, \"PASS\": 14}, \"tests\": {\"E01_GEOMETRY\": \"PASS\", \"E02_PLASTICITY\": \"PASS\", \"E03_THERMAL\": \"PASS\", \"E04_CASTING\": \"PASS\", \"E05_MIXING\": \"PASS\", \"E06_JOINING\": \"PASS\", \"E06_MESH_OBJECTIVITY\": \"OPEN\", \"E07_TOOL_WEAR\": \"PASS\", \"E08_COMPOSITE\": \"PASS\", \"E09_PROCESS_GRAPH\": \"PASS\", \"E10_TRANSACTIONS\": \"PASS\", \"E11_ADAPTIVE\": \"PASS\", \"E12_PERFORMANCE\": \"PASS\", \"E13_SLICE\": \"PASS\", \"E14_NEGATIVE_CONTROLS\": \"PASS\"}}\n"
+  },
+  {
+   "argv": [
+    "python",
+    "tests/run_mutations.py",
+    "raw/mutations.json"
+   ],
+   "id": "mutations",
+   "returncode": 0,
+   "stderr_tail": "",
+   "stdout_tail": "{\n \"total\": 13,\n \"killed\": 13,\n \"survived\": 0,\n \"statuses\": {\n  \"M01_drop_chips\": \"KILLED:AssertionError('mass closure residual 1349.9999999999998')\",\n  \"M02_double_spend\": \"KILLED:AssertionError('resource double spend?')\",\n  \"M03_heat_sign\": \"KILLED:AssertionError(\\\"energy ledger {'external_heat_J': 1200000.0, 'removed_heat_J': 4\",\n  \"M04_fraction_blend\": \"KILLED:AssertionError('species_mass_balance_violated')\",\n  \"M05_no_parallel_axis\": \"KILLED:AssertionError('parallel-axis inertia')\",\n  \"M06_interface_energy\": \"KILLED:AssertionError('interface energy must be accounted')\",\n  \"M07_repeat_commit\": \"KILLED:StaleGenerationError('stale_generation_at_commit')\",\n  \"M08_stale_accept\": \"KILLED:AssertionError('stale generation accepted')\",\n  \"M09_dag_cycle\": \"KILLED:AssertionError('cycle not detected')\",\n  \"M10_coarse_history\": \"KILLED:AssertionError('coarse transition lost fine history/internal variable')\",\n  \"M11_cm_m_conversion\": \"KILLED:AssertionError('cylinder error 1.0006964895249093')\",\n  \"M12_hardcoded_quality\": \"KILLED:AssertionError('history must change strength')\",\n  \"M13_skip_rollback\": \"KILLED:AssertionError('rollback failed after reserve')\"\n }\n}\n"
+  }
+ ],
+ "duration_s": 5.951880500186235,
+ "exit_code": 0,
+ "failures_retained": [],
+ "note": "FAIL and OPEN are preserved in raw/results.json; no masking fallback.",
+ "open_cases": [
+  "E06_MESH_OBJECTIVITY"
+ ],
+ "run_id": "20261224-131944",
+ "schema": "physical-crafting-rd1.runs.v1",
+ "started_utc": "2026-12-24T13:19:44.602000+00:00"
+}

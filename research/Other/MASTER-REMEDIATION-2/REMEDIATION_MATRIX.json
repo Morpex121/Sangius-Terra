@@ -1,0 +1,143 @@
+{
+  "findings": [
+    {
+      "after": "Gate A PASS; full aggregate exit 1 with 27 criteria failures, harness execution PASS, physical PARTIAL",
+      "before": "OVERALL PASS exit 0 with 0/2 crack mutants, quadrupole_off survived, PD rows FAIL",
+      "evidence": [
+        "raw/deterministic/gate_A.json",
+        "FINDINGS.json"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6",
+      "finding": "F-AUD-01",
+      "mutation": "negative controls: fail/missing/survived/invalid/NaN/exception/stale/duplicate/skipped/malformed/NOT_RUN all blocked",
+      "oracle": "Gate A controls; old false PASS reproduced from 7016de18",
+      "patch": "new mandatory registry + fail-closed aggregator + AST lint + 11 negative controls",
+      "root_cause": "old aggregator fail-open: surviving mutations/FAIL rows ignored, hardcoded killed/True",
+      "severity": "CRITICAL",
+      "verdict": "FIXED_SCOPED"
+    },
+    {
+      "after": "original FAIL retained honestly; no physical closure claimed",
+      "before": "E3 original FAIL (through_crack=false, Gf/Gc=0.683/0.767/0.812; FEM 0.546/0.387/0.334)",
+      "evidence": [
+        "raw/deterministic/gate_B.json"
+      ],
+      "exact_sha": "61db3d35afb327d8b1f58fd684670a540488e424",
+      "finding": "F-AUD-02",
+      "mutation": "7 Gate B mutations killed",
+      "oracle": "independent graph through-crack, Gf=E_frac/fixed A_nom, FEM locked disposal replay",
+      "patch": "Gate B restores locked original E3/E06 (Gc=300000, E=30e9, sigma0=30e6, A_nom=0.15, dx 0.04/0.025/0.02, FEM h 0.05/0.03/0.02); coupon=supplement only; independent ledger/bond log",
+      "root_cause": "R01 substituted changed 1D coupon parameters/model and circular work ledger",
+      "severity": "CRITICAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "after": "HIGH04 CPU reference PASS; HIGH05 FAIL retained; native HIGH04 ledger OPEN",
+      "before": "raw PD rows verdict=FAIL; HIGH05/06/07 no raw evidence",
+      "evidence": [
+        "raw/deterministic/gate_B.json"
+      ],
+      "exact_sha": "6f23e8ea053966f849fe56a5455922e5de360998",
+      "finding": "F-AUD-03",
+      "mutation": "wrong_force, missing_bond, missing_bond_energy, affine_substitution, thermal_sign killed",
+      "oracle": "per-bond energy log, momentum/angular, direct FEM vs analytic, crossing enumeration",
+      "patch": "Gate B real 2D dynamic PD free-free W_ext=0 with dt/dt2/dt4, p/L, 66 breaks, residual 3.0e-5->7.5e-6; HIGH05 faithful port 14.68% FAIL preserved; independent heat+Q4 FEM HIGH06; enumeration HIGH07; HIGH04 native OPEN",
+      "root_cause": "R02 toy 1D PD with FAIL rows; HIGH05/06/07 tautologies; missing raw",
+      "severity": "CRITICAL",
+      "verdict": "PARTIAL"
+    },
+    {
+      "after": "S1/mixed/C8/FAULT retained FAIL/NOT_RUN; Shepard/ledger checks pass CPU only",
+      "before": "hardcoded FAIL + fake Shepard improvement",
+      "evidence": [
+        "raw/deterministic/gate_C.json"
+      ],
+      "exact_sha": "b51c5ea7ffdfee5ab50e67fe00222ff0438707aa",
+      "finding": "F-AUD-04",
+      "mutation": "hidden clamp, XSPH-as-viscosity, unresolved KE as heat, momentum drop killed",
+      "oracle": "locked runner + independent kernel/ledger/tilted/projection checks",
+      "patch": "Gate C replays locked RD2/RD3 runner (S1 0.1364/0.0884; mixed 611.608/191.1853), controlled Shepard linear-field/operator separation, independent split/merge + error paths; C8 NOT_RUN; no hidden clamp/XSPH viscosity",
+      "root_cause": "R03 hardcoded values; Shepard no-op/confounded; literal True checks; S1/mixed unresolved",
+      "severity": "HIGH",
+      "verdict": "PARTIAL"
+    },
+    {
+      "after": "evidence corrected; D physical OWNER_DECISION_REQUIRED; WATER_PROFILE_OPEN remains",
+      "before": "misattributed 334000 fallback and owner conflict",
+      "evidence": [
+        "raw/deterministic/gate_D.json"
+      ],
+      "exact_sha": "e781300f8fdd00273754effaecbd5ed22f3efcef",
+      "finding": "F-AUD-05",
+      "mutation": "unit_x100, joule_twice, wrong_stoichiometry killed",
+      "oracle": "git blob line/hash + independent solvers",
+      "patch": "Gate D verifies real blobs/lines/hashes/consumers; owner options A/B/C migration impact; independent enthalpy/stoich/Joule/RC/MNA/magnetic oracles; production untouched",
+      "root_cause": "R04 wrong path: MaterialProfile.cpp:290 does not exist; 334000 in h:290 MakeIceProfile; WATER_PROFILE_OPEN",
+      "severity": "MEDIUM",
+      "verdict": "PARTIAL"
+    },
+    {
+      "after": "original S06 FAIL retained; quadrupole passes original line cloud, fails cube octupole; timing telemetry only",
+      "before": "synthetic monopole 0.923% and killed=false",
+      "evidence": [
+        "raw/deterministic/gate_E.json"
+      ],
+      "exact_sha": "70bbb4dee3bbc1c141781c2b3cb42a19bcac05f3",
+      "finding": "F-AUD-06",
+      "mutation": "quadrupole_off, wrong p95, force symmetry killed",
+      "oracle": "direct FP64 pairwise + locked run_s06",
+      "patch": "Gate E replays locked S06 (p95 2.3879%, slope >1.5 FAIL retained), quadrupole COM-multipole original cloud 0.99% CPU, cube adversarial 4.69% FAIL, direct FP64 oracle, force/torque symmetry, near/far, policies test-only; work counts separate from timing",
+      "root_cause": "R05 synthetic cloud already <1% monopole, quadrupole_off survived, timing in canonical",
+      "severity": "HIGH",
+      "verdict": "PARTIAL"
+    },
+    {
+      "after": "one source-only native successor committed; BUILD/CPP_TEST/UE/RUNTIME NOT_RUN; GPU NOT_MEASURED",
+      "before": "R06 static only, no native transfer",
+      "evidence": [
+        "raw/deterministic/gate_G.json",
+        "NATIVE_REMEDIATION_GAP.json"
+      ],
+      "exact_sha": "6f23e8ea053966f849fe56a5455922e5de360998 / 936af04d38f6b6d16365742e57046db44d6715df",
+      "finding": "F-AUD-07",
+      "mutation": "n/a (negative compile claim check fails closed: G_build_cpp_test_ue_runtime_executed false/NOT_RUN)",
+      "oracle": "git lock/clean/diff/static source checks",
+      "patch": "Gate G trace for F-AUD-01..09; coupling-native-3 source-only contracts/tests 936af04d38f6b6d16365742e57046db44d6715df; other native algorithms OPEN (no confirmed physical fix); bStamina=false/no Reaper preserved",
+      "root_cause": "native remediation transfer absent; source-only cannot be compiled/accepted",
+      "severity": "HIGH",
+      "verdict": "PARTIAL"
+    },
+    {
+      "after": "Gate F PASS CPU; source-only C++ port in coupling-native-3 NOT compiled",
+      "before": "7 SURVIVED audit mutants",
+      "evidence": [
+        "raw/deterministic/gate_F.json"
+      ],
+      "exact_sha": "7ad3a5fe5e89b9d212842d00f323a383c7770c35",
+      "finding": "F-AUD-08",
+      "mutation": "15/15 killed; seven survivors applied+killed",
+      "oracle": "independent invariants and snapshots; locked coupling-2 replay",
+      "patch": "Gate F stateful store/owners/ledger/journal/scheduler with real write paths, snapshots, postconditions; 15 mutations; seven audit survivors closed with unchanged meaning; E01-E16 replay unchanged",
+      "root_cause": "E17-E24 duplicated S17-S24 toy checks; seven audit mutants survived",
+      "severity": "HIGH",
+      "verdict": "FIXED_SCOPED"
+    },
+    {
+      "after": "Gate H PASS; canonical bytes identical across two disposables; final manifest strict",
+      "before": "timing-only replay diffs and post-replay verify fail",
+      "evidence": [
+        "raw/deterministic/gate_H.json"
+      ],
+      "exact_sha": "7016de187604435bdc189cac953cd2180f09c3b6",
+      "finding": "F-AUD-09",
+      "mutation": "EOL/tamper/missing/extra canonical artifact blocked",
+      "oracle": "manifest verify before/after replay and negative controls",
+      "patch": "Gate H deterministic raw/deterministic vs telemetry raw/telemetry; manifest excludes telemetry; symlink/traversal guard; git-archive replay twice byte-identical; 4 negative controls; old manifests untouched",
+      "root_cause": "timing fields hashed in manifest; replay broke verify; symlink/path guard missing",
+      "severity": "MEDIUM",
+      "verdict": "FIXED_SCOPED"
+    }
+  ],
+  "schema": "master-remediation-2.remediation-matrix.v1",
+  "verdict": "PARTIAL_BLOCKED (mandatory physical FAILs/open owner decisions remain; PRODUCTION_ACCEPTANCE=false)"
+}

@@ -1,0 +1,779 @@
+{
+  "gate": "CHARACTER-PHYSICS-RD-1/E",
+  "title": "CHARACTER-PHYSICS-RD-1 acceptance matrix (offline only)",
+  "spec_version": "1.0.0-frozen",
+  "spec_sha256": "b7358672564fef3aa35bc41a8c4a5096c891b0195c788c6c3d993cfb2ef0f83f",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/character-physics-rd-1",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-CharacterPhysics-RD-1",
+  "gates": {
+    "A_evidence": {
+      "status": "PASS",
+      "evidence": [
+        "GATE-A.md",
+        "SOURCE_MAP.md",
+        "LICENSE_MATRIX.md",
+        "00-PREFLIGHT.md"
+      ],
+      "note": "Primary-source and license map complete; closed interiors UNKNOWN; UE docs 5.9 on access date"
+    },
+    "B_specification": {
+      "status": "PASS",
+      "evidence": [
+        "SPEC.json",
+        "GATE-B.md",
+        "SPEC_CHANGELOG.md"
+      ],
+      "note": "Frozen before implementation at db0dfe73; one pre-implementation arithmetic correction be8460c8 documented"
+    },
+    "C_experiments": {
+      "status": "PASS",
+      "evidence": [
+        "GATE-C.md",
+        "raw/results.json",
+        "raw/unittest.log",
+        "tests/test_invariants.py"
+      ],
+      "note": "Offline CPU only; 11/11 scenarios, 77/77 criteria, 16/16 unit tests; not UE/GPU"
+    },
+    "D_architecture": {
+      "status": "PASS",
+      "evidence": [
+        "GATE-D.md",
+        "INTEGRATION_HANDOFF.md"
+      ],
+      "note": "Read-only mapping to existing project symbols; adapters proposed only; no production edits"
+    },
+    "E_handoff": {
+      "status": "PASS",
+      "evidence": [
+        "REPORT.md",
+        "SOURCE_MAP.md",
+        "LICENSE_MATRIX.md",
+        "SPEC.json",
+        "SPEC_CHANGELOG.md",
+        "scripts/run_all.py",
+        "tests/",
+        "raw/",
+        "ACCEPTANCE_MATRIX.json",
+        "OPEN_BLOCKERS.json",
+        "INTEGRATION_HANDOFF.md",
+        "manifest.json",
+        "evidence/independent-review.md"
+      ],
+      "note": "Handoff complete; independent read-only review #1 REJECT -> fixes -> review #2 ACCEPT_WITH_NOTES; docs-only notes closed; owner acceptance separate; production acceptance NOT_CLAIMED"
+    }
+  },
+  "production_acceptance": "NOT_CLAIMED",
+  "scenarios": [
+    {
+      "scenario": "S1_PENDULUM",
+      "status": "PASS",
+      "criteria_passed": 4,
+      "criteria_total": 4,
+      "criteria": [
+        {
+          "metric": "max_abs_theta_error_linear_vs_analytic_rad",
+          "op": "<=",
+          "target": 0.0005,
+          "actual": 8.645927771536621e-06,
+          "pass": true
+        },
+        {
+          "metric": "period_rel_error_vs_2pi_sqrt_L_over_g",
+          "op": "<=",
+          "target": 0.005,
+          "actual": 2.5000393746319686e-05,
+          "pass": true
+        },
+        {
+          "metric": "nonlinear_energy_relative_drift",
+          "op": "<=",
+          "target": 1e-05,
+          "actual": 7.872616227241113e-13,
+          "pass": true
+        },
+        {
+          "metric": "nonlinear_state_error_vs_highres_oracle_rad",
+          "op": "<=",
+          "target": 0.0005,
+          "actual": 1.3169881851737841e-11,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S2_TWO_LINK",
+      "status": "PASS",
+      "criteria_passed": 9,
+      "criteria_total": 9,
+      "criteria": [
+        {
+          "metric": "double_pendulum_state_error_vs_independent_lagrangian_rad",
+          "op": "<=",
+          "target": 0.0001,
+          "actual": 2.3092638912203256e-14,
+          "pass": true
+        },
+        {
+          "metric": "double_pendulum_state_error_vs_highres_rad",
+          "op": "<=",
+          "target": 0.0005,
+          "actual": 3.4963711925684038e-09,
+          "pass": true
+        },
+        {
+          "metric": "double_pendulum_energy_relative_drift",
+          "op": "<=",
+          "target": 1e-05,
+          "actual": 2.601911862524021e-10,
+          "pass": true
+        },
+        {
+          "metric": "static_hold_torque_error_shoulder_Nm",
+          "op": "<=",
+          "target": 1e-06,
+          "actual": 1.7763568394002505e-15,
+          "pass": true
+        },
+        {
+          "metric": "static_hold_torque_error_elbow_Nm",
+          "op": "<=",
+          "target": 1e-06,
+          "actual": 1.7763568394002505e-15,
+          "pass": true
+        },
+        {
+          "metric": "static_hold_angle_error_rad",
+          "op": "<=",
+          "target": 1e-05,
+          "actual": 6.661338147750939e-16,
+          "pass": true
+        },
+        {
+          "metric": "ik_reachable_max_position_error_m",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 1.3877787807814457e-16,
+          "pass": true
+        },
+        {
+          "metric": "ik_unreachable_clamped_residual_error_m",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "ik_singular_flagged",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S3_PD_STABILITY",
+      "status": "PASS",
+      "criteria_passed": 7,
+      "criteria_total": 7,
+      "criteria": [
+        {
+          "metric": "nominal_grid_max_abs_theta_never_exceeds_initial",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "nominal_grid_final_abs_theta_rad",
+          "op": "<=",
+          "target": 0.0001,
+          "actual": 9.482169692895561e-27,
+          "pass": true
+        },
+        {
+          "metric": "nominal_grid_max_mass_response_difference_rad",
+          "op": "<=",
+          "target": 1e-06,
+          "actual": 2.938735877055719e-39,
+          "pass": true
+        },
+        {
+          "metric": "dt_0_25_nominal_diverges",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "fixed_gain_mass_response_spread_rad",
+          "op": ">=",
+          "target": 0.05,
+          "actual": 0.09427085415636766,
+          "pass": true
+        },
+        {
+          "metric": "fixed_gain_low_mass_dt_1_60_unstable",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "zero_damping_final_theta_abs_rad",
+          "op": ">=",
+          "target": 0.05,
+          "actual": 0.2122736524729744,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S4_IMPACT",
+      "status": "PASS",
+      "criteria_passed": 6,
+      "criteria_total": 6,
+      "criteria": [
+        {
+          "metric": "collision_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 5.684341886080802e-14,
+          "pass": true
+        },
+        {
+          "metric": "collision_energy_change_error_J",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 2.5579538487363607e-13,
+          "pass": true
+        },
+        {
+          "metric": "equal_mass_elastic_velocity_exchange_error_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "offcenter_linear_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 3.552713678800501e-15,
+          "pass": true
+        },
+        {
+          "metric": "offcenter_angular_momentum_error_kg_m2_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "offcenter_energy_ledger_error_J",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 2.842170943040401e-14,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S5_BALANCE",
+      "status": "PASS",
+      "criteria_passed": 9,
+      "criteria_total": 9,
+      "criteria": [
+        {
+          "metric": "nominal_push_recovers_abs_theta_max_rad",
+          "op": "<=",
+          "target": 0.35,
+          "actual": 0.023290506267844707,
+          "pass": true
+        },
+        {
+          "metric": "nominal_push_final_abs_theta_rad_at_4s",
+          "op": "<=",
+          "target": 0.01,
+          "actual": 1.155603021115532e-05,
+          "pass": true
+        },
+        {
+          "metric": "nominal_push_com_horizontal_excursion_m",
+          "op": "<=",
+          "target": 0.35,
+          "actual": 0.022123980644192187,
+          "pass": true
+        },
+        {
+          "metric": "contact_min_normal_force_N",
+          "op": ">=",
+          "target": 0.0,
+          "actual": 730.1359649122808,
+          "pass": true
+        },
+        {
+          "metric": "contact_friction_ratio_max",
+          "op": "<=",
+          "target": 0.8,
+          "actual": 0.2465294255455905,
+          "pass": true
+        },
+        {
+          "metric": "accepted_grid_all_recover",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "oversize_push_250_unrecoverable",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "passive_falls_abs_theta_at_4s_rad",
+          "op": ">=",
+          "target": 0.5,
+          "actual": 8.136761058730057,
+          "pass": true
+        },
+        {
+          "metric": "kinematic_push_momentum_error_kg_m_s",
+          "op": ">=",
+          "target": 1.0,
+          "actual": 20.0,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S6_TRANSITION",
+      "status": "PASS",
+      "criteria_passed": 7,
+      "criteria_total": 7,
+      "criteria": [
+        {
+          "metric": "correct_handoff_velocity_jump_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "correct_handoff_position_jump_m",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "correct_handoff_initial_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "naive_handoff_velocity_jump_m_s",
+          "op": ">=",
+          "target": 1.0,
+          "actual": 1.2903408954130335,
+          "pass": true
+        },
+        {
+          "metric": "reverse_handoff_visual_position_jump_m",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "reverse_handoff_authoritative_momentum_change_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "reverse_handoff_blend_endpoint_error_m",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S7_LOCAL_GRAVITY_DASH",
+      "status": "PASS",
+      "criteria_passed": 12,
+      "criteria_total": 12,
+      "criteria": [
+        {
+          "metric": "uniform_gravity_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-06,
+          "actual": 3.092281986027956e-11,
+          "pass": true
+        },
+        {
+          "metric": "uniform_gravity_energy_relative_error",
+          "op": "<=",
+          "target": 1e-06,
+          "actual": 4.105771917134233e-14,
+          "pass": true
+        },
+        {
+          "metric": "two_body_com_momentum_drift_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 2.168404351281896e-19,
+          "pass": true
+        },
+        {
+          "metric": "two_body_energy_relative_drift",
+          "op": "<=",
+          "target": 1e-05,
+          "actual": 8.073492122751892e-14,
+          "pass": true
+        },
+        {
+          "metric": "dash_impulse_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "dash_energy_ledger_error_J",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "recoil_total_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "dashes_allowed_in_air_episode",
+          "op": "==",
+          "target": 2,
+          "actual": 2,
+          "pass": true
+        },
+        {
+          "metric": "air_jumps_allowed_in_air_episode",
+          "op": "==",
+          "target": 2,
+          "actual": 2,
+          "pass": true
+        },
+        {
+          "metric": "third_dash_and_jump_refused_by_count",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "stamina_resource_present",
+          "op": "==",
+          "target": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "metric": "local_field_ledger_momentum_error_kg_m_s",
+          "op": "<=",
+          "target": 1e-06,
+          "actual": 9.663381206337363e-12,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S8_CONTACT_TUNNEL_LIMITS",
+      "status": "PASS",
+      "criteria_passed": 8,
+      "criteria_total": 8,
+      "criteria": [
+        {
+          "metric": "contact_max_penetration_m",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "contact_resting_normal_force_relative_error",
+          "op": "<=",
+          "target": 1e-06,
+          "actual": 1.448609043343731e-16,
+          "pass": true
+        },
+        {
+          "metric": "contact_resting_speed_rms_m_s",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "tunnel_swept_missed_count",
+          "op": "==",
+          "target": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "metric": "tunnel_naive_missed_count",
+          "op": ">=",
+          "target": 10,
+          "actual": 27,
+          "pass": true
+        },
+        {
+          "metric": "joint_limit_max_exceedance_rad",
+          "op": "<=",
+          "target": 1e-09,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "joint_limit_impulse_nonnegative",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "joint_limit_mutation_violates_limit",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S9_COST",
+      "status": "PASS",
+      "criteria_passed": 3,
+      "criteria_total": 3,
+      "criteria": [
+        {
+          "metric": "scaling_exponent_p50_1_to_50",
+          "op": "<=",
+          "target": 1.4,
+          "actual": 0.9776417404345753,
+          "pass": true
+        },
+        {
+          "metric": "deterministic_state_hash_equal",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "all_measurements_finite",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S10_WALL_RECOVERY",
+      "status": "PASS",
+      "criteria_passed": 10,
+      "criteria_total": 10,
+      "criteria": [
+        {
+          "metric": "wall_max_penetration_m",
+          "op": "<=",
+          "target": 0.0001,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "wall_contact_normal_force_positive",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "wall_friction_ratio_max",
+          "op": "<=",
+          "target": 0.9,
+          "actual": 0.738125,
+          "pass": true
+        },
+        {
+          "metric": "wall_height_gain_m",
+          "op": ">=",
+          "target": 0.2,
+          "actual": 0.2520833333333334,
+          "pass": true
+        },
+        {
+          "metric": "wall_detach_no_penetration",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "wall_kinematic_zero_reaction_fails_ledger",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "recovery_all_runs_reach_standing",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "metric": "recovery_max_ground_penetration_m",
+          "op": "<=",
+          "target": 0.0001,
+          "actual": 0.0,
+          "pass": true
+        },
+        {
+          "metric": "recovery_final_abs_theta_rad",
+          "op": "<=",
+          "target": 0.05,
+          "actual": 0.015092541301035012,
+          "pass": true
+        },
+        {
+          "metric": "recovery_passive_stays_lying",
+          "op": "==",
+          "target": true,
+          "actual": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "scenario": "S11_MUTATIONS",
+      "status": "PASS",
+      "criteria_passed": 2,
+      "criteria_total": 2,
+      "criteria": [
+        {
+          "metric": "mutations_detected",
+          "op": "==",
+          "target": 10,
+          "actual": 10,
+          "pass": true
+        },
+        {
+          "metric": "mutations_total",
+          "op": "==",
+          "target": 10,
+          "actual": 10,
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "scenarios_passed": 11,
+    "scenarios_total": 11,
+    "criteria_passed": 77,
+    "criteria_total": 77
+  },
+  "external_estimates_separate": {
+    "gpu_ue_cost": "NOT_MEASURED",
+    "offline_cpu_cost": {
+      "1": {
+        "n_chars": 1,
+        "steps": 300,
+        "repeats": 7,
+        "total_ms_runs": [
+          1.627299999999999,
+          1.6129000000000002,
+          1.6332999999999998,
+          1.601499999999998,
+          1.5629999999999988,
+          1.6787,
+          2.297600000000004
+        ],
+        "per_step_timing_samples": 2100,
+        "per_step_ms_p50": 0.0048,
+        "per_step_ms_p95": 0.0084,
+        "tracemalloc_peak_bytes": 4248,
+        "state_hash": "9876d35d99d5910138d5ee87e33e03bcaf4d2e48ec72840f2681aeda9d3011bd"
+      },
+      "10": {
+        "n_chars": 10,
+        "steps": 300,
+        "repeats": 7,
+        "total_ms_runs": [
+          13.846399999999994,
+          17.73439999999999,
+          21.669500000000024,
+          20.765500000000046,
+          16.66780000000001,
+          21.094200000000026,
+          21.55350000000002
+        ],
+        "per_step_timing_samples": 2100,
+        "per_step_ms_p50": 0.0699,
+        "per_step_ms_p95": 0.0927,
+        "tracemalloc_peak_bytes": 17192,
+        "state_hash": "d7e4d45f7bf60073652009c143d55b10bd9721ce0abee86fd184fed61652d2c2"
+      },
+      "50": {
+        "n_chars": 50,
+        "steps": 300,
+        "repeats": 7,
+        "total_ms_runs": [
+          87.4964,
+          70.95580000000002,
+          76.77369999999993,
+          72.39340000000001,
+          81.4649,
+          73.78110000000002,
+          109.53729999999993
+        ],
+        "per_step_timing_samples": 2100,
+        "per_step_ms_p50": 0.2199,
+        "per_step_ms_p95": 0.4652,
+        "tracemalloc_peak_bytes": 97760,
+        "state_hash": "6aaaa6803a9c472f3c05aea3158726f446ba71626d7909905fdaa2ef98ba77b2"
+      }
+    }
+  },
+  "blockers": "OPEN_BLOCKERS.json",
+  "independent_review": {
+    "review_1": {
+      "candidate": "f7c52ec4d3286475e3ce4866ec36e4ae4525f266",
+      "verdict": "REJECT",
+      "resolution": "fixed in 78d1fc31 without changing frozen criteria"
+    },
+    "review_2": {
+      "candidate": "78d1fc316d4eac70398de9d62a89995afe420b46",
+      "verdict": "ACCEPT_WITH_NOTES",
+      "notes_resolution": "docs-only GATE-C exponent/wording and REPORT hash clarification fixed in final evidence commit"
+    },
+    "owner_acceptance": "NOT_CLAIMED"
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "gate": "TERRALAB-PLAYABLE-EXPERIENCE-3",
+  "status": "pass_with_perf_inconclusive_pending_owner_acceptance",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Playable",
+  "branch": "terralab/playable-experience-1",
+  "head_before": "4533b14b",
+  "head_after": "this_gate_commit",
+  "master_audit": "9058f15d (unchanged)",
+  "other_refs_audited_readonly": {
+    "terralab/visual-tree-1b": "d33a5cdd",
+    "terralab/visual-material-trial-1": "d566ab27",
+    "terralab/blender-rd-2": "e461ea12",
+    "terralab/wgs-genesis-foundation-1": "44402056",
+    "terralab/wms-01a": "d23d46ce",
+    "terralab/wms-01b": "86cd310d"
+  },
+  "build": {
+    "status": "pass",
+    "target": "GameEditor Development Win64",
+    "result": "Succeeded",
+    "log": "C:/Users/Hasee/AppData/Local/Temp/opencode/p3-build-3.log",
+    "evidence_copy": "TERRALAB-PLAYABLE-3-evidence/build-final.log",
+    "seconds": 36.65,
+    "note": "early compile variable-name typo and test seams fixed before this clean build; no assertions weakened"
+  },
+  "build_without_target_cs": {
+    "status": "pass",
+    "result": "Succeeded",
+    "seconds": 200.79,
+    "method": "temporarily checked out master versions of Game/Source/Game.Target.cs and GameEditor.Target.cs (without bUseAdaptiveUnityBuild=false lines), built GameEditor Development Win64, restored branch versions with git checkout HEAD -- and verified clean diff",
+    "log": "C:/Users/Hasee/AppData/Local/Temp/opencode/p3-build-notarget.log",
+    "evidence_copy": "TERRALAB-PLAYABLE-3-evidence/build-notarget.log",
+    "dependency": "both worktree and main checkout have Game/Saved/UnrealBuildTool/BuildConfiguration.xml setting bUseAdaptiveUnityBuild=false; keep that project-local config or verify Target.cs in target checkout"
+  },
+  "scoped_tests": {
+    "status": "pass",
+    "result": "12/12 Success, 0 errors",
+    "run": "run-p3b-20261216-063555",
+    "report": "Game/Saved/Automation/run-p3b-20261216-063555/index.json",
+    "log": "Game/Saved/Logs/Tests-playable3b-20261216-063555.log",
+    "evidence_index": "TERRALAB-PLAYABLE-3-evidence/tests-index.json",
+    "evidence_log": "TERRALAB-PLAYABLE-3-evidence/tests.log",
+    "tests": [
+      "Game.Playable.GuideSamples",
+      "Game.Playable.JournalRoundTrip",
+      "Game.Playable.ResetSafety",
+      "Game.Playable.ObjectiveStateSources",
+      "Game.Playable.MapGate",
+      "Game.Playable.CombinedThermalCycle",
+      "Game.Terrain.LabNoStrayActors",
+      "Game.Terrain.LabRuneTargets",
+      "Game.Levels.RuneInputSingleBinding",
+      "Game.UI.ChainBuilder.PickerInstallsRune",
+      "Game.UI.ChainBuilder.LockedBelow200",
+      "Game.UI.ChainBuilder.BlocksAim"
+    ]
+  },
+  "statuses": {
+    "PLAYER_LOOP": "PASS",
+    "OBJECTIVE_EVIDENCE": "PASS",
+    "COMBINED_EXPERIMENT": "PASS",
+    "RESET_SAFETY": "PASS",
+    "JOURNAL_PERSISTENCE": "PASS",
+    "WORLD_PERSISTENCE": "PARTIAL",
+    "HUD_PERFORMANCE": "INCONCLUSIVE (P3 3-pair repeated run contended; p50 ~17-20 ms but p95 >33.3 ms in multiple on/off scenarios; P2 clean single-pair PASS retained as prior baseline; rerun on quiet host needed)",
+    "INPUT_OS": "PASS",
+    "INPUT_STOCK_ENHANCED": "NOT_VERIFIED",
+    "PACKAGED_SMOKE": "NOT_VERIFIED",
+    "INTEGRATION_HANDOFF": "PASS (handoff packet prepared; WMS candidate remains DRAFT/NOT RATIFIED; runtime integration NOT_VERIFIED)",
+    "OWNER_ACCEPTANCE": "PENDING (NOT_CLAIMED; separate owner act)"
+  },
+  "objective_evidence": {
+    "unit_negatives": [
+      "ObjectiveStateSources: copper drift 310K without Fehu touch does NOT complete 4; after causal touch completes",
+      "ObjectiveStateSources: synthetic frozen state without Isa touch does NOT complete 5; after causal touch completes",
+      "ObjectiveStateSources: hidden log alone does NOT complete 6; real cut+lineage+closing ledger completes",
+      "ObjectiveStateSources: live gravity well alone does NOT complete 7; field cast + 60cm block move completes",
+      "ResetSafety: repeated cut grows lineage; reset removes all generations; foreign tagged object preserved; missing log recreated from anchor"
+    ],
+    "pie": {
+      "input_type": "physical Win32 keybd_event/mouse_event to own focused editor PID 13160 (no MCP input injection / direct cast call)",
+      "all_10_objectives": true,
+      "report": "Game/Saved/TerraPlay3/o11_lake.json",
+      "pawn": "45.32,-18938.08,90.15",
+      "objective_4_pie": "o05_combo.json copper 574.584 K start 293 K, slab pad 12000000 J/s",
+      "objective_5_pie": "o04_freeze.json water 260.1757 K Solid SolidFraction 1.0",
+      "objective_6_pie": "o06_slice.json hidden log, 16 tagged pieces, 14 chips; journal SLICE ledger 89.435 -> 88.774 + 0.661 kg closure=ok",
+      "objective_7_pie": "o07_field.json accepted Gebo x1, objective 7 completes under pre-cast block displacement >25cm rule",
+      "objective_8_pie": "o11_lake.json lake objective complete and all 10 true",
+      "screenshots": ["Game/Saved/TerraPlay3/c03_combo_hud00000.png", "Game/Saved/TerraPlay3/o12_lake_hud00000.png"]
+    }
+  },
+  "combined_experiment": {
+    "status": "PASS",
+    "mechanism": "Idle -> Frozen (causal Isa freezes basin) -> Complete (causal Fehu cast near basin while frozen; existing 500cm world thermal area pass thaws water to Liquid); optional, not a new objective; R water reset repeats",
+    "unit": "Game.Playable.CombinedThermalCycle",
+    "pie": {
+      "frozen": "Game/Saved/TerraPlay3/c01_frozen.json (water 260.1757 K Solid SolidFraction 1.0; combo FROZEN)",
+      "thawed": "Game/Saved/TerraPlay3/c02_thawed.json (water 293.0 K Liquid SolidFraction 0.0; copper 513.7186 K; pad 12e6; combo COMPLETE; journal COMBINED COMPLETE)",
+      "os_repeat": ["Game/Saved/TerraPlay3/o04_freeze.json", "Game/Saved/TerraPlay3/o05_combo.json"],
+      "hud_screenshot": "Game/Saved/TerraPlay3/c03_combo_hud00000.png"
+    },
+    "not_touched": "no solver/thermal/material/conservation code changed; hot-water Isa non-response observed in P2 handed off separately"
+  },
+  "semantics": {
+    "save_f5": {
+      "full_path_p2": "TERRALAB-PLAYABLE-2-evidence/q02_saved.json journal 3082 B + ZoneState_TerraLab.sav 6917 B when TT5_Copper live",
+      "partial_path_p3": "Game/Saved/TerraPlay3/o08_save.json journal 3692 B written, PARTIAL SAVE because SaveZone returned false (TT5_Copper not live/collectible after field cast); objective 9 completes from journal write; no rollback claimed",
+      "feedback_distinguishes": ["SAVED full", "PARTIAL SAVE journal only + zone reason", "SAVE FAILED"]
+    },
+    "load_f6": "Game/Saved/TerraPlay3/o09_F6.json journal HISTORY loaded only; live copper 1458.006 K, slab active, log hidden/lineage unchanged; guide marks historical",
+    "restart": "TERRALAB-PLAYABLE-2-evidence/q05_restart.json history marks [2,3,4,5,6,7,9] loaded while Playable samples fresh ambient; existing zone TT5_Copper restored 366.775 K; P3 UI/feedback words make distinction explicit",
+    "reset_r": "Game/Saved/TerraPlay3/o10_R.json LAB RESET service non-conservative; copper recreated 293.0 K pad 0.0; guide/journal history kept; unit ResetSafety repeated cut/foreign object/missing object coverage"
+  },
+  "reset_safety": {
+    "status": "PASS",
+    "unit": "Game.Playable.ResetSafety",
+    "pie": "Game/Saved/TerraPlay3/o10_R.json",
+    "semantics": "LAB RESET service: non-conservative matter recreation, active-field warning, repeated cut lineage removal, slab dormancy, foreign object preserved, guide/journal history kept"
+  },
+  "persistence": {
+    "journal": "PASS — F5 writes journal slot, F6 loads history only, restart auto-loads history (P2 q05); partial/full distinction explicit",
+    "world": "PARTIAL — existing ZoneState_TerraLab TT5_Copper slot only; Playable samples/fields/cut lineage session-only; WMS candidate DRAFT not ratified; consumer requirements handoff prepared"
+  },
+  "performance": {
+    "harness": "tools/ue/playable_perf.py v2 (3 paired repeats calm/active, alternating HUD off/on order, warmup 10 s + measure 30 s, wall-clock Slate post-tick, own editor in-viewport RHI PID 13160)",
+    "settings": {
+      "r_VSync": 0,
+      "t_MaxFPS": 0,
+      "r_ScreenPercentage": 100,
+      "r_DynamicGlobalIlluminationMethod": 0,
+      "r_ReflectionMethod": 0,
+      "resolution": [null, null],
+      "resolution_note": "viewport size API returned null in this editor harness; editor window 1524x1100 reported in P2",
+      "window": "own editor PID 13160, L_TerraLab, RTX 3060 Laptop 6GB"
+    },
+    "budget_source": "CANON.md 30 FPS = 33.3 ms p95 budget; SIM-LOAD frame budget",
+    "files": ["Game/Saved/TerraPlay3/perf3_calm.json", "Game/Saved/TerraPlay3/perf3_active.json"],
+    "results_calm": {
+      "calm_r1_off": {"n": 1327, "p50": 18.010, "p95": 40.290, "p99": 118.805, "max": 167.369, "over33_3": 87},
+      "calm_r1_on": {"n": 1331, "p50": 20.570, "p95": 35.682, "p99": 50.916, "max": 103.602, "over33_3": 85},
+      "calm_r2_on": {"n": 1590, "p50": 17.493, "p95": 27.035, "p99": 43.960, "max": 90.018, "over33_3": 42},
+      "calm_r2_off": {"n": 1584, "p50": 17.619, "p95": 26.945, "p99": 42.700, "max": 80.930, "over33_3": 36},
+      "calm_r3_off": {"n": 1645, "p50": 17.379, "p95": 24.742, "p99": 33.689, "max": 47.653, "over33_3": 17},
+      "calm_r3_on": {"n": 1091, "p50": 18.216, "p95": 88.255, "p99": 212.494, "max": 282.994, "over33_3": 94}
+    },
+    "results_active": {
+      "active_r1_off": {"n": 1494, "p50": 18.420, "p95": 29.142, "p99": 46.379, "max": 97.022, "over33_3": 53},
+      "active_r1_on": {"n": 776, "p50": 20.288, "p95": 145.677, "p99": 198.755, "max": 256.048, "over33_3": 163},
+      "active_r2_on": {"n": 1294, "p50": 18.032, "p95": 40.695, "p99": 140.757, "max": 214.531, "over33_3": 78},
+      "active_r2_off": {"n": 1450, "p50": 18.600, "p95": 31.944, "p99": 54.095, "max": 142.530, "over33_3": 62},
+      "active_r3_off": {"n": 855, "p50": 19.774, "p95": 138.265, "p99": 199.316, "max": 259.374, "over33_3": 163},
+      "active_r3_on": {"n": 1225, "p50": 18.896, "p95": 51.385, "p99": 136.190, "max": 179.737, "over33_3": 105}
+    },
+    "medians_across_repeats": {
+      "calm_off": {"total_n": 4556, "p50": 17.619, "p95": 26.945, "p99": 42.700, "max": 80.930, "total_over33_3": 140},
+      "calm_on": {"total_n": 4012, "p50": 18.216, "p95": 35.682, "p99": 50.916, "max": 103.602, "total_over33_3": 221},
+      "active_off": {"total_n": 3799, "p50": 18.600, "p95": 31.944, "p99": 54.095, "max": 142.530, "total_over33_3": 278},
+      "active_on": {"total_n": 3295, "p50": 18.896, "p95": 51.385, "p99": 140.757, "max": 214.531, "total_over33_3": 346}
+    },
+    "retries_not_headline": [
+      "perf3b_calm.json: new editor PID 15632 initially unfocused, throttled ~333 ms frames; invalid for budget",
+      "perf3c_calm.json: same editor after focus, still contended p95 41.3-268.0 ms across scenarios; retained for honesty, not used as headline"
+    ],
+    "verdict": "INCONCLUSIVE (not PASS): p50 ~17-20 ms but p95 exceeds 33.3 ms in multiple on/off scenarios including HUD off; >33.3ms fractions 3.1-10.5%; other desktop processes incl Blender active, foreign processes not stopped per rule; HUD regression not isolated (both states spike). P2 clean paired run p95 20.64/18.58/25.08/21.45 ms retained as prior baseline; rerun 3-pair on quiet host for P3 PASS."
+  },
+  "input": {
+    "INPUT_OS": "PASS via physical Win32 keyboard/mouse on own focused editor PID 13160; o01..o12 route; o11_lake.json all 10 objectives true",
+    "INPUT_STOCK_ENHANCED": "NOT_VERIFIED: isolated worktree lacks untracked /Game/Input; fallback bindings gated by missing IMC_Default; unit RuneInputSingleBinding green"
+  },
+  "packaged_smoke": {
+    "status": "NOT_VERIFIED",
+    "reason": "isolated worktree lacks untracked /Game/Input, /Game/Characters and Fab packs; standalone package not attempted"
+  },
+  "wms_handoff": {
+    "candidate_worktree": "C:/Users/Hasee/Desktop/projekt/Game-WMS-01A",
+    "candidate_commit": "d23d46ce",
+    "candidate_doc": "docs/WMS/WMS-01A/WMS-CONTRACT-CANDIDATE.md",
+    "candidate_status": "DRAFT / NOT RATIFIED / NOT IMPLEMENTED / NO RUNTIME INTEGRATION; copper TT5_Copper scope only",
+    "modified_by_playable": false,
+    "consumer_contract_update": "Game/docs/TERRALAB-PLAYABLE-2-PERSISTENCE-HANDOFF.md (P3 update: station/body/lineage identity, required state, duplicate/versioning/restore order, reset provenance, gaps/open questions, future verification scenarios)",
+    "runtime_integration": "NOT_VERIFIED"
+  },
+  "anomalies_handoff": [
+    "AM/thermal: hot ~373K water did not respond to Isa casts in P2; TT5_Copper drift/continued rise after restore; water thermal evolution after reset. See Game/docs/TERRALAB-PLAYABLE-3-AM-THERMAL-HANDOFF.md. No thermal/material code changed.",
+    "Field/lab-target: accepted Gebo field cast at field court moved/hid all 6 TerraTarget fixtures incl TT5_Copper in P3 o07/o08 (P2 m14 hidden 5/6, m15 zone not written); caused honest SaveZone refusal/PARTIAL SAVE. Existing field/physics/lab behavior not modified; handed off."
+  ],
+  "mcp_log_isolation": {
+    "method": "direct HTTP JSON-RPC to localhost:9316/mcp bypassing proxy logging",
+    "shared_main_log": "C:/Users/Hasee/Desktop/projekt/Game/Saved/Logs/MonolithCalls.jsonl last write 2026-12-16 04:36:41 (before P3 editor session); not touched, not restored from HEAD",
+    "worktree_log": "C:/Users/Hasee/Desktop/projekt/Game-Playable/Game/Saved/Logs/MonolithCalls.jsonl absent"
+  },
+  "integration": {
+    "master_untouched": true,
+    "other_worktrees_untouched": true,
+    "exact_file_overlap_with_audited_refs": "none",
+    "build_without_target_cs": "PASS in worktree with project-local BuildConfiguration.xml bUseAdaptiveUnityBuild=false; Target.cs lines excluded from recommended feature diff with explicit dependency",
+    "recommended_feature_files": [
+      "Game/Source/Game/Playable/PlayableLabDirector.h",
+      "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+      "Game/Source/Game/Playable/PlayableLabHud.h",
+      "Game/Source/Game/Playable/PlayableLabHud.cpp",
+      "Game/Source/Game/Playable/PlayableLabJournalSave.h",
+      "Game/Source/Game/Playable/PlayableLabTests.cpp",
+      "Game/Source/Game/Playable/PlayableLabMapGate.h",
+      "Game/Source/Game/Terrain/StTerrainLabGameMode.cpp",
+      "Game/Source/Game/Runes/RuneCasterComponent.h",
+      "Game/Source/Game/Runes/RuneCasterComponent.cpp",
+      "Game/Source/Game/Characters/PlayerCharacter.h",
+      "Game/Source/Game/Characters/PlayerCharacter.cpp",
+      "Game/Source/Game/UI/ChainBuilderWidget.cpp",
+      "Game/Source/Game/Terrain/StTerrainMaterialTests.cpp",
+      "Game/docs/TERRALAB-PLAYABLE-1.md",
+      "Game/docs/TERRALAB-PLAYABLE-2.md",
+      "Game/docs/TERRALAB-PLAYABLE-2-PERSISTENCE-HANDOFF.md",
+      "Game/docs/TERRALAB-PLAYABLE-3.md",
+      "Game/docs/TERRALAB-PLAYABLE-3-AM-THERMAL-HANDOFF.md",
+      "Game/docs/terralab-playable-gates.json",
+      "Game/docs/terralab-playable-2-gates.json",
+      "Game/docs/terralab-playable-3-gates.json",
+      "tools/ue/playable_aim.py",
+      "tools/ue/playable_perf.py",
+      "tools/ue/playable_report.py",
+      "tools/ue/playable_shot.py"
+    ],
+    "exclude_from_recommended_feature_diff": [
+      "Game/Source/Game.Target.cs",
+      "Game/Source/GameEditor.Target.cs"
+    ],
+    "do_not_integrate": [
+      "Game/Plugins/DccMcpUnreal/** build outputs (restored to HEAD in worktree)",
+      "Saved/**",
+      "evidence dirs/zips (untracked as before)",
+      "any foreign worktree content"
+    ]
+  },
+  "changed_files_this_gate": {
+    "modified": [
+      "Game/Source/Game/Playable/PlayableLabDirector.h",
+      "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+      "Game/Source/Game/Playable/PlayableLabHud.h",
+      "Game/Source/Game/Playable/PlayableLabHud.cpp",
+      "Game/Source/Game/Playable/PlayableLabTests.cpp",
+      "Game/Source/Game/Terrain/StTerrainLabGameMode.cpp",
+      "Game/docs/TERRALAB-PLAYABLE-2-PERSISTENCE-HANDOFF.md",
+      "tools/ue/playable_perf.py",
+      "tools/ue/playable_report.py"
+    ],
+    "added_this_gate": [
+      "Game/Source/Game/Playable/PlayableLabMapGate.h",
+      "Game/docs/TERRALAB-PLAYABLE-3.md",
+      "Game/docs/TERRALAB-PLAYABLE-3-AM-THERMAL-HANDOFF.md",
+      "Game/docs/terralab-playable-3-gates.json"
+    ],
+    "prior_commits_on_branch": ["09216ab0", "4533b14b"]
+  },
+  "physics_isolation": "No solver/governor/SPH/thermal material/conservation/admission/payment/SliceRouter/world-save format/zone schema/WMS contract/shared materials/maps/physics limits changed. No new assets. No lower-layer bugs fixed; anomalies handed off."
+}

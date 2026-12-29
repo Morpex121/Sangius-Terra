@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "kind": "TELEMETRY_SOURCE_AUDIT",
+  "generated_gate": "SAR-UE-SHADOW-1-CONTINUATION",
+  "engine": {
+    "version": "5.8.4",
+    "changelist": "58902052",
+    "branch": "++UE5+Release-5.8",
+    "install": "C:/Program Files/Epic Games/UE_5.8"
+  },
+  "scope": "Read-only audit of installed UE 5.8.4 headers/implementation against SARTelemetryProvider/SARShadowRuntime. No UE source redistributed; source fixes applied only in SAR plugin; not compiled/run because foreign Game UnrealEditor process was active.",
+  "findings": [
+    {
+      "metric": "frame_ms (real wall interval)",
+      "api": "FPlatformTime::Seconds()",
+      "where_checked": "Engine/Source/Runtime/Core/Public/GenericPlatform/GenericPlatformTime.h (Seconds/Cycles64/ToSeconds/ToMilliseconds)",
+      "unit_conversion": "wall seconds delta * 1000 -> ms",
+      "scope": "SAR UTickableWorldSubsystem::Tick game-thread real wall interval between ticks; NOT simulation time, NOT engine FApp dt, NOT fixed timestep",
+      "thread": "game thread Tick",
+      "lag_frame_identity": "current tick wall delta; monotonic_ms relative to subsystem start; GFrameCounter captured raw",
+      "validity": "valid if finite >0 and <60000 ms; otherwise invalid/UNKNOWN",
+      "status": "source_implemented_not_compiled_run"
+    },
+    {
+      "metric": "game_thread_ms / render_thread_ms / rhi_thread_ms",
+      "api": "RenderTimer.h globals GGameThreadTime / GRenderThreadTime / GRHIThreadTime (uint32 CPU cycles)",
+      "where_checked": "Engine/Source/Runtime/RenderCore/Public/RenderTimer.h; Engine/Source/Runtime/Engine/Private/UnrealClient.cpp (~1815-1850 GGameThreadTime computed from frame delta minus waits); Engine/Source/Runtime/Engine/Private/RenderingThread.cpp globals",
+      "unit_conversion": "FPlatformTime::ToSeconds(uint32 cycles) * 1000 -> ms",
+      "scope": "raw last-presented-frame stat counters (not smoothed); game/render/RHI overlap and must NOT be summed as sequential frame times; last frame may lag current Tick",
+      "thread": "written by engine viewport/render path; read on game thread Tick; no synchronization with current Tick beyond raw globals",
+      "lag_frame_identity": "NOT tied to current capture frame; marked MEDIUM_lagged_frame_scope; age 0 in raw only means read-now, not same-frame; report honesty notes lag",
+      "validity": "cycles > 0 and finite; 0/NullRHI/no viewport -> UNKNOWN (not zero load)",
+      "status": "source_implemented_not_compiled_run"
+    },
+    {
+      "metric": "gpu_frame_ms",
+      "api": "RHIGetGPUFrameCycles(0) (uint32 cycles atomic read)",
+      "where_checked": "Engine/Source/Runtime/RHI/Public/DynamicRHI.h line 1250; Engine/Source/Runtime/RHI/Private/GPUProfiler.cpp RHIGetGPUFrameCycles reads atomic GGPUFrameTime set by FRHIGPUFrameTimeHistory::PushFrameCycles(GPUFrequency, GPUCycles)",
+      "unit_conversion": "FPlatformTime::ToSeconds(uint32 cycles) * 1000 -> ms (engine itself uses FPlatformTime::ToSeconds on GPU cycles)",
+      "scope": "hardware GPU frame timing, may be delayed/lagged relative to CPU frame; producer timing frequency conversion done by RHI; not current CPU frame; not additive with CPU thread times",
+      "thread": "atomic read on game thread; no blocking readback",
+      "lag_frame_identity": "approx age via last change timestamp in provider; confidence LOW_TO_MEDIUM_lagged; cannot pair to CPU frame id exactly",
+      "validity": "cycles > 0 and GDynamicRHI != null; 0/NullRHI/unsupported -> UNKNOWN; no synthetic fallback",
+      "status": "source_implemented_not_compiled_run"
+    },
+    {
+      "metric": "ram_used_physical_mb / ram_available_mb / ram_total_mb / ram_used_virtual_mb",
+      "api": "FPlatformMemory::GetStats()",
+      "where_checked": "Engine/Source/Runtime/Core/Public/GenericPlatform/GenericPlatformMemory.h; Engine/Source/Runtime/Core/Private/Windows/WindowsPlatformMemory.cpp FWindowsPlatformMemory::GetStats (~286-350)",
+      "unit_conversion": "bytes / (1024*1024) -> MiB labelled mb explicitly",
+      "scope": "UsedPhysical = PROCESS working set via GetProcessMemoryInfo; UsedVirtual = PROCESS pagefile/commit; TotalPhysical/AvailablePhysical = SYSTEM via GlobalMemoryStatusEx; distinct fields not conflated; ram_budget_mb intentionally UNKNOWN (system total is not a process budget)",
+      "thread": "game thread Tick; engine source comment: 'This method is slow, do not call it too often. #TODO Should be executed only on the background thread.'",
+      "lag_frame_identity": "audit fix applied: cache/throttle <=2 Hz (500 ms); raw exposes age_ms; snapshot maps RAM only if age <=2000 ms; no longer called every frame",
+      "validity": "UsedPhysical>0; throttled/stale >2s -> UNKNOWN",
+      "status": "source_fixed_and_implemented_not_compiled_run"
+    },
+    {
+      "metric": "vram_used_mb / vram_budget_mb / nonlocal fields",
+      "api": "DXGI IDXGIAdapter3::QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL/NON_LOCAL)",
+      "where_checked": "Windows SDK shared/dxgi1_4.h; UE D3D12RHI uses same DXGI API (WindowsD3D12Device.cpp ~1849) but SAR uses independent stable DXGI query, not UE internal headers",
+      "unit_conversion": "bytes / (1024*1024) -> MiB; local and nonlocal segments recorded separately; process-scope CurrentUsage/Budget per DXGI, NOT physical dedicated VRAM and NOT RHI texture allocation",
+      "thread": "game thread; factory/adapter COM created once in provider constructor; QueryVideoMemoryInfo throttled <=4 Hz; no per-frame COM allocation; no MakeResident/Evict; no GPU readback",
+      "lag_frame_identity": "cache age_ms exposed; snapshot maps VRAM only if age <=2000 ms; budget dynamic can shrink",
+      "validity": "SUCCEEDED query + adapter identity match required; otherwise UNKNOWN",
+      "adapter_identity_audit": "UE public RHIGlobals.GpuInfo exposes AdapterName/VendorId/DeviceId/DedicatedVideoMemory but NO LUID. Audit fix applied: DXGI adapter must uniquely match RHI metadata vendor/device/name/dedicatedVRAM before VRAM is valid; mismatch/ambiguous -> UNKNOWN with dxgi_adapter_match note. LUID match remains unproven/not available via public RHI 5.8 API; recorded as gap, not claimed as proof.",
+      "status": "source_fixed_and_implemented_not_compiled_run"
+    },
+    {
+      "metric": "texture_streaming_mb / texture_nonstreaming_mb / gpu_dedicated_mb",
+      "api": "RHIGetTextureMemoryStats(FTextureMemoryStats)",
+      "where_checked": "Engine/Source/Runtime/RHI/Public/RHIStats.h FTextureMemoryStats",
+      "unit_conversion": "bytes / (1024*1024) -> MiB",
+      "scope": "allocated/resident-ish texture memory and hardware dedicated video memory; NOT total process VRAM usage and NOT DXGI dynamic budget; never double-counted with DXGI usage",
+      "thread": "game thread; throttled <=250 ms; nullrhi/zero -> invalid UNKNOWN",
+      "lag_frame_identity": "cache age_ms exposed; snapshot uses only as raw provider table (not mapped to physical caps)",
+      "validity": "hardware stats valid OR allocated>0; otherwise UNKNOWN",
+      "status": "source_implemented_not_compiled_run"
+    },
+    {
+      "metric": "cpu_workers_ms, io_ms, grains, grain_cap, vfx_active, vfx_cap, bodies, body_cap, queue_age_ms, backlog, ram_budget_mb",
+      "api": "no real provider in this gate",
+      "unit_conversion": "not applicable",
+      "scope": "UNKNOWN by design; not zero, not synthetic; fixtures inject SYNTHETIC only in tests with explicit source label",
+      "thread": "n/a",
+      "lag_frame_identity": "n/a",
+      "validity": "unknown/invalid",
+      "status": "UNKNOWN_PROVIDER_ABSENT"
+    }
+  ],
+  "lifecycle_and_bounds_audit": {
+    "world_scope": "UTickableWorldSubsystem per world; Tick only for EWorldType::Game/PIE/GamePreview; editor/helper worlds ignored -> PIE multi-world isolation per subsystem instance",
+    "startup_shutdown": "Runtime/Provider owned per subsystem; Initialize creates, Deinitialize deletes; destructor defensive cleanup; no global mutable state in plugin",
+    "bounded_rings": {
+      "raw": 256,
+      "recommendations": 128,
+      "overhead": 256,
+      "timing": 8192,
+      "core_window": 2048,
+      "core_events": 2048
+    },
+    "taskgraph_thread_lifetime": "provider/runtime are game-thread only; no lingering async worker captures; no worker threads spawned by SAR plugin",
+    "logging": "no per-frame UE_LOG in Tick; only init/deinit/report/one line per trace-parity item in automation",
+    "allocations": "bounded per-sample std::string metadata copies exist in source (fixed small count, no unbounded growth); no per-frame heap growth; exact overhead/allocation cost NOT measured because UE build/run blocked. Future measurement threshold proposal: p95 shadow overhead <=0.2 ms CPU/frame and bounded allocations (proposed before real measurements).",
+    "provider_fallback": "structured UNKNOWN + reason strings in provider table; controller receives UNKNOWN Metric and holds (no quality upgrade on missing/stale); fail-closed timing-only if provider returns unavailable"
+  },
+  "changes_made_after_audit_in_sar_source": [
+    "SARTelemetryProvider: FPlatformMemory::GetStats throttled <=2 Hz with cached age; snapshot maps RAM only when fresh <=2s (file mtime 02:27; compiled into DLL 02:32)",
+    "SARTelemetryProvider: DXGI adapter must uniquely match RHI public GpuInfo metadata; mismatch/ambiguous marks DXGI VRAM UNKNOWN and records dxgi_adapter_match note (compiled into DLL 02:32)",
+    "Report JSON includes dxgi_adapter_matched/dxgi_adapter_match fields",
+    "Build 02:32:36 succeeded; NullRHI automation 02:33:55 loaded the DLL and ProviderHonestyNullRhiOrReal passed (frame wall + throttled RAM valid in NullRHI subset; GPU/DXGI/game/render/RHI UNKNOWN as expected under NullRHI). Real D3D12/RHI provider behavior still not run (foreign Game UnrealEditor-Cmd PID 16540 active; no foreign process stopped)."
+  ],
+  "not_verified": [
+    "SHADOW_RHI_VERIFIED=false / TELEMETRY_VERIFIED=false for real RHI providers",
+    "No real UE D3D12 samples, no measured overhead, no off/on RHI runs",
+    "No LUID match against actual RHI D3D12 adapter (public RHI 5.8 GpuInfo lacks LUID); unique metadata match is conservative fallback only; real RHI match behavior unverified",
+    "No PresentMon/engine trace independent frame interval verification performed",
+    "NullRHI verified only logic/provider-honesty subset (frame wall + RAM valid; GPU/DXGI/thread metrics UNKNOWN)"
+  ]
+}

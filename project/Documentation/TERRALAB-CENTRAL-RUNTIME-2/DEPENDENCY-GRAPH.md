@@ -1,0 +1,1 @@
+Pinned source → C1 leased read → B1/D1 admission and E1 worker → D2 verified close → review → crash replay → recipe genesis → player mutation and cold restore → second recipe. F/PROV, material consistency, baseline and diagnostic performance may run independently.

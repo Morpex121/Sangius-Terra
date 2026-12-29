@@ -1,0 +1,313 @@
+{
+  "schema": "wgs.integration-ready.manifest/1",
+  "gate": "WGS-INTEGRATION-READY-1",
+  "status": "WGS_INTEGRATION_CANDIDATE_READY",
+  "verdict": "WGS_INTEGRATION_CANDIDATE_READY",
+  "verdict_scope": "offline TEST_ONLY reference integration candidate and handoff package only; not UE/native/production/runtime acceptance",
+  "target_verdict": "WGS_INTEGRATION_CANDIDATE_READY",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+  "branch": "terralab/wgs-genesis-foundation-1",
+  "base_sha": "d02a3e765dfc6d430784c1e38312b3462449d212",
+  "candidate_sha": "291facc1114f463fe9d6da2d4b8df66a365d7711",
+  "handoff_package_commit": "c14b096121d7554c6918f5662550beaacd46caa5",
+  "game_master_baseline": "9058f15d63cf09731f010c7a13bc63494ad06069",
+  "gate_commits": {
+    "Gate A freeze": "8ec7cdae7f33240db4382c3f4879e8dadbc3f77c",
+    "Gate C interfaces": "36b959e557f28139ec9fd816f9f39df19c263b80",
+    "Gate B orchestration": "17262a680fb8484010a7052c7252c721f1e5318a",
+    "Gate D scenario/smoke": "291facc1114f463fe9d6da2d4b8df66a365d7711"
+  },
+  "versions": {
+    "candidate_schema": "wgs.integration-candidate/1",
+    "candidate_version": "1.0",
+    "stage_receipt_schema": "wgs.integration-stage-receipt/1",
+    "gate_a_generator_version": "wgs-ref-1.0.0",
+    "recipe_schema": "wgs.recipe/1",
+    "ruleset_version": "wgs.rules/1",
+    "plan_schema": "wgs.plan/1",
+    "projection_schema": "wgs.terralab.projection/1",
+    "exclusions_manifest_schema": "wgs.exclusions.manifest/1",
+    "exclusions_manifest_status": "CANDIDATE_NOT_RATIFIED",
+    "smoke_schema": "wgs.integration-ready.smoke/1"
+  },
+  "scope_v1": {
+    "mode": "offline_reference_TEST_ONLY_candidate",
+    "included": [
+      "Gate A frozen reference planner/validator/canonical/3 recipes/goldens/exclusions candidate (no core change)",
+      "Gate C narrow owner adapters in tools/wgs/wgs_ref/integration_contracts.py (Blocked* fail-closed, TestOnly* in-memory doubles)",
+      "Gate B offline stage orchestration in tools/wgs/wgs_ref/integration_candidate.py (transaction id, precheck, refusals, compensation)",
+      "Gate D minimal Codex offline scenario test, executable smoke, handoff docs/manifest/consistency test and evidence logs",
+      "Scope-prefix allowlist updates in 8 own tools/wgs scope checkers for Game/docs/WGS-INTEGRATION-READY-1/"
+    ],
+    "excluded": [
+      "production generation / automatic world mutation / automatic actuator",
+      "UE C++/Content/Config/Saved/cook/RHI/editor/Monolith/UBT/build/run",
+      "real WMS/SPF/ARS/SAR/Terrain runtime calls or durable WMS store implementation",
+      "material authority ratification; water shape/occupancy/temperature/material/energy contract implementation",
+      "exclusion manifest ratification; SAR schema/actuator runtime; LOD/Assets/Playable integration",
+      "native parity or UE integration PASS; cross-platform bitwise determinism claim",
+      "master merge/push; foreign worktree edits; old golden/catalog/old evidence rewrites"
+    ],
+    "files_changed_policy": "only tools/wgs/** and Game/docs/WGS-INTEGRATION-READY-1/**"
+  },
+  "authority": {
+    "wms": "external WMS owner is authoritative for existing region state, edits, tombstones, revision, commit/receipt; WGS never replaces WMS and implements no durable store",
+    "wms_contract_ratified": false,
+    "test_only_wms_double": "in-memory WorldMemoryStore adapter marked test_only=True/durable=False; not WMS API",
+    "material_authority": "WGS_CATALOG_AUTHORITY_RESOLVED=NOT RESOLVED",
+    "spf": "external material owner; receipt evidence is not authority; runtime_grant must be false",
+    "ars": "external representation owner; recipe/revision not ratified",
+    "sar": "external owner; advisory offer only; actuator_grant=NONE_IN_THIS_GATE",
+    "terrain_water": "external Terrain/Water owner; placement/collision only; water shape contract blocked",
+    "post_commit_history": "Terrain/AM/SPF owners; generator does not own later physical history"
+  },
+  "dependencies": [
+    {
+      "area": "WGS baseline/reference",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "branch": "terralab/wgs-genesis-foundation-1",
+      "commit": "d02a3e765dfc6d430784c1e38312b3462449d212",
+      "owner": "WGS owner / project owner",
+      "status": "LOCAL_ONLY reference/offline candidate; external contracts not ratified"
+    },
+    {
+      "area": "WMS current branch/integration handoff",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WMS-01C-R2",
+      "branch": "terralab/wms-01c-r2",
+      "commit": "1d486f9bef291f604d771031d4f9db853019d97a",
+      "owner": "WMS owner + project owner",
+      "status": "WMS_01B accepted R2 89026028328ef287a6b189b829c6162c6d2096b6; WMS_01C_R3 blocked/open B1/C1/D1/D2/E1/F/PROV-1; wms_contract_ratified=false"
+    },
+    {
+      "area": "SPF current HEAD",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework",
+      "branch": "master",
+      "commit": "d737d47a310926d629fcc4bb116c65addcd1e052",
+      "owner": "SPF + Game catalog + project authority owner",
+      "status": "current HEAD not authoritative; materials normalized 4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69; schema e2fed2fa; historical pin 433341086bc3736dafd903958c085bda9a60a774 UNKNOWN_MISSING_AT_COMMIT; WGS_CATALOG_AUTHORITY_RESOLVED=NOT RESOLVED"
+    },
+    {
+      "area": "AM/TerraLab thermal",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Playable",
+      "branch": "terralab/playable-experience-1",
+      "commit": "69e0c0db90f8b479e194ecb817c573f57bc002a4",
+      "owner": "AM/thermal owner + Playable owner",
+      "status": "AM thermal anomalies/energy contract open; no WGS integration"
+    },
+    {
+      "area": "Terrain/Water native owner",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "branch": "terralab/wgs-genesis-foundation-1 (based on master 9058f15d)",
+      "commit": "0bd059c0fa53e45b94a4e77b71f8a6c951511254",
+      "owner": "Terrain/Water + AM/SPF + project owner",
+      "status": "water shape contract NOT RATIFIED; FVolume AABB-only; MakeLakeVolume 293.15 K vs fixture 283 K; no material id/enthalpy"
+    },
+    {
+      "area": "SAR current",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "branch": "main",
+      "commit": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "owner": "SAR owner + project owner",
+      "status": "SAR_SCHEMA_MATCH=false; runtime integration false; actuator_grant=NONE_IN_THIS_GATE; independent audit pending"
+    },
+    {
+      "area": "ARS current branch",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-ARS-02",
+      "branch": "terralab/ars-02-geometry-instancing-lod",
+      "commit": "7b42032cbf71fe0001b9a0b199b29384c4f2bb02",
+      "owner": "ARS owner",
+      "status": "ARS_02_PARTIAL_LEASE_BLOCKED; source-only; NATIVE_BUILD/NATIVE_TESTS/RUNTIME/LOD/D3D12 NOT_RUN"
+    },
+    {
+      "area": "ARS-01 native runtime evidence",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-ARS-Native",
+      "branch": "terralab/ars-01-native",
+      "commit": "b4a310523c372507e0b9da545ebf70b6881b49a0",
+      "owner": "ARS owner",
+      "status": "partial scoped runtime evidence; full matrix/cook/game NOT_RUN; OWNER_ACCEPTANCE=PENDING"
+    },
+    {
+      "area": "LOD/SIM-LOAD",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "branch": "terralab/wgs-genesis-foundation-1",
+      "commit": "0bd059c0fa53e45b94a4e77b71f8a6c951511254",
+      "owner": "LOD/SIM-LOAD owners",
+      "status": "WGS_LOD_INTEGRATION=NOT RUN; no WGS LOD classification contract"
+    },
+    {
+      "area": "Assets/visual",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Tree1B",
+      "branch": "terralab/visual-quality-rd-3",
+      "commit": "2b099ffb5a68152527c505586ec9d08e5da9c2fc",
+      "owner": "Assets/Asset Library owner",
+      "status": "WGS_ASSET_LIBRARY_INTEGRATION=NOT RUN; placeholder:lab_platform unresolved"
+    },
+    {
+      "area": "Playable/TerraLab game integration",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Playable",
+      "branch": "terralab/playable-experience-1",
+      "commit": "69e0c0db90f8b479e194ecb817c573f57bc002a4",
+      "owner": "Playable owner + project owner",
+      "status": "runtime integration NOT_VERIFIED; OWNER_ACCEPTANCE=PENDING; WORLD_PERSISTENCE=PARTIAL"
+    },
+    {
+      "area": "Game master baseline",
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game",
+      "branch": "master",
+      "commit": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "owner": "project owner",
+      "status": "unmodified master baseline; no merge/push"
+    }
+  ],
+  "build_test_commands": {
+    "offline_reference_tests": "python -m unittest discover -s tools/wgs/tests -p test_*.py -v",
+    "offline_expected": "64 tests OK, exit 0",
+    "check_world": "python Game/docs/data/world/check_world.py",
+    "check_world_expected": "PASS, exit 0",
+    "scenario": "python -m unittest tools/wgs/tests/test_integration_scenario.py -v",
+    "smoke": "python tools/wgs/integration_candidate_smoke.py",
+    "heavy_native": "NOT RUN in this gate; any UE build/UBT/editor/Monolith/RHI requires explicit OWNER_SLOT_GRANTED; see Game/docs/WGS-INTEGRATION-READINESS-1/ACCEPTANCE-MATRIX.md"
+  },
+  "evidence_paths": [
+    "tools/wgs/evidence/integration_ready_gate_a_freeze.json",
+    "tools/wgs/evidence/integration_ready_gate_a_baseline_tests_49.log",
+    "tools/wgs/evidence/integration_ready_gate_c_contracts.json",
+    "tools/wgs/evidence/integration_ready_gate_c_contracts.log",
+    "tools/wgs/evidence/integration_ready_gate_b_transactions.json",
+    "tools/wgs/evidence/integration_ready_gate_b_transactions.log",
+    "tools/wgs/evidence/integration_ready_gate_d_scenario.json",
+    "tools/wgs/evidence/integration_ready_gate_d_scenario.log",
+    "tools/wgs/evidence/integration_ready_gate_d_smoke.log",
+    "tools/wgs/evidence/integration_ready_reference_tests_64.log",
+    "tools/wgs/evidence/integration_ready_check_world.log",
+    "tools/wgs/evidence/integration_ready_manifest_check.json",
+    "tools/wgs/evidence/integration_ready_scope.json",
+    "tools/wgs/evidence/integration_ready_protected_hashes.json",
+    "tools/wgs/evidence/integration_ready_independent_review.json",
+    "tools/wgs/evidence/integration_ready_post_review_tests_64.log"
+  ],
+  "known_blockers": [
+    {"id": "B-MAT-AUTH", "owner": "Project + Game catalog + SPF authority owner", "status": "OPEN: WGS_CATALOG_AUTHORITY_RESOLVED=NOT RESOLVED; 5 ambiguous/12 unitless units unresolved"},
+    {"id": "B-WMS-CONTRACT", "owner": "WMS owner + project owner", "status": "OPEN: wms_contract_ratified=false; WMS open B1/C1/D1/D2/E1/F/PROV-1"},
+    {"id": "B-WATER-SHAPE", "owner": "Terrain/Water + AM/SPF + project owner", "status": "OPEN: BLOCKED_SHAPE_CONTRACT; FVolume AABB-only; no occupancy/material id/enthalpy; 293.15 vs 283 K"},
+    {"id": "B-AM-THERMAL", "owner": "AM/thermal owner", "status": "OPEN: thermal anomalies; no approved shape/temp/energy contract"},
+    {"id": "B-EXCLUSIONS", "owner": "Author/level + project owner", "status": "OPEN: wgs.exclusions.manifest/1 CANDIDATE_NOT_RATIFIED"},
+    {"id": "B-SAR-RUNTIME", "owner": "SAR owner + project owner", "status": "OPEN: SAR_SCHEMA_MATCH=false; runtime/actuator not authorized"},
+    {"id": "B-LOD-ASSETS-PLAYABLE", "owner": "LOD/Assets/Playable/ARS owners", "status": "OPEN: no WGS LOD/Asset/Playable runtime integration; placeholder unresolved"},
+    {"id": "B-OWNER-SLOT", "owner": "Project owner", "status": "OPEN: no OWNER_SLOT_GRANTED for new native build/run; native PASS only ea071e20"}
+  ],
+  "feature_flags": {
+    "production_generation_enabled": false,
+    "automatic_world_mutation": false,
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "master_merge": false,
+    "WGS_CATALOG_AUTHORITY_RESOLVED": "NOT RESOLVED",
+    "wms_contract_ratified": false,
+    "SAR_SCHEMA_MATCH": false,
+    "production_authorized": false,
+    "physical_apply_allowed": false,
+    "runtime_called": false,
+    "durable_store_implemented": false,
+    "test_only": true,
+    "ue_integration_pass": false
+  },
+  "golden_pins": {
+    "mixed_plan_canonical_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+    "mixed_projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+    "water_plan_canonical_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+    "water_projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+    "metal_plan_canonical_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+    "metal_projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+    "game_catalog_sha256": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1"
+  },
+  "integration_order": [
+    "0. Consume offline handoff on clean branch/commit; run 64 Python tests, check_world.py, smoke; verify manifest/flags/evidence.",
+    "1. Owner ratifies WMS runtime contract + WGS provider/namespace/receipt binding and resolves WMS open blockers; implement real WMS adapter separately.",
+    "2. Owner resolves material authority/unit schema and SPF adapter contract; resolves ARS representation recipe/revision and SAR schema/runtime (advisory only).",
+    "3. Owner ratifies water shape/occupancy/temperature/material/energy contract and AM thermal; exclusion manifest ratification.",
+    "4. With explicit OWNER_SLOT_GRANTED: dry Copper object slice, then water exact-disc slice (3 sandbox tests), then real WMS persistence/receipt tests.",
+    "5. All-feature mixed_lab integration after 2-4; then D3D12/RHI/Playable/visual/save evidence and owner acceptance (per ACCEPTANCE-MATRIX/MERGE-PLAN)."
+  ],
+  "rollback": {
+    "candidate_revert": "revert Gate A/C/B/D/handoff commits; only own tools/wgs/** and Game/docs/WGS-INTEGRATION-READY-1/** touched; no production/runtime/save state changed by v1 offline candidate",
+    "golden_and_old_evidence": "immutable; never rewrite to make a gate pass",
+    "real_integration_failure": "follow MERGE-PLAN.md stop conditions/documented compensation; no destructive live-matter rollback; no master merge/push"
+  },
+  "file_map": {
+    "Game/docs/WGS-INTEGRATION-READY-1/GATE-A-FREEZE.md": "Gate A frozen contract/criteria/oracles",
+    "Game/docs/WGS-INTEGRATION-READY-1/GATE-C-INTERFACES.md": "Gate C narrow owner interfaces/blockers",
+    "Game/docs/WGS-INTEGRATION-READY-1/GATE-B-TRANSACTION.md": "Gate B stage owners/transaction/refusal/compensation",
+    "Game/docs/WGS-INTEGRATION-READY-1/GATE-D-SCENARIO.md": "Gate D minimal Codex scenario/smoke",
+    "Game/docs/WGS-INTEGRATION-READY-1/INTEGRATION_HANDOFF.md": "single handoff entry point",
+    "Game/docs/WGS-INTEGRATION-READY-1/REPORT.md": "final report/verdict/evidence/blockers/review",
+    "Game/docs/WGS-INTEGRATION-READY-1/wgs-integration-ready-manifest.json": "machine-readable handoff manifest",
+    "tools/wgs/wgs_ref/integration_contracts.py": "Gate C adapters/owners/interfaces (offline TEST_ONLY)",
+    "tools/wgs/wgs_ref/integration_candidate.py": "Gate B/D orchestrator (offline only)",
+    "tools/wgs/integration_candidate_smoke.py": "Gate D executable smoke",
+    "tools/wgs/tests/_integration_helpers.py": "shared offline test fixtures over pinned goldens",
+    "tools/wgs/tests/test_integration_contracts.py": "Gate C tests",
+    "tools/wgs/tests/test_integration_candidate.py": "Gate B tests",
+    "tools/wgs/tests/test_integration_scenario.py": "Gate D scenario test",
+    "tools/wgs/tests/test_integration_handoff.py": "handoff consistency/scope test"
+  },
+  "minimal_api_example": "See INTEGRATION_HANDOFF.md section 5 (TEST_ONLY TestOnly* adapters + run_candidate_materialization; all flags false/NONE_IN_THIS_GATE).",
+  "integration_smoke_test": {
+    "command": "python tools/wgs/integration_candidate_smoke.py",
+    "expected_exit_code": 0,
+    "expected_status": "COMMITTED_TEST_ONLY",
+    "expected_repeat_status": "NOOP_EXACT_REPEAT_NO_MUTATION",
+    "expected_flags": "test_only=true; runtime_called=false; production_authorized=false; physical_apply_allowed=false; durable_store_implemented=false; actuator_grant=NONE_IN_THIS_GATE"
+  },
+  "review": {
+    "status": "READ_ONLY_REVIEW_ACCEPTED_WITH_NOTES",
+    "verdict": "READ_ONLY_REVIEW_ACCEPTED_WITH_NOTES",
+    "reviewed_sha": "c14b096121d7554c6918f5662550beaacd46caa5",
+    "reviewer": "fresh read-only subagent session ses_d77c7cd00ffe1gFp2VftNO0DoO",
+    "evidence": "tools/wgs/evidence/integration_ready_independent_review.json",
+    "blocking_findings": 0,
+    "tests_run_by_reviewer": {
+      "python_tests": "64 tests OK, exit 0 (37.973 s)",
+      "check_world": "PASS, exit 0",
+      "smoke": "exit 0, COMMITTED_TEST_ONLY, repeat NOOP_EXACT_REPEAT_NO_MUTATION"
+    },
+    "findings": [
+      {
+        "severity": "low",
+        "location": "tools/wgs/wgs_ref/integration_candidate.py:219-220",
+        "issue": "fallback branch uses undefined _receipt; only reachable if future injected terrain adapter lacks commit_transaction; built-in interface requires it, current flows/tests do not hit it",
+        "blocking": false
+      },
+      {
+        "severity": "low",
+        "location": "Game/docs/WGS-INTEGRATION-READY-1/GATE-D-SCENARIO.md:36-39",
+        "issue": "wording says executable smoke exercises full scenario; smoke covers metal_lab create + exact-repeat no-op, scenario test covers edit/delete/unavailable/water cases",
+        "blocking": false
+      },
+      {
+        "severity": "low",
+        "location": "tools/wgs/wgs_ref/integration_candidate.py:104-108",
+        "issue": "BLOCKED_VALIDATION_PREPARATION reports test_only=False even with TestOnly adapters; safe under-claim/inconsistent report field",
+        "blocking": false
+      },
+      {
+        "severity": "info",
+        "location": "wgs-integration-ready-manifest.json",
+        "issue": "review fields were pending pre-review and are populated by this verdict-recording commit",
+        "blocking": false
+      },
+      {
+        "severity": "info",
+        "location": "tools/wgs/evidence/integration_ready_scope.json",
+        "issue": "captured pre-commit with 9 paths under untracked; all_paths matches base->HEAD diff and handoff test re-verifies scope live",
+        "blocking": false
+      },
+      {
+        "severity": "info",
+        "location": "tools/wgs/wgs_ref/integration_contracts.py:268-275",
+        "issue": "TEST_ONLY SPF double checks unit strings/upstream resolve_result but not receipt checksums; acceptable for TEST_ONLY, not an authority boundary",
+        "blocking": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "estimates": {
+    "d11_journal_event_bytes": "~128-256",
+    "d1_dto_per_object_bytes": "~128-256",
+    "d2_transaction_state_per_object_bytes": "~96 + proposal transfer ~96",
+    "d3_ledger_entry_bytes": "~80-120 per flow entry",
+    "d4_clock_event_bytes": "~80 per event",
+    "d5_field_sample_bytes": "~128 per field descriptor",
+    "d7_water_region_bytes": "~160 + species map",
+    "gpu_buffer_ownership": "ARS/Water/EM GPU adapters must have explicit ownership, barriers, readback policy and overflow refusal; not implemented",
+    "gpu_reserved_for_ue_estimate_mb": ">=2048 recommended reserve; actual UE usage MEASURED_NOT_RUN",
+    "gpu_shared_budget_mb": 6144,
+    "sample_harness_peak_rss_mb": "<100 (Python CPU reference, 16 scenarios, 16 mutations)"
+  },
+  "schema": "cross-system-coupling-native-1.memory-budget.v1",
+  "status": "ESTIMATE_ONLY_GPU_AND_UE_NOT_MEASURED",
+  "target_hardware": {
+    "CPU": "Intel Core i5 10th gen",
+    "GPU": "NVIDIA RTX 3060 Laptop 6 GB shared with UE",
+    "RAM": "32 GB",
+    "note": "bytes/work estimates only; no timings, no FPS promise"
+  }
+}

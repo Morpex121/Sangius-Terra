@@ -1,0 +1,139 @@
+{
+ "E1_hybrid_interface": {
+  "id": "E1_hybrid_interface",
+  "status": "PASS",
+  "measured": {
+   "static": {
+    "energy_hybrid": 0.00012499999999999827,
+    "energy_analytic": 0.00012500000000000003,
+    "total_mass": 0.30000000000000004,
+    "mass_exact": 0.3,
+    "interface_mass": 0.0075,
+    "interface_u_hybrid": 5e-06,
+    "interface_u_fine_oracle": 4.999999999999992e-06,
+    "force_uniform_rel_err": null
+   },
+   "unload_reload": {
+    "residual_norm_after_unload": 0.0,
+    "reload_energy_rel_diff": 0.0,
+    "stiffness_equals": 0.0
+   },
+   "wave": {
+    "hybrid": {
+     "N": 46,
+     "dof": 46,
+     "dt": 5.773502691896258e-07,
+     "steps": 226,
+     "T_fraction": 0.9840530811750205,
+     "R_fraction": 0.015952132364149985,
+     "energy_drift_rel": 5.213539170547729e-06,
+     "momentum_abs_change": 2.879234394306818e-17
+    },
+    "fine_pd_oracle": {
+     "N": 61,
+     "dof": 61,
+     "dt": 5.773502691896258e-07,
+     "steps": 226,
+     "T_fraction": 0.9979453567916017,
+     "R_fraction": 0.0020570311132731126,
+     "energy_drift_rel": 2.387904874816933e-06,
+     "momentum_abs_change": 6.527854225593134e-16
+    },
+    "T_diff_abs": 0.013892275616581129,
+    "hybrid_wall_ms": {
+     "p50": 6.0304999351501465,
+     "p95": 6.299009965732694,
+     "repeat": 7,
+     "fine_wall_ms": 2.7691000141203403
+    },
+    "cost_phys_per_wall": 0.021636872935909702
+   },
+   "H_over_2_m": 0.04,
+   "h_p_m": 0.02,
+   "node_count_check": 46,
+   "mass_per_length": 0.25
+  },
+  "tolerance": {
+   "mass_rel": 1e-12,
+   "static_energy_rel": 1e-09,
+   "interface_u_rel": 1e-06,
+   "energy_drift": 0.0001,
+   "momentum_change": 1e-09,
+   "T_diff": 0.05,
+   "R": 0.05
+  },
+  "oracle": "shared interface node mass=0.5*rho*A*h_f+0.5*rho*A*h_p; two-way internal force; fine-only oracle",
+  "params": {},
+  "evidence": ""
+ },
+ "E2_crack_through_interface": {
+  "id": "E2_crack_through_interface",
+  "status": "BLOCKED",
+  "measured": {
+   "gap": "Hybrid prototype is 1D linear elastic FEM + 1D elastic PD bond chain without damage/failure on the FEM side; a crack crossing the FEM/PD interface needs a 2D hybrid with damage-enabled continuum FEM and was not implemented. No claim made."
+  },
+  "tolerance": {},
+  "oracle": "requires 2D hybrid damage interface (planned next step)",
+  "params": {},
+  "evidence": ""
+ },
+ "E3_adaptation": {
+  "id": "E3_adaptation",
+  "status": "PASS",
+  "measured": {
+   "fracture_fine": {
+    "load_N": 650.0,
+    "member_id": "E0037",
+    "position_m": 1.875,
+    "dof": 64
+   },
+   "fracture_adaptive": {
+    "load_N": 650.0,
+    "member_id": "E0037",
+    "position_m": 1.875,
+    "dof": 22,
+    "refines": 1
+   },
+   "dof_ratio": 0.34375,
+   "no_healing_invariants": true,
+   "cycles_50": {
+    "max_diffs": {
+     "mass": 0.0,
+     "com": 2.220446049250313e-16,
+     "p": 9.930136612989092e-16,
+     "L": 8.881784197001252e-16,
+     "H": 2.481076858973417e-16,
+     "damage": 0.0
+    },
+    "damage_monotone": true,
+    "wall_ms_total": 32.31399995274842,
+    "wall_ms_per_cycle": 0.6462799990549684
+   },
+   "note": "crack-crossing interface blocked; ADAPT-G provides scalar chain adaptation baseline"
+  },
+  "tolerance": {
+   "load_rel": 0.02,
+   "position_tol_m": 0.05,
+   "invariants_rel": 1e-12,
+   "enthalpy_rel": 1e-10,
+   "damage_monotone": true
+  },
+  "oracle": "ADAPT-G coarse/fine with auto-refine at residual strength, no strength healing; 50 cycles",
+  "params": {},
+  "evidence": ""
+ },
+ "E4_double_count_oracle": {
+  "id": "E4_double_count_oracle",
+  "status": "PASS",
+  "measured": {
+   "mass_oracle": "total mass = sum half-element/half-cell masses = rho*A*L exactly; interface node counted once as 0.5*rho*A*h_f + 0.5*rho*A*h_p",
+   "mutation_M7_expected": "doubling interface mass must be caught by mass oracle (test in tests/test_rd2.py)"
+  },
+  "tolerance": {
+   "mass_rel": 1e-12
+  },
+  "oracle": "mass/energy ledger excludes double counting",
+  "params": {},
+  "evidence": ""
+ }
+}

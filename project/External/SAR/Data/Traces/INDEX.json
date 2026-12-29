@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "kind": "SYNTHETIC_MODEL_TRACES",
+  "note": "Not real UE/runtime measurements. Fixed inputs for deterministic replay and oracle checks. Row t_ms advances by frame_ms so baseline model time and SAR snapshot time share one time base.",
+  "traces": [
+    {
+      "file": "Data/Traces/trace_a_cpu_only.csv",
+      "scenario": "A",
+      "rows": 223,
+      "description": "CPU-only overload (cpu_game p95 ~20 ms > 8 ms soft), GPU/render headroom; no physical pressure",
+      "assumptions": "synthetic fixed per-frame scopes; CPU actuator immediate mock; physical caps read-only"
+    },
+    {
+      "file": "Data/Traces/trace_b_gpu_only.csv",
+      "scenario": "B",
+      "rows": 223,
+      "description": "GPU-only overload (gpu p95 ~20 ms > 12 ms soft), CPU headroom; physical caps must stay unchanged",
+      "assumptions": "synthetic; GPU decorative actuator immediate mock; no physical identity/cap change"
+    },
+    {
+      "file": "Data/Traces/trace_c_vram_shrink.csv",
+      "scenario": "C",
+      "rows": 970,
+      "description": "VRAM usage 5550 MB constant; DXGI-like budget shrinks 6144 -> 5200 -> 4700 MB; mock VRAM actuator has 400 ms pending release",
+      "assumptions": "trace vram_mb stays high on purpose to prove applied-release credit only; real adapter reconciles actual usage; pending release not credited before APPLIED"
+    },
+    {
+      "file": "Data/Traces/trace_d_vfx_full.csv",
+      "scenario": "D",
+      "rows": 728,
+      "description": "VFX pool full (3000/3000) at normal 16.5 ms frame time; no VFX actuator registered -> explicit unresolved, physical caps untouched",
+      "assumptions": "synthetic; baseline legacy model will escalate L0-L3 because VFX full was a trigger; SAR isolates VFX admission"
+    },
+    {
+      "file": "Data/Traces/trace_f_bursty_noise.csv",
+      "scenario": "F",
+      "rows": 1905,
+      "description": "Bursty CPU overload 10 s, 8 s noise straddling threshold, 20 s calm recovery; compare transitions/oscillation vs legacy baseline",
+      "assumptions": "synthetic; near-threshold noise alternates 34/16 ms frames and cpu 9.2/6.0 ms"
+    },
+    {
+      "file": "Data/Traces/trace_g_calm_upgrade_stale.csv",
+      "scenario": "G",
+      "rows": 3017,
+      "description": "8 s GPU overload downgrade, 6 s calm, 4 s stale telemetry (age 2500 ms) where no upgrade is allowed, then 37 s fresh calm recovery; gradual upgrades to user ceiling gpu_decor_max=4",
+      "assumptions": "synthetic; stale telemetry holds and restarts calm dwell; upgrades require headroom, reserve and fresh telemetry"
+    },
+    {
+      "file": "Data/Traces/trace_h_invalid_late.csv",
+      "scenario": "H",
+      "rows": 502,
+      "description": "GPU telemetry late/missing, NaN/Inf/negative/absurd units, reordered timestamp, duplicate sequence, frame-capped idle segment: no invalid decisions",
+      "assumptions": "synthetic malformed telemetry; parser marks invalid metrics, controller holds on unknown/stale/reordered"
+    },
+    {
+      "file": "Data/Traces/trace_k_replay_long.csv",
+      "scenario": "K",
+      "rows": 5221,
+      "description": "100 s fixed mixed trace (>2048 samples) for deterministic replay and bounded-memory check",
+      "assumptions": "synthetic repeating phases; same input must produce identical decision/state hashes across runs"
+    }
+  ],
+  "scenarios": {
+    "A": "CPU-only overload -> CPU action, GPU/physical untouched",
+    "B": "GPU-only overload -> visual action, physical caps unchanged",
+    "C": "VRAM budget shrinking -> explicit pending releases, no double credit",
+    "D": "VFX pool full normal frame -> VFX admission/unresolved only",
+    "E": "Required physical support conflict -> protected old support, reject new (CLI scenario-e)",
+    "F": "Bursty load/noise near threshold -> baseline vs SAR oscillation/recovery",
+    "G": "Calm headroom -> gradual upgrade, reserve/user ceiling, no upgrades on stale telemetry",
+    "H": "Invalid/late/missing telemetry, frame cap/idle -> no invalid decisions",
+    "I": "Queue flood/urgent/long/cancel/stale/deps/impossible -> explicit (CLI scenario-i)",
+    "J": "Multiple actuators/pending/failed/repeated id/conflicting owners -> no double action (CLI scenario-j)",
+    "K": "Fixed trace replay, deterministic order, bounded ring/overflow",
+    "L": "Overhead scaling 10/100/1000/10000 -> benchmark (CLI benchmark)"
+  }
+}

@@ -1,0 +1,40 @@
+cmd: C:\Python314\python.exe -B test_rlc.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests
+exit: 1
+seconds: 16.2
+---
+FFF...
+======================================================================
+FAIL: test_allowlisted_cli_mcp_and_cli_rlc_subprocess (__main__.RlcDynamicsTests.test_allowlisted_cli_mcp_and_cli_rlc_subprocess)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_rlc.py", line 241, in test_allowlisted_cli_mcp_and_cli_rlc_subprocess
+    self.assertTrue(res["passed"], res)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'status': 'OK', 'suite': 'em_rlc_dynamics', 'checks': [{'name': 'SPF-EM-RLC-DYNAMICS-REFERENCE-1 bounded series RC/RL/RLC transients, exact event split, independent work/heat ledger, lossless LC, state/thermal Python (VERIFIED_SCOPED)', 'passed': False, 'status': 'FAIL', 'RLC_REFERENCE': 'FAIL', 'RLC_NATIVE_PARITY': 'VERIFIED_SCOPED', 'RLC_THERMAL_JOURNAL': 'FAIL', 'RLC_NATIVE_TRANSACTION_PARITY': 'NOT_CLAIMED', 'checks': {'A_1_RC_charge_discharge_analytic_time_constants_events': True, 'A_2_RL_step_decay_analytic_and_stiff_exact_no_oscillation': True, 'A_3_RLC_lossless_LC_resonance_phase_energy': True, 'A_4_RLC_under_critical_over_damped_analytic_demag_energy': True, 'A_5_RLC_steady_state_DC_source_polarity_reversal_zero_source': True, 'A_6_energy_ledger_independent_integrals_R0_Q0_passive_discharge_negative_source_work': True, 'A_7_coil_vs_load_heat_separation_and_existing_thermal_staging_once': True, 'A_8_state_journal_replay_conflict_stale_failure_rollback_and_restart': True, 'A_9_exact_event_splits_continuity_and_refused_topology_jumps': True, 'A_10_extreme_valid_ratios_subdivision_convergence_or_invariance': True, 'A_11_invalid_inputs_nonfinite_budgets_overflow_atomic_refusals': True, 'A_13_negative_controls_sign_resistance_energy_integrator_events_replay': True, 'A_14_scope_honest_no_false_claim': True, 'A_16_scope_isolation_baseline_read_only': False, 'A_12_seeded_40_valid_boundary_plus_12_typed_invalid_parity': True, 'A_15_python_benchmark_stages_raw': True}, 'parity': {'case_count': 52, 'valid_cases': 40, 'refusal_cases': 12, 'numeric_checks': 2760, 'mismatch_count': 0, 'max_error_to_tolerance_ratio': 0.0}, 'capability_matrix': {'rc_transient_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'rl_transient_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'series_rlc_transient_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'lossless_R0_LC': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'thermal_journal_state': 'REFERENCE_VERIFIED_SCOPED_PYTHON (existing verified thermal sink; C++ stateless kernel + native thermal test)', 'native_transaction_parity': 'NOT_CLAIMED', 'ngspice_oracle': 'NOT_RUN_NOT_INSTALLED', 'arbitrary_mna_dae_switches_semiconductors_spatial_maxwell': 'NOT_MODELED', 'production_integration': 'NOT_STARTED_OFF'}, 'preserved_statuses': {'PRODUCTION_INTEGRATION': 'NOT_STARTED_OFF', 'PRODUCTION_SPH_STEPPING': 'OFF', 'MIXED_RESOLUTION_SUPPORT': 'MIXED_RESOLUTION_UNSUPPORTED', 'PHYSICAL_CUTTING_LAW': 'NOT_MODELED', 'UE_SPEEDUP': 'NOT_MEASURED', 'ACTUATOR_GRANT': 'NONE_IN_THIS_GATE', 'automatic_actuator': False, 'SAR_SCHEMA_MATCH': False, 'SAR_migration': 'PARTIAL', 'runtime_integration': False, 'GENERAL_MESH_BACKEND': 'EXPERIMENTAL'}}], 'passed': False}
+
+======================================================================
+FAIL: test_evidence_acceptance_benchmark_native_preserved (__main__.RlcDynamicsTests.test_evidence_acceptance_benchmark_native_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_rlc.py", line 178, in test_evidence_acceptance_benchmark_native_preserved
+    self.assertEqual(anc.returncode, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 128 != 0
+
+======================================================================
+FAIL: test_live_suite_parity_and_capability (__main__.RlcDynamicsTests.test_live_suite_parity_and_capability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_rlc.py", line 151, in test_live_suite_parity_and_capability
+    self.assertEqual(live["status"], "VERIFIED", [k for k, v in live["checks"].items() if not v])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAIL' != 'VERIFIED'
+- FAIL
++ VERIFIED
+ : ['A_16_scope_isolation_baseline_read_only']
+
+----------------------------------------------------------------------
+Ran 6 tests in 15.935s
+
+FAILED (failures=3)

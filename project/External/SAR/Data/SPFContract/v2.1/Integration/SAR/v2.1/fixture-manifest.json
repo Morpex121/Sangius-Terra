@@ -1,0 +1,384 @@
+{
+  "schema_version": "2.1",
+  "contract_version": "SPF-SAR-2.1",
+  "note": "All parsed_json fixtures validated by real jsonschema Draft202012Validator; raw_text fixtures validated by the strict RFC-compatible JSON parser before schema. Content hashes are in file_sha256_values and gate evidence.",
+  "fixture_count": 50,
+  "positive_count": 14,
+  "negative_count": 36,
+  "fixtures": [
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/contract_declaration.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Contract declaration v2.1: version 2.1 negotiation, hard caps, protected support and lifecycle policies."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/offer_optional_preload.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid optional preload offer v2.1 with structured locality/epoch/cost vectors."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/offer_mandatory_support.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid mandatory support offer v2.1: mandatory flag matches scope; protected required support."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/offer_unknown_cost.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid offer with explicit UNKNOWN/NOT_MEASURED/NOT_APPLICABLE cost components (null, not zero)."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/offer_safe_integer_boundary.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid offer at maximum safe integer boundary 9007199254740991 (exact roundtrip)."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/decision_accepted_reserved.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid SPF DECISION accepting reservation; no caps/support mutation/actuator."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/decision_truthful_overcommit.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid truthful overcommit DECISION: explicit overcommitted flag with UNRESOLVED outcome after authoritative measured actual > cap."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/ack_applied_pending_reconcile.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid ACK applied pending reconciliation; credits_resource=false."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/reconcile_measured_once.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid authoritative SPF STANDALONE reconciliation with measured release/new/savings."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/reconcile_measured_ue_provider.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid authoritative UE_CHAOS UE_RUNTIME reconciliation (provider/environment correlated)."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/cancel_optional.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid optional cancellation request by offer owner."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/expire_optional.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid optional expiry by trusted SPF expiry authority."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/positive/capacity_shrink_overcommitted.json",
+      "expected_valid": true,
+      "kind": "parsed_json",
+      "purpose": "Valid SAR budget CAPACITY_SHRINK notice with capacity_domain=SAR_BUDGET, physical_caps_modified=false and current_committed including pending reserve."
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_missing_units.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Missing unit in cost component must fail schema.",
+      "expected_error_path_contains": "resource_vector/estimated/0",
+      "expected_keyword_contains": "required"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_unknown_cost_with_number.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "UNKNOWN cost with numeric value must fail (absence != 0).",
+      "expected_error_path_contains": "value",
+      "expected_keyword_contains": ""
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_wrong_cost_status_enum.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Legacy NOT_MEASURED_UE is outside v2.1 cost status enum.",
+      "expected_error_path_contains": "status",
+      "expected_keyword_contains": "enum"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_unsupported_version.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Unsupported contract version must fail schema const and be explicitly rejected.",
+      "expected_error_path_contains": "contract_version",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_locality_mismatch.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "REGION locality without region_id violates locality structure.",
+      "expected_error_path_contains": "region_id",
+      "expected_keyword_contains": ""
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_missing_solver_revision.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Validity epoch must carry full revisions.",
+      "expected_error_path_contains": "validity_epoch",
+      "expected_keyword_contains": "required"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_missing_protected_support.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Protected support declaration required non-empty.",
+      "expected_error_path_contains": "protected_support",
+      "expected_keyword_contains": "minItems"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_soft_target_as_hard_limit.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Soft target cannot be marked hard limit.",
+      "expected_error_path_contains": "is_hard_limit",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_negative_cost_value.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Negative cost value must fail.",
+      "expected_error_path_contains": "value",
+      "expected_keyword_contains": ""
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_extra_field.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "additionalProperties=false must reject unexpected fields.",
+      "expected_error_path_contains": "",
+      "expected_keyword_contains": "additionalProperties"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_authority_physical_sar.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Physical authority must remain SPF; SAR cannot claim it.",
+      "expected_error_path_contains": "physical_authority",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_scope_mandatory_flag_mismatch.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "MANDATORY_SUPPORT scope requires mandatory_support=true.",
+      "expected_error_path_contains": "mandatory_support",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/offer_integer_out_of_safe_range.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Integer beyond 2^53-1 violates explicit safe integer domain.",
+      "expected_error_path_contains": "created_at_ms",
+      "expected_keyword_contains": "maximum"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/decision_releases_protected_support.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Decision cannot release protected support.",
+      "expected_error_path_contains": "protected_support_released",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/decision_automatic_actuator_true.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Decision cannot grant automatic actuator.",
+      "expected_error_path_contains": "automatic_actuator",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/ack_credits_resource.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "ACK cannot credit resource.",
+      "expected_error_path_contains": "credits_resource",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/reconcile_double_credit_allowed.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Reconcile cannot allow double credit.",
+      "expected_error_path_contains": "double_credit_allowed",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/reconcile_unmeasured_release.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Measured release must be measured.",
+      "expected_error_path_contains": "measured_release",
+      "expected_keyword_contains": ""
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/capacity_shrink_forced_deallocation.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Shrink cannot allow forced deallocation.",
+      "expected_error_path_contains": "forced_deallocation_allowed",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/capacity_shrink_new_allocations_allowed.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Overcommitted state forbids new allocations.",
+      "expected_error_path_contains": "new_allocations_allowed_when_overcommitted",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/capacity_shrink_wrong_domain.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "CAPACITY_SHRINK is SAR budget domain only; cannot claim SPF physical cap authority.",
+      "expected_error_path_contains": "capacity_domain",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/capacity_shrink_missing_physical_caps_flag.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "Shrink must explicitly declare physical_caps_modified=false.",
+      "expected_error_path_contains": "",
+      "expected_keyword_contains": "required"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/negative/capacity_shrink_physical_caps_true.json",
+      "expected_valid": false,
+      "kind": "parsed_json",
+      "purpose": "SAR budget notice cannot modify physical caps.",
+      "expected_error_path_contains": "physical_caps_modified",
+      "expected_keyword_contains": "const"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/leading_zero.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "JSON_SYNTAX_ERROR",
+      "purpose": "non-standard leading zero numeric token",
+      "sha256": "f3dba3eac8da7bd8695d9b42000f43f8d13a560952f740694161cc919df9ad94"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/trailing_dot.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "JSON_SYNTAX_ERROR",
+      "purpose": "non-standard trailing decimal point",
+      "sha256": "114cde8a278c578471aa689d97bc0d6b9269be1ce9384dac7d02a7d5698f839f"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/extreme_exponent.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "NONFINITE_NUMBER",
+      "purpose": "overflow to infinity / null prohibited",
+      "sha256": "7d8680bad0f0b3e05ee08679d94e660daf1f0646c78a4a45c15846231350754e"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/nan_literal.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "NONFINITE_NUMBER",
+      "purpose": "NaN literal rejected",
+      "sha256": "f13890dc3ab4a8d15137effba2b6115f310095efd7056cf7b54d7a4f0180197b"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/infinity_literal.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "NONFINITE_NUMBER",
+      "purpose": "Infinity literal rejected",
+      "sha256": "97fa80d4c15c3f831864916d95eb4f6da0083c94105a77835733db780b64efe7"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/duplicate_key_root.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "DUPLICATE_JSON_KEY",
+      "purpose": "duplicate keys at root rejected",
+      "sha256": "a1c0f00a22d9b2cd0d808f7301a6a8df4a6f74be7c563ed70328cb57c8b183fd"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/duplicate_key_nested.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "DUPLICATE_JSON_KEY",
+      "purpose": "duplicate keys nested rejected",
+      "sha256": "385558780bb501ce81d19d8754d396dce7d266954dde1d702159be8f7dd9393a"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/invalid_utf8.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "INVALID_UTF8",
+      "purpose": "invalid UTF-8 raw bytes rejected",
+      "sha256": "6744790bee156119a19d7c6dc0fa7168ae008b53d33e3090d51e4445a5803c6a"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/lone_surrogate.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "LONE_SURROGATE",
+      "purpose": "lone UTF-16 surrogate escape rejected",
+      "sha256": "7c5c8fd9c682d86468661e606e2f53d1f550a1b7e171dcf0b2b90789ae1476d6"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/utf8_bom.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "UTF8_BOM_NOT_ALLOWED",
+      "purpose": "UTF-8 BOM rejected",
+      "sha256": "92ea4d545da080753d0fcbcdf585b66fe4b93a89243d1bbc9d551786e48bc2e4"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/trailing_garbage.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "TRAILING_DATA",
+      "purpose": "trailing data after JSON value rejected",
+      "sha256": "a51f94bd099c28b7bfa61ac0a16f0e14feea06cb5bddac427fa168299e3770b8"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/deep_nesting.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "JSON_DEPTH_EXCEEDED",
+      "purpose": "excessive nesting depth rejected",
+      "sha256": "3ee3c68c9670b4753206ac57c2f7b716df12ef0716944d07fd1cfe479f33d77c"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/integer_out_of_safe_range.json",
+      "expected_valid": false,
+      "kind": "raw_text",
+      "expected_parse_error_code": "INTEGER_OUT_OF_SAFE_RANGE",
+      "purpose": "integer >2^53-1 explicitly rejected (domain documented)",
+      "sha256": "d5e45a34d4927576637b5d19939834ab73be72cc3bbd17c21c01db0632460bfa"
+    },
+    {
+      "path": "Integration/SAR/v2.1/fixtures/raw_invalid/positive_safe_integer.json",
+      "expected_valid": true,
+      "kind": "raw_text",
+      "expected_parse_error_code": "NO_ERROR",
+      "purpose": "positive raw control: valid offer at max safe integer exact roundtrip",
+      "sha256": "27d97bc44bdf878b54cb6b85e7f5b0fffe7d19bed44491128bf8a588b1ba21d3"
+    }
+  ]
+}

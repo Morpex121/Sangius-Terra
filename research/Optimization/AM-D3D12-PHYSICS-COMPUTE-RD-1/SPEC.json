@@ -1,0 +1,66 @@
+{
+  "package": "AM-D3D12-PHYSICS-COMPUTE-RD-1",
+  "schema_version": "amd3d12rd1.spec.v1",
+  "revision": 1,
+  "status": "SPEC_FROZEN_PRE_IMPLEMENTATION",
+  "simulation_units": "SI for scenarios; SPH pinned WaterSphCore uses cm internals and reports explicit conversion",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-D3D12PhysicsCompute",
+  "branch": "terralab/am-d3d12-physics-compute-rd-1",
+  "base_handoff_rd2": "e8ef84948ed616fb569ac187ff0039738356c942",
+  "pins": {
+    "rd1_handoff": "c00b302de2224acecd61588c2a16800b48f67149",
+    "rd2_content": "9a843d2edde6800d163fdd7d35bb4449cd47e5a1",
+    "rd2_handoff": "e8ef84948ed616fb569ac187ff0039738356c942",
+    "unified_matter_core": "b9582e2bd83840fd21ba852cd843882cf9cf3415",
+    "adaptive_precision": "7b79c63d6910e258d64598011240ee47d4dba76c",
+    "sph_hydrodynamic_correction": "53e45606766531b1e862b4b80dff0cb69520b602",
+    "sms_remediation": "0313e4ebf0d18251c3908dcce2105a9e6d46e231",
+    "central_game": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "water_rd1": "1d30178d4d621edb0cf54ff137e4eed317d905ba",
+    "am_sph_candidate": "de40b0c4aa66c237bbd8961d499fc17f162c620d"
+  },
+  "target_hardware": {
+    "laptop": {"cpu": "Intel Core i5-10200H", "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU 6 GB", "ram_gb": 32},
+    "second_platform": {"cpu": "Ryzen 9950 exact SKU TBD", "gpu": "RTX 5080", "ram": "64 GB DDR5-6000", "status": "NOT_RUN"}
+  },
+  "tail_sizes": [0, 1, 7, 8, 9],
+  "thread_group_sizes": [64, 128, 256, 512],
+  "measurement": {"warmup": 5, "samples": 30, "repeats": 3, "sustained_target_ms": 1000},
+  "strict_budgets": {
+    "temperature_abs_K": 1e-3, "phase_fraction_abs": 1e-4, "phase_transition_step_exact": true,
+    "enthalpy_cycle_abs_J_per_kg": 1e-2, "latent_abs_J": 1e-3, "mass_abs_kg": 1e-6,
+    "mass_rel": 1e-12, "rune_cast_T_abs_K": 1e-4, "rune_cost_rel": 1e-6,
+    "diffusion_l2_rel": 1e-3, "contact_energy_abs_J": 1e-2,
+    "gravity_accel_rel": 1e-5, "gravity_local_position_abs_m": 1e-4,
+    "gravity_fall_time_abs_s": 1e-4, "gravity_orbit_phase_abs_rad": 1e-3,
+    "gravity_pericenter_rel": 1e-4, "gravity_tidal_rel": 1e-4,
+    "gravity_energy_drift_rel": 1e-5, "gravity_momentum_abs": 1e-9,
+    "gravity_angular_abs": 1e-9, "gravity_com_abs_m": 1e-6,
+    "structural_rel": 1e-6, "chain_rel": 5e-3,
+    "sph_atomic_vs_det_rel_l2": 1e-4, "sph_atomic_momentum_residual_rel": 1e-4
+  },
+  "candidate_game_budgets_proposed_not_ratified": {
+    "temperature_abs_K": 0.05, "phase_fraction_abs": 0.01, "enthalpy_abs_J_per_kg": 1.0,
+    "rune_cast_T_abs_K": 1e-2, "diffusion_l2_rel": 1e-2, "contact_energy_abs_J": 0.1,
+    "gravity_accel_rel": 1e-4, "gravity_local_position_abs_m": 2e-3,
+    "gravity_orbit_phase_abs_rad": 5e-3, "gravity_pericenter_rel": 1e-3,
+    "gravity_tidal_rel": 1e-3, "gravity_energy_drift_rel": 1e-3, "structural_rel": 1e-4
+  },
+  "scenarios": {
+    "thermal_diffusion_3d": {"grids": [16, 32, 64], "holdout_grid": 24, "dt": 0.1, "alpha": 0.0002, "h": 0.01, "steps": 50},
+    "thermal_rd2_1d": {"grids": [32, 64, 128], "dtsub": [1, 2, 4], "alpha": 0.002, "frames": 200},
+    "thermal_weak": {"deltaT_K": 0.037, "steps": [10000, 100000], "cycles": 50},
+    "rune_cases": 18,
+    "sph_dims": [[4, 4, 4], [8, 8, 8]], "sph_holdout": [6, 6, 6], "sph_dx_cm": 2.0,
+    "structural_N": [16, 64, 256], "structural_dynamic_steps": 200, "damage_crossing_step": 100,
+    "gravity_N": [64, 256, 512], "gravity_holdout_N": 128, "gravity_kepler_periods": 100,
+    "gravity_kepler_min_steps": 10000, "gravity_eccentricities": [0.0, 0.3, 0.7],
+    "adapt_N": [1024, 8192, 65536], "adapt_holdout_N": 4096, "adapt_cycles": 50
+  },
+  "mutations": ["missing_pair", "double_pair", "wrong_unit", "wrong_fma_sign", "incorrect_rsqrt",
+    "overflow_wrap", "lost_residual", "wrong_barrier_or_fence", "stale_readback",
+    "wrong_rebase", "omitted_packing_transfer", "optimized_away_benchmark", "incorrect_reduction"],
+  "allowed_verdicts": ["PASS_SCOPED", "PASS_STRICT", "FAIL_ACCURACY", "FAIL_SPEED", "PARITY",
+    "NOT_RUN", "NOT_SUPPORTED", "BLOCKED", "PARTIAL", "REVIEW_PENDING"],
+  "change_log": [{"v": 1, "note": "initial frozen SPEC before implementation/experiments"}]
+}

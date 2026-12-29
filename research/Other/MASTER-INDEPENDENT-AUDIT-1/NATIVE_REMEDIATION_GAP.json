@@ -1,0 +1,206 @@
+{
+  "note": "Audit-only gap inventory; no patches written into checked sources; BUILD/CPP_TEST/UE/RUNTIME NOT_RUN",
+  "rows": [
+    {
+      "current_cpp_implementation": "RD-1 V1 crack-band source model with Gc=300 kJ/m2 and Sigma0=30 MPa; E3 FAIL preserved, through_crack=false; no new Python algorithm ported; SmsFemPostPeakCandidate is ExperimentalUnverified/Blocked",
+      "dependencies": [
+        "STRUCTURAL-REFERENCE-RD-1 @ 61db3d35afb327d8b1f58fd684670a540488e424",
+        "BUILD/CPP_TEST NOT_RUN until Codex"
+      ],
+      "finding_id": "R01",
+      "fixed_python_algorithm": "MASTER-REMEDIATION-1/src/python/remediation_lib.py:71-114 crack_band_candidate (eps_f-eps0=Gf/(ft*h), exponential softening) + raw/after/sms_crack_band.json",
+      "minimal_patch_scope": "SMS/SmsFEMFracture.cpp, SMS/SmsFEM.cpp, SMS/SmsFEM.h (test-only candidate), SMS/SmsTestsFracture.cpp; keep E3 source FAIL unless independently proven; no production runtime",
+      "missing_transfer": "Aligned original E3/E06 closure with unchanged material/load/geometry/parameters, actual ligament geometry, through-crack detection, non-circular stress-strain/work ledger, mutation-effective harness; Python coupon itself must not be promoted",
+      "native_sha": "6f23e8ea053966f849fe56a5455922e5de360998",
+      "original_sha": "61db3d35afb327d8b1f58fd684670a540488e424",
+      "path_line": [
+        "Game-Structural-Reference-RD-1/Game/docs/STRUCTURAL-REFERENCE-RD-1/results/raw/E3_fracture_gc.json (Gc=300000, sigma0=30e6, A=0.15, dx=[0.04,0.025,0.02])",
+        "Game-StructuralMatterNative-1/Game/Source/Game/SMS/SmsFEMFracture.cpp:12-16 (SmsFemEpscSource)",
+        "Game-StructuralMatterNative-1/Game/Source/Game/SMS/SmsFEM.cpp:151-152, SmsFEMFracture.cpp:384-404",
+        "Game-StructuralMatterNative-1/Game/Source/Game/SMS/SmsFEM.h:143-170",
+        "Game-StructuralMatterNative-1/Game/Source/Game/SMS/SmsLatticeFracture.cpp:76-242"
+      ],
+      "test_for_codex": [
+        "Game.SMS.Native.E3FixedNominalGc",
+        "Game.SMS.Native.E3PostPeakCandidateIsolated",
+        "Game.SMS.Native.High02NominalGf",
+        "Game.SMS.Native.High03CrackBandIntegral"
+      ],
+      "title": "Crack-band E3/E06 closure not ported; Python reference is a changed coupon"
+    },
+    {
+      "current_cpp_implementation": "Native HIGH04 test is NOT_REACHED broken=0 with helper only; native HIGH05 exposes preserved FAIL ~14.7%; HIGH06 native thermoelastic FEM; HIGH07 native independent crossing oracle; Python fixes/tautologies not ported and not accepted",
+      "dependencies": [
+        "STRUCTURAL-MATTER-RD-2",
+        "STRUCTURAL-MATTER-NATIVE-1 @ 6f23e8ea053966f849fe56a5455922e5de360998",
+        "Codex GameEditor build/tests"
+      ],
+      "finding_id": "R02",
+      "fixed_python_algorithm": "remediation_lib.py:158-296 run_pd/run_pd_suite (1D linear bond chain + tautological HIGH05/06/07)",
+      "minimal_patch_scope": "SMS/SmsStateBasedPD.cpp, SMS/SmsPeridynamics.cpp/.h, SMS/SmsCriteria.h, SMS/SmsTestsAudit.cpp; test-only, default Off/unwired",
+      "missing_transfer": "Full dynamic state-based PD velocity-ledger kernel (30000-step) with real dt refinement/W_ext=0/p+L; independent HIGH05/06/07 oracles; row verdict aggregation; native test execution",
+      "native_sha": "6f23e8ea053966f849fe56a5455922e5de360998",
+      "original_sha": "6f23e8ea053966f849fe56a5455922e5de360998",
+      "path_line": [
+        "Game-StructuralMatterNative-1/Game/Source/Game/SMS/SmsTestsAudit.cpp:81-160 (High04..High07)",
+        "Game-StructuralMatterNative-1/Game/Source/Game/SMS/SmsCriteria.h:63-72 (SmsResidualToE0/SmsClassifyVelocityLedger)",
+        "Game-StructuralMatterNative-1/Game/Source/Game/SMS/SmsPeridynamics.h:48-68 (state-based PD)",
+        "Game-StructuralMatterNative-1/Game/Source/Game/SMS/SmsStateBasedPD.cpp",
+        "Game-StructuralMatterNative-1/Game/docs/STRUCTURAL-MATTER-NATIVE-1/PORT_MATRIX.json (HIGH-04 PARTIAL; full 30000-step kernel not ported)"
+      ],
+      "test_for_codex": [
+        "Game.SMS.Native.High04VelocityLedger",
+        "Game.SMS.Native.High05StateBasedAffine",
+        "Game.SMS.Native.High06ThermalOracle",
+        "Game.SMS.Native.High07LatticeOracle",
+        "Game.SMS.Native.E4ImpactFracture"
+      ],
+      "title": "HIGH04-HIGH07: Python toy/tautologies not ported; native HIGH04 ledger gap"
+    },
+    {
+      "current_cpp_implementation": "WaterDfsphR3 research candidate unchanged; V0/V2 vmax 0.1364/0.0884 > 0.01; V1/V2 mixed accel 611.608/191.1853 > 0.981; C8 NOT_RUN; no production stepping",
+      "dependencies": [
+        "WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3 @ b51c5ea7ffdfee5ab50e67fe00222ff0438707aa",
+        "owner water-profile decision",
+        "Codex build/UE runtime"
+      ],
+      "finding_id": "R03",
+      "fixed_python_algorithm": "remediation_lib.py:301-391 run_water (hardcoded baseline + confounded 1D kernel + split/merge 16.8 J)",
+      "minimal_patch_scope": "WaterDfsphR3.h/.cpp and WaterTransferLedger.h as test-only candidate; separate solver evidence; SPH stepping stays OFF",
+      "missing_transfer": "Real DFSPH S1/S5-mixed physical fix, independent pressure-projection/mass-weighted/loss ledger, tilted hydrostatic/free-surface/floating-body C8 coupling; no hidden clamp/XSPH-as-viscosity; native kernel tests",
+      "native_sha": "b51c5ea7ffdfee5ab50e67fe00222ff0438707aa",
+      "original_sha": "b51c5ea7ffdfee5ab50e67fe00222ff0438707aa",
+      "path_line": [
+        "Game-WaterAdaptiveRD3/Game/docs/WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3/src/cpp/WaterDfsphR3.h:42-46,87-174",
+        "Game-WaterAdaptiveRD3/Game/docs/WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3/src/cpp/WaterDfsphR3.cpp:441-460 (Xsph),501-648 (StepOuter)",
+        "Game-WaterAdaptiveRD3/Game/docs/WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3/src/cpp/WaterTransferLedger.h",
+        "Game-WaterAdaptiveRD3/Game/docs/WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3/raw/rd3_results.json (C1, M1, C8 NOT_RUN)"
+      ],
+      "test_for_codex": [
+        "real DFSPH S1 vmax<=0.01",
+        "mixed interface acceleration<=0.981",
+        "C8 floating body",
+        "projection loss ledger",
+        "WaterDfsphR3Tests"
+      ],
+      "title": "Water S1/S5/C8 native candidate unchanged; scoped kernel/split-merge reference only"
+    },
+    {
+      "current_cpp_implementation": "MatterNative sources unchanged; production MakeWaterProfile uses catalog 273/373/350016 while MakeIceProfile uses 273.15/373.15/334000 and tests assume 273.15/373.15; no unified authority; save migration absent",
+      "dependencies": [
+        "OWNER decision on WATER_PROFILE_OPEN",
+        "MATTER-INTERACTION-NATIVE-1 @ e781300f8fdd00273754effaecbd5ed22f3efcef",
+        "EM RD-1 @ 3e2d2f22dbdbec86256a8d70f9005b134cebf7ca"
+      ],
+      "finding_id": "R04",
+      "fixed_python_algorithm": "remediation_lib.py:396-506 run_matter_em (profile hardcoded, enthalpy/RC/MNA/reaction toy oracles)",
+      "minimal_patch_scope": "Materials/MaterialProfile.h/.cpp, catalog/CSV migration, save version bump, matter tests; only after owner ratification",
+      "missing_transfer": "Owner decision A/B/C (not auditor to ratify); single material authority; versioned save migration; independent MNA/Joule/charge oracles; real thermal/EM provider integration; B-H/PIC/MHD/FDTD remain deferred",
+      "native_sha": "e781300f8fdd00273754effaecbd5ed22f3efcef",
+      "original_sha": "e781300f8fdd00273754effaecbd5ed22f3efcef",
+      "path_line": [
+        "Game-MatterInteraction-Native-1/Game/Source/Game/Materials/Matter/MatterThermalCore.h/.cpp",
+        "Game-MatterInteraction-Native-1/Game/Source/Game/Materials/Matter/MatterReactionCore.h/.cpp",
+        "Game-MatterInteraction-Native-1/Game/Source/Game/Materials/Matter/MatterOrderCore.h/.cpp",
+        "Game/docs/data/materials.csv:3400 (Water 273/373/350016)",
+        "Game/Source/Game/Materials/MaterialProfile.h:174-188 (water from TerraWaterCatalog),278-294 (Ice 273.15/373.15/334000 at 285/286/290)",
+        "Game/docs/MASTER-REMEDIATION-1/SPEC.json (OWNER_DECISION_REQUIRED)"
+      ],
+      "test_for_codex": [
+        "Game.Data.EnvironmentParity",
+        "WaterCouplingTests latent 1050048 J",
+        "MatterThermalCore/Reaction/Order native tests",
+        "journal save migration tests"
+      ],
+      "title": "Matter/EM/thermal native unchanged; WATER_PROFILE_OPEN owner decision and 350016 vs 334000 authority split"
+    },
+    {
+      "current_cpp_implementation": "RD-1 source unchanged; monopole p95 2.3879% > 1%, tree slope 1.5328 > 1.5; quadrupole candidate not in native C++; no GPU measurement",
+      "dependencies": [
+        "SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1 @ 70bbb4dee3bbc1c141781c2b3cb42a19bcac05f3",
+        "OWNER clock/portal policy"
+      ],
+      "finding_id": "R05",
+      "fixed_python_algorithm": "remediation_lib.py:511-586 run_spacetime (synthetic direct-sum cloud, p95 index 44, quadrupole formula)",
+      "minimal_patch_scope": "Spacetime candidate experiment/kernel only after real rerun; no production change; clock/portal policy owner decision",
+      "missing_transfer": "Real quadrupole/far-field candidate rerun on original workload and adversarial distributions, correct p95 percentile, scaling methodology/confidence intervals, native/GPU performance; mutation survivor handling",
+      "native_sha": "70bbb4dee3bbc1c141781c2b3cb42a19bcac05f3",
+      "original_sha": "70bbb4dee3bbc1c141781c2b3cb42a19bcac05f3",
+      "path_line": [
+        "Game-SpacetimeFieldsRD1/Game/docs/SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1/raw/S06.json",
+        "Game-SpacetimeFieldsRD1/Game/docs/SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1/scripts/experiments_s06_s10.py:37-104 (numpy percentile 95, monopole far field, tree slope)",
+        "Game-SpacetimeFieldsRD1/Game/docs/SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1/src/cpp/SPACETIME_FIELDS_CORE.h/.cpp (analytic primitives; no quadrupole candidate)"
+      ],
+      "test_for_codex": [
+        "S06 real workload p95<=1%",
+        "tree scaling slope<1.5 on equal workload",
+        "direct-sum oracle",
+        "clock/portal contract tests (owner policy)"
+      ],
+      "title": "Spacetime S06 original FAIL remains; quadrupole candidate synthetic only, not ported"
+    },
+    {
+      "current_cpp_implementation": "Six native candidate dirs unchanged/clean at locked HEAD; static tokens: 0 unordered containers, bStaminaResourcePresent false only, Reaper only comment; no compile/link/UHT/UE tests; determinism not proven by absence of unordered containers",
+      "dependencies": [
+        "native baseline 7abb51be6d543091abc9835c6a63f0f2b225ccae",
+        "six locked candidates",
+        "Codex build environment"
+      ],
+      "finding_id": "R06",
+      "fixed_python_algorithm": "remediation_lib.py:591-655 run_native_static (token/include scanner only)",
+      "minimal_patch_scope": "Per-candidate isolated native test/code files only; no production activation; Codex build_ue.ps1 + exact automation tests",
+      "missing_transfer": "Compilation/API/UHT/ABI verification, native parity against Python contracts, deterministic ordering proof, production wiring risk review (WMS copper-only, SAR/SPF mismatch, ARS/GPU lease, water profile, unratified contracts), LOD budget 350 actual enforcement",
+      "native_sha": "six candidates: AM 72763a86, World acce7359, Character 5d6dea12, Matter e781300f, SMS 6f23e8ea, Crafting 84bee5b0",
+      "original_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+      "path_line": [
+        "Game-CharacterPhysicsNative-1/Game/Source/Game/CharacterPhysics/CharacterPhysicsTransition.cpp:200 (bStaminaResourcePresent=false)",
+        "Game-CharacterPhysicsNative-1/Game/Source/Game/CharacterPhysics/CharacterPhysicsTransition.h:79",
+        "Game-CharacterPhysicsNative-1/Game/Source/Game/CharacterPhysics/CharacterPhysicsAI.h:36 (Reaper comment only; no special branch)",
+        "Game-NumericalCoreNative/Game/Source/Game/AM/AMNumericalCore.h/.cpp",
+        "Game-WorldSimulation-Native1/Game/Source/Game/WorldSimNative/WorldSimNative*.h/.cpp",
+        "Game-PhysicalCraftingRD1/Game/docs/PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1/src/cpp/Craft*.h"
+      ],
+      "test_for_codex": [
+        "GameEditor build",
+        "Game.SMS.Native.*",
+        "CharacterPhysics native tests",
+        "MatterNative tests",
+        "WorldSimNative tests",
+        "AM core tests",
+        "CraftNativeTests"
+      ],
+      "title": "Native static audit only; no C++ remediation port and no compile/runtime proof"
+    },
+    {
+      "current_cpp_implementation": "CrossSystemTransaction.h has FTransactionEngine reserve/commit/rollback and FEnergyLedger, but successor native tests are comment skeletons only; E17-E24 state/idempotence/save-pending/topology/budget side-effect contracts not ported; no production callsite",
+      "dependencies": [
+        "CROSS-SYSTEM-COUPLING-NATIVE-1 @ ca49a8b7b7cafe372bc7dc6d412b109415dceff6",
+        "MASTER-REMEDIATION-1 @ 7016de187604435bdc189cac953cd2180f09c3b6",
+        "Codex build/tests"
+      ],
+      "finding_id": "R07",
+      "fixed_python_algorithm": "remediation_lib.py:660-746 run_new_scenarios (S17-S24 toy dict logic; E17-E24 wrap same function)",
+      "minimal_patch_scope": "Coupling package src/cpp (test-only default OFF), tests/harness successor models; no production edit",
+      "missing_transfer": "Executable native tests for D2/D3/D10/D11 with real side-effect oracles; fix E18-E24 mutations; fail-closed duplicate/stale, dual ownership, pending-save, energy-once, clock/portal, conserved p/L split, budget identity conservation; remove duplicate scenario counting",
+      "native_sha": "7ad3a5fe5e89b9d212842d00f323a383c7770c35",
+      "original_sha": "ca49a8b7b7cafe372bc7dc6d412b109415dceff6",
+      "path_line": [
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-2/tests/harness/successor.py:27-38",
+        "Game/docs/MASTER-REMEDIATION-1/src/python/remediation_lib.py:660-746",
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-2/src/cpp/CrossSystemTransaction.h:73-154",
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-2/src/cpp/CrossSystemLedger.h:32-128",
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-2/src/cpp/CrossSystemNativeTests.cpp:4-15 (skeletons only)"
+      ],
+      "test_for_codex": [
+        "Game.CrossSystem.Native.D2TransactionRollback",
+        "D3LedgerBuckets",
+        "D10PortalTopology",
+        "D11WorldSimHandoff",
+        "new E17-E24 stateful mutation tests",
+        "E01-E16 unchanged"
+      ],
+      "title": "Coupling E17-E24 contracts not substantive/native; 7 audit mutations survived in Python model"
+    }
+  ],
+  "schema": "master-independent-audit-1.native-remediation-gap.v1"
+}

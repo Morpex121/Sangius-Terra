@@ -1,0 +1,31 @@
+cmd: C:\Python314\python.exe -B test_stateful_facade.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests
+exit: 1
+seconds: 37.1
+---
+F.F..
+======================================================================
+FAIL: test_allowlisted_cli_mcp (__main__.StatefulFacadeTests.test_allowlisted_cli_mcp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_stateful_facade.py", line 31, in test_allowlisted_cli_mcp
+    res=run_allowlisted_test("coupled_native_state_transactions"); self.assertEqual(res["status"],"OK"); self.assertTrue(res["passed"],res); self.assertEqual(res["checks"][0]["status"],"VERIFIED"); self.assertIn("coupled_native_state_transactions",(ROOT/"MCP/Server/server.py").read_text(encoding="utf-8")); self.assertIn("coupled_native_state_transactions",(ROOT/"CLI/spf.py").read_text(encoding="utf-8"))
+                                                                                                         ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'status': 'OK', 'suite': 'coupled_native_state_transactions', 'checks': [{'name': 'SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1 native stateful facade/coupled finite-source E2 slider/thermal staging/snapshots (VERIFIED_SCOPED)', 'passed': False, 'status': 'FAIL', 'NATIVE_STATEFUL_FACADE': 'FAIL', 'COUPLED_FINITE_SOURCE_E2_SLIDER': 'FAIL', 'SNAPSHOT_ROUNDTRIP_RESTART': 'FAIL', 'CONDUCTION_NATIVE_TRANSACTION': 'FAIL', 'VERIFIED_MATERIAL_CONDUCTION_TRANSACTION': 'NOT_CLAIMED_NATIVE_STATEFUL', 'checks': {'B_1_common_envelope_validation_si_units_budget_versions': True, 'B_2_prepare_commit_abort_atomic_no_partial_publication_recovery': True, 'B_2b_stale_prepare_refused': True, 'B_3_replay_same_payload_conflict_stale_revision_bounded_journal': True, 'B_4_coupled_finite_source_e2_slider_ledger_quadrants_refusals': True, 'B_10_depletion_limit_admissible_bound_no_free_energy_no_zeroed_current': True, 'B_5_thermal_joule_staging_once_existing_sink_and_conduction_after_heating': True, 'B_6_snapshot_deterministic_roundtrip_restart_coupled_rlc_conduction': True, 'B_7_conduction_graph_native_transaction_rollback_restart': True, 'B_8_magnetic_hysteresis_memory_native_transaction_snapshot_restart': True, 'B_9_rlc_state_native_transaction_snapshot_restart': True, 'B_12_negative_controls_independent_oracle_energy_reciprocity': True, 'B_13_native_scope_honest_no_false_claim': True, 'B_14_benchmark_journal_snapshot_rollback_steps_raw_1_10_100_1000': True, 'B_15_chaos_inertia_contract_preserved_matter_separation_limits': True, 'B_16_scope_isolation_baseline_read_only': False, 'B_11_seeded_40_valid_boundary_plus_12_invalid_native_python_parity': False, 'B_6_snapshot_deterministic_roundtrip_restart_hysteresis_rlc_coupled_conduction': True, 'B_13_native_release_debug_sanitizer_honest': True, 'B_16_scope_isolation_baseline_historical_evidence_archive_verify_all': False}, 'parity': {'case_count': 52, 'valid_cases': 40, 'refusal_cases': 12, 'numeric_checks': 0, 'mismatch_count': 41, 'max_error_to_tolerance_ratio': 0.0}, 'capability_matrix': {'native_stateful_facade': 'VERIFIED_SCOPED', 'coupled_finite_source_e2_slider': 'VERIFIED_SCOPED', 'snapshot_roundtrip_restart': 'VERIFIED_SCOPED', 'conduction_native_transaction': 'VERIFIED_SCOPED_CONSTANT_C_ONLY', 'verified_material_conduction_transaction': 'NOT_CLAIMED_NATIVE_STATEFUL', 'prescribed_external_field_coupled_closed': 'REFUSED_NOT_CLAIMED', 'chaos_inertia_mismatch_solved': 'NOT_CLAIMED_DOCUMENTED_CONTRACT_ONLY', 'matter_separation_limits_preserved': True}, 'preserved_statuses': {'PRODUCTION_INTEGRATION': 'NOT_STARTED_OFF', 'PRODUCTION_SPH_STEPPING': 'OFF', 'MIXED_RESOLUTION_SUPPORT': 'MIXED_RESOLUTION_UNSUPPORTED', 'PHYSICAL_CUTTING_LAW': 'NOT_MODELED', 'UE_SPEEDUP': 'NOT_MEASURED', 'ACTUATOR_GRANT': 'NONE_IN_THIS_GATE', 'automatic_actuator': False, 'SAR_SCHEMA_MATCH': False, 'SAR_migration': 'PARTIAL', 'runtime_integration': False, 'GENERAL_MESH_BACKEND': 'EXPERIMENTAL'}}], 'passed': False}
+
+======================================================================
+FAIL: test_live_suite_parity_controls_and_capability (__main__.StatefulFacadeTests.test_live_suite_parity_controls_and_capability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_stateful_facade.py", line 25, in test_live_suite_parity_controls_and_capability
+    l=self.live; self.assertEqual(l["status"],"VERIFIED",[k for k,v in l["checks"].items() if not v]); p=l["parity"]; self.assertEqual((p["status"],p["case_count"],p["valid_cases"],p["refusal_cases"],p["mismatch_count"],p["refusal_matches"]),("PASS",52,40,12,0,12)); self.assertGreater(p["numeric_checks"],900); self.assertLessEqual(p["max_error_to_tolerance_ratio"],1.0)
+                 ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAIL' != 'VERIFIED'
+- FAIL
++ VERIFIED
+ : ['B_16_scope_isolation_baseline_read_only', 'B_11_seeded_40_valid_boundary_plus_12_invalid_native_python_parity', 'B_16_scope_isolation_baseline_historical_evidence_archive_verify_all']
+
+----------------------------------------------------------------------
+Ran 5 tests in 36.868s
+
+FAILED (failures=2)

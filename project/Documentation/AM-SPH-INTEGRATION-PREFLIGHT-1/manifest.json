@@ -1,0 +1,140 @@
+{
+  "gate": "AM-SPH-INTEGRATION-PREFLIGHT-1",
+  "status": "BLOCKED_WITH_REPRODUCER",
+  "preflight_package_status": "COMPLETE_OFFLINE",
+  "production_sph_stepping": "OFF",
+  "production_integration_permitted": false,
+  "base_sha": "9058f15d63cf09731f010c7a13bc63494ad06069",
+  "branch": "master",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game",
+  "candidate_commit": "61efe2ddfc3392d98d88bfc5c9c4cbd2ed991080",
+  "gate_commits": {
+    "preflight": "f9c47970",
+    "gate_a": "2b4cd78d",
+    "gate_b": "3b643a86",
+    "gate_c": "43c53c96",
+    "gate_d": "d2889a9b",
+    "evidence_log_encoding_normalization": "659228ea"
+  },
+  "review_verdict": "INDEPENDENT_REVIEW_ACCEPT_WITH_NOTES",
+  "review_commit": "final docs-only evidence commit (HEAD after candidate 61efe2dd; SHA reported in handoff message; commit cannot embed own hash)",
+  "review_evidence": "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/independent-review.md",
+  "api_versions": {
+    "AM_core": "WaterSph::FCore internal C++ structs (no version string, no serialization schema)",
+    "SPF_SAR": "SPF-SAR-2.1 (schema 2.1, semantic spec 30 clauses)",
+    "WMS": "envelope 1.1 / provider GAME_COPPER_BODY_ZONE 1.1 / canonical WMS-CANONICAL-JSON-1.1",
+    "ARS": "ars.static.snapshot.v1 (committed ARS-02); ars.mutable.snapshot.v1 (uncommitted working-tree ARS-03 test adapter)",
+    "SPF_SPH_reference": "RESEARCH_ONLY reference solver (pressure-energy reference, mixed-resolution, uniform-patch policy)"
+  },
+  "schema_versions_and_hashes": {
+    "SPF_SAR_v2.1_contract_schema_sha256": "880c6fa2593dc821d268d53f4972679853057fe798872ec0e534dbca6462242c",
+    "SPF_SAR_v2.1_result_schema_sha256": "f5ea5b909eca7f5c13b994a13c0563885e883209fa967d8543080f2763008082",
+    "SPF_SAR_v2.1_semantic_spec_sha256": "4421c6761fbf5fa3e5b25e1f5314daacbbb290ecece7fffa2d7a2ae8f8b7ce04",
+    "sar_vendored_v21_schema_sha256": "880c6fa2593dc821d268d53f4972679853057fe798872ec0e534dbca6462242c",
+    "WMS_envelope_v1.1_schema_sha256": "717f0801f49f1005fe0c4a87a192365ec46b6c069773174002417c81ef5949e4",
+    "ARS_02_header_committed_sha256": "33c42f1c469e7ec7b5082aecf730061abc332cb81742c7b4ce19aee01f189110",
+    "Game_materials_csv_raw_sha256": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1",
+    "SPF_materials_csv_raw_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+    "materials_csv_normalized_lf_sha256_both": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+    "water_csv_logical_record": 3400,
+    "water_csv_values": {"density": 1000, "t_melt": 273, "t_boil": 373, "kth": 0.6, "cp_solid": 2217, "cp_liquid": 4217, "cp_gas": 2067, "latent_fusion": 350016, "latent_vaporization": 2350080},
+    "make_water_profile_literals": {"t_melt": 273.15, "t_boil": 373.15, "cp_solid": 2090, "cp_gas": 2020, "latent_fusion": 334000, "latent_vaporization": 2260000}
+  },
+  "dependencies": [
+    {"id": "SPF", "pins": {"head": "d737d47a310926d629fcc4bb116c65addcd1e052", "sph_reference_commits": ["9d61d19", "09c25ba", "b5b0c35"], "sar_v21_tag": "433341086bc3736dafd903958c085bda9c60a774"}, "authority": "physical laws/admissibility/reference only; not linked to Game", "status": "read-only; working tree dirty by foreign agent"},
+    {"id": "SAR", "pins": {"head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24", "spf_pin": "433341086bc3736dafd903958c085bda9c60a774"}, "authority": "budget/priority/optional proposals only; no actuator", "status": "SAR_REMEDIATION_VERIFIED_LOCAL; SAR_SCHEMA_MATCH=false; runtime_integration=false; actuator_grant=NONE_IN_THIS_GATE"},
+    {"id": "WMS", "pins": {"worktree_head_observed": "905aec264f1d126aef0c1d522b52ece5ca32c1c1", "accepted_core_r2": "89026028328ef287a6b189b829c6162c6d2096b6", "candidate_r3": "ca09822087fdcd73ed1658ec4ed2616cad51f223"}, "authority": "durable envelope/revision/epoch/identity/tombstone", "status": "WMS_INTEGRATION_READY_BLOCKED; water provider absent; blockers B1/C1/D1/D2/E1/F/PROV-1"},
+    {"id": "ARS", "pins": {"worktree_head_observed": "7b42032cbf71fe0001b9a0b199b29384c4f2bb02", "ars02_header_committed": "33c42f1c469e7ec7b5082aecf730061abc332cb81742c7b4ce19aee01f189110"}, "authority": "render-only visual lifecycle, NoCollision, default OFF", "status": "ARS_AM_RUNTIME_INTEGRATION=false; ARS-03..08 sources and integration docs uncommitted"},
+    {"id": "WGS", "pins": {"head_observed": "4da50c0d1ef1611cf7d5e9463a0f1f04c8acaafa"}, "authority": "procedural generator baseline (unratified)", "status": "not required by this gate; unverified"}
+  ],
+  "authority": {
+    "AM": "water physical state/solver in Game (URuneShallowWaterSubsystem owns FCore)",
+    "SPF": "physical laws/admissibility/reference contracts",
+    "WMS": "durable identity/revision/epoch/transaction/receipt/tombstone",
+    "ARS": "render-only visual representation; never collider/physics authority",
+    "SAR": "budget/priority/optional proposals only; no physical mutation/actuator",
+    "UE_Chaos": "rigid contacts/collision lifecycle"
+  },
+  "build_test_commands": {
+    "offline": [
+      "python -B Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/tools/gate_a_audit.py --out Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-a-audit.json",
+      "python -B Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/tools/gate_b_scenarios.py --outdir Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence",
+      "python -B Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/tools/gate_c_reproducers.py --out Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-c-reproducers.json",
+      "python -B Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/tools/gate_d_pins.py --out Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-d-pins.json"
+    ],
+    "heavy_ue_not_run": "LEASE_BLOCKED; when granted use tools/ue/build_ue.ps1 and exact automation names from INTEGRATION_HANDOFF.md; do not run while foreign build/editor active"
+  },
+  "evidence_paths": [
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/REPORT.md",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/INTEGRATION_HANDOFF.md",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/manifest.json",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/independent-review.md",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-b-run.log",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-d-pins-run.log",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/00-PREFLIGHT.md",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-A.md",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-B.md",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-C.md",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/GATE-D.md",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-a-audit.json",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-b-scenarios.json",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-b-column-trace.csv",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-c-reproducers.json",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/gate-d-pins.json",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/evidence/spf-pin-tests.log",
+    "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/DEPENDENCY-MAP.json"
+  ],
+  "offline_results": {
+    "gate_a_checks": "10/10 scoped offline checks pass",
+    "gate_b_scenarios": 9,
+    "gate_b_all_offline_assertions": true,
+    "gate_b_known_red_pattern_reproduced": true,
+    "gate_c_blockers": ["SPH-B1", "SPH-B2", "SPH-B3", "SPH-B4", "SPH-B5"],
+    "spf_pin_tests": "24 tests OK exit 0 (isolated archive; IntegrationAuditTests excluded: needs compiled spf-core.exe)",
+    "ue_acceptance": "NOT_CLAIMED / LEASE_BLOCKED"
+  },
+  "known_blockers": [
+    "SPH-PRESSURE-SI-1 BLOCKED (rechecked; SPH code unchanged since 38ceba62)",
+    "SPH-B1 mixed-resolution density/pressure/spurious acceleration; MAD mixed unsupported",
+    "SPH-B2 CFL under-resolution (HMax, N once): E-world acoustic 2.9283, L-column 6.2071",
+    "SPH-B3 REST non-termination after D2 fix (known-red 3 tests)",
+    "SPH-B4 Game R0 legacy force power defect -171.4 W vs C1 0",
+    "SPH-B5 merge/split Uc jump uncompensated",
+    "PROPERTY_SOURCE_SPLIT MakeWaterProfile vs CSV Water row (latent 334000 vs 350016, cp_solid 2090 vs 2217, t_melt 273.15 vs 273)",
+    "WMS water provider absent; FCore/ice not in AM-02/WMS v1; WMS blockers B1/C1/D1/D2/E1/F/PROV-1",
+    "ARS AM mutable contract unavailable; ARS-03..08 sources and integration docs uncommitted",
+    "SAR AM adapter absent; SAR_SCHEMA_MATCH=false; runtime_integration=false",
+    "LEASE_BLOCKED: no exclusive UE/UBT/RHI/Monolith slot; no fresh UE evidence"
+  ],
+  "feature_flags": {
+    "production_sph_stepping": "OFF",
+    "bProbeWorldStep": "WITH_DEV_AUTOMATION_TESTS diagnostic opt-in default false",
+    "SAR_SCHEMA_MATCH": false,
+    "runtime_integration": false,
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "ARS_AM_RUNTIME_INTEGRATION": false,
+    "ARS_SAR_SCHEMA_MATCH": "NOT_VERIFIED",
+    "WMS_INTEGRATION_READY": "BLOCKED",
+    "stub_flags": ["MakeWaterProfile fallback TEST_ONLY until reconciled", "ARS-03 mutable adapter TEST_ONLY", "offline_sph_model.py OFFLINE_MODEL_ONLY"]
+  },
+  "integration_order": [
+    "0 owner SPH bundle decision (OPT-M2 C2 uniform-patch + OPT-F1 C1 force + local CFL OPT-C1/C2, or diagnostics-only baseline)",
+    "1 property source authority diff (Game Materials owner)",
+    "2 WMS water provider schema/quiescence/ledger scope (future, outside copper v1)",
+    "3 ARS read-only AM visual snapshot/invalidation port",
+    "4 SAR read-only telemetry/budget proposal mapping to existing SimLoadGovernor",
+    "5 exclusive UE 5.8 slot: build + exact automation + perf/RHI re-baseline",
+    "6 fresh independent review of exact final SHA; owner acceptance separate"
+  ],
+  "rollback": "Docs-only package under Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/; revert that directory to return to base 9058f15d. No foreign branch/worktree/WMS durable state touched. Future features must be default OFF and atomically revertible; never auto-rollback WMS durable state over newer revision or resurrect tombstone.",
+  "owner_decisions_needed": [
+    "SPH model/integrator bundle choice (C2 policy + C1 force + local CFL vs diagnostics-only)",
+    "Single authority for Water thermal properties: CSV/catalog vs MakeWaterProfile literals",
+    "WMS water provider contract scope/quiescence",
+    "ARS AM visual port ratification",
+    "SAR telemetry/budget-only boundary (no actuator)",
+    "Exclusive UE slot allocation and independent acceptance"
+  ],
+  "next_codex_step": "Read INTEGRATION_HANDOFF.md/DEPENDENCY-MAP.json/GATE-A..D.md; rerun offline checks; do not merge/push or enable stepping; propose owner decision bundle; if approved, implement on separate branch with predeclared thresholds and full UE re-baseline + fresh review."
+}

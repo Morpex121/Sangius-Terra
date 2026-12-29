@@ -1,0 +1,23 @@
+gate,id,status,criterion
+A,A_provenance_baseline,PASS,committed raw counts 22/69 & 27/75; worktree 69/69 & 75/75; adversarial checks exact; baseline det diffs 0
+B,B_pd_primary,NOT_REACHED,through-crack required; G_f_cut=E_frac_cut/A_nominal(0.15); spread<=10% and |mean-300|/300<=10%
+B,B_fem_exact_epsc,FAIL,exact energy-consistent eps_c; h-series spread<=10% and |mean-300|/300<=10%
+B,B_gate_objective,FAIL,both PD primary and FEM primary must pass predeclared goal
+B,B_fem_unit_oracles,PASS,one-element integral ratio=1 for new exact ec; damage monotone/irreversible
+B,B_lattice_independent_oracle,MEASURED,"independent bond enumeration (each undirected bond once, shifts/angles)"
+C,C_initial_velocity_ledger,NOT_REACHED,W_ext=0 normalized on E0; threshold not reached -> NOT_REACHED
+C,C_cavity_load_sweep,PASS_SCOPED,first 5 breaks within 1.5dx of hole boundary at 300MPa; no-hole controls reported at 300/350MPa
+C,C_state_based_affine,FAIL,own-virial affine patch u_err<=1e-3 and |sxx/(Eeps)-1|<=0.05
+C,C4e_temperature_erfc,PASS,1D implicit temperature back node matches RD1 erfc result
+C,C4e_fem_thermoelastic_stress,MEASURED,independent FEM thermoelastic stress with explicit BC; no self-comparison
+C,F2_phase_temporal_50,PASS,"temporal 0D cycle solver 50 cycles: cycle enthalpy error<=1e-9 J, plateau violations=0, enthalpy balance<=1e-6 J; map test separated"
+D,D_adaptation_study,PASS,all listed invariants in verdict; observed errors not bounds; crack info preserved; external storage readback
+D,E1_hybrid_static_uniform,PASS,force constant/reaction/energy/mass/interface mass and u checks
+D,E1_hybrid_wave_reflection,PASS,free-end reflection observed: T_mid-T_end>0.5 for hybrid and fine; final energy drift<=1e-4; momentum<=1e-9
+D,E4_double_count_oracle,PASS,executable oracle passes baseline and rejects interface mass double-count
+D,D3_ghost_dynamic,BLOCKED,dynamic ghost layer not implemented; static ghost only in RD2
+E,E2_crack_through_interface,BLOCKED,1D hybrid has elastic FEM side; 2D damage hybrid not implemented
+F,F3_am_sph_integration,BLOCKED,canonical water/phase contract + PROPERTY_SOURCE_SPLIT unresolved
+E,E_real_code_mutations,PASS,baseline passes and each mutant changed execution path + oracle catches
+F,F_contracts_scope,PASS_SCOPED,read-only contract scope/ownership/wording checks; no new contracts
+G,RD3_impact_handoff,INFO,RD3 read-only impact map; RD3 not edited and not accepted

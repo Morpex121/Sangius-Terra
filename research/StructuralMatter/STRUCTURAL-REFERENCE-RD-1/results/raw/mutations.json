@@ -1,0 +1,88 @@
+{
+  "status": "PASS",
+  "caught": 9,
+  "total": 9,
+  "mutations": [
+    {
+      "id": "M1_wrong_bond_stiffness_oracle",
+      "file": "structural_ref/oracles.py",
+      "baseline_returncode": 0,
+      "mutant_returncode": 1,
+      "status": "CAUGHT",
+      "baseline_stderr_tail": "",
+      "mutant_stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n    assert r['stress_rel_error']<=1e-8, r['stress_rel_error']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.13449717236292127\n"
+    },
+    {
+      "id": "M2_fem_epsc_scaled_half",
+      "file": "structural_ref/fem.py",
+      "baseline_returncode": 0,
+      "mutant_returncode": 1,
+      "status": "CAUGHT",
+      "baseline_stderr_tail": "",
+      "mutant_stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n    assert abs(d['closed_form']-Gc/h)/(Gc/h)<=1e-10, (h,d)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: (0.05, {'closed_form': 1535216.8461189645, 'simpson': 1535216.8461189275, 'rel_diff': 2.411390445235941e-14})\n"
+    },
+    {
+      "id": "M3_nodebeam_break_energy_dropped",
+      "file": "structural_ref/nodebeam.py",
+      "baseline_returncode": 0,
+      "mutant_returncode": 1,
+      "status": "CAUGHT",
+      "baseline_stderr_tail": "",
+      "mutant_stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n    assert r['bonds_broken']>0 and r['closure_rel']<=1e-3, r['closure_rel']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.12061194393503419\n"
+    },
+    {
+      "id": "M4_fragment_mass_loss",
+      "file": "structural_ref/lifecycle.py",
+      "baseline_returncode": 0,
+      "mutant_returncode": 1,
+      "status": "CAUGHT",
+      "baseline_stderr_tail": "",
+      "mutant_stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 5, in <module>\n    assert c['mass_rel_error']<=1e-12, c['mass_rel_error']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.009999999999999988\n"
+    },
+    {
+      "id": "M5_collision_ignores_restitution",
+      "file": "structural_ref/lifecycle.py",
+      "baseline_returncode": 0,
+      "mutant_returncode": 1,
+      "status": "CAUGHT",
+      "baseline_stderr_tail": "",
+      "mutant_stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n    assert c['p_conserved_rel']<=1e-12 and c['KE_loss_rel_error']<=1e-10, c['KE_loss_rel_error']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1.7777777777777788\n"
+    },
+    {
+      "id": "M6_graph_local_no_relabel",
+      "file": "structural_ref/connectivity.py",
+      "baseline_returncode": 0,
+      "mutant_returncode": 1,
+      "status": "CAUGHT",
+      "baseline_stderr_tail": "",
+      "mutant_stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n    assert loc.ncomp==2 and nc==2 and np.array_equal(C.canonical_partition(loc.comp),C.canonical_partition(lab))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    {
+      "id": "M7_voxel_local_no_relabel",
+      "file": "structural_ref/connectivity.py",
+      "baseline_returncode": 0,
+      "mutant_returncode": 1,
+      "status": "CAUGHT",
+      "baseline_stderr_tail": "",
+      "mutant_stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 14, in <module>\n    assert np.array_equal(loc.canonical(),out)\n           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    },
+    {
+      "id": "M8_nodebeam_force_sign_double",
+      "file": "structural_ref/nodebeam.py",
+      "baseline_returncode": 0,
+      "mutant_returncode": 1,
+      "status": "CAUGHT",
+      "baseline_stderr_tail": "",
+      "mutant_stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n    assert r['momentum_rel_error']<=1e-12, r['momentum_rel_error']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 99.852505621466\n"
+    },
+    {
+      "id": "M9_lifecycle_sleep_immediate",
+      "file": "structural_ref/lifecycle.py",
+      "baseline_returncode": 0,
+      "mutant_returncode": 1,
+      "status": "CAUGHT",
+      "baseline_stderr_tail": "",
+      "mutant_stderr_tail": "Traceback (most recent call last):\n  File \"<string>\", line 5, in <module>\n    assert b.state=='dynamic', b.state\n           ^^^^^^^^^^^^^^^^^^\nAssertionError: sleeping\n"
+    }
+  ]
+}

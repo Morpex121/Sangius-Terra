@@ -1,0 +1,3694 @@
+{
+  "status": "PASS",
+  "gate": "SPF-THERMAL-BRIDGE-1",
+  "scope": "Parity corpus across canonical Core CLI, real MCP backend, Python API and independent Python oracle; UE native automation consumes the TSV separately and is recorded in Evidence/thermal-bridge-ue.json.",
+  "catalog": {
+    "sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+    "row_count": 5286,
+    "columns": 38,
+    "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417"
+  },
+  "tolerances": {
+    "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+    "solid_fraction": "1e-3 absolute",
+    "internal_energy_J": "1e-4 relative",
+    "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+    "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+  },
+  "scenario_count": 23,
+  "passed": 23,
+  "failed": [],
+  "scenarios": [
+    {
+      "id": "copper_heating_single_phase",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Copper",
+        "mass_kg": 2.5,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 111125.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 350.0,
+          "phase": "Solid",
+          "solid_fraction": 1.0,
+          "internal_energy_J": 777875.0,
+          "enthalpy_J_per_kg": 311150.0
+        },
+        "ledger": {
+          "signed_energy_input_J": 111125.0,
+          "requested_heat_J": 111125.0,
+          "applied_heat_J": 111125.0,
+          "unapplied_energy_J": 0.0,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 0.0,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "773206479f6cc93c"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "773206479f6cc93c",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 350,
+            "phase": "Solid",
+            "solid_fraction": 1,
+            "internal_energy_J": 777875,
+            "enthalpy_J_per_kg": 311150
+          },
+          "ledger": {
+            "signed_energy_input_J": 111125,
+            "requested_heat_J": 111125,
+            "applied_heat_J": 111125,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "773206479f6cc93c",
+          "state_after": {
+            "temperature_K": 350,
+            "phase": "Solid",
+            "solid_fraction": 1,
+            "internal_energy_J": 777875,
+            "enthalpy_J_per_kg": 311150
+          },
+          "ledger": {
+            "signed_energy_input_J": 111125,
+            "requested_heat_J": 111125,
+            "applied_heat_J": 111125,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "773206479f6cc93c",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 350,
+            "phase": "Solid",
+            "solid_fraction": 1,
+            "internal_energy_J": 777875,
+            "enthalpy_J_per_kg": 311150
+          },
+          "ledger": {
+            "signed_energy_input_J": 111125,
+            "requested_heat_J": 111125,
+            "applied_heat_J": 111125,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 350.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 777875.0,
+            "enthalpy_J_per_kg": 311150.0
+          },
+          "ledger": {
+            "signed_energy_input_J": 111125.0,
+            "requested_heat_J": 111125.0,
+            "applied_heat_J": 111125.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "water_heating_liquid",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 3.25,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 342631.25,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 325.0,
+          "phase": "Liquid",
+          "solid_fraction": 0.0,
+          "internal_energy_J": 3817258.25,
+          "enthalpy_J_per_kg": 1174541.0
+        },
+        "ledger": {
+          "signed_energy_input_J": 342631.25,
+          "requested_heat_J": 342631.25,
+          "applied_heat_J": 342631.25,
+          "unapplied_energy_J": 0.0,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 0.0,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "b23e8862a4489343"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "b23e8862a4489343",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 325,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 3817258.25,
+            "enthalpy_J_per_kg": 1174541
+          },
+          "ledger": {
+            "signed_energy_input_J": 342631.25,
+            "requested_heat_J": 342631.25,
+            "applied_heat_J": 342631.25,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "b23e8862a4489343",
+          "state_after": {
+            "temperature_K": 325,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 3817258.25,
+            "enthalpy_J_per_kg": 1174541
+          },
+          "ledger": {
+            "signed_energy_input_J": 342631.25,
+            "requested_heat_J": 342631.25,
+            "applied_heat_J": 342631.25,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "b23e8862a4489343",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 325,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 3817258.25,
+            "enthalpy_J_per_kg": 1174541
+          },
+          "ledger": {
+            "signed_energy_input_J": 342631.25,
+            "requested_heat_J": 342631.25,
+            "applied_heat_J": 342631.25,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 325.0,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 3817258.25,
+            "enthalpy_J_per_kg": 1174541.0
+          },
+          "ledger": {
+            "signed_energy_input_J": 342631.25,
+            "requested_heat_J": 342631.25,
+            "applied_heat_J": 342631.25,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "water_fusion_plateau_partial",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.7,
+        "initial_temperature_K": 270.0,
+        "heat_energy_J": 249317.58,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 273.0,
+          "phase": "Solid",
+          "solid_fraction": 0.6,
+          "internal_energy_J": 1266920.58,
+          "enthalpy_J_per_kg": 745247.4
+        },
+        "ledger": {
+          "signed_energy_input_J": 249317.58,
+          "requested_heat_J": 249317.58,
+          "applied_heat_J": 249317.58000000007,
+          "unapplied_energy_J": -8.731149137020111e-11,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": -8.731149137020111e-11,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "9ad14b5190750f32"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "9ad14b5190750f32",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 273,
+            "phase": "Solid",
+            "solid_fraction": 0.600000083,
+            "internal_energy_J": 1266920.62,
+            "enthalpy_J_per_kg": 745247.375
+          },
+          "ledger": {
+            "signed_energy_input_J": 249317.58,
+            "requested_heat_J": 249317.58,
+            "applied_heat_J": 249317.625,
+            "unapplied_energy_J": -0.0450000000128057,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": -0.046875,
+            "applied_residual_J": 0,
+            "requested_residual_J": -0.0449999999254942,
+            "clamped_heat_J": -0.0450000000128057,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "9ad14b5190750f32",
+          "state_after": {
+            "temperature_K": 273,
+            "phase": "Solid",
+            "solid_fraction": 0.600000083,
+            "internal_energy_J": 1266920.62,
+            "enthalpy_J_per_kg": 745247.375
+          },
+          "ledger": {
+            "signed_energy_input_J": 249317.58,
+            "requested_heat_J": 249317.58,
+            "applied_heat_J": 249317.625,
+            "unapplied_energy_J": -0.0450000000128057,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": -0.046875,
+            "applied_residual_J": 0,
+            "requested_residual_J": -0.0449999999254942,
+            "clamped_heat_J": -0.0450000000128057,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "9ad14b5190750f32",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 273,
+            "phase": "Solid",
+            "solid_fraction": 0.600000083,
+            "internal_energy_J": 1266920.62,
+            "enthalpy_J_per_kg": 745247.375
+          },
+          "ledger": {
+            "signed_energy_input_J": 249317.58,
+            "requested_heat_J": 249317.58,
+            "applied_heat_J": 249317.625,
+            "unapplied_energy_J": -0.0450000000128057,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": -0.046875,
+            "applied_residual_J": 0,
+            "requested_residual_J": -0.0449999999254942,
+            "clamped_heat_J": -0.0450000000128057,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 273.0,
+            "phase": "Solid",
+            "solid_fraction": 0.6,
+            "internal_energy_J": 1266920.58,
+            "enthalpy_J_per_kg": 745247.4
+          },
+          "ledger": {
+            "signed_energy_input_J": 249317.58,
+            "requested_heat_J": 249317.58,
+            "applied_heat_J": 249317.58000000007,
+            "unapplied_energy_J": -8.731149137020111e-11,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": -8.731149137020111e-11,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "copper_fusion_plateau_partial",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Copper",
+        "mass_kg": 0.8,
+        "initial_temperature_K": 1350.0,
+        "heat_energy_J": 143767.68,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 1358.0,
+          "phase": "Solid",
+          "solid_fraction": 0.6500000000000002,
+          "internal_energy_J": 1103887.68,
+          "enthalpy_J_per_kg": 1379859.5999999999
+        },
+        "ledger": {
+          "signed_energy_input_J": 143767.68,
+          "requested_heat_J": 143767.68,
+          "applied_heat_J": 143767.67999999993,
+          "unapplied_energy_J": 5.820766091346741e-11,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 5.820766091346741e-11,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "b24dfe514538128e"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "b24dfe514538128e",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 1358,
+            "phase": "Solid",
+            "solid_fraction": 0.649999976,
+            "internal_energy_J": 1103887.75,
+            "enthalpy_J_per_kg": 1379859.62
+          },
+          "ledger": {
+            "signed_energy_input_J": 143767.68,
+            "requested_heat_J": 143767.68,
+            "applied_heat_J": 143767.75,
+            "unapplied_energy_J": -0.0700000000069849,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": -0.0625,
+            "applied_residual_J": 0,
+            "requested_residual_J": -0.0700000000651926,
+            "clamped_heat_J": -0.0700000000069849,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "b24dfe514538128e",
+          "state_after": {
+            "temperature_K": 1358,
+            "phase": "Solid",
+            "solid_fraction": 0.649999976,
+            "internal_energy_J": 1103887.75,
+            "enthalpy_J_per_kg": 1379859.62
+          },
+          "ledger": {
+            "signed_energy_input_J": 143767.68,
+            "requested_heat_J": 143767.68,
+            "applied_heat_J": 143767.75,
+            "unapplied_energy_J": -0.0700000000069849,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": -0.0625,
+            "applied_residual_J": 0,
+            "requested_residual_J": -0.0700000000651926,
+            "clamped_heat_J": -0.0700000000069849,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "b24dfe514538128e",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 1358,
+            "phase": "Solid",
+            "solid_fraction": 0.649999976,
+            "internal_energy_J": 1103887.75,
+            "enthalpy_J_per_kg": 1379859.62
+          },
+          "ledger": {
+            "signed_energy_input_J": 143767.68,
+            "requested_heat_J": 143767.68,
+            "applied_heat_J": 143767.75,
+            "unapplied_energy_J": -0.0700000000069849,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": -0.0625,
+            "applied_residual_J": 0,
+            "requested_residual_J": -0.0700000000651926,
+            "clamped_heat_J": -0.0700000000069849,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 1358.0,
+            "phase": "Solid",
+            "solid_fraction": 0.6500000000000002,
+            "internal_energy_J": 1103887.68,
+            "enthalpy_J_per_kg": 1379859.5999999999
+          },
+          "ledger": {
+            "signed_energy_input_J": 143767.68,
+            "requested_heat_J": 143767.68,
+            "applied_heat_J": 143767.67999999993,
+            "unapplied_energy_J": 5.820766091346741e-11,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 5.820766091346741e-11,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "water_full_fusion_liquid",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.2,
+        "initial_temperature_K": 272.0,
+        "heat_energy_J": 473283.6,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 283.0,
+          "phase": "Liquid",
+          "solid_fraction": 0.0,
+          "internal_energy_J": 1196912.4,
+          "enthalpy_J_per_kg": 997427.0
+        },
+        "ledger": {
+          "signed_energy_input_J": 473283.6,
+          "requested_heat_J": 473283.6,
+          "applied_heat_J": 473283.6,
+          "unapplied_energy_J": 0.0,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 0.0,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "fabb95846d1de831"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "fabb95846d1de831",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 283,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 1196912.38,
+            "enthalpy_J_per_kg": 997426.938
+          },
+          "ledger": {
+            "signed_energy_input_J": 473283.6,
+            "requested_heat_J": 473283.6,
+            "applied_heat_J": 473283.5625,
+            "unapplied_energy_J": 0.0374999999767169,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.03125,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0.0375000000931323,
+            "clamped_heat_J": 0.0374999999767169,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "fabb95846d1de831",
+          "state_after": {
+            "temperature_K": 283,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 1196912.38,
+            "enthalpy_J_per_kg": 997426.938
+          },
+          "ledger": {
+            "signed_energy_input_J": 473283.6,
+            "requested_heat_J": 473283.6,
+            "applied_heat_J": 473283.5625,
+            "unapplied_energy_J": 0.0374999999767169,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.03125,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0.0375000000931323,
+            "clamped_heat_J": 0.0374999999767169,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "fabb95846d1de831",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 283,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 1196912.38,
+            "enthalpy_J_per_kg": 997426.938
+          },
+          "ledger": {
+            "signed_energy_input_J": 473283.6,
+            "requested_heat_J": 473283.6,
+            "applied_heat_J": 473283.5625,
+            "unapplied_energy_J": 0.0374999999767169,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.03125,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0.0375000000931323,
+            "clamped_heat_J": 0.0374999999767169,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 283.0,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 1196912.4,
+            "enthalpy_J_per_kg": 997427.0
+          },
+          "ledger": {
+            "signed_energy_input_J": 473283.6,
+            "requested_heat_J": 473283.6,
+            "applied_heat_J": 473283.6,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "water_boiling_plateau",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 0.9,
+        "initial_temperature_K": 373.0,
+        "heat_energy_J": 1057536.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 373.0,
+          "phase": "Liquid",
+          "solid_fraction": 0.0,
+          "internal_energy_J": 2296797.3,
+          "enthalpy_J_per_kg": 2551996.9999999995
+        },
+        "ledger": {
+          "signed_energy_input_J": 1057536.0,
+          "requested_heat_J": 1057536.0,
+          "applied_heat_J": 1057535.9999999998,
+          "unapplied_energy_J": 2.3283064365386963e-10,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 2.3283064365386963e-10,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "c1e2a63900a4d29b"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "c1e2a63900a4d29b",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 373,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 2296797.25,
+            "enthalpy_J_per_kg": 2551997
+          },
+          "ledger": {
+            "signed_energy_input_J": 1057536,
+            "requested_heat_J": 1057536,
+            "applied_heat_J": 1057536,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "c1e2a63900a4d29b",
+          "state_after": {
+            "temperature_K": 373,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 2296797.25,
+            "enthalpy_J_per_kg": 2551997
+          },
+          "ledger": {
+            "signed_energy_input_J": 1057536,
+            "requested_heat_J": 1057536,
+            "applied_heat_J": 1057536,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "c1e2a63900a4d29b",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 373,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 2296797.25,
+            "enthalpy_J_per_kg": 2551997
+          },
+          "ledger": {
+            "signed_energy_input_J": 1057536,
+            "requested_heat_J": 1057536,
+            "applied_heat_J": 1057536,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 373.0,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 2296797.3,
+            "enthalpy_J_per_kg": 2551996.9999999995
+          },
+          "ledger": {
+            "signed_energy_input_J": 1057536.0,
+            "requested_heat_J": 1057536.0,
+            "applied_heat_J": 1057535.9999999998,
+            "unapplied_energy_J": 2.3283064365386963e-10,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 2.3283064365386963e-10,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "water_vaporization_complete",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 0.5,
+        "initial_temperature_K": 373.0,
+        "heat_energy_J": 1185375.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 383.0,
+          "phase": "Gas",
+          "solid_fraction": 0.0,
+          "internal_energy_J": 1873853.5,
+          "enthalpy_J_per_kg": 3747707.0
+        },
+        "ledger": {
+          "signed_energy_input_J": 1185375.0,
+          "requested_heat_J": 1185375.0,
+          "applied_heat_J": 1185375.0,
+          "unapplied_energy_J": 0.0,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 0.0,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "119fbe81405e8378"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "119fbe81405e8378",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 383,
+            "phase": "Gas",
+            "solid_fraction": 0,
+            "internal_energy_J": 1873853.5,
+            "enthalpy_J_per_kg": 3747707
+          },
+          "ledger": {
+            "signed_energy_input_J": 1185375,
+            "requested_heat_J": 1185375,
+            "applied_heat_J": 1185375,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "119fbe81405e8378",
+          "state_after": {
+            "temperature_K": 383,
+            "phase": "Gas",
+            "solid_fraction": 0,
+            "internal_energy_J": 1873853.5,
+            "enthalpy_J_per_kg": 3747707
+          },
+          "ledger": {
+            "signed_energy_input_J": 1185375,
+            "requested_heat_J": 1185375,
+            "applied_heat_J": 1185375,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "119fbe81405e8378",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 383,
+            "phase": "Gas",
+            "solid_fraction": 0,
+            "internal_energy_J": 1873853.5,
+            "enthalpy_J_per_kg": 3747707
+          },
+          "ledger": {
+            "signed_energy_input_J": 1185375,
+            "requested_heat_J": 1185375,
+            "applied_heat_J": 1185375,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 383.0,
+            "phase": "Gas",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 1873853.5,
+            "enthalpy_J_per_kg": 3747707.0
+          },
+          "ledger": {
+            "signed_energy_input_J": 1185375.0,
+            "requested_heat_J": 1185375.0,
+            "applied_heat_J": 1185375.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "copper_cooling_single_phase",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Copper",
+        "mass_kg": 4.0,
+        "initial_temperature_K": 400.0,
+        "heat_energy_J": -320040.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 310.0,
+          "phase": "Solid",
+          "solid_fraction": 1.0,
+          "internal_energy_J": 1102360.0,
+          "enthalpy_J_per_kg": 275590.0
+        },
+        "ledger": {
+          "signed_energy_input_J": -320040.0,
+          "requested_heat_J": -320040.0,
+          "applied_heat_J": -320040.0,
+          "unapplied_energy_J": 0.0,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 0.0,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "b4695c462e6e0b8f"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "b4695c462e6e0b8f",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 310,
+            "phase": "Solid",
+            "solid_fraction": 1,
+            "internal_energy_J": 1102360,
+            "enthalpy_J_per_kg": 275590
+          },
+          "ledger": {
+            "signed_energy_input_J": -320040,
+            "requested_heat_J": -320040,
+            "applied_heat_J": -320040,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "b4695c462e6e0b8f",
+          "state_after": {
+            "temperature_K": 310,
+            "phase": "Solid",
+            "solid_fraction": 1,
+            "internal_energy_J": 1102360,
+            "enthalpy_J_per_kg": 275590
+          },
+          "ledger": {
+            "signed_energy_input_J": -320040,
+            "requested_heat_J": -320040,
+            "applied_heat_J": -320040,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "b4695c462e6e0b8f",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 310,
+            "phase": "Solid",
+            "solid_fraction": 1,
+            "internal_energy_J": 1102360,
+            "enthalpy_J_per_kg": 275590
+          },
+          "ledger": {
+            "signed_energy_input_J": -320040,
+            "requested_heat_J": -320040,
+            "applied_heat_J": -320040,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 310.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 1102360.0,
+            "enthalpy_J_per_kg": 275590.0
+          },
+          "ledger": {
+            "signed_energy_input_J": -320040.0,
+            "requested_heat_J": -320040.0,
+            "applied_heat_J": -320040.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "copper_missing_boil_data",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Copper",
+        "mass_kg": 1.0,
+        "initial_temperature_K": 1358.0,
+        "heat_energy_J": 246568.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 1358.0,
+          "phase": "Solid",
+          "solid_fraction": 0.5,
+          "internal_energy_J": 1453830.0,
+          "enthalpy_J_per_kg": 1453830.0
+        },
+        "ledger": {
+          "signed_energy_input_J": 246568.0,
+          "requested_heat_J": 246568.0,
+          "applied_heat_J": 246568.0,
+          "unapplied_energy_J": 0.0,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 0.0,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "a64c63a8a76461a6"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "a64c63a8a76461a6",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 1358,
+            "phase": "Solid",
+            "solid_fraction": 0.5,
+            "internal_energy_J": 1453830,
+            "enthalpy_J_per_kg": 1453830
+          },
+          "ledger": {
+            "signed_energy_input_J": 246568,
+            "requested_heat_J": 246568,
+            "applied_heat_J": 246568,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "a64c63a8a76461a6",
+          "state_after": {
+            "temperature_K": 1358,
+            "phase": "Solid",
+            "solid_fraction": 0.5,
+            "internal_energy_J": 1453830,
+            "enthalpy_J_per_kg": 1453830
+          },
+          "ledger": {
+            "signed_energy_input_J": 246568,
+            "requested_heat_J": 246568,
+            "applied_heat_J": 246568,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "a64c63a8a76461a6",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 1358,
+            "phase": "Solid",
+            "solid_fraction": 0.5,
+            "internal_energy_J": 1453830,
+            "enthalpy_J_per_kg": 1453830
+          },
+          "ledger": {
+            "signed_energy_input_J": 246568,
+            "requested_heat_J": 246568,
+            "applied_heat_J": 246568,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "requested_residual_J": 0,
+            "clamped_heat_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 1358.0,
+            "phase": "Solid",
+            "solid_fraction": 0.5,
+            "internal_energy_J": 1453830.0,
+            "enthalpy_J_per_kg": 1453830.0
+          },
+          "ledger": {
+            "signed_energy_input_J": 246568.0,
+            "requested_heat_J": 246568.0,
+            "applied_heat_J": 246568.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "water_cooling_clamp_excess",
+      "kind": "single",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.0,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": -1000000000000.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 0.0,
+          "phase": "Solid",
+          "solid_fraction": 1.0,
+          "internal_energy_J": 0.0,
+          "enthalpy_J_per_kg": 0.0
+        },
+        "ledger": {
+          "signed_energy_input_J": -1000000000000.0,
+          "requested_heat_J": -1000000000000.0,
+          "applied_heat_J": -1069116.0,
+          "unapplied_energy_J": -999998930884.0,
+          "rejected_energy_J": -999998930884.0,
+          "rejection_reason": "CLAMPED_AT_ZERO_ENERGY",
+          "residual_J": -999998930884.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": -999998930884.0,
+          "clamped_heat_J": -999998930884.0,
+          "energy_conserved": true,
+          "requested_energy_conserved": false,
+          "clamped": true,
+          "ledger_status": "CLAMPED_AT_ZERO_ENERGY"
+        },
+        "base_state": null,
+        "checksum": "e85654c15e90f4be"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "e85654c15e90f4be",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 0,
+            "phase": "Solid",
+            "solid_fraction": 1,
+            "internal_energy_J": 0,
+            "enthalpy_J_per_kg": 0
+          },
+          "ledger": {
+            "signed_energy_input_J": -1000000000000,
+            "requested_heat_J": -1000000000000,
+            "applied_heat_J": -1069116,
+            "unapplied_energy_J": -999998930884,
+            "rejected_energy_J": -999998930884,
+            "rejection_reason": "CLAMPED_AT_ZERO_ENERGY",
+            "residual_J": -999998926788,
+            "applied_residual_J": 0,
+            "requested_residual_J": -999998930884,
+            "clamped_heat_J": -999998930884,
+            "energy_conserved": true,
+            "requested_energy_conserved": false,
+            "clamped": true,
+            "ledger_status": "CLAMPED_AT_ZERO_ENERGY"
+          },
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "e85654c15e90f4be",
+          "state_after": {
+            "temperature_K": 0,
+            "phase": "Solid",
+            "solid_fraction": 1,
+            "internal_energy_J": 0,
+            "enthalpy_J_per_kg": 0
+          },
+          "ledger": {
+            "signed_energy_input_J": -1000000000000,
+            "requested_heat_J": -1000000000000,
+            "applied_heat_J": -1069116,
+            "unapplied_energy_J": -999998930884,
+            "rejected_energy_J": -999998930884,
+            "rejection_reason": "CLAMPED_AT_ZERO_ENERGY",
+            "residual_J": -999998926788,
+            "applied_residual_J": 0,
+            "requested_residual_J": -999998930884,
+            "clamped_heat_J": -999998930884,
+            "energy_conserved": true,
+            "requested_energy_conserved": false,
+            "clamped": true,
+            "ledger_status": "CLAMPED_AT_ZERO_ENERGY"
+          },
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "e85654c15e90f4be",
+          "checksum_independent_verified": true,
+          "state_after": {
+            "temperature_K": 0,
+            "phase": "Solid",
+            "solid_fraction": 1,
+            "internal_energy_J": 0,
+            "enthalpy_J_per_kg": 0
+          },
+          "ledger": {
+            "signed_energy_input_J": -1000000000000,
+            "requested_heat_J": -1000000000000,
+            "applied_heat_J": -1069116,
+            "unapplied_energy_J": -999998930884,
+            "rejected_energy_J": -999998930884,
+            "rejection_reason": "CLAMPED_AT_ZERO_ENERGY",
+            "residual_J": -999998926788,
+            "applied_residual_J": 0,
+            "requested_residual_J": -999998930884,
+            "clamped_heat_J": -999998930884,
+            "energy_conserved": true,
+            "requested_energy_conserved": false,
+            "clamped": true,
+            "ledger_status": "CLAMPED_AT_ZERO_ENERGY"
+          },
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_signed_energy_input_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "ledger_requested_residual_J_within_tolerance": true,
+            "ledger_clamped_heat_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 0.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 0.0,
+            "enthalpy_J_per_kg": 0.0
+          },
+          "ledger": {
+            "signed_energy_input_J": -1000000000000.0,
+            "requested_heat_J": -1000000000000.0,
+            "applied_heat_J": -1069116.0,
+            "unapplied_energy_J": -999998930884.0,
+            "rejected_energy_J": -999998930884.0,
+            "rejection_reason": "CLAMPED_AT_ZERO_ENERGY",
+            "residual_J": -999998930884.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": -999998930884.0,
+            "clamped_heat_J": -999998930884.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": false,
+            "clamped": true,
+            "ledger_status": "CLAMPED_AT_ZERO_ENERGY"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "water_roundtrip",
+      "kind": "roundtrip",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.0,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 42170.0,
+        "heat2_energy_J": -42170.0,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 300.0,
+          "phase": "Liquid",
+          "solid_fraction": 0.0,
+          "internal_energy_J": 1069116.0,
+          "enthalpy_J_per_kg": 1069116.0
+        },
+        "ledger": {
+          "signed_energy_input_J": -42170.0,
+          "requested_heat_J": -42170.0,
+          "applied_heat_J": -42170.0,
+          "unapplied_energy_J": 0.0,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 0.0,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": null,
+        "checksum": "66315524ac452d13"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "66315524ac452d13",
+          "checksum_independent_verified": true,
+          "restored_state": {
+            "temperature_K": 310,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 1111286,
+            "enthalpy_J_per_kg": 1111286
+          },
+          "final_state": {
+            "temperature_K": 300,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 1069116,
+            "enthalpy_J_per_kg": 1069116
+          },
+          "applied_step": {
+            "requested_heat_J": -42170,
+            "applied_heat_J": -42170,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "replay_checksum": "66315524ac452d13",
+          "replay_verified": true,
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "replay_verified": true,
+            "restored_base_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "66315524ac452d13",
+          "restored_state": {
+            "temperature_K": 310,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 1111286,
+            "enthalpy_J_per_kg": 1111286
+          },
+          "final_state": {
+            "temperature_K": 300,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 1069116,
+            "enthalpy_J_per_kg": 1069116
+          },
+          "applied_step": {
+            "requested_heat_J": -42170,
+            "applied_heat_J": -42170,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "replay_verified": true,
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "restore_verified": true,
+            "replay_verified": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "66315524ac452d13",
+          "checksum_independent_verified": true,
+          "restored_state": {
+            "temperature_K": 310,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 1111286,
+            "enthalpy_J_per_kg": 1111286
+          },
+          "final_state": {
+            "temperature_K": 300,
+            "phase": "Liquid",
+            "solid_fraction": 0,
+            "internal_energy_J": 1069116,
+            "enthalpy_J_per_kg": 1069116
+          },
+          "applied_step": {
+            "requested_heat_J": -42170,
+            "applied_heat_J": -42170,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "replay_verified": true,
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "restore_verified": true,
+            "replay_verified": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 300.0,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 1069116.0,
+            "enthalpy_J_per_kg": 1069116.0
+          },
+          "ledger": {
+            "signed_energy_input_J": -42170.0,
+            "requested_heat_J": -42170.0,
+            "applied_heat_J": -42170.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "snapshot_water_partial_restore_apply",
+      "kind": "snapshot_restore",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.0,
+        "initial_temperature_K": 270.0,
+        "heat_energy_J": 10000.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": 10000.0
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "OK",
+        "error_code": null,
+        "state_after": {
+          "temperature_K": 273.0,
+          "phase": "Solid",
+          "solid_fraction": 0.961861743463156,
+          "internal_energy_J": 618590.0,
+          "enthalpy_J_per_kg": 618590.0
+        },
+        "ledger": {
+          "signed_energy_input_J": 10000.0,
+          "requested_heat_J": 10000.0,
+          "applied_heat_J": 10000.0,
+          "unapplied_energy_J": 0.0,
+          "rejected_energy_J": 0.0,
+          "rejection_reason": "NONE",
+          "residual_J": 0.0,
+          "applied_residual_J": 0.0,
+          "requested_residual_J": 0.0,
+          "clamped_heat_J": 0.0,
+          "energy_conserved": true,
+          "requested_energy_conserved": true,
+          "clamped": false,
+          "ledger_status": "CONSERVED"
+        },
+        "base_state": {
+          "temperature_K": 273.0,
+          "phase": "Solid",
+          "solid_fraction": 0.9904318659718413,
+          "internal_energy_J": 608590.0,
+          "enthalpy_J_per_kg": 608590.0
+        },
+        "checksum": "23ba15d655c598bc"
+      },
+      "layers": {
+        "core_cli": {
+          "status": "OK",
+          "error_code": "",
+          "error_message": "",
+          "checksum": "23ba15d655c598bc",
+          "checksum_independent_verified": true,
+          "restored_state": {
+            "temperature_K": 273,
+            "phase": "Solid",
+            "solid_fraction": 0.990431845,
+            "internal_energy_J": 608590,
+            "enthalpy_J_per_kg": 608590
+          },
+          "final_state": {
+            "temperature_K": 273,
+            "phase": "Solid",
+            "solid_fraction": 0.96186173,
+            "internal_energy_J": 618590,
+            "enthalpy_J_per_kg": 618590
+          },
+          "applied_step": {
+            "requested_heat_J": 10000,
+            "applied_heat_J": 10000,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "replay_checksum": "23ba15d655c598bc",
+          "replay_verified": true,
+          "base_snapshot_checksum": "23ba15d655c598bc",
+          "base_restored_matches": true,
+          "checks": {
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "replay_verified": true,
+            "restored_base_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "OK",
+          "checksum": "23ba15d655c598bc",
+          "restored_state": {
+            "temperature_K": 273,
+            "phase": "Solid",
+            "solid_fraction": 0.990431845,
+            "internal_energy_J": 608590,
+            "enthalpy_J_per_kg": 608590
+          },
+          "final_state": {
+            "temperature_K": 273,
+            "phase": "Solid",
+            "solid_fraction": 0.96186173,
+            "internal_energy_J": 618590,
+            "enthalpy_J_per_kg": 618590
+          },
+          "applied_step": {
+            "requested_heat_J": 10000,
+            "applied_heat_J": 10000,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "replay_verified": true,
+          "checks": {
+            "checksum_matches_cli": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true,
+            "restore_verified": true,
+            "replay_verified": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "OK",
+          "verified": true,
+          "checksum": "23ba15d655c598bc",
+          "checksum_independent_verified": true,
+          "restored_state": {
+            "temperature_K": 273,
+            "phase": "Solid",
+            "solid_fraction": 0.990431845,
+            "internal_energy_J": 608590,
+            "enthalpy_J_per_kg": 608590
+          },
+          "final_state": {
+            "temperature_K": 273,
+            "phase": "Solid",
+            "solid_fraction": 0.96186173,
+            "internal_energy_J": 618590,
+            "enthalpy_J_per_kg": 618590
+          },
+          "applied_step": {
+            "requested_heat_J": 10000,
+            "applied_heat_J": 10000,
+            "unapplied_energy_J": 0,
+            "rejected_energy_J": 0,
+            "rejection_reason": "NONE",
+            "residual_J": 0,
+            "applied_residual_J": 0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "replay_verified": true,
+          "checks": {
+            "thermal_snapshot_verified": true,
+            "checksum_matches_cli": true,
+            "restore_verified": true,
+            "replay_verified": true,
+            "state_phase_matches": true,
+            "state_temperature_within_tolerance": true,
+            "state_solid_fraction_within_tolerance": true,
+            "state_internal_energy_relative_within_tolerance": true,
+            "state_facts_are_finite": true,
+            "ledger_ledger_status_matches": true,
+            "ledger_rejection_reason_matches": true,
+            "ledger_energy_conserved_matches": true,
+            "ledger_requested_energy_conserved_matches": true,
+            "ledger_clamped_matches": true,
+            "ledger_requested_heat_J_within_tolerance": true,
+            "ledger_applied_heat_J_within_tolerance": true,
+            "ledger_unapplied_energy_J_within_tolerance": true,
+            "ledger_rejected_energy_J_within_tolerance": true,
+            "ledger_residual_J_within_tolerance": true,
+            "ledger_applied_residual_J_within_tolerance": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "OK",
+          "error_code": null,
+          "state_after": {
+            "temperature_K": 273.0,
+            "phase": "Solid",
+            "solid_fraction": 0.961861743463156,
+            "internal_energy_J": 618590.0,
+            "enthalpy_J_per_kg": 618590.0
+          },
+          "ledger": {
+            "signed_energy_input_J": 10000.0,
+            "requested_heat_J": 10000.0,
+            "applied_heat_J": 10000.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_mass_zero",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 0.0,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 0.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "INVALID_INPUT",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "error_message": "mass_kg must be finite and > 0",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"mass_kg must be finite and > 0\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_mass_negative",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": -1.0,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 0.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "INVALID_INPUT",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "error_message": "mass_kg must be finite and > 0",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"mass_kg must be finite and > 0\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_mass_nan",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": "NaN",
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 0.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "INVALID_INPUT",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "error_message": "invalid numeric value for --mass",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"mass_kg must be finite and > 0\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_mass_inf",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": "Inf",
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 0.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "INVALID_INPUT",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "error_message": "invalid numeric value for --mass",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"mass_kg must be finite and > 0\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_mass_too_large",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 10000000000000.0,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 0.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "INVALID_INPUT",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "error_message": "mass_kg must be finite and > 0",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"mass_kg must be finite and > 0\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_t_negative",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.0,
+        "initial_temperature_K": -1.0,
+        "heat_energy_J": 0.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "INVALID_INPUT",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "error_message": "initial_temperature_K must be finite and >= 0",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"initial_temperature_K must be finite and >= 0\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_t_nan",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.0,
+        "initial_temperature_K": "NaN",
+        "heat_energy_J": 0.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "INVALID_INPUT",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "error_message": "invalid numeric value for --t0",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"initial_temperature_K must be finite and >= 0\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_heat_nan",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.0,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": "NaN",
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "INVALID_INPUT",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "error_message": "invalid numeric value for --heat",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"heat_energy_J must be finite\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_heat_inf",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.0,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": "Inf",
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "INVALID_INPUT",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "error_message": "invalid numeric value for --heat",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"INVALID_INPUT\", \"message\": \"heat_energy_J must be finite\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "INVALID_INPUT",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "invalid_heat_overflow",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "Water",
+        "mass_kg": 1.0,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 1e+39,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "NUMERIC_OVERFLOW",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "NUMERIC_OVERFLOW",
+          "error_message": "input is outside finite float32 solver range",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "NUMERIC_OVERFLOW",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"NUMERIC_OVERFLOW\", \"message\": \"heat_energy_J is outside finite float32 solver range\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "NUMERIC_OVERFLOW",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "NUMERIC_OVERFLOW",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    },
+    {
+      "id": "unknown_material",
+      "kind": "invalid",
+      "inputs": {
+        "material_id": "NoSuchMaterial",
+        "mass_kg": 1.0,
+        "initial_temperature_K": 300.0,
+        "heat_energy_J": 0.0,
+        "heat2_energy_J": null,
+        "delta_energy_J": null
+      },
+      "units": {
+        "mass": "kg",
+        "temperature": "K",
+        "energy": "J"
+      },
+      "tolerances": {
+        "temperature_K": "max(0.05 K, 1e-5 * max(|T|, 1))",
+        "solid_fraction": "1e-3 absolute",
+        "internal_energy_J": "1e-4 relative",
+        "ledger_energy_J": "1e-4 relative to transaction energy scale max(1, |requested|, |internal_energy_before/after|)",
+        "error_codes": "exact structured code parity after canonical normalization; MCP NaN/Inf use string sentinel wire tokens"
+      },
+      "repeatability_independent_core_run": true,
+      "expected": {
+        "status": "ERROR",
+        "error_code": "MATERIAL_NOT_FOUND",
+        "state_after": null,
+        "ledger": null,
+        "base_state": null,
+        "checksum": null
+      },
+      "layers": {
+        "core_cli": {
+          "status": "ERROR",
+          "error_code": "MATERIAL_NOT_FOUND",
+          "error_message": "material id not found: NoSuchMaterial",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "mcp": {
+          "status": "ERROR",
+          "error_code": "MATERIAL_NOT_FOUND",
+          "payload_preview": "{\"status\": \"ERROR\", \"error\": {\"code\": \"MATERIAL_NOT_FOUND\", \"message\": \"material not found: NoSuchMaterial\"}}",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_api": {
+          "status": "ERROR",
+          "error_code": "MATERIAL_NOT_FOUND",
+          "checks": {
+            "expected_error_code_matches": true
+          },
+          "pass": true
+        },
+        "python_oracle": {
+          "status": "ERROR",
+          "error_code": "MATERIAL_NOT_FOUND",
+          "state_after": null,
+          "ledger": null
+        }
+      },
+      "pass": true
+    }
+  ],
+  "mcp_transport": {
+    "server": "sangius-physics-framework",
+    "version": "0.1.0",
+    "tool_calls": 25,
+    "exit": {
+      "closed": true,
+      "exit_code": 0,
+      "stderr": "spf-mcp: starting SPF MCP stdio server (version 0.1.0)\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error INVALID_INPUT\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error INVALID_INPUT\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error INVALID_INPUT\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error INVALID_INPUT\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error INVALID_INPUT\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error INVALID_INPUT\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error INVALID_INPUT\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error INVALID_INPUT\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error INVALID_INPUT\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error NUMERIC_OVERFLOW\nspf-mcp: Processing request of type CallToolRequest\nspf-mcp: tool physics_snapshot structured error MATERIAL_NOT_FOUND\n"
+    }
+  },
+  "stale_revision_fixture": {
+    "file": "Data/Reference/thermal_bridge_stale_revision_snapshot.json",
+    "checksum_valid": true,
+    "python_api_error_code": "STALE_MATERIAL_REVISION",
+    "expected_error_code": "STALE_MATERIAL_REVISION"
+  },
+  "tampered_checksum_fixture": {
+    "file": "Data/Reference/thermal_bridge_tampered_snapshot.json",
+    "expected_error_code": "CHECKSUM_MISMATCH"
+  },
+  "single_authority_note": "All valid state transitions in CLI/MCP/Python/UE use the same canonical spf::FMaterialProfile thermal formulas via ThermalSnapshot/ThermalMaterial; Python oracle is independent closed-form double arithmetic."
+}

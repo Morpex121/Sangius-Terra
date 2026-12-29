@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0",
+  "note": "Actuator registry: what SAR can honestly command today. SYNTHETIC mock actuators are standalone-only, not UE. Real UE actuator is a separate future gate.",
+  "actuators": [
+    {
+      "id": "cpu_work_quota",
+      "implementation": "SYNTHETIC_MOCK",
+      "owner_subsystem": "cpu_work",
+      "resource": "cpu_game",
+      "kind": "quality_option",
+      "levels": {
+        "min": 0,
+        "max": 3,
+        "start": 0,
+        "semantics": "raw level is throttle steps for noncritical CPU work: 0 full, 3 max throttle"
+      },
+      "reversible": true,
+      "estimated_cost_or_saving": "-2.0 ms per step (SYNTHETIC_MODEL)",
+      "measured_cost": "NOT_MEASURED_REAL (standalone synthetic trace only)",
+      "ack": [
+        "APPLIED",
+        "PENDING",
+        "REFUSED",
+        "FAILED",
+        "STALE"
+      ],
+      "status": "STANDALONE_MOCK_VERIFIED",
+      "ue_status": "NOT_IMPLEMENTED",
+      "notes": "Never touches physical solvers, required support, collision identity or CFL. Mock latency 0 ms."
+    },
+    {
+      "id": "cpu_worker_quota",
+      "implementation": "SYNTHETIC_MOCK",
+      "owner_subsystem": "cpu_workers",
+      "resource": "cpu_workers",
+      "kind": "quality_option",
+      "levels": {
+        "min": 0,
+        "max": 3,
+        "start": 0
+      },
+      "reversible": true,
+      "estimated_cost_or_saving": "-2.0 ms per step (SYNTHETIC_MODEL)",
+      "measured_cost": "NOT_MEASURED_REAL",
+      "ack": [
+        "APPLIED",
+        "PENDING",
+        "REFUSED",
+        "FAILED",
+        "STALE"
+      ],
+      "status": "STANDALONE_MOCK_VERIFIED",
+      "ue_status": "NOT_IMPLEMENTED",
+      "notes": "Separate worker budget; not coupled to GPU."
+    },
+    {
+      "id": "gpu_decor_quality",
+      "implementation": "SYNTHETIC_MOCK",
+      "owner_subsystem": "gpu_decor",
+      "resource": "gpu",
+      "kind": "quality_option",
+      "levels": {
+        "min": 1,
+        "max": 4,
+        "start": 4,
+        "semantics": "raw level is decorative visual quality: 4 full, 1 minimum user floor"
+      },
+      "reversible": true,
+      "estimated_cost_or_saving": "-1.6 ms per level down; quality loss 0.12/step (SYNTHETIC_MODEL)",
+      "measured_cost": "NOT_MEASURED_REAL",
+      "ack": [
+        "APPLIED",
+        "PENDING",
+        "REFUSED",
+        "FAILED",
+        "STALE"
+      ],
+      "status": "STANDALONE_MOCK_VERIFIED",
+      "ue_status": "NOT_IMPLEMENTED",
+      "notes": "Visual-only decorative quality; must never change physical identity/collider/matter. User min/max hard bounds; upgrades only on calm fresh telemetry with headroom."
+    },
+    {
+      "id": "vram_streaming",
+      "implementation": "SYNTHETIC_MOCK",
+      "owner_subsystem": "vram_stream",
+      "resource": "vram",
+      "kind": "quality_option",
+      "levels": {
+        "min": 0,
+        "max": 3,
+        "start": 0,
+        "semantics": "streaming aggressiveness steps; 0 full quality, 3 max streaming"
+      },
+      "reversible": true,
+      "estimated_cost_or_saving": "-384 MB effective usage per step after APPLIED ack (SYNTHETIC_MODEL)",
+      "measured_cost": "NOT_MEASURED_REAL",
+      "ack": [
+        "APPLIED",
+        "PENDING",
+        "REFUSED",
+        "FAILED",
+        "STALE"
+      ],
+      "latency_ms_model": 400.0,
+      "pending_semantics": "PENDING acks free 0 MB; only APPLIED acks credit once; duplicate ack/decision id ignored; pending not counted as freed.",
+      "status": "STANDALONE_MOCK_VERIFIED",
+      "ue_status": "NOT_IMPLEMENTED",
+      "notes": "Real UE resource release is owned by UE; SAR would only request and acknowledge, never MakeResident/Evict UE-owned resources."
+    },
+    {
+      "id": "vfx_admission",
+      "implementation": "MISSING",
+      "owner_subsystem": "vfx_admission",
+      "resource": "render",
+      "kind": "admission_control",
+      "levels": {
+        "min": 0,
+        "max": 2,
+        "start": 0
+      },
+      "reversible": true,
+      "estimated_cost_or_saving": "SYNTHETIC_MODEL only",
+      "measured_cost": "NOT_MEASURED_REAL",
+      "ack": [
+        "UNRESOLVED"
+      ],
+      "status": "EXPLICIT_UNRESOLVED_STANDALONE",
+      "ue_status": "NOT_IMPLEMENTED_MISSING_ACTUATOR",
+      "notes": "Standalone default missing actuator -> explicit UNRESOLVED; UE shadow mode may emit RECOMMENDED_NOT_APPLIED for vfx_admission with expected provider future, never applies it and never touches physical caps."
+    },
+    {
+      "id": "ram_streaming",
+      "implementation": "MISSING",
+      "owner_subsystem": "ram_stream",
+      "resource": "ram",
+      "kind": "quality_option",
+      "levels": {
+        "min": 0,
+        "max": 2,
+        "start": 0
+      },
+      "reversible": true,
+      "estimated_cost_or_saving": "SYNTHETIC_MODEL only",
+      "measured_cost": "NOT_MEASURED_REAL",
+      "ack": [
+        "UNRESOLVED"
+      ],
+      "status": "EXPLICIT_UNRESOLVED",
+      "ue_status": "NOT_IMPLEMENTED_MISSING_ACTUATOR",
+      "notes": "Diagnosed only when RAM pressure exists; no default mock registered."
+    },
+    {
+      "id": "io_throttle",
+      "implementation": "MISSING",
+      "owner_subsystem": "io_throttle",
+      "resource": "io",
+      "kind": "background_throttle",
+      "levels": {
+        "min": 0,
+        "max": 2,
+        "start": 0
+      },
+      "reversible": true,
+      "estimated_cost_or_saving": "SYNTHETIC_MODEL only",
+      "measured_cost": "NOT_MEASURED_REAL",
+      "ack": [
+        "UNRESOLVED"
+      ],
+      "status": "EXPLICIT_UNRESOLVED",
+      "ue_status": "NOT_IMPLEMENTED_MISSING_ACTUATOR",
+      "notes": "Background IO admission would be owned by future scheduler/streaming adapter."
+    },
+    {
+      "id": "required_physical_support",
+      "implementation": "EXTERNAL_OWNER",
+      "owner_subsystem": "SPF/Unreal",
+      "resource": "physical",
+      "kind": "protected_obligation",
+      "reversible": false,
+      "estimated_cost_or_saving": "NOT_A_SAR_ACTUATOR",
+      "measured_cost": "NOT_MEASURED_BY_SAR",
+      "ack": [
+        "REQUESTED",
+        "RESERVED",
+        "REFUSED",
+        "UNRESOLVED"
+      ],
+      "status": "OWNED_ELSEWHERE_NOT_MUTATED",
+      "ue_status": "NOT_IMPLEMENTED_IN_SAR",
+      "notes": "SAR never sleeps/merges/unloads required support. Scheduler protects old support and rejects new required request explicitly when cap is occupied."
+    },
+    {
+      "id": "ue_shadow_telemetry",
+      "implementation": "FUTURE_UE_PLUGIN",
+      "owner_subsystem": "Unreal adapter",
+      "resource": "all",
+      "kind": "shadow_read_only",
+      "reversible": true,
+      "status": "COMPILED_LOADED_NULLRHI_VERIFIED_RHI_UNVERIFIED",
+      "ue_status": "SOURCE_CREATED_ONLY",
+      "notes": "Independent UE 5.8.4 test project built and loaded; NullRHI automation 5/5 Success exit0; provider honesty NullRHI subset verified (frame wall + RAM, unavailable GPU/DXGI UNKNOWN); real RHI run blocked by foreign Game UnrealEditor-Cmd PID 16540; no actuator implemented and none granted."
+    }
+  ]
+}

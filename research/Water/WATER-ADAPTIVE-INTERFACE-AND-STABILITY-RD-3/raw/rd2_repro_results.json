@@ -1,0 +1,481 @@
+{
+ "S1_hydrostatic": {
+  "scenario": "4x4x8 dx=0.02 m column, box 0.10x0.10, g=-9.81, dt=1/60, 60 steps",
+  "WCSPH_production_poly6": {
+   "rho_mean_kgm3": 1038.2,
+   "rho_core_mean_kgm3": 1032.9,
+   "rho_core_rel_error": 0.0329,
+   "rho_min": 947.0,
+   "rho_max": 1126.5,
+   "P_min_Pa": -633.7,
+   "P_max_Pa": 2604.2,
+   "vmax_mean_last10_cms": 63.26,
+   "vmax_mean_last10_ms": 0.6326,
+   "escapes": 0,
+   "criteria": {
+    "vmax_lt_0.01": false,
+    "core_rho_within_5pct": true,
+    "P_min_ge_-1": false
+   },
+   "cpu_s": 0.607
+  },
+  "AMSphHydroCandidate": {
+   "status": "OK",
+   "substeps": 420,
+   "rho_mean_kgm3": 1033.7,
+   "rho_core_mean_kgm3": 1045.6,
+   "rho_core_rel_error": 0.0456,
+   "rho_min": 995.3,
+   "rho_max": 1066.6,
+   "P_min_Pa": -65.3,
+   "P_max_Pa": 1141.6,
+   "vmax_mean_last10_ms": 0.1479,
+   "max_cfl_ratio_acoustic": 0.8,
+   "max_post_acoustic_ratio": 0.7998,
+   "wall_corr": 1228,
+   "criteria": {
+    "vmax_lt_0.01": false,
+    "core_rho_within_5pct": true,
+    "P_min_ge_-1": false
+   },
+   "cpu_s": 0.83
+  },
+  "DFSPH_port_boundary_particles": {
+   "boundary_particles": 752,
+   "substeps_total": 240,
+   "dt_sub": 0.004167,
+   "rho_mean_kgm3": 995.4,
+   "rho_core_mean_kgm3": 993.1,
+   "rho_core_rel_error": -0.0069,
+   "rho_min": 860.8,
+   "rho_max": 1000.4,
+   "rho_max_rel_error": 0.1392,
+   "vmax_mean_last40_ms": 0.1374,
+   "iter_p_mean": 56.45,
+   "iter_p_max": 79,
+   "iter_v_mean": 1.26,
+   "iter_v_max": 16,
+   "rho_max_mid_substeps": 1006.6,
+   "escapes": 0,
+   "criteria": {
+    "vmax_lt_0.01": false,
+    "max_density_error_le_1pct": false,
+    "core_rho_within_5pct": true,
+    "no_penetration": true
+   },
+   "cpu_s": 9.617
+  },
+  "DFSPH_dt1_60_no_substep_10frames": {
+   "rho_mean": 1015.2,
+   "rho_max": 1549.7,
+   "vmax": 2.274,
+   "iter_p_last": 17,
+   "iter_v_last": 16
+  },
+  "_seconds": 11.392
+ },
+ "S2_closed_energy": {
+  "scenario": "4x4x4 dx=0.02, scale 0.90, radial outward v=(x-c)*2 /s, no gravity/bounds/visc, 60 steps",
+  "WCSPH_current": [
+   {
+    "dt_ms": 1.0,
+    "E0_J": 0.193862,
+    "E1_J": 0.240056,
+    "dE_rel_pct": 23.8284,
+    "R_num_J": 0.046194,
+    "R_num_over_E0": 0.23828,
+    "momentum_drift": 2.7412056236300916e-15,
+    "rho_min": 696.3,
+    "rho_max": 1177.8
+   },
+   {
+    "dt_ms": 0.25,
+    "E0_J": 0.193862,
+    "E1_J": 0.189244,
+    "dE_rel_pct": -2.382,
+    "R_num_J": -0.004618,
+    "R_num_over_E0": -0.02382,
+    "momentum_drift": 1.8371172076229083e-15,
+    "rho_min": 877.9,
+    "rho_max": 1215.9
+   },
+   {
+    "dt_ms": 0.0625,
+    "E0_J": 0.193862,
+    "E1_J": 0.203513,
+    "dE_rel_pct": 4.9785,
+    "R_num_J": 0.009651,
+    "R_num_over_E0": 0.04979,
+    "momentum_drift": 8.4802254759775925e-16,
+    "rho_min": 676.7,
+    "rho_max": 1198.2
+   }
+  ],
+  "AMSphHydroCandidate_poly6": [
+   {
+    "dt_ms": 1.0,
+    "status": "OK",
+    "substeps": 60,
+    "E0_J": 0.193862,
+    "E1_J": 0.193522,
+    "dE_rel_pct": -0.1753,
+    "W_wall_J": 0.0,
+    "W_visc_J": 0.0,
+    "R_num_J": -0.000339817,
+    "R_num_over_E0": -0.001753,
+    "criteria_R_over_E0_le_1e-3": false,
+    "momentum_drift": 2.0472768882815895e-17,
+    "rho_min": 835.9,
+    "rho_max": 995.9
+   },
+   {
+    "dt_ms": 0.25,
+    "status": "OK",
+    "substeps": 60,
+    "E0_J": 0.193862,
+    "E1_J": 0.195733,
+    "dE_rel_pct": 0.9651,
+    "W_wall_J": 0.0,
+    "W_visc_J": 0.0,
+    "R_num_J": 0.001870969,
+    "R_num_over_E0": 0.009651,
+    "criteria_R_over_E0_le_1e-3": false,
+    "momentum_drift": 6.822724990248588e-18,
+    "rho_min": 861.9,
+    "rho_max": 1229.2
+   },
+   {
+    "dt_ms": 0.0625,
+    "status": "OK",
+    "substeps": 60,
+    "E0_J": 0.193862,
+    "E1_J": 0.193133,
+    "dE_rel_pct": -0.3759,
+    "W_wall_J": 0.0,
+    "W_visc_J": 0.0,
+    "R_num_J": -0.000728819,
+    "R_num_over_E0": -0.003759,
+    "criteria_R_over_E0_le_1e-3": false,
+    "momentum_drift": 1.4354116127861393e-17,
+    "rho_min": 704.2,
+    "rho_max": 1199.0
+   }
+  ],
+  "AMSphHydroCandidate_cubic_1ms": {
+   "E0": 0.149412,
+   "E1": 0.156165,
+   "dE_rel_pct": 4.5199,
+   "rho_min": 798.3,
+   "rho_max": 1251.4
+  },
+  "DFSPH_closed_inward": {
+   "KE0_J": 0.001536,
+   "KE1_J": 0.001484,
+   "dKE_J": -5.2e-05,
+   "dKE_over_KE0": -0.03401,
+   "W_pressure_J": -5.2e-05,
+   "residual_KE_minus_Wp": 0.0,
+   "momentum_drift": 3.6554660486690824e-18,
+   "rho_mean": 610.6,
+   "rho_max": 847.6,
+   "max_rho_error_pct": 68.169,
+   "iter_p_mean": 2.0,
+   "iter_p_max": 2,
+   "criteria_momentum_1e-10": true
+  },
+  "_seconds": 0.397
+ },
+ "S3_dambreak": {
+  "scenario": "column 4x4x8 dx=0.02 in tank 0.40x0.10x0.20, dt=1/60, 0.30 s",
+  "WCSPH_current": {
+   "front_x_m": {
+    "0.10": 0.1367,
+    "0.20": 0.2447,
+    "0.30": 0.3738
+   },
+   "rho_max_peak": 1267.5,
+   "KE_J": 0.34675,
+   "cpu_s": 0.16
+  },
+  "AMSphHydroCandidate": {
+   "status": "CFL_POST_CHECK_FAILED",
+   "substeps": 135,
+   "front_x_m": {
+    "0.10": 0.1179,
+    "0.20": 0.2202,
+    "0.30": 0.3474
+   },
+   "rho_max_peak": 1213.1,
+   "KE_J": 0.29234,
+   "max_post_ratio": 1.102,
+   "cpu_s": 0.22
+  },
+  "DFSPH_port": {
+   "boundary_particles": 1556,
+   "front_x_m": {
+    "0.10": 0.1625,
+    "0.20": 0.3415,
+    "0.30": 0.389
+   },
+   "rho_max_peak": 1062.3,
+   "KE_J": 0.49052,
+   "iter_p_mean": 12.81,
+   "escapes": 0,
+   "cpu_s": 1.37
+  },
+  "_seconds": 1.756
+ },
+ "S4_resting_free_surface": {
+  "scenario": "4x4x4 dx=0.02 no gravity/bounds, 60 steps dt=1/60",
+  "WCSPH_current": {
+   "KE0_J": 0.0,
+   "KE1_J": 0.43528279,
+   "KE_gain_J": 0.43528279,
+   "criteria_lt_1e-4": false,
+   "rho_min": 663.3,
+   "rho_max": 1202.5
+  },
+  "AMSphHydroCandidate": {
+   "status": "CFL_POST_CHECK_FAILED",
+   "substeps": 1,
+   "KE0_J": 0.0,
+   "KE1_J": 0.23033945,
+   "KE_gain_J": 0.23033945,
+   "criteria_lt_1e-4": false,
+   "rho_min": 880.1,
+   "rho_max": 1189.0
+  },
+  "DFSPH_port": {
+   "KE0_J": 0.0,
+   "KE1_J": 0.0,
+   "KE_gain_J": 0.0,
+   "criteria_lt_1e-6": true,
+   "rho_min": 606.6,
+   "rho_max": 1000.0
+  },
+  "_seconds": 0.439
+ },
+ "S5_dfsph_energy_ledger": {
+  "scenario": "closed 4x4x4 box with boundary particles, rigid rotation omega_z=2 rad/s, 30 frames x 4 substeps",
+  "KE0_J": 0.001024,
+  "KE1_J": 0.00030299,
+  "dKE_J": -0.00072101,
+  "dKE_over_KE0": -0.704108,
+  "W_pressure_J": -0.00072101,
+  "R_num_J": -0.0,
+  "R_num_over_KE0": -0.0,
+  "criteria_R_over_E0_le_1e-2": true,
+  "boundary_impulse_Ns": [
+   2.1716456191140734e-16,
+   1.168149688828857e-16,
+   -3.141888342835454e-16
+  ],
+  "momentum_before": [
+   1.5178830414797062e-18,
+   -1.6263032587282567e-17,
+   0.0
+  ],
+  "momentum_after": [
+   -2.1206994493816467e-16,
+   -1.2425295709862783e-16,
+   3.1357837333712e-16
+  ],
+  "rho_min": 995.4,
+  "rho_max": 1000.2,
+  "_seconds": 1.162
+ },
+ "M1_mixed_same_density": {
+  "scenario": "fine 4x4x8 dx=0.01 + coarse 2x2x4 dx=0.02, uniform rest, no gravity, 0.1 s",
+  "N_fine_coarse": [
+   128,
+   16
+  ],
+  "pair_consistent_candidate": {
+   "pairs": 1336,
+   "theta_fine_interior_mean": 0.9479,
+   "theta_fine_interior_err": 0.0521,
+   "theta_coarse_interior_mean": 0.7197,
+   "theta_coarse_interior_err": 0.2803,
+   "theta_min_max": [
+    0.6066,
+    1.3359
+   ],
+   "theta_rel_error_max_all": 0.3934,
+   "spurious_accel_interface_max_ms2": 611.608,
+   "spurious_accel_all_max_ms2": 624.1916,
+   "pair_antisymmetry_residual": 0.0,
+   "criteria_interface_accel_le_0.981": false,
+   "criteria_theta_err_le_0.05": false,
+   "evolve_0.1s": {
+    "steps_done": 200,
+    "max_speed_ms": 2.0213,
+    "momentum_drift": 1.1156751176241766e-17,
+    "criteria_momentum_le_1e-10": true,
+    "cpu_s": 0.165
+   }
+  },
+  "naive_production_maxh_poly6": {
+   "pairs": 1688,
+   "rho_min_max": [
+    520.2,
+    1270.7
+   ],
+   "rho_rel_error_max": 0.4798,
+   "P_min_max_Pa": [
+    -1979.4,
+    8699.4
+   ],
+   "spurious_accel_interface_max_ms2": 312.5461,
+   "spurious_accel_all_max_ms2": 535.0634,
+   "criteria_interface_accel_le_0.981": false,
+   "criteria_rho_err_le_0.05": false
+  },
+  "separate_noninteracting_AM_policy": {
+   "cross_pairs": 168,
+   "theta_min_max": [
+    0.3183,
+    1.105
+   ],
+   "spurious_accel_interface_max_ms2": 0.0,
+   "note": "zero cross force by policy, but density/pressure are discontinuous at interface; pressure cannot transmit across resolution boundary (physical FAIL)",
+   "criteria_physical_interaction": false
+  },
+  "reference_rd1_split_merge": {
+   "source": "RD-1 D7 (40eb6a52) block_coarsen_2x: mean rho 729.9 (-27%), Uc +12.6%; merge rho 502.2, P -1983.9 Pa"
+  },
+  "_seconds": 0.169
+ },
+ "M2_mixed_hydrostatic": {
+  "scenario": "fine bottom 4x4x6 dx=0.01 z0.02..0.07 + coarse top 2x2x4 dx=0.02 z0.08..0.14, box 0.07x0.07, g=-9.81, 1.0 s",
+  "substeps": 953,
+  "cpu_s": 1.031,
+  "finite": true,
+  "z_min_max": [
+   0.005,
+   0.0371
+  ],
+  "vmax_ms": 0.5201,
+  "criteria_vmax_le_0.05": false,
+  "P_max_Pa": 1349.32,
+  "P_min_Pa": -837.43,
+  "Ph_max_Pa": 413.3,
+  "pressure_rel_error_mean": 1.388,
+  "pressure_rel_error_le_0.25": false,
+  "theta_min_max": [
+   0.9254,
+   1.0764
+  ],
+  "mass_before_after": [
+   0.2240000000000001,
+   0.2240000000000001
+  ],
+  "_seconds": 1.031
+ },
+ "SURFACE_methods": {
+  "scenario": "sphere lattice dx=0.02 R=0.10, grid 29^3, marching tetrahedra",
+  "N": 515,
+  "true_volume_cm3": 4188.79,
+  "static": {
+   "M1_poly6": {
+    "ctr": 995.1413601129484,
+    "iso": 597.084816067769,
+    "volume_cm3": 3510.94,
+    "rel_error_pct": -16.18,
+    "iso_sensitivity_0.9_1.1_spread_pct": 11.12
+   },
+   "M2_cubic": {
+    "ctr": 1000.1487841931196,
+    "iso": 600.0892705158717,
+    "volume_cm3": 3580.17,
+    "rel_error_pct": -14.53,
+    "iso_sensitivity_0.9_1.1_spread_pct": 10.11
+   },
+   "M3_theta": {
+    "ctr": 1.0001487841931196,
+    "iso": 0.5000743920965598,
+    "volume_cm3": 3941.59,
+    "rel_error_pct": -5.9,
+    "iso_sensitivity_0.9_1.1_spread_pct": 8.85
+   },
+   "M4_aniso": {
+    "ctr": 3828.224188594483,
+    "iso": 1914.1120942972416,
+    "volume_cm3": 1950.55,
+    "rel_error_pct": -53.43,
+    "iso_sensitivity_0.9_1.1_spread_pct": 0.51
+   }
+  },
+  "static_cost_s": 2.917,
+  "temporal_affine_10frames": {
+   "M1_poly6": {
+    "volumes_cm3": [
+     3469.3,
+     3467.49,
+     3464.65,
+     3464.65,
+     3467.49,
+     3469.3,
+     3467.37,
+     3464.28,
+     3464.28,
+     3467.37
+    ],
+    "mean_cm3": 3466.62,
+    "std_pct_of_mean": 0.055,
+    "rel_error_of_mean_pct": -17.24
+   },
+   "M2_cubic": {
+    "volumes_cm3": [
+     3560.83,
+     3556.39,
+     3549.14,
+     3549.14,
+     3556.39,
+     3560.83,
+     3556.09,
+     3548.15,
+     3548.15,
+     3556.09
+    ],
+    "mean_cm3": 3554.12,
+    "std_pct_of_mean": 0.135,
+    "rel_error_of_mean_pct": -15.15
+   },
+   "M3_theta": {
+    "volumes_cm3": [
+     3931.98,
+     3928.84,
+     3924.63,
+     3924.63,
+     3928.84,
+     3931.98,
+     3928.66,
+     3924.03,
+     3924.03,
+     3928.66
+    ],
+    "mean_cm3": 3927.63,
+    "std_pct_of_mean": 0.075,
+    "rel_error_of_mean_pct": -6.23
+   },
+   "M4_aniso": {
+    "volumes_cm3": [
+     10.38,
+     10.38,
+     50.69,
+     50.69,
+     10.38,
+     10.38,
+     10.38,
+     51.99,
+     51.99,
+     10.38
+    ],
+    "mean_cm3": 26.76,
+    "std_pct_of_mean": 74.99,
+    "rel_error_of_mean_pct": -99.36
+   }
+  },
+  "_seconds": 14.287
+ }
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "RC-01",
+    "title": "Unit/scale conflation: game-scale conductivity and gameplay charge treated as if comparable to SI",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/Source/Game/Physics/EMNetworkSubsystem.h:14", "Game/Source/Game/Physics/EMNetworkSubsystem.h:80", "Game/Source/Game/Runes/RunePhysicsComponent.h:424", "Game/Source/Game/Runes/RuneChargeMaterial.h:8"],
+    "symbol": ["FEMNetworkNode.SigmaEffSm", "URunePhysicsComponent::StoredCharge", "RuneChargeMaterial::Conductivity"],
+    "observation": "EMNetwork doc says conductivity is S/m on the game scale (Iron 1.0, Copper 5.8, Wood 1e-4); StoredCharge is in gameplay units; RuneChargeMaterial says never treat Spark units as coulombs; catalog elec 0..108.",
+    "risk": "Any SI field solver or energy ledger fed by these values is wrong by ~7 orders of magnitude; joule heat and Lorentz force use different implied units.",
+    "evidence": "raw/experiment_results.json E02 uses SI sigma and shows series R exact; current catalog elec stats in CURRENT_SYSTEM_AUDIT.md A26-A27.",
+    "proposed_action": "Add explicit unit tags and one conversion boundary (EM_CONTRACT.md); keep gameplay scale default-OFF adapter; require SI profiles for new modules."
+  },
+  {
+    "id": "RC-02",
+    "title": "Fixed 8 Gauss-Seidel sweeps without convergence test; potential clamp hides divergence",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/Source/Game/Physics/EMNetworkSubsystem.h:37", "Game/Source/Game/Physics/EMNetworkSubsystem.cpp:156-175"],
+    "symbol": ["EMNetwork::SolverIterations", "EMNetwork::SolveNetwork"],
+    "observation": "Exactly 8 sweeps always; potentials clamped +/-1000 V after solve; no residual check or iteration count feedback.",
+    "risk": "Long conductor chains return non-converged potentials (E02g: 64-node chain scaled residual 0.027 after 8 sweeps); clamp can silently saturate physical values and destroy conservation.",
+    "evidence": "raw/benchmarks.json conduction_chain production_like_gs8_fixed_sweeps residual_scaled ~0.027 (meets_tol false) for N=64..1024; E02g metrics gs8_scaled_residual=0.02698.",
+    "proposed_action": "Replace with structure-aware direct/banded or PCG to tolerance; treat non-convergence as explicit status with no state mutation; no hard potential clamp."
+  },
+  {
+    "id": "RC-03",
+    "title": "Grounded Soil/Water nodes are infinite sinks with no charge/energy bookkeeping",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/Source/Game/Physics/EMNetworkSubsystem.cpp:452-456", "Game/Source/Game/Physics/EMNetworkSubsystem.cpp:505-526"],
+    "symbol": ["UEMNetworkSubsystem::StepNetwork"],
+    "observation": "Soil/Water class nodes pinned V=0; grounded bodies still receive half of each edge Joule energy; injected charge into pinned nodes is not stored or ledgered.",
+    "risk": "Energy/charge conservation cannot be closed; source work is unaccounted; grounded body heating double-counts energy relative to reservoir.",
+    "evidence": "CURRENT_SYSTEM_AUDIT.md A09-A10; E04/E14 closed ledgers require explicit source term.",
+    "proposed_action": "Model ground as finite boundary with explicit reservoir ledger (source/sink channel) and conservation assertion; no split E/2 to ideal pin without ledger."
+  },
+  {
+    "id": "RC-04",
+    "title": "MagneticField has no production writer; ElectricPotential not solved by any field equation",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/Source/Game/Runes/FieldState.h:147-150", "Game/Source/Game/Runes/RunePhysicsComponent.cpp:891", "Game/Source/Game/Runes/RunePhysicsComponent.cpp:1369"],
+    "symbol": ["FFieldState::MagneticField", "FFieldState::ElectricPotential", "URunePhysicsComponent::ApplyLorentzForce"],
+    "observation": "rg over non-test Source/Game shows MagneticField only declared/read by Lorentz force; no production assignment. ElectricPotential read only for cast energy pricing.",
+    "risk": "Lorentz force is dead in production; rune 'electric/magnetic' claims are not backed by field physics.",
+    "evidence": "CURRENT_SYSTEM_AUDIT.md A16/A22; rg output in audit evidence log.",
+    "proposed_action": "Introduce explicit field owner with Poisson/conduction patch (first slice) and magnetostatic dipole/coil patch; default-OFF adapters."
+  },
+  {
+    "id": "RC-05",
+    "title": "Double charge ownership across three stores",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/Source/Game/Runes/RunePhysicsComponent.h:426", "Game/Source/Game/Physics/EMNetworkSubsystem.h:162", "Game/Source/Game/WMS/WmsCopperRuntime.h:54"],
+    "symbol": ["URunePhysicsComponent::StoredCharge", "UEMNetworkSubsystem::NodeCharge", "FWmsCopperBodyState::StoredCharge"],
+    "observation": "Charge kept in rune component, EMNetwork node map, and WMS copper mirror; contact delta and WMS sync paths can write copies independently.",
+    "risk": "Non-deterministic divergence/stale duplicate updates; stale epoch/double deposit hazards (E14/E15 models).",
+    "evidence": "CURRENT_SYSTEM_AUDIT.md A23/A28/A29; WmsCopperRuntime.cpp:862,907,1262,1282.",
+    "proposed_action": "Single charge/current owner (AM/SPF state + one EM charge component), read-only snapshots, epoch/generation with dedup, WMS mirror read-only."
+  },
+  {
+    "id": "RC-06",
+    "title": "Energetic inconsistency of lightning/arc heat (instant Kelvin delta) and tuned placeholder current",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/Source/Game/Magic/CanonicalSpells.cpp:16-17", "Game/Source/Game/Physics/EMTuning.h:5-9", "Game/Source/Game/Runes/RuneChargeMaterial.h:25-36", "Game/Source/Game/Runes/RunePhysicsTypes.h:411-418"],
+    "symbol": ["EMLightningImpulseAmperes", "EMTuning::LightningSourceHeatKelvin", "RuneChargeMaterial::ArcHeat", "CastPhysicsLightningAmperes"],
+    "observation": "Lightning injects constant 500 A / 0.1 s (placeholder comment), while budget formula gives another current; discharge adds fixed +250 K/+500 K via ArcHeat; ArcHeat applies volumetric heat then contact heat delta on same body.",
+    "risk": "Energy not conserved; double heat path; heat depends on material mass/cp arbitrarily; rune source ledger bypassed.",
+    "evidence": "CURRENT_SYSTEM_AUDIT.md A13/A14/A17/A21; E04c/E04e/E14 model explicit energy ledger and dedup.",
+    "proposed_action": "Single ledgered Joule deposit from rune budget; remove fixed Kelvin arc and duplicate heat path; dedup per event; phase plateau inside enthalpy."
+  },
+  {
+    "id": "RC-07",
+    "title": "EM network transient state is not persisted",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/Source/Game/World/ZoneSaveGame.h:74", "Game/Source/Game/World/ZoneSaveGame.h:88", "Game/Source/Game/Physics/EMNetworkSubsystem.h:162-179"],
+    "symbol": ["FZoneBodySave::StoredCharge", "UEMNetworkSubsystem::NodeCharge/NodePotential/Injections"],
+    "observation": "Save game stores per-body StoredCharge/T/MagnetizationLevel, but network potentials, node charges, pending injections and joule accumulators are in-memory only; FieldState EM scalars are in a generic comment map.",
+    "risk": "Save/load can duplicate or lose charge/joule energy; replay differs after reload.",
+    "evidence": "CURRENT_SYSTEM_AUDIT.md A28; E14 save/load candidate model roundtrip.",
+    "proposed_action": "Add versioned snapshot of single charge owner + generation; migration; reject stale events after load (E14 proposal)."
+  },
+  {
+    "id": "RC-08",
+    "title": "Catalog lacks real EM material profile properties",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/docs/data/materials.csv:1", "Game/Source/Game/Materials/MaterialProfile.h:73-109", "Game/Source/Game/Materials/MaterialProfile.cpp:284"],
+    "symbol": ["FMaterialProfile::ElectricalConductivity", "DielectricStrength", "ApplyFieldDelta"],
+    "observation": "5286 rows have only game-scaled elec/magic_cond/dielectric_strength; no permittivity/permeability/BH/conductivity(T)/species; DielectricStrength unused; ApplyFieldDelta ignores charge/E/B fields.",
+    "risk": "Any new physics needing missing properties would require invented constants; fields do not act on material state except temperature.",
+    "evidence": "CURRENT_SYSTEM_AUDIT.md section 3; MATERIAL_PROPERTY_MATRIX.json marks UNSUPPORTED entries.",
+    "proposed_action": "Explicit property matrix with UNSUPPORTED/DERIVED/PROXY flags; no invented values; optional data-driven profiles with unit validation."
+  },
+  {
+    "id": "RC-09",
+    "title": "No field/induction/MHD/electrochemistry solvers; no GPU path",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/Source/Game/Physics/EMNetworkSubsystem.cpp:276", "Game/Source/Game/Physics/EMNetworkSubsystem.cpp:458"],
+    "symbol": ["UEMNetworkSubsystem::OnWorldBeginPlay", "UEMNetworkSubsystem::StepNetwork"],
+    "observation": "Only a quasi-static resistive network + charge relaxation + joule seam exists; no Poisson, magnetostatic, induction, diffusion, species, MHD or FDTD code; timer on game thread.",
+    "risk": "Scope inflation if 'EM' is assumed done; performance limited by game-thread timer and O(N) scans in StepPassive.",
+    "evidence": "CURRENT_SYSTEM_AUDIT.md A31; SOURCE_MAP.md and MODEL_COMPARISON.md.",
+    "proposed_action": "Adopt graph-first + local field patch hierarchy; defer FDTD/MHD/plasma; candidate CPU/GPU contracts in INTEGRATION_HANDOFF.md."
+  },
+  {
+    "id": "RC-10",
+    "title": "Permittivity constant mismatch and missing mu0 in PhysicalUnits",
+    "sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+    "path_line": ["Game/Source/Game/Physics/PhysicalUnits.h:40"],
+    "symbol": ["PhysicalUnits::VacuumPermittivity"],
+    "observation": "eps0 = 8.854e-12 (4 digits) labelled game-scale value; mu0 absent; experimental oracle uses SI eps0 8.8541878128e-12.",
+    "risk": "2.1e-5 relative bias if mixed with SI oracles; impossible to check c=1/sqrt(eps0 mu0) from in-repo constants.",
+    "evidence": "SPEC.json constants; E01/E02 use SI eps0; relative diff computed in ENERGY_BALANCE.md/audit.",
+    "proposed_action": "Keep production constant read-only; in new candidate code use SI constants with explicit compatibility test, not silent overwrite."
+  }
+]

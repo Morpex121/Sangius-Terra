@@ -1,0 +1,159 @@
+{
+  "gate": "WGS-NATIVE-VERIFICATION-1",
+  "verdict": "WGS_NATIVE_VERIFICATION_VERIFIED_LOCAL",
+  "blocker": null,
+  "baseline_head": "6b45ecc53fb190a9ca6623ade9bba05d0df4b7e4",
+  "game_baseline": "9058f15d63cf09731f010c7a13bc63494ad06069",
+  "branch": "terralab/wgs-genesis-foundation-1",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+  "checks": {
+    "V01/N09": "PASS (OWNER_SLOT_GRANTED; own Game-WGS outputs; shared engine/DDC unchanged; no foreign process terminated)",
+    "V02/N02": "PASS (GameEditor Development Win64 build exit 0; UnrealEditor-Game.dll built)",
+    "V03/N03": "PASS (ProjectionFixture + WaterDescriptor native Success)",
+    "V04/N04": "PASS (Coordinates native Success)",
+    "V05/N05": "PASS (Materials native Success incl. real UMaterialData::ImportFromRow)",
+    "V06/N06": "PASS (6/6 GEN-1/world-fold native tests Success, exit 0)",
+    "V07": "PASS (41 Python tests OK; check_world PASS; protected inputs unchanged except authorized test-only harness edits; scope clean)",
+    "V08": "PASS (R04 and water shape remain CONTRACT_CANDIDATE / NOT RATIFIED / NOT INTEGRATED)"
+  },
+  "slot": {
+    "granted": true,
+    "authorization": "OWNER_SLOT_GRANTED (explicit project owner authorization, 2026-12-16)",
+    "verdict": "OWNER_SLOT_GRANTED",
+    "prebuild_runtime_dirs": {"Binaries": false, "Intermediate": false, "Saved": false, "DerivedDataCache": false},
+    "shared_engine_binaries_unchanged": true,
+    "shared_engine_intermediate_unchanged": true,
+    "shared_global_ddc_unchanged": true,
+    "foreign_processes_terminated": false
+  },
+  "source_only_vs_compiled_vs_executed": {
+    "harness_cpp_edited_test_only": true,
+    "harness_cpp_baseline_sha256": "e40cd1040a64d0904b35d308dcbfc71ba95d9637dac2ee0e9a52f837a4642ab3",
+    "harness_cpp_sha256": "c1e9395619c497309c2dc7c0a22aecd973fcfd2ee6f6e49683ab4f24d2dec9e1",
+    "harness_cpp_bytes": 61754,
+    "compiled": true,
+    "executed_native": true,
+    "executed_native_test_count": 10,
+    "executed_python_reference_tests": 41,
+    "executed_check_world": true,
+    "production_files_changed": []
+  },
+  "native_build": {
+    "target": "GameEditor Development Win64",
+    "command": "dotnet \"C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll\" -Project=\"C:/Users/Hasee/Desktop/projekt/Game-WGS/Game/Game.uproject\" GameEditor Development Win64",
+    "ue_version": "5.8.4 CL 58902052",
+    "final_exit_code": 0,
+    "attempts": [
+      {"attempt": 1, "purpose": "initial build", "exit_code": 0, "elapsed_s": 980.57},
+      {"attempt": 2, "purpose": "rebuild after test-only SHA-256 helper", "exit_code": 0, "elapsed_s": 38.96},
+      {"attempt": 3, "purpose": "rebuild after test-only material_id validator fix", "exit_code": 0, "elapsed_s": 9.62}
+    ],
+    "module": "Game/Binaries/Win64/UnrealEditor-Game.dll",
+    "module_bytes": 10784256,
+    "module_sha256": "f03beb550de0049b7069a8adeba67fd72860953e53a80a467902eac0ff536d02",
+    "evidence": "tools/wgs/evidence/native_verification_build.json"
+  },
+  "mandatory_native_tests": {
+    "wgs_harness": {
+      "command_exit_code": 0,
+      "discovered_count": 4,
+      "succeeded": 4,
+      "succeededWithWarnings": 0,
+      "failed": 0,
+      "notRun": 0,
+      "tests": [
+        {"name": "Game.WGS.Harness.ProjectionFixture", "state": "Success", "errors": 0, "warnings": 0},
+        {"name": "Game.WGS.Harness.WaterDescriptor", "state": "Success", "errors": 0, "warnings": 0},
+        {"name": "Game.WGS.Harness.Coordinates", "state": "Success", "errors": 0, "warnings": 0},
+        {"name": "Game.WGS.Harness.Materials", "state": "Success", "errors": 0, "warnings": 0}
+      ]
+    },
+    "gen1_world_fold": {
+      "command_exit_code": 0,
+      "discovered_count": 6,
+      "succeeded": 4,
+      "succeededWithWarnings": 2,
+      "failed": 0,
+      "notRun": 0,
+      "tests": [
+        {"name": "Game.Terrain.ChunkDeterminism", "state": "Success", "errors": 0, "warnings": 0},
+        {"name": "Game.Terrain.ChunkSeam", "state": "Success", "errors": 0, "warnings": 0},
+        {"name": "Game.Terrain.ChunkWaterDescriptors", "state": "Success", "errors": 0, "warnings": 0},
+        {"name": "Game.Terrain.ChunkMeshValid", "state": "Success", "errors": 0, "warnings": 0},
+        {"name": "Game.Terrain.WorldDeterminism", "state": "Success", "errors": 0, "warnings": 191},
+        {"name": "Game.Terrain.WorldZoneDeterminism", "state": "Success", "errors": 0, "warnings": 191}
+      ],
+      "observed_invariants": {
+        "chunk_hash_seed1337_00": "14728171355113804687",
+        "world_fold_seed1337": "11759603763693644600",
+        "world_zone_fold_seed1337": "11759603763693644600"
+      }
+    },
+    "all_not_run": false
+  },
+  "failed_attempts": [
+    {
+      "run": 1,
+      "cause": "FPlatformMisc::GetSHA256Signature asserts 'No SHA256 Platform implementation' on Windows UE 5.8 (harness defect, not production)",
+      "fix": "test-only self-contained FIPS 180-4 SHA-256 helper; expected hashes unchanged",
+      "evidence": "tools/wgs/evidence/native_verification_failing_repro_1.json"
+    },
+    {
+      "run": 2,
+      "cause": "ProjectionFixture negative case 'unknown material id rejected' failed because validator ignored material_id field (harness defect, not production)",
+      "fix": "test-only validator now requires material_id and terralab MaterialId value to equal required material key",
+      "evidence": "tools/wgs/evidence/native_verification_failing_repro_2.json"
+    }
+  ],
+  "protected_pins": {
+    "mixed_plan": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+    "mixed_projection": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+    "game_catalog_sha256": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1",
+    "spf_pinned_commit": "433341086bc3736dafd903958c085bda9a60a774",
+    "spf_catalog_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69"
+  },
+  "protected_hashes": {
+    "previous_manifest": "tools/wgs/evidence/native_verification_protected_hashes.json",
+    "file_count": 70,
+    "changed_vs_previous": ["Game/Source/Game/Terrain/StTerrainWgsNativeReadonlyHarnessTests.cpp"],
+    "unexpected_changed": [],
+    "old_evidence_preserved_ok": true,
+    "post_evidence": "tools/wgs/evidence/native_verification_post_check.json"
+  },
+  "candidate_contracts": {
+    "R04_exclusion_manifest": "CONTRACT_CANDIDATE / NOT RATIFIED / NOT INTEGRATED",
+    "WMS_authority": "external; snapshot checksum is not authority",
+    "water_shape_contract": "CONTRACT_CANDIDATE / NOT RATIFIED / NOT INTEGRATED; AABB inspection/broad-phase only"
+  },
+  "flags": {
+    "production_generation_enabled": false,
+    "automatic_world_mutation": false,
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "master_merge": false,
+    "WGS_CATALOG_AUTHORITY_RESOLVED": "NOT RESOLVED",
+    "WGS_REAL_WORLD_SAVE_INTEGRATION": "NOT RUN",
+    "WGS_WMS_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_SPF_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_SAR_INTEGRATION": "NOT RUN",
+    "WGS_LOD_INTEGRATION": "NOT RUN",
+    "WGS_ASSET_LIBRARY_INTEGRATION": "NOT RUN",
+    "WGS_UE_RUNTIME_INTEGRATION": "NOT RUN",
+    "wms_contract_ratified": false,
+    "SAR_SCHEMA_MATCH": false
+  },
+  "evidence": {
+    "final_result": "tools/wgs/evidence/native_verification_final_result.json",
+    "report": "Game/docs/WGS-NATIVE-VERIFICATION-1/REPORT.md",
+    "static_review_doc": "Game/docs/WGS-NATIVE-VERIFICATION-1/STATIC-HARNESS-REVIEW.md",
+    "owner_slot_prebuild": "tools/wgs/evidence/native_verification_owner_slot.json",
+    "build": "tools/wgs/evidence/native_verification_build.json",
+    "execution": "tools/wgs/evidence/native_verification_execution.json",
+    "post_check": "tools/wgs/evidence/native_verification_post_check.json",
+    "post_isolation": "tools/wgs/evidence/native_verification_post_isolation.json",
+    "wgs_report": "tools/wgs/evidence/native_verification_wgs_report.json",
+    "gen1_report": "tools/wgs/evidence/native_verification_gen1_report.json",
+    "reference_tests_log": "tools/wgs/evidence/native_verification_reference_tests_post.log",
+    "check_world_log": "tools/wgs/evidence/native_verification_check_world_post.log"
+  }
+}

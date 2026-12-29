@@ -1,0 +1,317 @@
+{
+  "ab_ba": {
+    "Fehu_Isa": {
+      "ab": {
+        "Entropy": 0.52,
+        "LightFlux": 50.0,
+        "Temperature": 293.15,
+        "ThermalShock": 80.0,
+        "ThermalShockMultiplier": 1.0,
+        "ThermalShockRequested": false,
+        "Velocity": 0.0
+      },
+      "ba": {
+        "Entropy": 0.52,
+        "LightFlux": 50.0,
+        "Temperature": 293.15,
+        "ThermalShock": 80.0,
+        "ThermalShockMultiplier": 1.0,
+        "ThermalShockRequested": false,
+        "Velocity": 0.0
+      },
+      "equivalent": true,
+      "order_dependent": false
+    },
+    "Fehu_Raidho": {
+      "ab": {
+        "Entropy": 0.5,
+        "LightFlux": 50.0,
+        "Temperature": 443.15,
+        "ThermalShock": 0.0,
+        "ThermalShockMultiplier": 1.0,
+        "ThermalShockRequested": false,
+        "Velocity": 60.0
+      },
+      "ba": {
+        "Entropy": 0.5,
+        "LightFlux": 50.0,
+        "Temperature": 423.15,
+        "ThermalShock": 0.0,
+        "ThermalShockMultiplier": 1.0,
+        "ThermalShockRequested": false,
+        "Velocity": 40.0
+      },
+      "equivalent": false,
+      "order_dependent": true
+    },
+    "Isa_Raidho": {
+      "ab": {
+        "Entropy": 0.52,
+        "LightFlux": 0.0,
+        "Temperature": 163.14999999999998,
+        "ThermalShock": 0.0,
+        "ThermalShockMultiplier": 1.0,
+        "ThermalShockRequested": false,
+        "Velocity": 40.0
+      },
+      "ba": {
+        "Entropy": 0.52,
+        "LightFlux": 0.0,
+        "Temperature": 173.14999999999998,
+        "ThermalShock": 0.0,
+        "ThermalShockMultiplier": 1.0,
+        "ThermalShockRequested": false,
+        "Velocity": 30.0
+      },
+      "equivalent": false,
+      "order_dependent": true
+    }
+  },
+  "cases": [],
+  "controls": {
+    "dt": "Field application is instantaneous per cast (no dt in ApplyChain); contact exchange and passive thermal relaxation are dt-dependent and separately tested in Gate C.",
+    "queue_target": "Queue/target routing is outside field math: R2/R3 observed queue retained after Raidho and target changed after Claw (5 sequences each) in external audit; not modeled here, recorded OPEN.",
+    "resonance": "R2/R3 observations: R=100 pair and R=10 reset between separate casts gave the same temperatures in these cases; resonance is a caster cost/growth/limits channel, not a field temperature input in this prototype. Rune cost = sum(M^1.2) per RuneMatrix::CalculateCost."
+  },
+  "criteria": {
+    "E1_enum_44_audited": true,
+    "E2_source_constant_parity": true,
+    "E3_order_and_grouping_computed": true,
+    "E4_material_and_target_separated": true,
+    "E5_r2_observation_reproduced_not_law": true,
+    "E6_negative_controls": true
+  },
+  "enum_audit": {
+    "count": 44,
+    "names": [
+      "Fehu",
+      "Isa",
+      "Raidho",
+      "Uruz",
+      "Ansuz",
+      "Gebo",
+      "Wunjo",
+      "Hagalaz",
+      "Nauthiz",
+      "Perthro",
+      "Jera",
+      "Eihwaz",
+      "Algiz",
+      "Sowilo",
+      "Tiwaz",
+      "Berkana",
+      "Ehwaz",
+      "Mannaz",
+      "Laguz",
+      "Inguz",
+      "Dagaz",
+      "Othala",
+      "Wyrd",
+      "Anaerobic",
+      "Chronos",
+      "Kairos",
+      "Entropia",
+      "Synthesis",
+      "Aether",
+      "Anima",
+      "Physis",
+      "Logos",
+      "Chaos",
+      "Cosmos",
+      "Zoe",
+      "Thanatos",
+      "Balance",
+      "Antagonia",
+      "Akasha",
+      "TheOne",
+      "Spark",
+      "Scale",
+      "Claw",
+      "Eye"
+    ]
+  },
+  "gate": "E",
+  "grouping_FehuFehu": {
+    "grouping_differs": true,
+    "pair_bonus_delta_T": 50.0,
+    "separate_two_casts_delta_T": 200.0,
+    "single_pair_chain_delta_T": 250.0
+  },
+  "material_separation": {
+    "Metal": {
+      "HC": 1.9644232529017964,
+      "brittleness": 0.6,
+      "fracture": true,
+      "shock": 225.0
+    },
+    "Stone": {
+      "HC": 1.0,
+      "brittleness": 0.8,
+      "fracture": true,
+      "shock": 300.0
+    },
+    "Water": {
+      "HC": 2.031016712421134,
+      "Water_final_T": 375.06070666350485,
+      "Water_phase": "Gas",
+      "brittleness": 0.0,
+      "fracture": false,
+      "shock": 0.0
+    },
+    "Wood": {
+      "HC": 0.6315301257043779,
+      "brittleness": 0.3,
+      "fracture": true,
+      "shock": 112.5
+    }
+  },
+  "negative_controls": {
+    "empty_chain": {
+      "delta_T": 0.0,
+      "rejected": true
+    },
+    "unknown_operator": {
+      "code": "UNKNOWN_OPERATOR",
+      "rejected": true
+    }
+  },
+  "r2": {
+    "11Q_chain_FehuFehu": {
+      "abs_err_K": 2.3336495132753043e-05,
+      "model_T": 375.06070666350485,
+      "observed_T": 375.06073,
+      "observed_phase": "Gas",
+      "phase": "Gas"
+    },
+    "11Q_from_ice": {
+      "abs_err_K": 2.3336495132753043e-05,
+      "model_T": 342.23642666350486,
+      "observed_T": 342.23645,
+      "phase": "Liquid"
+    },
+    "1Q1Q_two_solo_casts": {
+      "abs_err_K": 5.330803901415493e-06,
+      "model_T": 358.6485653308039,
+      "observed_T": 358.64856,
+      "observed_phase": "Liquid",
+      "phase": "Liquid"
+    },
+    "FehuRaidho": {
+      "abs_err_K": 3.99810289763991e-06,
+      "model_T": 342.2364239981029,
+      "observed_T": 342.23642
+    },
+    "Fehu_solo": {
+      "abs_err_K": 2.6654019507077464e-06,
+      "model_T": 325.82428266540194,
+      "observed_T": 325.82428,
+      "phase": "Liquid"
+    },
+    "RaidhoFehu": {
+      "abs_err_K": 2.5349774546157278e-06,
+      "model_T": 335.6715674650225,
+      "observed_T": 335.67157
+    },
+    "observation_vs_model_max_abs_K": 2.3336495132753043e-05,
+    "required_energies_J": {
+      "note": "Gas at 375.06 requires crossing full vaporization plateau; Liquid at 358.65 is sensible-only. R2 observation does not by itself prove a law; it is reproduced by chain grouping (pair bonus) + material enthalpy mapping.",
+      "ratio": 9.722725030752658,
+      "to_358_65_Liquid": 276846.0499999998,
+      "to_375_06_Gas": 2691698.02
+    }
+  },
+  "rune_cause_matrix_csv": "C:/Users/Hasee/Desktop/projekt/Game-UnifiedMatterCore/Game/docs/R&D/SPF-AM-UNIFIED-MATTER-CORE-1/RUNE-CAUSE-MATRIX.csv",
+  "source_parity": {
+    "FehuFehuIsa_TempDelta": {
+      "equal": true,
+      "model": 200.0,
+      "source": 200.0
+    },
+    "FehuIsaFehu_ShockMult": {
+      "equal": true,
+      "model": 1.5,
+      "source": 1.5
+    },
+    "FehuIsaFehu_TempDelta": {
+      "equal": true,
+      "model": 150.0,
+      "source": 150.0
+    },
+    "FehuRaidho_TempDelta": {
+      "equal": true,
+      "model": 50.0,
+      "source": 50.0
+    },
+    "Fehu_TemperatureDelta": {
+      "equal": true,
+      "model": 100.0,
+      "source": 100.0
+    },
+    "IsaFehuIsa_ShockMult": {
+      "equal": true,
+      "model": 1.5,
+      "source": 1.5
+    },
+    "IsaFehuIsa_TempDelta": {
+      "equal": true,
+      "model": -150.0,
+      "source": -150.0
+    },
+    "IsaIsaFehu_TempDelta": {
+      "equal": true,
+      "model": -200.0,
+      "source": -200.0
+    },
+    "IsaRaidho_TempDelta": {
+      "equal": true,
+      "model": -30.0,
+      "source": -30.0
+    },
+    "Isa_TemperatureDelta": {
+      "equal": true,
+      "model": -100.0,
+      "source": -100.0
+    },
+    "PairFehuFehu_Temperature": {
+      "equal": true,
+      "model": 50.0,
+      "source": 50.0
+    },
+    "PairIsaIsa_Temperature": {
+      "equal": true,
+      "model": -50.0,
+      "source": -50.0
+    },
+    "RaidhoFehu_TempDelta": {
+      "equal": true,
+      "model": 30.0,
+      "source": 30.0
+    },
+    "RaidhoIsa_TempDelta": {
+      "equal": true,
+      "model": -20.0,
+      "source": -20.0
+    },
+    "RaidhoRaidhoFehu_TempDelta": {
+      "equal": true,
+      "model": 30.0,
+      "source": 30.0
+    },
+    "RaidhoRaidhoIsa_TempDelta": {
+      "equal": true,
+      "model": -30.0,
+      "source": -30.0
+    },
+    "RaidhoRaidho_VelDelta": {
+      "equal": true,
+      "model": 20.0,
+      "source": 20.0
+    },
+    "Raidho_VelocityDelta": {
+      "equal": true,
+      "model": 10.0,
+      "source": 10.0
+    }
+  },
+  "verdict": "PASS_SCOPED"
+}

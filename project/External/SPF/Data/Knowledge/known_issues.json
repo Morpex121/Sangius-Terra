@@ -1,0 +1,1425 @@
+{
+  "schema_version": "1.0",
+  "note": "Machine-readable physical/engineering limitations. Categories are intentionally separate: do not mix implementation defects, numerical defects, Chaos integration findings, representation limits and unverified hypotheses.",
+  "categories": [
+    "PHYSICAL_MODEL_DEFECT",
+    "NUMERICAL_DEFECT",
+    "ENGINE_INTEGRATION_DEFECT",
+    "PERFORMANCE_LIMITATION",
+    "REPRESENTATION_LIMITATION",
+    "UNVERIFIED_HYPOTHESIS"
+  ],
+  "issues": [
+    {
+      "id": "SPH-PRESSURE-SI-1",
+      "category": "NUMERICAL_DEFECT",
+      "title": "SPH pressure SI dimension bug: dimension fixed within scope, gate still BLOCKED",
+      "description": "SPH-PRESSURE-FORM-1 confirmed antisymmetry of internal pressure forces. SPH-PRESSURE-SI-1 applied the dimensional correction (10^10 instead of 10^2 for the current formula); the SI dimension and LOG-52 are accepted only in tested boundaries at source commit 93b7b037. The gate remains BLOCKED by energetic inconsistency, insufficient CFL, variable-resolution anomalies, three REST regressions and high cost of individual interacting workloads.",
+      "affected_subsystem": "Fluids/SPH pressure, WaterSphCore",
+      "affected_version": "Sangius Terra de595b56cc575e41d6549271fbfd3178204b9417; source correction 93b7b037",
+      "reproduction": "Source gate Game.Water.PressureSI scenarios + known-red REST tests; see Game/Source/Game/Runes/water-gates.json SPH-PRESSURE-SI-1 and Game/docs/SPH-PRESSURE-SI-1.md. Runs recorded: run-20261215-173338 (75/79, RESULT=12), diagnostic repeat run-20261215-173818 (13/13 PressureForm/Scenarios).",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Runes/water-gates.json",
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md",
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.csv",
+          "Reference/Game/docs/SPH-PRESSURE-FORM-1.md"
+        ],
+        "run_ids": [
+          "run-20261215-173338",
+          "run-20261215-173818"
+        ],
+        "decisive": "Known-red REST: Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep, Game.Water.SphSleepFullPath. Production SPH stepping disabled. Next physical gate SPH-PRESSURE-ENERGY-1."
+      },
+      "root_cause_status": "Dimension defect corrected within tested scope; pressure/energy consistency and remaining defects unresolved.",
+      "known_workarounds": [
+        "Production SPH stepping disabled; do not advertise SPH production capability as available"
+      ],
+      "rejected_approaches": [
+        "Do not treat SI correction as gate pass",
+        "Do not weaken known-red asserts",
+        "Do not fix these problems inside SPF-BOOTSTRAP-1"
+      ],
+      "remaining_uncertainty": "Physical correctness of pressure work and REST energy closure beyond tested fixtures.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "SPH-PRESSURE-ENERGY-1",
+      "category": "NUMERICAL_DEFECT",
+      "title": "Pressure work energetic inconsistency in SPH stepping",
+      "description": "The current SPH pressure formulation is not energy-consistent: measured K+Uc drift does not vanish as dt->0 in tested scenarios (examples in SPH-PRESSURE-SI-1: K=2.1592161 J, Uc drift ~3%; 0.25 s etc); pressure energy gate is the next physical gate.",
+      "affected_subsystem": "Fluids/SPH force integration",
+      "affected_version": "Sangius Terra de595b56; SPH-PRESSURE-SI-1 base 93b7b037",
+      "reproduction": "Game.Water.PressureSI.Scenarios / PressureForm tests documented in Game/docs/SPH-PRESSURE-SI-1.md; review K+Uc convergence table and PressureUnitsDiagnostic ratio=1.005296.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md",
+          "Reference/Game/Source/Game/Runes/water-gates.json"
+        ],
+        "run_ids": [
+          "run-20261215-173338",
+          "run-20261215-173818"
+        ],
+        "decisive": "K+Uc drift does not converge to zero as dt->0; PressureUnitsDiagnostic differs from oracle."
+      },
+      "root_cause_status": "OPEN",
+      "known_workarounds": [
+        "SPH production stepping disabled"
+      ],
+      "rejected_approaches": [
+        "Do not mask energy drift with clamps or criterion changes"
+      ],
+      "remaining_uncertainty": "Correct conservative pressure-work formulation and validation oracle.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SPH-CFL-INSUFFICIENT",
+      "category": "NUMERICAL_DEFECT",
+      "title": "Current SPH CFL criterion insufficient",
+      "description": "SPH-PRESSURE-SI-1 reports the current CFL criterion and substep bound are insufficient; substep counts and stability/cost trade-offs are not reconciled. CFL correction remains an open gate.",
+      "affected_subsystem": "Fluids/SPH stepping, FCore::CflSubstepCount",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "SPH-PRESSURE-SI-1 CFL section: substep counts 1..8, E-world 3 substeps per 5.556 s? see source doc/water-gates; test scenarios in run-20261215-173338.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md",
+          "Reference/Game/Source/Game/Runes/WaterSphCore.cpp",
+          "Reference/Game/Source/Game/Runes/water-gates.json"
+        ],
+        "run_ids": [
+          "run-20261215-173338"
+        ],
+        "decisive": "CFL section states insufficiency; CFL correction open."
+      },
+      "root_cause_status": "OPEN",
+      "known_workarounds": [
+        "Production SPH stepping disabled"
+      ],
+      "rejected_approaches": [
+        "Do not silently increase dt or remove substep guard as a fix"
+      ],
+      "remaining_uncertainty": "Correct acceleration/velocity/sound-speed CFL combined bound and cost.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SPH-RESOLUTION-CONSISTENCY-1",
+      "category": "NUMERICAL_DEFECT",
+      "title": "Variable-resolution SPH anomalies; bounded reference selection marks mixed resolution UNSUPPORTED",
+      "description": "Variable grain resolution produces anomalies (2 cm vs 4 cm etc.). SPF-SPH-MIXED-RESOLUTION-1 bounded reference selection re-executed baseline A-J, compared controls R0 (historical common-H) / R1 (fixed-H variational) with candidates C1 (symmetric pair-support conservative) and C2 (uniform-patch policy explicit refusal) on 3D bulk/interface corpus: C1 is energy-consistent (FD ~1.4e-8, order ~2.0, split/merge exact M/P/L) but FAILS declared mixed-interface density/pressure/spurious-acceleration thresholds (interface density max 0.5128 vs 0.02; pressure max 17.137 B vs 0.25 B; spurious accel max ~229 m/s^2 vs 0.1); C2 passes applicable uniform-patch checks but explicitly refuses mixed-support interactions. Result: MIXED_RESOLUTION_UNSUPPORTED + narrow safe uniform-patch policy reference. Production SPH stepping remains OFF; production integration NOT_STARTED_OFF; blocker remains OPEN.",
+      "affected_subsystem": "Fluids/SPH variable radius grains",
+      "affected_version": "Sangius Terra de595b56; SPF-SPH-MIXED-RESOLUTION-1 reference selection",
+      "reproduction": "SPH-PRESSURE-SI-1 scenario table rows 2 cm, 4 cm, 2x4 cm; SPF-SPH-MIXED-RESOLUTION-1 Evidence/sph-mixed-resolution.json; spec Data/Reference/sph_mixed_resolution_spec.json; Tests/test_sph_mixed_resolution.py.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md",
+          "Reference/Game/docs/SPH-NEIGHBOR-2.md",
+          "Reference/Game/Source/Game/Runes/WaterSphCore.cpp",
+          "Evidence/sph-mixed-resolution.json",
+          "Data/Reference/sph_mixed_resolution_spec.json",
+          "SPF-SPH-MIXED-RESOLUTION-1.md"
+        ],
+        "run_ids": [
+          "run-20261215-173338"
+        ],
+        "decisive": "Baseline reproduced (RESEARCH_EXECUTED PASS); C1 QUALITY FAIL on mixed interface; C2 PASS_UNIFORM_SCOPE_ONLY_MIXED_REFUSED; mixed_resolution_support=MIXED_RESOLUTION_UNSUPPORTED; no candidate accepted; production integration NOT_STARTED_OFF."
+      },
+      "root_cause_status": "OPEN; reference selection found no mixed-resolution capable candidate and selected safe uniform-patch policy reference only.",
+      "known_workarounds": [
+        "Do not claim variable-resolution SPH validity",
+        "Reference safe uniform-patch policy: same fixed resolution within every interacting patch; explicit MIXED_RESOLUTION_UNSUPPORTED refusal on overlapping different-H support; split/merge only between uniform states with exact M/P/L accounting and observed pressure/energy jump; no forced merge; no production integration.",
+        "SPF-SPH-UNIFORM-PATCH-POLICY-1 reference evaluator verified for state/interval/atomic-transition policy only (Evidence/sph-uniform-patch-policy.json): physical H-derived classes, strict d<max(H) overlap, deterministic conflict ordering, fail-closed unknown forecast, split/merge accounting compensation_J=0, safe_for_automatic_adaptation=false; mixed resolution remains unsupported and production integration NOT_STARTED_OFF."
+      ],
+      "rejected_approaches": [
+        "Do not hide mismatch by forcing one resolution",
+        "Do not combine weak methods to obtain a green report",
+        "Do not treat C2 uniform-patch refusal or C1 energy consistency as mixed-resolution production acceptance"
+      ],
+      "remaining_uncertainty": "Consistent multi-resolution kernel/volume/force formulation remains open; safe uniform-patch policy needs separate reference spec/port/parity gate before any production integration.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SPH-SLEEP-CRITERION",
+      "category": "NUMERICAL_DEFECT",
+      "title": "SPH full-path sleep velocity criterion unreachable / REST known-red",
+      "description": "WATER-2-FIX found the sleep velocity criterion MicroSpeedCmS=1 cm/s unreachable in full gravity+boundary path (measured max grain speed ~4303.8 cm/s over 120 steps). Criterion was not changed per canon. At de595b56 the task brief lists three known-red REST tests: Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep, Game.Water.SphSleepFullPath.",
+      "affected_subsystem": "Fluids/REST sleep/wake",
+      "affected_version": "Sangius Terra de595b56; WATER-2-FIX run-20261204-065430 and SPH-PRESSURE-SI-1 run-20261215-173338",
+      "reproduction": "Game.Water.SphSleepFullPath, Game.Terrain.LakeSleepReturnsMass, Game.Water.SphLedgerThawLatticeStep; documented in water-gates.json.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Runes/water-gates.json",
+          "Reference/Game/docs/SPH-PRESSURE-SI-1.md"
+        ],
+        "run_ids": [
+          "run-20261204-065430",
+          "run-20261215-173338",
+          "run-20261215-194055"
+        ],
+        "decisive": "Known-red baseline retained; do not weaken or change assertion to get green."
+      },
+      "root_cause_status": "OPEN; owner decision needed between criterion vs boundary/pressure core.",
+      "known_workarounds": [
+        "None accepted; keep tests red and visible"
+      ],
+      "rejected_approaches": [
+        "Changing sleep criterion to make test pass without physical justification"
+      ],
+      "remaining_uncertainty": "Sleep model / boundary fixed point and local REST conservation scope.",
+      "status": "KNOWN_RED"
+    },
+    {
+      "id": "CHAOS-COLLIDER-SWAP-WAKE",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "Chaos auto-wakes dormant body during terrain collider swap",
+      "description": "In verified TERRAIN-SUPPORT-1 scenarios, removing the old terrain collider or replacing it with a support proxy woke a dormant body. Both swap orders failed: A (disable visual collision first, then create proxy) and B (create proxy first, then disable visual collision) showed awakeSeen=1. This is observed integration behavior in the tested UE 5.8/Chaos fixture, not claimed universal for all Chaos versions or all collider mutation methods.",
+      "affected_subsystem": "Unreal/Chaos collision lifecycle + Terrain support residency",
+      "affected_version": "UE 5.8 / Chaos; Sangius Terra base 7c610885, work snapshot aa5f2536",
+      "reproduction": "Game.Terrain.Support.SleepingBodyOutsideNear and TerrainBudget. Attempt 1 run-20261215-205931 (remove visual then create proxy; totalCollision=40/40, awakeSeen=1). Attempt 2 run-20261215-210243 (create proxy before disabling visual; totalCollision=41/40 transient, awakeSeen=1). No third variation attempted per ANTI-LOOP.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Reference/Game/Source/Game/Terrain/StTerrainWorld.cpp",
+          "Reference/Game/Source/Game/Terrain/StTerrainSupportTests.cpp"
+        ],
+        "run_ids": [
+          "run-20261215-205931",
+          "run-20261215-210243",
+          "run-20261215-211705"
+        ],
+        "decisive": "sleepBefore=1 sleepAfter=0 awakeSeen=1 in both swap orders."
+      },
+      "root_cause_status": "Observed Chaos lifecycle behavior in this fixture; engine root cause not isolated. Anti-loop stop after two failed attempts.",
+      "known_workarounds": [
+        "None accepted. Candidate A1 (preserve collider identity / publish visual-only geometry), A2 (defer visual ring rebuild while resident) and B (restore dormant state) are unaccepted candidates requiring independent verification."
+      ],
+      "rejected_approaches": [
+        "Swap order A and B both failed; do not attempt a third variation in the same session",
+        "Do not hide physically significant wake events"
+      ],
+      "remaining_uncertainty": "Whether other Chaos collider mutation APIs or body sleep state APIs avoid the wake; A1 most interesting architectural candidate but unverified.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "TERRAIN-SUPPORT-POLICY",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Removing Near collision leaves resident bodies without physical support",
+      "description": "Baseline TERRAIN-SUPPORT-1 behavior: when Near collision is removed, an active body falls through terrain (ActiveOutsideNear finalZ=-7782.2), a sleeping body can wake spontaneously (sleepBefore=1 sleepAfter=0 awakeSeen=1), and absence of a new physical collider loses support (WakeWithSupport missing support). This is a terrain support policy defect, distinct from the Chaos wake behavior.",
+      "affected_subsystem": "Terrain physical support policy / collision residency",
+      "affected_version": "Sangius Terra 7c610885 baseline, de595b56 snapshot",
+      "reproduction": "Game.Terrain.Support.* baseline 8/8 fail with skeleton getters; draft support proxies 6/8 pass (ActiveBodyOutsideNear minZ=25, WakeWithSupport hop=30.1, CrossChunk, MultipleBodies 3/3, SupportRelease, Replay). Open: SleepingBodyOutsideNear, TerrainBudget.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Reference/Game/Source/Game/Terrain/StTerrainSupportTests.cpp"
+        ],
+        "run_ids": [
+          "run-20261215-205414",
+          "run-20261215-211705"
+        ],
+        "decisive": "ActiveOutsideNear minZ=-7782.2 finalZ=-7782.2 groundHit=0 support=0 baseline; SleepingOutsideNear sleepBefore=1 sleepAfter=0 awakeSeen=1."
+      },
+      "root_cause_status": "Policy/representation limitation: collision tied to visual Near LOD rebuild without independent physical-support residency.",
+      "known_workarounds": [
+        "Experimental collision-only proxy draft passes 6/8 support tests in automation/NullRHI; not accepted as universal physical contract."
+      ],
+      "rejected_approaches": [
+        "Do not treat absence of collision as absence of matter",
+        "Do not raise budget silently or declare hard limits universal laws"
+      ],
+      "remaining_uncertainty": "Full RHI acceptance; sleeping body wake issue; transient budget; continuous support architecture.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "TERRAIN-SUPPORT-BUDGET-TRANSIENT",
+      "category": "PERFORMANCE_LIMITATION",
+      "title": "Transient collision chunk budget 41 > 40 during synchronous proxy swap",
+      "description": "During TERRAIN-SUPPORT-1 swap order B, total collision chunks transiently reached 41 against TerraLab limit 40 even though call-boundary maxTotalCollision=40. Limit at call boundary is not equivalent to limit at every instant. Draft measured costs are automation/NullRHI, not RHI performance evidence: maxSupportBuildMs=1.805, maxSupportUpdateMs=0.056, maxSupportChunks=4, maxSupportVerts=1156, maxVisualVerts=41285, maxObservedCollision=41.",
+      "affected_subsystem": "Terrain support allocation/budget accounting",
+      "affected_version": "Sangius Terra TERRAIN-SUPPORT-1 draft aa5f2536",
+      "reproduction": "Game.Terrain.Support.TerrainBudget; run-20261215-210243 log lines totalCollision=41/40; run-20261215-211705 6/8 pass.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Reference/Game/Source/Game/Terrain/StTerrainWorld.cpp"
+        ],
+        "run_ids": [
+          "run-20261215-210243",
+          "run-20261215-211705"
+        ],
+        "decisive": "maxObservedCollision=41 > 40 transient during synchronous swap; 40/45000 are project limits, not SPF physical laws."
+      },
+      "root_cause_status": "Synchronous swap allocates new proxy before old visual collision release accounting.",
+      "known_workarounds": [
+        "Separate accounting for visual/collision/support/transient; do not claim any-instant budget compliance."
+      ],
+      "rejected_approaches": [
+        "Do not silently increase limits or claim call-boundary max equals instantaneous max."
+      ],
+      "remaining_uncertainty": "RHI timing/cost and clean budget policy.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "LAKE-CONTACT-TUNNEL-1",
+      "category": "NUMERICAL_DEFECT",
+      "title": "High-speed body tunnels through ready lake bed collision",
+      "description": "A 50 cm cube dropped at lake (500,-26000) z=+250 with PhysicsLinearVelocity z=-800 at 30fps tunneled to finalZ=-15789.3 below bed -595.7, while slow controlled vz=-100 at 60fps settles at -570.7 on the real bed. Root cause not isolated; CCD is not a proven solution.",
+      "affected_subsystem": "Terrain collision/integration, Chaos rigid body high-speed contact",
+      "affected_version": "Sangius Terra de595b56 (baseline run-20261215-181215)",
+      "reproduction": "Game.Terrain.LakeContactTunnel-1 fixture in Terrain tests; log Game/Saved/Logs/Tests-20261215-181215.log; report Game/Saved/Automation/run-20261215-181215/index.json.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json"
+        ],
+        "run_ids": [
+          "run-20261215-181215"
+        ],
+        "decisive": "high-speed finalZ=-15789.3 vs bed -595.7; slow controlled settles -570.7."
+      },
+      "root_cause_status": "UNISOLATED; CCD candidate unverified.",
+      "known_workarounds": [
+        "None accepted; keep separate from bed-support gate."
+      ],
+      "rejected_approaches": [
+        "Do not mark CCD as proven solution",
+        "Do not invent invisible collision plane"
+      ],
+      "remaining_uncertainty": "Whether tunneling comes from step size, Chaos thin collision, CCD options or fixture; requires dedicated gate.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "TERRAIN-RING-HANDOFF-GAP",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Non-zero Near-entry to collision-ready interval and persistent streaming backlog",
+      "description": "LAKE-CONTACT-1A limited scenario verified (dry/still-lake support, focus readiness, no rescue in RHI sample) but continuous physical support is NOT complete: Near-entry to collision-ready interval is nonzero (walk max 0.53 s; jump 2.34 s/9 steps), backlog persists while moving (pending 230 walk / 334 sprint, drains ~15 s after stop), outside-Near rebuild releases collision under existing body, and non-Near seam visual queue can starve during motion.",
+      "affected_subsystem": "Terrain LOD/focus rebuild queue and collision handoff",
+      "affected_version": "Sangius Terra de595b56; LAKE-CONTACT-1A snapshot 52659029",
+      "reproduction": "terrain-gates.json LAKE-CONTACT-1A evidence; runs run-20261215-193802 (15/15), run-20261215-193935 (81/81 terrain regression), run-20261215-194055 known-red remains.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Reference/Game/Source/Game/Terrain/StTerrainWorld.cpp"
+        ],
+        "run_ids": [
+          "run-20261215-193802",
+          "run-20261215-193935"
+        ],
+        "decisive": "Walk maxNearReadyDelay=0.53s; jump 2.34s/9steps; pendingMax=334 sprint; outside-Near cube falls 25.0 -> -1857.0 after wake."
+      },
+      "root_cause_status": "Architectural coupling between visual Near LOD rebuild budget and collision/support residency.",
+      "known_workarounds": [
+        "Limited runtime scenario verified; not continuous support acceptance."
+      ],
+      "rejected_approaches": [
+        "Do not promote LAKE-CONTACT-1 to pass without continuous support contract."
+      ],
+      "remaining_uncertainty": "Support-first/visual-only representation split (A1 candidate) or owner-approved budget policy.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "REST-THERMAL-SCOPE",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "REST thermal acceptance is limited to homogeneous single-phase water",
+      "description": "REST-THERMAL-1 accepted only in homogeneous single-phase water scope. Whole-lake Cast residual +4194304 J was observed (float rounding / accumulation, 1.4e-7 relative) and no general merge energy or global stepping is accepted. LabRuneLake 32->33 grains diagnostic remains. Freeze/thaw remains an external phase transaction.",
+      "affected_subsystem": "Fluids/REST volume and SPH coupling",
+      "affected_version": "Sangius Terra de595b56; REST-THERMAL-1 3ce48bee, AM-03-ENERGY-1 6756ff05",
+      "reproduction": "Game/docs/AM-03-ENERGY-1.md; water-gates.json REST-THERMAL-1 / AM-03-ENERGY-1; Game.Terrain.LabRuneLake; Game.Water.Production.MovingFreeze.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/AM-03-ENERGY-1.md",
+          "Reference/Game/Source/Game/Runes/water-gates.json"
+        ],
+        "run_ids": [
+          "run-20261213-163603",
+          "run-20261214-164507",
+          "run-20261212-222516"
+        ],
+        "decisive": "Whole lake Cast residual +4194304 J; scope explicitly excludes general merge energy/global stepping."
+      },
+      "root_cause_status": "Known scope/representation limitation; float accumulation in huge-volume energy ledger identified, not fixed as general mechanism.",
+      "known_workarounds": [
+        "Use only homogeneous single-phase water scope; do not generalize."
+      ],
+      "rejected_approaches": [
+        "Do not claim general REST thermal/phase behavior from scoped PASS."
+      ],
+      "remaining_uncertainty": "Spatial temperature fields, general merge energy conservation, coherent solid ice mechanics (LOG-51 follow-ups).",
+      "status": "SCOPED"
+    },
+    {
+      "id": "PERSISTENCE-AM02-SCOPE",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Persistence AM-02 PASS covers only copper line in TerraLab",
+      "description": "AM-02 / WORLD-SAVE-1 confirms a concrete copper destruction/save/restore line (CopperSliceRoundTrip). It must not be extended to arbitrary materials, liquids, fields or volume planet. SchemaVersion/unified per-body container remains planned work in source.",
+      "affected_subsystem": "Persistence / world save restore",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "Game.World.TerraRestore.CopperSliceRoundTrip; Reference/Game/docs/NEXT.md; world-gates.json AM-02.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/NEXT.md",
+          "Reference/Game/Source/Game/World/world-gates.json",
+          "Reference/Game/Source/Game/World/TerraWorldRestoreTests.cpp"
+        ],
+        "run_ids": [
+          "reference: AM-02 / WORLD-SAVE-1 recorded in world-gates.json"
+        ],
+        "decisive": "Accepted only for copper line TerraLab; CopperSliceRoundTrip regression preserved."
+      },
+      "root_cause_status": "Scope limitation and unfinished unified persistence schema.",
+      "known_workarounds": [
+        "None for SPF; persistence not implemented in SPF core."
+      ],
+      "rejected_approaches": [
+        "Do not claim general persistence from one copper line"
+      ],
+      "remaining_uncertainty": "General state container, fluid/field persistence, save format limits.",
+      "status": "SCOPED"
+    },
+    {
+      "id": "COLLECTIVE-MATTER-UNPROVEN",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "title": "Collective matter production architecture not confirmed",
+      "description": "Research and individual algorithms exist (aggregate ledgers/adapters, perceptual significance, collective material studies), but full production collective matter architecture is not confirmed. Storing aggregated physical parameters is not full collective dynamics modeling.",
+      "affected_subsystem": "Adaptive/collective matter",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "Review Reference/Game/docs/ADAPTIVE-MATTER-REVIEW-20261213.md, Game/Source/Game/Runes/RuneAggregate*.{h,cpp}.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/ADAPTIVE-MATTER-REVIEW-20261213.md",
+          "Reference/Game/Source/Game/Runes/RuneAggregateAdapter.h",
+          "Reference/Game/Source/Game/Runes/RuneAggregateLedger.h"
+        ],
+        "decisive": "Task-brief and review state production collective architecture unconfirmed."
+      },
+      "root_cause_status": "UNVERIFIED_HYPOTHESIS / research incomplete.",
+      "known_workarounds": [
+        "Do not advertise collective dynamics as working capability."
+      ],
+      "rejected_approaches": [
+        "Do not present aggregated parameter storage as collective simulation."
+      ],
+      "remaining_uncertainty": "Perceptual significance metrics, collective interaction laws, validity domain.",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "AM-03B",
+      "category": "PERFORMANCE_LIMITATION",
+      "title": "Production SPH stepping paused; frame cost over budget",
+      "description": "AM-03B production SPH stepping is paused/blocked. NullRHI WorldTick FrameCost measurements show high cost (e.g. 512 grains 8 substeps ~112 ms; 128 wake ~1.7 ms etc., not FPS claim). Production stepping remains disabled and WorldTick path was not accepted.",
+      "affected_subsystem": "Fluids/SPH production stepping and work governor",
+      "affected_version": "Sangius Terra de595b56 (AM-03B ec67b1d3, docs AM-03B.md)",
+      "reproduction": "Game.Water.Production.WorldTick / FrameCost / MovingFreeze; Game/docs/AM-03B.md; water-gates.json AM-03B.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/AM-03B.md",
+          "Reference/Game/Source/Game/Runes/water-gates.json"
+        ],
+        "run_ids": [
+          "run-20261213-174454",
+          "run-20261214-164507"
+        ],
+        "decisive": "Production SPH stepping disabled; AM-03B paused; NullRHI costs not RHI performance evidence."
+      },
+      "root_cause_status": "Performance/architecture limitation; energy and energy admission issues also open.",
+      "known_workarounds": [
+        "Keep production SPH stepping off"
+      ],
+      "rejected_approaches": [
+        "Do not enable production stepping to satisfy a gate"
+      ],
+      "remaining_uncertainty": "RHI performance and bounded stepping architecture.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "UNREAL-NULLRHI-VISUAL-GATE",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "NullRHI flag checks do not prove rendering",
+      "description": "LAB-* gates accepted visual flags under -nullrhi (visible=1 = !bHidden) while PIE showed nothing. Runtime GC fragments can pass flags but not render/displace under RHI-PIE. Visual gate requires RHI screenshot with object in frame and camera look-at proof; !bHidden and LastRenderTime caveats documented.",
+      "affected_subsystem": "Verification/integration harness",
+      "affected_version": "Sangius Terra historical LAB/PIE diagnostics",
+      "reproduction": "PIE-CLAW-DIAG-20261130.md; AGENTS.md section 7; lab gates evidence.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/PIE-CLAW-DIAG-20261130.md",
+          "Reference/AGENTS.md"
+        ],
+        "decisive": "Flag-grade gate green under -nullrhi while object not in frame; camera aim proof required."
+      },
+      "root_cause_status": "Verification methodology defect / integration render visibility unresolved for runtime GC fragments.",
+      "known_workarounds": [
+        "Use RHI screenshot + camera look-at dot proof; do not claim visibility from flags."
+      ],
+      "rejected_approaches": [
+        "Do not reuse stale camera poses or NullRHI visual claims"
+      ],
+      "remaining_uncertainty": "Exact render data/scene proxy/ClusterGroupIndex cause for runtime GC invisibility.",
+      "status": "HISTORICAL_OBSERVED"
+    },
+    {
+      "id": "GC-RUNTIME-FRAGMENT-RENDER",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "Runtime Geometry Collection fragments invisible in RHI-PIE",
+      "description": "Runtime GC fragments pass all flag checks but do not render or displace in RHI-PIE; loc/extent unchanged with sim=True and collision QUERY_AND_PHYSICS. Candidates: render data not reaching scene proxy, cluster union ClusterGroupIndex holding leaves kinematic, crumble rootBroken=1 not releasing dynamic particles. Cut path owner decision = SLICE; runtime GC excluded from cut, remains for shatter; authored/baked low-poly GC is deferred gate.",
+      "affected_subsystem": "FractureGC runtime integration",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "Reference/Game/docs/PIE-CLAW-DIAG-20261130.md; AGENTS.md section 7; FractureGC.cpp:650-651, 1089.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/docs/PIE-CLAW-DIAG-20261130.md",
+          "Reference/Game/Source/Game/Materials/FractureGC.cpp"
+        ],
+        "decisive": "Flags green; RHI-PIE transform/extent unchanged; not rendering. Not root of cut path because cut=SLICE."
+      },
+      "root_cause_status": "MULTIPLE CANDIDATES, unresolved; no third variation attempted.",
+      "known_workarounds": [
+        "Use SLICE for cut; runtime GC not accepted as visual/sim verified."
+      ],
+      "rejected_approaches": [
+        "Do not claim runtime GC visual success from flag gates; do not fix in SPF-BOOTSTRAP-1"
+      ],
+      "remaining_uncertainty": "Scene proxy data vs ClusterGroupIndex vs crumble release semantics.",
+      "status": "HISTORICAL_OBSERVED"
+    },
+    {
+      "id": "ENTHALPY-PLATEAU-COVERAGE",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Missing t_melt/t_boil fields and decomposition flags narrow enthalpy model coverage",
+      "description": "The catalog has t_melt=0 for rows without melting point and t_boil=0 for many rows (e.g. Copper, Iron, Quartz, Granite have t_boil=0). The adapted algorithm omits the missing plateau with a diagnostic warning and never invents t_boil. Materials flagged decomposes use decomposition latent plateau and forbid Liquid. Phase stays Solid/Liquid on fusion/boiling plateau respectively, with SolidFraction tracking only fusion progress. No pressure dependence, no vapor fraction, no gas plateau tracking.",
+      "affected_subsystem": "Thermodynamics/MaterialProfile + catalog",
+      "affected_version": "Sangius Terra de595b56 and SPF 0.1.0 adapted core",
+      "reproduction": "Catalog statistics: 3788 rows have t_melt>0, 478 rows have t_boil>0, 2659 flags include decomposes. Run spf-core experiment on Copper (t_boil=0) and inspect warnings; run Water fusion/boiling experiments.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Data/Materials/materials.csv",
+          "Data/Materials/catalog-metadata.json",
+          "Core/src/ThermalMaterial.cpp"
+        ],
+        "decisive": "Warnings missing_t_boil; capabilities report DATA_MISSING/BLOCKED for boiling where t_boil=0."
+      },
+      "root_cause_status": "Data coverage + explicit approximation boundaries.",
+      "known_workarounds": [
+        "Use single-phase heating where plateau not crossed; phase-transition capability is conditional on required fields present."
+      ],
+      "rejected_approaches": [
+        "Do not fill missing physical values manually or treat 0 K as real boiling point"
+      ],
+      "remaining_uncertainty": "Uncertainty of catalog parameters is not quantified by source; no pressure-dependent phase diagram.",
+      "status": "KNOWN_LIMITATION"
+    },
+    {
+      "id": "MATERIAL-CATALOG-UNCERTAINTY",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Source catalog has no explicit uncertainty table",
+      "description": "materials.csv carries scalar parameters and missing/zero fields but no per-field uncertainty or measurement provenance. SPF must not present missing values as zero physics or invent uncertainty; DATA_UNCERTAIN is reserved for contract-marked uncertain values. Catalog is 5286 rows at de595b56 (id unique).",
+      "affected_subsystem": "Materials catalog and capability reporting",
+      "affected_version": "Sangius Terra de595b56",
+      "reproduction": "Data/Materials/schema.json uncertainty_policy; Data/Materials/catalog-metadata.json; inspect any material.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Data/Materials/schema.json",
+          "Data/Materials/catalog-metadata.json",
+          "Reference/Game/docs/MATERIALS-DATASET.md"
+        ],
+        "decisive": "No uncertainty column in 38-column CSV; missing_parameters computed from zero/empty policy."
+      },
+      "root_cause_status": "Dataset limitation.",
+      "known_workarounds": [
+        "Report DATA_MISSING and raw values; do not fabricate uncertainty numbers."
+      ],
+      "rejected_approaches": [
+        "Do not guess missing physical values"
+      ],
+      "remaining_uncertainty": "Real-world accuracy of source catalog parameters.",
+      "status": "KNOWN_LIMITATION"
+    },
+    {
+      "id": "COLLIDER-SWAP-CANDIDATES-UNVERIFIED",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "title": "A1/A2/B terrain collider-lifecycle candidate solutions are not accepted contracts",
+      "description": "A1 preserve existing collider identity while physically necessary and publish visual-only geometry separately; A2 keep Near mesh/collision while resident; B controlled dormant-state restoration after collider swap. None are implemented or verified; A1 is an architecturally interesting candidate requiring future independent verification; B must not hide physically significant wake events. SPF-REP-1 later prototyped a policy-level representation/residency controller preserving support collider identity across visual LOD changes in isolated C++ (Evidence/representation-prototype.json); this does NOT verify Chaos runtime behavior.",
+      "affected_subsystem": "Future terrain support / collision lifecycle architecture",
+      "affected_version": "Sangius Terra de595b56 (follow-up candidate notes)",
+      "reproduction": "Task brief section 11.4; terrain-gates.json TERRAIN-SUPPORT-1 owner options.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Reference/Game/Source/Game/Terrain/terrain-gates.json",
+          "Evidence/representation-prototype.json",
+          "SPF-PHYSICAL-RESIDENCY.md"
+        ],
+        "decisive": "Candidates listed as unaccepted; do not implement automatically."
+      },
+      "root_cause_status": "UNVERIFIED_HYPOTHESIS.",
+      "known_workarounds": [
+        "None; record as candidate for next gates."
+      ],
+      "rejected_approaches": [
+        "Do not ship candidate behavior as contract without independent proof."
+      ],
+      "remaining_uncertainty": "Which candidate preserves physical support and dormant state in real UE/Chaos without hiding wakes; SPF-REP-1 is only a standalone policy prototype.",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "THERMAL-BRIDGE-DIRECT-UBT-BYPASS",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "Direct UBT/IDE build bypasses canonical Core staging fail-on-drift check",
+      "description": "The exact-byte Core staging check (Tools/sync_spf_core_to_ue.py --check, failing with STAGING_DRIFT) is invoked by Tools/build_ue_plugin.ps1 before UBT, but direct UBT/IDE builds do not execute this wrapper. SangiusPhysicsRuntime.Build.cs contains only a descriptive comment and no executable pre-build hash verification hook. A drifted staged copy can therefore reach a direct UBT build. Audit only in SPF-SPH-PRESSURE-ENERGY-REFERENCE-1; bridge/staging/wrapper not changed.",
+      "affected_subsystem": "Canonical Core -> UE staged thermal bridge build correspondence",
+      "affected_version": "SPF 0.1.0 commit 2169cdc + current SPF-SPH-PRESSURE-ENERGY-REFERENCE-1 audit",
+      "reproduction": "Read Tools/build_ue_plugin.ps1 (sync check before UBT) and Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/SangiusPhysicsRuntime.Build.cs (comment only, no pre-build hook); audit evidence Evidence/thermal-bridge-audit.json.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Tools/build_ue_plugin.ps1",
+          "Tools/sync_spf_core_to_ue.py",
+          "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/SangiusPhysicsRuntime.Build.cs",
+          "Evidence/thermal-bridge-audit.json"
+        ],
+        "decisive": "Audit: seven staged entries match canonical SHA-256 and wrapper check returns 0 before UBT; Build.cs has no executable hash hook; direct_ubt_bypasses_check=true."
+      },
+      "root_cause_status": "Enforcement is wrapper-only; direct UBT path not guarded.",
+      "known_workarounds": [
+        "Use Tools/build_ue_plugin.ps1 for UE builds; do not invoke UBT/IDE build directly for acceptance evidence.",
+        "Treat direct-UBT evidence as unverified against canonical Core staging until a pre-build hook exists."
+      ],
+      "rejected_approaches": [
+        "Do not claim direct UBT builds are automatically drift-checked",
+        "Do not change bridge formulas or silently alter canonical/staged relationship in this gate"
+      ],
+      "remaining_uncertainty": "Minimal separate-gate proposal: add UBT pre-build hash guard or generated source/hash step while keeping wrapper check and canonical Core TUs unchanged.",
+      "status": "KNOWN_LIMITATION"
+    },
+    {
+      "id": "THERMAL-REVISION-HASH-LIMITATION",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Thermal snapshot material revision lacks catalog content hash; solver revision is version/commit only; FNV-1a64 is non-cryptographic",
+      "description": "material_revision.revision_id is built as source_commit:catalog_row (e.g. de595b56...:3400 for Water); it does not include full materials.csv content SHA-256 or a row-content hash, so same-row content changes without commit/row-number change are not detected by revision_id alone. Solver identity is solver_version '0.1.0' plus source_commit; no independent compiled solver binary/build hash is included. Snapshot checksum is FNV-1a64, diagnostic change detection only (not cryptographic integrity or cross-platform bitwise proof).",
+      "affected_subsystem": "Thermal snapshot/revision/checksum contract (Core/src/ThermalSnapshot.cpp)",
+      "affected_version": "SPF 0.1.0 commit 2169cdc; audited in SPF-SPH-PRESSURE-ENERGY-REFERENCE-1",
+      "reproduction": "Create Water snapshot: model.material_revision.revision_id='de595b56cc575e41d6549271fbfd3178204b9417:3400', solver.solver_version='0.1.0', checksum.algorithm='fnv1a64'; inspect MakeThermalMaterialRevision and Fnv1a64Hex in Core/src/ThermalSnapshot.cpp; audit Evidence/thermal-bridge-audit.json.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Core/src/ThermalSnapshot.cpp",
+          "Core/include/spf/ThermalSnapshot.h",
+          "Evidence/thermal-snapshot.json",
+          "Evidence/thermal-bridge-audit.json"
+        ],
+        "decisive": "RevisionId=SourceCommit+':'+SourceLine present in source; revision_includes_catalog_content_hash=false; fnv1a64 non-cryptographic documented in snapshot itself."
+      },
+      "root_cause_status": "Known scope limitation of snapshot v1 revision/checksum design.",
+      "known_workarounds": [
+        "Verify catalog SHA-256 externally via Evidence/catalog-integrity.json and material catalog metadata.",
+        "Use FNV-1a64 only as canonical change detection with declared float32 domain and independent oracle reconciliation."
+      ],
+      "rejected_approaches": [
+        "Do not describe revision_id or FNV-1a64 as cryptographic integrity",
+        "Do not silently change snapshot schema/revision semantics inside this research gate"
+      ],
+      "remaining_uncertainty": "Separate gate may add catalog content SHA-256 and optional solver binary/source-tree hash or explicitly accept residual risk under row-immutability process.",
+      "status": "KNOWN_LIMITATION"
+    },
+    {
+      "id": "SAR-INTERFACE-FIXTURE-ENUM-DEFECT",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Legacy SPF SAR v1.0 interface fixture used cost status NOT_MEASURED_UE outside schema enum; v2.0 supersedes",
+      "description": "Integration/SAR/spf-sar-interface.fixture.json (published v1.0, immutable) has measured_cost.status='NOT_MEASURED_UE' in physical_operations[1] and safe_adaptation_options[0], outside v1.0 cost.status enum. SPF-SAR-CONTRACT-1 reproduced the 2 jsonschema Draft202012Validator errors and left v1.0 files immutable; semantics fixed via canonical v2.0 (SPF-SAR-2.0): legacy NOT_MEASURED_UE maps to NOT_MEASURED + environment=UE_RUNTIME + value=null/confidence=null/sample_age_s=null (absence of measurement is NOT zero and NOT measured savings). v2.0 schema/fixtures/behavior model and migration packet are verified in SPF (CONTRACT_VERIFIED_IN_SPF); SAR_SCHEMA_MATCH is NOT claimed; SAR read-only untouched; no runtime bridge/actuator.",
+      "affected_subsystem": "SPF <-> SAR interface contract fixture/schema consistency",
+      "affected_version": "SPF 0.1.0 commit 2169cdc; audited in SPF-SPH-PRESSURE-ENERGY-REFERENCE-1",
+      "reproduction": "Validate Integration/SAR/spf-sar-interface.fixture.json against spf-sar-interface.schema.json Draft 2020-12: 2 errors at physical_operations[1].measured_cost.status and safe_adaptation_options[0].measured_cost.status; audit Evidence/sar-compatibility-audit.json.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Integration/SAR/spf-sar-interface.schema.json",
+          "Integration/SAR/spf-sar-interface.fixture.json",
+          "Evidence/sar-compatibility-audit.json",
+          "Evidence/sar-interface-contract.json"
+        ],
+        "decisive": "Evidence/sar-compatibility-audit.json fixture_schema_cost_errors=2 with NOT_MEASURED_UE not in enum; SAR read-only assessment verdict PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION."
+      },
+      "root_cause_status": "Legacy v1.0 fixture/schema enum mismatch; legacy left immutable; superseded by canonical SPF-SAR-2.0 schema/fixtures/migration packet with real jsonschema validation.",
+      "known_workarounds": [
+        "Consume canonical v2.0 artifacts (Integration/SAR/spf-sar-contract.v2.schema.json, v2 fixtures, migration packet) for new work; do not use legacy v1.0 fixture as a valid schema example.",
+        "Preserve mandatory-support invariant regression checks in Tests/test_sar_interface.py."
+      ],
+      "rejected_approaches": [
+        "Do not silently weaken schema enum or hide fixture validation defect",
+        "Do not modify SAR repository or grant automatic physics actuator",
+        "Do not treat a fixed v1.0 fixture alone as full contract solution"
+      ],
+      "remaining_uncertainty": "Legacy v1.0 files remain published with their original defect for reproducibility; SAR adapter must adopt v2.0 in its own session.",
+      "status": "RESOLVED_BY_V2_SUPERSESSION"
+    },
+    {
+      "id": "SAR-ADAPTER-V2-MIGRATION-PENDING",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "SAR adapter migration to SPF-SAR-2.0 not implemented; SAR_SCHEMA_MATCH not claimed",
+      "description": "SPF-SAR-CONTRACT-1 delivered canonical v2.0 schema/fixtures/behavioral model and machine-readable migration packet (PARTIAL). SAR mock SAR-SPF-CONTRACT-MOCK-1.0 was observed read-only at pinned commit bbed321a4012885e7138f7a50497f9ff4a917856; its adapter is not migrated/tested against SPF-SAR-2.0 and SPF cannot claim SAR_SCHEMA_MATCH. Incompatibilities INC-001..INC-012 cover version negotiation, locality, cost vector units/status, measured vs theoretical separation, validity epoch shape, predicates, lifecycle/decision enum split, typed ACK/reconcile/cancel/expire/shrink messages, protected support shape and legacy defect; runtime integration and actuator remain absent.",
+      "affected_subsystem": "SPF <-> SAR adapter (future SAR session)",
+      "affected_version": "SPF-SAR-2.0 vs SAR-SPF-CONTRACT-MOCK-1.0 at SAR commit bbed321a",
+      "reproduction": "Evidence/sar-contract-v2.json; Integration/SAR/spf-sar-migration-packet.json; SAR read-only Data/Knowledge/spf-sar-compatibility.json.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Integration/SAR/spf-sar-migration-packet.json",
+          "Integration/SAR/spf-sar-contract.v2.schema.json",
+          "Evidence/sar-contract-v2.json",
+          "Evidence/sar-compatibility-audit.json"
+        ],
+        "decisive": "Evidence status CONTRACT_VERIFIED_IN_SPF; migration status PARTIAL_MIGRATION_PACKET_READY_SAR_OWN_SESSION_REQUIRED; sar_schema_match=false; runtime_integration=false; actuator_grant=NONE_IN_THIS_GATE."
+      },
+      "root_cause_status": "SAR adapter migration not yet implemented; contract-only gate.",
+      "known_workarounds": [
+        "Use v2.0 canonical schema/migration packet for future SAR adapter work; do not claim SAR_SCHEMA_MATCH or runtime integration.",
+        "Preserve mandatory support never rotated/released and explicit over-cap refusal invariant in any future adapter."
+      ],
+      "rejected_approaches": [
+        "Do not modify SAR repository or claim compatibility from SPF-side tests alone",
+        "Do not grant automatic physics actuator or runtime bridge in contract gate"
+      ],
+      "remaining_uncertainty": "SAR-side schema/adapter migration and its own validation session; runtime bridge remains separate owner-approved gate.",
+      "status": "OPEN"
+    },
+    {
+      "id": "MATTER-SEPARATION-CUTTING-LAW-UNMODELED",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Reference SLICE partition models geometry/material transfer only; physical cutting law, concave meshes and production integration not modeled",
+      "description": "SPF-MATTER-SEPARATION-1 reference convex partition is verified for closed convex polyhedra with flat plane no kerf and homogeneous/piecewise-convex regions, including rigid motion and material/state/energy accounting. Physical cutting work/heat/new-surface energy/plastic deformation/kerf/chips are NOT_MODELED (new surface area measured separately; compensation_J=0). Concave and multi-component geometry are explicitly unsupported in core (bounded rational/component/signed-tetra probes only); no general mesh backend is verified; Manifold/CGAL/OpenVDB/Shewchuk code not installed/copied (CGAL GPL/commercial license risk recorded). Game SLICE/WORLD-SAVE mapping has gaps (UE types/actors, fields/composition sampling, persistence not ported); no Game/UE/SAR modification or production integration.",
+      "affected_subsystem": "Solids / reference SLICE partition and future backend integration",
+      "affected_version": "SPF 0.1.0 SPF-MATTER-SEPARATION-1 (parent b5b0c35)",
+      "reproduction": "Evidence/matter-separation.json; SPF-MATTER-SEPARATION-1.md; Data/Reference/matter_separation_spec.json; Tests/test_matter_separation.py.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/matter-separation.json",
+          "Data/Reference/matter_separation_spec.json",
+          "SPF-MATTER-SEPARATION-1.md",
+          "Reference/Game/Source/Game/Runes/SliceGeometry.cpp",
+          "Reference/Game/Source/Game/Runes/SliceField.cpp",
+          "Reference/Game/Source/Game/World/TerraWorldRestoreTests.cpp"
+        ],
+        "decisive": "MATTER_SEPARATION_REFERENCE=VERIFIED, PHYSICAL_CUTTING_LAW=NOT_MODELED, UE_SPEEDUP=NOT_MEASURED, PRODUCTION_INTEGRATION=NOT_STARTED_OFF; concave/multi-component explicit unsupported; external backends not installed/copied/license-restricted."
+      },
+      "root_cause_status": "Scope boundary and unimplemented future backend/cutting-law gates.",
+      "known_workarounds": [
+        "Use reference partition only for closed convex polyhedra and declared material regions; do not treat geometric partition as energy law for real cutting.",
+        "Do not present concave/general mesh or Manifold/CGAL/OpenVDB probes as verified backend; keep future C++/UE integration separate owner-approved gate.",
+        "Do not claim UE speedup or production integration."
+      ],
+      "rejected_approaches": [
+        "Do not assume physical cutting is free or invent surface energy/kerf/compensation",
+        "Do not copy GPL/LGPL or unverified binaries into SPF/UE",
+        "Do not accept concave mesh as convex"
+      ],
+      "remaining_uncertainty": "Actual physical cutting law, kerf removed matter ledger, general robust mesh backend, fields/composition sampling, persistence/UE integration.",
+      "status": "SCOPED"
+    },
+    {
+      "id": "SAR-CONTRACT-HARDENING-SAR-REMEDIATION-PENDING",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "SPF published SPF-SAR-2.1 hardened contract; SAR adapter/parser/serializer/EOL remediation and independent re-audit pending",
+      "description": "Audit SAR-SPF-INDEPENDENT-AUDIT-1 verdict BLOCKED with findings D-01..D-14. SPF side published explicit v2.1 normative contract (30 clauses), strict JSON parser/numeric domain, trusted authority/provider tables, full locality/epoch + recovery, replay/conflict identity, immutable lifecycle, derived overcommit/truthful actual reconcile, mandatory wire refusal, MEMORY/MB accounting and strict output schemas plus fixtures/scenarios/trace/migration packet v2.1. SPF did not modify SAR or Game and does not claim SAR fixes, SAR_SCHEMA_MATCH or runtime integration. SAR must own parser/serializer/ledger/adapter/EOL remediation and validate in its own session against pin spf-sar-contract-v2.1.",
+      "affected_subsystem": "SAR adapter/contract conformance (SPF owns normative contract side)",
+      "affected_version": "SPF-SAR-2.1 (SPF contract baseline 68edae4; SAR audited target e08ef546)",
+      "reproduction": "SPF-side: Evidence/sar-contract-hardening.json; SPF-SAR-CONTRACT-HARDENING-1.md; Integration/SAR/v2.1/trace-matrix.json; SAR-side: SAR-SPF-INDEPENDENT-AUDIT-1 evidence/audit-findings.json.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/sar-contract-hardening.json",
+          "Integration/SAR/spf-sar-contract.v2.1.schema.json",
+          "Integration/SAR/spf-sar-semantic-spec.v2.1.json",
+          "Integration/SAR/spf-sar-migration-packet.v2.1.json",
+          "Integration/SAR/v2.1/trace-matrix.json",
+          "SPF-SAR-CONTRACT-HARDENING-1.md"
+        ],
+        "decisive": "SPF status SPF_CONTRACT_HARDENED_LOCAL; legacy v1.0/v2.0 immutable; D-01..D-14 normative clauses/fixtures/scenarios/SAR responsibility recorded; SAR_SCHEMA_MATCH=false, runtime_integration=false, actuator_grant=NONE_IN_THIS_GATE; SAR adapter defects remain SAR-owned remediation."
+      },
+      "root_cause_status": "SAR implementation gaps (schema bypass, routing/authority/epoch/locality/replay/terminal/overcommit/parser/precision/notice/EOL) after SPF normative publication.",
+      "known_workarounds": [
+        "SAR must not claim v2.1 compliance until its own session implements hidden requirements and passes its own adapter/ledger/parser tests plus cross-repo audit.",
+        "Use Git tag/commit pin spf-sar-contract-v2.1 and consume v2.1 schema/spec/fixtures/scenarios/trace as data; do not depend on SPF Python runtime.",
+        "Reject v1.0/v2.0 explicitly; no silent downgrade/fallback."
+      ],
+      "rejected_approaches": [
+        "Do not edit SPF normative artifacts concurrently from SAR",
+        "Do not claim SAR defects fixed from SPF reference tests alone",
+        "Do not silently change semantics under SPF-SAR-2.0; v2.1 is explicit wire-breaking version"
+      ],
+      "remaining_uncertainty": "SAR implementation/evidence, runtime trust/auth boundary, concurrency/crash model, multi-resource accounting beyond MEMORY/MB, UE shadow integration.",
+      "status": "OPEN_SAR_OWNED"
+    },
+    {
+      "id": "MATTER-SEPARATION-CORE-SANITIZER-NOT-RUN",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "C++ matter separation core port verified with Debug+Release tests and parity but ASan/UBSan sanitizer coverage NOT_RUN",
+      "description": "SPF-MATTER-SEPARATION-CORE-PORT-1 standalone C++17 core passed Release+Debug builds/native 72 tests and 176-case differential parity with Python reference (0 mismatches, 43,211 checks, worst error/tolerance 0.492, negative controls/determinism/ledger replay). ASan/UBSan sanitizer run is explicitly NOT_RUN because the baseline MSVC 19.51 x64 CMake generator has no configured sanitizer runtime and MSVC does not offer UBSan; no sanitizer PASS is claimed. Scope remains reference-only closed convex single-component flat-plane no-kerf partition; physical cutting law NOT_MODELED; concave/multi-component unsupported; cross-platform bitwise determinism not claimed; no UE/Game/SAR/production integration.",
+      "affected_subsystem": "Solids / C++ reference core quality assurance",
+      "affected_version": "SPF-MATTER-SEPARATION-CORE-PORT-1 (preflight head 4333410; expected checkpoint d1b8a17)",
+      "reproduction": "Evidence/matter-separation-core-port.json; SPF-MATTER-SEPARATION-CORE-PORT-1.md; Core/tests/test_matter_separation.cpp; Tools/matter_separation_core_parity.py.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/matter-separation-core-port.json",
+          "Evidence/matter-separation-core-benchmark-raw.json",
+          "Data/Reference/matter_separation_core_port_spec.json",
+          "Data/Reference/matter_separation_core_corpus.json",
+          "SPF-MATTER-SEPARATION-CORE-PORT-1.md"
+        ],
+        "decisive": "CORE_PORT=VERIFIED local; native 72/72 Release+Debug; parity 0/43,211 mismatches; sanitizer status NOT_RUN with reason; no UE/Game/SAR/production changes."
+      },
+      "root_cause_status": "Toolchain sanitizer runtime not configured/invoked in this bounded gate; MSVC lacks UBSan.",
+      "known_workarounds": [
+        "Run a separate sanitizer-enabled toolchain gate (e.g. clang-cl/ASan build) before claiming sanitizer coverage.",
+        "Treat sanitizer coverage as NOT_RUN, not PASS."
+      ],
+      "rejected_approaches": [
+        "Do not claim sanitizer PASS from Debug/Release tests alone",
+        "Do not expand this gate to general mesh/production/UE integration"
+      ],
+      "remaining_uncertainty": "Sanitizer runtime memory-safety coverage, cross-platform bitwise determinism, general concave/multi-component backend, physical cutting law.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SPF-UE-RUNTIME-VALIDATION-1-RUNTIME-PARTIAL-LIMITS",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "SPF-UE-RUNTIME-VALIDATION-1 runtime is PARTIAL scoped: inertia exact handoff/performance partial; optional/secondary/package/sanitizer NOT_RUN",
+      "description": "Owner slot allocated; real isolated SPF-UE-Lab UE 5.8.4 build succeeded; 4/4 NullRHI automation passed using real staged canonical SPF core (cube x=1/3 analytic, piecewise regions, shifted/rotating rigid body, repeated split, no-op/refusal, negative controls). Real D3D12 windowed game run on RTX 3060 5994MB at 1280x720 produced HUD, visible parent/two fragments, real before/after screenshots, simple convex collision cooking, Chaos simulation/gravity/floor collision; mass and COM readback match SPF within float; collision-build failure negative control atomically preserved parent; 5 warmup+30 repeats cuts on 5 fixtures, bounded 1/10/100 bodies, one-shot publication, 120 frame deltas and process memory measured; 600-cycle ~10 min stability completed with memory trend 2212->2252 MB (not leak proof). UE_CORE_RUNTIME_VERIFIED_SCOPED NOT awarded: public Chaos UPrimitiveComponent API has no full inertia tensor setter and readback inertia differs from SPF (recorded, not fitted); full in-UE free-motion P/L/K/internal readback not measured across physics steps; performance lacks Insights/GPU thread/VRAM/full frametime intervals/separated 5+30 cook stages; optional Manifold UE backend, thermal, SPH diagnostic, uniform patch, package and UE adapter sanitizer remain NOT_RUN; manual key-press interactivity not separately evidenced (AutoDemo timer triggered cut). No production/SAR actuator; SPF-SAR-2.1 pin unchanged; flags OFF/EXPERIMENTAL preserved.",
+      "affected_subsystem": "SPF isolated UE runtime validation (SPF-UE-Lab)",
+      "affected_version": "SPF-UE-RUNTIME-VALIDATION-1 R1 runtime (pin ec9d881; R0 5128b6d)",
+      "reproduction": "Evidence/spf-ue-runtime-validation-1-runtime.json; Evidence/spf-ue-runtime-validation-benchmark-raw.json; Evidence/ue-runtime-validation-rhi-game-5.log; SPF-UE-RUNTIME-VALIDATION-1-RUNTIME.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-ue-runtime-validation-1-runtime.json",
+          "Evidence/spf-ue-runtime-validation-benchmark-raw.json",
+          "Evidence/spf-ue-runtime-validation-runtime-manifest.json",
+          "Evidence/ue-runtime-validation-rhi-game-5.log",
+          "Evidence/ue-runtime-validation-automation-6.log",
+          "Evidence/ue-runtime-validation-rhi-negcollision.log",
+          "Evidence/ue-runtime-validation-rhi-bench.log",
+          "Evidence/ue-runtime-validation-rhi-stability.log",
+          "Evidence/ue-runtime-validation-before.png",
+          "Evidence/ue-runtime-validation-after-cut.png",
+          "SPF-UE-RUNTIME-VALIDATION-1-RUNTIME.md"
+        ],
+        "decisive": "PARTIAL_RUNTIME_VERIFIED_SCOPED; UE_BUILD/CORE_PARITY/COLLISION/REAL_RHI_RUN/INTERACTIVE_DEMO/STABILITY PASS; MATERIAL_INVARIANTS/CHAOS_HANDOFF/PERFORMANCE PARTIAL; OPTIONAL_BACKEND/THERMAL/SPH/UNIFORM_PATCH/PACKAGE NOT_RUN; UE_CORE_RUNTIME_VERIFIED_SCOPED NOT AWARDED; owner ratification PENDING."
+      },
+      "root_cause_status": "Exact full inertia tensor cannot be set via public UPrimitiveComponent/Chaos API in bounded harness; collision-shape-derived inertia differs; complete performance telemetry/optional/secondary paths not executed in bounded session.",
+      "known_workarounds": [
+        "Treat runtime as PARTIAL scoped; use mass + COM override readback and document shape-derived inertia mismatch; do not fit/force inertia.",
+        "Keep optional Manifold UE backend separate gated; keep thermal/SPH/uniform patch/package explicitly NOT_RUN until separate bounded gates."
+      ],
+      "rejected_approaches": [
+        "Do not claim UE_CORE_RUNTIME_VERIFIED_SCOPED from build/screenshots alone",
+        "Do not hide inertia mismatch or fake GPU/Insights telemetry",
+        "Do not enable production integration/SPH/SAR actuator or modify Game/SAR/WMS"
+      ],
+      "remaining_uncertainty": "Exact inertia/body-frame handoff or formal limited scope; full in-UE conservation/free-motion readback; performance/Insights/GPU telemetry; optional backend UE concave/cavity demo; thermal/SPH/uniform patch/package/sanitizer; owner/independent review.",
+      "status": "OPEN_OWNER_RATIFICATION_PENDING"
+    },
+    {
+      "id": "SPF-UE-RUNTIME-VALIDATION-1-BLOCKED-OWNER-SLOT",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "SPF-UE-RUNTIME-VALIDATION-1 R1 blocked on explicit owner heavy UE build/render slot; prepared host is source-only uncompiled",
+      "description": "R0 limited scope ratified at commit 5128b6d strictly within commit 4ccfd92 optional homogeneous adoption spec (closed valid geometry, homogeneous constant-state rigid material, flat plane no kerf, pinned cache, default OFF/offline, no production activation, heterogeneous non-convex physical refused, GENERAL_MESH_BACKEND=EXPERIMENTAL). R1 prepared predeclared spec, isolated host template/materializer/guarded build script, materialized source-only host C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab with exact-byte staged canonical SPF Core MatterSeparation.h/.cpp, adapter/GameMode/automation tests and docs. No explicit owner allocation of SPF-UE-Lab heavy build/shader/editor/PIE/D3D12/benchmark slot was provided; absence of foreign processes is not permission. Therefore no UE build/run/screenshots/timings were produced and all UE execution statuses remain BLOCKED_OWNER_SLOT/NOT_RUN; UE_CORE_RUNTIME_VERIFIED_SCOPED is NOT ACHIEVED. SPF native regression PASS (181 Python tests, 72/72 native Release+Debug); SANITIZERS PARTIAL (historical native 4ccfd92 only, new UE adapter uninstrumented); ISOLATION PASS. Read-only owner decision packet for 10 SPF-SAR policy decisions (F-02/04/05/06/07/09/10/11/12/13) plus F-01/03/08 prepared from unchanged register; no new pin, SPF-SAR-2.1 unchanged; SAR_SCHEMA_MATCH=false, SAR_migration=PARTIAL, runtime_integration=false, actuator_grant=NONE_IN_THIS_GATE, automatic_actuator=false, UE_SPEEDUP=NOT_MEASURED.",
+      "affected_subsystem": "SPF Unreal Engine runtime validation harness / isolated SPF-UE-Lab host",
+      "affected_version": "SPF-UE-RUNTIME-VALIDATION-1 R1 (R0 commit 5128b6d; SPF pin 4ccfd92)",
+      "reproduction": "Evidence/spf-ue-runtime-validation-1.json; SPF-UE-RUNTIME-VALIDATION-1.md; SPF-UE-RUNTIME-VALIDATION-1-R0-RATIFICATION.md; SPF-SAR-OWNER-DECISION-PACKET-1.md; Unreal/SPF-UE-Lab/docs/HOST-BUILD-AND-RUN.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-ue-runtime-validation-1.json",
+          "Evidence/spf-ue-runtime-validation-manifest.json",
+          "Evidence/spf-ue-runtime-validation-r0-ratification.json",
+          "Data/Reference/spf_ue_runtime_validation_spec.json",
+          "Evidence/spf-sar-owner-decision-packet.json",
+          "SPF-UE-RUNTIME-VALIDATION-1.md",
+          "SPF-SAR-OWNER-DECISION-PACKET-1.md"
+        ],
+        "decisive": "R0_SCOPE_RATIFIED_LOCAL at 5128b6d; R1 BLOCKED_OWNER_SLOT; no UE build/run performed; UE_CORE_RUNTIME_VERIFIED_SCOPED NOT ACHIEVED; host source prepared only; 10 owner policy decisions packet read-only; SPF-SAR-2.1 pin unchanged."
+      },
+      "root_cause_status": "Explicit owner heavy build/render slot allocation for SPF-UE-Lab not provided; task rules prohibit assuming absence of foreign processes is permission. Prepared harness remains uncompiled/unverified.",
+      "known_workarounds": [
+        "Owner explicitly allocates SPF-UE-Lab heavy build/render slot; then run guarded Tools/build_spf_ue_lab.ps1 -OwnerSlotAllocated and complete R1 execution under predeclared spec.",
+        "Do not treat source-only host preparation or historical native sanitizer/UE evidence as current UE PASS."
+      ],
+      "rejected_approaches": [
+        "Do not start UE build/editor/PIE/D3D12/benchmark without explicit slot allocation",
+        "Do not produce fake screenshots/timings/runtime logs",
+        "Do not modify Game/SAR/WMS/ARS/WGS or use dirty Game checkout as source",
+        "Do not choose owner SAR policy decisions or publish v2.2/new pin"
+      ],
+      "remaining_uncertainty": "Historical prep blocker: owner slot subsequently allocated and R1 runtime executed; remaining runtime limitations tracked under SPF-UE-RUNTIME-VALIDATION-1-RUNTIME-PARTIAL-LIMITS.",
+      "status": "RESOLVED_BY_R1_RUNTIME_SESSION"
+    },
+    {
+      "id": "MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Optional homogeneous backend adoption ready local scope only; owner ratification pending, geometry adapter only, sanitizer/bounded-detector limits remain",
+      "description": "SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1 achieved BACKEND_HOMOGENEOUS_ADOPTION_READY_LOCAL in SPF only: predeclared spec, OFF-default Core option, public C++17 header/library/driver/tests using pinned local Manifold v4.0.0 cache, default offline fresh build, missing/invalid dependency clear failures, Release+Debug builds, integrated driver 82/82 corpus + old probe 82/9 controls, 176 convex parity, 72 native tests Release+Debug, seeded 20261219 12 cases, rotation/shifted-origin/cavity/repeated/reversed/refusal/replay tests, raw staged benchmark, 6-item BEFORE/AFTER issue ledger. ASan and UBSan-trap pass for core MatterSeparation/driver/tests and all 24 instrumented pinned Manifold sources + adapter/driver/tests, but only listed TUs and bounded probes (not exhaustive fuzzing, not coverage %, not thermal/UE, UBSan trap has no recoverable diagnostic stream). Upstream C4244 remains visible/analyzed without patch/suppression. Heterogeneous non-convex physical transfer remains explicitly REFUSED; geometry-only does not transfer state; general mesh backend remains EXPERIMENTAL; owner scope ratification and production/UE integration are separate; PRODUCTION_INTEGRATION=NOT_STARTED_OFF, PRODUCTION_SPH_STEPPING=OFF, UE_SPEEDUP=NOT_MEASURED, ACTUATOR_GRANT=NONE_IN_THIS_GATE, SAR_migration=PARTIAL, SAR_SCHEMA_MATCH=false. Dependency A SAR normative remediation remains BLOCKED_OWNER_DECISION.",
+      "affected_subsystem": "Solids / optional general-mesh backend adoption and physical transfer boundary",
+      "affected_version": "SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1 (baseline 24e374c61c820c9981347816f2cad64aa5a8f73e)",
+      "reproduction": "Evidence/matter-separation-backend-homogeneous-adoption.json; Evidence/matter-separation-backend-adoption-issues.json; SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1.md; Tests/test_matter_separation_backend_homogeneous_adoption.py.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/matter-separation-backend-homogeneous-adoption.json",
+          "Evidence/matter-separation-backend-adoption-issues.json",
+          "Evidence/matter-separation-backend-adoption-build.json",
+          "Evidence/matter-separation-backend-sanitizers.json",
+          "Evidence/matter-separation-backend-adoption-benchmark-raw.json",
+          "Data/Reference/matter_separation_backend_homogeneous_adoption_spec.json",
+          "Core/include/spf/MatterSeparationBackend.h",
+          "SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1.md"
+        ],
+        "decisive": "BACKEND_HOMOGENEOUS_ADOPTION_READY_LOCAL local scoped; owner ratification pending; integrated 82/82 corpus 0 mismatch; ASan+UBSan-trap PASS listed targets; benchmark MEASURED staged per-fixture WS; GENERAL_MESH_BACKEND=EXPERIMENTAL; hetero nonconvex physical refused."
+      },
+      "root_cause_status": "Bounded opt-in adoption readiness completed in SPF; remaining limits are declared scope/coverage/toolchain limitations and pending owner ratification, not unresolved local defects in supported scope.",
+      "known_workarounds": [
+        "Keep optional backend OFF by default; enable only with verified pinned local cache and explicit SPF_ENABLE_MATTER_SEPARATION_BACKEND=ON for bounded geometry/homogeneous scope.",
+        "Use geometry-only path without physical claims where physical transfer not proven; refuse heterogeneous non-convex physical transfer.",
+        "Do not treat sanitizer bounded probes or Manifold upstream warning analysis as production safety certification; run separate owner-authorized gates for wider scope/UE/runtime."
+      ],
+      "rejected_approaches": [
+        "Do not auto-promote GENERAL_MESH_BACKEND or claim production integration/UE runtime",
+        "Do not vendor Manifold or require it in default offline build",
+        "Do not hide upstream C4244 or weaken tolerances/delete slivers/hull/cavity fill"
+      ],
+      "remaining_uncertainty": "Owner ratification, production/UE adapter integration, heterogeneous non-convex volume transfer, exhaustive coplanar/self-intersection robustness, sanitizer coverage beyond listed TUs/bounded probes, per-operation heap, concurrency/crash consistency, cross-platform bitwise determinism, host-load benchmark variance, UE/FPS runtime.",
+      "status": "OPEN_OWNER_RATIFICATION_PENDING"
+    },
+    {
+      "id": "SAR-CONTRACT-NORMATIVE-REMEDIATION-2-OWNER-DECISIONS",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "title": "SPF-SAR-CONTRACT-NORMATIVE-REMEDIATION-2 blocked on 10 owner normative decisions; no new pin/tag/v2.2 published",
+      "description": "Independent re-audit SAR-SPF-INDEPENDENT-REAUDIT-1 (manifest all hashes verified at temp reaudit-v21-1) confirmed F-01..F-08 and ambiguities F-09..F-13. SPF reproduced v2.1 reference defects on pinned 4333410 bytes and drafted F-01..F-13 + D-01..D-14 decision register with alternatives/recommendations. Ten owner decisions are required before normative publication: F-02 accounting overflow refusal vs safety latch; F-04 CONTRACT_DECLARATION locality authority/positive fixture conflict; F-05 refresh_epoch monotonic rule; F-06 malformed diagnostic envelope/precedence; F-07 signed available vs clamped/allocatable; F-09 replay vs epoch precedence; F-10 measured savings equation/credit; F-11 message_id namespace; F-12 theoretical_cost descriptive reporting; F-13 terminal/reason precedence. F-01/F-03/F-08 are defect/clarification items. No v2.2 schema/spec/reference/fixtures or tag was published; historical v1/v2/v2.1 remain immutable; current compatibility pin remains 4333410 / spf-sar-contract-v2.1; SAR_SCHEMA_MATCH=false, SAR_migration=PARTIAL, runtime_integration=false.",
+      "affected_subsystem": "SPF <-> SAR normative contract / independent reference",
+      "affected_version": "SPF-SAR-2.1 pin 433341086bc3736dafd903958c085bda9c60a774",
+      "reproduction": "Evidence/sar-contract-normative-remediation-2.json; SPF-SAR-CONTRACT-NORMATIVE-REMEDIATION-2.md; Integration/SAR/spf-sar-normative-decision-register-2.json; Tools/run_sar_contract_normative_remediation_gate.py.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/sar-contract-normative-remediation-2.json",
+          "Data/Reference/sar_contract_normative_remediation_spec.json",
+          "Integration/SAR/spf-sar-normative-decision-register-2.json",
+          "SPF-SAR-CONTRACT-NORMATIVE-REMEDIATION-2.md"
+        ],
+        "decisive": "Status BLOCKED_OWNER_DECISION; audit manifest all match; SPF reference reproduces F-01..F-07/F-09..F-13; legacy v1 2 errors; NO v2.2 and NEW_SPF_PIN/TAG=null; 10 owner decisions required."
+      },
+      "root_cause_status": "Contradictory/missing/policy-changing normative semantics discovered by independent re-audit; implementation must not choose semantics unilaterally.",
+      "known_workarounds": [
+        "Continue to consume immutable SPF-SAR-2.1 pin spf-sar-contract-v2.1 / 4333410 as data; do not claim remediation-2 compliance or SAR_SCHEMA_MATCH.",
+        "Owner resolves the 10 decisions using register alternatives/recommendations; then separate authorized normative publication gate publishes additive version/fixtures/tag and SAR implements in its own session."
+      ],
+      "rejected_approaches": [
+        "Do not publish v2.2 or new tag while normative decisions unresolved",
+        "Do not alter v2.1 artifacts in place",
+        "Do not let SPF implementation or SAR adapter choose ambiguous semantics",
+        "Do not claim SAR fixes or SAR_SCHEMA_MATCH from SPF-side evidence"
+      ],
+      "remaining_uncertainty": "Owner normative choices, additive version number/tag, full schema/fixture/migration update, SAR implementation and independent re-audit.",
+      "status": "OPEN_OWNER_DECISION"
+    },
+    {
+      "id": "MATTER-SEPARATION-BACKEND-BOUNDARY-SCOPE-AND-SANITIZER",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "General-mesh backend boundary is bounded research only (homogeneous scope); heterogeneous non-convex physical transfer refused, Manifold dependency unratified, sanitizer coverage partial",
+      "description": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1 executed real bounded probes of optional Manifold v4.0.0 (Apache-2.0, pinned archive/commit/license verified, isolated Release+Debug build outside default SPF build with observed upstream header C4244 warning) and public-domain Shewchuk predicates.c orient3d probe (clang-cl /fp:precise, 76/76 exact sign classification vs Fraction). 82-case predeclared corpus satisfied independent Fraction/analytic oracles and typed atomic refusals (0 mismatches, worst error/tolerance 0.000419); homogeneous constant-state physical transfer passed independent M/COM/inertia PSD/parallel-axis/rigid P/L/K/internal/charge/T checks and local ledger replay; heterogeneous non-convex physical transfer is explicitly REFUSED_HETEROGENEOUS_VOLUME_TRANSFER_UNPROVEN (geometry-only allowed with unverified/not-transferred provenance). Vertex properties/faceID/runOriginalID are surface/triangle provenance only, not volumetric regions; overlapping closed components accepted by the library are refused by SPF pre-validation. ASan PASS only on isolated Shewchuk probe smoke; UBSan NOT_RUN because clang-cl 23 Windows standalone runtime failed to link (recorded reason); Manifold/Python harness not ASan-instrumented; malformed probes are not exhaustive fuzzing. GENERAL_MESH_BACKEND remains EXPERIMENTAL, PHYSICAL_CUTTING_LAW=NOT_MODELED, PRODUCTION_INTEGRATION=NOT_STARTED_OFF, PRODUCTION_SPH_STEPPING=OFF, UE_SPEEDUP=NOT_MEASURED, ACTUATOR_GRANT=NONE_IN_THIS_GATE, SAR_migration=PARTIAL, SAR_SCHEMA_MATCH=false; no Game/UE/SAR/WMS changes; owner ratification required before any optional backend adoption/integration.",
+      "affected_subsystem": "Solids / general-mesh backend research and physical transfer boundary",
+      "affected_version": "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1 (baseline 6cdaaf00b3ebff4ad679827f9bc5189fed02880d)",
+      "reproduction": "Evidence/matter-separation-backend-boundary.json; Evidence/matter-separation-backend-benchmark-raw.json; Data/Reference/matter_separation_backend_corpus.json; SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1.md; Tools/run_matter_separation_backend_gate.py; Tests/test_matter_separation_backend_boundary.py.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/matter-separation-backend-boundary.json",
+          "Evidence/matter-separation-backend-benchmark-raw.json",
+          "Evidence/matter-separation-backend-manifold-build.json",
+          "Evidence/matter-separation-backend-shewchuk-build.json",
+          "Data/Reference/matter_separation_backend_boundary_spec.json",
+          "Data/Reference/matter_separation_backend_corpus.json",
+          "Experiments/MatterSeparationBackend/PROVENANCE.md",
+          "SPF-MATTER-SEPARATION-BACKEND-BOUNDARY-1.md"
+        ],
+        "decisive": "RESEARCH_EXECUTED=PASS; GEOMETRY_BACKEND_CANDIDATE=PASSED_BOUNDED_PROBE; MATERIAL_TRANSFER_CANDIDATE=HOMOGENEOUS_SCOPE_VERIFIED_BOUNDED; CANDIDATE_ACCEPTANCE=HOMOGENEOUS_BOUNDED local bounded scope only; corpus 82 cases 0 mismatches; Shewchuk 76/76 sign classification only; ASan isolated Shewchuk probe only; UBSan NOT_RUN with link reason; GENERAL_MESH_BACKEND=EXPERIMENTAL; heterogeneous non-convex physical refused."
+      },
+      "root_cause_status": "Bounded gate deliberately limited physical scope to homogeneous constant state; heterogeneous non-convex volume-region mapping unproven; optional third-party probe not ratified for production; UBSan Windows runtime unavailable/link failed; Manifold/Python harness sanitizer instrumentation not available in this bounded probe.",
+      "known_workarounds": [
+        "Treat General mesh backend as EXPERIMENTAL and keep optional probes OFF by default; do not add Manifold as mandatory/default dependency without separate owner-authorized adoption gate.",
+        "Use geometry-only path with explicit unverified/not-transferred provenance where physical transfer is not proven; refuse heterogeneous non-convex physical transfer.",
+        "Do not claim UBSan coverage or sanitizer coverage of Manifold/Python harness; use ASan scope stated in evidence only."
+      ],
+      "rejected_approaches": [
+        "Do not treat library vertex properties/faceID as volumetric material regions",
+        "Do not rely on exact orient3d predicate as exact construction/cap/volume proof",
+        "Do not auto-promote GENERAL_MESH_BACKEND or integrate production/UE/Game/SAR",
+        "Do not weaken tolerances or delete slivers/holes for green tests"
+      ],
+      "remaining_uncertainty": "Owner adoption/licensing/network/cache lifecycle for optional Manifold; heterogeneous non-convex volume partition/state transfer; bounded self-intersection detection vs arbitrary near-degenerate construction; full sanitizer coverage of Manifold and Python harness; concurrency/crash consistency; cross-platform bitwise determinism; benchmark comparability across stages/hardware; UE/FPS runtime not measured.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SPF-ELECTROSTATIC-REFERENCE-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Electrostatic foundation is scoped to separated stationary point charges in vacuum/homogeneous dielectric",
+      "description": "SPF-ELECTROSTATIC-REFERENCE-1 delivers Python reference + MSVC C++17 native parity for potential, E field, pair forces, pair energy and work of stationary point charges in vacuum or homogeneous linear isotropic dielectric with declared epsilon0/epsilon_r and phi(inf)=0 gauge. Near-field/coincidence explicitly refused; self-force/self-energy excluded; conductors/surface redistribution, breakdown/ionization, radiation, nonlinear/anisotropic/inhomogeneous media and finite-size regularization are unsupported. Independent analytic oracles and seeded 40-case Python/C++ differential parity PASS (0 mismatch, 6/6 refusal), 12/12 negative controls, direct O(N^2) benchmark N=16/128/512 measured with raw evidence; no UE/Game/SAR/production integration.",
+      "affected_subsystem": "SPF electromagnetic foundation Gate A",
+      "affected_version": "SPF-ELECTROSTATIC-REFERENCE-1 (baseline 2e1223852a0838055bff9133cf60bbcff97e5e7b)",
+      "reproduction": "Evidence/spf-electrostatic-reference-1.json; Evidence/spf-electrostatic-benchmark-raw.json; SPF-ELECTROSTATIC-REFERENCE-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-electrostatic-reference-1.json",
+          "Evidence/spf-electrostatic-benchmark-raw.json",
+          "Evidence/spf-electrostatic-corpus.json",
+          "Data/Reference/spf_electrostatic_reference_spec.json",
+          "SPF-ELECTROSTATIC-REFERENCE-1.md"
+        ],
+        "decisive": "REFERENCE_VERIFIED_SCOPED=VERIFIED; NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED; parity 40 cases 0 mismatches; worst error/tolerance 4.06e-06; 12/12 negative controls."
+      },
+      "root_cause_status": "Bounded model scope deliberately limited; no unsupported physical claims; future gates may extend but require separate specs/authorization.",
+      "known_workarounds": [
+        "Use only for separated point charges in homogeneous linear isotropic dielectric within declared guards.",
+        "Treat near-field query/source coincidence as explicit refusal; do not clip or silently regularize."
+      ],
+      "rejected_approaches": [
+        "Do not use for conductors/dielectric breakdown/electrodynamics/self-energy.",
+        "Do not add approximate cutoff/FMM without declared error bound and energy implications."
+      ],
+      "remaining_uncertainty": "Owner/independent review pending; optional uniform-field Lorentz motion deferred to Gate B; no full Maxwell/finite-size model.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-MAGNETOSTATIC-REFERENCE-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Magnetostatic foundation is scoped per separate models: ideal far-field dipoles, polyline loops, single weak induced dipole, inductance convention",
+      "description": "SPF-MAGNETOSTATIC-REFERENCE-1 delivers Python reference + MSVC C++17 native parity for prescribed ideal point dipoles (far-field declaration r>5*size when size given; proper rotation body-frame moment), dipole-dipole energy/analytic gradient forces/torques with orbital balance, closed finite polyline loop analytic segment Biot-Savart with wire-radius refusal and vector-area moment/far-field convergence, single weak linear induced dipole in prescribed field with explicit sphere demagnetization/polarizability and linear-limit refusal, and linear inductance held-current/held-flux source accounting. Uniform magnetization/split/state-transfer probes are Python reference-only; optional Boris uniform-field test particle is Python-only. Finite permanent magnets, nonlinear hysteresis/saturation material models and mutual induced moments are refused/NOT_IMPLEMENTED; catalogue has no verified SI magnetic parameters (paramagnetic flag tag only), explicit fixtures only; Magpylib comparison NOT_RUN (not installed); no production/UE/Game/SAR integration.",
+      "affected_subsystem": "SPF electromagnetic foundation Gate B",
+      "affected_version": "SPF-MAGNETOSTATIC-REFERENCE-1 (baseline 91db8fe92db5d5fcd39862dc76ef542a4a9e359e)",
+      "reproduction": "Evidence/spf-magnetostatic-reference-1.json; Evidence/spf-magnetostatic-benchmark-raw.json; SPF-MAGNETOSTATIC-REFERENCE-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-magnetostatic-reference-1.json",
+          "Evidence/spf-magnetostatic-benchmark-raw.json",
+          "Evidence/spf-magnetostatic-corpus.json",
+          "Data/Reference/spf_magnetostatic_reference_spec.json",
+          "Evidence/spf-em-technology-scout.json",
+          "SPF-MAGNETOSTATIC-REFERENCE-1.md"
+        ],
+        "decisive": "REFERENCE_VERIFIED_SCOPED=VERIFIED; NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED; 36 cases/300 checks 0 mismatches; 15/15 negative controls; separate capability matrix; no blanket MAGNETISM PASS."
+      },
+      "root_cause_status": "Bounded model scope deliberately limited; unsupported physical regimes fail closed; no unsupported material or full-electromagnetism claims.",
+      "known_workarounds": [
+        "Apply each model only inside its declared range and capability row.",
+        "Use explicit material fixtures for weak linear response; refuse hysteresis/strong nonlinear/mutual induction."
+      ],
+      "rejected_approaches": [
+        "Do not infer ferromagnetism or numerical susceptibility from metal names/paramagnetic flags in the game catalogue.",
+        "Do not treat point dipole as valid at contact or claim blanket magnetic moment/field-energy conservation across cuts."
+      ],
+      "remaining_uncertainty": "Owner/independent review pending; finite magnets, nonlinear material response, mutual induced solve, external Magpylib comparison, induction/eddy-current gates remain open/future.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-DC-CIRCUIT-ELECTROTHERMAL-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "DC circuit/electrothermal gate is scoped to lumped DC graph + explicit thermal coupling; catalogue electrical properties UNKNOWN and AC/RLC/spatial excluded",
+      "description": "SPF-DC-CIRCUIT-ELECTROTHERMAL-1 delivers Python reference + MSVC C++17 dense MNA parity for passive linear resistors and ideal DC voltage/current sources with one deterministic reference per independent component, KCL/KVL/power balance residual checks, explicit conductor R=rho_e L/A and linear R(T) fixtures only (catalogue elec is catalog conductivity class not SI; rho/alpha UNKNOWN), typed atomic refusals for contradictory/redundant ideal source loops, open current sources, singular networks and invalid topology. Joule heating couples via explicit energy ledger to existing verified thermal API (C++ FThermalSession/ApplyThermalEnergy stateful native test; Python cumulative CoreThermalSink over verified spf-core run_thermal), applied exactly once per accepted request with no temperature reset; pure constant-C variable R(T) fixture convergence order ~1.0, stability index guard and valid-range refusal without clamp; request idempotency/conflict/rollback; reference-only sever/revision. Optional RC transient deferred; AC/full Maxwell/RLC/motors/arcs/semiconductors/breakdown/electrochemistry/spatial heat transport/finite source storage/soft thermal losses are not implemented; ngspice comparator NOT_RUN (not installed); no production topology integration/cutting law.",
+      "affected_subsystem": "SPF electromagnetic foundation Gate C",
+      "affected_version": "SPF-DC-CIRCUIT-ELECTROTHERMAL-1 (baseline 8d181cd0975ca89f8368b0898fbaabb07354162c)",
+      "reproduction": "Evidence/spf-dc-circuit-electrothermal-1.json; Evidence/spf-dc-circuit-benchmark-raw.json; SPF-DC-CIRCUIT-ELECTROTHERMAL-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-dc-circuit-electrothermal-1.json",
+          "Evidence/spf-dc-circuit-benchmark-raw.json",
+          "Evidence/spf-dc-circuit-corpus.json",
+          "Data/Reference/spf_dc_circuit_electrothermal_spec.json",
+          "Evidence/spf-em-technology-scout.json",
+          "SPF-DC-CIRCUIT-ELECTROTHERMAL-1.md"
+        ],
+        "decisive": "REFERENCE_VERIFIED_SCOPED=VERIFIED; NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED; 32 cases/501 checks 0 mismatches; 15/15 negative controls; thermal API coupling ledger conserved; native 29/29."
+      },
+      "root_cause_status": "Bounded lumped DC scope deliberately limited; unsupported electrical/thermal regimes fail closed or are explicitly deferred; no duplicated fake thermodynamics and no catalogue electrical property invented.",
+      "known_workarounds": [
+        "Use explicit material electrical fixtures for conductor rho/L/A/alpha/valid range; do not infer SI properties from catalogue elec.",
+        "Couple via CoreThermalSink cumulative adapter or C++ FThermalSession; keep ideal-source authority external.",
+        "Refuse thermal range/stability/conflict/stale cases atomically; do not clamp."
+      ],
+      "rejected_approaches": [
+        "Do not treat lumped DC graph as spatial conductor physics or AC/RLC/Maxwell model",
+        "Do not silently clamp temperature or invent soft thermal losses/finite source storage",
+        "Do not enable production topology integration or claim ngspice comparison without executable"
+      ],
+      "remaining_uncertainty": "Owner/independent review pending; RC/RLC/AC/eddy-current/full-wave/spatial thermal transport and production topology remain future gates; ngspice not compared; no UE integration.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-EM-INDUCTION-REFERENCE-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "EM induction reference is scoped to lumped linear quasistatic coupled loops; no spatial Maxwell/eddy/hysteresis/free mechanics yet",
+      "description": "SPF-EM-INDUCTION-REFERENCE-1 delivers Python reference + MSVC C++17 Release/Debug parity for coupled lumped inductive loops with symmetric SPD L(t) (full Jacobi eigen validation, no pairwise-only check), diagonal passive R>=0, prescribed external flux linkage (constant/ramp/sinusoid or prescribed motion), affine prescribed L(t), implicit flux-linkage trapezoidal second-order integration and exact discrete energy ledger. Faraday-Lenz/open-circuit/motional EMF helpers, RL step/decay analytic with dt refinement order ~2, coupled coil reciprocity/permutation/orientation/eigen modal checks, lossless R=0 no fictitious dissipation, variable-L prescribed-motion/external-flux split, matrix/protocol typed atomic refusals, state revision/idempotency/replay/conflict/stale with staged thermal sink update once per accepted request (including existing verified CoreThermalSink) and failure rollback are verified. Pack2 preflight reproduced baseline 202 Python tests and native actual 72+22+21+29 (historical report label 23 for electrostatics; actual executable has 22 checks, recorded honestly); Boris synchronized uniform-B dt refinement shows order ~2 not ~1; DC open-branch/local-reference taxonomy audited with no hidden gmin. Spatial Maxwell/eddy/hysteresis/finite magnets/free mechanical dynamics are not in E1 (free mechanics deferred to E2); singular PSD/ideal coupling refused; no production/UE/Game/SAR integration; ngspice NOT_RUN.",
+      "affected_subsystem": "SPF electromagnetic Pack 2 Gate E1",
+      "affected_version": "SPF-EM-INDUCTION-REFERENCE-1 (baseline 234866e5a31e3f5b23f6aa35545c8ec2d7501ad4)",
+      "reproduction": "Evidence/spf-em-induction-reference-1.json; Evidence/spf-em-induction-benchmark-raw.json; Evidence/spf-em-pack2-preflight.json; SPF-EM-INDUCTION-REFERENCE-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-em-induction-reference-1.json",
+          "Evidence/spf-em-induction-benchmark-raw.json",
+          "Evidence/spf-em-induction-corpus.json",
+          "Evidence/spf-em-pack2-preflight.json",
+          "Data/Reference/spf_em_induction_reference_spec.json",
+          "SPF-EM-INDUCTION-REFERENCE-1.md"
+        ],
+        "decisive": "REFERENCE_VERIFIED_SCOPED=VERIFIED; NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED; 40 valid/boundary + 12 invalid differential cases 0 mismatches/2277 checks; RL refinement orders ~2; energy ledger residual <=1e-9 compensation 0; native Release 24/24 + Debug 24/24; ASan isolated PASS."
+      },
+      "root_cause_status": "Bounded lumped linear quasistatic scope deliberately limited; unsupported spatial/eddy/hysteresis/free-mechanics/singular regimes refused or deferred.",
+      "known_workarounds": [
+        "Use only declared lumped linear coupled-loop scope; SPD L(t) must satisfy full eigen/conditioning limits.",
+        "Route prescribed motion vs external time flux with explicit lambda_origin so energy ledger attributes mechanical vs external-field work correctly."
+      ],
+      "rejected_approaches": [
+        "Do not treat lumped induction as spatial Maxwell/eddy-current/finite-magnet model",
+        "Do not use diagonal shifts/clamps or pairwise-only PSD checks",
+        "Do not count Joule heat twice or treat prescribed field as free energy"
+      ],
+      "remaining_uncertainty": "Owner/independent review pending; free mechanical coupling under E2 authorization; spatial eddy/hysteresis/material response future gates; ngspice not compared; no UE integration.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-EM-ELECTROMECHANICAL-COUPLING-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Electromechanical coupling is scoped to one lumped loop and one mechanical coordinate; finite battery/machines/field mesh/saturation/eddy excluded",
+      "description": "SPF-EM-ELECTROMECHANICAL-COUPLING-1 delivers Python reference + MSVC C++17 Release/Debug parity for one lumped electrical loop coupled to one mechanical coordinate (rotation sinusoidal flux/reluctance or translation linear flux/inductance), finite inertia/mass, free RK4 dynamics or prescribed constant-speed trajectory, explicit static field reservoir/anchored holder external reaction, force/back-emf reciprocal law F_em=0.5 i^2 L'+i lambda_ext', augmented RK4 energy/impulse quadrature with W_source+external_mechanical_work_input=Delta Wmag+Delta K+Q_coil+Q_load and compensation_J=0, bounds/speed/dt/CFL/L-positive/current/energy typed atomic refusals, thermal coil heat staged once to existing verified thermal sinks with load heat separate, replay/conflict/stale/rollback. 40 valid/boundary + 12 typed invalid seed 20261224 parity 0 mismatches/9220 checks; native Release+Debug 27/27 each; isolated ASan PASS; benchmark raw. Arbitrary machines/contact/field mesh/saturation/hysteresis/Curie, finite battery storage (NOT_MODELED), spatial Maxwell/eddy/radiation/waves are excluded; anchored holder reaction explicit external and no isolated angular momentum claim; ngspice NOT_RUN_NOT_INSTALLED; no production/UE/Game/SAR integration.",
+      "affected_subsystem": "SPF electromagnetic Pack 2 Gate E2",
+      "affected_version": "SPF-EM-ELECTROMECHANICAL-COUPLING-1 (baseline b39f27c0c37795adabb5c777b17a610708d13a53)",
+      "reproduction": "Evidence/spf-em-electromechanical-coupling-1.json; Evidence/spf-em-electromechanical-benchmark-raw.json; SPF-EM-ELECTROMECHANICAL-COUPLING-1.md; SPF-ELECTROMAGNETISM-PACK-2.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-em-electromechanical-coupling-1.json",
+          "Evidence/spf-em-electromechanical-benchmark-raw.json",
+          "Evidence/spf-em-electromechanical-corpus.json",
+          "Evidence/spf-em-pack2-technology-scout.json",
+          "Data/Reference/spf_em_electromechanical_coupling_spec.json",
+          "SPF-EM-ELECTROMECHANICAL-COUPLING-1.md",
+          "SPF-ELECTROMAGNETISM-PACK-2.md"
+        ],
+        "decisive": "REFERENCE_VERIFIED_SCOPED=VERIFIED; NATIVE_PARITY_VERIFIED_SCOPED=VERIFIED; 40 valid/boundary + 12 invalid parity 0 mismatches/9220 checks; RK4 independent oracle orders 3.958/3.981; native Release+Debug 27/27 each; isolated ASan PASS 27/27."
+      },
+      "root_cause_status": "Bounded lumped single-coordinate reversible coupling scope deliberately limited; unsupported machines/field mesh/saturation/finite battery/spatial eddy regimes excluded or refused.",
+      "known_workarounds": [
+        "Use only declared single-loop/one-coordinate rotation/translation forms with finite inertia/mass and bounds.",
+        "Keep ideal voltage source as external authority; finite battery/source storage not claimed.",
+        "Route coil heat to verified thermal sink once and record load heat separately."
+      ],
+      "rejected_approaches": [
+        "Do not treat lumped single-coordinate machine as arbitrary motor/generator/field solver",
+        "Do not claim isolated angular momentum conservation with anchored external field holder",
+        "Do not count load heat twice or infer material parameters from catalog tags"
+      ],
+      "remaining_uncertainty": "Owner/independent review pending; next bounded gate selection (lumped eddy/induction braking vs material response vs RC/RLC); spatial eddy/FEM/Magpylib comparisons future; ngspice not compared; no UE integration.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-EM-EDDY-CURRENT-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Lumped single shorted-loop eddy-current gate is scoped; spatial eddy currents/plates/skin depth/R(T) feedback not modeled",
+      "description": "SPF-EM-EDDY-CURRENT-1 delivers Python reference + MSVC C++17 Release/Debug parity for a single lumped closed passive shorted conducting loop with constant L>0, R_coil>=0 and optional separate R_load>=0; prescribed external time flux constant/ramp/sinusoid or prescribed constant-speed translation/rotation with explicit lambda_ext(q); exact analytical exponential piecewise-constant midpoint EMF update with expm1/series small-x stability and exact R=0 branch (no small-R substitution, clamps or hidden damping); reciprocal F_em=i*d(lambda_ext)/dq and motional EMF; per-step/cumulative energy ledger compensation_J=0; Q_coil staged once to existing verified thermal sink with Q_load separate and replay/conflict/stale/rollback; free-coordinate coasting delegated to existing verified E2; 40 valid/boundary + 12 typed invalid seeded differential parity; benchmark kernel/state/thermal/batch 1/10/100 loops active vs idle. The model is explicitly one loop, NOT spatial eddy current distribution in an arbitrary solid conductor/plate; spatial eddy/FEM, skin depth/proximity effect, magnetic diffusion, nonlinear permeability/hysteresis/saturation/finite magnets, temperature-dependent R(T) electrothermal feedback, finite battery storage and arbitrary frequency validity are unsupported/not modeled. Fitted R,L must not be equated with physical conductivity without calibration/uncertainty; catalog electrical/magnetic properties remain UNKNOWN for this model. ngspice NOT_RUN_NOT_INSTALLED; SPATIAL_EDDY_CURRENT=NOT_MODELED; no broad overall eddy-current physics PASS; no production/UE/Game/SAR integration.",
+      "affected_subsystem": "SPF electromagnetic bounded engineering gate SPF-EM-EDDY-CURRENT-1",
+      "affected_version": "SPF-EM-EDDY-CURRENT-1 (baseline 8597e7d77ff0b0e78fe5b9c10336ce46f48292de)",
+      "reproduction": "Evidence/spf-em-eddy-current-1.json; Evidence/spf-em-eddy-current-benchmark-raw.json; Evidence/spf-em-eddy-current-corpus.json; Evidence/spf-em-eddy-current-preflight.json; Evidence/spf-em-eddy-current-evidence-manifest.json; SPF-EM-EDDY-CURRENT-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-em-eddy-current-1.json",
+          "Evidence/spf-em-eddy-current-benchmark-raw.json",
+          "Evidence/spf-em-eddy-current-corpus.json",
+          "Evidence/spf-em-eddy-current-preflight.json",
+          "Evidence/spf-em-eddy-current-evidence-manifest.json",
+          "Data/Reference/spf_em_eddy_current_spec.json",
+          "SPF-EM-EDDY-CURRENT-1.md"
+        ],
+        "decisive": "LUMPED_EDDY_CURRENT_REFERENCE=VERIFIED_SCOPED; LUMPED_EDDY_CURRENT_NATIVE_PARITY=VERIFIED_SCOPED; INDUCTION_HEATING_BRAKING=VERIFIED_LUMPED_SCOPE; SPATIAL_EDDY_CURRENT=NOT_MODELED; parity 40 valid/boundary + 12 invalid 0 mismatches; exact R=0 no heat; Q=0 no thermal call; replay/rollback atomic."
+      },
+      "root_cause_status": "Bounded lumped single-loop quasistatic scope deliberately limited; spatial/plate/skin-depth/nonlinear/R(T)-feedback regimes excluded or refused closed.",
+      "known_workarounds": [
+        "Use only explicit L,R,lambda_ext fixtures in declared bounds; do not infer R,L from catalog classes or plate conductivity without calibration/uncertainty.",
+        "Use existing E2 for compatible free-coordinate coasting; keep spatial FEM/plate/eddy distribution as separate future gate.",
+        "Stage only Q_coil once to verified thermal sink and record Q_load separately; do not claim electrothermal R(T) feedback."
+      ],
+      "rejected_approaches": [
+        "Do not present one-shorted-loop model as spatial current distribution/arbitrary plate model",
+        "Do not replace R=0 with small R, add artificial drag/clamp or hidden compensation/dissipation",
+        "Do not count source field work and prescribed mechanical work for same flux twice or claim broad overall EDDY CURRENT PHYSICS PASS"
+      ],
+      "remaining_uncertainty": "Owner/independent review pending; next proposal only (finite magnetic materials linear then bounded saturation/hysteresis, or validated spatial eddy-current approximation) selected based on results; ngspice not compared; no UE integration.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-EM-FINITE-MAGNET-REFERENCE-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Finite prescribed-magnet reference is bounded to uniform cylinder/cuboid field and fixed-M pair interaction; no induced material response/cutting/FEM",
+      "description": "SPF-EM-FINITE-MAGNET-REFERENCE-1 provides Python reference + MSVC C++17 Release/Debug deterministic Gauss-Legendre surface-charge field quadrature for uniformly prescribed axially magnetized finite cylinder and uniformly magnetized cuboid (equivalent surface charge on end faces only; no physical monopoles), explicit proper pose, exterior + interior away from near-boundary band B=mu0(H+M), near-boundary band 0.02*characteristic refused without epsilon smoothing, fixed prescribed-M pair interaction energy U_int and force/torque in conservative bounding-sphere-separated domain with action-reaction and orbital+intrinsic torque balance and energy finite differences; analytic axial cylinder/cuboid oracles, independent midpoint quadrature, far-field dipole m=M*V convergence, refinement, symmetry/rotation/translation/sign/superposition, invalid/overlap/cut/state-transfer refusals; 40 valid/boundary + 12 typed invalid seed 20261226 parity 0 mismatches/628 checks; native Release+Debug 30/30; ASan isolated PASS 30/30; UBSan NOT_RUN. No induced magnetization/demagnetization/hysteresis/saturation (separate Gate B), no arbitrary shapes/FEM/nonuniform/domain/vector magnetization, no magnet cutting/state transfer, no far-field point-dipole switch/truncation and no proven conservative far-field error bound (NOT_PROVEN), no production/UE/Game/SAR integration. Magpylib NOT_RUN_NOT_INSTALLED.",
+      "affected_subsystem": "SPF electromagnetic Pack 3 Gate A",
+      "affected_version": "SPF-EM-FINITE-MAGNET-REFERENCE-1 (baseline 9af19b1e802083ba92636e1d8e638e4f7e092891)",
+      "reproduction": "Evidence/spf-em-finite-magnet-reference-1.json; Evidence/spf-em-finite-magnet-benchmark-raw.json; Evidence/spf-em-finite-magnet-corpus.json; SPF-EM-FINITE-MAGNET-REFERENCE-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-em-finite-magnet-reference-1.json",
+          "Evidence/spf-em-finite-magnet-benchmark-raw.json",
+          "Evidence/spf-em-finite-magnet-corpus.json",
+          "Data/Reference/spf_em_finite_magnet_spec.json",
+          "SPF-EM-FINITE-MAGNET-REFERENCE-1.md"
+        ],
+        "decisive": "FINITE_MAGNET_FIELD_REFERENCE=VERIFIED_SCOPED; FINITE_MAGNET_FIELD_NATIVE_PARITY=VERIFIED_SCOPED; FINITE_MAGNET_PAIR_FORCE_TORQUE_ENERGY=VERIFIED_SCOPED; INDUCED_RESPONSE=NOT_MODELED_SEPARATE_GATE_B; parity 40 valid+12 invalid 0 mismatches/628 checks worst 1.24e-5; ASan PASS 30/30; UBSan NOT_RUN."
+      },
+      "root_cause_status": "Bounded prescribed finite geometry/field/pair scope deliberately limited; unsupported induced/cutting/FEM/far-switch regimes excluded or refused.",
+      "known_workarounds": [
+        "Use explicit uniform cylinder/cuboid parameters and pose; respect near-boundary band and conservative bounding-sphere separation domain.",
+        "Use Gate B for material response once published; do not claim induced magnetization from prescribed-M kernel.",
+        "Do not use center-field dipole near-field formula or arbitrary far truncation; use full quadrature within declared domain."
+      ],
+      "rejected_approaches": [
+        "Do not treat prescribed finite magnet field as induced material response/demagnetization model",
+        "Do not equate field-only verification to arbitrary near-contact force/coupled dynamics",
+        "Do not smooth boundary, clip fields, or fabricate conservative far-field error bound"
+      ],
+      "remaining_uncertainty": "Owner/independent ratification pending; arbitrary geometry/FEM/nonuniform/vector magnetization and far-field certified bounds remain future; Magpylib not compared; no UE integration.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-EM-INDUCTION-E1-SCALAR-LARGE-X-OSCILLATION",
+      "category": "NUMERICAL_DEFECT",
+      "title": "E1 trapezoidal scalar unforced RL decay alternates sign for x=R*dt/L greater than 2 (A-stable, not L-stable)",
+      "description": "Pack 3 remediation P3 reproduced historical E1 passive scalar unforced case L=1.5,R=0.6,i0=2,dt=6 (x=2.4): trapezoidal amplification g=(1-x/2)/(1+x/2)=-0.090909 gives final current -0.181818 A alternating sign although bounded. A-stability does not imply monotone decay/L-stability. Historical case and E1 default implementation are preserved unchanged (no clamp/artificial loss/retrospective PASS). Safe-domain recommendation: for scalar unforced passive decay without solver change require R*dt/L_min <= 2 (prefer stricter accuracy); coupled constant L/R systems require modal decay analysis, componentwise sign is not a general rule, driven circuits differ. An exact scalar update candidate i1=i0*exp(-x), Q=0.5*L*i0^2*(1-exp(-2x)) was demonstrated analytically with zero error/energy closure for scalar unforced constant L,R only and is NOT adopted as E1 default because it is not a drop-in for general coupled/variable-L E1. Future separate fix gate may add scoped exact/L-stable scalar option with convergence/energy tests.",
+      "affected_subsystem": "SPF electromagnetic Pack 2 Gate E1 SPF-EM-INDUCTION-REFERENCE-1 / Pack 3 remediation",
+      "affected_version": "SPF-EM-INDUCTION-REFERENCE-1 (b39f27c0c37795adabb5c777b17a610708d13a53)",
+      "reproduction": "Evidence/spf-em-pack3-remediation-diagnostic.json P3; Core/python/spf/induction.py simulate_induction scalar case; Tests/test_pack3_remediation.py; SPF-EM-FINITE-MAGNET-REFERENCE-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-em-pack3-remediation-diagnostic.json",
+          "Evidence/spf-em-pack3-remediation-eddy-native-benchmark-raw.json",
+          "SPF-EM-FINITE-MAGNET-REFERENCE-1.md"
+        ],
+        "decisive": "E1 x=2.4 final current -0.181818 A negative oscillation; trapezoid amplification formula matches; exact scalar candidate +0.181436 A; E1 default unchanged; known issue published with safe domain recommendation."
+      },
+      "root_cause_status": "Known numerical method limitation of trapezoidal rule (A-stable not L-stable); default retained with explicit applicability boundary.",
+      "known_workarounds": [
+        "Limit unforced scalar passive E1 steps to R*dt/L_min <= 2 for monotone nonnegative decay; refine dt for accuracy.",
+        "For scalar stiff x>2 use exact scalar exponential update/eddy exact step in separate scoped workflow, not silently clamped."
+      ],
+      "rejected_approaches": [
+        "Do not clamp negative currents or add artificial loss to hide oscillation",
+        "Do not claim E1 defect fixed or change default without compatibility/acceptance"
+      ],
+      "remaining_uncertainty": "Optional scoped L-stable scalar option for E1 and coupled modal guarantees require separate authorized fix gate.",
+      "status": "OPEN"
+    },
+    {
+      "id": "SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Magnetic material response is bounded scalar reversible linear/tanh and passive play hysteresis; no catalog/Curie/vector/FEM/finite-magnet coupling",
+      "description": "SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1 delivers Python reference + MSVC C++17 Release/Debug scalar/collinear homogeneous material kernel for explicit N in [0,1], volume V>0, H_int=H_applied-N*M, B=mu0(H_int+M): reversible linear M=chi*H_int, reversible saturating tanh M=Ms*tanh(H_int/Hs) with unique monotone solve and stable saturation energy, passive Prandtl-Ishlinskii stop/play ensemble M=sum w_i y_i with w_i>0,r_i>=0<=32 elements and implicit monotone demag solve, explicit stored material/demag energy and nonnegative dissipation mu0 sum w_i r_i |dy_i|, exact energy/source/cycle H_int dB ledger compensation 0, zero-loss r=0 linear limit, major/minor/remanence/coercivity/partition/rate consistency, state revision/replay/conflict/stale/atomic thermal sink rollback; 40 valid/boundary + 12 typed invalid seed 20261227 parity 0 mismatches/2778 checks; native Release+Debug 29/29; isolated ASan PASS 29/29; UBSan NOT_RUN. Fixed explicit temperature range only; Curie/temperature-dependent free energy/magnetocaloric NOT_MODELED; catalog 5286 rows unchanged and magnetic parameters UNKNOWN/refused (explicit fixtures only); Jiles-Atherton/Preisach fitting NOT_ADOPTED; vector/domain/micromagnetic/FEM NOT_IMPLEMENTED; scalar N only declared homogeneous ellipsoid-axis/lumped circuit scope; finite-magnet coupling/cut/state transfer refused; no production/UE/Game/SAR integration; no universal ferromagnet claim.",
+      "affected_subsystem": "SPF electromagnetic Pack 3 Gate B",
+      "affected_version": "SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1 (baseline e51d06d87810ad4a5a52370b79f4270be2f920e5)",
+      "reproduction": "Evidence/spf-em-magnetic-material-response-1.json; Evidence/spf-em-magnetic-material-response-benchmark-raw.json; Evidence/spf-em-magnetic-material-response-corpus.json; SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-em-magnetic-material-response-1.json",
+          "Evidence/spf-em-magnetic-material-response-benchmark-raw.json",
+          "Evidence/spf-em-magnetic-material-response-corpus.json",
+          "Data/Reference/spf_em_magnetic_material_response_spec.json",
+          "SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1.md"
+        ],
+        "decisive": "REVERSIBLE_MAGNETIC_MATERIAL_RESPONSE=VERIFIED_SCOPED; PASSIVE_PLAY_HYSTERESIS=VERIFIED_SCOPED; MAGNETIC_MATERIAL_NATIVE_PARITY=VERIFIED_SCOPED; parity 40 valid+12 invalid 0 mismatches/2778 checks worst 2.13e-9; ASan PASS 29/29; UBSan NOT_RUN."
+      },
+      "root_cause_status": "Bounded scalar material scope deliberately limited; catalog/Curie/vector/domain/FEM/coupling/cut regimes refused or NOT_MODELED.",
+      "known_workarounds": [
+        "Use explicit homogeneous scalar material fixtures with declared N,V,model parameters and fixed valid temperature range; do not infer parameters from catalog tags.",
+        "Use play weights/thresholds from declared passive fixtures; no fitted curve without passivity/energy proof.",
+        "Stage only verified dissipative heat once to existing thermal API; no negative clamp or eddy/Joule loss double count."
+      ],
+      "rejected_approaches": [
+        "Do not claim universal ferromagnet/material response or vector/domain/FEM behavior",
+        "Do not guess Curie/temperature-dependent parameters from catalog or reset M abruptly",
+        "Do not clamp negative heat, double count demag/field energy or adopt Jiles-Atherton/Preisach fit without passivity proof"
+      ],
+      "remaining_uncertainty": "Owner/independent ratification pending; Curie/temperature-dependent free energy/magnetocaloric, vector/domain/FEM and finite-magnet coupling remain future; no UE integration.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-EM-RLC-DYNAMICS-REFERENCE-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "RLC dynamics is bounded single-source series RC/RL/RLC; stateful thermal journal Python-only; no arbitrary topology/MNA/DAE/switches/spatial Maxwell",
+      "description": "SPF-EM-RLC-DYNAMICS-REFERENCE-1 provides Python reference + MSVC C++17 Release/Debug bounded single-source lumped series RC/RL/RLC transients with prescribed piecewise-constant voltage source exact event splitting, q/i/flux state, closed-form RC/RL segments, exact 2x2 matrix-transition RLC stepping, exact lossless R=0 LC rotation with Q=0, independent source-work/Joule integrals via exact 4x4 monomial ODE transition for R>0, coil/load heat split, independent modal/analytic oracles, typed atomic refusals, and Python-only state journal/replay/conflict/stale/atomic failure rollback with existing verified thermal sink staging once; 40+12 seed 20261228 differential parity 0 mismatches/2760 checks, native Release+Debug 30/30, isolated ASan PASS 30/30, UBSan NOT_RUN, raw 5+30 benchmarks native/Python/CLI separate. Native stateful transaction parity NOT_CLAIMED (stateless kernel parity + native thermal application test only). Arbitrary topology/MNA/DAE, ideal switches/semiconductors/arcs/contacts/severing/topology jumps, spatial Maxwell/waves/radiation, catalog electrical/magnetic inference and production/UE/Game/SAR integration are unsupported/not modeled; ngspice oracle NOT_RUN_NOT_INSTALLED. E1 large-step defect remains with E1 default unchanged; new RLC solver exact RL stiff branch does not repeat negative oscillation.",
+      "affected_subsystem": "SPF electromagnetic Pack 4 Gate A",
+      "affected_version": "SPF-EM-RLC-DYNAMICS-REFERENCE-1 (baseline af586a73a6858f6cfb329c74c43c44a4e804ccf1)",
+      "reproduction": "Evidence/spf-em-rlc-dynamics-1.json; Evidence/spf-em-rlc-dynamics-benchmark-raw.json; Evidence/spf-em-rlc-dynamics-corpus.json; SPF-EM-RLC-DYNAMICS-REFERENCE-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-em-rlc-dynamics-1.json",
+          "Evidence/spf-em-rlc-dynamics-benchmark-raw.json",
+          "Evidence/spf-em-rlc-dynamics-corpus.json",
+          "Data/Reference/spf_em_rlc_dynamics_spec.json",
+          "SPF-EM-RLC-DYNAMICS-REFERENCE-1.md"
+        ],
+        "decisive": "RLC_REFERENCE=VERIFIED_SCOPED; RLC_NATIVE_PARITY=VERIFIED_SCOPED; RLC_THERMAL_JOURNAL=VERIFIED_SCOPED_PYTHON; RLC_NATIVE_TRANSACTION_PARITY=NOT_CLAIMED; parity 40+12 0 mismatches/2760 checks; native Release+Debug 30/30; ASan PASS 30/30; UBSan NOT_RUN; ngspice NOT_RUN_NOT_INSTALLED."
+      },
+      "root_cause_status": "Bounded single-source lumped series RC/RL/RLC scope deliberately limited; arbitrary topology/switching/spatial Maxwell/native transaction parity not modeled/claimed.",
+      "known_workarounds": [
+        "Use declared rc/rl/rlc protocol with explicit SI R_coil/R_load/L/C/initial state and piecewise-constant voltage events; no topology jump is accepted.",
+        "For RLC use exact analytic/matrix branch within declared finite bounds; events split exactly; typed refusal on nonfinite/budget/event/overflow/residual.",
+        "Stage only Q_coil once to existing verified thermal sink in Python state transaction; Q_load is tracked separately; native transaction parity is not assumed."
+      ],
+      "rejected_approaches": [
+        "Do not use trapezoidal method to reproduce stiff RL oscillations; exact analytic RL/RC and exact RLC matrix transition used in new solver while E1 default remains unchanged.",
+        "Do not clamp energy/current/voltage/dt or add hidden gmin/damping/compensation.",
+        "Do not claim arbitrary MNA/DAE/switches/semiconductors/spatial Maxwell or native transaction parity."
+      ],
+      "remaining_uncertainty": "Owner/independent ratification pending; arbitrary topology/switching/spatial Maxwell, finite source energy storage (Gate B separate), and native stateful transaction parity remain future scopes.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-EM-FINITE-ENERGY-STORAGE-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Finite energy storage is a bounded discharge-only electrical reservoir; no battery chemistry/SoC/recharge/E2 motor coupling; Python stateful journal only",
+      "description": "SPF-EM-FINITE-ENERGY-STORAGE-1 provides Python reference + MSVC C++17 Release/Debug bounded discharge-only finite electrical energy reservoir E_available/E_capacity with constant V_oc, internal resistance R_int, i_max/P_terminal_max hard bounds, coupled to resistor/RC/RL/RLC from Gate A; exact resistor depletion event split with explicit terminal zero state or atomic rollback refusal with exact admissible bound; RC/RL/RLC atomic refusal with conservative bisection bound; RLC finite-source support only overdamped/critical zero initial; closed local/full ledger compensation 0 terminal work not double counted; Python-only FiniteEnergySession journal replay/conflict/stale/restart/atomic sink failure rollback + existing verified thermal sink Q_internal staged once; 40+12 seed 20261229 parity 0 mismatches/2221 checks, 10/10 negative controls, native Release+Debug 29/29, isolated ASan PASS 29/29, UBSan NOT_RUN, native 32 cases + Python 23 stages + CLI subprocess + stateful long-run 1/10/100/1000 accepted/replay/rejected drift 0 raw 5+30. Battery chemistry/SoC-voltage/aging/temperature-dependent capacity/short-circuit hazards NOT_MODELED; recharge/regeneration/generator charging/bidirectional storage/external input NOT_IMPLEMENTED_REFUSED; E2 motor coupling NOT_RUN_NOT_IMPLEMENTED; native stateful transaction parity NOT_CLAIMED; arbitrary MNA/DAE/switches/spatial Maxwell unsupported; ngspice NOT_RUN_NOT_INSTALLED; no production/UE/Game/SAR integration.",
+      "affected_subsystem": "SPF electromagnetic Pack 4 Gate B",
+      "affected_version": "SPF-EM-FINITE-ENERGY-STORAGE-1 (baseline c19844fed5361465483a9aa807cefd6c39ab4857)",
+      "reproduction": "Evidence/spf-em-finite-energy-storage-1.json; Evidence/spf-em-finite-energy-storage-benchmark-raw.json; Evidence/spf-em-finite-energy-storage-corpus.json; SPF-EM-FINITE-ENERGY-STORAGE-1.md.",
+      "evidence": {
+        "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+        "paths": [
+          "Evidence/spf-em-finite-energy-storage-1.json",
+          "Evidence/spf-em-finite-energy-storage-benchmark-raw.json",
+          "Evidence/spf-em-finite-energy-storage-corpus.json",
+          "Data/Reference/spf_em_finite_energy_storage_spec.json",
+          "SPF-EM-FINITE-ENERGY-STORAGE-1.md"
+        ],
+        "decisive": "FINITE_ENERGY_STORAGE_REFERENCE=VERIFIED_SCOPED; FINITE_ENERGY_STORAGE_NATIVE_PARITY=VERIFIED_SCOPED; FINITE_ENERGY_STORAGE_STATE_JOURNAL=VERIFIED_SCOPED_PYTHON; FINITE_ENERGY_STORAGE_NATIVE_TRANSACTION_PARITY=NOT_CLAIMED; E2_MOTOR_COUPLING=NOT_RUN_NOT_IMPLEMENTED; parity 40+12 0 mismatches/2221 checks; native Release+Debug 29/29; ASan PASS 29/29; UBSan NOT_RUN; ngspice NOT_RUN_NOT_INSTALLED."
+      },
+      "root_cause_status": "Reduced electrical reservoir scope deliberately limited; no battery chemistry/SoC-voltage, recharge/regeneration, E2 motor coupling, or native stateful transaction parity.",
+      "known_workarounds": [
+        "Use explicit V_oc/R_int/E_capacity/E_available/i_max/P_terminal_max and supported resistor/RC/RL/RLC load; no SoC/chemistry inference from catalog.",
+        "Use resistor depletion event split or rollback policy with admissible_interval_s bound; RC/RL/RLC uses atomic refusal with bound; RLC finite-source requires overdamped/critical zero initial.",
+        "Stage Q_internal once to existing verified thermal sink in Python state journal; Q_coil/Q_load separate; never assume native transaction parity."
+      ],
+      "rejected_approaches": [
+        "Do not clamp E/current/voltage/dt or fabricate free energy/heat on retry.",
+        "Do not count terminal work twice or omit internal resistance loss.",
+        "Do not abruptly disconnect nonzero inductive current or accept recharge/generator/battery chemistry claims."
+      ],
+      "remaining_uncertainty": "Owner/independent ratification pending; battery chemistry/SoC/aging/temperature capacity, recharge/regeneration, E2 motor coupling, arbitrary switching/MNA, spatial thermal/eddy and native transaction parity remain future scopes.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-SPATIAL-THERMAL-CONDUCTION-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Spatial thermal conduction is bounded finite control-volume graph (1D slab/small orthogonal 2D), not arbitrary FEM/CFD; Python-only state journal; Copper mapping benchmark CSV-load cost documented",
+      "description": "SPF-SPATIAL-THERMAL-CONDUCTION-1 provides Python reference + MSVC C++17 Release/Debug bounded graph conduction with explicit cells/mass/volume/material/temperature/valid range, symmetric edge G or series half-cell/contact/conductivity geometry, zero G insulation, flux/prescribed-temperature/Dirichlet external reservoir ledger, existing verified thermal enthalpy/phase model or constant-C fixture, conservative explicit substep stability/auto-substeps/budget refusal, exact equilibrium no-op, Python-only ThermalGraphState journal/replay/conflict/stale/topology revision/rollback and homogeneous split guard; 40+12 seed 20261230 parity 0 mismatches/1012 checks worst 0.00423, 10/10 negative controls, native Release+Debug 27/27, isolated ASan PASS 27/27, UBSan NOT_RUN, native 18 cases assembly/active/idle 1/10/100/1000/10000 cells + Copper 1/10/100 mapping + Python 6 + CLI subprocess raw 5+30. Arbitrary FEM/CFD/non-orthogonal/unstructured graphs/radiation/convection fields not modeled; native stateful transaction parity NOT_CLAIMED (Gate B separate); mixed-resolution SPH MIXED_RESOLUTION_UNSUPPORTED; Copper mapping through existing thermal API loads CSV per cell (100-cell p50 ~1077 ms) documented budget limitation, no approximation substituted; no production/UE/Game/SAR integration.",
+      "affected_subsystem": "SPF Pack 5-7 Gate A spatial thermal",
+      "affected_version": "SPF-SPATIAL-THERMAL-CONDUCTION-1 (baseline d737d47a310926d629fcc4bb116c65addcd1e052)",
+      "reproduction": "Evidence/spf-spatial-thermal-conduction-1.json; Evidence/spf-spatial-thermal-conduction-benchmark-raw.json; Evidence/spf-spatial-thermal-conduction-corpus.json; SPF-SPATIAL-THERMAL-CONDUCTION-1.md.",
+      "evidence": {
+        "source_commit": "d737d47a310926d629fcc4bb116c65addcd1e052",
+        "paths": [
+          "Evidence/spf-spatial-thermal-conduction-1.json",
+          "Evidence/spf-spatial-thermal-conduction-benchmark-raw.json",
+          "Evidence/spf-spatial-thermal-conduction-corpus.json",
+          "Data/Reference/spf_spatial_thermal_conduction_spec.json",
+          "SPF-SPATIAL-THERMAL-CONDUCTION-1.md"
+        ],
+        "decisive": "SPATIAL_THERMAL_CONDUCTION_REFERENCE=VERIFIED_SCOPED; SPATIAL_THERMAL_CONDUCTION_NATIVE_PARITY=VERIFIED_SCOPED; THERMAL_GRAPH_STATE_JOURNAL=VERIFIED_SCOPED_PYTHON; PHASE_COUPLING_EXISTING_THERMAL_API=VERIFIED_SCOPED; parity 40+12 0 mismatches/1012 checks; native Release+Debug 27/27; ASan PASS 27/27; UBSan NOT_RUN."
+      },
+      "root_cause_status": "Bounded graph scope deliberately limited; arbitrary FEM/CFD and native transaction parity not modeled/claimed; Copper mapping CSV-load cost remains documented.",
+      "known_workarounds": [
+        "Use declared 1D slab/orthogonal 2D graph, explicit geometry/G and material cell fixture; zero G insulates; unknown material/k/geometry refused.",
+        "Use auto-substeps/budget or smaller dt; exact equilibrium no-op only after equality proof.",
+        "Use existing verified thermal API for phase/enthalpy cells and stage heat through its checks; do not infer catalog unknown properties; native stateful transaction parity is Gate B separate."
+      ],
+      "rejected_approaches": [
+        "Do not guess contact/conductivity or clamp negative energy/clamp heat.",
+        "Do not claim arbitrary FEM/CFD, mixed SPH, or phase shortcut bypassing existing thermal API.",
+        "Do not hide Copper mapping CSV load cost with approximation or silent cache."
+      ],
+      "remaining_uncertainty": "Owner/independent ratification pending; arbitrary FEM/CFD, radiation/convection, native transaction parity (Gate B), spatial eddy and production/UE integration remain future scopes.",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1-SCOPED-LIMITS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Native stateful facade is bounded coupled E2/constant-C conduction/RLC/magnetic memory; verified-material native stateful/chass/field-closed not claimed",
+      "description": "Gate B native stateful facade envelope/prepare-commit-abort/replay/conflict/stale/bounded journal, coupled finite discharge-only source + translational reluctance E2 slider + thermal staging/conduction, constant-C conduction transaction, RLC q/i/flux, magnetic play hysteresis memory snapshot roundtrip/restart; 52 cases parity 0 mismatches/1080 checks; native 28/28; ASan PASS/UBSan NOT_RUN; verified-material conduction native stateful NOT_CLAIMED; prescribed external field closed REFUSED; Chaos inertia mismatch documented contract only; no production/UE/Game/SAR.",
+      "affected_subsystem": "SPF Pack 5-7 Gate B",
+      "affected_version": "baseline 37e777aeda037f182b985b2f0f29a46fe9edd7f3",
+      "reproduction": "Evidence/spf-coupled-native-state-transactions-1.json; SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1.md",
+      "evidence": {
+        "source_commit": "37e777aeda037f182b985b2f0f29a46fe9edd7f3",
+        "paths": [
+          "Evidence/spf-coupled-native-state-transactions-1.json",
+          "SPF-COUPLED-NATIVE-STATE-AND-TRANSACTIONS-1.md"
+        ],
+        "decisive": "parity 52/1080/0; native Release+Debug 28/28; ASan PASS 28/28; UBSan NOT_RUN"
+      },
+      "root_cause_status": "Bounded facade scope",
+      "known_workarounds": [
+        "Use explicit supported models only; snapshot schema spf.state.v1; no verified-material native stateful claim"
+      ],
+      "rejected_approaches": [
+        "Do not claim prescribed external field closed or solve Chaos inertia mismatch in standalone"
+      ],
+      "remaining_uncertainty": "Owner/independent ratification and Gate C handoff",
+      "status": "OPEN_SCOPED_LIMITATION"
+    },
+    {
+      "id": "SPF-INTEGRATION-READINESS-1-OPEN-BLOCKERS",
+      "category": "REPRESENTATION_LIMITATION",
+      "title": "Gate C local handoff ready pending independent review; external integration blockers remain visible",
+      "description": "Gate C public consumer Release/Debug 28/28; archive extract twice + offline consumer build PASS; native Release 438 unique (Debug 366 separate), ASan contract+consumer PASS, UBSan NOT_RUN exact link mismatch; local candidate SPF_INTEGRATION_CANDIDATE_READY_LOCAL pending independent read-only review. Open: Chaos inertia discrepancy; UE R1 PARTIAL; SAR 10 owner decisions/no v2.2/no actuator; WGS water shape BLOCKED_SHAPE_CONTRACT/catalog authority NOT RESOLVED; WMS blockers B1/C1/D1/D2/E1/F/PROV-1; AM/SPH pending owner/UE rebaseline; ARS contract not ratified; LOD contract UNKNOWN; verified-material native stateful conduction NOT_CLAIMED; prescribed external field closed REFUSED; no live integration.",
+      "affected_subsystem": "SPF Pack 5-7 Gate C",
+      "affected_version": "baseline 7b8a8d79edf616a963dea2d266817f728838c3b2",
+      "reproduction": "Integration/TerraLab/KNOWN-BLOCKERS.md; Evidence/spf-integration-readiness-1.json; SPF-INTEGRATION-READINESS-1.md",
+      "evidence": {
+        "source_commit": "7b8a8d79edf616a963dea2d266817f728838c3b2",
+        "paths": [
+          "Integration/TerraLab/KNOWN-BLOCKERS.md",
+          "Evidence/spf-integration-readiness-1.json",
+          "SPF-INTEGRATION-READINESS-1.md"
+        ],
+        "decisive": "consumer 28/28 Release+Debug; archive PASS; verification recorded; independent review PENDING"
+      },
+      "root_cause_status": "Bounded handoff scope and unresolved cross-repo owner items",
+      "known_workarounds": [
+        "Use public spf::core target/installed package per Integration/TerraLab/API.md; keep production flags off; WMS/coordinator must own durable idempotency across eviction/restart; do not promote Python journal to native"
+      ],
+      "rejected_approaches": [
+        "Do not claim universal facade coverage, unbounded exactly-once, Chaos inertia solved, UE speedup/FPS, SAR v2.2 or actuator grant"
+      ],
+      "remaining_uncertainty": "Independent review, external owner decisions/slots, UE runtime/packaged acceptance",
+      "status": "OPEN_BLOCKERS_VISIBLE"
+    }
+  ]
+}

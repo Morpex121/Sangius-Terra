@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-MATTER-SEPARATION-CORE-PORT-1",
+  "classification": "REFERENCE_CORE_PORT_NO_PRODUCTION_INTEGRATION",
+  "created_before_implementation": true,
+  "change_log": [],
+  "expected_preflight_head": "d1b8a17",
+  "parent_gate_head": "b5b0c35",
+  "actual_preflight_head_at_declaration": "4333410",
+  "reference_spec_path": "Data/Reference/matter_separation_spec.json",
+  "reference_spec_sha256": "de0cb1f71f6340b3b3ae1d08870a1e4d2ed42826a39f9d164d84c85bb820493f",
+  "reference_module_path": "Core/python/spf/matter_separation.py",
+  "note": "PRE-DECLARED bounded C++ core port of the verified SPF-MATTER-SEPARATION-1 reference. Python reference remains independent oracle. Criteria/tolerances inherited unchanged; do not edit historical reference spec. No UE/Game/SAR/production integration; no new physical model.",
+  "scope": {
+    "geometry_scope": "CLOSED_CONVEX_POLYHEDRON_FLAT_PLANE_NO_KERF; homogeneous or piecewise-homogeneous convex volumetric regions",
+    "mandatory_core": "Port plane classification, convex clipping with caps, signed-tetrahedra mass properties, convex material-region clipping and local state transfer, rigid motion/energy/inertia, deterministic proposal/child identity/lineage, pure reference transaction/ledger semantics and proposal validation to standalone C++17 SPF core.",
+    "out_of_scope": [
+      "non-convex or multiple disconnected mesh components (explicit UNSUPPORTED refusals in core; no general mesh backend)",
+      "real fracture/cutting law, heat, surface energy, plastic deformation, kerf/chips/dust",
+      "UE types, UE runtime bridge, Game or SAR modifications, production SPH/Terra/production integration",
+      "new external geometry dependencies, GPU/SIMD/threading optimization, fabricated physics"
+    ],
+    "units": "SI double precision: m, m^3, kg, kg/m^3, kg*m^2, m/s, rad/s, J, C, K; canonical origin_m default [0,0,0]",
+    "cut_semantics": "Flattened same as reference: plane point P and unit normal N (normalized by core); side A d<=0, side B d>=0; caps closed outward oriented around section centroid; kerf=0 NOT_IN_SCOPE; physical cutting law NOT_MODELED; compensation_J=0; new surface area measured separately.",
+    "failure_atomicity": "Every refusal/no-op/conflict leaves caller snapshot/proposal/ledger state unchanged; no IDs consumed on refusal; ledger commit refusal no mutation; same idempotency key semantics as Python reference.",
+    "ids": "Proposal id and child id MUST use the exact reference algorithm: SHA-256 over canonical sorted-key compact JSON of {parent_snapshot_id, operation_id, plane_point rounded 15 decimals, plane_normal} for proposal id; SHA-256 over {parent_snapshot_id, parent_body_id, operation_id, side, component_index} for child id; prefix formats identical to reference (cut-<20hex>, <parent_body_id>::<operation_id>::<side>::<component>::<12hex>)."
+  },
+  "numeric_policy": {
+    "precision": "double (IEEE-754 binary64) reference path; no fast-math, no unsafe FP optimizations; MSVC /fp:precise-style default",
+    "nan_inf": "Non-finite input coordinates/normals/densities/temperatures/velocities/state numbers -> explicit refusal NONFINITE_OR_INVALID_NUMBER / INVALID_STATE / INVALID_VECTOR per reference; no silent substitution",
+    "overflow": "overflow to non-finite in validation/clipping/mass properties fails closed (refusal), never emits non-finite output",
+    "clamps": "No hidden clamps/renormalization/compensation of physical mass/energy/residual; safe division limits only as explicit in reference algorithms"
+  },
+  "tolerances": {
+    "inherited_unchanged_from_reference": true,
+    "geometry_rel_tol": 1e-12,
+    "plane_tol_m": 1e-12,
+    "volume_rel_tol": 1e-9,
+    "volume_abs_tol_m3": 1e-15,
+    "mass_rel_tol": 1e-9,
+    "mass_abs_tol_kg": 1e-15,
+    "com_abs_tol_m": 1e-9,
+    "inertia_rel_tol": 1e-8,
+    "inertia_abs_tol_kg_m2": 1e-12,
+    "eigenvalue_psd_abs_tol": 1e-10,
+    "momentum_abs_tol": 1e-9,
+    "angular_momentum_abs_tol": 1e-9,
+    "energy_abs_tol_J": 1e-9,
+    "material_mass_abs_tol_kg": 1e-12,
+    "min_side_volume_fraction": 1e-8,
+    "cap_area_rel_tol": 1e-9,
+    "convex_rel_tol": 1e-8,
+    "limits": {"max_vertices": 512, "max_faces": 1024, "max_regions": 64, "max_parts_per_cut": 2}
+  },
+  "cpp_api": {
+    "namespace": "spf",
+    "header": "Core/include/spf/MatterSeparation.h",
+    "source": "Core/src/MatterSeparation.cpp",
+    "standard": "C++17 (existing Core CMake), standalone no UE",
+    "core_functions": [
+      "ValidateConvexMesh",
+      "ClipPlaneSide",
+      "MassProperties",
+      "ComputeCut(snapshot, operation, known_material_ids) -> ProposalResult",
+      "ValidateProposal(snapshot, proposal, known_material_ids)",
+      "ReferenceLedger::Commit(proposal) idempotent by (parent_snapshot_id, operation_id)"
+    ],
+    "observed_semantics": "Structs carry canonical mesh, state/regions, mass props, full symmetric inertia + eigenvalues + PSD, local material/phase/energy/charge transfer, per-region temperatures (intensive, never summed), rigid velocities/P/L/K/internal, diagnostics, refusal status/reason, proposal/child ids/lineage, validation checks."
+  },
+  "driver_protocol": {
+    "executable": "Core/bin/spf-matter-separation-driver.exe",
+    "transport": "One JSON object per stdin line -> one JSON object per stdout line; diagnostics/errors as structured JSON on stdout; no filesystem mutation; no UE/Game/SAR access.",
+    "modes": {
+      "cut": "request {mode,case_id,snapshot,operation,known_materials} -> response {case_id,status,reason,refusal_code,proposal_id,parts,diagnostics,energy_accounting,ledger,validation}",
+      "ledger": "request {mode,case_id,snapshot,operation,known_materials,repeats} -> response {case_id,status,proposal_id,entry_count,replay_flags,child_ids}",
+      "batch_bench": "request {mode:'bench',cases,warmup,repeats} -> response {case_id:'bench',results:[{fixture,operation_count,warmup,repeats,raw_core_ms,median_ms,p95_ms,correct:bool,peak_working_set_bytes_or_NOT_MEASURED}]}"
+    },
+    "parity_comparison": "Same corpus JSON inputs passed to Python reference and C++ driver; compare status, refusal codes, exact proposal/child IDs and lineage, physical fields within inherited tolerances, geometry canonical coordinates within geometry_rel_tol (scale-aware), and semantic fields exact."
+  },
+  "test_matrix": {
+    "A_analytic_fraction_oracle": "Cube central/off-center, x=1/3 exact rational expectations, regular/oblique tetra independent analytic/Fraction values checked independently of Python solver; both C++ native tests and parity harness.",
+    "B_plane_edge_cases": "Outside/tangent face-edge-vertex/coincident/within-tol no-op; thin valid x=1-1e-6 PARTITION_OK nonzero mass; extreme thin x=1-1e-10 REFUSED_THIN_PART; additional perturbations; normal orientation; scale only valid range.",
+    "C_piecewise_materials": "Asymmetric regions different density/temperature/u/charge; cross-region and boundary cuts; local mass/energy/charge/T per region; global-total-equal wrong swap detected; unsupported state refused not homogenized.",
+    "D_rigid_motion_inertia": "Nonzero linear/angular velocity, shifted origin, oblique cut; inertia eigenvalues PSD + reconstruction; P/L/K/internal conservation same tolerances; child velocity/omega formula.",
+    "E_sequential_replay_lineage": "Sequential cuts; repeat same snapshot/op deterministic proposal/child IDs exact; idempotent ledger no duplicates; distinct operation IDs distinct children; refusal atomic parent unchanged/no state or ID consumption.",
+    "F_metamorphic": "Translation, rotation, uniform scale (V*8/m*8/I*32), plane normal sign flip swaps sides, input face order permutation -> equivalent physical results within scaled tolerances; not requiring bitwise triangulation equality where not promised.",
+    "G_differential_corpus": "All historical A-K fixtures plus predeclared seeded corpus: >=100 valid cut cases and >=30 boundary/invalid/refusal cases, generated by fixed seed before observing results; inputs/outputs stored JSON; Python and C++ same inputs; compare statuses, physical quantities, material/lineage, canonical mesh/geometry criterion.",
+    "H_negative_controls": "Native tests and parity harness mutate proposals (wrong transfer/mass/COM/inertia/status/ID/missing part/swap) and must detect; no production mutation committed.",
+    "I_determinism": "Repeated runs same binary/config: exact semantic fields/IDs, numeric tolerance, and separately documented bitwise repeatability check on same toolchain; no cross-platform claim.",
+    "J_build_sanitizers": "Release and Debug CMake/MSVC builds; warnings reviewed; ASan/UBSan or equivalent attempted/recorded; if unavailable explicitly NOT_RUN with reason (never PASS); no disabling checks.",
+    "K_sar_boundary": "No actuator grant; SAR contract/migration PARTIAL unchanged; SAR_SCHEMA_MATCH not claimed; new tests do not modify SAR/Game."
+  },
+  "historical_matrix_mapping": {
+    "A_cube_central_offcenter": "Gate A + native/parity cube tests",
+    "B_tetra_oblique_rational_oracle": "Gate A Fraction/analytic tetra tests",
+    "C_plane_edge_cases": "Gate B",
+    "D_homogeneous_regions": "Gate C",
+    "E_rigid_motion_energy": "Gate D",
+    "F_sequential_cuts_replay_idempotency": "Gate E",
+    "G_invalid_atomic_refusals": "Gate B/G invalid cases + Gate E atomicity",
+    "H_concave_multicomponent_probe": "Gate G invalid corpus + explicit UNSUPPORTED refusals; no concave backend claim",
+    "I_metamorphic": "Gate F",
+    "J_oracle_backend_negative_controls": "Gate A/G/H",
+    "K_sar_boundary_and_regressions": "Gate K + full verify_all"
+  },
+  "differential_corpus": {
+    "generator": "Tools/build_matter_separation_core_corpus.py",
+    "seed": 20261216,
+    "valid_case_count_min": 100,
+    "boundary_invalid_case_count_min": 30,
+    "valid_case_families": ["boxes with varied dimensions/offsets", "tetrahedra", "prisms (4/8/16 sides)", "homogeneous and 2-3 convex slab/box regions", "central/off-center/oblique planes", "non-zero velocities and shifted origins"],
+    "boundary_invalid_families": ["outside/tangent/coincident/within-plane-tol no-op", "thin valid/extreme thin refusal", "open/negative-orientation/concave/multi-component/duplicate-face mesh", "negative/zero/NaN density, NaN coords/normals, unknown material, missing motion, local_state_complete=false, deformation unsupported, kerf nonzero, regions gap/overlap/invalid", "two-cut sequential and replay"],
+    "storage_path": "Data/Reference/matter_separation_core_corpus.json",
+    "selection_policy": "All cases generated deterministically from fixed seed and declared families before parity results; no result-based filtering; recorded inputs and reference outputs/expected mismatch list empty."
+  },
+  "benchmark_protocol": {
+    "fixtures": ["prism_4_sides", "prism_16_sides", "prism_64_sides", "piecewise_regions_16", "sequential_two_cuts_16"],
+    "warmup_per_fixture": 5,
+    "repetitions_per_fixture": 30,
+    "metric": "wall-clock milliseconds per single cut operation: median and p95 (nearest-rank/sorted ceil(0.95*n)-1), raw values recorded; output correctness checked for every measured call",
+    "python_path": "in-process Core/python/spf/matter_separation.py compute_cut (core-only reference)",
+    "cpp_path": "in-process C++ ComputeCut via driver bench mode (core-only native); additionally batch driver JSON marshal roundtrip measured separately if reported",
+    "memory": "Python tracemalloc approximate peak; C++ process peak working set from GetProcessMemoryInfo if available else NOT_MEASURED with reason",
+    "environment": "same machine, recorded OS/CPU/compiler/python/build config; no UE runtime/speedup claim; UE_SPEEDUP=NOT_MEASURED",
+    "acceptance": "No mandatory speedup threshold; performance reported factually. Slow but correct port does not fail correctness acceptance; correctness/parity gates decide CORE_PORT."
+  },
+  "acceptance_criteria": {
+    "CORE_PORT": "VERIFIED only if: Release and Debug CMake builds pass with warnings reviewed; native C++ acceptance tests A-K all pass; differential corpus >=100 valid + >=30 boundary/invalid within inherited tolerances/refusal/id exact semantics with zero mismatches; negative controls detected; determinism checks pass; legacy Python tests (155) remain passing and verify_all PASS including new native/parity step; evidence machine-readable with commands/exit codes/compiler details/hashes/worst parity errors; SAR/Game read-only audit unchanged; performance reported honestly.",
+    "on_failure": "BLOCKED/FAIL with concrete reproducible blocker; do not present unaccepted implementation as accepted.",
+    "preserved_statuses": {
+      "MATTER_SEPARATION_REFERENCE": "VERIFIED",
+      "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+      "GENERAL_MESH_BACKEND": "EXPERIMENTAL",
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+      "PRODUCTION_SPH_STEPPING": "OFF",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+      "UE_SPEEDUP": "NOT_MEASURED",
+      "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "SAR_migration": "PARTIAL",
+      "SAR_SCHEMA_MATCH": false
+    }
+  },
+  "artifacts": {
+    "predeclared_spec": "Data/Reference/matter_separation_core_port_spec.json",
+    "cpp_header": "Core/include/spf/MatterSeparation.h",
+    "cpp_source": "Core/src/MatterSeparation.cpp",
+    "cpp_driver": "Core/cli/matter_separation_driver.cpp",
+    "native_tests": "Core/tests/test_matter_separation.cpp",
+    "differential_harness": "Tools/matter_separation_core_parity.py",
+    "corpus_generator": "Tools/build_matter_separation_core_corpus.py",
+    "corpus": "Data/Reference/matter_separation_core_corpus.json",
+    "evidence": "Evidence/matter-separation-core-port.json",
+    "benchmark_raw": "Evidence/matter-separation-core-benchmark-raw.json",
+    "report": "SPF-MATTER-SEPARATION-CORE-PORT-1.md"
+  }
+}

@@ -1,0 +1,69 @@
+MAT-R3 asset-name reconciliation — evidence (2026-11-19, offline sub-session)
+=============================================================================
+
+1) material_pipeline.py (set "PYTHONUTF8=1" && python Game\docs\data\material_pipeline.py)
+   exit code: 0
+   output:
+     --- build: build_materials.py
+     --- bugs: check_bugs.py
+     --- counts: count_materials.py
+     --- taxonomy: update_taxonomy_counts.py
+     --- dataset: update_dataset_counts.py
+
+     total materials: 4402
+     doc agreement: OK
+   invalid aff: 0 — build_materials.derive_capabilities raises ValueError on any
+   school outside VALID_SCHOOLS; build step exited 0, so no invalid aff rows.
+   (raw output copy: C:/Temp/mat-r3-pipeline.txt)
+
+2) Offline reconciliation (python Game\docs\data\reconcile_asset_names.py, exit 0)
+   csv_rows: 4402
+   assets_on_disk: 4400  (glob Content/SangiusTerra/Data/Materials/**/*.uasset)
+   exact_matches: 4194
+   divergent_csv_ids: 208
+   orphan_assets (name not in current CSV): 206
+   actions: rename_to_csv_id=0, create_new=36, ambiguous=172
+   Re-run AFTER the pipeline rebuilt materials.csv: identical counts (stable).
+   Map:    Game/docs/data/asset_name_reconciliation.csv (208 rows)
+   Orphans: Game/docs/data/asset_name_orphans.csv (206 rows)
+   Summary: Game/docs/data/asset_name_reconciliation_summary.json
+   Path sanity check: /Game/SangiusTerra/Data/Materials/Flora/RootOfBinding_Bark_Mature_Pressed
+   resolves to an existing .uasset on disk (verified with os.path.exists).
+
+3) Patched generator dry-run (python Game\docs\data\generate_material_assets.py --dry-run)
+   exit code: 0, no unreal import, no writes.
+   plan: update_in_place=4194, rename=0, create=36, skip_ambiguous=172,
+         skip_rename_pending=0  (sum 4402)
+   (full plan copy: C:/Temp/mat-r3-dryrun.txt)
+
+4) Root cause of the 208 divergence (evidence, not the rename hypothesis)
+   - build_materials.py imports part6 BEFORE executing part4's add() block;
+     expand_materials.expand() walks Flora bases in insertion order, so the 172
+     Flora variants now attach to the NEW part6 species (BleedingIvy 45,
+     EchoFlower 45, SteelMoss 45, SilenceMushroom 37) instead of the old species
+     (RootOfBinding/SkyLotus/VoidBloom/WhisperLeaf, 45 stale variants each on disk).
+   - The old species bases are STILL in the CSV and matched exactly; the new
+     species are documented additions (gen_materials_part6.py,
+     BESTIARY-CANON-APPENDIX.md lines 58/78/88/316-321), not renames.
+   - gen_wood.SPECIES gained ChroniclerTree/DancingWillow/WardenBark; the Silvana
+     quota round-robin shifted, leaving 21 stale '_Young_Seasoned_Joinery' assets
+     and 15 new CSV rows (3 bases + 12 variants).
+   - Remaining stale singletons (Maize/Mica/Ramie/LionFang/VoidSteel variants)
+     match the expander reorder caused by part6 Food/Crystal/Fiber/Creature/
+     MagicAlloy insertions.
+   - No case-insensitive or token-reorder name matches exist between the 208
+     missing ids and the 206 orphan assets (checked programmatically, 0 hits).
+   Conclusion: the 208 are new dataset rows; the 206 orphans are stale assets of
+   a previous dataset version. Renaming stale assets onto new ids would be an
+   identity guess (4 candidates per Flora suffix) and is marked ambiguous.
+
+5) Pending decisions for the main session (EDITOR_PENDING)
+   - create_new for the 36 evidenced ids is duplicate-safe (no name collision).
+   - The 172 ambiguous Flora variant rows: recommend create_new + separate
+     cleanup of the 184 stale Flora/wood variant assets, but that changes the
+     on-disk asset count (4400 -> 4608 before cleanup) and may affect
+     Game.Data.MaterialAsset count assertions — human decision required.
+   - The patched generator lives at Game/docs/data/generate_material_assets.py;
+     the untouched original is Game/Source/Game/Data/generate_material_assets.py
+     (outside this session's write zone). Main session must pick one canonical
+     copy before the next editor-side reimport.

@@ -1,0 +1,9 @@
+{
+  "extends": "SPEC.json",
+  "pre": "152dd30e77832ac8279681d8bcd6267ea3e0333e",
+  "change_log": [
+    "32..35 box with placement after registration before sim; 36..39 same plus explicit None target. 40..43 TT5 explicit None only. 44..47 TT5 explicit position marker x=12345 y=40 z=6000. All teleported to X=22000 before tick. GT physics command lock only for test interventions. No engine patches."
+  ],
+  "diagnosis": "If stale target wins, box 32..35 reverts, None controls stay and TT5 marker wins in every gravity/impulse variant within 1 cm on step 1. No WMS in additional cases. Otherwise blocked.",
+  "fix_criteria": "After production correction, original 32 all avoid jumps; confirm gravity and impulse sign independently. Retain deliberately adverse controls."
+}

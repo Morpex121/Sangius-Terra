@@ -1,0 +1,25 @@
+case_id,chain,start_T_K,field_T_K,field_T_delta_K,shock,cast_water_delta_T_K,cast_water_final_T_K,cast_water_phase,note,source
+solo_Fehu,Fehu,293.15,393.15,100.0,0.0,100.0,393.0,Gas,"solo Fehu +100 field T, +50 LightFlux",field_model
+solo_Isa,Isa,293.15,193.14999999999998,-100.0,0.0,-100.0,193.0,Solid,"solo Isa -100 field T, +0.02 Entropy",field_model
+solo_Raidho,Raidho,293.15,293.15,0.0,0.0,0.0,293.0,Liquid,"solo Raidho +10 velocity, no thermal",field_model
+pair_Fehu_Isa,Fehu+Isa,293.15,293.15,0.0,80.0,0.0,293.0,Liquid,Fehu->Isa: solo cancel T; shock requested; order trigger,field_model
+pair_Isa_Fehu,Isa+Fehu,293.15,293.15,0.0,80.0,0.0,293.0,Liquid,Isa->Fehu: same preview T and shock 80 (equivalent field pair),field_model
+pair_Fehu_Raidho,Fehu+Raidho,293.15,443.15,150.0,0.0,150.0,443.0,Gas,order-dependent pair bonus +50T/+50V,field_model
+pair_Raidho_Fehu,Raidho+Fehu,293.15,423.15,130.0,0.0,130.0,423.0,Gas,reverse order bonus +30T/+30V (differs from AB),field_model
+pair_Isa_Raidho,Isa+Raidho,293.15,163.14999999999998,-130.0,0.0,-130.0,163.0,Solid,order-dependent -30T/+30V,field_model
+pair_Raidho_Isa,Raidho+Isa,293.15,173.14999999999998,-120.0,0.0,-120.0,173.0,Solid,reverse -20T/+20V,field_model
+repeat_FehuFehu,Fehu+Fehu,293.15,543.15,250.0,0.0,250.0,543.0,Gas,repeat pair bonus +50T on top of 2 solo,field_model
+repeat_IsaIsa,Isa+Isa,293.15,43.14999999999998,-250.0,0.0,-250.0,43.0,Solid,repeat pair bonus -50T and +0.02 Entropy,field_model
+repeat_RaidhoRaidho,Raidho+Raidho,293.15,293.15,0.0,0.0,0.0,293.0,Liquid,repeat +20V,field_model
+triple_FehuIsaFehu,Fehu+Isa+Fehu,293.15,543.15,250.0,300.0,250.0,543.0,Gas,triple +150T and ShockMult 1.5,field_model
+triple_IsaFehuIsa,Isa+Fehu+Isa,293.15,43.14999999999998,-250.0,300.0,-250.0,43.0,Solid,triple -150T and ShockMult 1.5,field_model
+triple_FehuFehuIsa,Fehu+Fehu+Isa,293.15,643.15,350.0,280.0,350.0,643.0,Gas,triple +200T,field_model
+triple_IsaIsaFehu,Isa+Isa+Fehu,293.15,0.0,-293.15,280.0,-293.0,0.0,Solid,triple -200T,field_model
+chain_FehuFehu_from_ice,Fehu+Fehu,260.17572,510.17572,250.0,0.0,82.06070666350486,375.06070666350485,Gas,pair from frozen start 260.17572 K,field_model
+R2_obs_1Q_Fehu_solo_293,observation,293.0,,,,,325.82428266540194,Liquid,"EXTERNAL OBSERVATION 325.82428 K (Codex R2 audit, read-only); model parity shows 325.82428 K; not proof of a specific law",observation_R2_audit
+R2_obs_Isa_solo_from_293,observation,293.0,,,,,260.17572,Solid,"EXTERNAL OBSERVATION 260.17572 K (Codex R2 audit, read-only); model parity shows 260.17572 K; not proof of a specific law",observation_R2_audit
+R2_obs_11Q_chain_FehuFehu_Gas,observation,293.0,,,,,375.06070666350485,Gas,"EXTERNAL OBSERVATION 375.06073 K (Codex R2 audit, read-only); model parity shows 375.06071 K; not proof of a specific law",observation_R2_audit
+R2_obs_1Q1Q_two_solo_Liquid,observation,293.0,,,,,358.6485653308039,Liquid,"EXTERNAL OBSERVATION 358.64856 K (Codex R2 audit, read-only); model parity shows 358.64857 K; not proof of a specific law",observation_R2_audit
+R2_obs_11Q_from_ice,observation,260.17572,,,,,342.23642666350486,Liquid,"EXTERNAL OBSERVATION 342.23645 K (Codex R2 audit, read-only); model parity shows 342.23643 K; not proof of a specific law",observation_R2_audit
+R2_obs_FehuRaidho,observation,293.0,,,,,342.2364239981029,Liquid,"EXTERNAL OBSERVATION 342.23642 K (Codex R2 audit, read-only); model parity shows 342.23642 K; not proof of a specific law",observation_R2_audit
+R2_obs_RaidhoFehu,observation,293.0,,,,,335.6715674650225,Liquid,"EXTERNAL OBSERVATION 335.67157 K (Codex R2 audit, read-only); model parity shows 335.67157 K; not proof of a specific law",observation_R2_audit

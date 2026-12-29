@@ -1,0 +1,189 @@
+{
+  "schema": "matter.separation.spec.v1",
+  "version": "V1",
+  "frozen_before_implementation": true,
+  "frozen_date": "2026-12-24",
+  "seed": 20261224,
+  "units": "SI",
+  "baseline_commit": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "synthetic_only": true,
+  "medical_thresholds": false,
+  "status_policy": {
+    "statuses": ["PASS", "FAIL", "NOT_RUN"],
+    "pass_requires_all_criteria": true,
+    "no_posthoc_normalization": true,
+    "no_hidden_failures": true
+  },
+  "experiments": {
+    "F01": {
+      "title": "affine patch and elastic response",
+      "model": "2D plane-stress Q4 FEM, E=30e9 Pa, nu=0.3",
+      "oracle": ["analytic", "analytic"],
+      "criteria": [
+        {"id": "F01.affine_u", "metric": "max nodal u rel err n=4,8,16", "op": "<=", "threshold": 1e-10},
+        {"id": "F01.affine_stress", "metric": "max element stress rel err", "op": "<=", "threshold": 1e-8},
+        {"id": "F01.uniaxial_tip", "metric": "u_x(L) vs sigma*L/E rel err", "op": "<=", "threshold": 1e-8},
+        {"id": "F01.rigid_energy", "metric": "strain energy/(E*V) under rotation", "op": "<=", "threshold": 1e-12}
+      ]
+    },
+    "F02": {
+      "title": "hyperelastic anisotropic model",
+      "model": "compressible Neo-Hookean + Holzapfel-Gasser-Ogden fiber term",
+      "oracle": ["analytic", "analytic"],
+      "criteria": [
+        {"id": "F02.P_NH_fd", "metric": "analytic P_NH vs central FD rel err", "op": "<=", "threshold": 1e-6},
+        {"id": "F02.P_fiber_fd", "metric": "analytic P_fiber vs central FD rel err", "op": "<=", "threshold": 1e-6},
+        {"id": "F02.objectivity", "metric": "|Psi(FQ)-Psi(F)|/scale", "op": "<=", "threshold": 1e-10},
+        {"id": "F02.incompressible_lateral", "metric": "lambda_lat rel err vs lambda_z^-0.5", "op": "<=", "threshold": 1e-3},
+        {"id": "F02.incompressible_stress", "metric": "eng stress rel err vs mu*(lz-lz^-2)", "op": "<=", "threshold": 1e-3},
+        {"id": "F02.incompressible_J", "metric": "|J-1| at lambda=1e4*mu", "op": "<=", "threshold": 1e-2},
+        {"id": "F02.isochoric_independent_of_lambda", "metric": "|Psi(J=1,lam1)-Psi(J=1,lam2)|/mu", "op": "<=", "threshold": 1e-9},
+        {"id": "F02.anisotropy_positive", "metric": "Psi_along-Psi_transverse", "op": ">", "threshold": 0.0}
+      ]
+    },
+    "F03": {
+      "title": "bond break and component separation",
+      "model": "graph local two-sided BFS vs full BFS vs union-find",
+      "oracle": ["independent_numerical", "self_consistency"],
+      "criteria": [
+        {"id": "F03.random_match", "metric": "mismatches over 30 random trials", "op": "==", "threshold": 0},
+        {"id": "F03.chain_components", "metric": "components of split chain", "op": "==", "threshold": 2},
+        {"id": "F03.chain_local_work", "metric": "local examined nodes < full", "op": "<", "threshold": 2048},
+        {"id": "F03.union_find_match", "metric": "mismatches vs union-find", "op": "==", "threshold": 0}
+      ]
+    },
+    "F04": {
+      "title": "geometric splitting cube/tetrahedron/compound",
+      "model": "convex polyhedron plane clip with cap fan, zero kerf",
+      "oracle": ["analytic", "independent_numerical"],
+      "criteria": [
+        {"id": "F04.cube_half_volume", "metric": "|V_A-0.5| and |V_B-0.5|", "op": "<=", "threshold": 1e-10},
+        {"id": "F04.tetra_ratio", "metric": "|V_small/(V_total/8)-1|", "op": "<=", "threshold": 1e-10},
+        {"id": "F04.active_volume_sum", "metric": "20 random planes rel sum residual", "op": "<=", "threshold": 1e-10},
+        {"id": "F04.active_centroid", "metric": "20 random planes rel centroid moment residual", "op": "<=", "threshold": 1e-10},
+        {"id": "F04.closed_oriented", "metric": "all outputs closed oriented", "op": "==", "threshold": true},
+        {"id": "F04.hull_agreement", "metric": "max rel diff vs ConvexHull volume", "op": "<=", "threshold": 1e-9},
+        {"id": "F04.compound_conservation", "metric": "compound rel volume residual", "op": "<=", "threshold": 1e-10},
+        {"id": "F04.sequential_conservation", "metric": "3 pieces rel volume residual", "op": "<=", "threshold": 1e-10},
+        {"id": "F04.fail_closed", "metric": "invalid plane returns NoSplit, outputs unchanged", "op": "==", "threshold": true}
+      ]
+    },
+    "F05": {
+      "title": "state transfer to fragments",
+      "model": "cube split, exact polyhedron mass/inertia/centroid",
+      "oracle": ["analytic", "self_consistency"],
+      "criteria": [
+        {"id": "F05.mass", "metric": "mass rel residual", "op": "<=", "threshold": 1e-12},
+        {"id": "F05.p", "metric": "momentum abs residual", "op": "<=", "threshold": 1e-9},
+        {"id": "F05.L", "metric": "angular momentum abs residual", "op": "<=", "threshold": 1e-9},
+        {"id": "F05.H", "metric": "enthalpy rel residual", "op": "<=", "threshold": 1e-12},
+        {"id": "F05.composition", "metric": "composition abs residual", "op": "<=", "threshold": 1e-12},
+        {"id": "F05.inertia", "metric": "parallel-axis inertia rel residual", "op": "<=", "threshold": 1e-10},
+        {"id": "F05.frame_invariance", "metric": "transform residual delta rel", "op": "<=", "threshold": 1e-11},
+        {"id": "F05.external_work_balance", "metric": "energy channel closure rel", "op": "<=", "threshold": 1e-9},
+        {"id": "F05.bad_transfer_rejected", "metric": "validator rejects dropped mass / wrong L", "op": "==", "threshold": true}
+      ]
+    },
+    "F06": {
+      "title": "resolution sweep fracture energy (E3 remains OPEN)",
+      "model": "2D triangular lattice SENT analogue, dx=0.10/0.075/0.05 m, A_nominal=0.15 m^2, Gc=300 kJ/m^2",
+      "oracle": ["analytic", "independent_numerical"],
+      "criteria": [
+        {"id": "F06.through_crack_all", "metric": "through-crack at every resolution", "op": "==", "threshold": true},
+        {"id": "F06.Gf_deviation", "metric": "max |G_f_nom/Gc-1|", "op": "<=", "threshold": 0.10},
+        {"id": "F06.Gf_spread", "metric": "(max-min)/mean G_f_nom", "op": "<=", "threshold": 0.10},
+        {"id": "F06.no_solver_limit", "metric": "solver_limit_reached false", "op": "==", "threshold": true}
+      ]
+    },
+    "F07": {
+      "title": "thermal multilayer sample",
+      "model": "Crank-Nicolson 1D conduction + enthalpy phase + thermoelastic bar",
+      "oracle": ["analytic", "analytic"],
+      "criteria": [
+        {"id": "F07.conduction_L2", "metric": "rel L2 vs analytic cosine decay", "op": "<=", "threshold": 1e-4},
+        {"id": "F07.conduction_energy", "metric": "closed slab enthalpy conservation rel", "op": "<=", "threshold": 1e-12},
+        {"id": "F07.enthalpy_heater", "metric": "enthalpy heater rel err", "op": "<=", "threshold": 1e-12},
+        {"id": "F07.plateau_temp", "metric": "|T-Tm| on fusion plateau", "op": "<=", "threshold": 1e-12},
+        {"id": "F07.partial_fraction", "metric": "partial melt fraction err", "op": "<=", "threshold": 1e-12},
+        {"id": "F07.cycle_50", "metric": "50-cycle enthalpy residual J", "op": "<=", "threshold": 1e-9},
+        {"id": "F07.ledger_separation", "metric": "heat/fracture ledgers separate, E_frac=0", "op": "==", "threshold": true},
+        {"id": "F07.free_expansion", "metric": "DeltaL rel err", "op": "<=", "threshold": 1e-12},
+        {"id": "F07.constrained_stress", "metric": "sigma rel err", "op": "<=", "threshold": 1e-12},
+        {"id": "F07.thermoelastic_work", "metric": "U vs external work rel", "op": "<=", "threshold": 1e-10}
+      ]
+    },
+    "F08": {
+      "title": "functional graph synthetic organism",
+      "model": "typed graph support/signal/resource/actuator, BFS oracle",
+      "oracle": ["independent_numerical", "self_consistency"],
+      "criteria": [
+        {"id": "F08.baseline", "metric": "baseline availability matches BFS oracle", "op": "==", "threshold": true},
+        {"id": "F08.support_loss_unavailable", "metric": "separated actuator unavailable", "op": "==", "threshold": true},
+        {"id": "F08.local_state_preserved", "metric": "component state hash unchanged", "op": "==", "threshold": true},
+        {"id": "F08.no_auto_heal", "metric": "100 ticks no restored edges", "op": "==", "threshold": true},
+        {"id": "F08.signal_loss_only", "metric": "signal loss disables, structure intact", "op": "==", "threshold": true},
+        {"id": "F08.signal_restore", "metric": "signal restore re-enables actuator", "op": "==", "threshold": true},
+        {"id": "F08.necromantic_rules", "metric": "external work source requires local support, no structural heal", "op": "==", "threshold": true},
+        {"id": "F08.resource_rule", "metric": "resource depletion/resupply rule", "op": "==", "threshold": true}
+      ]
+    },
+    "F09": {
+      "title": "reduced-order volumetric handoff",
+      "model": "1D 8-mass chain, 2 retained modes, free-free analytic modes",
+      "oracle": ["analytic", "self_consistency"],
+      "criteria": [
+        {"id": "F09.conservation", "metric": "mass/p/L residual over 20 cycles", "op": "<=", "threshold": 1e-10},
+        {"id": "F09.lost_energy_reported", "metric": "0 <= E_lost/E_internal <= 1", "op": "==", "threshold": true},
+        {"id": "F09.no_energy_creation", "metric": "final energy <= initial + 1e-10", "op": "==", "threshold": true},
+        {"id": "F09.functional_preserved", "metric": "functional state bit-exact", "op": "==", "threshold": true},
+        {"id": "F09.invalid_rejected", "metric": "stale/mass/NaN/missing mode fail-closed", "op": "==", "threshold": true}
+      ]
+    },
+    "F10": {
+      "title": "WMS-style save replay generation",
+      "model": "event-sourced ledger, canonical JSON sha256, 4 crash fixtures",
+      "oracle": ["self_consistency", "negative_control"],
+      "criteria": [
+        {"id": "F10.duplicate_idempotent", "metric": "duplicate event final hash unchanged", "op": "==", "threshold": true},
+        {"id": "F10.stale_rejected", "metric": "stale/out-of-order generation rejected", "op": "==", "threshold": true},
+        {"id": "F10.order_commutes", "metric": "allowed event orders final hash equal", "op": "==", "threshold": true},
+        {"id": "F10.crash_recovery", "metric": "4 crash points reload last committed", "op": "==", "threshold": true},
+        {"id": "F10.rollback", "metric": "rollback restores previous hash exactly", "op": "==", "threshold": true},
+        {"id": "F10.lineage", "metric": "stable child ids and parent lineage no dangling", "op": "==", "threshold": true},
+        {"id": "F10.invalid_inputs", "metric": "NaN/negative mass/phase rejected", "op": "==", "threshold": true}
+      ]
+    },
+    "F11": {
+      "title": "two-way Character/SMS contact proposal",
+      "model": "1D normal contact equal-opposite impulse, proposal id dedup",
+      "oracle": ["analytic", "negative_control"],
+      "criteria": [
+        {"id": "F11.impulse", "metric": "J rel err vs analytic", "op": "<=", "threshold": 1e-12},
+        {"id": "F11.momentum", "metric": "momentum residual", "op": "<=", "threshold": 1e-12},
+        {"id": "F11.energy", "metric": "KE after <= before and loss rel err", "op": "<=", "threshold": 1e-12},
+        {"id": "F11.no_double_apply", "metric": "duplicate proposal rejected state unchanged", "op": "==", "threshold": true},
+        {"id": "F11.proposal_only", "metric": "runtime applied false, matter/sph proposed only", "op": "==", "threshold": true},
+        {"id": "F11.invalid_rejected", "metric": "NaN/negative mass rejected", "op": "==", "threshold": true}
+      ]
+    },
+    "F12": {
+      "title": "scaling measurement",
+      "model": "connectivity and ledger benchmarks N=64..4096",
+      "oracle": ["self_consistency"],
+      "criteria": [
+        {"id": "F12.timing_valid", "metric": "p50>0 and p95>=p50 for all measured points", "op": "==", "threshold": true},
+        {"id": "F12.memory_growth", "metric": "full recompute tracemalloc peak grows with N", "op": "==", "threshold": true},
+        {"id": "F12.measured_vs_estimated", "metric": "measured and estimated fields separated", "op": "==", "threshold": true}
+      ]
+    },
+    "F13": {
+      "title": "negative tests and real source mutations",
+      "model": "mutate actual module source text, run original predicate",
+      "oracle": ["negative_control"],
+      "criteria": [
+        {"id": "F13.mutations_caught", "metric": "caught / total (12 required)", "op": "==", "threshold": 12},
+        {"id": "F13.negative_controls", "metric": "all negative inputs rejected state unchanged", "op": "==", "threshold": true}
+      ]
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-SPH-MIXED-RESOLUTION-1",
+  "classification": "RESEARCH_ONLY_REFERENCE_SELECTION",
+  "production_sph_stepping": "OFF",
+  "baseline_commit": "9d61d195e8a7b412695775e8ee46477ab08d8b63",
+  "actual_head_at_spec": "68edae4ad49508b4877595a1544a983bade03a01",
+  "note": "PRE-DECLARED versioned benchmark specification before candidate experiments. It preserves original corpus A-J and tolerances; new exploratory thresholds are marked proposed and must not be changed after observing results. Reporting: separate research_execution_status (did the corpus run), candidate_quality_status per candidate, candidate_acceptance, mixed_resolution_support and production_integration. No production SPH/Terra change, no UE, no clamps or hidden compensation.",
+  "units": "SI: m, kg, s, kg/m^3, Pa, J, W unless explicitly noted; double precision",
+  "shared_physical_contract": {
+    "kernel": "Poly6 3D W(r,H)=315/(64*pi*H^9)*(H^2-r^2)^3 for r<H, 0 otherwise; grad_i W=-945/(32*pi*H^9)*(H^2-r^2)^2*(x_i-x_j)",
+    "dimensionality": "3D (3-vectors; at least one genuinely 3D bulk/interface experiment)",
+    "support_convention": "H_i=2*r_i; fixed per-particle support H_i=2*dx_i in this gate; no density-dependent h(rho) or grad-h correction is introduced",
+    "mass_convention": "m_i=rho0*dx_i^3; radius r_i=dx_i",
+    "eos": {"rho0_kg_m3": 1000.0, "B_Pa": 2000.0, "gamma": 7.0, "law": "Tait P=B*((rho/rho0)^gamma-1)", "density_domain_kg_m3": [0.001, 1000000000.0]},
+    "barotropic_energy": "u(rho)=B/rho0*[((rho/rho0)^(gamma-1)-1)/(gamma-1)+rho0/rho-1], u(rho0)=0, du/drho=P/rho^2; mechanical barotropic energy only, NOT thermal enthalpy/latent heat",
+    "integrator": "symplectic velocity Verlet with real time steps in double precision; deterministic ordered pair loops; no RNG",
+    "force_sign": "positive pressure differences repel along grad_i W (grad_i W points from j to i and is negative in the direction of increasing distance? sign fixed by -grad U); repulsion test and FD gradient both checked",
+    "boundaries": "periodic minimum-image boxes declared where used; finite fixtures use explicit masks or free surfaces labelled; hydrostatic fixture uses smooth conservative penalty walls with declared limitations, NOT hard-wall/DBC/REST or UE water contact",
+    "stabilizers": "none; no extra artificial viscosity, delta-SPH, shifting, density diffusion, pressure smoothing or floors in this gate",
+    "clamps": "none; negative pressure is diagnostic; no rho/v/P clamps; no silent fallback",
+    "angular_momentum_origin_m": [0.0, 0.0, 0.0],
+    "performance_policy": "brute-force Python correctness reference only; report pair visits/work units/allocations/wall time separately for uniform/sparse/clustered; not production speed and no FPS claim"
+  },
+  "models": {
+    "R0_historical_common_h": {
+      "role": "control",
+      "density": "rho_i=m_i*W(0,H_i)+sum_{j!=i} m_j*W(r_ij,H_j) (source/target support H_j for neighbour term)",
+      "force": "F_i=-sum_{j!=i} m_i*m_j*((P_i+P_j)/(rho_i*rho_j))*grad_i W(r_ij,max(H_i,H_j))",
+      "energy_definition": "U=sum_i m_i*u(rho_i) using the R0 summation density; force is NOT assumed to be -grad U; nonconservative work measured",
+      "h_dependence": "H_i fixed per particle; common pair support max(H_i,H_j)",
+      "support_definition": "H_i=2*r_i; pair cutoff max(H_i,H_j)"
+    },
+    "R1_fixed_h_variational": {
+      "role": "control",
+      "density": "rho_i=m_i*W(0,H_i)+sum_{j!=i} m_j*W(r_ij,H_j)",
+      "force": "F_i=-sum_{j!=i} m_i*m_j*[(P_i/rho_i^2)*grad_i W(r_ij,H_j)+(P_j/rho_j^2)*grad_i W(r_ij,H_i)]",
+      "energy_definition": "U=sum_i m_i*u(rho_i); force is the exact variational derivative of U for fixed per-particle H_i",
+      "h_dependence": "H_i fixed per particle; two pair terms with source supports H_j/H_i; this is spatially heterogeneous fixed-h, NOT density-dependent h",
+      "support_definition": "H_i=2*r_i; terms active inside each particle's own support"
+    },
+    "C1_symmetric_pair_support_conservative": {
+      "role": "candidate_1",
+      "density": "rho_i=m_i*W(0,H_i)+sum_{j!=i} m_j*W(r_ij,H_ij), H_ij=max(H_i,H_j), H_i=2*r_i fixed",
+      "energy_definition": "U=sum_i m_i*u(rho_i), u'(rho)=P/rho^2",
+      "force_derivation": "Exact F_i=-dU/dx_i for the symmetric pair-support density estimator: F_i=-sum_{j!=i} m_i*m_j*[(P_i/rho_i^2)+(P_j/rho_j^2)]*grad_i W(r_ij,H_ij)",
+      "pair_symmetry": "pair force antisymmetric and central along r_ij; exact discrete energy gradient expected",
+      "support_definition": "H_i=2*r_i; symmetric pair kernel support H_ij=max(H_i,H_j); self term uses H_i",
+      "h_dependence": "fixed per-particle H_i; no dynamic h(rho); pair support symmetry is a consistency correction only, not a conservation proof by itself",
+      "justification": "symmetric-support / consistency-corrected summation density with derived conservative force; self-contained derivation from U=sum m_i u(rho_i); density normalization/pressure smoothing is not a conservation proof by itself; external WCSPH/smoothing/comparison literature (PySPH, DualSPHysics, SPlisHSPlasH registry entries) used only as study context, no external code copied"
+    },
+    "C2_uniform_patch_policy_fixed_h": {
+      "role": "candidate_2",
+      "density": "same as R1 inside a uniform-resolution interacting patch; if any interacting pair with |H_i-H_j|>1e-12*max(H_i,H_j) and distance < max(H_i,H_j), refuse before producing density/force",
+      "force": "same as R1 when uniform; no mixed-support force is produced",
+      "energy_definition": "same U as R1 on uniform-resolution patches; transition energy jump accounted explicitly, no invented compensation",
+      "support_definition": "H_i fixed per particle; explicit policy: same H within every interacting patch; noninteracting different-resolution patches allowed",
+      "h_dependence": "fixed H per patch; no mixed-support interaction; dynamic split/merge allowed only between uniform states with exact M/P/L accounting and observed pressure-energy jump",
+      "refusal": "MIXED_RESOLUTION_UNSUPPORTED explicit structured refusal, no partial publication; no forced merge when mixed-support overlap exists",
+      "justification": "permitted simple engineering variant: uniform local patches with explicit transition boundaries/refusal; does not disable mandatory physics and does not lose matter"
+    }
+  },
+  "benchmark_cases": {
+    "baseline_reproduction": {
+      "source_corpus": "Data/Reference/sph_pressure_energy_cases.json (A-J unchanged)",
+      "required_metrics": ["main baseline checks A/D/E/I pass/fail with original tolerances (full A-J prior evidence preserved)", "FD finest candidate/legacy", "closed expansion finest candidate/legacy", "dt error ratio and actual computed order p=log(e1/e2)/log(dt1/dt2) using actual dt values", "CFL ratios", "mixed interface density jump and pressure amplification"],
+      "note": "ratio 16 for dt factor 4 is NOT order 16; order must be reported from actual dt ratios. Previous ~4.6% Gaussian interface jump and current ~20.08% Poly6 jump are not directly comparable because kernel/fixture/resolution differ; both reported with provenance. CFL ratio is not an FPS gain."
+    },
+    "A_uniform_periodic_bulk": {
+      "fixtures": [
+        {"name": "fine", "n_side": 5, "dx_m": 0.02, "rho0": 1000.0, "mass": "rho0*dx^3", "radius_m": 0.02, "periodic_box_m": 0.1},
+        {"name": "coarse", "n_side": 5, "dx_m": 0.03, "rho0": 1000.0, "mass": "rho0*dx^3", "radius_m": 0.03, "periodic_box_m": 0.15}
+      ],
+      "metrics": ["density relative error vs rho0 (max/rms/p95)", "pressure error vs P(rho0)=0 divided by B (max/rms/p95)", "cross-resolution bulk density difference /rho0", "max net force magnitude"],
+      "reference": "physical rho0=1000 and P(rho0)=0; discrete Poly6 bulk offset measured and reported, not clamped",
+      "thresholds": {"existing_bulk_density_max_rel_error": 0.02, "proposed_bulk_pressure_max_over_B": 0.25, "proposed_cross_resolution_bulk_density_rel": 1e-9, "existing_uniform_net_force_N": 1e-12}
+    },
+    "B_mixed_interface": {
+      "ratios_linear": ["1:2", "1:4"],
+      "resolutions_m": {"1:2": {"fine": 0.02, "coarse": 0.04}, "1:4": {"fine": 0.01, "coarse": 0.04}},
+      "orientations": ["fine_left_coarse_right", "coarse_left_fine_right"],
+      "geometry": "5 x-layers per side, 5x5 lateral cells around y=z=0 at each side's spacing; central-line mask y=z=0 excludes lateral free surfaces; outermost x layer of each resolution lattice (finite-patch free surface) excluded from interface/bulk masks; interface mask = remaining central-line particles having at least one opposite-resolution particle within max(H_i,H_j); bulk mask = remaining central-line particles with no such opposite-resolution neighbour; independent periodic uniform bulk controls used for A",
+      "mass_radius": "m=rho0*dx^3, radius=dx, H=2dx",
+      "metrics": ["interface density relative error vs rho0 (max/rms/p95, absolute denominator rho0)", "interface pressure error vs 0 divided by B (max/rms/p95)", "bulk-mask errors separately where present", "net force/torque about origin", "candidate C2 explicit refusal status"],
+      "reference": "continuous physical rho0/P=0; discrete uniform baseline ~1% offset known; no free surface in masks",
+      "thresholds": {"proposed_interface_density_max_rel": 0.02, "proposed_interface_density_rms_rel": 0.01, "proposed_interface_density_p95_rel": 0.015, "proposed_interface_pressure_max_over_B": 0.25, "proposed_interface_pressure_rms_over_B": 0.15, "proposed_interface_pressure_p95_over_B": 0.2, "existing_net_force_torque": 1e-12}
+    },
+    "C_translation_rotation_ordering_invariance": {
+      "fixtures": {
+        "mixed_small": {"particles": [{"id": 1, "pos": [0.01, 0.02, 0.03], "r": 0.02, "m": 0.008}, {"id": 2, "pos": [0.045, 0.01, 0.02], "r": 0.02, "m": 0.008}, {"id": 3, "pos": [0.03, 0.04, 0.01], "r": 0.03, "m": 0.027}, {"id": 4, "pos": [0.02, 0.01, 0.06], "r": 0.03, "m": 0.027}]},
+        "uniform_small_for_policy": {"particles": [{"id": 1, "pos": [0.01, 0.02, 0.03], "r": 0.02, "m": 0.008}, {"id": 2, "pos": [0.045, 0.01, 0.02], "r": 0.02, "m": 0.008}, {"id": 3, "pos": [0.03, 0.04, 0.01], "r": 0.02, "m": 0.008}, {"id": 4, "pos": [0.02, 0.01, 0.06], "r": 0.02, "m": 0.008}]}
+      },
+      "transformations": {"translation_m": [1.3, -0.7, 2.1], "rotation": "Rodrigues rotation by 0.7 rad about axis (1,2,3)/sqrt(14)", "ordering": "reverse particle list order preserving ids"},
+      "metrics": ["max density difference/rho0", "max pressure difference/B", "max force component difference relative to force scale", "max energy difference relative to |U|+absolute floor"],
+      "thresholds": {"proposed_invariance_abs_rel": 1e-9},
+      "note": "C2 uses uniform_small fixture; mixed fixture would be structurally refused by policy"
+    },
+    "D_stationary_mixed_patch_spurious_accel": {
+      "fixture": "case B fixture ratio 1:2 both orientations, zero velocities",
+      "metrics": ["max/RMS spurious acceleration m/s^2 over interface mask and all central-line particles", "net force/torque about origin", "fixed physical time evolution duration_s=0.0002 dt_s=2e-5 steps=10: max speed, max displacement, density/pressure error change"],
+      "thresholds": {"proposed_spurious_accel_max_m_s2": 0.1, "proposed_evolution_max_speed_m_s": 0.001, "existing_net_force_torque": 1e-12},
+      "note": "uniform A controls are stationary zero-force sanity; mixed result must not be called UE water contact"
+    },
+    "E_energy_and_fd": {
+      "free_expansion": {"n_side": 3, "spacing_m": 0.014, "rest_dx_m": 0.015, "duration_s": 0.002, "dt_s": [0.0004, 0.0002, 0.0001], "velocities": "[0.01*sin(0.7*id+0.2), 0.01*cos(0.3*id), 0.005*sin(1.1*id)]"},
+      "compressed_uniform_patch": {"n_side": 3, "spacing_m": 0.013, "rest_dx_m": 0.015, "duration_s": 0.002, "dt_s": [0.0004, 0.0002, 0.0001], "velocities": "same deterministic formula as free_expansion"},
+      "fd_uniform": {"n_side": 3, "spacing_m": 0.014, "rest_dx_m": 0.015, "eps_m": [1e-5, 5e-6, 2.5e-6]},
+      "fd_mixed": {"separation_m": 0.02, "m1": 0.008, "r1": 0.02, "m2": 0.027, "r2": 0.03, "eps_m": [2e-6, 1e-6, 5e-7]},
+      "metrics": ["energy drift by dt, actual order p=log(|e1|/|e2|)/log(dt1/dt2)", "FD gradient relative error at each eps", "momentum/angular drift (origin 0,0,0)"],
+      "thresholds": {"existing_free_expansion_finest_error_J": 5e-6, "proposed_compressed_finest_error_J": 5e-5, "proposed_energy_order_min": 1.8, "existing_fd_finest_rel": 1e-6, "existing_momentum_angular_abs": 1e-12},
+      "note": "C2 mixed FD is explicitly refused/N/A due to policy; uniform FD/energy applies"
+    },
+    "F_split_merge_transition": {
+      "coarse_dx_m": 0.03, "fine_dx_m": 0.015, "rho0": 1000.0, "coarse_mass": 0.027, "fine_mass": 0.003375,
+      "center_m": [0.5, -0.3, 0.8], "velocity_m_s": [0.2, -0.1, 0.3],
+      "fine_offsets_m": "8 positions x0 + (+/-0.0075, +/-0.0075, +/-0.0075)",
+      "operations": ["coarse_single -> 8 fine cloud (split)", "8 fine cloud -> coarse single (merge)", "mixed-neighbour merge refusal check for uniform-patch policy"],
+      "metrics": ["exact mass/linear momentum/angular momentum about origin (1e-12 abs)", "U before/after, delta_U=U_after-U_before, compensation_J=0", "pressure before/after and pressure-energy jump Pa/J", "explicit refusal/no forced merge when mixed support"],
+      "thresholds": {"existing_conservation_abs": 1e-12, "proposed_energy_accounting_abs_J": 1e-12, "invented_compensation_allowed": false}
+    },
+    "G_gravity_penalty_wall_reduced": {
+      "fixture": "same reduced hydrostatic fixture as prior corpus F: n_side=3, dx=0.015, gravity=9.80665 m/s^2, penalty stiffness=2000 N/m, wall thickness=0.004 m, x/y walls min -0.015 max 0.06, z wall min -0.02, dt=0.0002 s, steps=400, damping=100 1/s with dissipation ledger",
+      "metrics": ["energy ledger relative residual K+U+Ug+Uwall+dissipation", "bottom/top pressure and density", "residual max speed", "mass error"],
+      "thresholds": {"existing_ledger_relative_residual_max": 0.01, "bottom_pressure_gt_top": true, "bottom_density_gt_top": true, "existing_residual_speed_max_m_s": 0.5, "mass_abs_kg": 1e-12},
+      "limitations": "REDUCED smooth penalty-wall fixture; not hard-wall/DBC/REST and not UE water contact validation"
+    },
+    "H_cfl_high_velocity_acceleration_dense_work_exhaustion": {
+      "local_support_pair": {"r1_m": 0.01, "r2_m": 0.03, "masses": "rho0*r^3", "separation_m": 0.025, "viscosity_m2_s": 1e-6, "existing_local_vs_maxH_ratio_max": 0.8},
+      "compressed_uniform": {"compressed_spacing_m": 0.014, "uniform_spacing_m": 0.015, "rest_dx_m": 0.015, "n_side": 5, "periodic": true, "viscosity_m2_s": 1e-6, "existing_compressed_limit_ratio_max": 0.7},
+      "dense_cluster": {"spacing_m": 0.013, "rest_dx_m": 0.015, "n_side": 5, "periodic": true, "viscosity_m2_s": 1e-6, "proposed_dense_limit_ratio_max": 0.7},
+      "high_velocity": {"single_particle": {"r_m": 0.015, "m": 0.008, "velocity_m_s": [10.0, 0.0, 0.0]}, "expected_mechanism": "advective", "expected_limit_formula": "0.4*H/|v|; H=0.03"},
+      "high_acceleration": {"single_particle": {"r_m": 0.015, "m": 0.008, "gravity_m_s2": [0.0, 0.0, -1000.0]}, "expected_mechanism": "acceleration", "expected_limit_formula": "sqrt(0.25*H/|a|)"},
+      "work_exhaustion_and_continuation": {"fixture": "uniform 3x3x3 compressed spacing 0.014 rest 0.015", "requested_dt_s": 0.004, "max_substeps": 100, "exhaust_budget_pair_work": 1000, "resume_budget_pair_work": 250000, "expected_refusal": "CFL_WORK_EXHAUSTED", "continuation_tolerance_abs": 1e-12, "semantics": "refusal returns last committed checkpoint + remaining time; caller input not mutated; resuming checkpoint with sufficient budget reproduces uninterrupted deterministic final state; no partial publication or duplicated/missing time"},
+      "thresholds": {"proposed_cfl_mechanism_match_formula_rel": 1e-9, "existing_remaining_s_max": 1e-12}
+    }
+  },
+  "performance_fixtures": {
+    "uniform": {"kind": "periodic 5x5x5 lattice", "dx_m": 0.015, "rest_dx_m": 0.015, "periodic_box_m": 0.075},
+    "sparse": {"kind": "3x3x3 finite lattice spacing 0.025 rest dx 0.015", "spacing_m": 0.025, "rest_dx_m": 0.015, "n_side": 3},
+    "clustered": {"kind": "periodic 5x5x5 lattice spacing 0.013 rest dx 0.015", "spacing_m": 0.013, "rest_dx_m": 0.015, "periodic_box_m": 0.065},
+    "metrics": ["pair_visits", "work_units", "allocations", "wall_ms"],
+    "note": "separate brute-force correctness measurements, not production speed/FPS; no timing threshold for acceptance"
+  },
+  "decision_policy": {
+    "candidate_quality_gate": "A candidate passes only if all relevant declared proposed/existing quality thresholds pass in its applicable corpus; C2 mixed-interface refusal counts as NOT_APPLICABLE_REFUSED_MIXED for mixed capability and cannot claim mixed support.",
+    "if_energy_passes_but_interface_fails": "mark MIXED_RESOLUTION_SUPPORT=MIXED_RESOLUTION_UNSUPPORTED and issue narrow safe uniform-patch policy with explicit boundaries/refusal/dynamic transition limits",
+    "if_uniform_scope_fails": "BLOCKED with minimal reproducer",
+    "if_candidate_passes": "recommend only that candidate for future separate C++ reference port with independent parity; no production integration",
+    "anti_loop": "after two failed attempts of one check stop that branch and preserve evidence",
+    "no_method_combining": "do not combine weak methods merely to obtain green report",
+    "production_integration": "NOT_STARTED_OFF"
+  },
+  "status_fields_required": ["research_execution_status", "candidate_quality_status", "candidate_acceptance", "mixed_resolution_support", "production_integration"]
+}

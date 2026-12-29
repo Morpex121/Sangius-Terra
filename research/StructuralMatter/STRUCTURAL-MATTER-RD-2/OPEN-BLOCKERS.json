@@ -1,0 +1,117 @@
+{
+  "schema": "structural-matter-rd-2.open-blockers.v1",
+  "base": {
+    "rd1_manifest_commit": "f9d4885e6f6010cd467822e34b68e040c920bd8d",
+    "rd1_content_sha": "58eee1ced2e8e60ff0644593f9c0469d9caffc50"
+  },
+  "blockers": [
+    {
+      "id": "SM2-B1",
+      "gate": "B",
+      "status": "FAIL",
+      "title": "Fracture objectivity goal (spread<=10%, mean within 10% of G_c) not achieved",
+      "gap": "PD bond-based calibrated traction R-series G_f=660.6/539.5/485.8 kJ/m2 (spread 31.1%, mean 562 vs 300 target); FEM crack-band damage h-series 461.0/496.2/524.2 (spread 12.8%, mean 494 vs 300). Dominant PD factors: delta/dx (nonlocal damage zone/horizon), crack branching/rough path, surface correction; dt and size effects ~1%. FEM: h-dependent crack-band regularization and under-resolved process zone.",
+      "evidence": "results/B_objective_fracture_criterion.json; results/B_pd_series.json; results/B_fem_damage_series.json; CONVERGENCE.md",
+      "next_step": "Horizon-free/state-based or cohesive/phase-field law with explicit internal length scale calibrated on both peak load and G_f; do not tune per test/mesh."
+    },
+    {
+      "id": "SM2-B2",
+      "gate": "B",
+      "status": "BLOCKED",
+      "title": "State-based PD fracture law not implemented",
+      "gap": "Only linear elastic state-based PD (stress field) implemented; no state-based damage/bond failure law, so it cannot be compared as a fracture solver yet.",
+      "evidence": "results/D1_kirsch_static.json; CONVERGENCE.md",
+      "next_step": "Implement ordinary state-based damage (or LPS + critical bond energy) in a separate gate."
+    },
+    {
+      "id": "SM2-B3",
+      "gate": "B",
+      "status": "PARTIAL",
+      "title": "Bending with notch task incomplete",
+      "gap": "FEM cantilever bend variant produced 0 damage in 4000 steps; PD three-point bend needs roller/support contact BC not implemented. Mixed-mode tension and orientation series were run instead.",
+      "evidence": "results/B_bending_task.json",
+      "next_step": "Add proper support/contact BC for 3-point bend and damage-enabled element/continuum tensile-compression asymmetry if needed."
+    },
+    {
+      "id": "SM2-B4",
+      "gate": "B",
+      "status": "OPEN",
+      "title": "FEM crack-band energy ledger drift_rel ~1e-3 (> PD ~1e-8)",
+      "gap": "Lumped mass + velocity-Verlet + history damage gives drift_rel ~1e-3 in Gate B FEM runs; not within 1e-5 target for strict closure.",
+      "evidence": "results/B_fem_damage_series.json; ENERGY-LEDGER.md",
+      "next_step": "Use smaller dt / consistent integration / exact damage-step work accounting; measure convergence of drift."
+    },
+    {
+      "id": "SM2-C1",
+      "gate": "C",
+      "status": "FAIL",
+      "title": "C3D10-SRI strict monotonic convergence criterion failed",
+      "gap": "SRI thin beam errors 3.59/2.17/3.99% and thick 0.91/2.69/3.25% (finest <=5% and near-incompressible 1.0% PASS, but not monotone across nx=2,4,8). Full C3D10 passes thin/thick monotone but locks at nu=0.4999 (24.4%). Stabilization c_stab=0.05*mu removes 7th zero mode; unstabilized SRI had 7 zero modes (measured). 1x1-through-thickness SRI too soft (38-49%).",
+      "evidence": "results/C3_beam_quadratic_sri.json; results/C2_beam_quadratic_full.json; SPEC V5",
+      "next_step": "Investigate stabilization magnitude/consistent B-bar/F-bar or mixed u-p formulation; retest monotonicity and near-incompressible without degrading compressible bending."
+    },
+    {
+      "id": "SM2-D1",
+      "gate": "D",
+      "status": "BLOCKED",
+      "title": "Dynamic ghost layer not implemented",
+      "gap": "Static ghost layer implemented and measured (no-hole sxx/Eeps=1.139, affine patch exact 1.0, Kirsch ratios 1.47/+0.13); time-dependent affine-extrapolated ghost dynamics with actuator work accounting not implemented.",
+      "evidence": "results/D1_kirsch_static.json; results/D3_ghost_dynamic.json",
+      "next_step": "Implement dynamic ghost extrapolation + actuator work ledger; compare to volume correction which already localizes fracture at hole."
+    },
+    {
+      "id": "SM2-D2",
+      "gate": "D",
+      "status": "OPEN",
+      "title": "Initial-velocity loading mode numerically unstable; orientation/size dynamic series limited",
+      "gap": "Alternate loading mode (free plate initial symmetric velocity with volume correction) gave broken=0 and huge negative energy drift_rel (invalid numerical run); dynamic size/orientation series beyond traction corrected primary not run. Static linear Kirchhoff ratios lower than infinite Kirsch 3/-1 due to ring averaging and finite W/2a=4.",
+      "evidence": "results/D2_cavity_fracture.json; CONVERGENCE.md",
+      "next_step": "Stabilize initial-velocity loading (smaller dt/ramp), repeat orientation/size dynamic checks."
+    },
+    {
+      "id": "SM2-E1",
+      "gate": "E",
+      "status": "BLOCKED",
+      "title": "Crack crossing FEM/PD interface not implemented",
+      "gap": "Hybrid prototype is 1D elastic FEM <-> 1D elastic PD chain; FEM side has no damage/failure and geometry is 1D, so crack crossing the interface cannot be simulated. Homogeneous loads, elastic wave transmission, unload/reload and ADAPT-G 50 cycles PASS.",
+      "evidence": "results/E1_hybrid_interface.json; results/E2_crack_through_interface.json; results/E3_adaptation.json",
+      "next_step": "2D hybrid with damage-enabled continuum FEM + PD damage interface and energy/mass double-count oracle."
+    },
+    {
+      "id": "SM2-F1",
+      "gate": "F",
+      "status": "BLOCKED",
+      "title": "AM/SPH canonical phase bridge not approved",
+      "gap": "Synthetic S_PHASE enthalpy reference PASS (latent 400 kJ conserved, 50 cycles error 0); canonical water/phase contract absent, PROPERTY_SOURCE_SPLIT (MakeWaterProfile vs CSV) open, AM/SPH stepping OFF.",
+      "evidence": "results/F1_heating_melting.json; results/F2_cycles_latent.json; results/F3_am_sph_integration.json",
+      "next_step": "Owner decision on canonical contract/property resolver before any AM/SPH integration."
+    },
+    {
+      "id": "SM2-G1",
+      "gate": "G",
+      "status": "NOT_RUN",
+      "title": "UE/UBT/Editor/Monolith/GPU/RHI",
+      "gap": "No lease/permission requested; GPU path only memory/arithmetic ESTIMATE_NOT_MEASURED (max_bonds ~5.03e6 at 1024 B/bond, 80% of 6 GB nominal).",
+      "evidence": "results/G_benchmarks.json; results/G_gpu_ue_rhi.json",
+      "next_step": "Separate lease gate for UE support-loss experiment; no RTX 3060 measurement claimed."
+    },
+    {
+      "id": "SM2-E2",
+      "gate": "F/E",
+      "status": "BLOCKED",
+      "title": "WMS/ARS/SAR structural providers beyond scope",
+      "gap": "WMS current scope TT5 Copper only; ARS render-only default OFF (not in master source); SAR observe-only actuator NONE, schema match false; SPH production stepping OFF and mixed-resolution/CFL/REST blockers open.",
+      "evidence": "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/DEPENDENCY-MAP.json; CONTRACT-DELTA.md",
+      "next_step": "Owner-approved contract delta gate; no foreign contracts edited."
+    },
+    {
+      "id": "SM2-R1",
+      "gate": "all",
+      "status": "REVIEW_PENDING",
+      "title": "Independent read-only review not performed",
+      "gap": "RD-2 package is self-review; independent review of exact final SHA required; RD-1 independent acceptance also not performed.",
+      "evidence": "REPORT.md; CODEX-HANDOFF.md",
+      "next_step": "Assign independent reviewer for exact SHA recorded in manifest/handoff."
+    }
+  ]
+}

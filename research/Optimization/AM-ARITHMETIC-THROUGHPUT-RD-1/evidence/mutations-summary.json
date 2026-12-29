@@ -1,0 +1,108 @@
+{
+  "mutations": {
+    "overflow_silent_wrap": {
+      "detected": true,
+      "detail": "wrapped != Python bigint exact"
+    },
+    "dropped_rescale": {
+      "detected": true,
+      "detail": {
+        "clean_end": 536494,
+        "oracle": 536494,
+        "mutated_end": 12345000
+      }
+    },
+    "lost_remainder": {
+      "detected": true,
+      "detail": {
+        "fp32_naive": 1.95367431640625,
+        "fp32_residual": 1.9999999999177334,
+        "exact": 2.0
+      }
+    },
+    "optimized_away_benchmark": {
+      "detected": true,
+      "detail": {
+        "guarded": {
+          "guarded_checksum": 14926018514899896562,
+          "guarded_elapsed_ns": 40313700.0
+        },
+        "mutated_dce": {
+          "dce": true,
+          "checksum": 0,
+          "elapsed_ns": 100
+        },
+        "guard_rule": "checksum must be nonzero and elapsed must not collapse; DCE probe checksum=0 elapsed=0 -> caught"
+      }
+    },
+    "wrong_unit_cm_m": {
+      "detected": true,
+      "detail": {
+        "correct_m": 4.905,
+        "mutated_m": 490.5
+      }
+    },
+    "wrong_fma_rounding": {
+      "detected": true,
+      "detail": {
+        "round_nearest_end": 536494,
+        "truncated_end": 535975,
+        "fma_result": 0.000488340855,
+        "split_result": 0.00048828125,
+        "fma_diff": 5.96046448e-08
+      }
+    },
+    "gravity_wrong_sign": {
+      "detected": true,
+      "detail": {
+        "correct": -5,
+        "mutated": 5
+      }
+    },
+    "gravity_missing_distance_power": {
+      "detected": true,
+      "detail": {
+        "correct": -5,
+        "mutated": -0.5,
+        "r": 10,
+        "mu": 500
+      }
+    },
+    "gravity_lost_small_contribution": {
+      "detected": true,
+      "detail": {
+        "big": 1000000000000,
+        "small": 1000,
+        "fp32_naive": 999999995904,
+        "fp64": 1000000001000,
+        "kahan": 1000000001000
+      }
+    },
+    "gravity_r2_overflow": {
+      "detected": true,
+      "detail": {
+        "qx": 409600000,
+        "exact_r2_q24": 167772160000000000,
+        "wrapped_i32": 0,
+        "overflow": 1
+      }
+    },
+    "gravity_broken_pair_symmetry": {
+      "detected": true,
+      "detail": {
+        "clean_pair_sum": 0,
+        "broken_pair_sum": 6.674299999999999e+21
+      }
+    }
+  },
+  "clean_path": {
+    "integer_exact_ok": true,
+    "fixed_round_nearest_ok": true,
+    "residual_ok": true,
+    "gravity_clean_sign_ok": true,
+    "clean_pair_symmetry_ok": true
+  },
+  "all_detected": true,
+  "required_mutations_detected": 11,
+  "required_mutations_total": 11
+}

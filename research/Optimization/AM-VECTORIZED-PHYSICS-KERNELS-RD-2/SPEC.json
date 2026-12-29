@@ -1,0 +1,53 @@
+{
+  "package": "AM-VECTORIZED-PHYSICS-KERNELS-RD-2",
+  "schema_version": "avpkrd2.spec.v1",
+  "status": "SPEC_FROZEN_PRE_IMPLEMENTATION",
+  "baseline_commit": "c00b302de2224acecd61588c2a16800b48f67149",
+  "original_game_base": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-VectorizedPhysics",
+  "branch": "terralab/am-vectorized-physics-kernels-rd-2",
+  "production_code_changed": false,
+  "ue_ubt_gpu_monolith_run": false,
+  "gpu_status": "NOT_RUN",
+  "pins": {
+    "rd1_handoff": "c00b302de2224acecd61588c2a16800b48f67149",
+    "rd1_manifest_commit": "797b3ca26e049db64d3ca08ddb2578ebbc70a1f1",
+    "rd1_content": "45785f315d48b1ad6e4d92d42a21dde5123f807a",
+    "rd1_spec_freeze": "501db42b480ed4dea483046dd055874ef0b1bbc0",
+    "rd1_base": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+    "unified_matter_core": "b9582e2bd83840fd21ba852cd843882cf9cf3415",
+    "water_rd1": "1d30178d4d621edb0cf54ff137e4eed317d905ba",
+    "am_adaptive_precision": "9fcdf7ca79c18d6fd2c2a53ea40949c949285d05"
+  },
+  "rd1_repro_targets": {
+    "fp64_chain5_ns": 6.03, "fp32_chain5_ns": 6.03, "fixed_q1000_chain5_ns": 13.0,
+    "fp16_emulated_chain5_ns": 25.3, "one_vs_16_decimal_ratio": 1.0,
+    "int128_suspicious_ns": 1.47, "fastmath_suspicious_speedup": 965,
+    "avx2_vs_forced_scalar_range": [32, 41],
+    "rd1_thermal_fp32_weak_drift_K": -0.1269, "rd1_rune_fp32_weak_err_K": 0.0015625,
+    "rd1_local_frame_err_m": 0.00048, "rd1_strict_local_budget_m": 0.0001
+  },
+  "budgets_strict_rd1_kept": {
+    "temperature_abs_K": 1e-3, "phase_fraction_abs": 1e-4, "phase_transition_step_exact": true,
+    "enthalpy_cycle_abs_J_per_kg": 1e-2, "latent_abs_J": 1e-3, "mass_abs_kg": 1e-6,
+    "mass_rel": 1e-12, "rune_cast_T_abs_K": 1e-4, "rune_cost_rel": 1e-6,
+    "gravity_accel_rel": 1e-5, "gravity_local_position_abs_m": 1e-4,
+    "gravity_fall_time_abs_s": 1e-4, "gravity_orbit_phase_abs_rad": 1e-3,
+    "gravity_pericenter_rel": 1e-4, "gravity_tidal_rel": 1e-4,
+    "gravity_energy_drift_rel": 1e-5, "gravity_momentum_abs": 1e-9,
+    "gravity_angular_abs": 1e-9, "gravity_com_abs_m": 1e-6,
+    "structural_rel": 1e-6, "speedup_min": 1.10
+  },
+  "candidate_game_budgets_proposed_not_ratified": {
+    "temperature_abs_K": 0.05, "phase_fraction_abs": 0.01, "enthalpy_abs_J_per_kg": 1.0,
+    "rune_cast_T_abs_K": 1e-2, "gravity_accel_rel": 1e-4,
+    "gravity_local_position_abs_m": 2e-3, "gravity_orbit_phase_abs_rad": 5e-3,
+    "gravity_pericenter_rel": 1e-3, "gravity_tidal_rel": 1e-3,
+    "gravity_energy_drift_rel": 1e-3, "structural_rel": 1e-4
+  },
+  "representations": ["FP64_REF", "FP32", "FP16_emulated", "BF16_emulated", "INT32_fixed", "INT64_fixed", "Q1000", "Q100", "Q10", "Q32_32", "MIXED_FP32_FP64RES", "LOCAL_FRAME_FP32_FP64ORIGIN"],
+  "tail_cases": [0, 1, 7, 8, 9],
+  "mutations": ["overflow_wrap", "underflow", "cancellation", "lost_remainder", "wrong_unit", "incorrect_rsqrt", "wrong_fma_sign", "missing_pair", "double_pair", "bad_rebase", "omitted_packing_cost", "optimized_away_benchmark"],
+  "verdicts": ["PASS_SCOPED", "PASS_SPEED", "FAIL_SPEED", "FAIL_ACCURACY", "BLOCKED", "NOT_RUN", "REVIEW_PENDING"],
+  "change_log": [{"v": 1, "note": "initial frozen SPEC before implementation/experiments"}]
+}

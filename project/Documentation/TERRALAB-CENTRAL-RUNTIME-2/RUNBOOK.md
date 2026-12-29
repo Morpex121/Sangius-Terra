@@ -1,0 +1,1 @@
+Use PowerShell 7 from Game-CentralIntegration. Check git status and active processes, use tools/ue/snapshot.ps1 before builds. Use only a new test directory C:/Temp/TLRuntime2-* for native probes. Exact 47 tests in tools/central/tests.txt via tools/central/check.ps1 and pinned catalog. Never overwrite saves. Rollback by retaining 3cd59ad4 and not enabling any experimental path.

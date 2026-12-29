@@ -1,0 +1,30 @@
+{
+  "schema": "physical-crafting-rd1.port-matrix.v1",
+  "native_status": "NATIVE_SOURCE_CANDIDATE_UNVERIFIED",
+  "build": "NOT_RUN",
+  "test_execution_cpp": "NOT_RUN",
+  "mappings": [
+    {"python": "craftexp/geometry.py: clip_convex/remove_material/volume/mass_properties", "cpp": "not ported (no C++ geometry kernel; reuse UE SliceGeometry/SliceRouter in integration)", "test": "E01_GEOMETRY", "status": "CPU_PASS_PYTHON_ONLY", "unported": ["convex clip port", "cylinder/voxel oracles"]},
+    {"python": "craftexp/plasticity.py: return_mapping/pure_shear_oracle", "cpp": "not ported as algorithm class (no J2 header present)", "test": "E02_PLASTICITY", "status": "NOT_PORTED", "unported": ["J2 return mapping", "objectivity tests"]},
+    {"python": "craftexp/thermal.py: ThermalMaterial/lumped/conduction/heat_phase_cycle", "cpp": "CraftMaterialStateView.h: FThermalSegmentModel enthalpy/state_from_enthalpy", "test": "E03_THERMAL, CraftRD1.EnthalpySegments (proposed, NOT_RUN)", "status": "SOURCE_ONLY_UNVERIFIED", "unported": ["lumped cooling", "CN conduction", "cycle ledger"]},
+    {"python": "craftexp/casting.py", "cpp": "none", "test": "E04_CASTING", "status": "NOT_PORTED", "unported": ["fill ledger", "solidification enthalpy"]},
+    {"python": "craftexp/mixing.py", "cpp": "CraftMaterialStateView.h: ValidateComposition/MixEnthalpy (minimal)", "test": "E05_MIXING", "status": "PARTIAL_SOURCE_ONLY", "unported": ["stream mix", "mole fractions", "segregated share"]},
+    {"python": "craftexp/joining.py", "cpp": "CraftInterfaceProposal.h: springs/cohesive/rigid assembly/impulse missing", "test": "E06_JOINING, CraftRD1.Interface*, RigidAssembly (proposed)", "status": "PARTIAL_SOURCE_ONLY", "unported": ["equal-opposite impulse", "energy ledger", "disassembly"]},
+    {"python": "craftexp/wear.py", "cpp": "none", "test": "E07_TOOL_WEAR", "status": "NOT_PORTED", "unported": ["Archard wear", "resource guards"]},
+    {"python": "craftexp/composite.py", "cpp": "CraftPropertyQuery.h: box own inertia, assembly query, yield estimate, beam stiffness", "test": "E08_COMPOSITE, CraftRD1.NumericTests (not present)", "status": "SOURCE_ONLY_UNVERIFIED", "unported": ["numerical oracle", "functional property query glue"]},
+    {"python": "craftexp/graph.py", "cpp": "CraftProcessGraph.h: topological order/cycle, adapter parity execution", "test": "E09_PROCESS_GRAPH, CraftRD1.ProcessGraph (proposed)", "status": "SOURCE_ONLY_UNVERIFIED", "unported": ["mix operation", "resource producer", "full trace hash"]},
+    {"python": "craftexp/transaction.py", "cpp": "CraftOperationTransaction.h: snapshot/validate/reserve/commit/rollback/idempotent/stale/overflow", "test": "E10_TRANSACTIONS, CraftRD1.OperationTransaction (proposed)", "status": "SOURCE_ONLY_UNVERIFIED", "unported": ["split/transform/join ops", "save/load JSON hash"]},
+    {"python": "craftexp/adaptive.py", "cpp": "CraftBudgetProposal.h: coarsen closure proposal, coarse gate fail-closed", "test": "E11_ADAPTIVE", "status": "PARTIAL_SOURCE_ONLY", "unported": ["fine cell refine", "LOD hysteresis controller"]},
+    {"python": "craftexp/perf.py", "cpp": "none", "test": "E12_PERFORMANCE", "status": "PYTHON_ONLY", "unported": ["C++/GPU benchmark NOT_MEASURED"]},
+    {"python": "craftexp/slice_e2e.py", "cpp": "none (requires UE runtime for real slice path; offline Python slice only)", "test": "E13_SLICE", "status": "PYTHON_ONLY", "unported": ["full offline slice in C++"]},
+    {"python": "tests/run_mutations.py", "cpp": "none", "test": "E14_MUTATIONS", "status": "PYTHON_ONLY_13_OF_13_KILLED", "unported": ["C++ mutation controls"]}
+  ],
+  "proposed_ue_tests_not_registered": [
+    "Game.CraftRD1.EnthalpySegments",
+    "Game.CraftRD1.InterfaceSpringsCohesive",
+    "Game.CraftRD1.RigidAssembly",
+    "Game.CraftRD1.OperationTransaction",
+    "Game.CraftRD1.ProcessGraph"
+  ],
+  "notes": "No Build.cs edit, no UHT/USTRUCT additions; headers are plain C++ inside namespace CraftRD1 and were never compiled."
+}

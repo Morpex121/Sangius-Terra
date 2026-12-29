@@ -1,0 +1,51 @@
+cmd: C:\Python314\python.exe -B tests/test_package.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\research\Optimization\AM-VECTORIZED-PHYSICS-KERNELS-RD-2
+exit: 1
+seconds: 0.4
+---
+test_required_docs_and_csvs_exist (__main__.TestDeliverables.test_required_docs_and_csvs_exist) ... ok
+test_accuracy_oracles (__main__.TestGateABMicro.test_accuracy_oracles) ... ok
+test_avx_vs_scalar_ops_and_layouts (__main__.TestGateABMicro.test_avx_vs_scalar_ops_and_layouts) ... ok
+test_kernel_tests_and_sanitizer (__main__.TestGateABMicro.test_kernel_tests_and_sanitizer) ... ok
+test_metadata_and_no_dce (__main__.TestGateABMicro.test_metadata_and_no_dce) ... ok
+test_reproduction_and_anomaly_resolution (__main__.TestGateABMicro.test_reproduction_and_anomaly_resolution) ... ok
+test_rune_oracle_thresholds (__main__.TestGateDLoads.test_rune_oracle_thresholds) ... ok
+test_sph_known_red_and_kernels (__main__.TestGateDLoads.test_sph_known_red_and_kernels) ... ok
+test_structural_reference_blocked_and_fixed_explanation (__main__.TestGateDLoads.test_structural_reference_blocked_and_fixed_explanation) ... ok
+test_thermal_rd1_reproduction_and_candidate (__main__.TestGateDLoads.test_thermal_rd1_reproduction_and_candidate) ... ok
+test_accuracy_matrix_gravity_has_both_classes (__main__.TestGateEGravity.test_accuracy_matrix_gravity_has_both_classes) ... ok
+test_bh_proposed_and_avx (__main__.TestGateEGravity.test_bh_proposed_and_avx) ... ok
+test_local_frame_rebase_and_coupling (__main__.TestGateEGravity.test_local_frame_rebase_and_coupling) ... ok
+test_model_error_separated_and_converges (__main__.TestGateEGravity.test_model_error_separated_and_converges) ... ok
+test_rd1_verdict_reproduction (__main__.TestGateEGravity.test_rd1_verdict_reproduction) ... ok
+test_rsqrt_reproduction_and_guard (__main__.TestGateEGravity.test_rsqrt_reproduction_and_guard) ... ok
+test_avx_and_threads_and_stages (__main__.TestGateFE2E.test_avx_and_threads_and_stages) ... ok
+test_conditional_budget_and_gpu_scope (__main__.TestGateFE2E.test_conditional_budget_and_gpu_scope) ... ok
+test_repeats_determinism_and_sizes (__main__.TestGateFE2E.test_repeats_determinism_and_sizes) ... ok
+test_all_12_detected_in_3_runs (__main__.TestGateGMutations.test_all_12_detected_in_3_runs) ... ok
+test_independent_mutation_checks (__main__.TestGateGMutations.test_independent_mutation_checks) ... ok
+test_real_git_objects_and_rd1_manifest (__main__.TestIsolationPins.test_real_git_objects_and_rd1_manifest) ... ok
+test_spec_hashes_and_freeze_commit (__main__.TestIsolationPins.test_spec_hashes_and_freeze_commit) ... fatal: not a git repository (or any of the parent directories): .git
+ERROR
+
+======================================================================
+ERROR: test_spec_hashes_and_freeze_commit (__main__.TestIsolationPins.test_spec_hashes_and_freeze_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\research\Optimization\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\tests\test_package.py", line 36, in test_spec_hashes_and_freeze_commit
+    out = subprocess.check_output(["git", "-C", str(WORKTREE), "log", "--format=%H", "--", rel], text=True).splitlines()
+          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "C:\Python314\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['git', '-C', 'C:\\Users\\Hasee\\Desktop\\projekt', 'log', '--format=%H', '--', 'CLOUD-LAB-MIRROR\\research\\Optimization\\AM-VECTORIZED-PHYSICS-KERNELS-RD-2\\SPEC.md']' returned non-zero exit status 128.
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.071s
+
+FAILED (errors=1)

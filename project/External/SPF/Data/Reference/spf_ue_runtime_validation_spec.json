@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-UE-RUNTIME-VALIDATION-1",
+  "revision": "R1",
+  "classification": "ISOLATED_UE_TEST_ONLY_VALIDATION_HARNESS_NO_PRODUCTION",
+  "created_before_implementation": true,
+  "change_log": [],
+  "authorization_input": {
+    "path": "C:/Users/Hasee/AppData/Local/Temp/opencode/uploads/d75cbfad-5e1d-45b8-8dad-7eda3367197a/SPF-UE-RUNTIME-VALIDATION-1-R1.txt",
+    "sha256": "0925a7bc9f034d24fe5c6ca5524ddae2da5a27f2f75a356a9aa4a85ee030ae48",
+    "note": "Owner sent R1 file as task; R0 ratification and R1 harness are separate verdicts. This file does not allocate the heavy UE build/render slot."
+  },
+  "baseline": {
+    "spf_pin_required": "4ccfd92a27baabb7b06f8727b4ebc393cb555c4f",
+    "spf_parent": "24e374c61c820c9981347816f2cad64aa5a8f73e",
+    "spf_required_ancestor": "1ab0891f5d283de2558ee5433e92333a82b0bde7",
+    "r0_ratification_commit": "5128b6dae5fc4d0a18c5dc225128e23d07cbd25c",
+    "r0_status": "R0_SCOPE_RATIFIED_LOCAL",
+    "spf_sar_2_1_pin": "433341086bc3736dafd903958c085bda9c60a774",
+    "spf_sar_2_1_tag": "spf-sar-contract-v2.1",
+    "NEW_SPF_PIN": null,
+    "baseline_python_tests": 181,
+    "game_readonly_observed_head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+    "game_readonly_dirty_observed": true,
+    "game_policy": "read-only; dirty checkout not used as source; no writes/commits/checkout/reset/stash/clean/hardlinks in Game"
+  },
+  "slot_policy": {
+    "heavy_ue_work_requires_separate_explicit_owner_slot_for": "SPF-UE-Lab",
+    "heavy_actions": ["UE editor/Development build", "UBT/MSBuild UE compilation", "shader compilation", "PIE/Standalone D3D12 run", "heavy performance/stability benchmark"],
+    "absence_of_foreign_processes_is_not_permission": true,
+    "initial_status_without_slot": "BLOCKED_OWNER_SLOT",
+    "allowed_before_slot": ["light preflight/hash/process/GPU/disk checks", "predeclared spec", "isolated host source/config/script preparation (no UBT/build/shader/editor/PIE)", "read-only decision packet", "base model regression tests not requiring UE"],
+    "allowed_write_scope": ["SPF repo own files", "isolated disposable host directory C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab (own source/config/binaries/intermediate/saved/DDC/logs only if slot later allocated)"],
+    "forbidden_writes": ["C:/Users/Hasee/Desktop/projekt/Game", "SAR/ARS/WGS/WMS repos", "foreign worktrees", "global configs/toolchains"],
+    "cleanup_policy": "only own temp/host outputs; never delete foreign files/processes"
+  },
+  "environment_preflight_observed": {
+    "ue_install": "C:/Program Files/Epic Games/UE_5.8",
+    "ue_build_version": {"MajorVersion": 5, "MinorVersion": 8, "PatchVersion": 4, "Changelist": 58902052, "BranchName": "++UE5+Release-5.8"},
+    "gpu_observed": [{"name": "NVIDIA GeForce RTX 3060 Laptop GPU", "driver": "32.0.16.2147", "reported_adapter_ram_bytes": 4293918720}, {"name": "Intel(R) UHD Graphics", "driver": "27.20.100.9365", "reported_adapter_ram_bytes": 1073741824}],
+    "disk_free_bytes_observed": 55855058944,
+    "foreign_processes_observed_at_preflight": [],
+    "note": "AdapterRAM WMI is 4GiB-class; actual 6GB VRAM must be verified at slot run. No UE build/editor/PIE/D3D12 executed without slot."
+  },
+  "host_plan": {
+    "isolated_host_dir": "C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab",
+    "source_template_in_spf": "Unreal/SPF-UE-Lab/",
+    "materializer": "Tools/prepare_spf_ue_lab.py",
+    "host_project_file": "SPF-UE-Lab.uproject",
+    "host_module": "SPFUELab",
+    "target": "SPFUELabEditor Win64 Development Editor build (only after slot allocation)",
+    "required_build_provenance": "Exact-byte staged canonical SPF Core files with SHA-256 manifest; no formula duplication; default SPF build unaffected/offline; optional backend only with pinned cache from commit 4ccfd92 and R0 scope; no optional dependency in default host unless explicitly configured."
+  },
+  "native_adapter_contract": {
+    "authority": "SPF owns material state/geometry/physical proposal; Chaos owns contacts/rigid dynamics/render/sleep-wake; single publication point; no double integration/mass-energy source.",
+    "core_source_staging": ["Core/include/spf/MatterSeparation.h", "Core/src/MatterSeparation.cpp"],
+    "libraries": "Host test module compiles staged exact-byte canonical SPF core with same UE toolchain/CRT; no Python/JSON-driver/mock substitution for C++ core.",
+    "identity_readback": "Record loaded module path, staged source manifest hashes, adapter version/provenance string and runtime call identity; wrong identity/failed library load must be typed refusal/test negative control.",
+    "optional_backend": "MatterSeparationBackend.h/C++ optional OFF-default target from 4ccfd92/R0 only with verified pinned cache; closed valid oriented general triangle meshes within adoption budgets; homogeneous constant-state rigid material flat plane no kerf; heterogeneous non-convex physical REFUSED_HETEROGENEOUS_VOLUME_TRANSFER_UNPROVEN; geometry adapter + SPF boundary independent physical validation; NOT_RUN/BLOCKED_OWNER_SLOT without slot.",
+    "si_to_ue_conventions": {
+      "length": "m -> cm (x100) at UE API boundary; geometry core remains SI meters",
+      "mass": "kg -> kg (UE GetMass/SetMassOverrideInKg in kg); inertia tensor SI kg*m^2 -> UE kg*cm^2 (x1e4) where API accepts tensor units; must verify against local UE headers at slot run",
+      "velocity": "m/s -> cm/s (x100)",
+      "angular_velocity": "rad/s unchanged orientation; verify UE axis/convention at slot run",
+      "force": "N -> kg*cm/s^2 (x100)",
+      "acceleration": "m/s^2 -> cm/s^2 (x100)",
+      "axes_handedness": "SPF_WORLD right-handed Z-up meters vs UE X-forward/Y-right/Z-up cm left-handed: declared mapping X_ue=X_spf*100, Y_ue=-Y_spf*100, Z_ue=Z_spf*100; must verify actual API at slot run; nonuniform scale/unsupported transforms typed refusal",
+      "com_frame": "SPF local/world COM in SI meters relative to declared origin; transform to UE local/world cm with explicit origin/frame conversion and readback; inertia tensor about COM; parallel-axis only with declared origin",
+      "unsupported": ["nonuniform scale -> typed refusal", "shear/non-rigid transform -> typed refusal", "NaN/Inf -> typed refusal", "unsupported mass/inertia representation -> typed scope/refusal, never hidden fit"]
+    },
+    "snapshot_identity": "Immutable snapshot with epoch/revision/IDs; stale snapshot/repeated transaction/idempotent replay/changed payload conflict typed; failed cut leaves parent/ledger/visible/collision unchanged; no duplicate fragments; parent removed only after successful publish; geometry-only result never marked physical transfer.",
+    "worker_queue": "Test-only bounded worker queue allowed; ownership/cancellation/stale-result/teardown rules; no UObject access off game thread unless documented safe; explicit budget overflow refusal; no production scheduler/actuator."
+  },
+  "core_lab_plan": {
+    "map": "L_SPF_RuntimeLab or equivalent isolated test map",
+    "interactive_controls": ["body selection", "cut plane visualization", "execute cut command", "reset", "display real result/refusal status", "display M/P/L/E/COM and operation time", "debug HUD acceptable"],
+    "fixtures": ["simple convex cube", "16-sided prism", "64-sided prism", "multi-material convex regions", "analytic cube x=1/3", "tetrahedron", "oblique cut", "sequential cuts", "moving/spinning parent", "world translation/rotation", "thin/tangent/outside cut", "invalid mesh", "repeated transaction", "stale snapshot", "reset during job"],
+    "corpus_reuse": "Use pinned 176 convex corpus where practical; compare UE adapter output to native C++/Python independent oracle, never label standalone parity as UE parity.",
+    "publication": "Visible fragments + real collision bodies (after slot); validate no intersection/voids in declared conditions, cap shape/orientation, collision cooking, mass/COM/inertia readback vs independent oracle; record Chaos limitations honestly without fitting.",
+    "conservation": "Isolated no-external-force scene pre/post split M/P/L/K/internal/charge and per-material with correct origin; free-motion momentum preservation/no artificial kick; separate gravity/floor/collision/rotation scenarios account external impulses/work/dissipation; NaN/Inf/tunneling/penetration/phantom/duplicate checks; failed cut unchanged; replay no duplicate; geometry-only vs material transfer distinct.",
+    "optional_backend_fixtures": ["L-shaped/concave homogeneous body", "cavity/multiple components only verified scope", "82-case corpus basis", "component/cap/topology", "homogeneous constant-state transfer", "REFUSED_HETEROGENEOUS_VOLUME_TRANSFER_UNPROVEN", "no kerf/chips/heat/plastic/surface-energy debit/compensation/fake forces"]
+  },
+  "secondary_stands_policy": {
+    "thermal": "Execute only if native callable SPF thermal core/adapter path exists in host; existing staged thermal bridge may be reused in separate test host only after slot; record heating/phase/latent/ACTIVE<->REST as PASS/PARTIAL/NOT_RUN/FAIL with scope; no Python-only claims.",
+    "sph": "Isolated uniform SPH diagnostic stepping only if verified native callable path exists; check dt/CFL, pressure symmetry, neighbor oracle, density/energy drift, NaN, overhead; production SPH stepping remains OFF; known-red preserved; if only Python/reference -> NOT_RUN capability gap; do not port full models in this gate.",
+    "uniform_patch": "Test dynamic approach/support radius increase, typed refusal on mixed-support overlap, atomic unchanged physical snapshot only if verified world transition exists; otherwise NOT_RUN; no invisible walls/artificial drag/forced merge/hidden energy correction; MIXED_RESOLUTION_UNSUPPORTED/CANDIDATE_ACCEPTANCE unchanged.",
+    "hot_fragment_in_water": "NOT_RUN unless verified coupling exists; do not invent coupling law/conservation evidence."
+  },
+  "validation_protocol": {
+    "tolerances": "Inherit predeclared convex core/reference tolerances unchanged; new tolerances only with physical justification before results; exact topology/IDs; no post-result tuning.",
+    "fixtures": "Pinned core corpus subset/full where practical, analytic cube x=1/3, tetra, 16/64 prism, multiregion, oblique, sequential, moving/spinning, translated/rotated, thin/tangent/outside, invalid, repeated, stale, reset-in-job; record manifests/hashes.",
+    "negative_controls": ["material label swap", "unit conversion error", "wrong COM/inertia injection", "duplicate replay", "stale snapshot", "collision build refusal", "missing backend", "wrong identity/loaded library", "nonfinite output"],
+    "negative_control_rule": "Controls only in harness/injection; do not break production/physics; each control must be detected as failure by tests; successful run alone is not invariant proof.",
+    "benchmark": {
+      "warmup": 5, "repetitions": 30,
+      "metrics": "median/p95/p99/max + raw samples; separate cold first cut/cook; stages: UE host idle/render baseline, convex core-only, adapter+SIconversion, geometry publication, collision cooking, full end-to-end cut, optional backend separately; worker time/game-thread critical path/queue wait/render/physics timing/frame CPU/GPU; UE Insights/trace/stat/CSV per installed version; actual logs.",
+      "memory": "Process WS/commit; GPU telemetry available; peak/transient/steady; compare identical metrics; background load recorded; if resource conflict defer measurement and record BLOCKED, never cherry-pick runs.",
+      "frametime": "Enough frames for intervals before/during/after; dropped/hitch frames; 60 FPS 16.67ms is analysis reference not automatic acceptance budget; separate correctness from performance readiness; do not hide hitch.",
+      "bounded_load": "1/10/100 independent bodies and 1/10/100 operations within predeclared caps; bounded allocation/queue; 10-15 min repeated cut/reset/teardown when slot available; memory plateau/trend no lost/duplicate state/dangling callbacks; no fixed speedup requirement; no FPS/speedup claim without comparable baseline/protocol.",
+      "UE_SPEEDUP": "NOT_MEASURED until comparable UE baseline/protocol; GPU usage does not imply GPU execution SPF."
+    },
+    "sanitizers": "Prior ASan/UBSan-trap PASS in 4ccfd92 covers listed core TUs/Manifold sources/adapter/driver/tests, not UE; attempt new adapter/harness targets only when buildable/slot exists; list instrumented targets and NOT_RUN reasons; never extrapolate prior coverage to UE."
+  },
+  "status_matrix_required": ["SPF_NATIVE_REGRESSION", "UE_BUILD", "UE_CORE_PARITY", "UE_MATERIAL_INVARIANTS", "UE_CHAOS_HANDOFF", "UE_COLLISION", "UE_REAL_RHI_RUN", "UE_INTERACTIVE_DEMO", "UE_THERMAL", "UE_SPH_DIAGNOSTIC", "UE_UNIFORM_PATCH", "UE_OPTIONAL_BACKEND", "UE_PERFORMANCE_MEASURED", "UE_STABILITY", "UE_PACKAGE", "SANITIZERS", "ISOLATION"],
+  "verdict_rules": {
+    "UE_CORE_RUNTIME_VERIFIED_SCOPED": "Only if UE_BUILD, core identity/parity, material invariants, Chaos handoff, collision, real D3D12 run, interactive demo evidence, core negative controls, performance measurement, stability and isolation all actually executed and PASS; secondary modules may remain NOT_RUN without invalidating scoped core, but cannot be considered accepted. Any missing mandatory core item -> PARTIAL/BLOCKED; physical invariant violation -> FAIL/BLOCKED. Owner ratification PENDING; performance readiness/package readiness separate.",
+    "no_fake_pass": "Source-only/harness prep is NOT UE build/run PASS. Without owner slot: UE build/runtime/demo/collision/performance/stability/package statuses MUST be BLOCKED_OWNER_SLOT/NOT_RUN. Do not claim UE_CORE_RUNTIME_VERIFIED_SCOPED.",
+    "preserved": {"PRODUCTION_INTEGRATION": "NOT_STARTED_OFF", "PRODUCTION_SPH_STEPPING": "OFF", "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED", "PHYSICAL_CUTTING_LAW": "NOT_MODELED", "UE_SPEEDUP": "NOT_MEASURED", "SAR_SCHEMA_MATCH": false, "SAR_migration": "PARTIAL", "runtime_integration": false, "ACTUATOR_GRANT": "NONE_IN_THIS_GATE", "automatic_actuator": false, "GENERAL_MESH_BACKEND": "EXPERIMENTAL"}
+  },
+  "deliverables": {
+    "r0_ratification_commit": "5128b6dae5fc4d0a18c5dc225128e23d07cbd25c",
+    "r1_report": "SPF-UE-RUNTIME-VALIDATION-1.md",
+    "r1_evidence": "Evidence/spf-ue-runtime-validation-1.json",
+    "decision_packet_json": "Evidence/spf-sar-owner-decision-packet.json",
+    "decision_packet_md": "SPF-SAR-OWNER-DECISION-PACKET-1.md",
+    "host_template": "Unreal/SPF-UE-Lab/",
+    "host_materializer": "Tools/prepare_spf_ue_lab.py",
+    "hashed_manifest": "Evidence/spf-ue-runtime-validation-manifest.json",
+    "owner_slot_script": "Tools/build_spf_ue_lab.ps1 (guarded, not run without slot)"
+  }
+}

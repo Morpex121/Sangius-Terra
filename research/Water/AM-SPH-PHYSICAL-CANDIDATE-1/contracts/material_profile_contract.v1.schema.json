@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sangius.local/contracts/water-profile-contract.v1.schema.json",
+  "title": "WaterProfileContract v1",
+  "type": "object",
+  "required": ["contract_version", "profile_version", "values", "fingerprint_sha256", "provenance"],
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {"const": "water-profile-contract.v1"},
+    "profile_version": {"enum": ["water.catalog_v1", "water.legacy_make_v1"]},
+    "values": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["density_kg_m3", "cp_solid_JkgK", "cp_liquid_JkgK", "cp_gas_JkgK", "kth_WmK",
+                   "t_melt_K", "t_boil_K", "latent_fusion_Jkg", "latent_vaporization_Jkg"],
+      "properties": {
+        "density_kg_m3": {"type": "number", "exclusiveMinimum": 0},
+        "cp_solid_JkgK": {"type": "number", "exclusiveMinimum": 0},
+        "cp_liquid_JkgK": {"type": "number", "exclusiveMinimum": 0},
+        "cp_gas_JkgK": {"type": "number", "exclusiveMinimum": 0},
+        "kth_WmK": {"type": "number", "exclusiveMinimum": 0},
+        "t_melt_K": {"type": "number", "exclusiveMinimum": 0},
+        "t_boil_K": {"type": "number", "exclusiveMinimum": 0},
+        "latent_fusion_Jkg": {"type": "number", "minimum": 0},
+        "latent_vaporization_Jkg": {"type": "number", "minimum": 0}
+      }
+    },
+    "fingerprint_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "row_id"],
+      "properties": {
+        "kind": {"enum": ["SPF_MATERIAL_CATALOG", "HARDCODED_LEGACY_FALLBACK"]},
+        "row_id": {"const": "Water"},
+        "commit": {"type": ["string", "null"]},
+        "logical_record": {"type": ["integer", "null"]},
+        "normalized_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

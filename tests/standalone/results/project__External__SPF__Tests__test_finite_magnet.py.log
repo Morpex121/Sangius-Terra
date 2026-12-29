@@ -1,0 +1,40 @@
+cmd: C:\Python314\python.exe -B test_finite_magnet.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests
+exit: 1
+seconds: 12.0
+---
+FFF..
+======================================================================
+FAIL: test_allowlisted_cli_mcp_suite_additive (__main__.FiniteMagnetTests.test_allowlisted_cli_mcp_suite_additive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_finite_magnet.py", line 179, in test_allowlisted_cli_mcp_suite_additive
+    self.assertTrue(res["passed"], res)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'status': 'OK', 'suite': 'em_finite_magnet_reference', 'checks': [{'name': 'SPF-EM-FINITE-MAGNET-REFERENCE-1 bounded uniform cylinder/cuboid field + fixed-M pair energy/force/torque (VERIFIED_SCOPED)', 'passed': False, 'status': 'FAIL', 'FINITE_MAGNET_FIELD_REFERENCE': 'FAIL', 'FINITE_MAGNET_FIELD_NATIVE_PARITY': 'VERIFIED_SCOPED', 'FINITE_MAGNET_PAIR_FORCE_TORQUE_ENERGY': 'VERIFIED_SCOPED', 'INDUCED_RESPONSE': 'NOT_MODELED_SEPARATE_GATE_B', 'checks': {'A_1_analytic_axial_cylinder_field_exterior_interior': True, 'A_2_cuboid_axial_analytic_and_extended_domain': True, 'A_3_symmetry_rotation_translation_sign_reversal_superposition': True, 'A_4_far_field_convergence_to_dipole_m_MV': True, 'A_5_independent_quadrature_and_order_refinement': True, 'A_6_near_boundary_adversarial_refusal_no_smoothing_jump_limits': True, 'A_7_pair_energy_force_torque_reciprocity_action_reaction_torque_balance': True, 'A_8_pair_finite_difference_energy_force_and_torque_frame_tests': True, 'A_9_pair_near_contact_overlap_cut_state_transfer_refusals': True, 'A_10_invalid_domain_rotation_dimension_units_negative_controls': True, 'A_14_technology_scout_magpylib_optional_NOT_RUN_or_results': True, 'A_15_capability_matrix_field_force_separate_limits_preserved_statuses': True, 'A_16_scope_isolation_baseline_read_only': False, 'A_11_native_parity_controls_release_debug_scope': True, 'A_12_sanitizer_scope_honest_no_false_claim': True, 'A_11b_seeded_40_valid_boundary_plus_12_typed_invalid_parity': True, 'A_13_python_benchmark_stages_raw': True}, 'parity': {'case_count': 52, 'valid_cases': 40, 'refusal_cases': 12, 'numeric_checks': 628, 'mismatch_count': 0, 'max_error_to_tolerance_ratio': 1.2402200478721749e-05}, 'capability_matrix': {'finite_uniform_prescribed_magnet_field_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'finite_magnet_pair_energy_force_torque_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'near_boundary_interior_validated_domain': 'REFUSED_NEAR_BOUNDARY_BAND; interior away boundary verified', 'arbitrary_shape_FEM_nonuniform_domain_vector_magnetization': 'NOT_IMPLEMENTED', 'induced_material_response_demagnetization_hysteresis': 'SEPARATE_GATE_B', 'magnet_cutting_state_transfer': 'REFUSED_UNSUPPORTED', 'far_field_switch_conservative_error_bound': 'NOT_PROVEN_NOT_IMPLEMENTED', 'magpylib_pinned_oracle': 'NOT_RUN_NOT_INSTALLED', 'production_integration': 'NOT_STARTED_OFF'}, 'preserved_statuses': {'PRODUCTION_INTEGRATION': 'NOT_STARTED_OFF', 'PRODUCTION_SPH_STEPPING': 'OFF', 'MIXED_RESOLUTION_SUPPORT': 'MIXED_RESOLUTION_UNSUPPORTED', 'PHYSICAL_CUTTING_LAW': 'NOT_MODELED', 'UE_SPEEDUP': 'NOT_MEASURED', 'ACTUATOR_GRANT': 'NONE_IN_THIS_GATE', 'automatic_actuator': False, 'SAR_SCHEMA_MATCH': False, 'SAR_migration': 'PARTIAL', 'runtime_integration': False, 'GENERAL_MESH_BACKEND': 'EXPERIMENTAL'}}], 'passed': False}
+
+======================================================================
+FAIL: test_evidence_acceptance_benchmark_native_and_preserved_statuses (__main__.FiniteMagnetTests.test_evidence_acceptance_benchmark_native_and_preserved_statuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_finite_magnet.py", line 123, in test_evidence_acceptance_benchmark_native_and_preserved_statuses
+    self.assertEqual(anc.returncode, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 128 != 0
+
+======================================================================
+FAIL: test_live_suite_parity_and_capability (__main__.FiniteMagnetTests.test_live_suite_parity_and_capability)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_finite_magnet.py", line 92, in test_live_suite_parity_and_capability
+    self.assertEqual(live["status"], "VERIFIED", [k for k, v in live["checks"].items() if not v])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAIL' != 'VERIFIED'
+- FAIL
++ VERIFIED
+ : ['A_16_scope_isolation_baseline_read_only']
+
+----------------------------------------------------------------------
+Ran 5 tests in 11.837s
+
+FAILED (failures=3)

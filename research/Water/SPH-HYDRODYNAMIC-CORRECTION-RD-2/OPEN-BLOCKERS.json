@@ -1,0 +1,115 @@
+{
+  "schema": "awc.rd2.open-blockers.v1",
+  "package": "SPH-HYDRODYNAMIC-CORRECTION-RD-2",
+  "base_sha": "1d30178d4d621edb0cf54ff137e4eed317d905ba",
+  "branch": "terralab/sph-hydrodynamic-correction-rd-2",
+  "note": "Independent gates are not blocked by unrelated open contracts. Production SPH stepping remains OFF; this is an offline candidate only. RD-1 evidence is untouched.",
+  "blockers": [
+    {
+      "id": "DAMBREAK-L1-CONVERGENCE",
+      "status": "PARTIAL",
+      "class": "discretization/free-surface",
+      "summary": "Candidate dam-break L1 improves monotonically 81.1%->22.3%->16.6% (dx=4/2/1 cm) and material-front error is 9.6/7.4/5.6% (PASS), but frozen finest L1<=10% is NOT met (16.6%) and holdout L1 23.7% >15%. dx=0.5cm was NOT_RUN (estimated 85-90 s/run Python prototype).",
+      "evidence": "CONVERGENCE.csv; evidence/exp2.json#D; SPEC-CHANGES.md rows 5,6,10",
+      "next": "higher resolution dx=0.5cm or free-surface/MLS density correction; do not relax threshold"
+    },
+    {
+      "id": "WALL-IMPACT-BOUNDARY",
+      "status": "FAIL",
+      "class": "boundary model",
+      "summary": "Wave reflection W: SPH vs SWE L1=1.006, wall depth 0.0067m vs SWE 0.0597m, reflection not observed; 6004 wall-safety clamp corrections at impacts. Long run L also records 18744 safety corrections (mass/leak still PASS on frozen criteria but L marked PARTIAL). Ghost hydrostatic extrapolation is insufficient at high-speed wall impact; safety clamp replaces pressure non-physically.",
+      "evidence": "evidence/exp2.json#W,#L; evidence/run-exp2-WOCLE.log; SPEC-CHANGES.md row 12",
+      "next": "proper fixed boundary-particle pressure/density wall layers or solid-wall contact with momentum/work ledger; re-test wave reflection and long run"
+    },
+    {
+      "id": "HYDROSTATIC-HOLDOUT-N8",
+      "status": "PARTIAL",
+      "class": "hydrostatic accuracy shallow layer",
+      "summary": "H primary N=12 PASS (interior rel L1 4.81%, slope err 1.93%, vmax 0.237 cm/s) and N=16 PASS (3.44%, 1.88%), but holdout N=8 FAIL (rel L1 8.09% >5%, only 4 interior layers). Per-layer max error remains ~20% at shallow layers due EOS stiffness amplifying ~0.05% density noise; time-averaged relative L1 is the frozen metric.",
+      "evidence": "evidence/exp2.json#H; SPEC-CHANGES.md row 7",
+      "next": "longer averaging/density diffusion or MLS density correction; keep max per-layer error visible"
+    },
+    {
+      "id": "OLD-BATH-UNRELAXED",
+      "status": "PARTIAL",
+      "class": "initial condition",
+      "summary": "On RD-1 old uniform zero-pressure 3x3x3 fixture candidate defaults give vmax 57.9 cm/s and 102004 wall-safety events (worse than RD-1 baseline 11.45 cm/s) because the block free-falls onto the floor. Hydrostatic-spacing initialization is required (H N=12/16 pass). No clamp/damping hidden; old baseline FAIL reproduced exactly.",
+      "evidence": "evidence/exp2.json#H.old_bath_candidate; evidence/rd1-repro/gate-b-scenarios.json#B2",
+      "next": "production wake path must initialize/spawn grains hydrostatically relaxed, not zero-pressure uniform"
+    },
+    {
+      "id": "FIRST-MOMENT-CONSISTENCY",
+      "status": "PARTIAL",
+      "class": "kernel gradient consistency",
+      "summary": "Cubic kernel integral=1 and lattice density bias 2.75e-5; zeroth moment OK; first-moment gradient matrix error 3.47% > frozen 1e-2 diagnostic criterion (cubic gradient FD 1.2e-10). Needs MLS/Shepard gradient correction or different kernel/support.",
+      "evidence": "DIAGNOSTIC-MATRIX.csv; evidence/diagnostics.json#kernel",
+      "next": "evaluate MLS/Shepard gradient correction with regularization near free surface"
+    },
+    {
+      "id": "FULL-FLOATING-BUOYANCY",
+      "status": "NOT_RUN",
+      "class": "dynamic buoyancy",
+      "summary": "C3 static Archimedes pressure integral exact (rel err 0) and C1/C2/C4 contact impulse/work/torque closure exact; full rigid floating body in a corrected-SPH tank was not executed (needs body-excluded hydrostatic packing and boundary-robust coupling). No scripted fluid push substituted.",
+      "evidence": "evidence/exp2.json#C",
+      "next": "separate scoped test with body-excluded hydrostatic packing + contact ledger"
+    },
+    {
+      "id": "PRODUCTION-MODEL-CHANGE-NEEDS-OWNER",
+      "status": "BLOCKED",
+      "class": "owner decision",
+      "summary": "Candidate changes kernel (Poly6->cubic), EOS B (2000->45000 Pa from weak-compressibility criterion), force form (R0->standard variational), viscosity (lump->Monaghan alpha=0.05), CFL (Hmax once->local substep with h=dx), boundary (clamp->ghost), plus hydrostatic initializer. Production FCore still has R0/B=2000/lump/global CFL; production stepping remains OFF; integration requires owner decision and UE slot.",
+      "evidence": "SPH-CURRENT-STATE.md; evidence/diagnostics.json; evidence/exp2.json",
+      "owner_decision": true
+    },
+    {
+      "id": "SPF-AM-UNIFIED-MATTER-CORE-ISOLATION",
+      "status": "BLOCKED",
+      "class": "foreign contract",
+      "summary": "Locked worktree Game-UnifiedMatterCore (terralab/spf-am-unified-matter-core-1) was not touched; current FCore contract used as-is; all new adapters marked PROPOSED_ADAPTER.",
+      "evidence": "evidence/rd1-repro exists in base package; no foreign writes"
+    },
+    {
+      "id": "PROPERTY_SOURCE_SPLIT",
+      "status": "BLOCKED",
+      "class": "thermal property authority",
+      "summary": "Catalog Water line 3400 used (350016/2350080/2217/4217); MakeWaterProfile drift remains open from RD-1/preflight; no new thermal constants asserted here.",
+      "evidence": "Game/docs/SPH-ADAPTIVE-WORLD-WATER-RD-1/SPH-CURRENT-STATE.md; not modified",
+      "owner_decision": true
+    },
+    {
+      "id": "WGS-WATER-SHAPE-UNRATIFIED",
+      "status": "BLOCKED",
+      "class": "WGS contract",
+      "summary": "Water shape still unratified from RD-1; not changed in RD-2.",
+      "evidence": "Game/docs/SPH-ADAPTIVE-WORLD-WATER-RD-1/ADAPTIVE-WATER-CONTRACT-CANDIDATE.md"
+    },
+    {
+      "id": "WMS-WATER-NATIVE-PERSISTENCE",
+      "status": "NOT_RUN",
+      "class": "WMS persistence",
+      "summary": "WMS copper-only scope unchanged; prototype mock is not native WMS persistence; no WMS files/fragment IDs changed.",
+      "evidence": "RD-1 evidence/f-persistence.json; not modified"
+    },
+    {
+      "id": "SMS-ICE-LOAD",
+      "status": "BLOCKED",
+      "class": "SMS structural contract",
+      "summary": "Ice structural load contract not ratified; RD-2 does not change phase model; no SMS PASS claimed.",
+      "evidence": "RD-1 evidence/gate-e-scenarios.json#E7"
+    },
+    {
+      "id": "UE-GPU-RHI-NOT-RUN",
+      "status": "NOT_RUN",
+      "class": "runtime scope",
+      "summary": "CPU-only offline Python prototype; no UE/UBT/GameEditor automation, RHI/D3D12/GPU/Monolith/lease; no FPS claim. Candidate Python prototype is slower than RD-1 baseline at N=64/216/512 (see BENCHMARKS.csv); production C++ neighbor grid/cost is unmeasured.",
+      "evidence": "BENCHMARKS.csv; evidence/benchmarks-raw.json"
+    },
+    {
+      "id": "INDEPENDENT-REVIEW",
+      "status": "REVIEW_PENDING",
+      "class": "review",
+      "summary": "Local PASS_SCOPED/PARTIAL are not owner acceptance or independent review; independent audit of exact final SHA is pending.",
+      "evidence": "manifest.json; CODEX-HANDOFF.md"
+    }
+  ]
+}

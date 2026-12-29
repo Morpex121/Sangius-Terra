@@ -1,0 +1,132 @@
+{
+  "schema": "matter-interaction-native-1.port-matrix.v1",
+  "verdict": "NATIVE_SOURCE_CANDIDATE_UNVERIFIED",
+  "baseline_sha": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "rd_source_sha": "becf3ed7768305ee001b4a19493574fd937ed30e",
+  "rd_review": ["1c234eb5 ACCEPT_WITH_NOTES", "18f305ca ACCEPT_WITH_NOTES (no HIGH/MEDIUM; LOW traceability addressed)"],
+  "status_vocabulary": ["PASS_STATIC", "NOT_RUN", "DEFER_BLOCKED", "ADAPT_EXISTING", "ADD_LOCAL", "NOT_APPLICABLE"],
+  "global_flags": {
+    "BUILD": "NOT_RUN",
+    "TEST_EXECUTION": "NOT_RUN",
+    "RUNTIME": "NOT_RUN",
+    "GPU_RHI": "NOT_RUN",
+    "PRODUCTION_ACCEPTANCE": false,
+    "INDEPENDENT_REVIEW_PENDING": true
+  },
+  "rd_to_cpp": [
+    {"item": "conservative heat exchange CV graph (E1/E6/E9/E7)", "decision": "ADD_LOCAL", "rationale": "new dormant pure-math kernel under Materials/Matter; existing ThermalPropagationSubsystem/Chaos contact ownership untouched", "files": ["MatterThermalCore.h/.cpp", "MatterOrderCore.h/.cpp", "MatterActiveCoarseCore.h/.cpp"], "status": "PASS_STATIC"},
+    {"item": "existing material/enthalpy owner FMaterialProfile + UMaterialStateComponent", "decision": "ADAPT_EXISTING", "rationale": "read-only provider conversion + dormant commit adapter calling ApplyHeatEnergy; no second T/Phase owner", "files": ["MatterAdapters.h/.cpp"], "status": "PASS_STATIC"},
+    {"item": "ThermalConductionScale=20000 calibrated game scale", "decision": "ADAPT_EXISTING", "rationale": "explicit calibration field in adapter; production default unchanged; SI alternative test-only default in local adapter", "files": ["MatterAdapters.h/.cpp"], "status": "PASS_STATIC"},
+    {"item": "enthalpy phase cycle solid/liquid/vapor (E3)", "decision": "ADD_LOCAL", "rationale": "explicit table fixture parameters; production water profile NOT activated", "files": ["MatterThermalCore.h/.cpp"], "status": "PASS_STATIC"},
+    {"item": "gas species / control volumes / reactions / abstract cascade (E2/E4/E5)", "decision": "ADD_LOCAL", "rationale": "local DTO + fixture tables only; no central schema/index edited; fire cascade marked GAMEPLAY_ABSTRACT", "files": ["MatterGasCore.h/.cpp", "MatterReactionCore.h/.cpp"], "status": "PASS_STATIC"},
+    {"item": "rune fields -> flux/source, medium-dependent", "decision": "ADAPT_EXISTING", "rationale": "read-only snapshot from FFieldState/FEnvironmentState; single generic resolve path, no per-rune branches; FieldResolution coverage enums mapped; no production call site", "files": ["MatterAdapters.h/.cpp"], "status": "PASS_STATIC"},
+    {"item": "WMS water/gas snapshot DTO", "decision": "ADD_LOCAL", "rationale": "non-persistable DTO preserving legacy save; WMS contract not ratified", "files": ["MatterAdapters.h/.cpp"], "status": "PASS_STATIC"},
+    {"item": "ARS visual snapshot / SAR budget mapping", "decision": "ADD_LOCAL", "rationale": "read-only/advisory proposals only, no actuator, no ARS/SAR/SAR schema match claim", "files": ["MatterAdapters.h/.cpp"], "status": "PASS_STATIC"},
+    {"item": "SPF SpatialThermal bounded CV graph", "decision": "DEFER_BLOCKED", "rationale": "SPF is separate repo/worktree reference; no runtime link authorized; native local core mirrors invariants only", "status": "DEFER_BLOCKED"},
+    {"item": "SPH stepping / SPF-AM numerical core / SMS structural solver", "decision": "DEFER_BLOCKED", "rationale": "owned by other tasks; production SPH stepping remains OFF; SMS only receives a proposal DTO", "status": "DEFER_BLOCKED"},
+    {"item": "inter-system event queue / generation coordinator", "decision": "DEFER_BLOCKED", "rationale": "sixth integration task owns queue; only a local bounded coupling mailbox with local generation/idempotency is implemented", "status": "DEFER_BLOCKED"},
+    {"item": "external TPT/SS14/Robust code", "decision": "NOT_APPLICABLE", "rationale": "algorithmic principles only per RD LICENSE_MATRIX; no external source copied", "status": "NOT_APPLICABLE"},
+    {"item": "production Build.cs/uproject/Config/Content edits", "decision": "NOT_APPLICABLE", "rationale": "forbidden source-only scope; no shared file needed because new .cpp live under existing module source tree", "status": "NOT_APPLICABLE"}
+  ],
+  "experiments": {
+    "E1": {
+      "rd_scenario": "1D insulated CN slab vs analytic cosine, N=64/128/256/1024, 400 steps, t=10000 s",
+      "criterion": "rel_l2 N=256 <=1e-4; convergence order 64->256 >=1.8; drift <=1e-10; finite",
+      "cpp_functions": ["MatterNative::MatterNativeConduction1DCN", "MatterNative::MatterNativeAnalyticCosine"],
+      "test": "Game.Materials.Matter.ThermalConductionCosine",
+      "test_file": "Game/Source/Game/Materials/Matter/MatterNativeCoreTests.cpp",
+      "implementation_status": "PASS_STATIC",
+      "execution_status": "NOT_RUN"
+    },
+    "E2": {
+      "rd_scenario": "8 (main) + 4/16 (sweep) isothermal gas CV chain N2/O2, t=1200 s, open fixed reservoir ledger, rejections",
+      "criterion": "species closure <=1e-10; main N=8 spread <=1e-9; nonnegative; boundary ledger <=1e-10; negative/stale/duplicate/nonfinite rejected with unchanged hash",
+      "cpp_functions": ["FMatterGasChain::Configure", "FMatterGasChain::StepChain", "FMatterGasChain::Inject", "FMatterGasChain::ZoneAverageEqualize"],
+      "test": "Game.Materials.Matter.GasExchangeConservation",
+      "test_file": "Game/Source/Game/Materials/Matter/MatterNativeCoreTests.cpp",
+      "implementation_status": "PASS_STATIC",
+      "execution_status": "NOT_RUN"
+    },
+    "E3": {
+      "rd_scenario": "1 kg water fixture 3000 +1200 J / 3000 -1200 J with fusion/vaporization plateaus",
+      "criterion": "plateau T within 1e-9 K; latent ratios within 1e-9; cycle T/H/phase within 1e-9; no phase skip; no-latent mutation fails",
+      "cpp_functions": ["MatterNative::MatterNativeStateFromEnthalpy", "FMatterPhaseCV::AddHeat", "MatterNative::MatterNativeLatentMoved"],
+      "test": "Game.Materials.Matter.PhaseCycleLatentHeat",
+      "test_file": "Game/Source/Game/Materials/Matter/MatterNativeCoreTests.cpp",
+      "implementation_status": "PASS_STATIC",
+      "execution_status": "NOT_RUN"
+    },
+    "E4": {
+      "rd_scenario": "CH4+2O2->CO2+2H2O, initial CH4=1,O2=1.5,max extent 0.2 per event, Q=802300 J/mol, CL-03 masses",
+      "criterion": "elements/mass/heat <=1e-12; limiting extent 0.75; post-exhaust/duplicate/stale zero; negative rejected; element/double-heat mutations detected",
+      "cpp_functions": ["MatterNative::MatterNativeMakeMethaneChemistryData", "FMatterReactionReactor::ApplyMethane", "FMatterReactionReactor::AddHeatDirect"],
+      "test": "Game.Materials.Matter.ReactionElementConservation",
+      "test_file": "Game/Source/Game/Materials/Matter/MatterNativeCoreTests.cpp",
+      "implementation_status": "PASS_STATIC",
+      "execution_status": "NOT_RUN"
+    },
+    "E5": {
+      "rd_scenario": "12 gas cells, V=0.001 m3, G=10 W/K, dt=0.02 s, 20000 steps, GAMEPLAY_ABSTRACT ignition 600 K, rate cap 5/s",
+      "criterion": "closed thermal+chemical energy/elements/mass <=1e-10; cell 11 fuel consumed >=0.5; O2=0 and 300 K controls no burn; double heat mutation detected",
+      "cpp_functions": ["MatterNative::MatterNativeMakeMethaneCascade", "FMatterFireCascade::Step", "FMatterFireCascade::Run"],
+      "test": "Game.Materials.Matter.FireCascadeAbstract",
+      "test_file": "Game/Source/Game/Materials/Matter/MatterNativeCoreTests.cpp",
+      "implementation_status": "PASS_STATIC",
+      "execution_status": "NOT_RUN",
+      "model_class": "GAMEPLAY_ABSTRACT"
+    },
+    "E6": {
+      "rd_scenario": "32-node chain hot nodes 15/16, fraction 0.1, 20 steps, forward/reverse/seeds 1..5",
+      "criterion": "archived CVG order diff <=1e-12 K; naive in-place diff >=1e-3 K; replay hash identical",
+      "cpp_functions": ["FMatterArchivedChain::Run", "FMatterNaiveInplaceChain::Run", "MatterNative::MatterNativeBuildFixtureOrders"],
+      "test": "Game.Materials.Matter.UpdateOrderPermutation",
+      "test_file": "Game/Source/Game/Materials/Matter/MatterNativeCoreTests.cpp",
+      "implementation_status": "PASS_STATIC",
+      "execution_status": "NOT_RUN"
+    },
+    "E7": {
+      "rd_scenario": "64x64 grid, 8x8 chunks, center 4x4 +100 K, coeff 0.1, 10 steps; budgeted continuation contract",
+      "criterion": "full vs active max diff <=1e-12 K; work reduction >=5x; active chunk fraction <=0.25; drop boundary mutation fails; p50 timing criterion remains NOT_MEASURED (no UE run)",
+      "cpp_functions": ["FMatterDiffusionGrid::RunFull", "FMatterDiffusionGrid::RunActive", "FMatterDiffusionGrid::StepActiveBudgeted"],
+      "test": "Game.Materials.Matter.ActiveChunksExact",
+      "test_file": "Game/Source/Game/Materials/Matter/MatterNativeCoreTests.cpp",
+      "implementation_status": "PASS_STATIC",
+      "execution_status": "NOT_RUN",
+      "non_claim": "active p50 <=0.5x full p50 (RD Python timing) is NOT measured in C++"
+    },
+    "E8": {
+      "rd_scenario": "fine chains 64/256/1024, V=0.01 m3, mass 10 kg, cp 1000, N2/O2, T=300+50 sin(pi(i+0.5)/N), coarsen factor 2 and refine",
+      "criterion": "mass/enthalpy/species closure <=1e-12; volume <=1e-15; homogeneous roundtrip <=1e-12; drop-remainder mutation fails; gradient loss reported",
+      "cpp_functions": ["MatterNative::MatterNativeCoarsen", "MatterNative::MatterNativeRefine", "MatterNative::MatterNativeClosureRel", "MatterNative::MatterNativeRefinedGradientLoss"],
+      "test": "Game.Materials.Matter.CoarseTransferClosure",
+      "test_file": "Game/Source/Game/Materials/Matter/MatterNativeCoreTests.cpp",
+      "implementation_status": "PASS_STATIC",
+      "execution_status": "NOT_RUN"
+    },
+    "E9": {
+      "rd_scenario": "negative mass, duplicate event, stale generation, closed boundary, open boundary ledger, nonfinite inputs; unchanged state hash on rejections",
+      "criterion": "all cases true; rejection hash unchanged; open boundary ledger <=1e-10",
+      "cpp_functions": ["FMatterGasChain::Inject", "FMatterReactionReactor::AddHeatDirect", "FMatterThermalGraph::Step", "FMatterThermalGraph::AddFieldSource"],
+      "test": "Game.Materials.Matter.GuardsRejectUnchanged",
+      "test_file": "Game/Source/Game/Materials/Matter/MatterNativeCoreTests.cpp",
+      "implementation_status": "PASS_STATIC",
+      "execution_status": "NOT_RUN"
+    }
+  },
+  "mutants": {
+    "double_apply_heat": {"path": "FMatterFireCascade::Step with Mutant=DoubleHeat", "predicate": "energy_rel > 1e-10", "test": "Game.Materials.Matter.MutantControls", "status": "PASS_STATIC_NOT_RUN"},
+    "negative_mass_accept": {"path": "FMatterGasChain::Inject with Mutant=NegativeMassAccept", "predicate": "nonnegative predicate false and hash changed", "test": "Game.Materials.Matter.MutantControls", "status": "PASS_STATIC_NOT_RUN"},
+    "stale_event_apply": {"path": "FMatterReactionReactor::AddHeatDirect with Mutant=StaleEventApply", "predicate": "state hash unchanged predicate false", "test": "Game.Materials.Matter.MutantControls", "status": "PASS_STATIC_NOT_RUN"},
+    "phase_without_latent": {"path": "FMatterEnthalpyMaterial Lf=Lv=0 cycle", "predicate": "plateau/latent predicate fails", "test": "Game.Materials.Matter.MutantControls", "status": "PASS_STATIC_NOT_RUN"},
+    "reaction_without_elements": {"path": "FMatterReactionReactor with Mutant=ReactionWithoutElements", "predicate": "element residual > 1e-12", "test": "Game.Materials.Matter.MutantControls", "status": "PASS_STATIC_NOT_RUN"},
+    "coarse_drop_remainder": {"path": "MatterNativeCoarsen(..., bDropRemainder=true) odd 65", "predicate": "mass rel > 1e-12", "test": "Game.Materials.Matter.MutantControls", "status": "PASS_STATIC_NOT_RUN"},
+    "order_inplace": {"path": "FMatterNaiveInplaceChain forward vs reverse", "predicate": "order diff >= 1e-3 K", "test": "Game.Materials.Matter.MutantControls", "status": "PASS_STATIC_NOT_RUN"},
+    "active_drop_boundary": {"path": "FMatterDiffusionGrid::RunActive(..., bDropBoundaryMutation=true)", "predicate": "full vs active diff > 1e-12 K", "test": "Game.Materials.Matter.MutantControls", "status": "PASS_STATIC_NOT_RUN"}
+  },
+  "additional_tests": [
+    {"test": "Game.Materials.Matter.ThermalGraphConservation", "scope": "closed/open graph ledger, dt substep stability, field source event guards"},
+    {"test": "Game.Materials.Matter.AdapterContracts", "scope": "material provider/water block, field source medium dependence, SI vs calibrated conductance, SMS proposal, owner API commit adapter, WMS/ARS DTO, SAR/mailbox proposals"},
+    {"test": "Game.Materials.Matter.CouplingMailbox", "scope": "local bounded coupling request/response ordering/generation/idempotency"},
+    {"test": "Game.Materials.Matter.FrozenSpecFixture", "scope": "FIXTURES.json frozen provenance check"}
+  ]
+}

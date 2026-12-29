@@ -1,0 +1,1252 @@
+{
+  "generated_at_utc": "2026-12-16T12:07:12.691620+00:00",
+  "oracle": "Core/python/spf/oracle.py (independent closed-form double-precision enthalpy inversion, not calling C++ code)",
+  "backend": "Core/bin/spf-core.exe (adapted Sangius Terra MaterialProfile algorithm)",
+  "count": 9,
+  "all_verified": true,
+  "experiments": [
+    {
+      "experiment_id": "thermal_copper_single_phase",
+      "process": "thermal_single_phase_heating",
+      "material_id": "Copper",
+      "inputs": {
+        "mass_kg": 1,
+        "initial_temperature_K": 300,
+        "heat_energy_J": 44450
+      },
+      "state_before": {
+        "temperature_K": 300,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 266700,
+        "enthalpy_J_per_kg": 266700
+      },
+      "state_after": {
+        "temperature_K": 350,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 311150,
+        "enthalpy_J_per_kg": 311150
+      },
+      "energy_balance": {
+        "internal_energy_before_J": 266700,
+        "requested_heat_J": 44450,
+        "applied_heat_J": 44450,
+        "internal_energy_after_J": 311150,
+        "residual_J": 0,
+        "applied_residual_J": 0,
+        "requested_residual_J": 0,
+        "clamped_heat_J": 0,
+        "energy_conserved": true,
+        "requested_energy_conserved": true,
+        "clamped": false,
+        "ledger_status": "CONSERVED",
+        "signed_energy_input_J": 44450,
+        "unapplied_energy_J": 0,
+        "rejected_energy_J": 0,
+        "rejection_reason": "NONE"
+      },
+      "transition": {
+        "phase_changed": false,
+        "solid_fraction_changed": false,
+        "crossed_phase_boundary": false
+      },
+      "warnings": [
+        "Copper|missing_t_boil: t_boil<=0, boiling plateau omitted"
+      ],
+      "oracle_check": {
+        "oracle_id": "SPF-INDEPENDENT-DOUBLE-ENTHALPY-ORACLE",
+        "oracle_state": {
+          "profile": {
+            "cp_solid": 889.0,
+            "cp_liquid": 1153.0,
+            "cp_gas": 973.0,
+            "melt": 1358.0,
+            "boil": 0.0,
+            "latent_fusion": 493136.0,
+            "latent_vap": 6921350.0,
+            "decomposes": false,
+            "b_melt_valid": true,
+            "b_boil_valid": false,
+            "h_melt_start": 1207262.0,
+            "h_melt_end": 1700398.0,
+            "h_boil_start": 1700398.0,
+            "h_boil_end": 1700398.0,
+            "initial_phase": "Solid"
+          },
+          "inputs": {
+            "mass_kg": 1.0,
+            "initial_temperature_K": 300.0,
+            "heat_energy_J": 44450.0
+          },
+          "state_before": {
+            "temperature_K": 300.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 266700.0,
+            "enthalpy_J_per_kg": 266700.0
+          },
+          "state_after": {
+            "temperature_K": 350.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 311150.0,
+            "enthalpy_J_per_kg": 311150.0
+          },
+          "energy_balance": {
+            "internal_energy_before_J": 266700.0,
+            "requested_heat_J": 44450.0,
+            "signed_energy_input_J": 44450.0,
+            "applied_heat_J": 44450.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "internal_energy_after_J": 311150.0,
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "transition": {
+            "phase_changed": false,
+            "solid_fraction_changed": false,
+            "crossed_phase_boundary": false
+          }
+        },
+        "tolerances": {
+          "temperature_K_abs_or_rel": "max(0.05 K, 1e-5*max(|T|,1))",
+          "solid_fraction_abs": 0.001,
+          "internal_energy_rel": 0.0001
+        },
+        "errors": {
+          "temperature_before_K_abs": 0.0,
+          "temperature_after_K_abs": 0.0,
+          "solid_fraction_max_abs": 0.0,
+          "internal_energy_abs_J": 0.0,
+          "internal_energy_rel": 0.0
+        },
+        "checks": {
+          "phase_before_matches": true,
+          "phase_after_matches": true,
+          "temperature_before_within_tolerance": true,
+          "temperature_after_within_tolerance": true,
+          "solid_fraction_within_tolerance": true,
+          "internal_energy_relative_within_tolerance": true,
+          "cpp_energy_conserved": true
+        },
+        "pass": true
+      },
+      "verified": true
+    },
+    {
+      "experiment_id": "thermal_granite_single_phase",
+      "process": "thermal_single_phase_heating",
+      "material_id": "Granite",
+      "inputs": {
+        "mass_kg": 1,
+        "initial_temperature_K": 300,
+        "heat_energy_J": 76900
+      },
+      "state_before": {
+        "temperature_K": 300,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 230700,
+        "enthalpy_J_per_kg": 230700
+      },
+      "state_after": {
+        "temperature_K": 400,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 307600,
+        "enthalpy_J_per_kg": 307600
+      },
+      "energy_balance": {
+        "internal_energy_before_J": 230700,
+        "requested_heat_J": 76900,
+        "applied_heat_J": 76900,
+        "internal_energy_after_J": 307600,
+        "residual_J": 0,
+        "applied_residual_J": 0,
+        "requested_residual_J": 0,
+        "clamped_heat_J": 0,
+        "energy_conserved": true,
+        "requested_energy_conserved": true,
+        "clamped": false,
+        "ledger_status": "CONSERVED",
+        "signed_energy_input_J": 76900,
+        "unapplied_energy_J": 0,
+        "rejected_energy_J": 0,
+        "rejection_reason": "NONE"
+      },
+      "transition": {
+        "phase_changed": false,
+        "solid_fraction_changed": false,
+        "crossed_phase_boundary": false
+      },
+      "warnings": [
+        "Granite|missing_t_boil: t_boil<=0, boiling plateau omitted"
+      ],
+      "oracle_check": {
+        "oracle_id": "SPF-INDEPENDENT-DOUBLE-ENTHALPY-ORACLE",
+        "oracle_state": {
+          "profile": {
+            "cp_solid": 769.0,
+            "cp_liquid": 852.0,
+            "cp_gas": 462.0,
+            "melt": 1500.0,
+            "boil": 0.0,
+            "latent_fusion": 369090.0,
+            "latent_vap": 2690900.0,
+            "decomposes": false,
+            "b_melt_valid": true,
+            "b_boil_valid": false,
+            "h_melt_start": 1153500.0,
+            "h_melt_end": 1522590.0,
+            "h_boil_start": 1522590.0,
+            "h_boil_end": 1522590.0,
+            "initial_phase": "Solid"
+          },
+          "inputs": {
+            "mass_kg": 1.0,
+            "initial_temperature_K": 300.0,
+            "heat_energy_J": 76900.0
+          },
+          "state_before": {
+            "temperature_K": 300.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 230700.0,
+            "enthalpy_J_per_kg": 230700.0
+          },
+          "state_after": {
+            "temperature_K": 400.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 307600.0,
+            "enthalpy_J_per_kg": 307600.0
+          },
+          "energy_balance": {
+            "internal_energy_before_J": 230700.0,
+            "requested_heat_J": 76900.0,
+            "signed_energy_input_J": 76900.0,
+            "applied_heat_J": 76900.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "internal_energy_after_J": 307600.0,
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "transition": {
+            "phase_changed": false,
+            "solid_fraction_changed": false,
+            "crossed_phase_boundary": false
+          }
+        },
+        "tolerances": {
+          "temperature_K_abs_or_rel": "max(0.05 K, 1e-5*max(|T|,1))",
+          "solid_fraction_abs": 0.001,
+          "internal_energy_rel": 0.0001
+        },
+        "errors": {
+          "temperature_before_K_abs": 0.0,
+          "temperature_after_K_abs": 0.0,
+          "solid_fraction_max_abs": 0.0,
+          "internal_energy_abs_J": 0.0,
+          "internal_energy_rel": 0.0
+        },
+        "checks": {
+          "phase_before_matches": true,
+          "phase_after_matches": true,
+          "temperature_before_within_tolerance": true,
+          "temperature_after_within_tolerance": true,
+          "solid_fraction_within_tolerance": true,
+          "internal_energy_relative_within_tolerance": true,
+          "cpp_energy_conserved": true
+        },
+        "pass": true
+      },
+      "verified": true
+    },
+    {
+      "experiment_id": "thermal_quartz_single_phase",
+      "process": "thermal_single_phase_heating",
+      "material_id": "Quartz",
+      "inputs": {
+        "mass_kg": 1,
+        "initial_temperature_K": 300,
+        "heat_energy_J": 47900
+      },
+      "state_before": {
+        "temperature_K": 300,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 143700,
+        "enthalpy_J_per_kg": 143700
+      },
+      "state_after": {
+        "temperature_K": 400,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 191600,
+        "enthalpy_J_per_kg": 191600
+      },
+      "energy_balance": {
+        "internal_energy_before_J": 143700,
+        "requested_heat_J": 47900,
+        "applied_heat_J": 47900,
+        "internal_energy_after_J": 191600,
+        "residual_J": 0,
+        "applied_residual_J": 0,
+        "requested_residual_J": 0,
+        "clamped_heat_J": 0,
+        "energy_conserved": true,
+        "requested_energy_conserved": true,
+        "clamped": false,
+        "ledger_status": "CONSERVED",
+        "signed_energy_input_J": 47900,
+        "unapplied_energy_J": 0,
+        "rejected_energy_J": 0,
+        "rejection_reason": "NONE"
+      },
+      "transition": {
+        "phase_changed": false,
+        "solid_fraction_changed": false,
+        "crossed_phase_boundary": false
+      },
+      "warnings": [
+        "Quartz|missing_t_boil: t_boil<=0, boiling plateau omitted"
+      ],
+      "oracle_check": {
+        "oracle_id": "SPF-INDEPENDENT-DOUBLE-ENTHALPY-ORACLE",
+        "oracle_state": {
+          "profile": {
+            "cp_solid": 479.0,
+            "cp_liquid": 522.0,
+            "cp_gas": 268.0,
+            "melt": 1983.0,
+            "boil": 0.0,
+            "latent_fusion": 263280.0,
+            "latent_vap": 1895500.0,
+            "decomposes": false,
+            "b_melt_valid": true,
+            "b_boil_valid": false,
+            "h_melt_start": 949857.0,
+            "h_melt_end": 1213137.0,
+            "h_boil_start": 1213137.0,
+            "h_boil_end": 1213137.0,
+            "initial_phase": "Solid"
+          },
+          "inputs": {
+            "mass_kg": 1.0,
+            "initial_temperature_K": 300.0,
+            "heat_energy_J": 47900.0
+          },
+          "state_before": {
+            "temperature_K": 300.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 143700.0,
+            "enthalpy_J_per_kg": 143700.0
+          },
+          "state_after": {
+            "temperature_K": 400.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 191600.0,
+            "enthalpy_J_per_kg": 191600.0
+          },
+          "energy_balance": {
+            "internal_energy_before_J": 143700.0,
+            "requested_heat_J": 47900.0,
+            "signed_energy_input_J": 47900.0,
+            "applied_heat_J": 47900.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "internal_energy_after_J": 191600.0,
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "transition": {
+            "phase_changed": false,
+            "solid_fraction_changed": false,
+            "crossed_phase_boundary": false
+          }
+        },
+        "tolerances": {
+          "temperature_K_abs_or_rel": "max(0.05 K, 1e-5*max(|T|,1))",
+          "solid_fraction_abs": 0.001,
+          "internal_energy_rel": 0.0001
+        },
+        "errors": {
+          "temperature_before_K_abs": 0.0,
+          "temperature_after_K_abs": 0.0,
+          "solid_fraction_max_abs": 0.0,
+          "internal_energy_abs_J": 0.0,
+          "internal_energy_rel": 0.0
+        },
+        "checks": {
+          "phase_before_matches": true,
+          "phase_after_matches": true,
+          "temperature_before_within_tolerance": true,
+          "temperature_after_within_tolerance": true,
+          "solid_fraction_within_tolerance": true,
+          "internal_energy_relative_within_tolerance": true,
+          "cpp_energy_conserved": true
+        },
+        "pass": true
+      },
+      "verified": true
+    },
+    {
+      "experiment_id": "thermal_water_single_phase",
+      "process": "thermal_single_phase_heating",
+      "material_id": "Water",
+      "inputs": {
+        "mass_kg": 1,
+        "initial_temperature_K": 300,
+        "heat_energy_J": 42170
+      },
+      "state_before": {
+        "temperature_K": 300,
+        "temperature_unit": "K",
+        "phase": "Liquid",
+        "solid_fraction": 0,
+        "internal_energy_J": 1069116,
+        "enthalpy_J_per_kg": 1069116
+      },
+      "state_after": {
+        "temperature_K": 310,
+        "temperature_unit": "K",
+        "phase": "Liquid",
+        "solid_fraction": 0,
+        "internal_energy_J": 1111286,
+        "enthalpy_J_per_kg": 1111286
+      },
+      "energy_balance": {
+        "internal_energy_before_J": 1069116,
+        "requested_heat_J": 42170,
+        "applied_heat_J": 42170,
+        "internal_energy_after_J": 1111286,
+        "residual_J": 0,
+        "applied_residual_J": 0,
+        "requested_residual_J": 0,
+        "clamped_heat_J": 0,
+        "energy_conserved": true,
+        "requested_energy_conserved": true,
+        "clamped": false,
+        "ledger_status": "CONSERVED",
+        "signed_energy_input_J": 42170,
+        "unapplied_energy_J": 0,
+        "rejected_energy_J": 0,
+        "rejection_reason": "NONE"
+      },
+      "transition": {
+        "phase_changed": false,
+        "solid_fraction_changed": false,
+        "crossed_phase_boundary": false
+      },
+      "warnings": [],
+      "oracle_check": {
+        "oracle_id": "SPF-INDEPENDENT-DOUBLE-ENTHALPY-ORACLE",
+        "oracle_state": {
+          "profile": {
+            "cp_solid": 2217.0,
+            "cp_liquid": 4217.0,
+            "cp_gas": 2067.0,
+            "melt": 273.0,
+            "boil": 373.0,
+            "latent_fusion": 350016.0,
+            "latent_vap": 2350080.0,
+            "decomposes": false,
+            "b_melt_valid": true,
+            "b_boil_valid": true,
+            "h_melt_start": 605241.0,
+            "h_melt_end": 955257.0,
+            "h_boil_start": 1376957.0,
+            "h_boil_end": 3727037.0,
+            "initial_phase": "Liquid"
+          },
+          "inputs": {
+            "mass_kg": 1.0,
+            "initial_temperature_K": 300.0,
+            "heat_energy_J": 42170.0
+          },
+          "state_before": {
+            "temperature_K": 300.0,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 1069116.0,
+            "enthalpy_J_per_kg": 1069116.0
+          },
+          "state_after": {
+            "temperature_K": 310.0,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 1111286.0,
+            "enthalpy_J_per_kg": 1111286.0
+          },
+          "energy_balance": {
+            "internal_energy_before_J": 1069116.0,
+            "requested_heat_J": 42170.0,
+            "signed_energy_input_J": 42170.0,
+            "applied_heat_J": 42170.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "internal_energy_after_J": 1111286.0,
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "transition": {
+            "phase_changed": false,
+            "solid_fraction_changed": false,
+            "crossed_phase_boundary": false
+          }
+        },
+        "tolerances": {
+          "temperature_K_abs_or_rel": "max(0.05 K, 1e-5*max(|T|,1))",
+          "solid_fraction_abs": 0.001,
+          "internal_energy_rel": 0.0001
+        },
+        "errors": {
+          "temperature_before_K_abs": 0.0,
+          "temperature_after_K_abs": 0.0,
+          "solid_fraction_max_abs": 0.0,
+          "internal_energy_abs_J": 0.0,
+          "internal_energy_rel": 0.0
+        },
+        "checks": {
+          "phase_before_matches": true,
+          "phase_after_matches": true,
+          "temperature_before_within_tolerance": true,
+          "temperature_after_within_tolerance": true,
+          "solid_fraction_within_tolerance": true,
+          "internal_energy_relative_within_tolerance": true,
+          "cpp_energy_conserved": true
+        },
+        "pass": true
+      },
+      "verified": true
+    },
+    {
+      "experiment_id": "thermal_water_fusion_partial",
+      "process": "thermal_phase_transition_fusion",
+      "material_id": "Water",
+      "inputs": {
+        "mass_kg": 1,
+        "initial_temperature_K": 270,
+        "heat_energy_J": 10000
+      },
+      "state_before": {
+        "temperature_K": 270,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 598590,
+        "enthalpy_J_per_kg": 598590
+      },
+      "state_after": {
+        "temperature_K": 273,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 0.990431845,
+        "internal_energy_J": 608590,
+        "enthalpy_J_per_kg": 608590
+      },
+      "energy_balance": {
+        "internal_energy_before_J": 598590,
+        "requested_heat_J": 10000,
+        "applied_heat_J": 10000,
+        "internal_energy_after_J": 608590,
+        "residual_J": 0,
+        "applied_residual_J": 0,
+        "requested_residual_J": 0,
+        "clamped_heat_J": 0,
+        "energy_conserved": true,
+        "requested_energy_conserved": true,
+        "clamped": false,
+        "ledger_status": "CONSERVED",
+        "signed_energy_input_J": 10000,
+        "unapplied_energy_J": 0,
+        "rejected_energy_J": 0,
+        "rejection_reason": "NONE"
+      },
+      "transition": {
+        "phase_changed": false,
+        "solid_fraction_changed": true,
+        "crossed_phase_boundary": true
+      },
+      "warnings": [],
+      "oracle_check": {
+        "oracle_id": "SPF-INDEPENDENT-DOUBLE-ENTHALPY-ORACLE",
+        "oracle_state": {
+          "profile": {
+            "cp_solid": 2217.0,
+            "cp_liquid": 4217.0,
+            "cp_gas": 2067.0,
+            "melt": 273.0,
+            "boil": 373.0,
+            "latent_fusion": 350016.0,
+            "latent_vap": 2350080.0,
+            "decomposes": false,
+            "b_melt_valid": true,
+            "b_boil_valid": true,
+            "h_melt_start": 605241.0,
+            "h_melt_end": 955257.0,
+            "h_boil_start": 1376957.0,
+            "h_boil_end": 3727037.0,
+            "initial_phase": "Liquid"
+          },
+          "inputs": {
+            "mass_kg": 1.0,
+            "initial_temperature_K": 270.0,
+            "heat_energy_J": 10000.0
+          },
+          "state_before": {
+            "temperature_K": 270.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 598590.0,
+            "enthalpy_J_per_kg": 598590.0
+          },
+          "state_after": {
+            "temperature_K": 273.0,
+            "phase": "Solid",
+            "solid_fraction": 0.9904318659718413,
+            "internal_energy_J": 608590.0,
+            "enthalpy_J_per_kg": 608590.0
+          },
+          "energy_balance": {
+            "internal_energy_before_J": 598590.0,
+            "requested_heat_J": 10000.0,
+            "signed_energy_input_J": 10000.0,
+            "applied_heat_J": 10000.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "internal_energy_after_J": 608590.0,
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "transition": {
+            "phase_changed": false,
+            "solid_fraction_changed": true,
+            "crossed_phase_boundary": true
+          }
+        },
+        "tolerances": {
+          "temperature_K_abs_or_rel": "max(0.05 K, 1e-5*max(|T|,1))",
+          "solid_fraction_abs": 0.001,
+          "internal_energy_rel": 0.0001
+        },
+        "errors": {
+          "temperature_before_K_abs": 0.0,
+          "temperature_after_K_abs": 0.0,
+          "solid_fraction_max_abs": 2.097184126359508e-08,
+          "internal_energy_abs_J": 0.0,
+          "internal_energy_rel": 0.0
+        },
+        "checks": {
+          "phase_before_matches": true,
+          "phase_after_matches": true,
+          "temperature_before_within_tolerance": true,
+          "temperature_after_within_tolerance": true,
+          "solid_fraction_within_tolerance": true,
+          "internal_energy_relative_within_tolerance": true,
+          "cpp_energy_conserved": true
+        },
+        "pass": true
+      },
+      "verified": true
+    },
+    {
+      "experiment_id": "thermal_water_melt_full",
+      "process": "thermal_phase_transition_fusion",
+      "material_id": "Water",
+      "inputs": {
+        "mass_kg": 1,
+        "initial_temperature_K": 270,
+        "heat_energy_J": 400000
+      },
+      "state_before": {
+        "temperature_K": 270,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 598590,
+        "enthalpy_J_per_kg": 598590
+      },
+      "state_after": {
+        "temperature_K": 283.275787,
+        "temperature_unit": "K",
+        "phase": "Liquid",
+        "solid_fraction": 0,
+        "internal_energy_J": 998590,
+        "enthalpy_J_per_kg": 998590
+      },
+      "energy_balance": {
+        "internal_energy_before_J": 598590,
+        "requested_heat_J": 400000,
+        "applied_heat_J": 400000,
+        "internal_energy_after_J": 998590,
+        "residual_J": 0,
+        "applied_residual_J": 0,
+        "requested_residual_J": 0,
+        "clamped_heat_J": 0,
+        "energy_conserved": true,
+        "requested_energy_conserved": true,
+        "clamped": false,
+        "ledger_status": "CONSERVED",
+        "signed_energy_input_J": 400000,
+        "unapplied_energy_J": 0,
+        "rejected_energy_J": 0,
+        "rejection_reason": "NONE"
+      },
+      "transition": {
+        "phase_changed": true,
+        "solid_fraction_changed": true,
+        "crossed_phase_boundary": true
+      },
+      "warnings": [],
+      "oracle_check": {
+        "oracle_id": "SPF-INDEPENDENT-DOUBLE-ENTHALPY-ORACLE",
+        "oracle_state": {
+          "profile": {
+            "cp_solid": 2217.0,
+            "cp_liquid": 4217.0,
+            "cp_gas": 2067.0,
+            "melt": 273.0,
+            "boil": 373.0,
+            "latent_fusion": 350016.0,
+            "latent_vap": 2350080.0,
+            "decomposes": false,
+            "b_melt_valid": true,
+            "b_boil_valid": true,
+            "h_melt_start": 605241.0,
+            "h_melt_end": 955257.0,
+            "h_boil_start": 1376957.0,
+            "h_boil_end": 3727037.0,
+            "initial_phase": "Liquid"
+          },
+          "inputs": {
+            "mass_kg": 1.0,
+            "initial_temperature_K": 270.0,
+            "heat_energy_J": 400000.0
+          },
+          "state_before": {
+            "temperature_K": 270.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 598590.0,
+            "enthalpy_J_per_kg": 598590.0
+          },
+          "state_after": {
+            "temperature_K": 283.2757884752194,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 998590.0,
+            "enthalpy_J_per_kg": 998590.0
+          },
+          "energy_balance": {
+            "internal_energy_before_J": 598590.0,
+            "requested_heat_J": 400000.0,
+            "signed_energy_input_J": 400000.0,
+            "applied_heat_J": 400000.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "internal_energy_after_J": 998590.0,
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "transition": {
+            "phase_changed": true,
+            "solid_fraction_changed": true,
+            "crossed_phase_boundary": true
+          }
+        },
+        "tolerances": {
+          "temperature_K_abs_or_rel": "max(0.05 K, 1e-5*max(|T|,1))",
+          "solid_fraction_abs": 0.001,
+          "internal_energy_rel": 0.0001
+        },
+        "errors": {
+          "temperature_before_K_abs": 0.0,
+          "temperature_after_K_abs": 1.4752193919775891e-06,
+          "solid_fraction_max_abs": 0.0,
+          "internal_energy_abs_J": 0.0,
+          "internal_energy_rel": 0.0
+        },
+        "checks": {
+          "phase_before_matches": true,
+          "phase_after_matches": true,
+          "temperature_before_within_tolerance": true,
+          "temperature_after_within_tolerance": true,
+          "solid_fraction_within_tolerance": true,
+          "internal_energy_relative_within_tolerance": true,
+          "cpp_energy_conserved": true
+        },
+        "pass": true
+      },
+      "verified": true
+    },
+    {
+      "experiment_id": "thermal_water_boiling_plateau",
+      "process": "thermal_phase_transition_boiling",
+      "material_id": "Water",
+      "inputs": {
+        "mass_kg": 1,
+        "initial_temperature_K": 373,
+        "heat_energy_J": 1175040
+      },
+      "state_before": {
+        "temperature_K": 373,
+        "temperature_unit": "K",
+        "phase": "Liquid",
+        "solid_fraction": 0,
+        "internal_energy_J": 1376957,
+        "enthalpy_J_per_kg": 1376957
+      },
+      "state_after": {
+        "temperature_K": 373,
+        "temperature_unit": "K",
+        "phase": "Liquid",
+        "solid_fraction": 0,
+        "internal_energy_J": 2551997,
+        "enthalpy_J_per_kg": 2551997
+      },
+      "energy_balance": {
+        "internal_energy_before_J": 1376957,
+        "requested_heat_J": 1175040,
+        "applied_heat_J": 1175040,
+        "internal_energy_after_J": 2551997,
+        "residual_J": 0,
+        "applied_residual_J": 0,
+        "requested_residual_J": 0,
+        "clamped_heat_J": 0,
+        "energy_conserved": true,
+        "requested_energy_conserved": true,
+        "clamped": false,
+        "ledger_status": "CONSERVED",
+        "signed_energy_input_J": 1175040,
+        "unapplied_energy_J": 0,
+        "rejected_energy_J": 0,
+        "rejection_reason": "NONE"
+      },
+      "transition": {
+        "phase_changed": false,
+        "solid_fraction_changed": false,
+        "crossed_phase_boundary": false
+      },
+      "warnings": [],
+      "oracle_check": {
+        "oracle_id": "SPF-INDEPENDENT-DOUBLE-ENTHALPY-ORACLE",
+        "oracle_state": {
+          "profile": {
+            "cp_solid": 2217.0,
+            "cp_liquid": 4217.0,
+            "cp_gas": 2067.0,
+            "melt": 273.0,
+            "boil": 373.0,
+            "latent_fusion": 350016.0,
+            "latent_vap": 2350080.0,
+            "decomposes": false,
+            "b_melt_valid": true,
+            "b_boil_valid": true,
+            "h_melt_start": 605241.0,
+            "h_melt_end": 955257.0,
+            "h_boil_start": 1376957.0,
+            "h_boil_end": 3727037.0,
+            "initial_phase": "Liquid"
+          },
+          "inputs": {
+            "mass_kg": 1.0,
+            "initial_temperature_K": 373.0,
+            "heat_energy_J": 1175040.0
+          },
+          "state_before": {
+            "temperature_K": 373.0,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 1376957.0,
+            "enthalpy_J_per_kg": 1376957.0
+          },
+          "state_after": {
+            "temperature_K": 373.0,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 2551997.0,
+            "enthalpy_J_per_kg": 2551997.0
+          },
+          "energy_balance": {
+            "internal_energy_before_J": 1376957.0,
+            "requested_heat_J": 1175040.0,
+            "signed_energy_input_J": 1175040.0,
+            "applied_heat_J": 1175040.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "internal_energy_after_J": 2551997.0,
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "transition": {
+            "phase_changed": false,
+            "solid_fraction_changed": false,
+            "crossed_phase_boundary": false
+          }
+        },
+        "tolerances": {
+          "temperature_K_abs_or_rel": "max(0.05 K, 1e-5*max(|T|,1))",
+          "solid_fraction_abs": 0.001,
+          "internal_energy_rel": 0.0001
+        },
+        "errors": {
+          "temperature_before_K_abs": 0.0,
+          "temperature_after_K_abs": 0.0,
+          "solid_fraction_max_abs": 0.0,
+          "internal_energy_abs_J": 0.0,
+          "internal_energy_rel": 0.0
+        },
+        "checks": {
+          "phase_before_matches": true,
+          "phase_after_matches": true,
+          "temperature_before_within_tolerance": true,
+          "temperature_after_within_tolerance": true,
+          "solid_fraction_within_tolerance": true,
+          "internal_energy_relative_within_tolerance": true,
+          "cpp_energy_conserved": true
+        },
+        "pass": true
+      },
+      "verified": true
+    },
+    {
+      "experiment_id": "thermal_copper_fusion_partial",
+      "process": "thermal_phase_transition_fusion",
+      "material_id": "Copper",
+      "inputs": {
+        "mass_kg": 1,
+        "initial_temperature_K": 1358,
+        "heat_energy_J": 246568
+      },
+      "state_before": {
+        "temperature_K": 1358,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 1207262,
+        "enthalpy_J_per_kg": 1207262
+      },
+      "state_after": {
+        "temperature_K": 1358,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 0.5,
+        "internal_energy_J": 1453830,
+        "enthalpy_J_per_kg": 1453830
+      },
+      "energy_balance": {
+        "internal_energy_before_J": 1207262,
+        "requested_heat_J": 246568,
+        "applied_heat_J": 246568,
+        "internal_energy_after_J": 1453830,
+        "residual_J": 0,
+        "applied_residual_J": 0,
+        "requested_residual_J": 0,
+        "clamped_heat_J": 0,
+        "energy_conserved": true,
+        "requested_energy_conserved": true,
+        "clamped": false,
+        "ledger_status": "CONSERVED",
+        "signed_energy_input_J": 246568,
+        "unapplied_energy_J": 0,
+        "rejected_energy_J": 0,
+        "rejection_reason": "NONE"
+      },
+      "transition": {
+        "phase_changed": false,
+        "solid_fraction_changed": true,
+        "crossed_phase_boundary": true
+      },
+      "warnings": [
+        "Copper|missing_t_boil: t_boil<=0, boiling plateau omitted"
+      ],
+      "oracle_check": {
+        "oracle_id": "SPF-INDEPENDENT-DOUBLE-ENTHALPY-ORACLE",
+        "oracle_state": {
+          "profile": {
+            "cp_solid": 889.0,
+            "cp_liquid": 1153.0,
+            "cp_gas": 973.0,
+            "melt": 1358.0,
+            "boil": 0.0,
+            "latent_fusion": 493136.0,
+            "latent_vap": 6921350.0,
+            "decomposes": false,
+            "b_melt_valid": true,
+            "b_boil_valid": false,
+            "h_melt_start": 1207262.0,
+            "h_melt_end": 1700398.0,
+            "h_boil_start": 1700398.0,
+            "h_boil_end": 1700398.0,
+            "initial_phase": "Solid"
+          },
+          "inputs": {
+            "mass_kg": 1.0,
+            "initial_temperature_K": 1358.0,
+            "heat_energy_J": 246568.0
+          },
+          "state_before": {
+            "temperature_K": 1358.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 1207262.0,
+            "enthalpy_J_per_kg": 1207262.0
+          },
+          "state_after": {
+            "temperature_K": 1358.0,
+            "phase": "Solid",
+            "solid_fraction": 0.5,
+            "internal_energy_J": 1453830.0,
+            "enthalpy_J_per_kg": 1453830.0
+          },
+          "energy_balance": {
+            "internal_energy_before_J": 1207262.0,
+            "requested_heat_J": 246568.0,
+            "signed_energy_input_J": 246568.0,
+            "applied_heat_J": 246568.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "internal_energy_after_J": 1453830.0,
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "transition": {
+            "phase_changed": false,
+            "solid_fraction_changed": true,
+            "crossed_phase_boundary": true
+          }
+        },
+        "tolerances": {
+          "temperature_K_abs_or_rel": "max(0.05 K, 1e-5*max(|T|,1))",
+          "solid_fraction_abs": 0.001,
+          "internal_energy_rel": 0.0001
+        },
+        "errors": {
+          "temperature_before_K_abs": 0.0,
+          "temperature_after_K_abs": 0.0,
+          "solid_fraction_max_abs": 0.0,
+          "internal_energy_abs_J": 0.0,
+          "internal_energy_rel": 0.0
+        },
+        "checks": {
+          "phase_before_matches": true,
+          "phase_after_matches": true,
+          "temperature_before_within_tolerance": true,
+          "temperature_after_within_tolerance": true,
+          "solid_fraction_within_tolerance": true,
+          "internal_energy_relative_within_tolerance": true,
+          "cpp_energy_conserved": true
+        },
+        "pass": true
+      },
+      "verified": true
+    },
+    {
+      "experiment_id": "thermal_copper_melt_full",
+      "process": "thermal_phase_transition_fusion",
+      "material_id": "Copper",
+      "inputs": {
+        "mass_kg": 1,
+        "initial_temperature_K": 1358,
+        "heat_energy_J": 494136
+      },
+      "state_before": {
+        "temperature_K": 1358,
+        "temperature_unit": "K",
+        "phase": "Solid",
+        "solid_fraction": 1,
+        "internal_energy_J": 1207262,
+        "enthalpy_J_per_kg": 1207262
+      },
+      "state_after": {
+        "temperature_K": 1358.86731,
+        "temperature_unit": "K",
+        "phase": "Liquid",
+        "solid_fraction": 0,
+        "internal_energy_J": 1701398,
+        "enthalpy_J_per_kg": 1701398
+      },
+      "energy_balance": {
+        "internal_energy_before_J": 1207262,
+        "requested_heat_J": 494136,
+        "applied_heat_J": 494136,
+        "internal_energy_after_J": 1701398,
+        "residual_J": 0,
+        "applied_residual_J": 0,
+        "requested_residual_J": 0,
+        "clamped_heat_J": 0,
+        "energy_conserved": true,
+        "requested_energy_conserved": true,
+        "clamped": false,
+        "ledger_status": "CONSERVED",
+        "signed_energy_input_J": 494136,
+        "unapplied_energy_J": 0,
+        "rejected_energy_J": 0,
+        "rejection_reason": "NONE"
+      },
+      "transition": {
+        "phase_changed": true,
+        "solid_fraction_changed": true,
+        "crossed_phase_boundary": true
+      },
+      "warnings": [
+        "Copper|missing_t_boil: t_boil<=0, boiling plateau omitted"
+      ],
+      "oracle_check": {
+        "oracle_id": "SPF-INDEPENDENT-DOUBLE-ENTHALPY-ORACLE",
+        "oracle_state": {
+          "profile": {
+            "cp_solid": 889.0,
+            "cp_liquid": 1153.0,
+            "cp_gas": 973.0,
+            "melt": 1358.0,
+            "boil": 0.0,
+            "latent_fusion": 493136.0,
+            "latent_vap": 6921350.0,
+            "decomposes": false,
+            "b_melt_valid": true,
+            "b_boil_valid": false,
+            "h_melt_start": 1207262.0,
+            "h_melt_end": 1700398.0,
+            "h_boil_start": 1700398.0,
+            "h_boil_end": 1700398.0,
+            "initial_phase": "Solid"
+          },
+          "inputs": {
+            "mass_kg": 1.0,
+            "initial_temperature_K": 1358.0,
+            "heat_energy_J": 494136.0
+          },
+          "state_before": {
+            "temperature_K": 1358.0,
+            "phase": "Solid",
+            "solid_fraction": 1.0,
+            "internal_energy_J": 1207262.0,
+            "enthalpy_J_per_kg": 1207262.0
+          },
+          "state_after": {
+            "temperature_K": 1358.8673026886383,
+            "phase": "Liquid",
+            "solid_fraction": 0.0,
+            "internal_energy_J": 1701398.0,
+            "enthalpy_J_per_kg": 1701398.0
+          },
+          "energy_balance": {
+            "internal_energy_before_J": 1207262.0,
+            "requested_heat_J": 494136.0,
+            "signed_energy_input_J": 494136.0,
+            "applied_heat_J": 494136.0,
+            "unapplied_energy_J": 0.0,
+            "rejected_energy_J": 0.0,
+            "rejection_reason": "NONE",
+            "internal_energy_after_J": 1701398.0,
+            "residual_J": 0.0,
+            "applied_residual_J": 0.0,
+            "requested_residual_J": 0.0,
+            "clamped_heat_J": 0.0,
+            "energy_conserved": true,
+            "requested_energy_conserved": true,
+            "clamped": false,
+            "ledger_status": "CONSERVED"
+          },
+          "transition": {
+            "phase_changed": true,
+            "solid_fraction_changed": true,
+            "crossed_phase_boundary": true
+          }
+        },
+        "tolerances": {
+          "temperature_K_abs_or_rel": "max(0.05 K, 1e-5*max(|T|,1))",
+          "solid_fraction_abs": 0.001,
+          "internal_energy_rel": 0.0001
+        },
+        "errors": {
+          "temperature_before_K_abs": 0.0,
+          "temperature_after_K_abs": 7.311361741813016e-06,
+          "solid_fraction_max_abs": 0.0,
+          "internal_energy_abs_J": 0.0,
+          "internal_energy_rel": 0.0
+        },
+        "checks": {
+          "phase_before_matches": true,
+          "phase_after_matches": true,
+          "temperature_before_within_tolerance": true,
+          "temperature_after_within_tolerance": true,
+          "solid_fraction_within_tolerance": true,
+          "internal_energy_relative_within_tolerance": true,
+          "cpp_energy_conserved": true
+        },
+        "pass": true
+      },
+      "verified": true
+    }
+  ]
+}

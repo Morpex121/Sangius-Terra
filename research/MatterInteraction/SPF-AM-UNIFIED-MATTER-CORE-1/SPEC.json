@@ -1,0 +1,70 @@
+{
+  "package": "SPF-AM-UNIFIED-MATTER-CORE-1",
+  "schema_version": "mc.spec.v1",
+  "status": "SPEC_FROZEN_PRE_IMPLEMENTATION",
+  "baseline_commit": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-UnifiedMatterCore",
+  "branch": "terralab/spf-am-unified-matter-core-1",
+  "production_code_changed": false,
+  "ue_ubt_gpu_monolith_run": false,
+  "pins": {
+    "game_master": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+    "spf": "f57118eccb26c433a677d8bf6a07b0d2f1e6f3e8",
+    "sar": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+    "am_sph_candidate_worktree": "de40b0c4aa66c237bbd8961d499fc17f162c620d",
+    "am_sph_candidate_reviewed": "377004545ea54cff1089f810b3b72f3162b5c713",
+    "ars_worktree": "f7a0f5334ddf2386c60c95ef5162bf5f51074d6f",
+    "sms_manifest": "0313e4ebf0d18251c3908dcce2105a9e6d46e231",
+    "wgs_worktree": "4da50c0d1ef1611cf7d5e9463a0f1f04c8acaafa",
+    "wms_worktree": "d46865db81fd4430a82ced03110fbd3233087123"
+  },
+  "units": "SI double precision: kg, m, s, K, J, J/(kg*K), J/kg, Pa; no UE cm inside core; conversions only at adapter boundary",
+  "state_schema": "mc.state.v1",
+  "property_sources": {
+    "APPROVED_SPF_CATALOG_WATER": {
+      "material_id": "Water",
+      "row_csv_line": 3400,
+      "density_kg_m3": 1000.0,
+      "cp_solid_J_per_kg_K": 2217.0,
+      "cp_liquid_J_per_kg_K": 4217.0,
+      "cp_gas_J_per_kg_K": 2067.0,
+      "t_melt_K": 273.0,
+      "t_boil_K": 373.0,
+      "latent_fusion_J_per_kg": 350016.0,
+      "latent_vaporization_J_per_kg": 2350080.0,
+      "kth_W_per_m_K": 0.6
+    },
+    "LEGACY_MAKE_WATER_PROFILE": {
+      "material_id": "Water",
+      "density_kg_m3": 1000.0,
+      "cp_solid_J_per_kg_K": 2090.0,
+      "cp_liquid_J_per_kg_K": 4217.0,
+      "cp_gas_J_per_kg_K": 2020.0,
+      "t_melt_K": 273.15,
+      "t_boil_K": 373.15,
+      "latent_fusion_J_per_kg": 334000.0,
+      "latent_vaporization_J_per_kg": 2260000.0,
+      "kth_W_per_m_K": 0.6
+    }
+  },
+  "calibration": ["approved CSV property values (water/copper)", "piecewise enthalpy/phase definition"],
+  "holdout": ["50-cycle", "melting/boiling partial phase", "contact water+copper", "phase transition contact", "3 grids/dt", "separation", "merge/dust/rollback", "mutations", "C++ parity", "benchmark"],
+  "observations_not_standards": {
+    "R2_water_trajectory_K": [293.0, 260.17572, 293.0],
+    "R2_11Q_375_06_Gas_vs_1Q1Q_358_65_Liquid": "owner-supplied observation; token Q not expanded by guesswork"
+  },
+  "tolerances": {
+    "energy_abs_J": 1e-9,
+    "energy_rel": 1e-12,
+    "temperature_abs_K": 1e-9,
+    "oracle_rel": 1e-9,
+    "cpp_parity_rel": 1e-9,
+    "mass_rel": 1e-12,
+    "momentum_abs": 1e-9,
+    "angular_abs": 1e-9,
+    "diffusion_order_min": 1.5
+  },
+  "mutation_faults": ["wrong_unit_kJ", "double_count_heat", "mass_loss", "wrong_phase", "damage_reset", "stale_revision", "repeated_transaction", "wrong_property_source"],
+  "verdict_gates": ["A", "B", "C", "D", "E", "F", "G", "H"],
+  "change_log": []
+}

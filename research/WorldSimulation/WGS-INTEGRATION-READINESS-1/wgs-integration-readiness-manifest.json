@@ -1,0 +1,4086 @@
+{
+  "acceptance_stages": [
+    {
+      "exact_tests": [
+        "49 Python reference tests",
+        "check_world.py"
+      ],
+      "expected_failure": "manifest mismatch/outside scope/protected change",
+      "observable": "handoff docs/manifest complete; no production grant",
+      "owner": "WGS executor/integrator Codex",
+      "prerequisites": [
+        "clean HEAD 0bd059c0",
+        "49 tests/check_world",
+        "manifest consistency"
+      ],
+      "stage": "0_handoff_local"
+    },
+    {
+      "exact_tests": [
+        "Game.WGS.Sandbox.WaterFixtureMaterialPin analog for Copper",
+        "transient spawn/inspect/mass/temp/cleanup",
+        "Game.Levels.MaterialLab* regressions"
+      ],
+      "expected_failure": "MISSING_3D_SHAPE/BLOCKED_OWNER_SLOT/ASSET_PLACEHOLDER",
+      "observable": "one transient Copper stock body shape/material/mass/temp observed and destroyed; no save",
+      "owner": "AM/Asset/Terrain + project owner",
+      "prerequisites": [
+        "owner-approved 3D shape/height/depth contract for metal_stock/copper",
+        "MaterialLabFixture/UMaterialData/asset lookup proven",
+        "owner slot"
+      ],
+      "stage": "1_dry_object"
+    },
+    {
+      "exact_tests": [
+        "Game.WGS.Sandbox.WaterFixtureMaterialPin",
+        "Game.WGS.Sandbox.WaterNativeCapabilityProbe",
+        "Game.WGS.Sandbox.WaterRequestGuardsAndIdempotency",
+        "4 WGS harness + 6 terrain regression"
+      ],
+      "expected_failure": "BLOCKED_SHAPE_CONTRACT/NO_EXACT_OCCUPANCY/ENERGY_CONTRACT_MISSING",
+      "observable": "exact disc area/volume/mass/temperature/material/occupancy + cleanup; no AABB substitution",
+      "owner": "Terrain/Water + AM/SPF + project owner",
+      "prerequisites": [
+        "ratified shape-preserving water contract/API",
+        "initial temp/material/energy contract",
+        "owner slot"
+      ],
+      "stage": "2_water_after_shape"
+    },
+    {
+      "exact_tests": [
+        "WMS candidate request/receipt vectors",
+        "crash-window/recovery tests",
+        "exact repeat noop not grant",
+        "stale/forged/cross-world/tombstone"
+      ],
+      "expected_failure": "WMS_CONTRACT_NOT_RATIFIED/B1..PROV-1/OWNER_SLOT",
+      "observable": "single authoritative initial region commit with durable receipt; no double-create/legacy fallback",
+      "owner": "WMS owner + project owner",
+      "prerequisites": [
+        "ratified WMS runtime contract + WGS provider/namespace/receipt binding",
+        "transaction protocol",
+        "owner slot"
+      ],
+      "stage": "3_wms_persistence"
+    },
+    {
+      "exact_tests": [
+        "all 15 feature owner contracts",
+        "material resolution receipts",
+        "exclusion negative vectors",
+        "preparation report whole-plan fail-closed"
+      ],
+      "expected_failure": "UNSUPPORTED_FEATURE/UNKNOWN_MATERIAL/EXCLUSION_VIOLATION",
+      "observable": "all feature statuses only raised by real native evidence; no partial apply",
+      "owner": "per-feature owners: Terrain/AM/Asset/Route/WMS",
+      "prerequisites": [
+        "stage 2+3",
+        "exclusions manifest ratified",
+        "per-feature target API contracts",
+        "asset placeholders resolved"
+      ],
+      "stage": "4_mixed_lab"
+    },
+    {
+      "exact_tests": [
+        "Playable 12/12",
+        "ARS scoped runtime checks",
+        "D3D12/RHI/gameplay smoke",
+        "world restore/save isolation"
+      ],
+      "expected_failure": "RHI_NOT_RUN/PLAYABLE_ACCEPTANCE_PENDING/OWNER_SLOT",
+      "observable": "integrated runtime/visual/save evidence; no cross-platform claim without runs",
+      "owner": "Playable/ARS/LOD/Asset owners + project owner",
+      "prerequisites": [
+        "stages 2-4",
+        "real D3D12/Playable slot",
+        "owner acceptance",
+        "save/restore policy"
+      ],
+      "stage": "5_real_d3d12_playable"
+    }
+  ],
+  "baseline": {
+    "ancestry": {
+      "3e5b0c36460cf5ea2b0aaeee4129daf31f25712d": true,
+      "8f313ba28812d8dffe43fb21076f312f136a34d9": true,
+      "ea071e20de83dad060a3d2e422b0d7575c9ea1d2": true
+    },
+    "branch": "terralab/wgs-genesis-foundation-1",
+    "check_world": {
+      "log": "tools/wgs/evidence/integration_readiness_check_world.log"
+    },
+    "expected_head": "0bd059c0fa53e45b94a4e77b71f8a6c951511254",
+    "game_baseline": "9058f15d63cf09731f010c7a13bc63494ad06069",
+    "golden_pins": {
+      "exclusions_manifest_hash": "3b6a052d06a002aa690896ed7d240c6c84ec2ff814630bdef51dc31089f11fc0",
+      "game_catalog_sha256": "cc40118c5800458752d1ce3289c0f9033bce6227f06eb26568cb5378a07812b1",
+      "metal_plan": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+      "metal_projection": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+      "mixed_plan": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+      "mixed_projection": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+      "spf_materials_sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+      "spf_pinned_commit": "433341086bc3736dafd903958c085bda9a60a774",
+      "water_plan": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+      "water_projection": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e"
+    },
+    "head": "0bd059c0fa53e45b94a4e77b71f8a6c951511254",
+    "previous_native_verification": {
+      "baseline_warnings": {
+        "Game.Terrain.WorldDeterminism": 191,
+        "Game.Terrain.WorldZoneDeterminism": 191
+      },
+      "builds": 3,
+      "commit_scope": "ea071e20de83dad060a3d2e422b0d7575c9ea1d2",
+      "gen1_terrain_tests": 6,
+      "not_transferable_to_new_head": true,
+      "nullrhi": true,
+      "test_only_fixes": 2,
+      "verdict": "WGS_NATIVE_VERIFICATION_VERIFIED_LOCAL",
+      "wgs_tests": 4
+    },
+    "reference_tests": {
+      "log": "tools/wgs/evidence/integration_readiness_reference_tests_49.log",
+      "python_tests": 49
+    },
+    "sandbox_source_only": {
+      "commit": "0bd059c0fa53e45b94a4e77b71f8a6c951511254",
+      "compiled": false,
+      "executed": false,
+      "tests": [
+        "Game.WGS.Sandbox.WaterFixtureMaterialPin",
+        "Game.WGS.Sandbox.WaterNativeCapabilityProbe",
+        "Game.WGS.Sandbox.WaterRequestGuardsAndIdempotency"
+      ],
+      "verdict": "WGS_NATIVE_MATERIALIZATION_SANDBOX_PARTIAL_LOCAL"
+    },
+    "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS"
+  },
+  "captured_at_utc": "2026-12-18T07:59:00Z",
+  "contracts": {
+    "canonical_serialization": {
+      "cross_platform_gap": "NOT RUN; Python float repr / platform endianness/CRLF not certified; WMS lesson: canonical blob hashes vs CRLF manifests require explicit canonicalization",
+      "format": "canonical JSON UTF-8, sorted keys, compact, no NaN/Inf, allow_nan=false",
+      "schema_versioning": "wgs.plan/1, projection/1, recipe/1, exclusions candidate/1, material/preparation/WMS/water candidates; no change to old golden; migration rules owner-defined"
+    },
+    "exclusion_manifest": {
+      "proposal": "required for future materializable plans; binds plan/recipe/world/region/version hash; negative vectors in tools/wgs/fixtures/exclusions_candidate",
+      "schema": "wgs.exclusions.manifest/1",
+      "status": "CONTRACT_CANDIDATE / NOT RATIFIED / NOT INTEGRATED"
+    },
+    "material_authority": {
+      "full_catalog": "5286x38 rows equal raw; CRLF/LF representation only; units PARTIAL (21 explicit / 5 ambiguous / 12 unitless)",
+      "receipt_schema": "wgs.material-resolution-receipt.candidate/1",
+      "status": "WGS_CATALOG_AUTHORITY_RESOLVED=NOT RESOLVED"
+    },
+    "water": {
+      "oracle": {
+        "area_m2": 7.0685834705770345,
+        "depth_m": 0.5,
+        "mass_kg": 3534.2917352885174,
+        "r_m": 1.5,
+        "relative_aabb_excess": 0.27323954473516276,
+        "rho_kg_m3": 1000,
+        "volume_m3": 3.5342917352885173,
+        "wrong_aabb_mass_kg": 4500.0
+      },
+      "schema": "wgs.water-shape-contract.candidate/1 / handoff candidate",
+      "status": "CONTRACT_CANDIDATE / NOT RATIFIED / NOT INTEGRATED; BLOCKED_SHAPE_CONTRACT"
+    },
+    "wms": {
+      "candidate_pin": "89026028328ef287a6b189b829c6162c6d2096b6",
+      "current_branch_head": "1d486f9bef291f604d771031d4f9db853019d97a",
+      "review_archive": "1156002c12d32d623cf579f2951460c0fe966c3e",
+      "status": "wms_contract_ratified=false; WMS runtime NOT RUN; candidate transaction protocol not implemented"
+    }
+  },
+  "dependencies": [
+    {
+      "area": "WGS baseline/reference",
+      "branch": "terralab/wgs-genesis-foundation-1",
+      "commit": "0bd059c0fa53e45b94a4e77b71f8a6c951511254",
+      "compatibility_with_wgs": "Self baseline; no production runtime path; old goldens immutable; new docs/tools isolated under tools/wgs and Game/docs/WGS-*",
+      "missing_contract_or_gap": "Runtime production adapter not implemented; external authority/contracts remain unratified",
+      "owner": "WGS owner / project owner",
+      "paths": [
+        {
+          "bytes": 28187,
+          "git_blob": "d6919a7475466db59b750aa1e049e0744be4eec1",
+          "path": "tools/wgs/wgs_ref/planner.py",
+          "sha256": "8eb42c3616608ab0cac9efb9813feabee7efa57c5588c976fe116c7e55932539",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 63106,
+          "git_blob": "7dde3d7298d352b04c8243546361040258683021",
+          "path": "tools/wgs/wgs_ref/terralab_projection.py",
+          "sha256": "df23f3a715af145b2ce8cee968fa70d34ee5350645baa8a9cab8e5e59c17672b",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 32163,
+          "git_blob": "e934260120be6b93d1cba4eceadd83f59e2d8cb0",
+          "path": "tools/wgs/wgs_ref/material_reconciliation.py",
+          "sha256": "aa1ed9c94135294ef9d29377a3f60ce785d63689b0e43e1b9cf473fe360cc091",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 79134,
+          "git_blob": "437b182d0abf4ec4824a8eb87dd53a667d3b86ca",
+          "path": "tools/wgs/wgs_ref/materialization_preparation.py",
+          "sha256": "5a7178426258ec030a805c191267f6ab4b099725768da0881f6b6341594a26a2",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 14507,
+          "git_blob": "362dfbf49558b04c1607446ef5e7a332d9754c36",
+          "path": "tools/wgs/golden/mixed_lab.plan.json",
+          "sha256": "0140e94884fa862dd29e95f96f0ce067780d49e3074bf063ea65424fb2efb99b",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 71390,
+          "git_blob": "fb3c39762f1970b37dedb69baf230e5d5168808c",
+          "path": "tools/wgs/golden/terralab/mixed_lab.projection.json",
+          "sha256": "c805d9028f23b47de71e9fc261244d795463122949d4fdaae87751b9bc17204b",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 10273,
+          "git_blob": "382f1687728976c23673e49569087e3f0a5edb2e",
+          "path": "tools/wgs/golden/water_lab.plan.json",
+          "sha256": "237adc39b9cfcae20f70db608a35d705addc9175e78758c9ad36259415627021",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 50001,
+          "git_blob": "5fcac857921d5cc832a3b8cfaa982154ff9e4e14",
+          "path": "tools/wgs/golden/terralab/water_lab.projection.json",
+          "sha256": "c5f458b988f75125ae6fd52cb00337fe04c8c4452c54cbcb102506deba232b9a",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 10120,
+          "git_blob": "5309bad0dc0cfc6650d02f50c47716d4fa449c51",
+          "path": "tools/wgs/golden/metal_lab.plan.json",
+          "sha256": "3b065952127ad36d35b9eabaa5db0b9e72f6f3c0edd6a17e53627387a8194f08",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 49275,
+          "git_blob": "ff5252497808493d99d109c40948666aa164bfeb",
+          "path": "tools/wgs/golden/terralab/metal_lab.projection.json",
+          "sha256": "7ad669c5d4408e07626c3e0f7e04d0fa6898cdd854600f02d537fbdcec7f5927",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 61754,
+          "git_blob": "b4e1b118abf3a238f1492387c22f304fc1de13ba",
+          "path": "Game/Source/Game/Terrain/StTerrainWgsNativeReadonlyHarnessTests.cpp",
+          "sha256": "c1e9395619c497309c2dc7c0a22aecd973fcfd2ee6f6e49683ab4f24d2dec9e1",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 43554,
+          "git_blob": "35f2b42b5c8f36d1bd2817130b6c599908055644",
+          "path": "Game/Source/Game/Terrain/StTerrainWgsNativeMaterializationSandboxTests.cpp",
+          "sha256": "731dc362a6ee3eb79893545a85dcfd6ef58fc4196c9ad474a608135cc9d8afe8",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "WGS_MATERIALIZATION_CONTRACT_CANDIDATE_VERIFIED_LOCAL + native sandbox source-only PARTIAL_LOCAL; docs/tools local reference only",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "symbols_signatures": [
+        "wgs_ref.planner.plan",
+        "wgs_ref.terralab_projection.project_plan",
+        "wgs_ref.material_reconciliation.compare_material_catalogs/resolve_material_receipt",
+        "wgs_ref.materialization_preparation.build_preparation_report/evaluate_wms_evidence/evaluate_water_shape_handoff",
+        "pinned golden plans/projections"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS"
+    },
+    {
+      "area": "WMS current branch/integration handoff",
+      "branch": "terralab/wms-01c-r2",
+      "commit": "1d486f9bef291f604d771031d4f9db853019d97a",
+      "compatibility_with_wgs": "No WGS provider_type/namespace/payload; no reservation/staging/publication; no WGS plan/material/exclusion receipt fields; current branch open blockers B1/C1/D1/D2/E1/F/PROV-1",
+      "missing_contract_or_gap": "Owner must ratify canonical runtime contract, WGS provider/namespace extension, WGS region lifecycle/receipt binding and transaction protocol; no production WMS in WGS",
+      "owner": "WMS owner",
+      "paths": [
+        {
+          "bytes": 4076,
+          "git_blob": "54ccb07c55100ff98f1f0ff44295fcc6c4d52318",
+          "path": "docs/WMS/WMS-INTEGRATION-HANDOFF-1/README.md",
+          "sha256": "cf6e91ad6157236de8bb0a743d4b656b3a50f4446d73d282eb944f32be3e56d7",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 6624,
+          "git_blob": "a71598bfffbdc2030589b53df1c0cb68a937f0c9",
+          "path": "docs/WMS/WMS-INTEGRATION-HANDOFF-1/OPEN-BLOCKERS.json",
+          "sha256": "70b3cbd1ba2d8ec75404c30a4d2cfa9676e9805268662c58fd1b2b0050050fae",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 4497,
+          "git_blob": "fbbccf2d310405f3a48154145db553f38740931e",
+          "path": "docs/WMS/WMS-INTEGRATION-HANDOFF-1/manifest.json",
+          "sha256": "702196bcffc0d8e059994db0733a3b52d7223f5a10dd60c1fceafac0cd89d802",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 5747,
+          "git_blob": "dfd5988b63d23d213fd6058a289aade9c636ed1a",
+          "path": "docs/WMS/WMS-01B-R2/core/wms_storage.h",
+          "sha256": "fadef58d9b4ebf9f154f4f1151b580c1d337705511164d0df6cc939db6331f4a",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 8865,
+          "git_blob": "a28b31dd5be925411e653fda6926e4834706b22c",
+          "path": "Game/Source/Game/WMS/WmsCopperRuntime.h",
+          "sha256": "2bf4ff21788e7d51ff011c1e0b6b7a393d7cc86146a2a9652756397c973754ab",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 8129,
+          "git_blob": "7c06db44c1d72b2604857cf6abb7ff025aecc0d1",
+          "path": "Game/Source/Game/WMS/wms_storage.h",
+          "sha256": "a5b3b3a7bd05d8b1cd376a61475a67831332b3a2887a5c078c05ce52acf1b144",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "WMS_01B_INDEPENDENT_ACCEPTED_SCOPED exact R2 89026028328ef287a6b189b829c6162c6d2096b6; WMS_01C_R3_BLOCKED_REVIEW ca098220; WMS_INTEGRATION_HANDOFF_READY_WITH_OPEN_BLOCKERS; wms_contract_ratified=false; wms_runtime_integration=false; wms_implementation=false",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "symbols_signatures": [
+        "wms::DurableStore::Open/Commit/VerifyReceipt",
+        "wms::Receipt",
+        "wms::GenerationMeta",
+        "UWmsCopperRuntimeSubsystem",
+        "EWmsDoctrineState",
+        "FWmsWorker",
+        "AcquireHandoffLease",
+        "AcquireSessionLease"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WMS-01C-R2"
+    },
+    {
+      "area": "SPF current HEAD",
+      "branch": "master",
+      "commit": "d737d47a310926d629fcc4bb116c65addcd1e052",
+      "compatibility_with_wgs": "materials.csv current HEAD SHA-256 4d1e1bbb... equals WGS normalized/pinned SPF blob; schema current HEAD SHA-256 e2fed2fa...; historical SPF commit object at 433341... currently UNKNOWN/missing from local object access (cat-file reports missing), preserved WGS/SAR evidence retained",
+      "missing_contract_or_gap": "No ratified cross-catalog/unit authority or WGS-callable shape/energy/materialization contract; SPF standalone C++17 not linked into Game; owner must ratify authority and energy contract",
+      "owner": "SPF owner",
+      "paths": [
+        {
+          "bytes": 1606299,
+          "git_blob": "8d1000f51ee57cd478c41748a9b242a33acf307f",
+          "path": "Data/Materials/materials.csv",
+          "sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 6717,
+          "git_blob": "54a7ebe6c62d6668a5b1109c99bb1a96d0ca2faf",
+          "path": "Data/Materials/schema.json",
+          "sha256": "e2fed2fa6cd0d99754052413ac685872bab2bf2db18bc686b8f2afb4b33417f7",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 2445,
+          "git_blob": "47a5fea3237e3cf6493dfb1750db74377673d489",
+          "path": "Data/Materials/catalog-metadata.json",
+          "sha256": "c4a1abd8e08ef62a204f94780c1645996fd2078ac365ae13e820d4f311aa997f",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 2123,
+          "git_blob": "174bd5215b69a0f889ccfef420c0ad638c28f7a7",
+          "path": "Core/include/spf/MaterialCsv.h",
+          "sha256": "e19ee80ad5a867841bbac2075194faccc96fdcabe0cc2938f3110cb3dafd409e",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 4733,
+          "git_blob": "a8cc4b9151cac965d61851563a3bcb823bc1cf3b",
+          "path": "Core/include/spf/ThermalMaterial.h",
+          "sha256": "7278c26a1a6ead05587c8fdeb27d8e3a12a2ec673be9c3c31ed34b28ff2add3d",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 2254,
+          "git_blob": "1efec54c6d552e126a377e563bd0975790c4c7cb",
+          "path": "Core/include/spf/PropertyFunctions.h",
+          "sha256": "46eeca23b9cad063623a5ec53acc376ef1f1bb96238b735e291f59af6a2d6997",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 8312,
+          "git_blob": "749a1b44bae0809a16b8958903e2f419929e313a",
+          "path": "Core/include/spf/MatterSeparation.h",
+          "sha256": "e2e51997d41b8d9f086bfbe5e896ff923b1a8bb22f2fb8c0cef74dd42d98b690",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "Current HEAD not automatically authoritative; WGS catalog authority NOT RESOLVED; SPF-SAR-2.1 contract tag spf-sar-contract-v2.1 (historical pin 433341086bc3736dafd903958c085bda9a60a774); SPF_RUNTIME_INTEGRATION=NOT RUN",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework",
+      "symbols_signatures": [
+        "spf::MaterialRecord",
+        "spf::LoadMaterialById",
+        "spf::BuildProfileFromRecord",
+        "spf::FMaterialProfile::EnthalpyJPerKgAtTemperature",
+        "spf::FMaterialEnthalpyAnchors"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework"
+    },
+    {
+      "area": "SPF historical pin/tag (spf-sar-contract-v2.1)",
+      "branch": "tag spf-sar-contract-v2.1",
+      "commit": "433341086bc3736dafd903958c085bda9a60a774",
+      "compatibility_with_wgs": "Cannot re-read historical tree read-only now; do not treat current HEAD as pin; prior evidence preserved",
+      "missing_contract_or_gap": "Re-resolve immutable pin externally/restore object before claiming historical byte parity in a new integration; owner decision needed",
+      "owner": "SPF owner + project owner",
+      "paths": [
+        {
+          "path": "Data/Materials/materials.csv",
+          "reason": "fatal: path 'Data/Materials/materials.csv' exists on disk, but not in '433341086bc3736dafd903958c085bda9a60a774'",
+          "status": "UNKNOWN_MISSING_AT_COMMIT"
+        },
+        {
+          "path": "Data/Materials/schema.json",
+          "reason": "fatal: path 'Data/Materials/schema.json' exists on disk, but not in '433341086bc3736dafd903958c085bda9a60a774'",
+          "status": "UNKNOWN_MISSING_AT_COMMIT"
+        }
+      ],
+      "ratification_status": "UNKNOWN_CURRENT_OBJECT_ACCESS (git cat-file reports missing/bad object at 2026-12-18 snapshot); prior WGS evidence recorded materials SHA-256 4d1e1bbb... and SAR vendored v2.1 immutable snapshot",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework",
+      "symbols_signatures": [
+        "historical pinned SPF material/contract snapshot referenced by WGS evidence and SAR"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/SangiusPhysicsFramework"
+    },
+    {
+      "area": "AM / TerraLab thermal & Adaptive Matter",
+      "branch": "terralab/playable-experience-1",
+      "commit": "69e0c0db90f8b479e194ecb817c573f57bc002a4",
+      "compatibility_with_wgs": "AM/thermal existing code and docs; WGS uses only read-only material pins and preparation; no WGS materialization or thermal state binding",
+      "missing_contract_or_gap": "Owner-approved shape/material/initial-temperature/energy contract and anomaly resolution; WGS must not invent enthalpy or use AM as authority silently",
+      "owner": "AM/thermal owner (TerraLab/Playable)",
+      "paths": [
+        {
+          "bytes": 13694,
+          "git_blob": "c9649284978efb2d2ed38eb4967c3358d7cbbab9",
+          "path": "Game/docs/AM-03-ENERGY-1.md",
+          "sha256": "0f2ec6fb98b15d65eae0e1119a4a87d4b02735e3db5d048bf2e2c0d86372544d",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 15135,
+          "git_blob": "602122db9c1529599f2745180f2d5bc4ae931f8f",
+          "path": "Game/docs/ADAPTIVE-MATTER-REVIEW-20261213.md",
+          "sha256": "99f5f11802a04a7426954a1cbf927bfe30f5046bd0ae7f6237cc9c95ebab4ee6",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 8122,
+          "git_blob": "23e20d0cd0016d63f82a2034d9b75178396646f1",
+          "path": "Game/docs/TERRALAB-PLAYABLE-3-AM-THERMAL-HANDOFF.md",
+          "sha256": "20c46edbf08c7bb1ffef2446dd67148492061a70156c99f4eb8b95bb069a1ebf",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 27270,
+          "git_blob": "66fe3dfd2c27f3fb44184ff5f99ceaa73a2254b1",
+          "path": "Game/docs/TERRALAB-PLAYABLE-INTEGRATION-HANDOFF.md",
+          "sha256": "cc8675ed032d9d38c0af24050552b13e9c38c9a677c564f1b082b1cf4cdb9e18",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 4864,
+          "git_blob": "7466c7bfa94402fa40f3940eeac4763d54df865d",
+          "path": "Game/Source/Game/Materials/MaterialStateComponent.h",
+          "sha256": "8e0101ecb3dd0cad9620cfee3a4aa3ed488d3b56e1b0f1b61a3f9a82af518f58",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 15469,
+          "git_blob": "bc6f0915da885faaf9e7b0713e58cafac549ae5b",
+          "path": "Game/Source/Game/Materials/MaterialProfile.h",
+          "sha256": "2776fa836d8f1287160602b9812ab34b2741ecba202975951eecaebb6e1fcf9c",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 2104,
+          "git_blob": "0f8467e4a0cf00d939c4f6b52470d961a7840db7",
+          "path": "Game/Source/Game/Levels/MaterialLabFixture.h",
+          "sha256": "f390b186d756f2c872da857e7b9eeb43e345f10e8c5713be677dee5843a82c20",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "Playable closeout docs-only; INTEGRATION_HANDOFF=PASS; WORLD_PERSISTENCE=PARTIAL; OWNER_ACCEPTANCE=PENDING; AM thermal anomalies open (hot water 373K Isa non-response, liquid/solid_fraction readout); no WGS integration",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-Playable",
+      "symbols_signatures": [
+        "UMaterialStateComponent",
+        "FMaterialProfile",
+        "FMaterialProfile::EnthalpyJPerKgAtTemperature",
+        "UMaterialStateComponent::ApplyHeatEnergy",
+        "UMaterialLabFixture::SpawnBody/AttachBody"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Playable"
+    },
+    {
+      "area": "Terrain/Water native owner",
+      "branch": "terralab/wgs-genesis-foundation-1 (based on master 9058f15d)",
+      "commit": "0bd059c0fa53e45b94a4e77b71f8a6c951511254",
+      "compatibility_with_wgs": "WGS emits descriptor/projection and source-only capability probe; no physical water body; AABB WaterBridge path disallowed for disc birth",
+      "missing_contract_or_gap": "Exact disc/cylinder or approved discretization + geometry/error budget + occupancy + material/temperature/energy contract; owner change request in CONTRACT-GAPS.md",
+      "owner": "Terrain/Water owner (Game)",
+      "paths": [
+        {
+          "bytes": 2199,
+          "git_blob": "dbbe27b2de26dd83e0317b1d5139b7a98893fd75",
+          "path": "Game/Source/Game/Terrain/StTerrainChunk.h",
+          "sha256": "9254aed6b117854f3718dfbee3bad5d4f773ef8f3e88f41835d357c415e8f054",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 9303,
+          "git_blob": "dfa41cce43ca5260e9db5232bf7900b54c519060",
+          "path": "Game/Source/Game/Terrain/StTerrainChunk.cpp",
+          "sha256": "71f75c2fd52b36eb92bf4598569ceef98fefe49b06446a313e8b9689d81b7a2e",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 2020,
+          "git_blob": "90e973b3d79a8684bfb97ecaeb8176ca9e04618f",
+          "path": "Game/Source/Game/Terrain/StTerrainWaterBridge.h",
+          "sha256": "1bc9650280c63e94576df9adfec85204ed21618323ed57304d4590508514d46a",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 5997,
+          "git_blob": "7c370dd3a10b5bdd01207ffc8c26b6c6d7dc3771",
+          "path": "Game/Source/Game/Terrain/StTerrainWaterBridge.cpp",
+          "sha256": "176328a9a6e4bec36e773d1197a7790f97c11a01d12a1f5fe59e55c9e8d53629",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 2362,
+          "git_blob": "0a7b0d103602f9a4bcc6c7e27854321a05c53fd9",
+          "path": "Game/Source/Game/Terrain/StTerrainLakePatch.h",
+          "sha256": "82c8e4eb4ff89892ba3df089edbe2882fe525bbed3540d3b480f9b926366cdf1",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 8796,
+          "git_blob": "74ee77a2353b9a6f18e40e1d871b92fbe41074a0",
+          "path": "Game/Source/Game/Terrain/StTerrainLakePatch.cpp",
+          "sha256": "18574c2b5c366f0a8140117b618097900dbe9bd4be3ea4ca6966ba74b802cdc4",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 13685,
+          "git_blob": "a4ecadd710f0b1f9a6430260695ff0973eef2425",
+          "path": "Game/Source/Game/Runes/WaterSphCore.h",
+          "sha256": "931d45dd819b8280d5ae05f932e6f4f3023802f70b28757df4e280ea8f58d535",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 30671,
+          "git_blob": "632afecf9d23955bfbe72a05c5ccb43a4da4c504",
+          "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+          "sha256": "74158fd0aa2ba74fed99875fdd25ad0af761b4cbbdac2ce5e0dec8e9fc182564",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 5156,
+          "git_blob": "294d0152b6671574a5a583cd64b8ed5877cd9cb8",
+          "path": "Game/docs/WGS-REFERENCE-REMEDIATION-1/WATER-SHAPE-CONTRACT-CANDIDATE.md",
+          "sha256": "6c0836de07d52685c1a2b84b2a0c157bd2ca5174042d404147aa9b9423a89460",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "Water shape contract CONTRACT_CANDIDATE / NOT RATIFIED / NOT INTEGRATED; FVolume AABB-only; MakeLakeVolume hardcodes 293.15 K vs fixture 283 K; no material id/enthalpy; production untouched",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "symbols_signatures": [
+        "StTerrain::FWaterVolumeDescriptor {FBox2D BoundsCm; float SurfaceZCm;}",
+        "StTerrain::FLakeDef",
+        "StTerrain::MakeLakeVolume",
+        "WaterSph::FVolume {FBox Bounds; double MassKg; ...}",
+        "WaterSph::FCore::SetVolume/GetVolume/SetBoundary",
+        "StTerrain::BuildWaterBodies/ApplyWaterBodiesToCore"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS"
+    },
+    {
+      "area": "SAR current",
+      "branch": "main",
+      "commit": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "compatibility_with_wgs": "WGS does not call SAR; no runtime bridge/lease/actuator; SPF-SAR-2.1 contract is separate budget/telemetry contract",
+      "missing_contract_or_gap": "Owner must decide whether WGS consumes SAR resource/telemetry; cannot claim SAR schema match/runtime without independent evidence",
+      "owner": "SAR owner",
+      "paths": [
+        {
+          "bytes": 6482,
+          "git_blob": "9cde4e5ab812772a7dd4ec33ac0255114e0a534b",
+          "path": "SAR-STATUS.md",
+          "sha256": "1b6e1af686f03b339bd4a916227a7dcae50bdb07525126732f64deabb72487c3",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 4715,
+          "git_blob": "8caa6a0be882941ffa3ffb10e6784a1c2dabbce5",
+          "path": "Core/include/sar/SpfContractV2.h",
+          "sha256": "f5c0cbb7ca7103e675b90f9d7f561cf1fef08c4680bebd25e2c66b8de6f6cab4",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 32582,
+          "git_blob": "4b146ec8bbad44987241d73665e693841b3eb4df",
+          "path": "Data/SPFContract/v2.1/Integration/SAR/spf-sar-contract.v2.1.schema.json",
+          "sha256": "880c6fa2593dc821d268d53f4972679853057fe798872ec0e534dbca6462242c",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 26976,
+          "git_blob": "d0a700c2aff89e68759482d6178f4bf8943e343f",
+          "path": "Data/SPFContract/v2.1/Integration/SAR/spf-sar-semantic-spec.v2.1.json",
+          "sha256": "4421c6761fbf5fa3e5b25e1f5314daacbbb290ecece7fffa2d7a2ae8f8b7ce04",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "SAR_REMEDIATION_VERIFIED_LOCAL; SAR_SCHEMA_MATCH=false; runtime_integration=false; actuator_grant=NONE_IN_THIS_GATE; independent audit pending",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "symbols_signatures": [
+        "SAR SPF-SAR-2.1 strict boundary/semantic ledger",
+        "SpfContractV2",
+        "actuator_grant=NONE_IN_THIS_GATE"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime"
+    },
+    {
+      "area": "ARS current branch (geometry/instancing/LOD)",
+      "branch": "terralab/ars-02-geometry-instancing-lod",
+      "commit": "7b42032cbf71fe0001b9a0b199b29384c4f2bb02",
+      "compatibility_with_wgs": "No WGS runtime integration; static visual backend candidate; no LOD/asset contract accepted by WGS",
+      "missing_contract_or_gap": "ARS owner must provide measured/runtime LOD/instancing integration and lease; WGS feature LOD contract missing",
+      "owner": "ARS owner",
+      "paths": [
+        {
+          "bytes": 1808,
+          "git_blob": "65c2572fe56cfa869d7b4c7290ca3065737c41f3",
+          "path": "Game/docs/ars/ARS-02/STATUS.md",
+          "sha256": "0773fff70aec4be114dc460ff1535d91791fdfdb1a1014bc34ae6d9084e49d8e",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 2361,
+          "git_blob": "da49f40567e025d0f6a93e5eb84a1284e5e90ef9",
+          "path": "Game/docs/ars/ARS-02/FLAGS.json",
+          "sha256": "dce6a9fa8fbda099849a56533da7785a888ef929deaf023411f147880b005bdc",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 1434,
+          "git_blob": "129dabf846467fedee587c37526387e1e6b313e5",
+          "path": "Game/docs/ars/ARS-INTEGRATION-READY/GRANT-RECORD.md",
+          "sha256": "d48854fc6d85fa11cac4fd782809fb2ead636b1bcc4c89efe82e88b921c7b9ee",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 8569,
+          "git_blob": "17843d3fb3e4c4a55975387c42679a9d7f266555",
+          "path": "Game/Source/Game/ARS/ArsStaticVisualBackend.h",
+          "sha256": "33c42f1c469e7ec7b5082aecf730061abc332cb81742c7b4ce19aee01f189110",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 50757,
+          "git_blob": "85fe87f7a929c68f7a61ae67f50678630401edb9",
+          "path": "Game/Source/Game/ARS/ArsStaticVisualBackend.cpp",
+          "sha256": "76111811903ab4484bb4ee131433827746648eabc73e39dc3e039e781881072c",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "ARS_02_PARTIAL_LEASE_BLOCKED; source-only independent review accepted; NATIVE_BUILD/NATIVE_TESTS/RUNTIME/LOD/D3D12 NOT_RUN; ARS_WGS_RUNTIME_INTEGRATION=false; foreign build conflict observed",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "symbols_signatures": [
+        "ArsStaticVisualBackend (default OFF, source-only)",
+        "ARS_02_PARTIAL_LEASE_BLOCKED"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-ARS-02"
+    },
+    {
+      "area": "ARS-01 native runtime evidence",
+      "branch": "terralab/ars-01-native",
+      "commit": "b4a310523c372507e0b9da545ebf70b6881b49a0",
+      "compatibility_with_wgs": "Evidence only; not WGS runtime; used as reference for future LOD/instancing acceptance and merge plan",
+      "missing_contract_or_gap": "Full matrix/owner visual acceptance and WGS integration sequence decision not yet approved",
+      "owner": "ARS owner",
+      "paths": [
+        {
+          "bytes": 7197,
+          "git_blob": "4d7f4d803d2f97700cf05cceb751b2eb153d0dcc",
+          "path": "Game/docs/ars/ARS-01-RUNTIME-VERIFICATION/REPORT.md",
+          "sha256": "3312cc5c335b45f39c0661a0da451748bb575b4b0e3895c3ffde492c89eea123",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 3906,
+          "git_blob": "a10a1da6e7da92236eb36d6f848d196819e74b56",
+          "path": "Game/docs/ars/ARS-01-RUNTIME-VERIFICATION/FLAGS.json",
+          "sha256": "f60a2d652f4e7a4ddb5de7c8e1ab05d05c0037cf4cc28d5e5a925331fe70e6f0",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 23059,
+          "git_blob": "b4b5f679df1af0696c5db85ae677692f2080457b",
+          "path": "Game/Source/Game/ARS/ArsNativeFixtureCore.h",
+          "sha256": "e720a57a1cc357c0770e1075ce0ece1133ec01bf628def2b4002c81fae80bace",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "Partial scoped runtime evidence; full 87-row matrix/cook/full game NOT_RUN; OWNER_ACCEPTANCE=PENDING; ARS_WGS_RUNTIME_INTEGRATION=false",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "symbols_signatures": [
+        "ARS_01_RUNTIME_VERIFICATION_PARTIAL_EXECUTION",
+        "ARS-01 scoped RTX3060 D3D12 evidence"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-ARS-Native"
+    },
+    {
+      "area": "LOD / SIM-LOAD",
+      "branch": "terralab/wgs-genesis-foundation-1 (based on master 9058f15d)",
+      "commit": "0bd059c0fa53e45b94a4e77b71f8a6c951511254",
+      "compatibility_with_wgs": "WGS emits feature kinds/bounds only; no WGS LOD/runtime integration; no collision/LOD claims",
+      "missing_contract_or_gap": "Owner-approved feature-to-LOD mapping and budget/schema; must not treat reference descriptor as LOD implementation",
+      "owner": "LOD / SIM-LOAD owner",
+      "paths": [
+        {
+          "bytes": 2343,
+          "git_blob": "0388da623b85ba9c7992a4688c599aa688ef34da",
+          "path": "Game/Source/Game/Terrain/StTerrainLod.h",
+          "sha256": "952f0cc8576ec2630a8b6f6a5c504a4d91e5397510321006d5f5d7c9659e5b15",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 8530,
+          "git_blob": "c784357d8ead76fea4ab3dc321431267aa937c41",
+          "path": "Game/Source/Game/Terrain/StTerrainLod.cpp",
+          "sha256": "1bb9b872a441b2a8fb7a7f231586243bf54d92a0da81a640897311489e829813",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 5919,
+          "git_blob": "5b73d87219df7a4a9b5e8643ac5d1fd9ed5f9e5d",
+          "path": "Game/Source/Game/World/SimLoadGovernor.h",
+          "sha256": "7e7580c4bd1b7b9a9a3f4f233c9b10a8eacc5550fa71dd6f893246bbf405ec70",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 13301,
+          "git_blob": "027c8a9b7248f48985d3cab968dfdfe38af46280",
+          "path": "Game/Source/Game/World/SimLoadGovernor.cpp",
+          "sha256": "a542d06593bcbb64b4b3f460580e9ab03f6ecf603f004be0e0b3aa82ab1150e4",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 18774,
+          "git_blob": "501e6d912241c899295d97baa95a1b069184922c",
+          "path": "Game/docs/SIM-LOAD.md",
+          "sha256": "4d0b4aaaa913b0aca8aa5d39e29a4840447663b301da46fc5186d0626bc88cf0",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 20618,
+          "git_blob": "5fca0be603e65955724c96b628e9428708cd3c22",
+          "path": "Game/docs/SIM-LOAD-ADDENDUM.md",
+          "sha256": "3ddafeb7cb080578847fdff1803f499a69820a0a9357997670c725c0d67927d0",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "WGS_LOD_INTEGRATION=NOT RUN; no WGS feature LOD classification contract; ARS-02 LOD unverified",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "symbols_signatures": [
+        "StTerrain::MakeLodParams/ClassifyChunk/RingHasCollision",
+        "SIM-LOAD governor levels 0..3"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS"
+    },
+    {
+      "area": "Assets / Asset Library / visual",
+      "branch": "terralab/visual-quality-rd-3 (visual asset R&D; Game-WGS assets baseline)",
+      "commit": "2b099ffb5a68152527c505586ec9d08e5da9c2fc",
+      "compatibility_with_wgs": "WGS projection carries material_id/row pins and explicit asset_ref placeholder only; no asset registration/spawn/visual claims",
+      "missing_contract_or_gap": "Asset Library owner must resolve placeholder and asset identity/shape contract; no production asset creation in WGS",
+      "owner": "Asset Library / visual owner + AM",
+      "paths": [
+        {
+          "bytes": 4926,
+          "git_blob": "8581c2e238eccb57335394c4b9cd7c38dbc788d5",
+          "path": "Game/Source/Game/Data/MaterialVisualResolver.h",
+          "sha256": "7bd1e2b712f278b2690c7bd2c57f38b0f4eb98536ca9cda1d5bab309eddd7270",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 19334,
+          "git_blob": "118850d2cc5173d0ba945fc2af55921ce4d9f2d7",
+          "path": "Game/Source/Game/Data/MaterialVisualResolver.cpp",
+          "sha256": "54ad5898bca993a6ebba50533932cdd0216997bb1ff4d5d71a07ca18de1cfcbe",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 3498,
+          "git_blob": "b9f31dd5d9fd2beafbc02d1bd76c23eb024fc0e4",
+          "path": "Game/Source/Game/Materials/MaterialVisualAuthor.h",
+          "sha256": "ce319db36dcfe0f0510d82dec1be9dbfbd9304255a86fe8679783bbc066ed557",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 40615,
+          "git_blob": "b69dc23b5aafdba52745a4131ee49e3ecbfe0d29",
+          "path": "Game/Source/Game/Materials/MaterialVisualAuthor.cpp",
+          "sha256": "8474c7b42022706991a480f4c3115f73cd01163817808a5b61186bfbcfa07870",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 3403,
+          "git_blob": "159b47162913fc22d14d2a72b26aab79a68ab8a5",
+          "path": "Game/Content/SangiusTerra/Data/Materials/Metals/Copper.uasset",
+          "sha256": "cd4186bfc6fd8541147bf5409ece646be23cebe6640a4a1a684edd842c7050b5",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 2973,
+          "git_blob": "46418a10d4edd81ec892df8437af55cb6db7abf4",
+          "path": "Game/Content/SangiusTerra/Data/Materials/Liquids/Water.uasset",
+          "sha256": "a514294abc66230ead0fb27c727c4091fc282645533012ec09a35a104b7d62b8",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "WGS_ASSET_LIBRARY_INTEGRATION=NOT RUN; visual-only/material assets not physical materialization authority; explicit placeholder placeholder:lab_platform unresolved",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "symbols_signatures": [
+        "UMaterialVisualResolver::GetVisualMaterialForData",
+        "UMaterialVisualAuthor",
+        "MI_ST_* visual resolution"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Tree1B"
+    },
+    {
+      "area": "Playable / TerraLab game integration",
+      "branch": "terralab/playable-experience-1",
+      "commit": "69e0c0db90f8b479e194ecb817c573f57bc002a4",
+      "compatibility_with_wgs": "WGS does not modify Playable/UI/save; potential shared Terrain/Rune/World build/unity/behavior interactions; merge plan keeps WGS isolated",
+      "missing_contract_or_gap": "Owner acceptance and real integrated smoke/D3D12/cook/package; WGS must not claim Playable integration",
+      "owner": "Playable/TerraLab owner",
+      "paths": [
+        {
+          "bytes": 27270,
+          "git_blob": "66fe3dfd2c27f3fb44184ff5f99ceaa73a2254b1",
+          "path": "Game/docs/TERRALAB-PLAYABLE-INTEGRATION-HANDOFF.md",
+          "sha256": "cc8675ed032d9d38c0af24050552b13e9c38c9a677c564f1b082b1cf4cdb9e18",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 27361,
+          "git_blob": "f9881351934396153a508c4bc5586fc08d03b738",
+          "path": "Game/docs/TERRALAB-PLAYABLE-3.md",
+          "sha256": "559b8111436a426f52946fa017a89476230b2c1bd35b1b421c00bbe4a5044565",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 8122,
+          "git_blob": "23e20d0cd0016d63f82a2034d9b75178396646f1",
+          "path": "Game/docs/TERRALAB-PLAYABLE-3-AM-THERMAL-HANDOFF.md",
+          "sha256": "20c46edbf08c7bb1ffef2446dd67148492061a70156c99f4eb8b95bb069a1ebf",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 8599,
+          "git_blob": "381b3ebdafb15719a3348feb104e76ae043a22e3",
+          "path": "Game/Source/Game/Playable/PlayableLabDirector.h",
+          "sha256": "74586d607c3ed2f906a77a30020980136925c2fe60623cb4b2b6f8b7f7a3fbdb",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 7247,
+          "git_blob": "f681a63d3bf8b8f9b5b7822ad30aff5343613670",
+          "path": "Game/Source/Game/Terrain/StTerrainLabGameMode.cpp",
+          "sha256": "ac6a7e18e219b44ccf74027cfe3c9e3f06942b4c31968defea933cc0c8bc9a45",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 11228,
+          "git_blob": "340bb7a9ca3b5065d9b4db4fa733771282b42a89",
+          "path": "Game/Source/Game/Runes/RuneCasterComponent.h",
+          "sha256": "4d9996dd07a21b09a8ca17d4bb9aee263b4a12dbc2539985a27067a2d7aae3cf",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 31752,
+          "git_blob": "a87e35173bd2b45e6191e85ec75225bcc732fd04",
+          "path": "Game/Source/Game/UI/ChainBuilderWidget.cpp",
+          "sha256": "94fe380e0afc49a5b5857abe1827312cde9fc0c7c2d194911fde80c53f21d81f",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "CLOSEOUT_READY handoff, INTEGRATION_HANDOFF=PASS, runtime integration NOT_VERIFIED, OWNER_ACCEPTANCE=PENDING; WORLD_PERSISTENCE=PARTIAL; HUD_PERFORMANCE=INCONCLUSIVE",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-Playable",
+      "symbols_signatures": [
+        "APlayableLabDirector",
+        "UPlayableLabJournalSave",
+        "PlayableLabMapGate",
+        "AStTerrainLabGameMode",
+        "URuneCasterComponent",
+        "ChainBuilderWidget"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Playable"
+    },
+    {
+      "area": "Game master baseline",
+      "branch": "master",
+      "commit": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "compatibility_with_wgs": "Integration target must be explicitly chosen; do not assume master already contains WMS/Playable/WGS",
+      "missing_contract_or_gap": "Integrator must choose private integration branch/worktree and owner slot; all foreign merges owner-approved",
+      "owner": "Project owner / Game master owner",
+      "paths": [
+        {
+          "bytes": 1728,
+          "git_blob": "f85b145d349eb004b26fe84e9940e8477670dedb",
+          "path": "Game/Game.uproject",
+          "sha256": "752c8f4b790986aa650d63e09d178c292d8b79deb733d3cf83c8250ab6557f8a",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 2199,
+          "git_blob": "dbbe27b2de26dd83e0317b1d5139b7a98893fd75",
+          "path": "Game/Source/Game/Terrain/StTerrainChunk.h",
+          "sha256": "9254aed6b117854f3718dfbee3bad5d4f773ef8f3e88f41835d357c415e8f054",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 1606299,
+          "git_blob": "8d1000f51ee57cd478c41748a9b242a33acf307f",
+          "path": "Game/docs/data/materials.csv",
+          "sha256": "4d1e1bbb3b743a708445640bb374fa2e36d39ca77a4e2971c84b5c19acaf8a69",
+          "status": "READ_OK"
+        },
+        {
+          "bytes": 96284,
+          "git_blob": "d9c541edd8f108bc2f3bf373889ebbe4b4137e19",
+          "path": "Game/docs/CANON.md",
+          "sha256": "8519f1e97fdfffd39ee8a4a32b863c386e7d606617b2979685d7fcc97d360b59",
+          "status": "READ_OK"
+        }
+      ],
+      "ratification_status": "Unmodified master baseline; WGS branch is based on it; no merge/push; master != new WMS/Playable/ARS heads",
+      "repo_or_worktree": "C:/Users/Hasee/Desktop/projekt/Game-WGS",
+      "symbols_signatures": [
+        "Game baseline 9058f15d: no Game/Source/Game/WMS directory; shared Terrain/AM/Playable legacy files"
+      ],
+      "worktree": "C:/Users/Hasee/Desktop/projekt/Game"
+    }
+  ],
+  "evidence": {
+    "check_world": "tools/wgs/evidence/integration_readiness_check_world.log",
+    "dependencies": "tools/wgs/evidence/integration_readiness_dependencies.json",
+    "handoff_entry": "Game/docs/WGS-INTEGRATION-READINESS-1/INTEGRATION-HANDOFF.md",
+    "manifest_check": "tools/wgs/evidence/integration_readiness_manifest_check.json",
+    "preflight": "tools/wgs/evidence/integration_readiness_preflight.json",
+    "protected_hashes": "tools/wgs/evidence/integration_readiness_protected_hashes.json",
+    "reference_tests_49": "tools/wgs/evidence/integration_readiness_reference_tests_49.log",
+    "result": "tools/wgs/evidence/integration_readiness_result.json",
+    "scope": "tools/wgs/evidence/integration_readiness_scope.json"
+  },
+  "flags": {
+    "SAR_SCHEMA_MATCH": false,
+    "WGS_ASSET_LIBRARY_INTEGRATION": "NOT RUN",
+    "WGS_CATALOG_AUTHORITY_RESOLVED": "NOT RESOLVED",
+    "WGS_LOD_INTEGRATION": "NOT RUN",
+    "WGS_REAL_WORLD_SAVE_INTEGRATION": "NOT RUN",
+    "WGS_SAR_INTEGRATION": "NOT RUN",
+    "WGS_SPF_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_UE_RUNTIME_INTEGRATION": "NOT RUN",
+    "WGS_WMS_RUNTIME_INTEGRATION": "NOT RUN",
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "automatic_world_mutation": false,
+    "cross_platform_determinism": "NOT RUN",
+    "master_merge": false,
+    "native_build_or_editor_run_in_gate": false,
+    "production_generation_enabled": false,
+    "production_mapping": "MAPPED=0/DESCRIPTOR_ONLY=1/UNSUPPORTED=14",
+    "real_d3d12_rhi": "NOT RUN",
+    "wms_contract_ratified": false
+  },
+  "gate": "WGS-INTEGRATION-READINESS-1",
+  "inputs_outputs": {
+    "inputs": [
+      {
+        "name": "plan",
+        "path_pattern": "tools/wgs/golden/*.plan.json",
+        "required": true,
+        "schema": "wgs.plan/1"
+      },
+      {
+        "name": "projection",
+        "note": "read-only descriptor; not physical apply",
+        "path_pattern": "tools/wgs/golden/terralab/*.projection.json",
+        "required": true,
+        "schema": "wgs.terralab.projection/1"
+      },
+      {
+        "name": "recipe",
+        "path_pattern": "tools/wgs/recipes/*.json",
+        "required_for_generation": true,
+        "schema": "wgs.recipe/1"
+      },
+      {
+        "authority": "NOT RESOLVED",
+        "name": "material_catalog",
+        "path": "Game/docs/data/materials.csv",
+        "required": true,
+        "schema": "CSV 38 columns (Game prose schema)"
+      },
+      {
+        "authority": "NOT RESOLVED",
+        "name": "spf_material_pin",
+        "path": "SPF Data/Materials/materials.csv",
+        "required_for_comparison": true,
+        "schema": "SPF catalog schema 1.0 / external contract"
+      },
+      {
+        "name": "exclusions_candidate",
+        "path": "tools/wgs/fixtures/exclusions_candidate/mixed_lab.manifest.json",
+        "required_for_future_materialization": true,
+        "schema": "wgs.exclusions.manifest/1",
+        "status": "CONTRACT_CANDIDATE_NOT_RATIFIED"
+      },
+      {
+        "name": "wms_contract_evidence",
+        "required_for_preparation": true,
+        "schema": "wgs.wms-contract-evidence.candidate/1",
+        "status": "synthetic TEST_ONLY only; WMS runtime NOT RUN"
+      },
+      {
+        "name": "preparation_report",
+        "path": "tools/wgs/evidence/materialization_preparation_report.json",
+        "required_for_handoff": true,
+        "schema": "wgs.materialization-preparation.candidate/1"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "canonical_plan",
+        "schema": "wgs.plan/1",
+        "status": "immutable golden; no change"
+      },
+      {
+        "name": "projection",
+        "schema": "wgs.terralab.projection/1",
+        "status": "immutable golden; no change"
+      },
+      {
+        "name": "material_reconciliation",
+        "schema": "wgs.material-reconciliation.candidate/1",
+        "status": "PARTIAL units / authority NOT RESOLVED"
+      },
+      {
+        "name": "resolution_receipt",
+        "schema": "wgs.material-resolution-receipt.candidate/1",
+        "status": "actual receipt UNTRUSTED_AUTHORITY; runtime_grant=false"
+      },
+      {
+        "name": "wms_request_receipt_binding",
+        "schema": "wgs.wms-materialization-request.candidate/1 / receipt-binding candidate",
+        "status": "candidate synthetic only"
+      },
+      {
+        "name": "preparation_report",
+        "schema": "wgs.materialization-preparation.candidate/1",
+        "status": "PREPARATION_VALID_TEST_ONLY; no executable payload"
+      },
+      {
+        "name": "native_sandbox_source_only",
+        "schema": "WITH_DEV_AUTOMATION_TESTS automation tests",
+        "status": "3 tests source-only; not compiled/run"
+      },
+      {
+        "name": "production_apply",
+        "status": "NOT CREATED; physical_apply_allowed=false; production_authorized=false"
+      }
+    ]
+  },
+  "local_only": true,
+  "manifest_hash": "5957dfe1efcbc66de6d2e4257818448d8e3543aabb26200ac0d413d67b7a7a74",
+  "merge_plan": {
+    "conflict_watch_paths_symbols": [
+      "Game/Source/Game/Terrain/StTerrainMaterialTests.cpp (direct include Terrain/StTerrainInstances.h; WMS/ARS noted unity/blob compile risk)",
+      "Game/Source/Game/Terrain/StTerrainLabGameMode.cpp, StTerrainLabTargets.cpp (WMS/Playable hooks + WGS test-only files in same unity area)",
+      "Game/Source/Game/Materials/MaterialStateComponent.*, RunePhysicsComponent.* (WMS/AM hooks; WGS only reads)",
+      "Game/Source/Game/WMS/* (WMS current branch candidate vs master absent; do not import WGS provider blindly)",
+      "Game/Source/Game/ARS/*, Game/Source/Game/Data/MaterialVisualResolver.cpp (ARS/Assets/Playable separate branches)",
+      "Game/Plugins/DccMcpUnreal/** build outputs (never transfer; restore to HEAD; do not commit binaries)",
+      "Game/Saved/** and user saves (never transfer/overwrite; isolation/backup policy required)"
+    ],
+    "recommended_order": [
+      "1. Integrator creates private integration branch/worktree off explicit owner-approved base (not master blind merge).",
+      "2. Apply WGS commits/docs/tools and two test-only C++ files without editing production WMS/SPF/SAR/AM/Terrain; verify scope/protected/goldens.",
+      "3. Resolve owner ratifications: material authority/units, WMS runtime contract/provider binding, water shape/energy contract, exclusion manifest, AM/SPF/LOD/Assets/Playable ownership.",
+      "4. Integrate stage 1 dry object only after 3D/asset contract; then stage 2 water; then stage 3 WMS persistence; then mixed_lab; then real D3D12/Playable.",
+      "5. Each stage uses owner-approved private branch, one sequential UE slot, exact tests/evidence; no merge/push until owner acceptance."
+    ],
+    "rollback_stop_criteria": [
+      "Unexpected HEAD/dirty outside scope, foreign worktree/process, missing owner grant -> stop, no reset/stash, record blocker",
+      "Any golden/projection/catalog/protected hash change without owner-approved migration -> stop",
+      "Any material/WMS/water/AM/SPF authority mismatch -> keep fail-closed; do not fake receipt/override",
+      "Any native test fail/error or pre-test LogAutomationTest error unexplained -> stop and report, never weaken assertions",
+      "Shared engine/DDC or foreign process conflict during heavy phase -> stop heavy work, continue read-only only",
+      "Do not claim production/merge/runtime readiness from docs-only handoff; rollback via revert of integration commit on private branch, no shared history rewrite"
+    ],
+    "wgs_base": "9058f15d63cf09731f010c7a13bc63494ad06069",
+    "wgs_branch": "terralab/wgs-genesis-foundation-1",
+    "wgs_commit_order": [
+      "09ce29eb",
+      "95de6fd3",
+      "44402056",
+      "8f313ba2",
+      "6b45ecc5",
+      "ea071e20",
+      "3e5b0c36",
+      "0bd059c0"
+    ]
+  },
+  "owners": [
+    {
+      "area": "material authority/units",
+      "owner": "Project owner + Game catalog owner + SPF material authority owner"
+    },
+    {
+      "area": "WMS interface/transaction/receipt",
+      "owner": "WMS owner + project owner"
+    },
+    {
+      "area": "water shape/occupancy/energy/temperature",
+      "owner": "Terrain/Water owner + AM/SPF physics owner + project owner"
+    },
+    {
+      "area": "exclusion manifest/plan policy",
+      "owner": "Author/level owner + project owner"
+    },
+    {
+      "area": "SAR contract/runtime/actuator",
+      "owner": "SAR owner + project owner"
+    },
+    {
+      "area": "ARS/LOD/instancing",
+      "owner": "ARS owner + LOD/SIM-LOAD owner"
+    },
+    {
+      "area": "Asset Library/visual placeholders",
+      "owner": "Asset Library/visual owner + AM owner"
+    },
+    {
+      "area": "Playable/TerraLab integration/smoke",
+      "owner": "Playable/TerraLab owner + project owner"
+    },
+    {
+      "area": "native slot/build/acceptance",
+      "owner": "Project owner"
+    }
+  ],
+  "plans": [
+    {
+      "all_feature_ids_accounted": true,
+      "feature_count": 15,
+      "features": [
+        {
+          "acceptance_vector": "Terrain-owner handoff test proving WGS surface descriptor does not claim procedural terrain hash.",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_REGION_DESCRIPTOR; terrain ownership unresolved",
+          "kind": "surface",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:geography:surface:mixed_lab",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "procedural terrain hash is not WGS-driven terrain",
+            "status": "REFERENCE_ONLY"
+          },
+          "material_id": null,
+          "material_row_sha256": null,
+          "owner_subsystem": "Terrain (StTerrainZoneHeight / StTerrainZones / StTerrainChunk)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "60f65dab94d46a3c9728641452b8eb83ff598f07753c7411c35110784f6f840c",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "db6469c56100b00df997b1f0e105bfcdb55ec8640ccc09ec1b9cbe4f7f729e88",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "60f65dab94d46a3c9728641452b8eb83ff598f07753c7411c35110784f6f840c"
+          },
+          "required_external_receipts": [
+            "terrain.owner_region_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native WGS region/surface descriptor)",
+          "source_params": {
+            "elevation_profile": {
+              "base_z_mm": 0,
+              "kind": "flat"
+            }
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              24000,
+              16000
+            ],
+            "min": [
+              0,
+              0
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_REGION_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Isolated terrain-step contract test (not started; requires owner terrain patch API).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_TERRAIN_STEP_DESCRIPTOR; owner terrain patch contract missing",
+          "kind": "terrain_step",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:geography:terrain_step:terrain_step",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": null,
+          "material_row_sha256": null,
+          "owner_subsystem": "Terrain (height rules / zone mesh)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "852e97fe5d3174c8d0d1f4292f7919b817986412c4334f8ab50bc68698cc1b95",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "6b29bb28221f1da3cab76fb79150600312e60d111effbf2930b597e65593033c",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "852e97fe5d3174c8d0d1f4292f7919b817986412c4334f8ab50bc68698cc1b95"
+          },
+          "required_external_receipts": [
+            "terrain.owner_step_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native local terrain-step descriptor)",
+          "source_params": {
+            "height_delta_mm": 800,
+            "size_mm": [
+              3000,
+              2000
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              13500,
+              15000
+            ],
+            "min": [
+              10500,
+              13000
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_TERRAIN_STEP_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Native test-only shape-aware water candidate fixture (exact disc depth/temp/material) with no SPH/REST body.",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "WATER_DESCRIPTOR_ONLY; shape/depth/temperature/material authority unresolved",
+          "kind": "water_body",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:hydrology:water_body:water_zone",
+          "loss_error_budget": {
+            "aabb_area_m2": 9.0,
+            "approved_error_budget": null,
+            "exact_cylinder_volume_m3": 3.5342917352885173,
+            "exact_disc_area_m2": 7.0685834705770345,
+            "exact_mass_kg_at_catalog_rho": 3534.2917352885174,
+            "forbidden_aabb_mass_kg": 4500.0,
+            "note": "No approved shape/error budget; AABB WaterBridge mass path forbidden for disc birth",
+            "relative_aabb_excess": 0.27323954473516276,
+            "status": "LOSSY_DISC_TO_AABB_CONTRACT_BLOCKED"
+          },
+          "material_id": "Water",
+          "material_row_sha256": "6220d36cdf143b34d25ff752262db06565c0e11863e0547804381a2730acc188",
+          "owner_subsystem": "Terrain/Water (StTerrain::FWaterVolumeDescriptor / WaterBridge owner)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "DESCRIPTOR_ONLY",
+          "provenance": {
+            "plan_feature_hash": "8edb50d519cd19298add1bb08ca4382c02136f06e3be203dee48e9fe3fc7f770",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "82aab7ef1fbf126ec9b3d024f818d1c2d8cf869f6936e88cad99e5faa194afa0",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "8edb50d519cd19298add1bb08ca4382c02136f06e3be203dee48e9fe3fc7f770"
+          },
+          "required_external_receipts": [
+            "water.shape_contract_ratified",
+            "material.resolution_receipt.Water",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "StTerrain::FWaterVolumeDescriptor (AABB+SurfaceZ descriptor only; NOT physical volume)",
+          "source_params": {
+            "depth_mm": 500,
+            "initial_temp_k": 283,
+            "radius_mm": 1500
+          },
+          "source_shape": {
+            "center": [
+              4000,
+              4000
+            ],
+            "kind": "disc",
+            "radius_mm": 1500
+          },
+          "target_type": "StTerrain::FWaterVolumeDescriptor",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "TARGET_DESCRIPTOR_IS_AXIS_ALIGNED_BOX",
+            "NOT_IN_FWaterVolumeDescriptor",
+            "NOT_IN_FWaterVolumeDescriptor",
+            "NOT_IN_FWaterVolumeDescriptor"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only fixed-object descriptor/material-state contract test (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/material-state owner contract missing",
+          "kind": "experiment_station",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:experiment_station:thermal_zone",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Basalt",
+          "material_row_sha256": "cde77941b03226ad7eefedcc395688c660593982391ba77a48fd5db38a17a936",
+          "owner_subsystem": "Game/AM/Materials (fixed station + thermal/material state)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "3756a56c9583e06863189aeefa7ee558774454c69b1a057d7c637ffc4ce81a72",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "055a6a4b0e90c5760c784ce35dd86ae3ad521083edb9300b8b9e7a529c5ae6a9",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "3756a56c9583e06863189aeefa7ee558774454c69b1a057d7c637ffc4ce81a72"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Basalt",
+            "object.fixed_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native fixed-object/experiment-station descriptor)",
+          "source_params": {
+            "max_temp_k": 1500,
+            "radius_mm": 1300
+          },
+          "source_shape": {
+            "center": [
+              19000,
+              12000
+            ],
+            "kind": "disc",
+            "radius_mm": 1300
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only obstacle descriptor/collision contract test (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; obstacle/route owner contract missing",
+          "kind": "obstacle",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:obstacle:ridge_obstacle",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Basalt",
+          "material_row_sha256": "cde77941b03226ad7eefedcc395688c660593982391ba77a48fd5db38a17a936",
+          "owner_subsystem": "Terrain/Physics (obstacle collision/height)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "5ed0b83e498be271e3b96b35fb7179cfd0f151b76272a1b98c6c319728827bda",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "1ad0d601761404061831ec0472ce4b42bbf89fe47f02c72bcaf0b7dc743e79ce",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "5ed0b83e498be271e3b96b35fb7179cfd0f151b76272a1b98c6c319728827bda"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Basalt",
+            "object.obstacle_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "route.clearance_owner_contract",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native obstacle descriptor)",
+          "source_params": {
+            "radius_mm": 2200
+          },
+          "source_shape": {
+            "center": [
+              12000,
+              8000
+            ],
+            "kind": "disc",
+            "radius_mm": 2200
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only platform fixture using pinned material row and no save/spawn writer (not started).",
+          "asset_ref": {
+            "ref": "placeholder:lab_platform",
+            "status": "explicit_placeholder"
+          },
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; ASSET_PLACEHOLDER_UNRESOLVED",
+          "kind": "platform",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:platform:metal_zone",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Granite",
+          "material_row_sha256": "e265bdbef74b2d029d93b51a40b8d69f38bf68661fceef9dfa270e332e729266",
+          "owner_subsystem": "Game/AM/Asset Library/WMS",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "404459e97045f3bda7a105f884ae1ac2edfc8f843f868060bdc416dd80bed0b7",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "7335287ff04086ce0b27560b6a6cfa945d85ec2c88f5e22861321048b1c288aa",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "404459e97045f3bda7a105f884ae1ac2edfc8f843f868060bdc416dd80bed0b7"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Granite",
+            "object.platform_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt",
+            "asset.placeholder_unresolved"
+          ],
+          "required_target_api": "NONE (no native platform descriptor; FScatterInstance is visual-only)",
+          "source_params": {
+            "size_mm": [
+              2800,
+              2800
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              20400,
+              5400
+            ],
+            "min": [
+              17600,
+              2600
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only platform fixture using pinned material row and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR",
+          "kind": "platform",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:platform:shore_platform",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Granite",
+          "material_row_sha256": "e265bdbef74b2d029d93b51a40b8d69f38bf68661fceef9dfa270e332e729266",
+          "owner_subsystem": "Game/AM/Asset Library/WMS",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "d411e703d22d5ba70d9adb82560f5cee6202f9e4e92bd1bf8ad123a354fe0546",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "2e5d09492a78cbe5c625e5b07d301822923a4aba3f44f721b8e1ead03f618a0f",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "d411e703d22d5ba70d9adb82560f5cee6202f9e4e92bd1bf8ad123a354fe0546"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Granite",
+            "object.platform_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native platform descriptor; FScatterInstance is visual-only)",
+          "source_params": {
+            "size_mm": [
+              1600,
+              1600
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              7300,
+              4800
+            ],
+            "min": [
+              5700,
+              3200
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:resource_object:ore_nodes:25973dc30ad5",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Copper",
+          "material_row_sha256": "b0bb06071b6e7ff061dcc87afecde5ac24444834496f9f8371edb23cc1bfe170",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "00cb13843d7511930fd8246cdd602d46fd65278bd1c065508b5e8e1c7aded66a",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "3ffe6fcb7169d719a0e94a3237fdee075c79e9b36e1916e7d84badaa8d18ce40",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "00cb13843d7511930fd8246cdd602d46fd65278bd1c065508b5e8e1c7aded66a"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Copper",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              450,
+              450
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              15632,
+              2743
+            ],
+            "min": [
+              15182,
+              2293
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:resource_object:ore_nodes:6d5721d82569",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Copper",
+          "material_row_sha256": "b0bb06071b6e7ff061dcc87afecde5ac24444834496f9f8371edb23cc1bfe170",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "7d985f7c4372e5bc30b22bef6d4983ae3185c37c2e043bdf1c7730cd5e7d64bd",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "497e0193b3af4319d2f4de8a6c00de49190719734bc7a780f32c27f27e8a41a8",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "7d985f7c4372e5bc30b22bef6d4983ae3185c37c2e043bdf1c7730cd5e7d64bd"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Copper",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              450,
+              450
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              21650,
+              10615
+            ],
+            "min": [
+              21200,
+              10165
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:resource_object:ore_nodes:a88796263ff4",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Copper",
+          "material_row_sha256": "b0bb06071b6e7ff061dcc87afecde5ac24444834496f9f8371edb23cc1bfe170",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "aa6140a0a611f4412cf9047bc50030bd9cc121ec32d9b86188e10e3269822616",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "e406517bf371d1025daa396869be595e7c582a4762beb72d75bd475baeec2d6b",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "aa6140a0a611f4412cf9047bc50030bd9cc121ec32d9b86188e10e3269822616"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Copper",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              450,
+              450
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              16531,
+              2496
+            ],
+            "min": [
+              16081,
+              2046
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:resource_object:ore_nodes:d4094678467a",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Copper",
+          "material_row_sha256": "b0bb06071b6e7ff061dcc87afecde5ac24444834496f9f8371edb23cc1bfe170",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "9c36ce27259b81c285999950ac3d5523c01606574f890e4b6d7ac13f870b00be",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "d2c4a64a585c4005e9ea28bbaa743166c2dc8647abe817186ce7fbf238b1c969",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "9c36ce27259b81c285999950ac3d5523c01606574f890e4b6d7ac13f870b00be"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Copper",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              450,
+              450
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              1661,
+              11666
+            ],
+            "min": [
+              1211,
+              11216
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:resource_object:stone_nodes:1cd87ab1b076",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Quartz",
+          "material_row_sha256": "ac9a4aca61757546103e87bc1dc36c1a3b899f5f781924cf35bfd10d2669b236",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "4417271084f566915c16f7ac2f029bd4debfc1cd30ea83796a4f179581ee47d6",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "3302ff364f81219f17ed8b3c2830afb2751d1e44887f05377e465ba9747a9d1c",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "4417271084f566915c16f7ac2f029bd4debfc1cd30ea83796a4f179581ee47d6"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Quartz",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              400,
+              400
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              1625,
+              14595
+            ],
+            "min": [
+              1225,
+              14195
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:resource_object:stone_nodes:4a7bc017652a",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Quartz",
+          "material_row_sha256": "ac9a4aca61757546103e87bc1dc36c1a3b899f5f781924cf35bfd10d2669b236",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "c0b221e212aa1eb38f1f122138803b72d57b3ebfcbae79dff2cf886a53475b4f",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "a1e501f1690df53989c479f0ae49ec19f39dc4da1ad53f6be915225a4e624554",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "c0b221e212aa1eb38f1f122138803b72d57b3ebfcbae79dff2cf886a53475b4f"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Quartz",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              400,
+              400
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              19618,
+              9535
+            ],
+            "min": [
+              19218,
+              9135
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:objects:resource_object:stone_nodes:82ec401ba633",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Quartz",
+          "material_row_sha256": "ac9a4aca61757546103e87bc1dc36c1a3b899f5f781924cf35bfd10d2669b236",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "3930528a89662f24f60a914ec56dc9a0b65d40c46a36bc1bb34ed9643b1cd2d5",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "6dc7f01dea8ca5456811b0ea95419904144ae73ea600982a5028da3ad96c7e02",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "3930528a89662f24f60a914ec56dc9a0b65d40c46a36bc1bb34ed9643b1cd2d5"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Quartz",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              400,
+              400
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              13828,
+              11912
+            ],
+            "min": [
+              13428,
+              11512
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Route capsule/clearance contract test against exclusions; navigation integration separate and NOT RUN.",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_ROUTE_DESCRIPTOR; navigation integration NOT RUN",
+          "kind": "route",
+          "logical_id": "wgs:wgs.mixed_lab:mixed_lab:routes:route:shore_to_thermal",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "polyline/clearance not navigation integration; no route error budget",
+            "status": "REFERENCE_ONLY"
+          },
+          "material_id": null,
+          "material_row_sha256": null,
+          "owner_subsystem": "Game/Terrain navigation/route owner",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                24000,
+                16000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "mixed_lab",
+            "region_id": "mixed_lab"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "cc67de5921c3530a61e189a0089de1f795da0e84f53d97a57be51b21431dadaf",
+            "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+            "projection_feature_hash": "d71697ffb545cb36fade6b4567faf9f20596e6d099134b3e8bfce9e7375d2c7e",
+            "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+            "source_feature_sha256": "cc67de5921c3530a61e189a0089de1f795da0e84f53d97a57be51b21431dadaf"
+          },
+          "required_external_receipts": [
+            "navigation.route_owner_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native route/navigation descriptor)",
+          "source_params": {
+            "cell_size_mm": 1000,
+            "clearance_mm": 400,
+            "from_anchor": "shore_platform",
+            "manhattan_length_mm": 22500,
+            "to_anchor": "thermal_zone",
+            "width_mm": 800
+          },
+          "source_shape": {
+            "bounds": {
+              "max": [
+                19500,
+                12500
+              ],
+              "min": [
+                6500,
+                4000
+              ]
+            },
+            "kind": "route",
+            "waypoints_mm": [
+              [
+                6500,
+                4000
+              ],
+              [
+                6500,
+                4500
+              ],
+              [
+                6500,
+                5500
+              ],
+              [
+                6500,
+                6500
+              ],
+              [
+                6500,
+                7500
+              ],
+              [
+                6500,
+                8500
+              ],
+              [
+                6500,
+                9500
+              ],
+              [
+                6500,
+                10500
+              ],
+              [
+                6500,
+                11500
+              ],
+              [
+                6500,
+                12500
+              ],
+              [
+                7500,
+                12500
+              ],
+              [
+                8500,
+                12500
+              ],
+              [
+                9500,
+                12500
+              ],
+              [
+                10500,
+                12500
+              ],
+              [
+                11500,
+                12500
+              ],
+              [
+                12500,
+                12500
+              ],
+              [
+                13500,
+                12500
+              ],
+              [
+                14500,
+                12500
+              ],
+              [
+                15500,
+                12500
+              ],
+              [
+                16500,
+                12500
+              ],
+              [
+                17500,
+                12500
+              ],
+              [
+                18500,
+                12500
+              ],
+              [
+                19500,
+                12500
+              ],
+              [
+                19000,
+                12000
+              ]
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_ROUTE_DESCRIPTOR"
+          ]
+        }
+      ],
+      "generator_version": "wgs-ref-1.0.0",
+      "plan_hash": "f2aa4dc763abda75d7279d05673feca17a0ee148e60ed2a13d1ca8d06144224d",
+      "plan_name": "mixed_lab",
+      "plan_path": "tools/wgs/golden/mixed_lab.plan.json",
+      "plan_schema": "wgs.plan/1",
+      "projection_hash": "7a00104bbb80591ddba7bbdfe0f9910f384e1c7c76807b05ffc4fec368461b6e",
+      "projection_path": "tools/wgs/golden/terralab/mixed_lab.projection.json",
+      "projection_schema": "wgs.terralab.projection/1",
+      "recipe_id": "mixed_lab",
+      "recipe_sha256": "2e190774987dd39302601bc4c70fff3339dbf467753b2c886a62afd20acef36d",
+      "recipe_version": "1.0.0",
+      "status_counts": {
+        "DESCRIPTOR_ONLY": 1,
+        "MAPPED": 0,
+        "UNSUPPORTED": 14
+      }
+    },
+    {
+      "all_feature_ids_accounted": true,
+      "feature_count": 10,
+      "features": [
+        {
+          "acceptance_vector": "Terrain-owner handoff test proving WGS surface descriptor does not claim procedural terrain hash.",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_REGION_DESCRIPTOR; terrain ownership unresolved",
+          "kind": "surface",
+          "logical_id": "wgs:wgs.water_lab:lab_water:geography:surface:lab_water",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "procedural terrain hash is not WGS-driven terrain",
+            "status": "REFERENCE_ONLY"
+          },
+          "material_id": null,
+          "material_row_sha256": null,
+          "owner_subsystem": "Terrain (StTerrainZoneHeight / StTerrainZones / StTerrainChunk)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "8f7fcb874d616027a4f91241e62345a55cd3c085cb225b57ef955b919c1c6ee6",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "c93f202cf549edbe8ad03b2f9900f49da6cee94f8945d536f00a8e0c93506d49",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "8f7fcb874d616027a4f91241e62345a55cd3c085cb225b57ef955b919c1c6ee6"
+          },
+          "required_external_receipts": [
+            "terrain.owner_region_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native WGS region/surface descriptor)",
+          "source_params": {
+            "elevation_profile": {
+              "base_z_mm": 0,
+              "kind": "flat"
+            }
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              12000,
+              12000
+            ],
+            "min": [
+              0,
+              0
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_REGION_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Native test-only shape-aware water candidate fixture (exact disc depth/temp/material) with no SPH/REST body.",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "WATER_DESCRIPTOR_ONLY; shape/depth/temperature/material authority unresolved",
+          "kind": "water_body",
+          "logical_id": "wgs:wgs.water_lab:lab_water:hydrology:water_body:water_basin",
+          "loss_error_budget": {
+            "aabb_area_m2": 12.96,
+            "approved_error_budget": null,
+            "exact_cylinder_volume_m3": 6.107256118578558,
+            "exact_disc_area_m2": 10.17876019763093,
+            "exact_mass_kg_at_catalog_rho": 6107.256118578558,
+            "forbidden_aabb_mass_kg": 7776.0,
+            "note": "No approved shape/error budget; AABB WaterBridge mass path forbidden for disc birth",
+            "relative_aabb_excess": 0.27323954473516276,
+            "status": "LOSSY_DISC_TO_AABB_CONTRACT_BLOCKED"
+          },
+          "material_id": "Water",
+          "material_row_sha256": "6220d36cdf143b34d25ff752262db06565c0e11863e0547804381a2730acc188",
+          "owner_subsystem": "Terrain/Water (StTerrain::FWaterVolumeDescriptor / WaterBridge owner)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "DESCRIPTOR_ONLY",
+          "provenance": {
+            "plan_feature_hash": "9e65351414b908da8a9dc687faac7aa14d25691b2e443d00f3984dde82cc3a42",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "edd3a00c6bdafda48cdbc47de3a49ad8d1a7bff615d333ec9f7cb084699bf90e",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "9e65351414b908da8a9dc687faac7aa14d25691b2e443d00f3984dde82cc3a42"
+          },
+          "required_external_receipts": [
+            "water.shape_contract_ratified",
+            "material.resolution_receipt.Water",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "StTerrain::FWaterVolumeDescriptor (AABB+SurfaceZ descriptor only; NOT physical volume)",
+          "source_params": {
+            "depth_mm": 600,
+            "initial_temp_k": 283,
+            "radius_mm": 1800
+          },
+          "source_shape": {
+            "center": [
+              3000,
+              3000
+            ],
+            "kind": "disc",
+            "radius_mm": 1800
+          },
+          "target_type": "StTerrain::FWaterVolumeDescriptor",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "TARGET_DESCRIPTOR_IS_AXIS_ALIGNED_BOX",
+            "NOT_IN_FWaterVolumeDescriptor",
+            "NOT_IN_FWaterVolumeDescriptor",
+            "NOT_IN_FWaterVolumeDescriptor"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only fixed-object descriptor/material-state contract test (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/material-state owner contract missing",
+          "kind": "experiment_station",
+          "logical_id": "wgs:wgs.water_lab:lab_water:objects:experiment_station:sample_station",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Granite",
+          "material_row_sha256": "e265bdbef74b2d029d93b51a40b8d69f38bf68661fceef9dfa270e332e729266",
+          "owner_subsystem": "Game/AM/Materials (fixed station + thermal/material state)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "faeadb4490fc5eb4a9cc3c4a8bc4a9b241969829af70d8e9c5f969fe07a3fae7",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "0431ec4245a198b093d43d2a35ec84f5235c09ad1cc48c2d282c2b2b24902aa9",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "faeadb4490fc5eb4a9cc3c4a8bc4a9b241969829af70d8e9c5f969fe07a3fae7"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Basalt",
+            "object.fixed_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native fixed-object/experiment-station descriptor)",
+          "source_params": {
+            "max_temp_k": 400,
+            "radius_mm": 1200
+          },
+          "source_shape": {
+            "center": [
+              8500,
+              3000
+            ],
+            "kind": "disc",
+            "radius_mm": 1200
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only platform fixture using pinned material row and no save/spawn writer (not started).",
+          "asset_ref": {
+            "ref": "placeholder:lab_platform",
+            "status": "explicit_placeholder"
+          },
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; ASSET_PLACEHOLDER_UNRESOLVED",
+          "kind": "platform",
+          "logical_id": "wgs:wgs.water_lab:lab_water:objects:platform:wet_experiment_platform",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Granite",
+          "material_row_sha256": "e265bdbef74b2d029d93b51a40b8d69f38bf68661fceef9dfa270e332e729266",
+          "owner_subsystem": "Game/AM/Asset Library/WMS",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "6d1f0e010a83edfc01b76fe32efce30e40d0d215361f932e05dcc19e668ee58e",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "55941c0d9d663ea63d6467fa7d4d81f52bd236f39498abc8f0d35932ba96ac3c",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "6d1f0e010a83edfc01b76fe32efce30e40d0d215361f932e05dcc19e668ee58e"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Granite",
+            "object.platform_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt",
+            "asset.placeholder_unresolved"
+          ],
+          "required_target_api": "NONE (no native platform descriptor; FScatterInstance is visual-only)",
+          "source_params": {
+            "size_mm": [
+              2600,
+              2600
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              9800,
+              9300
+            ],
+            "min": [
+              7200,
+              6700
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.water_lab:lab_water:objects:resource_object:shore_soil_samples:0ac7493c0246",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Loam",
+          "material_row_sha256": "7469f53e3709de77d409763612038550d52073c2e232e78c57dfd8c47f9aeb18",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "4eaba8c34677f14dd14df6c8ebee18e712fd360d08e79a4fc904f30fab24b56d",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "ed57b208073470163dac4e8b26fe8e67d447cfc1f77c764f0152c90bcf763907",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "4eaba8c34677f14dd14df6c8ebee18e712fd360d08e79a4fc904f30fab24b56d"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Loam",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "initial_temp_k": 293,
+            "size_mm": [
+              500,
+              500
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              2560,
+              6529
+            ],
+            "min": [
+              2060,
+              6029
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.water_lab:lab_water:objects:resource_object:shore_soil_samples:668066f8447b",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Loam",
+          "material_row_sha256": "7469f53e3709de77d409763612038550d52073c2e232e78c57dfd8c47f9aeb18",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "35a66a01d94794bb5188e2818d931fad4481219e617e2c4d35658094acf6df36",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "8cfb561e27ae29fc54aebe4e6fca929c204303916f06687fd1322f8cd10af011",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "35a66a01d94794bb5188e2818d931fad4481219e617e2c4d35658094acf6df36"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Loam",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "initial_temp_k": 293,
+            "size_mm": [
+              500,
+              500
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              5518,
+              8502
+            ],
+            "min": [
+              5018,
+              8002
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.water_lab:lab_water:objects:resource_object:shore_soil_samples:b3d4ad12cffc",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Loam",
+          "material_row_sha256": "7469f53e3709de77d409763612038550d52073c2e232e78c57dfd8c47f9aeb18",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "d70da8f29b7748e1f34d98cfb9104c9d00c5ea39f4d3f3f7b886e4309b3b2c87",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "02ada3037f68aa3d8b12b86c88d93d5a8472860571ccae6069b320c8eee46500",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "d70da8f29b7748e1f34d98cfb9104c9d00c5ea39f4d3f3f7b886e4309b3b2c87"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Loam",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "initial_temp_k": 293,
+            "size_mm": [
+              500,
+              500
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              5793,
+              5946
+            ],
+            "min": [
+              5293,
+              5446
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.water_lab:lab_water:objects:resource_object:wetland_stones:9180903d2021",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Basalt",
+          "material_row_sha256": "cde77941b03226ad7eefedcc395688c660593982391ba77a48fd5db38a17a936",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "c6171f3af2f504594d27f82abb7c479d3b756363fa7efe576cf85ccee9f5147c",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "718dd6fb32447cf76562747d35743356da20b041f9a1e5ac56a99877ecfdb1db",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "c6171f3af2f504594d27f82abb7c479d3b756363fa7efe576cf85ccee9f5147c"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Basalt",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              350,
+              350
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              5765,
+              4503
+            ],
+            "min": [
+              5415,
+              4153
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.water_lab:lab_water:objects:resource_object:wetland_stones:d99aa2e6503f",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Basalt",
+          "material_row_sha256": "cde77941b03226ad7eefedcc395688c660593982391ba77a48fd5db38a17a936",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "ea878d950493b949220f135e93e3efe0f6fae78695597cc6fa33f2ce52864831",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "54d4f7a0db4a9106c196fad6f216bdb99bcb5217c558e6e736476798485bd803",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "ea878d950493b949220f135e93e3efe0f6fae78695597cc6fa33f2ce52864831"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Basalt",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              350,
+              350
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              4777,
+              9617
+            ],
+            "min": [
+              4427,
+              9267
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Route capsule/clearance contract test against exclusions; navigation integration separate and NOT RUN.",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_ROUTE_DESCRIPTOR; navigation integration NOT RUN",
+          "kind": "route",
+          "logical_id": "wgs:wgs.water_lab:lab_water:routes:route:platform_to_station",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "polyline/clearance not navigation integration; no route error budget",
+            "status": "REFERENCE_ONLY"
+          },
+          "material_id": null,
+          "material_row_sha256": null,
+          "owner_subsystem": "Game/Terrain navigation/route owner",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_water",
+            "region_id": "lab_water"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "09a757aa2a6f5f58b15c0a9ad1f79dff1ac9d3bdbd397f7d0ceeec0f0ebb28ff",
+            "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+            "projection_feature_hash": "701177ad52227752e19164c2e1b160546b9a39b192399b75c7da679472047207",
+            "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+            "source_feature_sha256": "09a757aa2a6f5f58b15c0a9ad1f79dff1ac9d3bdbd397f7d0ceeec0f0ebb28ff"
+          },
+          "required_external_receipts": [
+            "navigation.route_owner_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native route/navigation descriptor)",
+          "source_params": {
+            "cell_size_mm": 1000,
+            "clearance_mm": 200,
+            "from_anchor": "wet_experiment_platform",
+            "manhattan_length_mm": 6000,
+            "to_anchor": "sample_station",
+            "width_mm": 600
+          },
+          "source_shape": {
+            "bounds": {
+              "max": [
+                8500,
+                8500
+              ],
+              "min": [
+                8500,
+                3000
+              ]
+            },
+            "kind": "route",
+            "waypoints_mm": [
+              [
+                8500,
+                8000
+              ],
+              [
+                8500,
+                8500
+              ],
+              [
+                8500,
+                7500
+              ],
+              [
+                8500,
+                6500
+              ],
+              [
+                8500,
+                5500
+              ],
+              [
+                8500,
+                4500
+              ],
+              [
+                8500,
+                3500
+              ],
+              [
+                8500,
+                3000
+              ]
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_ROUTE_DESCRIPTOR"
+          ]
+        }
+      ],
+      "generator_version": "wgs-ref-1.0.0",
+      "plan_hash": "a62935aaeddf5d065446ad135ea4063041c74be4f3f900eeaa643b64b610700d",
+      "plan_name": "water_lab",
+      "plan_path": "tools/wgs/golden/water_lab.plan.json",
+      "plan_schema": "wgs.plan/1",
+      "projection_hash": "9ad81e396719b143243141a70cf3614c259832ddfc969c8b1e69f0af7120eb7e",
+      "projection_path": "tools/wgs/golden/terralab/water_lab.projection.json",
+      "projection_schema": "wgs.terralab.projection/1",
+      "recipe_id": "water_lab",
+      "recipe_sha256": "57302f602ed608e5c410b2a162d8c3ecaf44b6afbafdd6294f2ecf9e13c74e8f",
+      "recipe_version": "1.0.0",
+      "status_counts": {
+        "DESCRIPTOR_ONLY": 1,
+        "MAPPED": 0,
+        "UNSUPPORTED": 9
+      }
+    },
+    {
+      "all_feature_ids_accounted": true,
+      "feature_count": 10,
+      "features": [
+        {
+          "acceptance_vector": "Terrain-owner handoff test proving WGS surface descriptor does not claim procedural terrain hash.",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_REGION_DESCRIPTOR; terrain ownership unresolved",
+          "kind": "surface",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:geography:surface:lab_metal",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "procedural terrain hash is not WGS-driven terrain",
+            "status": "REFERENCE_ONLY"
+          },
+          "material_id": null,
+          "material_row_sha256": null,
+          "owner_subsystem": "Terrain (StTerrainZoneHeight / StTerrainZones / StTerrainChunk)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "7583937def6942b82669cece3d2a99d326361c968f83c3089c3c7f643f7b16fa",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "e231e57ffc3dc6ddd94a3cc4675688aebc7b34e4ffee033e471f6a2d0ad284b2",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "7583937def6942b82669cece3d2a99d326361c968f83c3089c3c7f643f7b16fa"
+          },
+          "required_external_receipts": [
+            "terrain.owner_region_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native WGS region/surface descriptor)",
+          "source_params": {
+            "elevation_profile": {
+              "base_z_mm": 0,
+              "kind": "flat"
+            }
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              12000,
+              12000
+            ],
+            "min": [
+              0,
+              0
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_REGION_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only fixed-object descriptor/material-state contract test (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/material-state owner contract missing",
+          "kind": "experiment_station",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:objects:experiment_station:thermal_station",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Basalt",
+          "material_row_sha256": "cde77941b03226ad7eefedcc395688c660593982391ba77a48fd5db38a17a936",
+          "owner_subsystem": "Game/AM/Materials (fixed station + thermal/material state)",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "31edf74435d03a919602b5e5015a7aa1a941c44149d6c80abdfc7c34b354294f",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "c6f74b7fff196ec756e82f1c87109fe0b361a55dad45909c3a4ce19822f94a97",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "31edf74435d03a919602b5e5015a7aa1a941c44149d6c80abdfc7c34b354294f"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Basalt",
+            "object.fixed_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native fixed-object/experiment-station descriptor)",
+          "source_params": {
+            "max_temp_k": 1600,
+            "radius_mm": 1400
+          },
+          "source_shape": {
+            "center": [
+              8500,
+              8500
+            ],
+            "kind": "disc",
+            "radius_mm": 1400
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only platform fixture using pinned material row and no save/spawn writer (not started).",
+          "asset_ref": {
+            "ref": "placeholder:lab_platform",
+            "status": "explicit_placeholder"
+          },
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; ASSET_PLACEHOLDER_UNRESOLVED",
+          "kind": "platform",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:objects:platform:metal_platform",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Granite",
+          "material_row_sha256": "e265bdbef74b2d029d93b51a40b8d69f38bf68661fceef9dfa270e332e729266",
+          "owner_subsystem": "Game/AM/Asset Library/WMS",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "138e8f2bd85f07a6ea4d700ec39eed36a520899bb6a6b04485e7c3ce1bf8b70b",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "96b71c7733cac5820ce583eb2ffc8529ad147612eac3e82079a83fc073061845",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "138e8f2bd85f07a6ea4d700ec39eed36a520899bb6a6b04485e7c3ce1bf8b70b"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Granite",
+            "object.platform_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt",
+            "asset.placeholder_unresolved"
+          ],
+          "required_target_api": "NONE (no native platform descriptor; FScatterInstance is visual-only)",
+          "source_params": {
+            "size_mm": [
+              2600,
+              2600
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              5300,
+              5300
+            ],
+            "min": [
+              2700,
+              2700
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:objects:resource_object:copper_samples:811128193472",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Copper",
+          "material_row_sha256": "b0bb06071b6e7ff061dcc87afecde5ac24444834496f9f8371edb23cc1bfe170",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "8b31a32b66fee47b21bd29af9e2f9b3dcb084501b0b02edd8443e2b8550018ea",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "43eca2115cf22e0a51b1e4bf61bed9db707e09e06d4700fd46351ed2e4598217",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "8b31a32b66fee47b21bd29af9e2f9b3dcb084501b0b02edd8443e2b8550018ea"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Copper",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              400,
+              400
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              7580,
+              3661
+            ],
+            "min": [
+              7180,
+              3261
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:objects:resource_object:copper_samples:9505f55d15ee",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Copper",
+          "material_row_sha256": "b0bb06071b6e7ff061dcc87afecde5ac24444834496f9f8371edb23cc1bfe170",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "eeff92e436266de7289ccb200f5606fbed27c583bd5ef0d6f4d82e0f3e0ecab0",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "412b0125d0fe8162c299ba316e35a7746454cd83983c53d32d866e44e0d12d14",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "eeff92e436266de7289ccb200f5606fbed27c583bd5ef0d6f4d82e0f3e0ecab0"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Copper",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              400,
+              400
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              1762,
+              7641
+            ],
+            "min": [
+              1362,
+              7241
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:objects:resource_object:copper_samples:a8f3a34fdac0",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Copper",
+          "material_row_sha256": "b0bb06071b6e7ff061dcc87afecde5ac24444834496f9f8371edb23cc1bfe170",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "79f26cc48c3a8436ec2a94bfcdc08a104e492354c392636ed199c0d68ed8ee0f",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "ae5a971a0ffb640daab607ba423a940156675ab06afcbe2b6e6fc753b37d0da8",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "79f26cc48c3a8436ec2a94bfcdc08a104e492354c392636ed199c0d68ed8ee0f"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Copper",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              400,
+              400
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              11735,
+              3491
+            ],
+            "min": [
+              11335,
+              3091
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:objects:resource_object:metal_stock",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Copper",
+          "material_row_sha256": "b0bb06071b6e7ff061dcc87afecde5ac24444834496f9f8371edb23cc1bfe170",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "e48fc931a4a2fd65d8aefe86d4912ed51b799d3b1760dfd83a16333a4bad0554",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "6fc74bcf0a0c89328235ca76b836f152dee83141a15bf0b0c60239a8d04e58e3",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "e48fc931a4a2fd65d8aefe86d4912ed51b799d3b1760dfd83a16333a4bad0554"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Copper",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "initial_temp_k": 293,
+            "size_mm": [
+              600,
+              600
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              2800,
+              9300
+            ],
+            "min": [
+              2200,
+              8700
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:objects:resource_object:quartz_flux_samples:44594f4a23f5",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Quartz",
+          "material_row_sha256": "ac9a4aca61757546103e87bc1dc36c1a3b899f5f781924cf35bfd10d2669b236",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "d1c80b4814137115a8526ced44ea15c6bc2b9ea318709fcaf5df1a74454a0051",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "f5f8f6ad2a762a1693d19184b554d5e155a93d1df8af2d4ebc5b2c9a84fa345c",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "d1c80b4814137115a8526ced44ea15c6bc2b9ea318709fcaf5df1a74454a0051"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Quartz",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              300,
+              300
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              8657,
+              3527
+            ],
+            "min": [
+              8357,
+              3227
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Transient test-only single resource node fixture with pinned material and no save/spawn writer (not started).",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR; AM/terrain scatter owner contract missing",
+          "kind": "resource_object",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:objects:resource_object:quartz_flux_samples:93cc79c53104",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "UNSUPPORTED/CANDIDATE only; owner decision required",
+            "status": "NO_NATIVE_TARGET_OR_UNAPPROVED"
+          },
+          "material_id": "Quartz",
+          "material_row_sha256": "ac9a4aca61757546103e87bc1dc36c1a3b899f5f781924cf35bfd10d2669b236",
+          "owner_subsystem": "Terrain scatter + AM/Materials",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "19ab4df225b4c1d48ac0780e2bd9f6cf41ee3033ff6fe25a7ee88c2a308c110e",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "800aab71a0967722110c9e5cbe68f4e73c8dfbf985aaff781c2760d1120fe7e2",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "19ab4df225b4c1d48ac0780e2bd9f6cf41ee3033ff6fe25a7ee88c2a308c110e"
+          },
+          "required_external_receipts": [
+            "material.resolution_receipt.Quartz",
+            "object.resource_descriptor_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (FScatterInstance is visual-only; no native resource-object descriptor)",
+          "source_params": {
+            "size_mm": [
+              300,
+              300
+            ]
+          },
+          "source_shape": {
+            "kind": "box",
+            "max": [
+              799,
+              9795
+            ],
+            "min": [
+              499,
+              9495
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_FIXED_OBJECT_DESCRIPTOR"
+          ]
+        },
+        {
+          "acceptance_vector": "Route capsule/clearance contract test against exclusions; navigation integration separate and NOT RUN.",
+          "asset_ref": null,
+          "cleanup": "NONE_APPLIED_PREPARATION_ONLY; no body/actor/save/writer in this gate",
+          "dependency_blocker": "NO_NATIVE_ROUTE_DESCRIPTOR; navigation integration NOT RUN",
+          "kind": "route",
+          "logical_id": "wgs:wgs.metal_lab:lab_metal:routes:route:platform_to_thermal",
+          "loss_error_budget": {
+            "approved_error_budget": null,
+            "note": "polyline/clearance not navigation integration; no route error budget",
+            "status": "REFERENCE_ONLY"
+          },
+          "material_id": null,
+          "material_row_sha256": null,
+          "owner_subsystem": "Game/Terrain navigation/route owner",
+          "ownership": {
+            "bounds_mm": {
+              "max": [
+                12000,
+                12000
+              ],
+              "min": [
+                0,
+                0
+              ]
+            },
+            "owner_region_id": "lab_metal",
+            "region_id": "lab_metal"
+          },
+          "physical_apply_allowed": false,
+          "production_authorized": false,
+          "projection_status": "UNSUPPORTED",
+          "provenance": {
+            "plan_feature_hash": "8c126fbc6d72d29063d29133a1979288d761db40b256f8169c7e9f6819191990",
+            "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+            "projection_feature_hash": "73cf237a03bee35dc1ded105d52f0f2c4e0aed37f065a9cda7d2c59a9cf4ac73",
+            "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+            "source_feature_sha256": "8c126fbc6d72d29063d29133a1979288d761db40b256f8169c7e9f6819191990"
+          },
+          "required_external_receipts": [
+            "navigation.route_owner_contract",
+            "exclusions.manifest_ratified",
+            "wms.materialization_prerequisite_receipt"
+          ],
+          "required_target_api": "NONE (no native route/navigation descriptor)",
+          "source_params": {
+            "cell_size_mm": 1000,
+            "clearance_mm": 250,
+            "from_anchor": "metal_platform",
+            "manhattan_length_mm": 9000,
+            "to_anchor": "thermal_station",
+            "width_mm": 600
+          },
+          "source_shape": {
+            "bounds": {
+              "max": [
+                8500,
+                8500
+              ],
+              "min": [
+                4000,
+                4000
+              ]
+            },
+            "kind": "route",
+            "waypoints_mm": [
+              [
+                4000,
+                4000
+              ],
+              [
+                4500,
+                4500
+              ],
+              [
+                4500,
+                5500
+              ],
+              [
+                4500,
+                6500
+              ],
+              [
+                4500,
+                7500
+              ],
+              [
+                4500,
+                8500
+              ],
+              [
+                5500,
+                8500
+              ],
+              [
+                6500,
+                8500
+              ],
+              [
+                7500,
+                8500
+              ],
+              [
+                8500,
+                8500
+              ]
+            ]
+          },
+          "target_type": "NONE",
+          "units": {
+            "length": "mm",
+            "mass": "kg",
+            "temperature": "K"
+          },
+          "unsupported_fields": [
+            "NO_NATIVE_ROUTE_DESCRIPTOR"
+          ]
+        }
+      ],
+      "generator_version": "wgs-ref-1.0.0",
+      "plan_hash": "fc12833fa7449d289ba9d12fdd52d66bf4d902b1c4d84b77548f56f812aed5fa",
+      "plan_name": "metal_lab",
+      "plan_path": "tools/wgs/golden/metal_lab.plan.json",
+      "plan_schema": "wgs.plan/1",
+      "projection_hash": "f629074b9a20084e9a559bf0a239db5439cda0e420d92744a7a8dbcd14d92d41",
+      "projection_path": "tools/wgs/golden/terralab/metal_lab.projection.json",
+      "projection_schema": "wgs.terralab.projection/1",
+      "recipe_id": "metal_lab",
+      "recipe_sha256": "e3fa42c4994096fc4c2647b8293bccea7fd7918b9e5882d0e0472fd11639e164",
+      "recipe_version": "1.0.0",
+      "status_counts": {
+        "DESCRIPTOR_ONLY": 0,
+        "MAPPED": 0,
+        "UNSUPPORTED": 10
+      }
+    }
+  ],
+  "remaining_blockers": [
+    {
+      "detail": "WGS_CATALOG_AUTHORITY_RESOLVED=NOT RESOLVED; rows equal but units PARTIAL (5 ambiguous/12 unitless), no ratified authority/unit schema",
+      "id": "B-MAT-AUTH",
+      "owner": "Project owner + Game catalog owner + SPF material authority owner",
+      "status": "OPEN"
+    },
+    {
+      "detail": "wms_contract_ratified=false; no WGS provider/namespace/plan/material/exclusions/receipt binding; current WMS integration handoff has open blockers B1/C1/D1/D2/E1/F/PROV-1",
+      "id": "B-WMS-CONTRACT",
+      "owner": "WMS owner + project owner",
+      "status": "OPEN"
+    },
+    {
+      "detail": "BLOCKED_SHAPE_CONTRACT: FVolume AABB-only/no exact occupancy/material id/enthalpy; MakeLakeVolume T=293.15 vs fixture 283 K; AABB WaterBridge forbidden for disc birth",
+      "id": "B-WATER-SHAPE",
+      "owner": "Terrain/Water owner + AM/SPF physics owner",
+      "status": "OPEN"
+    },
+    {
+      "detail": "AM thermal anomalies in Playable handoff (hot water 373K non-response, fresh Liquid solid_fraction readout); no owner-approved WGS energy/material contract",
+      "id": "B-AM-THERMAL",
+      "owner": "AM/thermal owner",
+      "status": "OPEN"
+    },
+    {
+      "detail": "wgs.exclusions.manifest/1 candidate only; mandatory-for-apply policy and attestation/semantics owner decision pending",
+      "id": "B-EXCLUSIONS",
+      "owner": "Author/level owner + project owner",
+      "status": "OPEN"
+    },
+    {
+      "detail": "SAR_SCHEMA_MATCH=false; SAR_REMEDIATION_VERIFIED_LOCAL only; runtime/actuator NOT authorized",
+      "id": "B-SAR-RUNTIME",
+      "owner": "SAR owner + project owner",
+      "status": "OPEN"
+    },
+    {
+      "detail": "no WGS LOD/Asset/Playable runtime integration; ARS-02 native build/LOD runtime blocked; Playable owner acceptance pending; asset placeholder unresolved",
+      "id": "B-LOD-ASSETS-PLAYABLE",
+      "owner": "LOD/Assets/Playable/ARS owners",
+      "status": "OPEN"
+    },
+    {
+      "detail": "No OWNER_SLOT_GRANTED for new native build/runtime; sandbox 3 tests source-only; native PASS only ea071e20",
+      "id": "B-OWNER-SLOT",
+      "owner": "Project owner",
+      "status": "OPEN"
+    }
+  ],
+  "schema": "wgs.integration-readiness.manifest/1",
+  "statuses": {
+    "blocked": [
+      "BLOCKED_OWNER_SLOT for new native build/execution",
+      "BLOCKED_SHAPE_CONTRACT for water",
+      "material authority unresolved",
+      "WMS contract not ratified",
+      "AM/SPF/Terrain/SAR/LOD/Assets/Playable integration not run"
+    ],
+    "not_run": [
+      "production generation",
+      "real world mutation",
+      "WMS/SPF/SAR/LOD/Asset/UE runtime",
+      "real save",
+      "D3D12/RHI/cross-platform"
+    ],
+    "observed": [
+      "49 Python reference tests PASS",
+      "check_world PASS",
+      "golden/projection hashes",
+      "dependency commits/hashes read-only"
+    ],
+    "proposed": [
+      "candidate interface/transaction/merge/acceptance protocols; no ratification"
+    ],
+    "tested": [
+      "reference Python contracts",
+      "material reconciliation synthetic vectors",
+      "no native build/editor in this gate"
+    ]
+  },
+  "verdict": "WGS_INTEGRATION_HANDOFF_READY_LOCAL"
+}

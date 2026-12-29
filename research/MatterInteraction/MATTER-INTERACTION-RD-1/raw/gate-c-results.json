@@ -1,0 +1,892 @@
+{
+  "all_experiments_pass": true,
+  "all_mutations_detected": true,
+  "budget": {
+    "offline_total_wall_max_ms": 120000.0,
+    "offline_total_wall_ms": 40905.5658,
+    "within_wall_budget": true
+  },
+  "environment": {
+    "command": "scripts\\run_all.py raw",
+    "cpu_count": 8,
+    "gpu_status": "NOT_RUN_LEASE_BLOCKED",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+    "spec_sha256": "d1a3d318473b5dd4562055ab1c6d0d3ecbb6c6c08c5690fed9b678a977e0633e",
+    "stdlib_only": true,
+    "ue_status": "NOT_RUN_LEASE_BLOCKED"
+  },
+  "experiments": [
+    {
+      "checks": {
+        "convergence_order_min_1.8": true,
+        "energy_drift_rel_max_1e-10": true,
+        "finite": true,
+        "rel_l2_error_N256_max_1e-4": true
+      },
+      "id": "E1",
+      "measured": {
+        "convergence_order": 2.0002258212260378,
+        "energy_drift_rel": {
+          "1024": 4.0630499521891277e-13,
+          "128": 1.3907750447591146e-14,
+          "256": 7.172425587972006e-14,
+          "64": 2.6226043701171876e-14
+        },
+        "peak_tracemalloc_bytes": 245488,
+        "rel_l2_error": {
+          "1024": 4.92744836451082e-08,
+          "128": 3.1737201245590925e-06,
+          "256": 7.931999259501688e-07,
+          "64": 1.269517247649663e-05
+        }
+      },
+      "name": "thermal_conduction_analytic_cosine",
+      "status": "PASS",
+      "timing": {
+        "1024": {
+          "max_ms": 375.1605,
+          "mean_ms": 345.4210428571429,
+          "p50_ms": 345.2015,
+          "p95_ms": 370.0617,
+          "repeats": 21,
+          "samples_ms": [
+            348.3248,
+            359.1752,
+            341.3947,
+            375.1605,
+            349.7642,
+            353.748,
+            331.5622,
+            331.4451,
+            365.8327,
+            370.0617,
+            345.2015,
+            357.25,
+            347.8796,
+            328.0456,
+            330.7458,
+            333.6101,
+            336.0272,
+            320.113,
+            343.9926,
+            319.2207,
+            365.2867
+          ],
+          "warmup": 3
+        },
+        "256": {
+          "max_ms": 106.9696,
+          "mean_ms": 80.9831,
+          "p50_ms": 82.622,
+          "p95_ms": 88.5253,
+          "repeats": 21,
+          "samples_ms": [
+            83.9565,
+            84.9061,
+            70.2675,
+            71.2364,
+            76.8718,
+            88.2872,
+            76.637,
+            85.1926,
+            72.2872,
+            82.622,
+            74.5965,
+            86.3524,
+            72.1189,
+            87.5916,
+            84.1809,
+            83.1395,
+            67.1326,
+            78.989,
+            78.7845,
+            106.9696,
+            88.5253
+          ],
+          "warmup": 3
+        },
+        "64": {
+          "max_ms": 32.1956,
+          "mean_ms": 24.71920952380952,
+          "p50_ms": 24.7101,
+          "p95_ms": 32.0992,
+          "repeats": 21,
+          "samples_ms": [
+            22.1243,
+            17.7898,
+            24.7101,
+            17.1391,
+            26.2549,
+            26.9349,
+            24.6281,
+            26.4313,
+            23.4375,
+            24.6927,
+            32.0992,
+            32.1956,
+            25.8047,
+            20.3084,
+            30.6409,
+            21.9625,
+            21.3117,
+            25.0379,
+            25.0642,
+            26.8507,
+            23.6849
+          ],
+          "warmup": 3
+        }
+      }
+    },
+    {
+      "checks": {
+        "duplicate_event_rejected": true,
+        "final_pressure_spread_rel_max_1e-9": true,
+        "negative_injection_rejected": true,
+        "nonnegative": true,
+        "open_boundary_ledger_rel_max_1e-10": true,
+        "species_closure_rel_max_1e-10": true,
+        "stale_event_rejected": true
+      },
+      "id": "E2",
+      "measured": {
+        "closure_main": {
+          "N2": 1.3322676295501878e-15,
+          "O2": 1.1419436824715897e-15
+        },
+        "open_boundary_net_mol": {
+          "N2": 20.000000000000004,
+          "O2": 3.999999999999994
+        },
+        "open_boundary_rel": 1.598721155460225e-15,
+        "pressure_spread_rel_main": 7.778636066355752e-15,
+        "sweep": {
+          "16": {
+            "nonnegative": true,
+            "pressure_spread_rel": 2.840754687009039e-05,
+            "species_closure": {
+              "N2": 6.661338147750939e-16,
+              "O2": 1.0150610510858574e-15
+            }
+          },
+          "4": {
+            "nonnegative": true,
+            "pressure_spread_rel": 1.6668505856476632e-15,
+            "species_closure": {
+              "N2": 1.2688263138573217e-16,
+              "O2": 1.2688263138573217e-16
+            }
+          },
+          "8": {
+            "nonnegative": true,
+            "pressure_spread_rel": 7.778636066355752e-15,
+            "species_closure": {
+              "N2": 1.3322676295501878e-15,
+              "O2": 1.1419436824715897e-15
+            }
+          }
+        },
+        "zone_average_ref": {
+          "closure": {
+            "N2": 0.0,
+            "O2": 0.0
+          },
+          "pressure_spread_rel": 0.0,
+          "total_moles": {
+            "N2": 8.0,
+            "O2": 1.75
+          }
+        }
+      },
+      "name": "gas_exchange_mass_conservation",
+      "status": "PASS",
+      "timing": {
+        "main": {
+          "max_ms": 56.8819,
+          "mean_ms": 42.582885714285716,
+          "p50_ms": 41.2881,
+          "p95_ms": 50.2082,
+          "repeats": 21,
+          "samples_ms": [
+            37.9723,
+            41.2881,
+            46.4608,
+            40.7272,
+            45.314,
+            39.5554,
+            39.9465,
+            38.6067,
+            38.7047,
+            42.367,
+            39.5468,
+            48.3249,
+            42.9793,
+            41.4471,
+            43.2711,
+            38.8188,
+            50.2082,
+            38.4852,
+            38.4062,
+            44.9284,
+            56.8819
+          ],
+          "warmup": 3
+        }
+      }
+    },
+    {
+      "checks": {
+        "cycle_state_rel_tol_1e-9": true,
+        "latent_rel_tol_1e-9": true,
+        "no_latent_mutation_fails": true,
+        "no_phase_skip": true,
+        "plateau_T_tol_K_1e-9": true
+      },
+      "id": "E3",
+      "measured": {
+        "main": {
+          "boil_steps": 1959,
+          "cycle_h_rel": 0.0,
+          "cycle_phase_ok": true,
+          "cycle_t_rel": 0.0,
+          "fusion_steps": 292,
+          "latent_fusion_ratio": 1.0,
+          "latent_vapor_ratio": 1.0,
+          "max_phase_rank_jump": 1,
+          "no_phase_skip": true,
+          "ph_end": "Solid",
+          "phases_seen": [
+            "Gas",
+            "Liquid",
+            "Solid"
+          ],
+          "plateau_boil_ok": true,
+          "plateau_fusion_ok": true,
+          "released_fusion_ratio": 1.0,
+          "released_vapor_ratio": 1.0,
+          "t_end": 250.0,
+          "t_peak": 579.6717464925013
+        },
+        "mutation_without_latent": {
+          "boil_steps": 0,
+          "cycle_h_rel": 0.0,
+          "cycle_phase_ok": true,
+          "cycle_t_rel": 0.0,
+          "fusion_steps": 0,
+          "latent_fusion_ratio": 0.0,
+          "latent_vapor_ratio": 0.0,
+          "max_phase_rank_jump": 1,
+          "no_phase_skip": true,
+          "ph_end": "Solid",
+          "phases_seen": [
+            "Gas",
+            "Liquid",
+            "Solid"
+          ],
+          "plateau_boil_ok": false,
+          "plateau_fusion_ok": false,
+          "released_fusion_ratio": 0.0,
+          "released_vapor_ratio": 0.0,
+          "t_end": 250.0,
+          "t_peak": 1885.9591194968552
+        }
+      },
+      "name": "phase_cycle_latent_heat",
+      "status": "PASS",
+      "timing": {
+        "main": {
+          "max_ms": 49.2569,
+          "mean_ms": 36.58734761904762,
+          "p50_ms": 35.2947,
+          "p95_ms": 46.9391,
+          "repeats": 21,
+          "samples_ms": [
+            42.0738,
+            39.7514,
+            33.2947,
+            49.2569,
+            38.3662,
+            35.9821,
+            46.9391,
+            35.6337,
+            33.3667,
+            33.2061,
+            33.1488,
+            32.2977,
+            39.631,
+            33.1114,
+            33.3296,
+            33.3015,
+            36.1885,
+            35.2947,
+            31.6342,
+            38.9014,
+            33.6248
+          ],
+          "warmup": 3
+        }
+      }
+    },
+    {
+      "checks": {
+        "double_heat_mutation_fails": true,
+        "elements_rel_max_1e-12": true,
+        "heat_rel_max_1e-12": true,
+        "limiting_extent_mol_0.75": true,
+        "mass_rel_max_1e-12": true,
+        "negative_rejected": true,
+        "post_exhaust_duplicate_stale_zero": true,
+        "reaction_without_elements_mutation_fails": true
+      },
+      "id": "E4",
+      "measured": {
+        "elements_residual": 1.3061447348531251e-16,
+        "extents": [
+          0.2,
+          0.2,
+          0.2,
+          0.15000000000000002,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "heat_residual": 0.0,
+        "mass_residual": 0.0,
+        "mutations": {
+          "double_heat_residual": 1.0,
+          "elements_residual": 0.09999999999999998
+        },
+        "total_extent": 0.75
+      },
+      "name": "reaction_element_conservation",
+      "status": "PASS",
+      "timing": {
+        "main": {
+          "max_ms": 0.0253,
+          "mean_ms": 0.0157,
+          "p50_ms": 0.0152,
+          "p95_ms": 0.0158,
+          "repeats": 21,
+          "samples_ms": [
+            0.0253,
+            0.0157,
+            0.0155,
+            0.0153,
+            0.0152,
+            0.0152,
+            0.015,
+            0.015,
+            0.0152,
+            0.0153,
+            0.0158,
+            0.0152,
+            0.0152,
+            0.015,
+            0.0152,
+            0.0154,
+            0.0151,
+            0.0149,
+            0.015,
+            0.0149,
+            0.0153
+          ],
+          "warmup": 3
+        }
+      }
+    },
+    {
+      "checks": {
+        "closed_energy_rel_max_1e-10": true,
+        "controls_no_burn": true,
+        "double_heat_mutation_fails": true,
+        "elements_rel_max_1e-10": true,
+        "last_cell_fuel_consumed_min_0.5": true,
+        "mass_rel_max_1e-10": true
+      },
+      "id": "E5",
+      "measured": {
+        "control_cold_max_burn": 0.0,
+        "control_o2_max_burn": 0.0,
+        "elements_rel": {
+          "C": 2.467162276944793e-16,
+          "H": 2.467162276944793e-16,
+          "O": 2.467162276944793e-16
+        },
+        "energy_rel": 1.3211654780515352e-15,
+        "final_T_K": [
+          1086.1729161531314,
+          1086.6151694726238,
+          1087.4869393282593,
+          1088.7589959465329,
+          1090.3795765559908,
+          1092.268593332597,
+          1094.3149585072726,
+          1096.3793880212822,
+          1098.3037925466335,
+          1099.9266750288052,
+          1101.1022691894286,
+          1101.7199356354158
+        ],
+        "fuel_consumed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mass_rel": 4.866970548469316e-16,
+        "mutation_double_heat_energy_rel": 0.6828810490579912
+      },
+      "name": "fire_heat_cascade_abstract",
+      "status": "PASS",
+      "timing": {
+        "main": {
+          "max_ms": 763.7449,
+          "mean_ms": 738.5703285714286,
+          "p50_ms": 735.4089,
+          "p95_ms": 761.391,
+          "repeats": 21,
+          "samples_ms": [
+            733.47,
+            732.3696,
+            735.4089,
+            728.9609,
+            720.1034,
+            703.4559,
+            748.7627,
+            732.6735,
+            724.0187,
+            726.9644,
+            760.9264,
+            741.6957,
+            763.7449,
+            729.3114,
+            744.7589,
+            757.3413,
+            743.5959,
+            721.0685,
+            758.1926,
+            761.391,
+            741.7623
+          ],
+          "warmup": 3
+        }
+      }
+    },
+    {
+      "checks": {
+        "cvg_order_diff_K_max_1e-12": true,
+        "naive_inplace_diff_K_min_1e-3": true,
+        "replay_hash_identical": true
+      },
+      "id": "E6",
+      "measured": {
+        "cvg_order_diff_K": 0.0,
+        "naive_order_diff_K": 2.359259033915862,
+        "orders": [
+          "forward",
+          "reverse",
+          "seed_1",
+          "seed_2",
+          "seed_3",
+          "seed_4",
+          "seed_5"
+        ],
+        "replay_hash": "b60865d9f5db67f14fa9c3887962bf768dfbbeb3ef2e52aa2d66afc7a0e48e6b"
+      },
+      "name": "update_order_permutation",
+      "status": "PASS",
+      "timing": {
+        "main": {
+          "max_ms": 0.4123,
+          "mean_ms": 0.2673619047619048,
+          "p50_ms": 0.2325,
+          "p95_ms": 0.4046,
+          "repeats": 21,
+          "samples_ms": [
+            0.2211,
+            0.2205,
+            0.2335,
+            0.2274,
+            0.2201,
+            0.2212,
+            0.2198,
+            0.2492,
+            0.3784,
+            0.4123,
+            0.2439,
+            0.2299,
+            0.2273,
+            0.2279,
+            0.3103,
+            0.4046,
+            0.3934,
+            0.2803,
+            0.2325,
+            0.2385,
+            0.2225
+          ],
+          "warmup": 3
+        }
+      }
+    },
+    {
+      "checks": {
+        "active_chunk_fraction_max_0.25": true,
+        "active_p50_ratio_max_0.5": true,
+        "drop_boundary_mutation_fails": true,
+        "full_active_diff_K_max_1e-12": true,
+        "work_reduction_min_5": true
+      },
+      "id": "E7",
+      "measured": {
+        "drop_boundary_mutation_diff_K": 0.0006268600000112201,
+        "main_p50_ratio": 0.27999653619674403,
+        "sweep": {
+          "16x16": {
+            "active_edges": 2588,
+            "active_p50_ms": 2.936,
+            "avg_active_chunk_fraction": 1.0,
+            "full_edges": 4800,
+            "full_p50_ms": 0.9387,
+            "max_state_diff_K": 5.684341886080802e-14,
+            "work_reduction": 1.8547140649149922
+          },
+          "32x32": {
+            "active_edges": 2980,
+            "active_p50_ms": 2.5882,
+            "avg_active_chunk_fraction": 0.45,
+            "full_edges": 19840,
+            "full_p50_ms": 4.0582,
+            "max_state_diff_K": 5.684341886080802e-14,
+            "work_reduction": 6.657718120805369
+          },
+          "64x64": {
+            "active_edges": 2980,
+            "active_p50_ms": 4.6811,
+            "avg_active_chunk_fraction": 0.1125,
+            "full_edges": 80640,
+            "full_p50_ms": 17.2934,
+            "max_state_diff_K": 5.684341886080802e-14,
+            "work_reduction": 27.06040268456376
+          }
+        }
+      },
+      "name": "active_chunks_vs_full",
+      "status": "PASS",
+      "timing": {
+        "active_64": {
+          "max_ms": 9.6541,
+          "mean_ms": 5.328552380952381,
+          "p50_ms": 4.8501,
+          "p95_ms": 7.5478,
+          "repeats": 21,
+          "samples_ms": [
+            4.6817,
+            4.6767,
+            4.6214,
+            4.9223,
+            4.7342,
+            4.6962,
+            6.2554,
+            4.9907,
+            4.8187,
+            4.6598,
+            7.5478,
+            9.6541,
+            7.4502,
+            5.119,
+            5.0231,
+            4.8501,
+            5.0468,
+            4.2983,
+            4.3821,
+            5.2185,
+            4.2525
+          ],
+          "warmup": 3
+        },
+        "full_64": {
+          "max_ms": 30.6389,
+          "mean_ms": 19.380276190476188,
+          "p50_ms": 17.322,
+          "p95_ms": 26.0729,
+          "repeats": 21,
+          "samples_ms": [
+            17.8428,
+            15.0505,
+            15.8222,
+            16.3368,
+            16.9245,
+            25.7438,
+            24.072,
+            26.0729,
+            16.4824,
+            16.6582,
+            17.322,
+            17.6165,
+            16.8376,
+            16.8189,
+            16.8514,
+            21.6593,
+            17.249,
+            24.0291,
+            30.6389,
+            19.5128,
+            17.4442
+          ],
+          "warmup": 3
+        }
+      }
+    },
+    {
+      "checks": {
+        "drop_remainder_mutation_fails": true,
+        "enthalpy_rel_max_1e-12": true,
+        "homogeneous_roundtrip_rel_max_1e-12": true,
+        "mass_rel_max_1e-12": true,
+        "species_rel_max_1e-12": true,
+        "volume_rel_max_1e-15": true
+      },
+      "id": "E8",
+      "measured": {
+        "coarse_temp_error_K": {
+          "1024": 0.0,
+          "256": 0.0,
+          "64": 0.0
+        },
+        "coarse_temp_error_note": "H/C weighted-mean identity, not an accuracy metric; use refined_gradient_loss_K",
+        "homogeneous_roundtrip_temp_error_K": 0.0,
+        "max_rel_closure": 0.0,
+        "mutation_remainder_mass_rel": 0.015384615384615385,
+        "peak_tracemalloc_bytes": 1101092,
+        "refined_gradient_loss_K": {
+          "1024": 0.07669864835412454,
+          "256": 0.3067711314162693,
+          "64": 1.2255833769189053
+        },
+        "sweep": {
+          "1024": {
+            "before": {
+              "enthalpy": 3397949451.283969,
+              "heat_capacity": 10240000.0,
+              "mass": 10240.0,
+              "species": {
+                "N2": 20.48,
+                "O2": 5.12
+              },
+              "volume": 10.24
+            },
+            "coarse_temp_error_K": 0.0,
+            "fine_closure": {
+              "enthalpy": 0.0,
+              "mass": 0.0,
+              "species": {
+                "N2": 0.0,
+                "O2": 0.0
+              },
+              "volume": 0.0
+            },
+            "n": 1024,
+            "refine_closure": {
+              "enthalpy": 0.0,
+              "mass": 0.0,
+              "species": {
+                "N2": 0.0,
+                "O2": 0.0
+              },
+              "volume": 0.0
+            },
+            "refined_gradient_loss_K": 0.07669864835412454
+          },
+          "256": {
+            "before": {
+              "enthalpy": 849487842.1922257,
+              "heat_capacity": 2560000.0,
+              "mass": 2560.0,
+              "species": {
+                "N2": 5.12,
+                "O2": 1.28
+              },
+              "volume": 2.56
+            },
+            "coarse_temp_error_K": 0.0,
+            "fine_closure": {
+              "enthalpy": 0.0,
+              "mass": 0.0,
+              "species": {
+                "N2": 0.0,
+                "O2": 0.0
+              },
+              "volume": 0.0
+            },
+            "n": 256,
+            "refine_closure": {
+              "enthalpy": 0.0,
+              "mass": 0.0,
+              "species": {
+                "N2": 0.0,
+                "O2": 0.0
+              },
+              "volume": 0.0
+            },
+            "refined_gradient_loss_K": 0.3067711314162693
+          },
+          "64": {
+            "before": {
+              "enthalpy": 212373878.16723144,
+              "heat_capacity": 640000.0,
+              "mass": 640.0,
+              "species": {
+                "N2": 1.28,
+                "O2": 0.32
+              },
+              "volume": 0.64
+            },
+            "coarse_temp_error_K": 0.0,
+            "fine_closure": {
+              "enthalpy": 0.0,
+              "mass": 0.0,
+              "species": {
+                "N2": 0.0,
+                "O2": 0.0
+              },
+              "volume": 0.0
+            },
+            "n": 64,
+            "refine_closure": {
+              "enthalpy": 0.0,
+              "mass": 0.0,
+              "species": {
+                "N2": 0.0,
+                "O2": 0.0
+              },
+              "volume": 0.0
+            },
+            "refined_gradient_loss_K": 1.2255833769189053
+          }
+        }
+      },
+      "name": "fine_coarse_conservative_transfer",
+      "status": "PASS",
+      "timing": {
+        "n1024": {
+          "max_ms": 9.7414,
+          "mean_ms": 7.375119047619047,
+          "p50_ms": 7.2385,
+          "p95_ms": 9.0657,
+          "repeats": 21,
+          "samples_ms": [
+            7.1118,
+            7.4269,
+            9.7414,
+            7.1806,
+            7.1948,
+            7.3229,
+            7.2358,
+            9.0657,
+            7.2385,
+            7.337,
+            8.4787,
+            7.4814,
+            6.5105,
+            6.1605,
+            6.4848,
+            6.2882,
+            6.434,
+            6.6366,
+            7.6296,
+            7.8156,
+            8.1022
+          ],
+          "warmup": 3
+        }
+      }
+    },
+    {
+      "checks": {
+        "all_cases_true": true,
+        "open_boundary_rel_max_1e-10": true,
+        "rejection_state_hash_unchanged": true
+      },
+      "id": "E9",
+      "measured": {
+        "case_results": {
+          "closed_boundary": true,
+          "duplicate_event": true,
+          "gas_nonfinite": true,
+          "negative_mass": true,
+          "nonfinite": true,
+          "open_boundary": true,
+          "stale_generation": true
+        },
+        "open_boundary_energy_J": 221223.55812968395,
+        "open_boundary_rel": 3.157403021933787e-15,
+        "rejection_hash_unchanged": {
+          "duplicate_event": true,
+          "gas_nonfinite": true,
+          "negative_mass": true,
+          "nonfinite": true,
+          "stale_generation": true
+        }
+      },
+      "name": "negative_edge_environment",
+      "status": "PASS"
+    }
+  ],
+  "gate": "C",
+  "mutant_controls": {
+    "negative_mass_accept": {
+      "detected": true,
+      "mutant_nonnegative_predicate": false,
+      "mutant_path": "GasChain.inject(mutation='negative_mass_accept')",
+      "state_hash_changed": true
+    },
+    "stale_event_apply": {
+      "detected": true,
+      "heat_total_J": 10.0,
+      "mutant_path": "Reactor.add_heat_direct(mutation='stale_event_apply', generation=1, current=2)",
+      "mutant_state_hash_unchanged_predicate": false
+    }
+  },
+  "mutations": {
+    "active_drop_boundary": {
+      "detected": true
+    },
+    "coarse_drop_remainder": {
+      "detected": true
+    },
+    "double_apply_heat": {
+      "detected": true
+    },
+    "negative_mass_accept": {
+      "detected": true
+    },
+    "order_inplace": {
+      "detected": true
+    },
+    "phase_without_latent": {
+      "detected": true
+    },
+    "reaction_without_elements": {
+      "detected": true
+    },
+    "stale_event_apply": {
+      "detected": true
+    }
+  },
+  "result_digest_sha256": "3ad293138b08186b1909865a038507b86a92397ad6eb56b0e276f6d416c6e9b7",
+  "schema": "matter-interaction-rd-1.gate-c-results.v1"
+}

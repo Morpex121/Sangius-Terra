@@ -1,0 +1,172 @@
+{
+  "bench": {
+    "cpp_add_heat": [
+      {
+        "n": 1,
+        "p50_ms_runs": [
+          0.0001000165939,
+          0.0001000165939,
+          0.0001000165939
+        ],
+        "p95_ms_runs": [
+          0.0009999275208,
+          0.001299977303,
+          0.001099944115
+        ],
+        "serialized_bytes": 241
+      },
+      {
+        "n": 10,
+        "p50_ms_runs": [
+          0.0002000331879,
+          0.0003000497818,
+          0.0002999305725
+        ],
+        "p95_ms_runs": [
+          0.001099944115,
+          0.001100063324,
+          0.001099944115
+        ],
+        "serialized_bytes": 242
+      },
+      {
+        "n": 100,
+        "p50_ms_runs": [
+          0.001899957657,
+          0.001799941063,
+          0.001800060272
+        ],
+        "p95_ms_runs": [
+          0.002799987793,
+          0.002800107002,
+          0.002700090408
+        ],
+        "serialized_bytes": 243
+      },
+      {
+        "n": 1000,
+        "p50_ms_runs": [
+          0.01699995995,
+          0.03199994564,
+          0.01810002327
+        ],
+        "p95_ms_runs": [
+          0.01779997349,
+          0.03740000725,
+          0.01859998703
+        ],
+        "serialized_bytes": 245
+      }
+    ],
+    "memory": {
+      "note": "actual process RSS delta and serialized JSON bytes are separate; no GPU FPS extrapolation.",
+      "python_1000_states_rss_delta_bytes": 352256,
+      "python_1000_states_serialized_json_bytes": 415660,
+      "python_rss_after_bench_bytes": 24334336,
+      "python_rss_before_bench_bytes": 23298048,
+      "python_rss_delta_bytes": 1036288
+    },
+    "python_add_heat": [
+      {
+        "n": 1,
+        "p50_ms": 0.030800001695752144,
+        "p95_ms": 0.04169996827840805,
+        "reps": 7,
+        "serialized_bytes": 554
+      },
+      {
+        "n": 10,
+        "p50_ms": 0.04600000102072954,
+        "p95_ms": 0.04880002234131098,
+        "reps": 7,
+        "serialized_bytes": 1821
+      },
+      {
+        "n": 100,
+        "p50_ms": 0.19510008860379457,
+        "p95_ms": 0.20130001939833164,
+        "reps": 7,
+        "serialized_bytes": 14738
+      },
+      {
+        "n": 1000,
+        "p50_ms": 1.7804000526666641,
+        "p95_ms": 2.319099963642657,
+        "reps": 7,
+        "serialized_bytes": 146591
+      }
+    ]
+  },
+  "cpp": {
+    "compile_command": "C:\\Program Files\\LLVM\\bin\\clang++.exe -std=c++17 -O2 -Wall -Wextra -Werror -o C:\\Users\\Hasee\\Desktop\\projekt\\Game-UnifiedMatterCore\\Game\\docs\\R&D\\SPF-AM-UNIFIED-MATTER-CORE-1\\tools\\matter_core.exe C:\\Users\\Hasee\\Desktop\\projekt\\Game-UnifiedMatterCore\\Game\\docs\\R&D\\SPF-AM-UNIFIED-MATTER-CORE-1\\tools\\matter_core.cpp C:\\Users\\Hasee\\Desktop\\projekt\\Game-UnifiedMatterCore\\Game\\docs\\R&D\\SPF-AM-UNIFIED-MATTER-CORE-1\\tools\\cpp_main.cpp",
+    "compile_exit": 0,
+    "compile_stderr": "",
+    "compile_stdout": "",
+    "determinism_hashes_3x": [
+      "11dcc6ab142e4d7c0bf1e5570363f1d92dde28daba0ea35175dc5a367a859837",
+      "11dcc6ab142e4d7c0bf1e5570363f1d92dde28daba0ea35175dc5a367a859837",
+      "11dcc6ab142e4d7c0bf1e5570363f1d92dde28daba0ea35175dc5a367a859837"
+    ],
+    "parity_cases": 147,
+    "parity_exit": 0,
+    "parity_max_rel_error": 0.0,
+    "parity_mismatches": 0
+  },
+  "criteria": {
+    "G1_cpp_compiles_clean": true,
+    "G2_cpp_python_parity": true,
+    "G3_determinism_3_repeats": true,
+    "G4_benchmark_three_repeats_scaling_reported": true,
+    "G5_mutations_all_detected_real_path": true,
+    "G6_oracles_independent_pass_computed": true
+  },
+  "gate": "G",
+  "mutations": {
+    "damage_reset": {
+      "clean_path_pass": true,
+      "description": "merge must carry max damage, never reset",
+      "fault_detected": true
+    },
+    "double_count_heat": {
+      "clean_path_pass": true,
+      "description": "single heat must not double; contact must conserve total H",
+      "fault_detected": true
+    },
+    "mass_loss": {
+      "clean_path_pass": true,
+      "description": "split children mass sum must equal parent",
+      "fault_detected": true
+    },
+    "repeated_transaction": {
+      "clean_path_pass": true,
+      "description": "exact replay must be NOOP and state unchanged",
+      "fault_detected": true
+    },
+    "stale_revision": {
+      "clean_path_pass": true,
+      "description": "commit with stale base revision must refuse unchanged",
+      "fault_detected": true
+    },
+    "wrong_phase": {
+      "clean_path_pass": true,
+      "description": "mid-fusion must be Solid with solid_fraction 0.5",
+      "fault_detected": true
+    },
+    "wrong_property_source": {
+      "clean_path_pass": true,
+      "description": "approved Water must match approved CSV enthalpy, not legacy factory",
+      "fault_detected": true
+    },
+    "wrong_unit_kJ": {
+      "clean_path_pass": true,
+      "description": "add_heat(1000 J) must change h by 1e-3? no: exactly 1000 J/kg",
+      "fault_detected": true
+    }
+  },
+  "python_determinism_hashes_3x": [
+    "98659ec1594023c164834da3ade6d11e326d6c660bcb16db44dccb7a10a8eb3a",
+    "98659ec1594023c164834da3ade6d11e326d6c660bcb16db44dccb7a10a8eb3a",
+    "98659ec1594023c164834da3ade6d11e326d6c660bcb16db44dccb7a10a8eb3a"
+  ],
+  "verdict": "PASS_SCOPED"
+}

@@ -1,0 +1,106 @@
+{
+  "checks": [
+    {
+      "detail": "COMMITTED",
+      "name": "multi_owner_commit",
+      "ok": true
+    },
+    {
+      "detail": 1,
+      "name": "epoch_incremented",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "owners_swapped",
+      "ok": true
+    },
+    {
+      "detail": {
+        "code": "IDEMPOTENT_REPLAY",
+        "hash_same": true
+      },
+      "name": "idempotent_replay",
+      "ok": true
+    },
+    {
+      "detail": "IDEMPOTENT_REPLAY",
+      "name": "no_double_apply",
+      "ok": true
+    },
+    {
+      "detail": "STALE_EPOCH",
+      "name": "stale_epoch_rejected",
+      "ok": true
+    },
+    {
+      "detail": "OWNER_CONFLICT",
+      "name": "owner_conflict_rejected",
+      "ok": true
+    },
+    {
+      "detail": "INJECTED_FAILURE_ROLLED_BACK",
+      "name": "injected_failure_returns_error",
+      "ok": true
+    },
+    {
+      "detail": {
+        "after": "d57c07025c061fee733f81388cc1e5e3025c1f90d738e3c93aeb2af4f259cc42",
+        "before": "d57c07025c061fee733f81388cc1e5e3025c1f90d738e3c93aeb2af4f259cc42"
+      },
+      "name": "rollback_exact_hash",
+      "ok": true
+    },
+    {
+      "detail": {},
+      "name": "reservations_cleared",
+      "ok": true
+    },
+    {
+      "detail": "STALE_EPOCH",
+      "name": "error_does_not_mutate",
+      "ok": true
+    },
+    {
+      "detail": {
+        "order1": "op-a",
+        "order2": "op-a"
+      },
+      "name": "deterministic_conflict_winner",
+      "ok": true
+    }
+  ],
+  "id": "E02",
+  "inputs": {
+    "epoch": 0,
+    "initial": {
+      "obj:a": {
+        "owner": "R1",
+        "version": 0
+      },
+      "obj:b": {
+        "owner": "R2",
+        "version": 0
+      }
+    }
+  },
+  "mutations_observed": [],
+  "name": "Transaction conservation, duplicate/stale/conflict, rollback",
+  "oracle": {
+    "conservation": "atomic transfer keeps object count; epoch increments by exactly 1",
+    "ordering": "canonical op_id ordering",
+    "rollback": "state_hash after injected failure == state_hash before reserve"
+  },
+  "outputs": {
+    "epoch": 1,
+    "initial_hash": "49fb7369e085ab4a36a801cbb2dc413f0caebe093e68ebabf4153c0d68fe541a",
+    "journal_len": 2,
+    "reserved": {},
+    "snapshot_hash": "49fb7369e085ab4a36a801cbb2dc413f0caebe093e68ebabf4153c0d68fe541a",
+    "state_hash": "d57c07025c061fee733f81388cc1e5e3025c1f90d738e3c93aeb2af4f259cc42"
+  },
+  "pass": true,
+  "provenance": "harness/core.py:TransactionEngine",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

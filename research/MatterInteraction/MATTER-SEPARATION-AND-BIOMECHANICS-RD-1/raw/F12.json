@@ -1,0 +1,152 @@
+{
+ "criteria": [
+  {
+   "id": "F12.timing_valid",
+   "metric": "F12.timing_valid",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "self_consistency",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F12.memory_growth",
+   "metric": "F12.memory_growth",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "self_consistency",
+   "threshold": true,
+   "value": true
+  },
+  {
+   "id": "F12.measured_vs_estimated",
+   "metric": "F12.measured_vs_estimated",
+   "ok": true,
+   "op": "==",
+   "oracle_kind": "self_consistency",
+   "threshold": true,
+   "value": true
+  }
+ ],
+ "data": {
+  "chain_rows": [
+   {
+    "N": 64,
+    "kind": "chain_local_removal",
+    "local_p50_ms": 0.0158,
+    "local_p95_ms": 0.0178,
+    "timing_valid": true
+   },
+   {
+    "N": 256,
+    "kind": "chain_local_removal",
+    "local_p50_ms": 0.0601,
+    "local_p95_ms": 0.0616,
+    "timing_valid": true
+   },
+   {
+    "N": 1024,
+    "kind": "chain_local_removal",
+    "local_p50_ms": 0.2596,
+    "local_p95_ms": 0.3061,
+    "timing_valid": true
+   },
+   {
+    "N": 4096,
+    "kind": "chain_local_removal",
+    "local_p50_ms": 1.0445,
+    "local_p95_ms": 1.0621,
+    "timing_valid": true
+   }
+  ],
+  "grid_rows": [
+   {
+    "N": 64,
+    "full_p50_ms": 0.0286,
+    "full_p95_ms": 0.0303,
+    "kind": "grid3d",
+    "side": 4,
+    "timing_valid": true
+   },
+   {
+    "N": 512,
+    "full_p50_ms": 0.2605,
+    "full_p95_ms": 0.2646,
+    "kind": "grid3d",
+    "side": 8,
+    "timing_valid": true
+   }
+  ],
+  "measured_vs_estimated_separated": true,
+  "memory_growth": true,
+  "note": "Python CPU only; NOT UE FPS; GPU NOT_MEASURED; estimates not measurements",
+  "rows": [
+   {
+    "E": 91,
+    "N": 64,
+    "buffer_bytes_estimated": 3248,
+    "full_p50_ms": 0.0268,
+    "full_p95_ms": 0.029,
+    "kind": "random_graph",
+    "measurement_class": {
+     "buffer_bytes": "estimated",
+     "memory_peak": "measured",
+     "timing": "measured_python_cpu"
+    },
+    "timing_valid": true,
+    "tracemalloc_current_bytes_measured": 0,
+    "tracemalloc_peak_bytes_measured": 2856
+   },
+   {
+    "E": 379,
+    "N": 256,
+    "buffer_bytes_estimated": 13232,
+    "full_p50_ms": 0.1091,
+    "full_p95_ms": 0.1121,
+    "kind": "random_graph",
+    "measurement_class": {
+     "buffer_bytes": "estimated",
+     "memory_peak": "measured",
+     "timing": "measured_python_cpu"
+    },
+    "timing_valid": true,
+    "tracemalloc_current_bytes_measured": 0,
+    "tracemalloc_peak_bytes_measured": 7560
+   },
+   {
+    "E": 1531,
+    "N": 1024,
+    "buffer_bytes_estimated": 53168,
+    "full_p50_ms": 0.5178,
+    "full_p95_ms": 0.5211,
+    "kind": "random_graph",
+    "measurement_class": {
+     "buffer_bytes": "estimated",
+     "memory_peak": "measured",
+     "timing": "measured_python_cpu"
+    },
+    "timing_valid": true,
+    "tracemalloc_current_bytes_measured": 0,
+    "tracemalloc_peak_bytes_measured": 32056
+   },
+   {
+    "E": 6139,
+    "N": 4096,
+    "buffer_bytes_estimated": 212912,
+    "full_p50_ms": 2.1873,
+    "full_p95_ms": 2.2391,
+    "kind": "random_graph",
+    "measurement_class": {
+     "buffer_bytes": "estimated",
+     "memory_peak": "measured",
+     "timing": "measured_python_cpu"
+    },
+    "timing_valid": true,
+    "tracemalloc_current_bytes_measured": 0,
+    "tracemalloc_peak_bytes_measured": 122920
+   }
+  ],
+  "timing_valid": true
+ },
+ "status": "PASS"
+}

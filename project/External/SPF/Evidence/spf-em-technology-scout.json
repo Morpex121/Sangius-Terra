@@ -1,0 +1,112 @@
+{
+  "gate": "SPF-ELECTROMAGNETISM-FOUNDATION-PACK-1",
+  "scope": "Bounded technology scout for Gates A/B/C (D); no dependency downloaded, installed, copied or executed; no production adoption",
+  "checked_at_utc": "2026-12-16",
+  "network_access_used": "public documentation/license pages fetched read-only via web tool; no scripts downloaded or executed",
+  "candidates": [
+    {
+      "id": "magpylib",
+      "primary_urls": [
+        "https://magpylib.readthedocs.io/en/stable/_pages/user_guide/guide_resources_01_physics.html",
+        "https://github.com/magpylib/magpylib"
+      ],
+      "version_observed": "GitHub README cites version 6.3.0 (2026-11-07); stable docs note Magpylib 6 breaking changes",
+      "license_observed": "BSD-2-Clause (GitHub repository license label/README; no LICENSE text copied)",
+      "transitive_dependencies_observed": "numpy, scipy, matplotlib, plotly (README); optional pyvista; Python 3.11+",
+      "offline_reproducibility": "not installed (importlib.util.find_spec('magpylib')=False); no package downloaded; exact wheel/commit hash not audited",
+      "cpp17_portability": "Python-only reference/comparator; not a C++17 library",
+      "candidate_role": "optional independent analytic magnetostatic field/force comparator",
+      "status": "REFERENCE_ONLY_NOT_RUN",
+      "accepted": false,
+      "reason": "Not available in environment; no Magpylib comparison claimed. Docs note exact analytic solutions under idealized uniform magnetization/current assumptions and finite-difference/numerical force integration, with accuracy caveats near edges/corners/axis/very large distances. Simpler in-scope dipoles and straight-segment loop formula implemented independently with analytic derivatives."
+    },
+    {
+      "id": "mfem",
+      "primary_urls": [
+        "https://mfem.org/electromagnetics/",
+        "https://mfem.org/examples/",
+        "https://raw.githubusercontent.com/mfem/mfem/master/LICENSE"
+      ],
+      "version_observed": "Docs describe electromagnetics miniapps: volta, tesla, maxwell, joule, lorentz; exact release commit not pinned/audited",
+      "license_observed": "BSD 3-Clause License (raw LICENSE: Copyright 2010-2026 Lawrence Livermore National Security, LLC)",
+      "transitive_dependencies_observed": "not audited in bounded scout; MFEM/Hypre/METIS etc. not built or cached",
+      "offline_reproducibility": "not installed; no source or binary downloaded; no build attempted",
+      "cpp17_portability": "C++ FEM library; MSVC portability not tested in this gate; heavy build/dependency footprint",
+      "candidate_role": "future FEM reference for finite-geometry fields, eddy currents/electrothermal/full-wave research mini-gates",
+      "status": "REFERENCE_ONLY_NOT_RUN",
+      "accepted": false,
+      "reason": "FEM is unnecessary and disproportionate for bounded point-charge/dipole/loop/lumped DC graph scope; no production adoption without separate gate. License is permissive but NOTICE/attribution review required before any reuse; no code/data copied."
+    },
+    {
+      "id": "femm",
+      "primary_urls": [
+        "https://www.femm.info/",
+        "https://www.femm.info/doku/doku.php?id=Download"
+      ],
+      "version_observed": "FEMM 4.2 (downloads dated 22Oct2023 observed; docs page modified 2026-10-19)",
+      "license_observed": "Aladdin Free Public License (FEMM page); bundled Triangle and Lua have their own terms",
+      "transitive_dependencies_observed": "bundled Triangle/Lua/Python toolbox; no download/install performed",
+      "offline_reproducibility": "not installed; no binary/source fetched",
+      "cpp17_portability": "Windows 2D/axisymmetric GUI/FEM tool; not embedded or ported",
+      "candidate_role": "possible 2D/axisymmetric independent reference experiment only in future separate gate",
+      "status": "REFERENCE_ONLY_NOT_RUN",
+      "accepted": false,
+      "reason": "Restrictive Aladdin Free Public License; explicit restriction: no embedding/copying without separate review; 2D/axisymmetric FEM not needed for current analytic point/dipole/loop scope; not used."
+    },
+    {
+      "id": "ngspice",
+      "primary_urls": [
+        "https://ngspice.sourceforge.io/docs.html",
+        "https://ngspice.sourceforge.io/devel.html"
+      ],
+      "version_observed": "User manual version 47 listed; exact release commit not audited",
+      "license_observed": "New/modified BSD 3-Clause with few exceptions (official devel page); exceptions not exhaustively audited",
+      "transitive_dependencies_observed": "not audited/downloaded; external comparator executable not present (where ngspice failed)",
+      "offline_reproducibility": "not installed; no external simulation comparator run",
+      "cpp17_portability": "external CLI oracle only; not embedded",
+      "candidate_role": "optional independent DC circuit oracle",
+      "status": "REFERENCE_ONLY_NOT_RUN",
+      "accepted": false,
+      "reason": "Unavailable in environment; no ngspice comparison claimed. Dense small MNA + independent analytic KCL/KVL/P=I^2R/KVL-loop oracles sufficient for bounded DC scope; any future adoption needs exception/component license review."
+    },
+    {
+      "id": "eigen",
+      "primary_urls": ["https://libeigen.gitlab.io/"],
+      "version_observed": "Latest stable release Eigen 5.0.1 (released 2025-11-11); docs mention 3.4/5.0 line; exact commit not audited",
+      "license_observed": "MPL-2.0 from 3.1.1 onward (official page); earlier LGPL3+; third-party bundled support modules have separate notices",
+      "transitive_dependencies_observed": "no dependencies other than C++ standard library (official page); optional support modules have own licenses",
+      "offline_reproducibility": "not installed/copied; not needed; no headers fetched",
+      "cpp17_portability": "C++14 header-only templates; MSVC support documented by project but not exercised here",
+      "candidate_role": "linear algebra/sparse candidate",
+      "status": "REFERENCE_ONLY_NOT_RUN",
+      "accepted": false,
+      "reason": "Small dense MNA systems are solved with a self-contained deterministic partial-pivot Gaussian elimination within standard C++17; no Eigen dependency added. MPL-2 file-level obligations would require review before any future adoption."
+    },
+    {
+      "id": "comsol-quasistatic-doc",
+      "primary_urls": [
+        "https://doc.comsol.com/6.3/doc/com.comsol.help.comsol/comsol_ref_acdc.26.22.html"
+      ],
+      "version_observed": "COMSOL 6.3 documentation page 'Maxwell's Equations (Quasistatic)' fetched",
+      "license_observed": "Commercial proprietary documentation (no content/code copied)",
+      "transitive_dependencies_observed": "not applicable (documentation only)",
+      "offline_reproducibility": "not applicable",
+      "cpp17_portability": "not applicable",
+      "candidate_role": "applicability distinction reference: quasistatic approximation ignores displacement current and assumes dimensions small compared to wavelength; electrostatic/magnetostatic are further restricted",
+      "status": "REFERENCE_ONLY_APPLICABILITY_NOTE",
+      "accepted": false,
+      "reason": "Used only to keep scope declarations honest: Gate A stationary electrostatics, Gate B prescribed magnetostatics, Gate C lumped DC graph do not claim induction/wave propagation/arbitrary media; no COMSOL solver used."
+    }
+  ],
+  "python_test_only_environment": {
+    "numpy_installed": true,
+    "scipy_installed": true,
+    "jsonschema_installed": true,
+    "magpylib_installed": false,
+    "ngspice_on_path": false,
+    "note": "New SPF-EM reference modules use Python standard library only; numpy/scipy/jsonschema are existing test/reference environment packages, not new dependencies; complete isolation or external comparisons where unavailable are recorded NOT_RUN, never PASS."
+  },
+  "external_comparisons_run": [],
+  "external_dependencies_added": [],
+  "conclusion": "Simpler analytic/lumped models are sufficient for declared scopes; no external library adopted or copied; future FEM/field-solver gates must be separately authorized and license-reviewed."
+}

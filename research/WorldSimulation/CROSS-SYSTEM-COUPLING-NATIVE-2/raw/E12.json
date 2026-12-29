@@ -1,0 +1,114 @@
+{
+  "checks": [
+    {
+      "detail": 2.0,
+      "name": "mass_ledger_closed",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "species_Fe_closed",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "species_C_closed",
+      "ok": true
+    },
+    {
+      "detail": 5200.0,
+      "name": "energy_ledger_closed",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "no_free_output",
+      "ok": true
+    },
+    {
+      "detail": [
+        135.2,
+        136.25263157894736
+      ],
+      "name": "properties_derived_from_state",
+      "ok": true
+    },
+    {
+      "detail": [
+        "assemble",
+        "deform",
+        "heat",
+        "split"
+      ],
+      "name": "history_preserved",
+      "ok": true
+    },
+    {
+      "detail": [
+        "IMPOSSIBLE_SPLIT",
+        "IMPOSSIBLE_NEGATIVE_HEAT",
+        "IMPOSSIBLE_WASTE"
+      ],
+      "name": "impossible_operations_rejected",
+      "ok": true
+    }
+  ],
+  "id": "E12",
+  "inputs": {},
+  "mutations_observed": [],
+  "name": "Crafting blank -> split -> heat -> deform -> assemble -> waste",
+  "oracle": {
+    "impossible": "negative/over-unity operations rejected",
+    "mass/species/energy": "closed over blank+heat+work = product+waste",
+    "property": "derived from state+provenance, never recipe lookup"
+  },
+  "outputs": {
+    "product": {
+      "energy": 4940.0,
+      "history": [
+        "blank@T300",
+        "split",
+        "heat+5000J",
+        "deform+200J",
+        "blank@T300",
+        "split",
+        "assemble"
+      ],
+      "mass": 1.9,
+      "ops": [
+        "assemble",
+        "deform",
+        "heat",
+        "split"
+      ],
+      "species": {
+        "C": 0.19,
+        "Fe": 1.71
+      }
+    },
+    "property": {
+      "hardness_mpa": 135.2,
+      "provenance": [
+        "blank@T300",
+        "split",
+        "heat+5000J",
+        "deform+200J",
+        "blank@T300",
+        "split",
+        "assemble"
+      ]
+    },
+    "waste": {
+      "energy": 260.0,
+      "mass": 0.1,
+      "species": {
+        "C": 0.010000000000000002,
+        "Fe": 0.09000000000000001
+      }
+    }
+  },
+  "pass": true,
+  "provenance": "harness/scenarios.py:e12_crafting",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

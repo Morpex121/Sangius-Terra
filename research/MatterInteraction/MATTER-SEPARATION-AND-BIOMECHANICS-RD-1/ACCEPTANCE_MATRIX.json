@@ -1,0 +1,80 @@
+{
+  "schema": "matter.separation.acceptance.v1",
+  "task": "MATTER-SEPARATION-AND-BIOMECHANICS-RD-1",
+  "baseline_commit": "7abb51be6d543091abc9835c6a63f0f2b225ccae",
+  "spec_frozen_commit": "a0cba578f2118c36b43155dc45232d0a1dbf3a23",
+  "statuses": {
+    "SOURCE_VERIFIED": true,
+    "CPU_EXPERIMENT_VERIFIED": true,
+    "PASS_STATIC": true,
+    "NATIVE_SOURCE_CANDIDATE_UNVERIFIED": true,
+    "BUILD=NOT_RUN": true,
+    "TEST_EXECUTION_CPP=NOT_RUN": true,
+    "UE_NOT_RUN": true,
+    "GPU_NOT_MEASURED": true,
+    "RUNTIME_NOT_RUN": true,
+    "PRODUCTION_ACCEPTANCE": false,
+    "INDEPENDENT_REVIEW_PENDING": true,
+    "E3_CLOSED": false,
+    "HIGH_04_CLOSED": false
+  },
+  "gates": {
+    "A_current_system_audit": {
+      "status": "DONE_SELF_REVIEW",
+      "evidence": ["CURRENT_SYSTEM_AUDIT.md"]
+    },
+    "B_open_sources": {
+      "status": "SOURCE_VERIFIED_WITH_ONE_UNVERIFIED_PROJECT",
+      "evidence": ["SOURCE_MAP.md", "LICENSE_MATRIX.md", "raw/open_source_evidence.json"],
+      "note": "geometry-central URL 404 -> UNVERIFIED; Dwarf Fortress/MGR internals UNKNOWN"
+    },
+    "C_model_comparison": {
+      "status": "DONE_PROPOSAL",
+      "evidence": ["MODEL_COMPARISON.md"]
+    },
+    "D_geometry_topology_contract": {
+      "status": "PROPOSED_CPU_VERIFIED_SCOPED",
+      "evidence": ["TOPOLOGY_CONTRACT.md", "raw/F04.json", "raw/F05.json", "raw/F10.json"]
+    },
+    "E_soft_functional": {
+      "status": "PROPOSED_CPU_MATERIAL_POINT_AND_GRAPH_ONLY",
+      "evidence": ["FUNCTIONAL_GRAPH_CONTRACT.md", "raw/F02.json", "raw/F08.json"]
+    },
+    "F_experiments": {
+      "status": "CPU_EXECUTED_F06_FAIL_OPEN",
+      "evidence": ["SPEC.md", "SPEC.json", "CHANGELOG.md", "raw/all_results.json", "raw/summary.csv", "raw/run_log.txt", "raw/run_meta.json"]
+    },
+    "G_adaptivity_performance": {
+      "status": "ANALYSIS_AND_PYTHON_MEASURED_GPU_NOT_MEASURED",
+      "evidence": ["MODEL_COMPARISON.md", "INTEGRATION_HANDOFF.md", "raw/F12.json"]
+    },
+    "H_experimental_cpp": {
+      "status": "PASS_STATIC_BUILD_NOT_RUN",
+      "evidence": ["src/cpp/README.md", "raw/static_check_cpp.json"]
+    },
+    "I_integration_handoff": {
+      "status": "DONE_PROPOSAL",
+      "evidence": ["INTEGRATION_HANDOFF.md"]
+    }
+  },
+  "experiments": {
+    "F01": {"status": "PASS", "criteria": "4/4", "evidence": "raw/F01.json"},
+    "F02": {"status": "PASS", "criteria": "8/8", "evidence": "raw/F02.json"},
+    "F03": {"status": "PASS", "criteria": "4/4", "evidence": "raw/F03.json"},
+    "F04": {"status": "PASS", "criteria": "9/9", "evidence": "raw/F04.json"},
+    "F05": {"status": "PASS", "criteria": "9/9", "evidence": "raw/F05.json"},
+    "F06": {"status": "FAIL", "criteria": "0/4", "evidence": "raw/F06.json",
+            "note": "honest FAIL preserved; E3_OPEN_BLOCKER=true; G_f_nom=[330000,369230.77,347368.42], spread 0.11245, max dev 0.23077, through_crack false, solver_limit true for 8x8/12x12"},
+    "F07": {"status": "PASS", "criteria": "10/10", "evidence": "raw/F07.json"},
+    "F08": {"status": "PASS", "criteria": "8/8", "evidence": "raw/F08.json"},
+    "F09": {"status": "PASS", "criteria": "5/5", "evidence": "raw/F09.json"},
+    "F10": {"status": "PASS", "criteria": "7/7", "evidence": "raw/F10.json"},
+    "F11": {"status": "PASS", "criteria": "6/6", "evidence": "raw/F11.json"},
+    "F12": {"status": "PASS", "criteria": "3/3", "evidence": "raw/F12.json"},
+    "F13": {"status": "PASS", "criteria": "2/2", "mutations_caught": "12/12", "negative_controls": "9/9", "evidence": "raw/F13.json"}
+  },
+  "oracle_tests": {"status": "PASS", "count": "13/13", "evidence": "raw/tests.json"},
+  "static_cpp": {"status": "PASS_STATIC", "evidence": "raw/static_check_cpp.json"},
+  "manifest": {"file": "manifest.json", "verified_by": "scripts/verify_manifest.py"},
+  "independent_review": {"status": "INDEPENDENT_REVIEW_PENDING", "production_acceptance": false}
+}

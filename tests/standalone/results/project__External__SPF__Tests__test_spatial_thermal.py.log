@@ -1,0 +1,31 @@
+cmd: C:\Python314\python.exe -B test_spatial_thermal.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests
+exit: 1
+seconds: 1.1
+---
+F.F...
+======================================================================
+FAIL: test_allowlisted_cli_mcp_and_subprocess (__main__.SpatialThermalTests.test_allowlisted_cli_mcp_and_subprocess)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_spatial_thermal.py", line 146, in test_allowlisted_cli_mcp_and_subprocess
+    self.assertTrue(res["passed"], res)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'status': 'OK', 'suite': 'spatial_thermal_conduction', 'checks': [{'name': 'SPF-SPATIAL-THERMAL-CONDUCTION-1 bounded thermal graph conduction, symmetric edges, flux/temp/Dirichlet ledger, phase via existing thermal API, Python state journal (VERIFIED_SCOPED)', 'passed': False, 'status': 'FAIL', 'SPATIAL_THERMAL_CONDUCTION_REFERENCE': 'FAIL', 'SPATIAL_THERMAL_CONDUCTION_NATIVE_PARITY': 'FAIL', 'THERMAL_GRAPH_STATE_JOURNAL': 'FAIL', 'THERMAL_GRAPH_NATIVE_TRANSACTION_PARITY': 'NOT_CLAIMED', 'PHASE_COUPLING_EXISTING_THERMAL_API': 'BLOCKED', 'checks': {'A_1_insulated_total_energy_conservation_each_step': True, 'A_2_two_cell_analytic_exponential_and_refinement': True, 'A_3_steady_layered_slab_analytic_flux': True, 'A_4_transient_slab_refinement_convergence_independent_oracle': True, 'A_5_uniform_equilibrium_exact_and_rotational_permutation_invariance': True, 'A_6_heterogeneous_conductivity_series_halfcell_contact_resistance': True, 'A_7_zero_conductance_insulation_and_unknown_geometry_conductivity_refusal': True, 'A_8_dirichlet_neumann_flux_energy_ledger_external_reservoir_source_once': True, 'A_9_phase_plateau_latent_heat_repeated_steps_via_existing_verified_thermal_api': True, 'A_10_explicit_stability_dt_estimate_auto_substeps_budget_refusal_no_hidden_clamp': True, 'A_11_topology_revision_state_journal_replay_conflict_stale_rollback': True, 'A_12_split_merge_conservative_homogeneous_only_mixed_refused': True, 'A_13_invalid_geometry_material_dt_budget_overflow_typed_atomic_refusals': True, 'A_15_negative_controls_independent_oracle_vs_parity_and_native_release_debug_sanitizers': True, 'A_15_scope_honest_no_false_claim': True, 'A_16_scope_isolation_baseline_read_only': False, 'A_14_seeded_40_valid_boundary_plus_12_typed_invalid_parity': False, 'A_16_python_benchmark_stages_raw': True}, 'parity': {'case_count': 52, 'valid_cases': 40, 'refusal_cases': 12, 'numeric_checks': 946, 'mismatch_count': 3, 'max_error_to_tolerance_ratio': 0.004233284430070357}, 'capability_matrix': {'spatial_thermal_conduction_reference': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'thermal_graph_state_journal': 'VERIFIED_SCOPED_PYTHON', 'thermal_graph_native_transaction_parity': 'NOT_CLAIMED (Gate B native stateful facade separate)', 'phase_coupling_existing_thermal_api': 'VERIFIED_SCOPED_OR_BLOCKED', 'arbitrary_fem_cfd': 'NOT_IMPLEMENTED', 'mixed_resolution_sph': 'MIXED_RESOLUTION_UNSUPPORTED', 'ngspice_oracle': 'NOT_RUN_NOT_INSTALLED', 'production_integration': 'NOT_STARTED_OFF'}, 'preserved_statuses': {'PRODUCTION_INTEGRATION': 'NOT_STARTED_OFF', 'PRODUCTION_SPH_STEPPING': 'OFF', 'MIXED_RESOLUTION_SUPPORT': 'MIXED_RESOLUTION_UNSUPPORTED', 'PHYSICAL_CUTTING_LAW': 'NOT_MODELED', 'UE_SPEEDUP': 'NOT_MEASURED', 'ACTUATOR_GRANT': 'NONE_IN_THIS_GATE', 'automatic_actuator': False, 'SAR_SCHEMA_MATCH': False, 'SAR_migration': 'PARTIAL', 'runtime_integration': False, 'GENERAL_MESH_BACKEND': 'EXPERIMENTAL'}}], 'passed': False}
+
+======================================================================
+FAIL: test_live_suite_parity_capability_and_negative_controls (__main__.SpatialThermalTests.test_live_suite_parity_capability_and_negative_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_spatial_thermal.py", line 88, in test_live_suite_parity_capability_and_negative_controls
+    self.assertEqual(l["status"], "VERIFIED", [k for k, v in l["checks"].items() if not v])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAIL' != 'VERIFIED'
+- FAIL
++ VERIFIED
+ : ['A_16_scope_isolation_baseline_read_only', 'A_14_seeded_40_valid_boundary_plus_12_typed_invalid_parity']
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.800s
+
+FAILED (failures=2)

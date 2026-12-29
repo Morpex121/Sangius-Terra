@@ -1,0 +1,412 @@
+{
+  "gate": "SPF-UE-RUNTIME-VALIDATION-1",
+  "revision": "R1",
+  "generated_at_utc": "2026-12-16T04:23:00.326590+00:00",
+  "status": "BLOCKED_OWNER_SLOT",
+  "classification": "PREPARATION_ONLY_NO_UE_BUILD_OR_RUN",
+  "owner_slot_status": "BLOCKED_OWNER_SLOT",
+  "R0_ratification": {
+    "status": "R0_SCOPE_RATIFIED_LOCAL",
+    "commit": "5128b6dae5fc4d0a18c5dc225128e23d07cbd25c",
+    "evidence": "Evidence/spf-ue-runtime-validation-r0-ratification.json",
+    "sha256": "e8bd23ea5dacff158d6fc079ec2a52ad058c4866c80f90563ecfd6b97e58149b"
+  },
+  "R1_ue_validation": {
+    "status": "BLOCKED_OWNER_SLOT",
+    "scope": "no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed",
+    "UE_CORE_RUNTIME_VERIFIED_SCOPED": "NOT_ACHIEVED_BLOCKED_OWNER_SLOT",
+    "note": "Preparation/harness source is not UE build/run PASS; no screenshots/timings/fake runtime claims."
+  },
+  "baseline": {
+    "head_at_gate": "5128b6dae5fc4d0a18c5dc225128e23d07cbd25c",
+    "branch": "master",
+    "worktree_entries": [
+      " M SPF-UE-RUNTIME-VALIDATION-1-R0-RATIFICATION.md",
+      "?? Data/Reference/spf_ue_runtime_validation_spec.json",
+      "?? Evidence/spf-sar-owner-decision-packet.json",
+      "?? Evidence/spf-ue-runtime-validation-host-prepare.json",
+      "?? SPF-SAR-OWNER-DECISION-PACKET-1.md",
+      "?? SPF-UE-RUNTIME-VALIDATION-1.md",
+      "?? Tests/test_spf_ue_runtime_validation_prep.py",
+      "?? Tools/build_sar_owner_decision_packet.py",
+      "?? Tools/build_spf_ue_lab.ps1",
+      "?? Tools/prepare_spf_ue_lab.py",
+      "?? Tools/run_spf_ue_runtime_validation_gate.py",
+      "?? Unreal/SPF-UE-Lab/"
+    ],
+    "spf_pin_required": "4ccfd92a27baabb7b06f8727b4ebc393cb555c4f",
+    "jumping_from_prep_commit": "4ccfd92a27baabb7b06f8727b4ebc393cb555c4f",
+    "r0_ratification_commit": "5128b6dae5fc4d0a18c5dc225128e23d07cbd25c",
+    "spf_sar_2_1_pin": "433341086bc3736dafd903958c085bda9c60a774",
+    "spf_sar_2_1_pin_unchanged": true,
+    "NEW_SPF_PIN": null,
+    "normalization_note": "R0 commit 5128b6d added only ratification evidence/report/runner/logs on top of required 4ccfd92 pin; no product/spec changes."
+  },
+  "predeclared_spec": {
+    "path": "Data/Reference/spf_ue_runtime_validation_spec.json",
+    "sha256": "f6f31c46c2c9df1ce6ec38c4ca920e2073dff29c40d83e85a53ef99b17aa0fd2",
+    "created_before_implementation": true,
+    "change_log": []
+  },
+  "owner_slot_preflight": {
+    "allocated": false,
+    "guard_script": "Tools/build_spf_ue_lab.ps1",
+    "guard_returncode": 20,
+    "guard_stdout": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build slot required; no UE build/run executed.",
+    "processes_observed": [],
+    "ue_version": {
+      "MajorVersion": 5,
+      "MinorVersion": 8,
+      "PatchVersion": 4,
+      "Changelist": 58902052,
+      "CompatibleChangelist": 55116800,
+      "IsLicenseeVersion": 0,
+      "IsPromotedBuild": 1,
+      "BranchName": "++UE5+Release-5.8"
+    },
+    "disk_drive": {
+      "Used": 455572676608,
+      "Free": 55853666304
+    },
+    "gpu_note": "WMI reports RTX 3060 Laptop GPU driver 32.0.16.2147 and Intel UHD; AdapterRAM field is 4GiB-class, actual 6GB VRAM not heavier-verified in prep."
+  },
+  "environment": {
+    "ue_install": "C:/Program Files/Epic Games/UE_5.8",
+    "ue_build_version": {
+      "MajorVersion": 5,
+      "MinorVersion": 8,
+      "PatchVersion": 4,
+      "Changelist": 58902052,
+      "BranchName": "++UE5+Release-5.8"
+    },
+    "gpu_observed": [
+      {
+        "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "driver": "32.0.16.2147",
+        "reported_adapter_ram_bytes": 4293918720
+      },
+      {
+        "name": "Intel(R) UHD Graphics",
+        "driver": "27.20.100.9365",
+        "reported_adapter_ram_bytes": 1073741824
+      }
+    ],
+    "disk_free_bytes_observed": 55855058944,
+    "foreign_processes_observed_at_preflight": [],
+    "note": "AdapterRAM WMI is 4GiB-class; actual 6GB VRAM must be verified at slot run. No UE build/editor/PIE/D3D12 executed without slot."
+  },
+  "host_preparation": {
+    "host_dir": "C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab",
+    "host_manifest": "C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab/HostManifest.json",
+    "host_manifest_sha256": "5ff7b1283f746761b9c6c8b467d565493be56f8ab22da4e2c71c92bf7c3d73f4",
+    "staging_manifest_sha256": "3c90cd0cd1df9c346f888d79a816e238753da96b0444803f11509595cad756f0",
+    "staged_core_files": [
+      {
+        "canonical_source": "Core/include/spf/MatterSeparation.h",
+        "staged_target": "include/spf/MatterSeparation.h",
+        "canonical_sha256": "e2e51997d41b8d9f086bfbe5e896ff923b1a8bb22f2fb8c0cef74dd42d98b690",
+        "staged_sha256": "e2e51997d41b8d9f086bfbe5e896ff923b1a8bb22f2fb8c0cef74dd42d98b690",
+        "size_bytes": 8312
+      },
+      {
+        "canonical_source": "Core/src/MatterSeparation.cpp",
+        "staged_target": "src/MatterSeparation.cpp",
+        "canonical_sha256": "7666dd10567b905b4a85325d036cf2f99960e1579f0e29cca18aa73988f67cd0",
+        "staged_sha256": "7666dd10567b905b4a85325d036cf2f99960e1579f0e29cca18aa73988f67cd0",
+        "size_bytes": 91752
+      }
+    ],
+    "template_file_count": 14,
+    "host_files": [
+      {
+        "path": "Config/DefaultEngine.ini",
+        "sha256": "48d587b8086bb73948ac12f0dd8eb733ae9eba9df601f8edd81bb8126e0faf4a",
+        "size_bytes": 249
+      },
+      {
+        "path": "Config/DefaultGame.ini",
+        "sha256": "c2bfa508e12d7fcfdbd28a6e3c6230e248ec9833d47b309d775ebdbb3e2153f6",
+        "size_bytes": 201
+      },
+      {
+        "path": "docs/HOST-BUILD-AND-RUN.md",
+        "sha256": "e94e5c5cd63df429465e83a9bdcb229be2ac3713585934340caeac0de74af0f1",
+        "size_bytes": 3881
+      },
+      {
+        "path": "docs/OPTIONAL_BACKEND_PLAN.md",
+        "sha256": "e37336279e0f8b255e8c16669c4cf312a0f8d65bf06838f458b7de7642152b3f",
+        "size_bytes": 1843
+      },
+      {
+        "path": "HostManifest.json",
+        "sha256": "5ff7b1283f746761b9c6c8b467d565493be56f8ab22da4e2c71c92bf7c3d73f4",
+        "size_bytes": 4388
+      },
+      {
+        "path": "Source/SPFUELab/Private/SangiusCoreStaging/include/SangiusStagedManifest.generated.h",
+        "sha256": "1d7c01b1cf7cca1b46bafbd45e5d5a1292cbcd3f5f54fb381c45946039224572",
+        "size_bytes": 183
+      },
+      {
+        "path": "Source/SPFUELab/Private/SangiusCoreStaging/include/spf/MatterSeparation.h",
+        "sha256": "e2e51997d41b8d9f086bfbe5e896ff923b1a8bb22f2fb8c0cef74dd42d98b690",
+        "size_bytes": 8312
+      },
+      {
+        "path": "Source/SPFUELab/Private/SangiusCoreStaging/src/MatterSeparation.cpp",
+        "sha256": "7666dd10567b905b4a85325d036cf2f99960e1579f0e29cca18aa73988f67cd0",
+        "size_bytes": 91752
+      },
+      {
+        "path": "Source/SPFUELab/Private/SangiusCoreStaging/STAGING-MANIFEST.json",
+        "sha256": "3c90cd0cd1df9c346f888d79a816e238753da96b0444803f11509595cad756f0",
+        "size_bytes": 1101
+      },
+      {
+        "path": "Source/SPFUELab/Private/SangiusMatterLabGameMode.cpp",
+        "sha256": "a02bee202b9b852faed364f8dc5e441a5c0dc280799d0e35561469473923ec29",
+        "size_bytes": 4403
+      },
+      {
+        "path": "Source/SPFUELab/Private/SangiusMatterLabTests.cpp",
+        "sha256": "dadec532af10aae5652508d321a8dd29bef2ad9766d8583105569f3308adcdaf",
+        "size_bytes": 3952
+      },
+      {
+        "path": "Source/SPFUELab/Private/SangiusMatterRuntimeAdapter.cpp",
+        "sha256": "24a1623d4d746e6b7abaaa49deb69f84fbcfa88ee4dc01534525cbcaefa071be",
+        "size_bytes": 9934
+      },
+      {
+        "path": "Source/SPFUELab/Private/SPFUELabModule.cpp",
+        "sha256": "b3e9a829b38c83cdbcdbaaa63925854505b9fe85f29f9a90e64972cd57ec662f",
+        "size_bytes": 113
+      },
+      {
+        "path": "Source/SPFUELab/Public/SangiusMatterLabGameMode.h",
+        "sha256": "cbf859060acf81e4bb14da9998483c7b48a3a258ba3f92084a9d51f747dafd8c",
+        "size_bytes": 1398
+      },
+      {
+        "path": "Source/SPFUELab/Public/SangiusMatterRuntimeAdapter.h",
+        "sha256": "3797bdd8ad29d5d6dffad1e684c588195cbf2ad0a4911513cdbdf4af6238504f",
+        "size_bytes": 4503
+      },
+      {
+        "path": "Source/SPFUELab/SPFUELab.Build.cs",
+        "sha256": "3cfd5dfa801f4bcb4d893b0b77b04b5b5fe3bb6860ae03b77bc840840caae6ae",
+        "size_bytes": 704
+      },
+      {
+        "path": "Source/SPFUELab.Target.cs",
+        "sha256": "2fb483e09c2ebd076c7c566277ca61e9d5a5379aa43b5bec788c3f2be57f801b",
+        "size_bytes": 307
+      },
+      {
+        "path": "Source/SPFUELabEditor.Target.cs",
+        "sha256": "6abe4a7404d1e9d14d4f471ab716d114d88323994c2cd1413a20fa08e4adb780",
+        "size_bytes": 321
+      },
+      {
+        "path": "SPFUELab.uproject",
+        "sha256": "e0efe4a55cfec8478f9161edaa01f8e9d1c97905eeb352defee5c73d6b86489b",
+        "size_bytes": 447
+      }
+    ],
+    "source_only_uncompiled": true,
+    "prepare_log": "Evidence/spf-ue-runtime-validation-host-prepare.json",
+    "prepare_log_sha256": "ad216612222a98f5d8ff1eedc80d9f1630b0e3a34b5b30b235bc0ff7ecac3018",
+    "materializer": "Tools/prepare_spf_ue_lab.py",
+    "guarded_build_script": "Tools/build_spf_ue_lab.ps1",
+    "host_template": "Unreal/SPF-UE-Lab/"
+  },
+  "decision_packet": {
+    "json": "Evidence/spf-sar-owner-decision-packet.json",
+    "json_sha256": "058cb9c44b729a65bc43779dd5065a94018faf8e1fdb416fe25f0420e80b5ed6",
+    "md": "SPF-SAR-OWNER-DECISION-PACKET-1.md",
+    "md_sha256": "8169f634284e2f4bce9522b5e21967298c022d6a640226f6d879618fceb773f5",
+    "status": "READ_ONLY_OWNER_DECISION_PREP_NOT_NORMATIVE_PUBLICATION",
+    "policy_decisions": 10,
+    "non_policy": 3,
+    "source_register_sha256": "9d21e15541fe67946af0907387d8eb69398c8cfd64440b6372646da4062132d5",
+    "register_unchanged": true
+  },
+  "status_matrix": {
+    "SPF_NATIVE_REGRESSION": {
+      "status": "PASS",
+      "scope": "native SPF only: 181 Python tests PASS, 72/72 C++ tests PASS Release+Debug (baseline reproduction logs)",
+      "evidence": [
+        "Evidence/spf-ue-runtime-validation-baseline-python-tests.log",
+        "Evidence/spf-ue-runtime-validation-baseline-native-release.log",
+        "Evidence/spf-ue-runtime-validation-baseline-native-debug.log"
+      ]
+    },
+    "UE_BUILD": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed.",
+      "scope": "prepared source-only host at C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab; not compiled"
+    },
+    "UE_CORE_PARITY": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed."
+    },
+    "UE_MATERIAL_INVARIANTS": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed."
+    },
+    "UE_CHAOS_HANDOFF": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed."
+    },
+    "UE_COLLISION": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed."
+    },
+    "UE_REAL_RHI_RUN": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed."
+    },
+    "UE_INTERACTIVE_DEMO": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed."
+    },
+    "UE_THERMAL": {
+      "status": "NOT_RUN",
+      "reason": "secondary stand; no native thermal UE path compiled/run in this test host without owner slot; existing standalone/staged thermal evidence not claimed as current UE run"
+    },
+    "UE_SPH_DIAGNOSTIC": {
+      "status": "NOT_RUN",
+      "reason": "no verified native callable SPH diagnostic path in this host; Python/reference only; production SPH OFF; no model porting in this gate"
+    },
+    "UE_UNIFORM_PATCH": {
+      "status": "NOT_RUN",
+      "reason": "no verified world transition in this host; MIXED_RESOLUTION_UNSUPPORTED/CANDIDATE_ACCEPTANCE unchanged"
+    },
+    "UE_OPTIONAL_BACKEND": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "R0 ratified bounded scope at 4ccfd92/5128b6d but no UE build/link/run performed; pinned Manifold cache path/provenance prepared for slot only"
+    },
+    "UE_PERFORMANCE_MEASURED": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed. No UE FPS/speedup/timing samples manufactured."
+    },
+    "UE_STABILITY": {
+      "status": "BLOCKED_OWNER_SLOT",
+      "reason": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed."
+    },
+    "UE_PACKAGE": {
+      "status": "NOT_RUN",
+      "reason": "packaged build not attempted; requires slot and separate cook/package run"
+    },
+    "SANITIZERS": {
+      "status": "PARTIAL",
+      "scope": "historical 4ccfd92 ASan/UBSan-trap PASS covers listed native core TUs/Manifold sources/adapter/driver/tests only; new UE adapter/harness not compiled/instrumented -> NOT_RUN; prior coverage not extrapolated to UE"
+    },
+    "ISOLATION": {
+      "status": "PASS",
+      "scope": "Game/SAR/WMS read-only audit unchanged; own host under C:/Users/Hasee/Desktop/projekt/SPF-UE-Lab; no foreign edits/processes; no Game writes"
+    }
+  },
+  "checks": {
+    "spec_predeclared_immutable": true,
+    "r0_ratified": true,
+    "baseline_python_181_pass": true,
+    "baseline_native_release_72_pass": true,
+    "baseline_native_debug_72_pass": true,
+    "host_prepared_exact_staging": true,
+    "host_template_matches_host": true,
+    "owner_slot_not_allocated_and_guard_blocks": true,
+    "no_fake_ue_execution": true,
+    "decision_packet_readonly_from_register": true,
+    "neighbors_unchanged_readonly": true,
+    "spf_sar_2_1_pin_unchanged": true,
+    "no_ue_heavy_processes_observed": true,
+    "tracked_tree_clean_base": true
+  },
+  "checks_failed": [],
+  "preserved_statuses": {
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+    "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+    "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "UE_SPEEDUP": "NOT_MEASURED",
+    "SAR_SCHEMA_MATCH": false,
+    "SAR_migration": "PARTIAL",
+    "runtime_integration": false,
+    "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+  },
+  "workspace_read_only_audit_before": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "exists": true,
+      "read_only": true,
+      "head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "dirty_entries": 64,
+      "status_sha256": "02db71c6e77538c712859fa3050cb41394c35d1bb1af75f2b237cac78d3aa7d0"
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "exists": true,
+      "read_only": true,
+      "head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "dirty_entries": 0,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "WMS": {
+      "path": "C:/Users/Hasee/Desktop/projekt/WMS",
+      "exists": false,
+      "read_only": true
+    }
+  },
+  "workspace_read_only_audit_after": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "exists": true,
+      "read_only": true,
+      "head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "dirty_entries": 64,
+      "status_sha256": "02db71c6e77538c712859fa3050cb41394c35d1bb1af75f2b237cac78d3aa7d0"
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "exists": true,
+      "read_only": true,
+      "head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "dirty_entries": 0,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "WMS": {
+      "path": "C:/Users/Hasee/Desktop/projekt/WMS",
+      "exists": false,
+      "read_only": true
+    }
+  },
+  "evidence_manifest_required": [
+    "predeclared_spec",
+    "r0_evidence",
+    "decision_packet",
+    "host_template",
+    "host_materialized_manifest",
+    "report",
+    "prepare_log",
+    "baseline logs"
+  ],
+  "not_run_reasons": {
+    "UE heavy build/render/benchmark": "BLOCKED_OWNER_SLOT: explicit owner allocation of SPF-UE-Lab heavy build/render slot not provided; no UE build/UBT/shader/editor/PIE/D3D12/benchmark executed.",
+    "secondary thermal/SPH/uniform patch": "not compiled/run without slot; capability gap/unverified world transition; no Python-to-UE claims",
+    "UE sanitizer coverage of new adapter": "not built/instrumented without slot; old native sanitizer scope not inherited"
+  },
+  "next_gate_proposal": "Owner explicitly allocates SPF-UE-Lab heavy build/render slot, then resume R1 execution under this predeclared spec (UE build, automation, real D3D12 interactive run, Chaos/collision/publication verification, staged benchmarks/stability). No production integration or SAR actuator; owner ratification remains PENDING.",
+  "manifest": {
+    "path": "Evidence/spf-ue-runtime-validation-manifest.json",
+    "sha256": "66444e0aa3f37ce2d60cf4cce4baacba9a6431091f177e55758030b1e0035d8b",
+    "item_count": 48
+  },
+  "report": {
+    "path": "SPF-UE-RUNTIME-VALIDATION-1.md",
+    "sha256": "14484927bf6dc960ad7af3e829dad7e6af57faa40cf6750674ed7b1617af96c2"
+  }
+}

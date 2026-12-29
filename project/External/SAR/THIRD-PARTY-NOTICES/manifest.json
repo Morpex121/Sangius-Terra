@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "core_third_party_used": false,
+  "core_dependencies": [
+    "C++17 standard library only"
+  ],
+  "contract_validation_tooling_note": "jsonschema==4.26.0 + pinned transitive MIT deps for SPF-SAR-2.0 wire boundary/tests only; installed from PyPI, not vendored, not linked into Core.",
+  "tooling_dependencies": [
+    {
+      "name": "mcp",
+      "version": "1.30.0",
+      "source": "https://pypi.org/project/mcp/",
+      "scope": "Python CLI/MCP tooling only; not vendored, not linked into Core",
+      "pinned_in": "MCP/Server/requirements.txt",
+      "license_note": "Upstream MIT license (verify package metadata/notices at pinned version before redistribution); package installed in local Python environment, not copied into repository",
+      "used_by": "MCP/Server/server.py and official SDK client test"
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "source": "https://pypi.org/project/jsonschema/",
+      "scope": "Python wire-contract boundary/test validation (Draft 2020-12 JSON Schema); not vendored, not linked into Core",
+      "pinned_in": "MCP/Server/requirements.lock.txt; Data/SPFContract/requirements-jsonschema.txt",
+      "license_note": "Upstream MIT license verified from package metadata at pinned version (jsonschema==4.26.0 gate evidence); package installed in local Python environment, not copied into repository",
+      "used_by": "SPF-SAR-2.0 contract boundary/tests (SAR-ADAPTER-V2-MIGRATION-1)"
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "source": "https://pypi.org/project/attrs/",
+      "scope": "Transitive dependency of jsonschema; not vendored, not linked into Core",
+      "pinned_in": "MCP/Server/requirements.lock.txt; Data/SPFContract/requirements-jsonschema.txt",
+      "license_note": "Upstream MIT license verified from package metadata at pinned version (jsonschema==4.26.0 gate evidence); package installed in local Python environment, not copied into repository",
+      "used_by": "SPF-SAR-2.0 contract boundary/tests (SAR-ADAPTER-V2-MIGRATION-1)"
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "source": "https://pypi.org/project/jsonschema-specifications/",
+      "scope": "Transitive dependency of jsonschema; not vendored, not linked into Core",
+      "pinned_in": "MCP/Server/requirements.lock.txt; Data/SPFContract/requirements-jsonschema.txt",
+      "license_note": "Upstream MIT license verified from package metadata at pinned version (jsonschema==4.26.0 gate evidence); package installed in local Python environment, not copied into repository",
+      "used_by": "SPF-SAR-2.0 contract boundary/tests (SAR-ADAPTER-V2-MIGRATION-1)"
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "source": "https://pypi.org/project/referencing/",
+      "scope": "Transitive dependency of jsonschema; not vendored, not linked into Core",
+      "pinned_in": "MCP/Server/requirements.lock.txt; Data/SPFContract/requirements-jsonschema.txt",
+      "license_note": "Upstream MIT license verified from package metadata at pinned version (jsonschema==4.26.0 gate evidence); package installed in local Python environment, not copied into repository",
+      "used_by": "SPF-SAR-2.0 contract boundary/tests (SAR-ADAPTER-V2-MIGRATION-1)"
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.6.3",
+      "source": "https://pypi.org/project/rpds-py/",
+      "scope": "Transitive dependency of jsonschema; not vendored, not linked into Core",
+      "pinned_in": "MCP/Server/requirements.lock.txt; Data/SPFContract/requirements-jsonschema.txt",
+      "license_note": "Upstream MIT license verified from package metadata at pinned version (jsonschema==4.26.0 gate evidence); package installed in local Python environment, not copied into repository",
+      "used_by": "SPF-SAR-2.0 contract boundary/tests (SAR-ADAPTER-V2-MIGRATION-1)"
+    }
+  ],
+  "algorithm_attributions": [
+    {
+      "name": "Deficit Round Robin",
+      "attribution": "Shreedhar & Varghese concept; independent C++17 implementation in SAR Core, no code copied"
+    },
+    {
+      "name": "Token bucket / EDF / aging / admission / hysteresis",
+      "attribution": "general scheduling/control concepts; independent implementation"
+    }
+  ],
+  "ue_note": "Unreal Engine APIs are licensed ecosystem references (documentation only); no UE engine source redistributed in SAR.",
+  "license_note": "jsonschema 4.26.0 and its pinned transitive dependencies are MIT; verified via importlib.metadata in Evidence/spf-adapter-v2.json. Core remains C++17 stdlib only."
+}

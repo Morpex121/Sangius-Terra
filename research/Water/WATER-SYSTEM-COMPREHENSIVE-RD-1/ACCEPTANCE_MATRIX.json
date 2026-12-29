@@ -1,0 +1,35 @@
+{
+  "package": "WATER-SYSTEM-COMPREHENSIVE-RD-1",
+  "statuses_legend": ["SOURCE_VERIFIED", "CPU_EXPERIMENT_VERIFIED", "NATIVE_SOURCE_UNVERIFIED", "GPU_NOT_MEASURED", "UE_NOT_RUN", "PRODUCTION_NOT_INTEGRATED", "REVIEW_PENDING"],
+  "gates": [
+    {"gate": "A", "deliverable": "CURRENT_WATER_AUDIT.md + ROOT_CAUSE_MATRIX.json", "status": "SOURCE_VERIFIED+CPU_EXPERIMENT_VERIFIED", "ue": "UE_NOT_RUN", "review": "REVIEW_PENDING"},
+    {"gate": "B", "deliverable": "SOURCE_MAP.md + LICENSE_MATRIX.md", "status": "SOURCE_VERIFIED", "note": "7 repos cloned with exact SHAs; Mantaflow/Flex/Niagara not inspected (UNKNOWN)", "review": "REVIEW_PENDING"},
+    {"gate": "C", "deliverable": "SOLVER_COMPARISON.md", "status": "CPU_EXPERIMENT_VERIFIED(partial)+SOURCE_VERIFIED", "note": "current/consistent validated; PBF lab unstable; PCISPH prototype", "ue": "UE_NOT_RUN"},
+    {"gate": "D", "deliverable": "scripts/sph_lab.py + tests/run_experiments.py + raw/results_raw.json", "status": "CPU_EXPERIMENT_VERIFIED", "experiments": ["D0","D1","D2","D3","D4","D5","D6","D7","D8","D9","D10","D11","D12"]},
+    {"gate": "E", "deliverable": "ADAPTIVE_WATER_CONTRACT.md", "status": "CPU_EXPERIMENT_VERIFIED(D7)+DESIGN", "production": "PRODUCTION_NOT_INTEGRATED"},
+    {"gate": "F", "deliverable": "GPU_ARCHITECTURE.md + SURFACE_RECONSTRUCTION.md + src/hlsl/WaterSph.hlsl", "status": "GPU_NOT_MEASURED+NATIVE_SOURCE_UNVERIFIED", "note": "no VRAM/perf claims"},
+    {"gate": "G", "deliverable": "src/cpp/WaterSphResearch.h + src/hlsl/WaterSph.hlsl", "status": "NATIVE_SOURCE_UNVERIFIED", "note": "not compiled, not imported anywhere"},
+    {"gate": "H", "deliverable": "INTEGRATION_HANDOFF.md", "status": "DESIGN+SOURCE_VERIFIED", "recommendation": "main: E(simplified)+C(DFSPH)+B; backup: PBF+components or FLIP/APIC; not A alone", "owner_decision": "PENDING"}
+  ],
+  "stage_status": {
+    "mirror_validation_D0": "CPU_EXPERIMENT_VERIFIED",
+    "D1_hydrostatic": "CPU_EXPERIMENT_VERIFIED (all 4 variants fail steady criteria)",
+    "D2_dambreak": "CPU_EXPERIMENT_VERIFIED (resolution dependence shown)",
+    "D3_closed": "CPU_EXPERIMENT_VERIFIED (momentum exact; energy/power defect current vs consistent)",
+    "D4_boundaries": "CPU_EXPERIMENT_VERIFIED",
+    "D5_solid_body": "CPU_EXPERIMENT_VERIFIED (Archimedes NOT_REACHABLE; coupling NOT_IMPLEMENTED)",
+    "D6_local_gravity": "CPU_EXPERIMENT_VERIFIED (single g only; nonuniform absent)",
+    "D7_adaptive": "CPU_EXPERIMENT_VERIFIED",
+    "D8_heat": "CPU_EXPERIMENT_VERIFIED (conduction analytic; property drift shown)",
+    "D9_neighbors": "CPU_EXPERIMENT_VERIFIED (6/6 equal to oracle)",
+    "D10_surface": "CPU_EXPERIMENT_VERIFIED (iso volume error +17.28%)",
+    "D11_scaling": "CPU_EXPERIMENT_VERIFIED (Python, not GPU budget)",
+    "D12_negative": "CPU_EXPERIMENT_VERIFIED (mutations recorded)",
+    "C++_research_header": "NATIVE_SOURCE_UNVERIFIED",
+    "HLSL_research_shaders": "NATIVE_SOURCE_UNVERIFIED + GPU_NOT_MEASURED",
+    "production_runtime": "PRODUCTION_NOT_INTEGRATED (no Source changes)",
+    "UE_automation": "UE_NOT_RUN (constraint)",
+    "independent_review": "REVIEW_PENDING"
+  },
+  "owner_acceptance": false
+}

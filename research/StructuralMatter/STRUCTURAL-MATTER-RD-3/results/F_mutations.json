@@ -1,0 +1,108 @@
+{
+ "id": "F_mutations",
+ "status": "PASS",
+ "measured": {
+  "M13_wrong_crack_area": {
+   "status": "CAUGHT",
+   "detail": {
+    "CAUGHT": true,
+    "gf_positive": 300000.0,
+    "gf_double_area": 150000.0,
+    "gf_half_area": 600000.0
+   }
+  },
+  "M14_hidden_tuning": {
+   "status": "CAUGHT",
+   "detail": {
+    "CAUGHT": true,
+    "positive_diff": {
+     "ell": 0.0,
+     "E": 0.0,
+     "Gc_used": 0.0,
+     "nu": 0.0
+    },
+    "mutated_diff": {
+     "ell": 0.0,
+     "E": 0.0,
+     "Gc_used": 0.17391304347826086,
+     "nu": 0.0
+    }
+   }
+  },
+  "M15_interface_energy": {
+   "status": "CAUGHT",
+   "detail": {
+    "CAUGHT": true,
+    "positive": 5.213539169700737e-06,
+    "loss_drift": 0.4920265405875099,
+    "double_drift": 0.15
+   }
+  },
+  "M16_healing": {
+   "status": "CAUGHT",
+   "detail": {
+    "CAUGHT": true,
+    "positive": [
+     0.6,
+     0.6
+    ],
+    "mutated": [
+     0.6,
+     0.0
+    ]
+   }
+  },
+  "M17_momentum_violation": {
+   "status": "CAUGHT",
+   "detail": {
+    "CAUGHT": true,
+    "dp_positive": 1.1215457375475784e-17,
+    "dp_mutated": 1.2213422180657128e-07
+   }
+  },
+  "M18_false_stable_control": {
+   "status": "CAUGHT",
+   "detail": {
+    "CAUGHT": true,
+    "negative_control": {
+     "max_drop": 2.2946167713312026e-05,
+     "contact_count": 0,
+     "broken_bars": 0,
+     "drift_rel": 2.9261597848964754e-09
+    },
+    "collapse": {
+     "max_drop": 1.4010705474040706,
+     "contact_count": 384,
+     "broken_bars": 4,
+     "drift_rel": -0.011996263234644498
+    }
+   }
+  },
+  "core_test_vectors": {
+   "status": "PASS",
+   "checks": {
+    "hybrid_static_energy": true,
+    "hybrid_mass": true,
+    "hybrid_interface_u": true,
+    "hybrid_wave_T": true,
+    "hybrid_wave_R": true,
+    "phase_enthalpy": true,
+    "phase_plateau": true,
+    "contact_momentum": true,
+    "contact_dKE": true
+   },
+   "deterministic": {
+    "hybrid_rod_1d": true,
+    "phase_enthalpy_synthetic": true,
+    "contact_headon_restitution": true
+   }
+  }
+ },
+ "tolerance": {
+  "all_mutations_caught": true,
+  "core_vectors_pass": true
+ },
+ "oracle": "M13 wrong area, M14 hidden tuning, M15 interface energy, M16 healing, M17 momentum violation, M18 false stable control + core vectors",
+ "params": {},
+ "evidence": ""
+}

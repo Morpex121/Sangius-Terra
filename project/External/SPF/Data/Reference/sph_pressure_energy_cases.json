@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-SPH-PRESSURE-ENERGY-REFERENCE-1",
+  "classification": "RESEARCH_ONLY",
+  "production_sph_stepping": "OFF",
+  "units": "SI (m, kg, s, Pa, J, W) unless a fixture states otherwise",
+  "eos": {"rho0_kg_m3": 1000.0, "B_Pa": 2000.0, "gamma": 7.0, "kernel": "Poly6 3D from pinned WaterSphCore.cpp; H_i=2*r_i; density rho_i=m_i W(0,H_i)+sum_j m_j W(r_ij,H_j)"},
+  "note": "Predeclared research/reference corpus with tolerances and expected failure modes. It is not production SPH acceptance and does not clear SPH-PRESSURE-SI-1, CFL, REST, mixed-resolution or any Terra gate. Candidate is fixed-H barotropic Hamiltonian formulation; dynamic h(rho) grad-h corrections are derived separately and not enabled.",
+  "cases": [
+    {
+      "id": "A_two_particle_force_energy",
+      "title": "Two-particle analytic pair force, antisymmetry/centrality/work cancellation, support asymmetry, finite-difference energy gradient",
+      "scope": "analytic pair formula + small real-density finite-difference fixture",
+      "initial_state": {"equal_pair": {"separation_m": 0.018, "mass_kg": 0.008, "radius_m": 0.02, "bulk_velocity_m_s": [0.05, 0.0, 0.0]}, "mixed_pair": {"separation_m": 0.02, "m1_kg": 0.008, "r1_m": 0.02, "m2_kg": 0.027, "r2_m": 0.03}, "only_larger_support_pair": {"separation_m": 0.03, "m1_kg": 0.008, "r1_m": 0.02, "m2_kg": 0.004, "r2_m": 0.012}, "fd_patch": {"n_side": 3, "spacing_m": 0.014, "rest_dx_m": 0.015, "eps_m": [1e-05, 5e-06, 2.5e-06]}},
+      "tolerances": {"force_antisymmetry_N": 1e-12, "centrality_rel": 1e-12, "bulk_work_cancellation_W": 1e-12, "fd_finest_rel": 1e-6, "fd_convergence_ratio_min": 2.5, "legacy_fd_mismatch_min": 0.05},
+      "expected_failure_modes": ["legacy/common-H force is not -grad U when densities vary; finite-difference mismatch remains bounded away from zero", "near support boundary gradient is continuous zero at r=H; model refuses coincident pairs"],
+      "rationale": "Predeclared bounds separate floating-point antisymmetry noise (<1e-12) from legacy formulation defect (>5% energy-gradient mismatch)."
+    },
+    {
+      "id": "B_uniform_periodic_lattice",
+      "title": "Uniform periodic lattice and free-surface control: rest density offset, zero net force/drift, mass/momentum",
+      "scope": "periodic 5x5x5 Poly6 lattice H=2dx, m=rho0*dx^3; separate 3x3x3 free-surface control",
+      "initial_state": {"n_side": 5, "dx_m": 0.015, "free_surface_n_side": 3, "steps": 20, "dt_s": 5e-5},
+      "tolerances": {"density_spatial_variation_rel": 1e-12, "density_vs_rho0_rel_max": 0.02, "max_net_force_N": 1e-12, "mass_abs_kg": 1e-12, "momentum_abs_kg_m_s": 1e-15, "max_drift_m": 1e-12, "free_surface_outer_density_ratio_max": 0.9, "free_surface_negative_pressure_required": true},
+      "expected_failure_modes": ["discrete Poly6 lattice bulk density is ~1% above rho0 and pressure is nonzero uniform (spatial discretization offset, not exact zero-pressure rest state)", "free-surface particles have lower density and can enter negative pressure/tension; reported not clamped"],
+      "rationale": "Allows measured Poly6 lattice density offset up to 2% while requiring exact spatial symmetry, momentum, mass and clear interior/free-surface separation."
+    },
+    {
+      "id": "C_compressed_acoustic_lattice",
+      "title": "Uniform compressed periodic lattice and acoustic perturbation: EOS/internal energy, pressure response, timestep convergence",
+      "scope": "periodic 5x5x5 compressed spacing 0.014 m with fixed lattice m/radius from rest dx0=0.015 m; sinusoidal x-velocity perturbation",
+      "initial_state": {"n_side": 5, "rest_dx_m": 0.015, "spacing_m": 0.014, "velocity_amplitude_m_s": 0.2, "duration_s": 0.0015, "dt_s": [0.0003, 0.00015, 0.000075]},
+      "tolerances": {"eos_pressure_rel": 1e-12, "uniform_force_N": 1e-10, "acoustic_pressure_range_min_Pa": 100.0, "candidate_finest_energy_error_J": 1e-5, "candidate_convergence_ratio_min": 2.5, "candidate_power_residual_max": 1e-10, "legacy_power_residual_min": 1e-6},
+      "expected_failure_modes": ["legacy pressure force leaves nonzero instantaneous power residual once density varies; it is recorded, not hidden"],
+      "rationale": "Verlet energy error O(dt^2) with predeclared convergence ratio; acoustic pressure variation must be nonzero after nonzero-divergence velocity perturbation."
+    },
+    {
+      "id": "D_mixed_resolution_interface",
+      "title": "Mixed-resolution Poly6 interface: uniform controls, free-surface control, density jump and Tait pressure amplification",
+      "scope": "fixed-H source density/asymmetric support; left dx=0.02 m, right dx=0.03 m; 4x7x7 lattice patch per side plus periodic uniform controls",
+      "initial_state": {"left_dx_m": 0.02, "right_dx_m": 0.03, "left_layers": 4, "right_layers": 4, "lateral_half_cells": 3, "uniform_n_side": 5},
+      "tolerances": {"uniform_control_density_rel_max": 0.02, "interface_pressure_amplification_report_required": true, "candidate_legacy_antisymmetry_N": 1e-12, "strict_pressure_continuity_required": false},
+      "expected_failure_modes": ["mixed-resolution density jump remains nonzero; with Poly6 and H=2dx the measured jump is much larger than historical Gaussian fixture; Tait gamma=7 amplifies pressure error", "strict pressure continuity is not achieved by fixed-H candidate and is recorded as open spatial formulation issue"],
+      "rationale": "This case is an honest diagnostic; it requires finite values, correct uniform controls and antisymmetry, but does not falsely require pressure continuity that the formulation does not deliver."
+    },
+    {
+      "id": "E_closed_free_expansion",
+      "title": "Closed free expansion of compressed 3x3x3 SPH patch: dt convergence, global energy and instantaneous power residual",
+      "scope": "isolated finite 3x3x3 patch, gravity/viscosity/boundary OFF; candidate vs legacy common-H",
+      "initial_state": {"n_side": 3, "rest_dx_m": 0.015, "spacing_m": 0.014, "duration_s": 0.002, "dt_s": [0.0004, 0.0002, 0.0001]},
+      "tolerances": {"candidate_finest_energy_error_J": 5e-6, "candidate_convergence_ratio_min": 2.5, "candidate_power_residual_max": 1e-10, "legacy_power_residual_min": 1e-3, "legacy_finest_energy_error_min_J": 1e-4, "momentum_drift_kg_m_s": 1e-12, "angular_momentum_drift_kg_m2_s": 1e-12},
+      "expected_failure_modes": ["legacy/common-H force is non-conservative when densities vary; its global energy error stays ~1e-3 J and does not shrink by ~4x on dt halving"],
+      "rationale": "Candidate must show O(dt^2) global energy convergence and machine-small instantaneous power residual; legacy is expected to fail energy consistency."
+    },
+    {
+      "id": "F_hydrostatic_column_reduced",
+      "title": "Reduced 3D penalty-wall column under gravity: boundary/gravity energy ledger, density/pressure gradient, residual velocities",
+      "scope": "REDUCED 3x3x3 block in smooth conservative penalty box, gravity ON, explicit velocity damping with dissipation ledger; NOT production SPH/REST equivalence",
+      "initial_state": {"n_side": 3, "dx_m": 0.015, "gravity_m_s2": 9.80665, "stiffness_N_m": 2000.0, "wall_thickness_m": 0.004, "dt_s": 0.0002, "steps": 400, "damping_per_s": 100.0},
+      "tolerances": {"energy_ledger_relative_residual_max": 0.01, "bottom_pressure_gt_top_required": true, "bottom_density_gt_top_required": true, "residual_speed_max_m_s": 0.5, "mass_abs_kg": 1e-12},
+      "expected_failure_modes": ["free-surface particles may exhibit negative pressure; penalty wall and damping are explicit reduced reference models, not hard-wall or production REST"],
+      "rationale": "Checks budget and hydrostatic trend for a reduced fixture; residual oscillation is reported, not claimed as exact equilibrium."
+    },
+    {
+      "id": "G_dam_break_reduced_block",
+      "title": "Reduced dam-break falling block in penalty box: mass/momentum/energy convergence, no wall-plane crossing",
+      "scope": "REDUCED 3D 3x3x3 small block in smooth penalty box with gravity; NOT a 2D/3D quantitative dam-break reference dataset",
+      "initial_state": {"n_side": 3, "dx_m": 0.015, "box_m": 0.09, "first_center_m": 0.025, "gravity_m_s2": 9.80665, "stiffness_N_m": 5000.0, "wall_thickness_m": 0.004, "duration_s": 0.01, "dt_s": [0.0005, 0.00025, 0.000125]},
+      "tolerances": {"candidate_finest_energy_error_J": 5e-5, "candidate_convergence_ratio_min": 2.5, "center_plane_crossing_allowed": false, "com_drop_min_m": 0.0003, "mass_abs_kg": 1e-12},
+      "expected_failure_modes": ["penalty wall is soft and explicit thickness is reported; block is too small to claim quantitative dam-break profile"],
+      "rationale": "Predeclared O(dt^2) energy convergence and wall-plane safety with explicit reduced scope."
+    },
+    {
+      "id": "H_solid_boundary_contact",
+      "title": "Solid boundary contact fixture: static vs moving wall impulse/work/restitution, no double counting",
+      "scope": "1D event-split time-stepped single-body wall-contact fixture; real time steps but no SPH interior",
+      "initial_state": {"mass_kg": 2.0, "x0_m": 0.5, "v0_m_s": -3.0, "duration_s": 0.4, "dt_s": [0.02, 0.01, 0.005], "wall_velocity_m_s": 0.5, "restitutions": [1.0, 0.5]},
+      "tolerances": {"impulse_abs_N_s": 1e-12, "work_energy_ledger_abs_J": 1e-12, "momentum_balance_abs_kg_m_s": 1e-12, "final_state_dt_spread": 1e-12, "penetration_allowed": false},
+      "expected_failure_modes": ["restitution e<1 with static wall dissipates energy while wall work is zero; moving wall with e=1 changes particle energy exactly by J*u_wall, checked to avoid double counting"],
+      "rationale": "Exact impulse work identities are algebraic; event-split time stepping must agree across dt to machine precision."
+    },
+    {
+      "id": "I_cfl_scheduler",
+      "title": "Local-support CFL/force/acceleration/viscosity scheduler with substep reevaluation and explicit work refusal",
+      "scope": "actual-state local per-particle limits; mixed support, sharp compression, substep split and exhausted budget refusal",
+      "initial_state": {"requested_dt_s": 0.004, "max_substeps": 100, "max_pair_work": 250000, "viscosity_m2_s": 1e-6},
+      "tolerances": {"local_vs_maxh_ratio_max": 0.8, "compressed_limit_ratio_max": 0.7, "finite_final_required": true, "remaining_s_max": 1e-12, "refusal_codes_required": ["CFL_WORK_EXHAUSTED"]},
+      "expected_failure_modes": ["source max-H CFL is not safe for mixed support; local-support scheduler must refuse explicitly when substep/pair-work budget is exhausted"],
+      "rationale": "Mixed support uses small H_i for controlling particle; sharp compression raises sound speed and shortens dt; refusal must include remaining time."
+    },
+    {
+      "id": "J_validity_and_refusal",
+      "title": "Negative pressure/tension, dense neighborhood, near-coincident particles, non-finite inputs and explicit validity domain",
+      "scope": "diagnostic fixtures and structured refusal tests; no hidden clamps",
+      "initial_state": {"expanded_spacing_m": 0.0165, "dense_spacing_m": 0.0135, "rest_dx_m": 0.015, "near_coincident_m": 1e-10, "tiny_mass_kg": 1e-15},
+      "tolerances": {"zero_clamp_of_pressure_allowed": false, "near_coincident_code": "REFUSED_NEAR_COINCIDENT_PARTICLES", "invalid_input_code": "INVALID_INPUT", "density_domain_code": "DENSITY_OUT_OF_DOMAIN", "work_counter_min": 1},
+      "expected_failure_modes": ["negative pressure is allowed as diagnostic and not clamped", "near-coincident central direction is refused explicitly", "outside declared density domain is refused, not clamped"],
+      "rationale": "Explicit model validity and finite/work counters replace silent zero-gradient or clamping behavior."
+    }
+  ]
+}

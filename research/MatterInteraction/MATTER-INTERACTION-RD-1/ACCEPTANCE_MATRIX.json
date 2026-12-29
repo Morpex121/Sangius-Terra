@@ -1,0 +1,71 @@
+{
+  "schema": "matter-interaction-rd-1.acceptance-matrix.v1",
+  "gate_set": "MATTER-INTERACTION-RD-1",
+  "baseline_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-MatterInteraction-RD-1",
+  "branch": "terralab/matter-interaction-rd-1",
+  "production_edits": false,
+  "ue_ubt_gpu_run": false,
+  "owner_acceptance": "NOT_CLAIMED",
+  "overall_rd_status": "OFFLINE_RD_COMPLETE_INDEPENDENT_REVIEW_ACCEPT_WITH_NOTES",
+  "gates": {
+    "A": {
+      "status": "PASS",
+      "scope": "primary sources, licenses, preflight baseline, project source map",
+      "evidence": ["GATE-A.md", "SOURCE_MAP.md", "LICENSE_MATRIX.md", "00-PREFLIGHT.md", "evidence/gate-a-sources.json"],
+      "commit": "fc974e81"
+    },
+    "B": {
+      "status": "PASS",
+      "scope": "frozen SPEC.json/SPEC.md before Gate C implementation; explicit change log CL-01..CL-03",
+      "evidence": ["SPEC.json", "SPEC.md", "CHANGELOG.md"],
+      "commits": ["2b78f7a4", "a77cf53e"],
+      "notes": "CL-01 pre-implementation; CL-02/CL-03 fixture consistency corrections after first audit run, criteria unchanged, pre-amendment raw run retained"
+    },
+    "C": {
+      "status": "PASS",
+      "scope": "offline CPU Python prototype only; no UE/UBT/GPU",
+      "evidence": ["raw/gate-c-results.json", "raw/gate-c-run.log", "raw/run-all-stdout.log", "raw/test-run.log", "raw/gate-c-results-pre-cl02-cl03.json"],
+      "experiments": {"E1": "PASS", "E2": "PASS", "E3": "PASS", "E4": "PASS", "E5": "PASS", "E6": "PASS", "E7": "PASS", "E8": "PASS", "E9": "PASS"},
+      "mutations_detected": "8/8",
+      "unit_tests": "10/10 OK (exit 0)",
+      "offline_wall_ms": 40905.57,
+      "result_digest_sha256": "3ad293138b08186b1909865a038507b86a92397ad6eb56b0e276f6d416c6e9b7",
+      "gate_c_code_commit": "20e99e90",
+      "gate_c_initial_commit": "54eab47d",
+      "mutant_controls": "actual mutant paths in src/matter_rd/mutants.py; negative_mass_accept and stale_event_apply fail their invariant predicates",
+      "implementation_corrections": "see CHANGELOG.md Gate C implementation corrections; criteria unchanged; pre-amendment raw retained",
+      "non_claims": ["no UE/RHI performance", "no GPU measurement", "fire cascade is GAMEPLAY_ABSTRACT", "no production acceptance"]
+    },
+    "D": {
+      "status": "PASS",
+      "scope": "offline architecture map and minimal adapter/ownership proposal; no production files changed",
+      "evidence": ["INTEGRATION_HANDOFF.md", "SOURCE_MAP.md"],
+      "non_claims": ["no UE runtime integration", "no SAR/SPF/WMS/ARS schema match claim"]
+    },
+    "E": {
+      "status": "PARTIAL",
+      "scope": "handoff artifacts, manifest integrity, independent read-only review",
+      "evidence": ["REPORT.md", "INTEGRATION_HANDOFF.md", "manifest.json", "scripts/verify_manifest.py", "raw/manifest-verify.log", "evidence/independent-review.md"],
+      "review_status": "ACCEPT_WITH_NOTES_NOTES_CONFIRMED_FOLLOWUP",
+      "review_candidate": "1c234eb5",
+      "review_followup_candidate": "18f305ca",
+      "review_followup_verdict": "ACCEPT_WITH_NOTES (no HIGH/MEDIUM remaining; LOW traceability notes recorded/resolved)",
+      "review_verdict": "ACCEPT_WITH_NOTES (no HIGH; MEDIUM/LOW notes recorded and addressed)",
+      "non_claims": ["owner acceptance pending", "independent review is read-only agent review, not owner acceptance"]
+    }
+  },
+  "experiment_matrix": [
+    {"id": "E1", "status": "PASS", "evidence": "raw/gate-c-results.json#experiments[0]", "key": "N256 rel_l2 7.93e-7 <=1e-4; order 2.0002 >=1.8; drift <=4.1e-13"},
+    {"id": "E2", "status": "PASS", "evidence": "raw/gate-c-results.json#experiments[1]", "key": "main N=8 fixture: species closure <=1.33e-15; pressure spread 7.78e-15 (1e-9 criterion scoped to main N=8 fixture); open ledger 1.60e-15; negative/stale/duplicate rejected; N=16 sweep spread 2.84e-5 is scaling info only"},
+    {"id": "E3", "status": "PASS", "evidence": "raw/gate-c-results.json#experiments[2]", "key": "latent fusion/vapor ratios 1.0; plateau steps 292/1959; phases Solid/Liquid/Gas + rank jump <=1; cycle residual 0; no-latent mutation detected"},
+    {"id": "E4", "status": "PASS", "evidence": "raw/gate-c-results.json#experiments[3]", "key": "extent 0.75; elements 1.31e-16; mass 0; heat 0; duplicate/stale/post-exhaust zero; mutations detected"},
+    {"id": "E5", "status": "PASS", "evidence": "raw/gate-c-results.json#experiments[4]", "key": "energy 1.32e-15; elements <=2.47e-16; mass 4.87e-16; all 12 cells consume fuel; controls no burn; double-heat mutation detected"},
+    {"id": "E6", "status": "PASS", "evidence": "raw/gate-c-results.json#experiments[5]", "key": "CVG order diff 0 K; naive in-place diff 2.359 K; replay hash identical"},
+    {"id": "E7", "status": "PASS", "evidence": "raw/gate-c-results.json#experiments[6]", "key": "64x64 diff 5.68e-14 K; work reduction 27.06x; active fraction 0.1125; p50 ratio 0.28 (4.85 vs 17.32 ms); drop-boundary mutation detected"},
+    {"id": "E8", "status": "PASS", "evidence": "raw/gate-c-results.json#experiments[7]", "key": "mass/volume/species/enthalpy closure 0; homogeneous roundtrip 0; remainder mutation 0.01538; gradient loss reported 1.226/0.307/0.0767 K; coarse_temp_error is H/C identity"},
+    {"id": "E9", "status": "PASS", "evidence": "raw/gate-c-results.json#experiments[8]", "key": "all cases true; open boundary ledger 3.16e-15; rejection_state_hash_unchanged true; gas nonfinite rejected"}
+  ],
+  "not_run": ["UE build/tests/PIE/RHI", "GPU benchmark", "Git merge/push"],
+  "status_vocabulary": ["PASS", "FAIL", "PARTIAL", "BLOCKED", "NOT_RUN"]
+}

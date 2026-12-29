@@ -1,0 +1,180 @@
+{
+  "gate": "WORLD-SIMULATION-RD-1",
+  "stage": "GATE_B_SPEC",
+  "spec_version": 1,
+  "status": "FROZEN_BEFORE_IMPLEMENTATION",
+  "frozen_date": "2026-12-24",
+  "baseline_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/world-simulation-rd-1",
+  "scope": "offline CPU Python prototype only; no UE/UBT/GPU/network; no production Source/Config/Content edits",
+  "units": {
+    "time": "s",
+    "distance": "m",
+    "mass": "kg",
+    "energy": "J",
+    "volume": "m^3",
+    "population": "persons",
+    "action_budget": "AP (dimensionless action points per game day)",
+    "social_indices": "dimensionless ESTIMATE in [0,1]"
+  },
+  "invariants": [
+    "INV-ID: stable IDs are pure functions of namespace and logical key; identical across runs, load order, save/load and v1->v2 migration.",
+    "INV-HASH: canonical JSON is sorted-key compact UTF-8 with finite floats; state/event/manifest hashes reproducible across runs.",
+    "INV-CLOCK: each region has one monotonic sim_time_s; transitions partition [t0,t1] into contiguous non-overlapping intervals whose lengths sum to t1-t0 within 1e-12 s.",
+    "INV-MASS: per-material stock ledger residual <= 1e-9 relative; stocks never negative beyond 1e-12 kg.",
+    "INV-EVENT: event log is an append-only hash chain; duplicate event_id is a no-op; conflicting payload with same idempotency key is rejected; out-of-order seq rejected; tamper detected.",
+    "INV-AGENT: per-agent AP spent per day <= budget; needs clamped to [0,1]; food consumed equals explicit stock ledger outflow; max decisions per frame <= cap.",
+    "INV-SOC-PHYS: physical truth (kg grain, J fuel, persons) changes only through explicit source/sink/transfer ledger entries; social estimates never create or destroy physical quantities.",
+    "INV-CRASH: recovery never accepts partial or checksum-invalid committed generation as valid; latest valid committed generation is restored, or explicit StoreCorrupt is raised fail-closed."
+  ],
+  "modules": {
+    "worldgen": {
+      "purpose": "deterministic seed/coordinate world generation and history",
+      "config": {"seed": 1337, "diameter_m": 1024.0, "chunk_m": 32.0, "radius_m": 512.0, "grid_n": 32, "height_octaves": 3, "height_amplitude_m": 600.0},
+      "inputs": ["seed:int", "chunk_order:permutation of in-disc chunk coords", "sample_resolution_m"],
+      "outputs": ["canonical world state dict", "state_hash", "settlements with per-settlement history events"],
+      "assumptions": ["value noise is a pure function of (seed, world x, world y)", "per-chunk and per-settlement randomness derives from hash(seed, coord/id) not global state", "final state is sorted canonically"],
+      "alternatives": ["sequential global PRNG worldgen (rejected: order-dependent)", "hand-authored map (out of scope)"],
+      "seeds": [1337, 2024, 77, 99991],
+      "resolutions_m": [256, 128, 64, 32],
+      "pass_criteria": [
+        "same seed same state_hash over repeated runs and over 3 chunk-order permutations",
+        "4 seeds give 4 distinct state_hashes",
+        "sampled height at identical world points is bitwise identical across the 4 resolutions",
+        "IDs/events generated per settlement are independent of chunk generation order"
+      ]
+    },
+    "events": {
+      "purpose": "event-sourced journal, snapshot/replay, idempotency, schema migration",
+      "schema": {"current": 2, "migration_v1_to_v2": "state.stock -> state.stocks; add state.units='SI'; preserve entity IDs and quantities"},
+      "hash": "sha256(prev_hash + '|' + canonical_json(event_without_hash)), genesis prev_hash = 64 zeros",
+      "inputs": ["event type/payload/time/idempotency_key", "snapshot", "event tail"],
+      "outputs": ["event log", "snapshot", "replayed state", "state_hash", "migration result"],
+      "pass_criteria": [
+        "snapshot@seq_k + replay(events k+1..N) state_hash equals uninterrupted full-run state_hash",
+        "duplicate append returns duplicate_noop and does not increase seq",
+        "duplicate apply on state is a no-op",
+        "same idempotency key with different payload raises ConflictError",
+        "out-of-order seq and tampered payload/hash are rejected with explicit errors",
+        "v1->v2 migration preserves entity IDs and numeric quantities exactly, is idempotent, records migration; unknown version fails closed"
+      ]
+    },
+    "store_and_region": {
+      "purpose": "crash-safe test storage; region save/load with moving object; active<->remote simulation ownership",
+      "storage": {"root": "OS temp dir prefix worldsim-rd-store- (never production Saved)", "commit": "write temp -> flush+fsync -> os.replace gen file -> temp/fsync/replace manifest; previous manifest retained", "checksum": "sha256 of payload bytes", "crash_points": ["before_temp", "mid_temp", "after_temp_fsync", "after_gen_replace", "mid_manifest", "after_manifest"], "trials_per_point": 5},
+      "region": {"regions": ["R_A x<0", "R_B x>=0"], "object": {"id": "stable", "mass_kg": 100.0, "cargo_kg": 50.0, "x0_m": -50.0, "v_m_s": 20.0, "t_end_s": 10.0}, "save_times_s": [0.1, 1.0, 2.4, 2.5, 2.6, 5.0]},
+      "transition_scenario": {
+        "network": "economy chain (same as economy module) horizon 86400 s",
+        "schedules": 20,
+        "schedule_seed": 424242,
+        "modes": ["active(dt=1s)", "remote(event-driven)"],
+        "pass_criteria": [
+          "clock partition error <= 1e-12 s and no interval overlap",
+          "ledger residual <= 1e-9 relative",
+          "mixed active/remote final state relative error vs pure event oracle <= 1e-3 normalized by total source throughput"
+        ]
+      },
+      "pass_criteria": [
+        "save/load at every listed time yields final state hash equal to uninterrupted run; crossing captured exactly once at t=2.5 s; cargo/ledger conserved",
+        "region unload/reload after crossing does not duplicate object or cargo",
+        "all 30 crash trials recover exact last committed generation or fall back to previous valid generation; corrupt committed without fallback raises StoreCorrupt"
+      ]
+    },
+    "economy": {
+      "purpose": "production network with stocks, explicit sources/sinks, causal deficit trace, active/remote clocks, model comparison",
+      "materials": ["grain", "flour", "bran", "bread"],
+      "initial_stocks": {"grain": 0.0, "flour": 0.0, "bran": 0.0, "bread": 0.0},
+      "sources": [{"id": "grain_field", "material": "grain", "capacity_kg_s": 3.0, "schedule": [[0, 1.5], [172800, 0.5], [259200, 1.5]], "horizon_s": 604800}],
+      "processes": [
+        {"id": "mill", "input": "grain", "capacity_input_kg_s": 2.0, "outputs": {"flour": 0.75, "bran": 0.25}},
+        {"id": "bakery", "input": "flour", "capacity_input_kg_s": 1.0, "outputs": {"bread": 1.0}}
+      ],
+      "sinks": [
+        {"id": "bran_waste", "material": "bran", "schedule": [[0, 5.0]]},
+        {"id": "bread_ration_sink", "material": "bread", "schedule": [[0, 1.0]]}
+      ],
+      "oracle": "independently implemented analytic single-tank closed form for event-driven exactness; event-driven piecewise-linear simulation as exact oracle for the chain",
+      "compare_models": ["full_tick", "event_driven", "aggregated_coarse_step"],
+      "full_tick_dt_s": [3600, 600, 60, 10, 1],
+      "aggregated_dt_s": [3600, 21600, 86400],
+      "error_metric": "max(abs(final stocks - oracle), abs(cumulative source/sink per node - oracle)) / max(1, total_source_kg)",
+      "pass_criteria": [
+        "single-tank event-driven vs analytic max relative error <= 1e-9",
+        "chain event-driven vs independent oracle <= 1e-9; full tick error non-increasing with smaller dt and thresholds: dt3600<=1e-2, dt600<=2e-3, dt60<=3e-4, dt10<=5e-5, dt1<=1e-5",
+        "full tick error strictly decreases from dt=3600 to dt=600 and from dt=600 to dt=60",
+        "event-driven primitive steps <= 100 and >= 1000x fewer than full_tick dt=1; aggregated dt=3600 steps <= 1000 and >= 100x fewer than full_tick dt=1",
+        "per-material ledger residual <= 1e-9 relative; stocks >= -1e-12 at all steps; cumulative source/sink/process ledger equals stock deltas",
+        "causal deficit trace: root_cause == grain_field, path == [bread_ration_sink,bakery,mill,grain_field], attributed converted amount equals integrated sink deficit within 1e-9 relative, deficit starts when flour buffer exhausted"
+      ]
+    },
+    "agents": {
+      "purpose": "autonomous agents with bounded action budget and explicit food ledger",
+      "n_agents": 40,
+      "horizon_s": 86400,
+      "seeds": [11, 12, 13],
+      "needs": {"hunger_per_hour": 0.08333333333333333, "fatigue_per_hour": 0.0625, "social_per_hour": 0.041666666666666664},
+      "thresholds": {"hunger": 0.6, "fatigue": 0.7, "social": 0.8},
+      "actions": {"eat": {"duration_s": 300, "ap": 2, "hunger_delta": -0.5, "food_kg": 0.5}, "rest": {"duration_s": 1800, "ap": 3, "fatigue_delta": -0.8}, "social": {"duration_s": 600, "ap": 2, "social_delta": -0.8}, "work": {"duration_s": 1800, "ap": 8}, "idle": {"duration_s": 600, "ap": 0}},
+      "budget_ap_per_day": 24,
+      "max_decisions_per_frame": 32,
+      "initial_food_kg_per_agent": 10.0,
+      "full_tick_dt_s": [60, 10, 1],
+      "pass_criteria": [
+        "event-driven deterministic hash identical across repeated runs; action counts reproducible",
+        "per-agent AP spent in any day <= 24; needs in [0,1]; food ledger conservation residual <= 1e-9 relative; work/social/rest do not create food",
+        "max decisions processed in any frame <= 32",
+        "full tick error vs event-driven on total actions and work-seconds non-increasing with smaller dt: dt60<=0.10, dt10<=0.03, dt1<=0.01",
+        "event-driven decision steps at N=1600 <= 0.05 * full_tick(N=1600,dt=10) step checks; deterministic scaling recorded for N=[100,400,1600]"
+      ]
+    },
+    "society": {
+      "purpose": "aggregated social/economic Life and Death empire model without per-NPC per-frame simulation and without hardcoded winner",
+      "empires": ["life", "death"],
+      "provinces_per_empire": 4,
+      "horizon_days": 3650,
+      "ensemble_seeds": [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1029, 1030, 1031],
+      "physical_state": ["population_persons", "grain_kg", "fuel_J", "land_ha"],
+      "social_estimates": ["legitimacy", "cohesion", "fear", "zeal", "unrest", "admin_capacity"],
+      "separation": "physical update is a function of physical state + exogenous policy/scenario + explicit physical flows; social estimates are computed outputs (ESTIMATE) and may only influence physical state via a recorded policy transfer bounded by real stock",
+      "outcomes": {"collapse": "final_population < 0.5 * initial_population", "thrive": "final_population > 1.05 * initial_population", "otherwise": "survive_stagnant"},
+      "population_scale_cost_test": [100000, 100000000],
+      "pass_criteria": [
+        "per-seed physical ledger closure residual <= 1e-9 relative for grain kg, fuel J, persons balance; no negative stocks",
+        "social estimates finite and within [0,1]",
+        "ensemble has >=2 outcome classes and each of life/death archetypes has at least one collapse and at least one thrive across the 32 seeds (no hardcoded winner)",
+        "same seed+params deterministic; social-perturbation test with policy_feedback=False leaves physical state hash unchanged",
+        "update loop count == provinces*horizon per seed independent of population scale; measured wall time p50 for pop 1e5 vs 1e8 differs <=5x (no per-person loop)",
+        "all policy transfers recorded in ledger with source/dest and never exceed source stock"
+      ]
+    },
+    "mutations": {
+      "purpose": "negative/mutation tests proving invariants are actually checked",
+      "required_mutants": [
+        "worldgen_global_rng",
+        "event_no_dedupe",
+        "event_skip_hash_chain",
+        "migration_drop_id",
+        "region_cross_duplicate",
+        "transition_double_tick",
+        "economy_create_mass",
+        "agents_ignore_budget",
+        "store_nonatomic_no_checksum",
+        "society_inject_grain"
+      ],
+      "pass_criteria": "baseline tests pass with faults off; every mutant name causes its targeted test(s) to fail (subprocess exit != 0); mutation score 10/10"
+    }
+  },
+  "global_budgets": {
+    "run_all_wall_seconds_max": 180,
+    "peak_memory_mb_max": 512,
+    "python": ">=3.14 stdlib only",
+    "network_required_for_run": false
+  },
+  "metrics_definition": {
+    "p50_p95": "nearest-rank over independent timed repetitions after one warm-up; p50 = median (ceil(0.5*n)-th), p95 = ceil(0.95*n)-th",
+    "memory": "tracemalloc peak bytes per scenario",
+    "steps": "number of model primitive steps/decisions (full tick: node/agent updates; event-driven: events; aggregated: coarse steps)",
+    "raw_evidence_dir": "Game/docs/WORLD-SIMULATION-RD-1/evidence/raw/"
+  },
+  "change_log": []
+}

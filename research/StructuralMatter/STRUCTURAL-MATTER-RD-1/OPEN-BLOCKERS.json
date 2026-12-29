@@ -1,0 +1,106 @@
+{
+  "schema": "structural-matter-rd-1.open-blockers.v1",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "status": "OPEN",
+  "blockers": [
+    {
+      "id": "SM-B1",
+      "gate": "C4",
+      "status": "BLOCKED",
+      "title": "Phase transitions and water in cracks",
+      "gap": "Structural prototypes have no phase-change/enthalpy/freezing model and no water-in-crack coupling; cannot claim C4 phase or water effects.",
+      "evidence": "results/C4_phase_and_water.json",
+      "next_step": "Separate thermo-phase model integrated with MaterialProfile/CSV properties and WMS quiescent boundary, only after owner decision."
+    },
+    {
+      "id": "SM-B2",
+      "gate": "C6",
+      "status": "BLOCKED",
+      "title": "Rock cavity damage localization in bond-based PMB",
+      "gap": "With free loaded edges, bond-based PMB truncated-horizon surface layer causes first failures at loaded boundaries x~0.012/0.488 (distance 0.175-0.220 m from hole boundary), not at the cavity. Stress concentration is not isolated before boundary damage.",
+      "evidence": "results/C6b_rock_cavity.json",
+      "next_step": "Ghost-particle/periodic or nonlocal boundary correction gate with predeclared localization criterion; do not exclude boundary bonds from test."
+    },
+    {
+      "id": "SM-B3",
+      "gate": "C1",
+      "status": "FAIL_V1_METHOD_LIMITATION",
+      "title": "Linear tetrahedral bending locking",
+      "gap": "3D linear tetra cantilever (4x2x2, 8x2x2, 16x2x2) relative error vs Euler-Bernoulli 0.965, 0.885, 0.718; V1 tolerance 0.15 not met. Timoshenko beam FE V2 PASS.",
+      "evidence": "results/C1b_cantilever_tets_V1.json; results/C1b_cantilever_beam_V2.json",
+      "next_step": "Use higher-order/corotational or mixed FEM if continuum bending accuracy is required; or accept beam elements for 1D members."
+    },
+    {
+      "id": "SM-B4",
+      "gate": "C2/C6",
+      "status": "MEASURED_LIMITATION",
+      "title": "PMB fracture energy depends on discretization/horizon",
+      "gap": "G_f spread 33.7% across dx 0.04/0.025/0.02 (delta=3dx); delta=5dx at dx=0.02 gives 337.8 kJ/m^2 vs 390.2 for 3dx.",
+      "evidence": "results/C2c_fracture_energy_discretization.json",
+      "next_step": "Horizon/discretization correction (m-convergence or state-based PD) if quantitative fracture energy is needed."
+    },
+    {
+      "id": "SM-B5",
+      "gate": "G",
+      "status": "NOT_RUN",
+      "title": "UE/UBT/Editor/Monolith/GPU/RHI",
+      "gap": "No UE/GPU/RHI runs; no lease requested; performance numbers are CPU Python prototypes only, not Chaos/UE benchmark.",
+      "evidence": "results/g_gpu_ue_rhi.json",
+      "next_step": "Separate lease/permission and UE 5.8 experiment described in CODEX-HANDOFF.md section 4."
+    },
+    {
+      "id": "SM-B6",
+      "gate": "E",
+      "status": "BLOCKED",
+      "title": "WMS structural/water provider absent (current scope TT5 Copper)",
+      "gap": "WMS durable contract currently covers TT5 Copper only; no structural SMS/water provider, no multi-root structural persistence, no cross-process quiescence schema.",
+      "evidence": "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/DEPENDENCY-MAP.json",
+      "next_step": "Owner approves SMS provider schema (lineage/tombstone/revision/quiescent boundary) before integration."
+    },
+    {
+      "id": "SM-B7",
+      "gate": "E",
+      "status": "BLOCKED",
+      "title": "ARS/SAR runtime bridges absent",
+      "gap": "ARS render-only DefaultOff, no AM runtime adapter; SAR observe-only, actuator NONE, SAR_SCHEMA_MATCH=false; SPH production stepping OFF and mixed-resolution/CFL/REST blockers remain.",
+      "evidence": "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/REPORT.md and DEPENDENCY-MAP.json",
+      "next_step": "Read-only telemetry/visual invalidation contract gate after owner decision."
+    },
+    {
+      "id": "SM-B8",
+      "gate": "E",
+      "status": "BLOCKED",
+      "title": "Structural WGS generator not ratified",
+      "gap": "Master has no native structural WGS generator; WGS worktree contracts are external; recipe/state split for structural regions, bonds, orientation and BC must be defined.",
+      "evidence": "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/DEPENDENCY-MAP.json",
+      "next_step": "WGS+WMS contract gate; no manual prefracture per asset."
+    },
+    {
+      "id": "SM-B9",
+      "gate": "E/F",
+      "status": "BLOCKED",
+      "title": "PROPERTY_SOURCE_SPLIT (catalog vs MakeWaterProfile) and full material resolver",
+      "gap": "Water logical row 3400 in CSV differs from hardcoded MakeWaterProfile values (cp_solid/latent/t_melt etc.); structural solver must consume one authoritative property resolver.",
+      "evidence": "Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/REPORT.md item 4",
+      "next_step": "Game Materials owner diff to derive all fields from CSV/resolver; fail-closed/test-pinned."
+    },
+    {
+      "id": "SM-B10",
+      "gate": "D",
+      "status": "OPEN",
+      "title": "Adaptive structural matter only 1D exact + 2D invariant microstate; no 2D degradation curve",
+      "gap": "Gate D static fracture accuracy proven on 1D brittle series chain; 2D lattice coarse-fine degradation and shape error not measured; no UE persistence/adaptive integration.",
+      "evidence": "results/D1_coarsen_refine_invariants.json, results/D3_load_coarsen_refine_fracture.json",
+      "next_step": "Offline 2D adaptive lattice gate with declared error bounds before any UE adaptive work."
+    },
+    {
+      "id": "SM-B11",
+      "gate": "all",
+      "status": "REVIEW_PENDING",
+      "title": "Independent read-only review not yet performed",
+      "gap": "This package is self-review; independent review of the exact final SHA is required for acceptance; old review invalid after any change.",
+      "evidence": "CODEX-HANDOFF.md; REPORT.md section 1/7",
+      "next_step": "Assign independent reviewer for exact SHA recorded in final handoff."
+    }
+  ]
+}

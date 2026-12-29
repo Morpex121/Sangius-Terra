@@ -1,0 +1,108 @@
+{
+  "gate": "TERRALAB-PLAYABLE-EXPERIENCE-2",
+  "status": "pass_pending_owner_acceptance",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Playable",
+  "branch": "terralab/playable-experience-1",
+  "head_before": "09216ab0",
+  "head_after": "this_gate_commit",
+  "master_audit": "9058f15d (unchanged)",
+  "build": {
+    "status": "pass",
+    "result": "Succeeded",
+    "log": "C:/Users/Hasee/AppData/Local/Temp/opencode/p2-build-3.log",
+    "evidence_copy": "TERRALAB-PLAYABLE-2-evidence/build-final.log"
+  },
+  "scoped_tests": {
+    "status": "pass",
+    "result": "10/10 Success RESULT=0",
+    "run": "run-p2final-20261216-060930",
+    "report": "Game/Saved/Automation/run-p2final-20261216-060930/index.json",
+    "log": "Game/Saved/Logs/Tests-playable2-final-20261216-060930.log",
+    "tests": [
+      "Game.Playable.GuideSamples",
+      "Game.Playable.JournalRoundTrip",
+      "Game.Playable.ResetSafety",
+      "Game.Playable.ObjectiveStateSources",
+      "Game.Terrain.LabNoStrayActors",
+      "Game.Terrain.LabRuneTargets",
+      "Game.Levels.RuneInputSingleBinding",
+      "Game.UI.ChainBuilder.PickerInstallsRune",
+      "Game.UI.ChainBuilder.LockedBelow200",
+      "Game.UI.ChainBuilder.BlocksAim"
+    ]
+  },
+  "statuses": {
+    "PLAYER_LOOP": "PASS",
+    "RESET_SAFETY": "PASS",
+    "JOURNAL_PERSISTENCE": "PASS",
+    "WORLD_PERSISTENCE": "PARTIAL",
+    "INPUT_MANUAL": "PASS (fallback live via physical OS 10/10; stock EnhancedInput path NOT_VERIFIED in worktree without /Game/Input)",
+    "HUD_PERFORMANCE": "PASS",
+    "PACKAGED_SMOKE": "NOT_VERIFIED",
+    "INTEGRATION_READINESS": "CONDITIONAL"
+  },
+  "manual_route": {
+    "input_type": "physical OS keyboard/mouse (Win32 keybd_event/mouse_event) to own focused editor PIE",
+    "all_10_objectives": true,
+    "report": "Game/Saved/TerraPlay2/m16_lake.json",
+    "evidence": [
+      "m02_after_W.json", "m04_tab00000.png", "m05_menu_closed.json",
+      "m10_water_cast.json", "m11_heat_cast.json", "m13_slice_ok.json",
+      "m14_field.json", "m15_save.json", "m16_lake.json"
+    ]
+  },
+  "persistence_matrix": {
+    "input_type": "MCP Enhanced Input injection for setup casts + MCP seams for F5/F6/R + programmatic pawn teleport for station selection (distinct from manual OS run)",
+    "files": ["q01_pre_save.json", "q02_saved.json", "q03_after_changes.json", "q04_after_F6.json", "q05_restart.json"],
+    "result": "journal/guide restored on F6 and restart; Playable samples fresh on restart; existing TT5_Copper zone state restored; handoff open for Playable physical persistence"
+  },
+  "reset_safety": {
+    "status": "PASS",
+    "unit": "Game.Playable.ResetSafety",
+    "pie": ["q03_after_changes.json", "p13_reset_copper2.json", "p14_reset_copper3.json", "p15_R_physical.json"],
+    "semantics": "LAB RESET service: non-conservative matter recreation, active-field warning, log lineage destruction, slab dormancy"
+  },
+  "performance": {
+    "harness": "tools/ue/playable_perf.py (editor in-viewport RHI, warmup 10 s + measure 30 s, wall clock Slate post-tick)",
+    "settings": {"r_VSync": 0, "t_MaxFPS": 0, "r_ScreenPercentage": 100, "GI": 0, "Reflection": 0, "window": "1524x1100 editor window; viewport resolution API returned null"},
+    "budget_source": "CANON.md 30 FPS = 33.3 ms p95 budget; SIM-LOAD frame budget",
+    "results": {
+      "calm_off": {"n": 1739, "p50": 16.831, "p95": 20.641, "p99": 27.949, "max": 87.878, "over33_3": 11},
+      "calm_on": {"n": 1784, "p50": 16.680, "p95": 18.579, "p99": 20.096, "max": 70.587, "over33_3": 3},
+      "active_off": {"n": 1606, "p50": 17.685, "p95": 25.077, "p99": 36.904, "max": 112.390, "over33_3": 26},
+      "active_on": {"n": 1708, "p50": 17.046, "p95": 21.451, "p99": 29.036, "max": 80.137, "over33_3": 9}
+    },
+    "verdict": "p95 <= 33.3 ms in all four; HUD contribution within run noise; active_off p99 36.9 ms and spikes 70-112 ms in both states documented"
+  },
+  "packaged_smoke": {
+    "status": "NOT_VERIFIED",
+    "reason": "isolated worktree lacks untracked /Game/Input, /Game/Characters and Fab packs; standalone package not attempted"
+  },
+  "integration": {
+    "master_untouched": true,
+    "visual_tree_1b_untouched": true,
+    "visual_tree_overlap_audit": "no file overlap; visual branch only appends TreeCanopyOverlay in SpawnProceduralTree and outline tag in StTerrainLabTargets; our code calls SpawnCompoundPiece unchanged",
+    "recommended_diff": "Playable/* + GameMode spawn gate + RuneCaster delegates + PlayerCharacter gated fallback + ChainBuilder cursor + StTerrainMaterialTests direct include + docs/tools; Game*.Target.cs can be dropped from recommended integration diff (worktree build-environment only; keep direct include)",
+    "open_conditions": ["owner/manual stock Enhanced Input pass in main project", "verify build without Target.cs lines in main project's deterministic build setup", "persistence handoff decision"]
+  },
+  "changed_files": {
+    "modified": [
+      "Game/Source/Game/Playable/PlayableLabDirector.h",
+      "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+      "Game/Source/Game/Playable/PlayableLabHud.h",
+      "Game/Source/Game/Playable/PlayableLabHud.cpp",
+      "Game/Source/Game/Playable/PlayableLabTests.cpp",
+      "Game/Source/Game/Runes/RuneCasterComponent.h",
+      "Game/Source/Game/Runes/RuneCasterComponent.cpp",
+      "tools/ue/playable_report.py"
+    ],
+    "added_this_gate": [
+      "Game/docs/TERRALAB-PLAYABLE-2.md",
+      "Game/docs/TERRALAB-PLAYABLE-2-PERSISTENCE-HANDOFF.md",
+      "Game/docs/terralab-playable-2-gates.json",
+      "tools/ue/playable_perf.py"
+    ],
+    "prior_p1_commit": "09216ab0"
+  },
+  "physics_isolation": "No solver/governor/SPH/REST/SLICE math, tolerances, caps, timestep, catalog data, save format or zone schema changed. Production SPH off. No artist assets/map/global config changed."
+}

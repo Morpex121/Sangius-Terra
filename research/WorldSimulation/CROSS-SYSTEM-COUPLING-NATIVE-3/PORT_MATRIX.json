@@ -1,0 +1,38 @@
+{
+  "schema": "cross-system-coupling-native-3.port-matrix.v1",
+  "base_sha": "7ad3a5fe5e89b9d212842d00f323a383c7770c35",
+  "branch": "terralab/cross-system-coupling-native-3",
+  "default_off": true,
+  "production_callsites": 0,
+  "status": {
+    "build": "NOT_RUN",
+    "cpp_test": "NOT_RUN",
+    "ue": "NOT_RUN",
+    "runtime": "NOT_RUN",
+    "gpu": "NOT_MEASURED",
+    "production_acceptance": false
+  },
+  "rows": [
+    {
+      "id": "F-AUD-08",
+      "finding": "E17-E24 stateful transaction contracts",
+      "python_oracle": "MASTER-REMEDIATION-2/src/python/gate_f_transactions.py",
+      "native_files": [
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-3/src/cpp/Remediation2Contracts.h",
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-3/src/cpp/Remediation2Contracts.cpp",
+        "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-3/src/cpp/Remediation2NativeTests.cpp"
+      ],
+      "suggested_tests": [
+        "Game.CrossSystem.Native.Remediation2.E17AtomicRejection",
+        "Game.CrossSystem.Native.Remediation2.E18DuplicateStale",
+        "Game.CrossSystem.Native.Remediation2.E19CrossOwner",
+        "Game.CrossSystem.Native.Remediation2.E20SaveReloadCrash",
+        "Game.CrossSystem.Native.Remediation2.E21EnergyOnce",
+        "Game.CrossSystem.Native.Remediation2.E22ClockPortal",
+        "Game.CrossSystem.Native.Remediation2.E23TopologySplit",
+        "Game.CrossSystem.Native.Remediation2.E24BudgetDeferral"
+      ],
+      "status": "NATIVE_SOURCE_UNVERIFIED_SOURCE_ONLY"
+    }
+  ]
+}

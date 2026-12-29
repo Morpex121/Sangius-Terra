@@ -1,0 +1,98 @@
+{
+  "checks": [
+    {
+      "detail": 0.04589575006879293,
+      "name": "rc_charge_matches_analytic",
+      "ok": true
+    },
+    {
+      "detail": 0.12415775662510893,
+      "name": "joule_integral_matches_analytic",
+      "ok": true
+    },
+    {
+      "detail": 0.22947875034396367,
+      "name": "source_energy_closes",
+      "ok": true
+    },
+    {
+      "detail": 0.22947875034396367,
+      "name": "source_equals_cap_plus_joule",
+      "ok": true
+    },
+    {
+      "detail": 1,
+      "name": "one_thermal_commit",
+      "ok": true
+    },
+    {
+      "detail": 300.0024831551325,
+      "name": "thermal_commit_once_temperature",
+      "ok": true
+    },
+    {
+      "detail": 4.166390843440837e-09,
+      "name": "kcl_kvl_residual_small",
+      "ok": true
+    },
+    {
+      "detail": {
+        "ledger": 0.04589575006879293,
+        "q": 0.04589575006880506
+      },
+      "name": "charge_ledger_matches_q",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "circuit_break_stops_current",
+      "ok": true
+    }
+  ],
+  "id": "E07",
+  "inputs": {
+    "C": 0.01,
+    "R": 10.0,
+    "V": 5.0,
+    "dt": 1e-05,
+    "t_break": 0.25,
+    "t_end": 0.5
+  },
+  "mutations_observed": [],
+  "name": "Circuit KCL/KVL, RC analytic, Joule integral, one thermal commit",
+  "oracle": {
+    "break": "i=0 after break",
+    "joule": "0.5 C V^2 (1-exp(-2t/RC))",
+    "kcl": "i=dq/dt",
+    "kvl": "V=iR+q/C",
+    "q": "CV(1-exp(-t/RC))",
+    "source": "V*q"
+  },
+  "outputs": {
+    "analytic": {
+      "E_cap": 0.10532099371891097,
+      "E_joule": 0.12415775662511432,
+      "E_source": 0.2294787503440253,
+      "i": 0.0410424993119494,
+      "q": 0.04589575006880506
+    },
+    "ledger_charge_c": 0.04589575006879293,
+    "rc": {
+      "E_cap": 0.10532099371885531,
+      "E_joule": 0.12415775662510893,
+      "E_source": 0.22947875034396367,
+      "T_end": 300.0024831551325,
+      "commits": 1,
+      "i_last": 0.04104455150547026,
+      "kcl_residual": 4.166390843440837e-09,
+      "ledger_charge": 0.04589575006879293,
+      "q_c": 0.04589575006879293,
+      "q_end": 0.04589575006879293
+    },
+    "thermal_commits": 1
+  },
+  "pass": true,
+  "provenance": "harness/systems.py:rc_circuit/analytic_rc",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

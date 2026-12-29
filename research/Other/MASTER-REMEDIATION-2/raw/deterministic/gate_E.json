@@ -1,0 +1,526 @@
+{
+  "checks": [
+    {
+      "actual": {
+        "orig_pass": false,
+        "p95": 0.023878882798235405,
+        "p95_locked": 0.023878882798235405,
+        "slope_locked_constant": 1.5327848459498543,
+        "slope_reproduced_within_0.02": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "monopole p95 exact; live timing slope within 0.02 of locked 1.5328; pass=false; live timing value only in telemetry",
+      "id": "E_S06_original_reproduced_from_locked",
+      "name": "E_S06_original_reproduced_from_locked",
+      "oracle": "locked RD1 run_s06 executed in disposable copy vs locked raw/S06.json",
+      "passed": true
+    },
+    {
+      "actual": {
+        "p95": 0.023878882798235405,
+        "threshold": 0.01
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "p95 <= 1% for pass; original FAIL retained",
+      "id": "E_S06_original_monopole_p95_le_1pct",
+      "name": "E_S06_original_monopole_p95_le_1pct",
+      "oracle": "locked S06 original criterion far-field p95 <= 0.01",
+      "passed": false
+    },
+    {
+      "actual": {
+        "live_slope_lt_1_5": false,
+        "locked_slope_constant": 1.5327848459498543,
+        "threshold": 1.5
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "slope < 1.5 for pass; original FAIL retained; live slope value kept in telemetry only",
+      "id": "E_S06_original_tree_slope_lt_1_5",
+      "name": "E_S06_original_tree_slope_lt_1_5",
+      "oracle": "locked S06 original criterion tree timing scaling slope < 1.5",
+      "passed": false
+    },
+    {
+      "actual": {
+        "far_radius_m": 31.803959962762477,
+        "mono": {
+          "max": 0.006365299464622305,
+          "min": 5.134257293082306e-05,
+          "n": 96,
+          "p50": 0.0008543421077826516,
+          "p95": 0.004574123103594199,
+          "p95_index44": 0.0006509910194832992,
+          "p95_index45": 0.0007198565465698351
+        },
+        "quad": {
+          "max": 0.0013814378150298942,
+          "min": 2.9321252401829074e-06,
+          "n": 96,
+          "p50": 8.691250970460938e-05,
+          "p95": 0.000994506693053914,
+          "p95_index44": 6.81130729952991e-05,
+          "p95_index45": 7.431848956337064e-05
+        }
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "p95 <= 0.01",
+      "id": "E_quadrupole_original_cloud_criterion",
+      "name": "E_quadrupole_original_cloud_criterion",
+      "oracle": "quadrupole multipole acceleration vs direct FP64 on locked S06 far-field samples",
+      "passed": true
+    },
+    {
+      "actual": {
+        "mono": {
+          "max": 0.05493885261424425,
+          "min": 0.025801037293374053,
+          "n": 48,
+          "p50": 0.028122184797308655,
+          "p95": 0.05223338935575951,
+          "p95_index44": 0.049553866861966014,
+          "p95_index45": 0.05367620916010986
+        },
+        "quad": {
+          "max": 0.0028463300218899753,
+          "min": 0.0011632918770335913,
+          "n": 48,
+          "p50": 0.0013954064621968278,
+          "p95": 0.002477060606988194,
+          "p95_index44": 0.002135007300677788,
+          "p95_index45": 0.0026612431565399526
+        }
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "p95 <= 0.01",
+      "id": "E_quadrupole_adversarial_line_criterion",
+      "name": "E_quadrupole_adversarial_line_criterion",
+      "oracle": "adversarial line-x cloud: quadrupole vs direct FP64 oracle",
+      "passed": true
+    },
+    {
+      "actual": {
+        "mono": {
+          "max": 0.048862563878774766,
+          "min": 0.00241482905066173,
+          "n": 48,
+          "p50": 0.032169163416046656,
+          "p95": 0.04687402877525608,
+          "p95_index44": 0.0463028723512813,
+          "p95_index45": 0.04718157454201173
+        },
+        "quad": {
+          "max": 0.048862563878774766,
+          "min": 0.00241482905066173,
+          "n": 48,
+          "p50": 0.032169163416046656,
+          "p95": 0.04687402877525608,
+          "p95_index44": 0.0463028723512813,
+          "p95_index45": 0.04718157454201173
+        }
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "p95 <= 0.01",
+      "id": "E_quadrupole_adversarial_cube_criterion",
+      "name": "E_quadrupole_adversarial_cube_criterion",
+      "oracle": "adversarial cube-corners cloud: quadrupole vs direct FP64 oracle",
+      "passed": false
+    },
+    {
+      "actual": {
+        "mono": {
+          "max": 0.00034401976011419683,
+          "min": 4.8226403671847294e-05,
+          "n": 48,
+          "p50": 0.0001707979476506482,
+          "p95": 0.0002789997381443181,
+          "p95_index44": 0.00027762136006099695,
+          "p95_index45": 0.00027974194172764494
+        },
+        "quad": {
+          "max": 1.449988566082509e-07,
+          "min": 2.1017401214473683e-08,
+          "n": 48,
+          "p50": 4.1424524464353e-08,
+          "p95": 1.1246213398990302e-07,
+          "p95_index44": 9.297228213485572e-08,
+          "p95_index45": 1.2295666960415932e-07
+        }
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "p95 <= 0.01",
+      "id": "E_quadrupole_adversarial_clusters_criterion",
+      "name": "E_quadrupole_adversarial_clusters_criterion",
+      "oracle": "adversarial two-cluster cloud: quadrupole vs direct FP64 oracle",
+      "passed": true
+    },
+    {
+      "actual": {
+        "difference": 2.391654643720554e-16
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "difference <= 1e-14",
+      "id": "E_direct_pairwise_fp64_oracle",
+      "name": "E_direct_pairwise_fp64_oracle",
+      "oracle": "independent scalar pairwise FP64 direct sum vs vector direct",
+      "passed": true
+    },
+    {
+      "actual": {
+        "boundary_jump": 0.00017941945490024258,
+        "far_err": 1.8029091802900195e-05,
+        "near_err": 0.0
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "boundary jump small, near error ~0, far error <=1%",
+      "id": "E_near_far_split_contract",
+      "name": "E_near_far_split_contract",
+      "oracle": "near direct / far quadrupole branch continuity and oracle errors",
+      "passed": true
+    },
+    {
+      "actual": {
+        "finite": true,
+        "val": {
+          "direct": [
+            -8.0,
+            0.0,
+            0.0
+          ],
+          "quad": [
+            -8.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "finite both",
+      "id": "E_degenerate_geometry_finite",
+      "name": "E_degenerate_geometry_finite",
+      "oracle": "coincident softened direct and quadrupole finite",
+      "passed": true
+    },
+    {
+      "actual": {
+        "max_pair_asymmetry": 0.0,
+        "torque_abs": 1.4210854715202004e-14,
+        "torque_norm": 1.591302455776226e-14
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "pair asymmetry <=1e-12 and torque <=1e-12",
+      "id": "E_force_torque_symmetry",
+      "name": "E_force_torque_symmetry",
+      "oracle": "pairwise central force antisymmetry and torque about origin",
+      "passed": true
+    },
+    {
+      "actual": {
+        "N": [
+          64,
+          128,
+          256,
+          512
+        ],
+        "direct_pairs": [
+          2016,
+          8128,
+          32640,
+          130816
+        ],
+        "timing_note": "Python CPU wall proxy ONLY; timing in raw/telemetry",
+        "tree_visits": [
+          3684,
+          11482,
+          34371,
+          93344
+        ],
+        "work_direct_slope": 2.0065367422399807,
+        "work_tree_slope": 1.5571454840214078
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "work slopes measured; timing kept in telemetry only, not canonical evidence",
+      "id": "E_work_counts_separate_from_timing",
+      "name": "E_work_counts_separate_from_timing",
+      "oracle": "work counts (pairs/node visits) separated from wall timing; timing not GPU promise",
+      "passed": true
+    },
+    {
+      "actual": {
+        "min_policy": {
+          "causal_order": true,
+          "effective_rate": 1.0,
+          "ordered": [
+            {
+              "domain": "A",
+              "event": "e1",
+              "seq": 1
+            },
+            {
+              "domain": "A",
+              "event": "e2",
+              "seq": 2
+            },
+            {
+              "domain": "B",
+              "event": "f1",
+              "seq": 1
+            }
+          ]
+        },
+        "owner_ratified": false,
+        "portal_tests": {
+          "accepted_once": true,
+          "cooldown_reject": true,
+          "topology_reject": true,
+          "unsupported_policy_reject": true
+        },
+        "symmetric_mean": {
+          "causal_order": true,
+          "effective_rate": 2.5,
+          "ordered": [
+            {
+              "domain": "A",
+              "event": "e1",
+              "seq": 1
+            },
+            {
+              "domain": "A",
+              "event": "e2",
+              "seq": 2
+            },
+            {
+              "domain": "B",
+              "event": "f1",
+              "seq": 1
+            }
+          ]
+        },
+        "test_only": true
+      },
+      "detail": "",
+      "executed": true,
+      "expected": "both variants tested separately; owner_ratified=false; unsupported rejected",
+      "id": "E_clock_portal_policy_tests_separate",
+      "name": "E_clock_portal_policy_tests_separate",
+      "oracle": "test-only clock/portal policy variants (min and symmetric mean) with causal/once/stale/reject checks",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "execution_status": "OK",
+  "extra": {
+    "S06_original": {
+      "analytic_far_field": {
+        "candidate_note": "if p95 exceeds 1%, monopole alone is insufficient at 4R; quadrupole patch is the next candidate",
+        "far_radius_m": 31.803959962762477,
+        "monopole_rel_err_max": 0.027112018304057225,
+        "monopole_rel_err_p95": 0.023878882798235405
+      },
+      "backlog": {
+        "cap": 64,
+        "final_len": 64,
+        "merged_total": 200,
+        "produced": 200
+      },
+      "hysteresis_switches": {
+        "crossing": 1,
+        "jitter": 0,
+        "roundtrip": 2
+      },
+      "model_class": "PHYSICS_CLASSICAL_NEWTONIAN",
+      "pass": false,
+      "scenario": "S06",
+      "seed": 777
+    },
+    "S06_original_scaling_timing_in_telemetry_only": "YES",
+    "adversarial": {
+      "cube": {
+        "mono": {
+          "max": 0.048862563878774766,
+          "min": 0.00241482905066173,
+          "n": 48,
+          "p50": 0.032169163416046656,
+          "p95": 0.04687402877525608,
+          "p95_index44": 0.0463028723512813,
+          "p95_index45": 0.04718157454201173
+        },
+        "quad": {
+          "max": 0.048862563878774766,
+          "min": 0.00241482905066173,
+          "n": 48,
+          "p50": 0.032169163416046656,
+          "p95": 0.04687402877525608,
+          "p95_index44": 0.0463028723512813,
+          "p95_index45": 0.04718157454201173
+        }
+      },
+      "line": {
+        "mono": {
+          "max": 0.05493885261424425,
+          "min": 0.025801037293374053,
+          "n": 48,
+          "p50": 0.028122184797308655,
+          "p95": 0.05223338935575951,
+          "p95_index44": 0.049553866861966014,
+          "p95_index45": 0.05367620916010986
+        },
+        "quad": {
+          "max": 0.0028463300218899753,
+          "min": 0.0011632918770335913,
+          "n": 48,
+          "p50": 0.0013954064621968278,
+          "p95": 0.002477060606988194,
+          "p95_index44": 0.002135007300677788,
+          "p95_index45": 0.0026612431565399526
+        }
+      },
+      "two_clusters": {
+        "mono": {
+          "max": 0.00034401976011419683,
+          "min": 4.8226403671847294e-05,
+          "n": 48,
+          "p50": 0.0001707979476506482,
+          "p95": 0.0002789997381443181,
+          "p95_index44": 0.00027762136006099695,
+          "p95_index45": 0.00027974194172764494
+        },
+        "quad": {
+          "max": 1.449988566082509e-07,
+          "min": 2.1017401214473683e-08,
+          "n": 48,
+          "p50": 4.1424524464353e-08,
+          "p95": 1.1246213398990302e-07,
+          "p95_index44": 9.297228213485572e-08,
+          "p95_index45": 1.2295666960415932e-07
+        }
+      }
+    },
+    "mono_original": {
+      "max": 0.006365299464622305,
+      "min": 5.134257293082306e-05,
+      "n": 96,
+      "p50": 0.0008543421077826516,
+      "p95": 0.004574123103594199,
+      "p95_index44": 0.0006509910194832992,
+      "p95_index45": 0.0007198565465698351
+    },
+    "policies": {
+      "min_policy": {
+        "causal_order": true,
+        "effective_rate": 1.0,
+        "ordered": [
+          {
+            "domain": "A",
+            "event": "e1",
+            "seq": 1
+          },
+          {
+            "domain": "A",
+            "event": "e2",
+            "seq": 2
+          },
+          {
+            "domain": "B",
+            "event": "f1",
+            "seq": 1
+          }
+        ]
+      },
+      "owner_ratified": false,
+      "portal_tests": {
+        "accepted_once": true,
+        "cooldown_reject": true,
+        "topology_reject": true,
+        "unsupported_policy_reject": true
+      },
+      "symmetric_mean": {
+        "causal_order": true,
+        "effective_rate": 2.5,
+        "ordered": [
+          {
+            "domain": "A",
+            "event": "e1",
+            "seq": 1
+          },
+          {
+            "domain": "A",
+            "event": "e2",
+            "seq": 2
+          },
+          {
+            "domain": "B",
+            "event": "f1",
+            "seq": 1
+          }
+        ]
+      },
+      "test_only": true
+    },
+    "quadrupole_original": {
+      "max": 0.0013814378150298942,
+      "min": 2.9321252401829074e-06,
+      "n": 96,
+      "p50": 8.691250970460938e-05,
+      "p95": 0.000994506693053914,
+      "p95_index44": 6.81130729952991e-05,
+      "p95_index45": 7.431848956337064e-05
+    }
+  },
+  "gate_id": "E",
+  "mutations": [
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "E_quadrupole_adversarial_line_criterion"
+      ],
+      "failure_kind": "oracle_mismatch",
+      "id": "E_M01_quadrupole_off",
+      "killed": true,
+      "reason": "monopole-only on mandatory line cloud p95=5.2% >1% vs quadrupole 0.25%",
+      "target": "E_quadrupole_adversarial_line_criterion"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "E_quadrupole_original_cloud_criterion"
+      ],
+      "failure_kind": "oracle_mismatch",
+      "id": "E_M02_wrong_p95_percentile",
+      "killed": true,
+      "reason": "reporting p50 as p95 is detected by independent p95 recomputation",
+      "target": "E_quadrupole_original_cloud_criterion"
+    },
+    {
+      "applied": true,
+      "executed": true,
+      "failed_checks": [
+        "E_force_torque_symmetry"
+      ],
+      "failure_kind": "check_failed",
+      "id": "E_M03_force_symmetry_broken",
+      "killed": true,
+      "reason": "non-antisymmetric pair force violates third law symmetry",
+      "target": "E_force_torque_symmetry"
+    }
+  ],
+  "name": "Spacetime S06 original/adversarial and policies (F-AUD-06)",
+  "notes": "S06 original FAIL retained; quadrupole original/adversarial only CPU; timing not GPU; clock/portal owner decision open.",
+  "physical_verdict": "FAIL",
+  "run_id": "mr2-f0852063bf340216",
+  "schema": "master-remediation-2.result.v1",
+  "spec_version": "master-remediation-2.spec.v1"
+}

@@ -1,0 +1,121 @@
+{
+  "checks": [
+    {
+      "detail": "",
+      "name": "invalid_dt_zero_rejected",
+      "ok": true
+    },
+    {
+      "detail": 0.0,
+      "name": "rate_0_stopped",
+      "ok": true
+    },
+    {
+      "detail": 0.05,
+      "name": "rate_0p1",
+      "ok": true
+    },
+    {
+      "detail": 0.5,
+      "name": "rate_1",
+      "ok": true
+    },
+    {
+      "detail": 2.5,
+      "name": "rate_5",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "pair_clock_min_policy_A",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "pair_clock_symmetric_policy_B",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "stopped_domain_no_pair_interaction",
+      "ok": true
+    },
+    {
+      "detail": 0.5,
+      "name": "stop_holds_local_time",
+      "ok": true
+    },
+    {
+      "detail": 1.0,
+      "name": "resume_advances",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "causal_journal_monotonic",
+      "ok": true
+    },
+    {
+      "detail": 1.0,
+      "name": "boundary_exchange_rate_ratio",
+      "ok": true
+    },
+    {
+      "detail": {
+        "expected": -9.0,
+        "ledger": -9.0
+      },
+      "name": "external_work_recorded",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "save_load_restores_clock_and_events",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "policy_A_B_explicit_difference",
+      "ok": true
+    }
+  ],
+  "id": "E10",
+  "inputs": {
+    "rates": {
+      "A": 1.0,
+      "B": 0.1,
+      "C": 0.0,
+      "D": 5.0
+    }
+  },
+  "mutations_observed": [],
+  "name": "Local time rates, boundary exchange, causality, save/load, policies A/B",
+  "oracle": {
+    "exchange": "energy crossing rate mismatch carries external work",
+    "pair_A": "min(rA,rB)",
+    "pair_B": "0.5*(rA+rB) fictional comparison",
+    "rate_0": "stopped domain does not advance, no interaction"
+  },
+  "outputs": {
+    "accepted_policy": "OWNER_DECISION_REQUIRED",
+    "delivered_J": 1.0,
+    "external_work_J": -9.0,
+    "local_time": {
+      "A": 0.5,
+      "B": 0.05,
+      "C": 0.0,
+      "D": 2.5
+    },
+    "model_status": "fictional_policy_only_NOT_GR",
+    "rates": {
+      "A": 1.0,
+      "B": 0.1,
+      "C": 0.0,
+      "D": 5.0
+    }
+  },
+  "pass": true,
+  "provenance": "harness/core.py:Scheduler",
+  "seed": 20261224,
+  "status": "CPU_EXPERIMENT_VERIFIED_SCOPED"
+}

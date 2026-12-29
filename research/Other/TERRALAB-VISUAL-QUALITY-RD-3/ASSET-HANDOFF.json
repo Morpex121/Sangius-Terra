@@ -1,0 +1,1204 @@
+{
+  "gate": "TERRALAB-VISUAL-QUALITY-RD-3",
+  "date": "2026-12-16",
+  "branch": "terralab/visual-quality-rd-3",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-Tree1B",
+  "base_pin": {
+    "name": "RD-3 base (MT1)",
+    "commit": "d566ab27",
+    "full": "d566ab270f572a63f4d8abeec65cbb52c6c6c0ac",
+    "branch": "terralab/visual-material-trial-1"
+  },
+  "source_pins": [
+    {
+      "name": "RD-3 base (MT1)",
+      "commit": "d566ab27",
+      "full": "d566ab270f572a63f4d8abeec65cbb52c6c6c0ac",
+      "branch": "terralab/visual-material-trial-1"
+    },
+    {
+      "name": "RD-2",
+      "commit": "e461ea12",
+      "desc": "TERRALAB-BLENDER-RD-2"
+    },
+    {
+      "name": "TREE-1B",
+      "commit": "d33a5cdd",
+      "desc": "terralab/visual-tree-1b"
+    }
+  ],
+  "units": "metres",
+  "scale": 1.0,
+  "blender_version": "5.2.2 LTS",
+  "render_engine": "CYCLES GPU OptiX (RTX 3060 Laptop), 40 spp + OIDN denoise, AgX Medium High Contrast, 1920x1080 PNG",
+  "ownership": {
+    "owner_assets_modified": false,
+    "owner_material_sources_verified_via": "MT1 material_ue_dump.json (20 owner assets, real UE headless dump)",
+    "rd3_materials_are_copy_preview_overrides": true,
+    "preview_only_materials": [
+      "RD3_Cu_Oxidized_PREVIEW",
+      "RD3_A_CuOx"
+    ],
+    "no_ue_project_changes": true,
+    "no_physics_materialid_lod_spf_sar_wms_changes": true
+  },
+  "statuses": {
+    "BLENDER_RD": "PASS (self-review; owner art review pending)",
+    "OWNER_MATERIAL_SOURCE_VERIFICATION": "PASS (reference to MT1 real UE dump; not re-dumped in RD-3)",
+    "UE_PREVIEW": "NOT RUN (Blender-only render; NOT UE RHI)",
+    "REAL_RHI_PERF": "NOT RUN (no UE scene/session; no FPS or GPU timestamps)",
+    "PHYSICAL_CONTRACT_REGRESSION": "NOT APPLICABLE (no UE code/physics/MaterialId/asset changes)",
+    "HANDOFF": "READY",
+    "OWNER_ART_REVIEW": "PENDING"
+  },
+  "mt1_defects_acknowledged": [
+    "M_ST_Master is texture-free (texture_names=[]); BaseColorTexture/NormalTexture/ORMTexture slots are inert on MI_ST_*",
+    "Iron/MildSteel/Aluminium share M_ST_Master and read near-identical (Metallic=1, Roughness 0.349-0.376, similar tints)",
+    "Both tree species use the single shared MI_ST_Leafcrown / M_ST_GroveCanopy material",
+    "MI_ST_Loam uses grass-like M_ST_GroveMeadow and renders visually grass-like",
+    "MI_ST_Alder uses flat M_ST_Master instead of a dedicated bark material",
+    "Only MI_ST_Copper is specialized on M_ST_GroveMineral (CutSurface/Damage/Oxidation preview params)"
+  ],
+  "variant_summary": {
+    "A": {
+      "blend": "assets/RD3_scene_A.blend",
+      "description": "MT1-style baseline reconstruction",
+      "trees": {
+        "acacia": {
+          "wood_tris": 296,
+          "leaf_tris": 120,
+          "cards": 0,
+          "pads": 6
+        },
+        "alder": {
+          "wood_tris": 296,
+          "leaf_tris": 140,
+          "cards": 0,
+          "pads": 7
+        }
+      },
+      "grass": {
+        "clumps": 180,
+        "verts": 4896,
+        "tris": 3264
+      },
+      "rocks": 4,
+      "pebbles": 0,
+      "rd2_appended_readonly": [
+        "RD2_Fern_Sword",
+        "RD2_Broadleaf_Hosta"
+      ],
+      "scene_total_verts": 21598,
+      "scene_total_tris": 24822,
+      "mesh_objects": 42,
+      "materials_blender": [
+        "RD2_Fern_Deep",
+        "RD2_Fern_Green",
+        "RD2_Fern_Stem",
+        "RD2_Fern_Tip",
+        "RD2_Hosta_Blue",
+        "RD2_Hosta_Deep",
+        "RD2_Hosta_Green",
+        "RD2_Hosta_Stem",
+        "RD2_Hosta_Vein",
+        "RD3_A_AcaciaBark",
+        "RD3_A_AlderBark",
+        "RD3_A_Alu",
+        "RD3_A_BGBark",
+        "RD3_A_BGLeaf",
+        "RD3_A_Copper",
+        "RD3_A_CuOx",
+        "RD3_A_Grass",
+        "RD3_A_Ground",
+        "RD3_A_Iron",
+        "RD3_A_Leaf",
+        "RD3_A_MildSteel",
+        "RD3_A_Rock",
+        "RD3_A_Stand"
+      ],
+      "material_count": 23,
+      "images_used": [
+        "sky_neutral_equirect.png"
+      ],
+      "collections": {
+        "RD3_Background": 24,
+        "RD3_CameraRig": 1,
+        "RD3_Grass": 1,
+        "RD3_Ground": 1,
+        "RD3_Metals": 6,
+        "RD3_RD2": 2,
+        "RD3_Rocks": 4,
+        "RD3_Stage": 4,
+        "RD3_Trees": 4
+      },
+      "render_settings": {
+        "engine": "CYCLES",
+        "device": "GPU",
+        "samples": 40,
+        "denoise": true,
+        "res": [
+          1920,
+          1080
+        ],
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "exposure": 0.1599999964237213,
+        "film_transparent": false
+      },
+      "camera_saved_at": {
+        "name": "RD3_Camera",
+        "lens_mm": 30.0,
+        "location": [
+          5.0,
+          -11.4,
+          3.7
+        ]
+      },
+      "lights": [
+        {
+          "name": "RD3_Fill",
+          "type": "SUN",
+          "energy": 0.65,
+          "color": [
+            0.68,
+            0.8,
+            1.0
+          ]
+        },
+        {
+          "name": "RD3_Key",
+          "type": "SUN",
+          "energy": 5.8,
+          "color": [
+            1.0,
+            0.93,
+            0.8
+          ]
+        },
+        {
+          "name": "RD3_Rim",
+          "type": "AREA",
+          "energy": 320.0,
+          "color": [
+            0.72,
+            0.84,
+            1.0
+          ]
+        },
+        {
+          "name": "RD3_Softbox",
+          "type": "AREA",
+          "energy": 520.0,
+          "color": [
+            1.0,
+            0.96,
+            0.9
+          ]
+        }
+      ]
+    },
+    "B": {
+      "blend": "assets/RD3_scene_B.blend",
+      "description": "moderate modern stylization",
+      "trees": {
+        "acacia": {
+          "cards": 491,
+          "pads": 30,
+          "wood_verts": 1907,
+          "wood_tris": 3308,
+          "leaf_verts": 1964,
+          "leaf_tris": 982
+        },
+        "alder": {
+          "cards": 977,
+          "pads": 70,
+          "wood_verts": 2732,
+          "wood_tris": 4574,
+          "leaf_verts": 3908,
+          "leaf_tris": 1954
+        }
+      },
+      "grass": {
+        "clumps": 1550,
+        "verts": 280177,
+        "tris": 296476
+      },
+      "rocks": 6,
+      "pebbles": 48,
+      "rd2_appended_readonly": [
+        "RD2_Fern_Sword",
+        "RD2_Broadleaf_Hosta"
+      ],
+      "scene_total_verts": 327810,
+      "scene_total_tris": 360684,
+      "mesh_objects": 45,
+      "materials_blender": [
+        "RD2_Fern_Deep",
+        "RD2_Fern_Green",
+        "RD2_Fern_Stem",
+        "RD2_Fern_Tip",
+        "RD2_Hosta_Blue",
+        "RD2_Hosta_Deep",
+        "RD2_Hosta_Green",
+        "RD2_Hosta_Stem",
+        "RD2_Hosta_Vein",
+        "RD3_Alu_B",
+        "RD3_BarkAcacia_B",
+        "RD3_BarkAlder_B",
+        "RD3_BGBark_B",
+        "RD3_BGLeafAc_B",
+        "RD3_BGLeafAl_B",
+        "RD3_Cu_B",
+        "RD3_Cu_Oxidized_PREVIEW",
+        "RD3_Fe_B",
+        "RD3_Grass_B",
+        "RD3_Ground_B",
+        "RD3_LeafAcacia_B",
+        "RD3_LeafAlder_B",
+        "RD3_Rock_B",
+        "RD3_StandSlate",
+        "RD3_Steel_B"
+      ],
+      "material_count": 25,
+      "images_used": [
+        "bark_acacia_basecolor.png",
+        "bark_acacia_normal.png",
+        "bark_acacia_rough.png",
+        "bark_alder_basecolor.png",
+        "bark_alder_normal.png",
+        "bark_alder_rough.png",
+        "copper_patina_mask.png",
+        "ground_moss_basecolor.png",
+        "ground_moss_normal.png",
+        "ground_soil_basecolor.png",
+        "ground_soil_normal.png",
+        "leaf_acacia_atlas.png",
+        "leaf_alder_atlas.png",
+        "metal_brushed_normal.png",
+        "metal_brushed_rough.png",
+        "metal_cast_normal.png",
+        "metal_hammered_normal.png",
+        "rock_basecolor.png",
+        "rock_normal.png",
+        "sky_neutral_equirect.png"
+      ],
+      "collections": {
+        "RD3_Background": 24,
+        "RD3_CameraRig": 1,
+        "RD3_Grass": 1,
+        "RD3_Ground": 1,
+        "RD3_Metals": 6,
+        "RD3_RD2": 2,
+        "RD3_Rocks": 7,
+        "RD3_Stage": 4,
+        "RD3_Trees": 4
+      },
+      "render_settings": {
+        "engine": "CYCLES",
+        "device": "GPU",
+        "samples": 40,
+        "denoise": true,
+        "res": [
+          1920,
+          1080
+        ],
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "exposure": 0.1599999964237213,
+        "film_transparent": false
+      },
+      "camera_saved_at": {
+        "name": "RD3_Camera",
+        "lens_mm": 30.0,
+        "location": [
+          5.0,
+          -11.4,
+          3.7
+        ]
+      },
+      "lights": [
+        {
+          "name": "RD3_Fill",
+          "type": "SUN",
+          "energy": 0.65,
+          "color": [
+            0.68,
+            0.8,
+            1.0
+          ]
+        },
+        {
+          "name": "RD3_Key",
+          "type": "SUN",
+          "energy": 5.8,
+          "color": [
+            1.0,
+            0.93,
+            0.8
+          ]
+        },
+        {
+          "name": "RD3_Rim",
+          "type": "AREA",
+          "energy": 320.0,
+          "color": [
+            0.72,
+            0.84,
+            1.0
+          ]
+        },
+        {
+          "name": "RD3_Softbox",
+          "type": "AREA",
+          "energy": 520.0,
+          "color": [
+            1.0,
+            0.96,
+            0.9
+          ]
+        }
+      ]
+    },
+    "C": {
+      "blend": "assets/RD3_scene_C.blend",
+      "description": "quality-first",
+      "trees": {
+        "acacia": {
+          "cards": 1680,
+          "pads": 68,
+          "wood_verts": 3721,
+          "wood_tris": 6476,
+          "leaf_verts": 6680,
+          "leaf_tris": 3340
+        },
+        "alder": {
+          "cards": 4587,
+          "pads": 208,
+          "wood_verts": 6978,
+          "wood_tris": 11660,
+          "leaf_verts": 18348,
+          "leaf_tris": 9174
+        }
+      },
+      "grass": {
+        "clumps": 2600,
+        "verts": 737678,
+        "tris": 802058
+      },
+      "rocks": 8,
+      "pebbles": 95,
+      "rd2_appended_readonly": [
+        "RD2_Fern_Sword",
+        "RD2_Broadleaf_Hosta"
+      ],
+      "scene_total_verts": 828497,
+      "scene_total_tris": 915292,
+      "mesh_objects": 47,
+      "materials_blender": [
+        "RD2_Fern_Deep",
+        "RD2_Fern_Green",
+        "RD2_Fern_Stem",
+        "RD2_Fern_Tip",
+        "RD2_Hosta_Blue",
+        "RD2_Hosta_Deep",
+        "RD2_Hosta_Green",
+        "RD2_Hosta_Stem",
+        "RD2_Hosta_Vein",
+        "RD3_Alu_C",
+        "RD3_BarkAcacia_C",
+        "RD3_BarkAlder_C",
+        "RD3_BGBark_C",
+        "RD3_BGLeafAc_C",
+        "RD3_BGLeafAl_C",
+        "RD3_Cu_C",
+        "RD3_Cu_Oxidized_PREVIEW",
+        "RD3_Fe_C",
+        "RD3_Grass_C",
+        "RD3_Ground_C",
+        "RD3_LeafAcacia_C",
+        "RD3_LeafAlder_C",
+        "RD3_Rock_C",
+        "RD3_StandSlate",
+        "RD3_Steel_C"
+      ],
+      "material_count": 25,
+      "images_used": [
+        "bark_acacia_basecolor.png",
+        "bark_acacia_normal.png",
+        "bark_acacia_rough.png",
+        "bark_alder_basecolor.png",
+        "bark_alder_normal.png",
+        "bark_alder_rough.png",
+        "copper_patina_mask.png",
+        "ground_moss_basecolor.png",
+        "ground_moss_normal.png",
+        "ground_soil_basecolor.png",
+        "ground_soil_normal.png",
+        "leaf_acacia_atlas.png",
+        "leaf_alder_atlas.png",
+        "metal_brushed_normal.png",
+        "metal_brushed_rough.png",
+        "metal_cast_normal.png",
+        "metal_grain_rough.png",
+        "metal_hammered_normal.png",
+        "rock_basecolor.png",
+        "rock_normal.png",
+        "sky_neutral_equirect.png"
+      ],
+      "collections": {
+        "RD3_Background": 24,
+        "RD3_CameraRig": 1,
+        "RD3_Grass": 1,
+        "RD3_Ground": 1,
+        "RD3_Metals": 6,
+        "RD3_RD2": 2,
+        "RD3_Rocks": 9,
+        "RD3_Stage": 4,
+        "RD3_Trees": 4
+      },
+      "render_settings": {
+        "engine": "CYCLES",
+        "device": "GPU",
+        "samples": 40,
+        "denoise": true,
+        "res": [
+          1920,
+          1080
+        ],
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast",
+        "exposure": 0.1599999964237213,
+        "film_transparent": false
+      },
+      "camera_saved_at": {
+        "name": "RD3_Camera",
+        "lens_mm": 30.0,
+        "location": [
+          5.0,
+          -11.4,
+          3.7
+        ]
+      },
+      "lights": [
+        {
+          "name": "RD3_Fill",
+          "type": "SUN",
+          "energy": 0.65,
+          "color": [
+            0.68,
+            0.8,
+            1.0
+          ]
+        },
+        {
+          "name": "RD3_Key",
+          "type": "SUN",
+          "energy": 5.8,
+          "color": [
+            1.0,
+            0.93,
+            0.8
+          ]
+        },
+        {
+          "name": "RD3_Rim",
+          "type": "AREA",
+          "energy": 320.0,
+          "color": [
+            0.72,
+            0.84,
+            1.0
+          ]
+        },
+        {
+          "name": "RD3_Softbox",
+          "type": "AREA",
+          "energy": 520.0,
+          "color": [
+            1.0,
+            0.96,
+            0.9
+          ]
+        }
+      ]
+    }
+  },
+  "shots": {
+    "neutral_abc": [
+      {
+        "id": "01_wide",
+        "desc": "wide establishing",
+        "cam": [
+          5.0,
+          -11.4,
+          3.7
+        ],
+        "target": [
+          0.0,
+          1.5,
+          2.65
+        ],
+        "lens_mm": 30,
+        "light": "neutral"
+      },
+      {
+        "id": "02_eye_level",
+        "desc": "eye-level",
+        "cam": [
+          0.15,
+          -8.7,
+          1.68
+        ],
+        "target": [
+          -0.1,
+          1.3,
+          2.25
+        ],
+        "lens_mm": 27,
+        "light": "neutral"
+      },
+      {
+        "id": "03_acacia_close",
+        "desc": "acacia close (distinct species A)",
+        "cam": [
+          2.05,
+          -4.15,
+          2.1
+        ],
+        "target": [
+          -3.15,
+          2.35,
+          2.35
+        ],
+        "lens_mm": 31,
+        "light": "neutral"
+      },
+      {
+        "id": "04_alder_close",
+        "desc": "alder close (distinct species B)",
+        "cam": [
+          0.05,
+          -6.55,
+          2.95
+        ],
+        "target": [
+          3.35,
+          2.75,
+          3.55
+        ],
+        "lens_mm": 28,
+        "light": "neutral"
+      },
+      {
+        "id": "05_grass_soil_close",
+        "desc": "grass / soil / path close",
+        "cam": [
+          -1.15,
+          -5.15,
+          0.7
+        ],
+        "target": [
+          -0.55,
+          -2.35,
+          0.24
+        ],
+        "lens_mm": 40,
+        "light": "neutral"
+      },
+      {
+        "id": "06_metals_close",
+        "desc": "metals close (Cu/Fe/Steel/Al)",
+        "cam": [
+          1.35,
+          -4.05,
+          1.48
+        ],
+        "target": [
+          2.55,
+          -1.55,
+          0.3
+        ],
+        "lens_mm": 58,
+        "light": "neutral"
+      }
+    ],
+    "extra": [
+      {
+        "id": "07_metals_states_preview",
+        "desc": "PREVIEW_ONLY clean vs oxidized copper (Iron/MildSteel/Al hidden)",
+        "light": "neutral",
+        "variants": [
+          "B",
+          "C"
+        ],
+        "preview_only": true
+      },
+      {
+        "id": "hero",
+        "desc": "hero golden-hour composition (separate warm rig; not equal-exposure comparison)",
+        "light": "hero",
+        "variants": [
+          "B",
+          "C"
+        ]
+      }
+    ]
+  },
+  "textures": [
+    {
+      "file": "textures/bark_acacia_basecolor.png",
+      "bytes": 419091,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "649e96511c09479dd3f9c8889964465ebcfb902cec1e19c05b3d2c20950fa7f2"
+    },
+    {
+      "file": "textures/bark_acacia_normal.png",
+      "bytes": 352453,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "fc95bdd6449ea2581eea4ffc99207c8649bb6a0c2f85170770b3e049310ce008"
+    },
+    {
+      "file": "textures/bark_acacia_rough.png",
+      "bytes": 145774,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "2e185d2601028ef54689c5c6978841692decea89883a0416b39d234c0a378780"
+    },
+    {
+      "file": "textures/bark_alder_basecolor.png",
+      "bytes": 421663,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "b035e32b7060ee34d409178e9c42d0d1cba4c85144200bc14c03a0c6043e1bf8"
+    },
+    {
+      "file": "textures/bark_alder_normal.png",
+      "bytes": 195347,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "2c9aad86e0d424b42c6bd4edfb9626ddde731d8c51f2a52b17fc1c09b1bb1546"
+    },
+    {
+      "file": "textures/bark_alder_rough.png",
+      "bytes": 121037,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "d46685b363042f9aeb03036b6b169fe196fd7edbf0b76719dbeafedd48f35c4c"
+    },
+    {
+      "file": "textures/copper_patina_mask.png",
+      "bytes": 89452,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "5963784631cdae61bcf1226a94f2b8b639d16cff08d235440be16a216b4642c4"
+    },
+    {
+      "file": "textures/ground_moss_basecolor.png",
+      "bytes": 530872,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "cdd904ae91e8c94d72b432f340433c4f7ec37567dd5a5624d5eeb57ecb569bb2"
+    },
+    {
+      "file": "textures/ground_moss_normal.png",
+      "bytes": 621753,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "80145c2a590e3b611cf8ea124fb10ba775b8e3131fdef64976c775aca2e1f623"
+    },
+    {
+      "file": "textures/ground_soil_basecolor.png",
+      "bytes": 372921,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "1e586014f881a71d0d015d7938b5f0168ca00854622ccfe81e5f6a3300dc6ba1"
+    },
+    {
+      "file": "textures/ground_soil_normal.png",
+      "bytes": 503964,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "da6ded1f3a12b4c231f5ca489e66af6eadc0557736f0c9913b466aa97e024dbe"
+    },
+    {
+      "file": "textures/leaf_acacia_atlas.png",
+      "bytes": 522631,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "sha256": "4febf91254a2a3f896b483db0e3fd2116d35700b03c8ddbccb2610c896ef696f"
+    },
+    {
+      "file": "textures/leaf_alder_atlas.png",
+      "bytes": 410357,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "sha256": "d26e1074281cf90043999989bd47aaec88de98e7822be45123cd036fbf5b7211"
+    },
+    {
+      "file": "textures/metal_brushed_normal.png",
+      "bytes": 407087,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "5a24ab56fadb7af5de04e9f9a28bc9b07cd3d58bc8c46b466babfda96b34a31a"
+    },
+    {
+      "file": "textures/metal_brushed_rough.png",
+      "bytes": 190369,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "063d746bb9197e71cbc535d43b4f9452a3677186fa390a46bf31c86510748244"
+    },
+    {
+      "file": "textures/metal_cast_normal.png",
+      "bytes": 207494,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "23d65f6fb57eb643eccf682eb7a79be09416215df9e1e1801e64b6d416b487eb"
+    },
+    {
+      "file": "textures/metal_grain_rough.png",
+      "bytes": 92420,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "7f18b2f9b7a87d3f4fda7f3a04e6022d9d1eb3754fc67089a4948588901c7dea"
+    },
+    {
+      "file": "textures/metal_hammered_normal.png",
+      "bytes": 24737,
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "sha256": "fac3c8bc0f2b3bab2971fade12d2f0deb8966e206da403b070ecf198f9352d13"
+    },
+    {
+      "file": "textures/rock_basecolor.png",
+      "bytes": 557790,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "563e48c64684694c0057d82705c71e4430b51d19545366e75e8e5d9809857c99"
+    },
+    {
+      "file": "textures/rock_normal.png",
+      "bytes": 625962,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "67af5db23b87686faf3a748499b154d7074eba47ae9d88975fbf1090f555fb98"
+    },
+    {
+      "file": "textures/sky_hero_equirect.png",
+      "bytes": 151613,
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "76df92f22ea8103c428ba41fa7b8cfa3456ab3b8866b45f36098929c63caaaf9"
+    },
+    {
+      "file": "textures/sky_neutral_equirect.png",
+      "bytes": 158581,
+      "width": 2048,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "c9f5b09d31b50b76b36ed9d2ad4dde27ca15b654986dc7e833c850ae71f776b1"
+    }
+  ],
+  "renders": [
+    {
+      "file": "renders/A/01_wide.png",
+      "variant": "A",
+      "shot": "01_wide",
+      "bytes": 2638397,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "cbbc576fec38d465b443fc44a4bd13043fa10ee93368380541e83fec1fa605cb",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/A/02_eye_level.png",
+      "variant": "A",
+      "shot": "02_eye_level",
+      "bytes": 2670383,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "68b83221b9022f9d90b6ddb9629ae172ee54c7daf2b404fecbd111d3b2485bfd",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/A/03_acacia_close.png",
+      "variant": "A",
+      "shot": "03_acacia_close",
+      "bytes": 2506570,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "7e5d0cd69b27084a9e9f67b32b6e2da1b7b75e11dffd63574b96488666a483c4",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/A/04_alder_close.png",
+      "variant": "A",
+      "shot": "04_alder_close",
+      "bytes": 2574694,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "4b6e653b5ddd40d9d3d7c9db66bfb2158744a817a51b1bca0142ec37b156d56d",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/A/05_grass_soil_close.png",
+      "variant": "A",
+      "shot": "05_grass_soil_close",
+      "bytes": 2185100,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "654e0f341a8cd4d4d433a5ea40be1e300df4b020f906d9b5b6cc1f3ae8d82914",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/A/06_metals_close.png",
+      "variant": "A",
+      "shot": "06_metals_close",
+      "bytes": 2207712,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "11c39e1e76db89f2e917ce2c03ca82ecab22ab2e47493d4b76b14a0c4402cfa2",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/B/01_wide.png",
+      "variant": "B",
+      "shot": "01_wide",
+      "bytes": 4426098,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "d480138e822cfacf3c076759163b67dad91efc52bbd2d93e22f38b03e8993774",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/B/02_eye_level.png",
+      "variant": "B",
+      "shot": "02_eye_level",
+      "bytes": 4386978,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "ee769fe18d39e3c94b1b49b029514779aecc39713b87217d6799e84eb4038fa3",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/B/03_acacia_close.png",
+      "variant": "B",
+      "shot": "03_acacia_close",
+      "bytes": 4055859,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "23e371c4bc01d32c97ba7cb7e1f4bf508d0030b0797830f3c5ff5983f9c2ad4d",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/B/04_alder_close.png",
+      "variant": "B",
+      "shot": "04_alder_close",
+      "bytes": 4260533,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "5dd9dd67b0ca44e5703bc6cb701a9366c9e959ff38c92bb56f2e6a5b7e65c7c9",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/B/05_grass_soil_close.png",
+      "variant": "B",
+      "shot": "05_grass_soil_close",
+      "bytes": 3489790,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "a061dbab02da16cc407dbf624c6b36b90390686266f03ac020c99e6555a17886",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/B/06_metals_close.png",
+      "variant": "B",
+      "shot": "06_metals_close",
+      "bytes": 3083927,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "942bc7a244bc2058ba385ed29d25803151a095962dfd3c29288bec2bc79505bb",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/B/07_metals_states_preview.png",
+      "variant": "B",
+      "shot": "07_metals_states_preview",
+      "bytes": 2812394,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "5ef8b18c75edb113879e1eebd00641c9c7d17aca6456d4671f7a9bbe9554a65b",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/C/01_wide.png",
+      "variant": "C",
+      "shot": "01_wide",
+      "bytes": 4632674,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "fd8dc3e31b5c030485be4f51f3c20ec7ce8d90071a0bd77bcb458a99422b1a12",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/C/02_eye_level.png",
+      "variant": "C",
+      "shot": "02_eye_level",
+      "bytes": 4482915,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "b810a3bd39c5602892378e63fb5b166259969383bd6e078b47ca57e090681a7c",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/C/03_acacia_close.png",
+      "variant": "C",
+      "shot": "03_acacia_close",
+      "bytes": 4078597,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "7c3dfbbf9651bb7fa8535f3c571c90d30f549544fd3918cff417040e7d425d45",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/C/04_alder_close.png",
+      "variant": "C",
+      "shot": "04_alder_close",
+      "bytes": 4328861,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "89563b976707c32c81e8e865dcdc7ca14878373cf4ed1bccbe8c9f0e0eeed736",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/C/05_grass_soil_close.png",
+      "variant": "C",
+      "shot": "05_grass_soil_close",
+      "bytes": 3857272,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "47beb1c2cd72d6d0984fe88e8caf7f9622cccd2de70c917831e9803651edb1c9",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/C/06_metals_close.png",
+      "variant": "C",
+      "shot": "06_metals_close",
+      "bytes": 3403689,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "df0896f34eb13ed76e801b2ecdc78ce1cfe0f15b2f990e9f1270c95a244dd95f",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/C/07_metals_states_preview.png",
+      "variant": "C",
+      "shot": "07_metals_states_preview",
+      "bytes": 2955565,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "c22469027aaaacb5a89316373812700c7b7eef23fc777134a027e90392495941",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | neutral lighting | 1920x1080"
+    },
+    {
+      "file": "renders/hero/hero_B.png",
+      "variant": "B",
+      "shot": "hero",
+      "bytes": 4347266,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "d8b9528bbd9cbe4b550666b41f3a2a2bbb74704280d417922981e357b2c7a020",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | hero golden-hour lighting | 1920x1080"
+    },
+    {
+      "file": "renders/hero/hero_C.png",
+      "variant": "C",
+      "shot": "hero",
+      "bytes": 4536827,
+      "width": 1920,
+      "height": 1080,
+      "mode": "RGBA",
+      "sha256": "95dd9d79228812eb2a20c96850db7624a2dbd811a88d7d8b33394a14294ead07",
+      "label": "BLENDER_RENDER | Cycles GPU OptiX | hero golden-hour lighting | 1920x1080"
+    }
+  ],
+  "blends": [
+    {
+      "variant": "A",
+      "file": "assets/RD3_scene_A.blend",
+      "bytes": 655456,
+      "sha256": "a42fb1ac72c710173841bd7400f205ffedc13cf7a4675520b83340d245c995df",
+      "compressed_save": true,
+      "images_relative": true,
+      "images_exist": true
+    },
+    {
+      "variant": "B",
+      "file": "assets/RD3_scene_B.blend",
+      "bytes": 10018957,
+      "sha256": "b9305742b77dbb3facaa297eaf77193789b02a42c33f9a756e147f5fe44a4a65",
+      "compressed_save": true,
+      "images_relative": true,
+      "images_exist": true
+    },
+    {
+      "variant": "C",
+      "file": "assets/RD3_scene_C.blend",
+      "bytes": 25331520,
+      "sha256": "636ac70f2cd52646710f8452c9327e89f327f34e05a196c90c7b06e2bffbabf8",
+      "compressed_save": true,
+      "images_relative": true,
+      "images_exist": true
+    }
+  ],
+  "deliverables_extra": [
+    {
+      "file": "renders/contact_sheet_ABC.png",
+      "bytes": 6455138,
+      "sha256": "5e35e7211885015936ae974037bb30c65a53c80cb5e66bead0cb3d0361a56bbf",
+      "width": 1920,
+      "height": 2532,
+      "mode": "RGB"
+    },
+    {
+      "file": "renders/contact_sheet_hero_states.png",
+      "bytes": 2978838,
+      "sha256": "56e907e4e7b5cf0a97983b6fd8e0f3f32ec27e6c6a9aa8964e76ac3edf6de430",
+      "width": 1848,
+      "height": 1270,
+      "mode": "RGB"
+    },
+    {
+      "file": "renders/final_A.log",
+      "bytes": 3970,
+      "sha256": "dfa20a7882c8c2491bc2103946dbcd77c308e94a7af75c6d63baea60c66aa9b8"
+    },
+    {
+      "file": "renders/final_B.log",
+      "bytes": 4708,
+      "sha256": "a4a6b17f17da8370acb680cc87a99a3ead8b852fa1a894050821c9f6870a33d1"
+    },
+    {
+      "file": "renders/final_C.log",
+      "bytes": 4708,
+      "sha256": "9f20173ebf5b8551b885d470e9bd71c90f0ce9bf04195662bdd51ac5e2e97377"
+    }
+  ],
+  "scripts": [
+    {
+      "file": "scripts/rd3_blend_inventory.py",
+      "bytes": 4540,
+      "sha256": "a18dd8e88711a12e36856a9f5a666fd381e08a31ba46e839f69f8657545049eb"
+    },
+    {
+      "file": "scripts/rd3_ground.py",
+      "bytes": 18348,
+      "sha256": "6ca2545e4ebc5180800502a1983a050ecae00b4967e8553442815ce66d2a60ee"
+    },
+    {
+      "file": "scripts/rd3_handoff.py",
+      "bytes": 15812,
+      "sha256": "6bbd754ceea3c64852e28275e8d5c2bea7c6670b52a72168abc565a09e434eb6"
+    },
+    {
+      "file": "scripts/rd3_layout.py",
+      "bytes": 3539,
+      "sha256": "5345f935f621dd59989529f24e9452ca616e6cfabedd83d24312346da055e117"
+    },
+    {
+      "file": "scripts/rd3_lib.py",
+      "bytes": 17125,
+      "sha256": "febb77eb88c5a11ac406761f0fc8097d889dbd8c3a6579b41ab90a4e8d2a0be8"
+    },
+    {
+      "file": "scripts/rd3_metals.py",
+      "bytes": 14752,
+      "sha256": "de1faa2ef2086e10349c22b4ffff6aaba3de30b5dba7581f7b373eb3a9758a20"
+    },
+    {
+      "file": "scripts/rd3_scene.py",
+      "bytes": 30172,
+      "sha256": "5587523bf8632c057907f83385eb5590629e85969fe1e83f32cfc206d602434e"
+    },
+    {
+      "file": "scripts/rd3_sheet.py",
+      "bytes": 8754,
+      "sha256": "58071500a9643a2458361472adec4ce75fb9edb3d27692e0f941c14245a97489"
+    },
+    {
+      "file": "scripts/rd3_textures.py",
+      "bytes": 19198,
+      "sha256": "d0cefa452b19f70ef620c9c9534fc37f1d118cd508ddd23cd618f00dc4018027"
+    },
+    {
+      "file": "scripts/rd3_trees.py",
+      "bytes": 21207,
+      "sha256": "313fdb992ae2a19ddb25aca728759e281848ab3f3b25f05fd18ea4d41d7fc9f2"
+    },
+    {
+      "file": "scripts/rd3_validate.py",
+      "bytes": 13553,
+      "sha256": "f566d739fdd6306cf489d945b4329cecbb44b17498311887b4192bd75848ca24"
+    }
+  ],
+  "phone_zip": {
+    "file": "RD3_preview.zip",
+    "bytes": 7096859,
+    "sha256": "45108141a3d4f97c6657a7e23a7848a753bf8e3550823904c6588cf884b847ee",
+    "git_ignored": true,
+    "note": "phone-friendly JPEG ZIP; *.zip is ignored by .gitignore, local artifact only"
+  },
+  "important_notes": [
+    "All images are BLENDER_RENDER approximations, not Unreal Engine RHI frames.",
+    "A is an intentionally crude reconstruction of MT1 limitations in a matched scene layout; it is not a UE capture.",
+    "B/C textures and PBR overrides are original R&D preview materials; no UE material asset was changed.",
+    "Oxidized copper is a PREVIEW_ONLY experimental override, not a simulation result.",
+    "RD2_Fern_Sword and RD2_Broadleaf_Hosta are appended read-only from TERRALAB-BLENDER-RD-2/assets/RD2_assets.blend and keep their flat RD-2 Principled materials.",
+    "C is heavier than B (e.g. 2600 vs 1550 grass clumps, 1680+4587 vs 491+977 leaf cards); geometry is not optimized for runtime budgets.",
+    "No fog, DOF, bloom or compositing used to hide defects; neutral A/B/C frames share identical cameras, light rig and exposure."
+  ]
+}

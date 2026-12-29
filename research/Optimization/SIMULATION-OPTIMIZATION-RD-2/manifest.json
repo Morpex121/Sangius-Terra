@@ -1,0 +1,221 @@
+{
+  "schema": "SIMULATION-OPTIMIZATION-RD-2-MANIFEST-1",
+  "generated_utc": "2026-12-26T11:08:24Z",
+  "base_sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "branch": "terralab/simulation-optimization-rd-2",
+  "package_dir": "Game/docs/R&D/SIMULATION-OPTIMIZATION-RD-2",
+  "production_source_modified": false,
+  "status": {
+    "cpu_rd": "PASS",
+    "ue_integration": "NOT_RUN",
+    "gpu_rhi": "NOT_RUN",
+    "production_readiness": "PARTIAL",
+    "independent_review": "BLOCKED_REVIEW"
+  },
+  "tests": {
+    "golden_brute_density_bitwise": true,
+    "golden_brute_forces_bitwise": true,
+    "static_layouts_parity_all": true,
+    "dynamic_scenarios_parity_all": true,
+    "mutation_total": 14,
+    "mutation_detected": 14,
+    "mutation_all_detected": true,
+    "controls_pass": true
+  },
+  "deliverables": {
+    "report_en": "REPORT.md",
+    "report_ru": "REPORT-RU.md",
+    "baseline": "BASELINE.md",
+    "algorithm_matrix": "ALGORITHM-MATRIX.md",
+    "reference_map": "REFERENCE-MAP.md",
+    "benchmarks_json": "BENCHMARKS.json",
+    "benchmarks_csv": "BENCHMARKS.csv",
+    "physical_contracts": "PHYSICAL-CONTRACTS.md",
+    "cross_system_profile": "CROSS-SYSTEM-PROFILE.md",
+    "open_blockers": "OPEN-BLOCKERS.json",
+    "integration_handoff": "INTEGRATION-HANDOFF.md",
+    "reproduce": "REPRODUCE.md",
+    "tests": "tests/test_package.py",
+    "prototype_sources": [
+      "tools/sph_math.hpp",
+      "tools/sph_baseline.hpp",
+      "tools/sph_csr.hpp",
+      "tools/sph_verlet.hpp",
+      "tools/sph_scenarios.hpp",
+      "tools/sph_opt_bench.cpp",
+      "tools/sph_mutations.cpp",
+      "tools/analyze_bench.py",
+      "tools/make_manifest.py"
+    ],
+    "evidence": [
+      "evidence/sph-opt-raw.ndjson",
+      "evidence/sph-mutations-raw.ndjson",
+      "evidence/analysis-summary.json"
+    ]
+  },
+  "artifacts": {
+    "raw_bench_ndjson_sha256": "ea2aae0098bdc5aef173d1016b03beb67e98bf6caf023a715929c6efb2262515",
+    "raw_mutations_ndjson_sha256": "54835e8ed4d93e02d82c56cf1db0bc3eeff7308f9ef66eec6f63d061234c084f",
+    "hardware": {
+      "type": "meta",
+      "benchmark": "SIMULATION-OPTIMIZATION-RD-2-water-sph-neighbor",
+      "timer": "steady_clock",
+      "unit": "us",
+      "process_peak_working_set_bytes": 6451200,
+      "base_sha": "edf378e7",
+      "cpu": "Intel Core i5-10200H @ 2.40GHz (4C/8T)",
+      "memory_gb": 31.83,
+      "gpu": "RTX 3060 Laptop 6GB (NOT_RUN)",
+      "ue_ubt_run": false
+    }
+  },
+  "overall_verdicts": {
+    "C1_C2_csr_half_pairs": "ADOPT_WITH_CONDITIONS",
+    "C3_verlet_skin": "ADOPT_WITH_CONDITIONS",
+    "refresh_contacts_stamp_dedup": "DEFER",
+    "simload_governor_p95_scratch": "DEFER",
+    "matter_interaction_cvg": "DEFER",
+    "sms_continuum": "DEFER_UNTIL_PHYSICS",
+    "gpu_simd": "DEFER_NOT_RUN",
+    "central_manager": "REJECT",
+    "existing_simload_shard_zone_thermal": "ALREADY_IMPLEMENTED"
+  },
+  "open_blockers_count": 10,
+  "files": [
+    {
+      "path": "ALGORITHM-MATRIX.md",
+      "bytes": 11747,
+      "sha256": "7c99d53952c9250383d06b800bf64241a6453fb70ef9b1bcb5be03c5f76c9971"
+    },
+    {
+      "path": "BASELINE.md",
+      "bytes": 6507,
+      "sha256": "71f86d901b7840704674789b90a9e75a616770b6391cec4fad9323b5356b825b"
+    },
+    {
+      "path": "BENCHMARKS.csv",
+      "bytes": 10586,
+      "sha256": "0a3f642239ff598e6a0ff05e912ed7e7067f96a28282beea6cd42320b949f589"
+    },
+    {
+      "path": "BENCHMARKS.json",
+      "bytes": 76341,
+      "sha256": "c6a7fb7da8fd16bd29812ba15f098d70ef8a2c900be831e003be774bfc9a798e"
+    },
+    {
+      "path": "CROSS-SYSTEM-PROFILE.md",
+      "bytes": 10450,
+      "sha256": "b22529dc3c63630fecef521d82bcf2b992eb76d6dfd70baa62e8e11647d83be7"
+    },
+    {
+      "path": "INTEGRATION-HANDOFF.md",
+      "bytes": 8964,
+      "sha256": "0811014d4bc9f305350b3124e46a20646735cb0025623ba0c9fb433f09d66e84"
+    },
+    {
+      "path": "OPEN-BLOCKERS.json",
+      "bytes": 6167,
+      "sha256": "f460e505094d26d2f0b642165718174940c76fc4e63409b9b3c45db62cab5708"
+    },
+    {
+      "path": "PHYSICAL-CONTRACTS.md",
+      "bytes": 7060,
+      "sha256": "b67e006ea1930ca1d81c815862b8a7b9dc05367ef923039b67bfec0948385a03"
+    },
+    {
+      "path": "REFERENCE-MAP.md",
+      "bytes": 8439,
+      "sha256": "9ef9a015599f55e362ffbd1430ac812af5db7c046093654dfdb989f4c67ca6c3"
+    },
+    {
+      "path": "REPORT-RU.md",
+      "bytes": 13832,
+      "sha256": "e14de8b43ae25fda725ec5d03fd8cc616167f0ed982a5336bdf1ff55922366e1"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 8576,
+      "sha256": "4ddca69d95e7b13ff5f935b8886c0c445214b0f9b8944bf300d12bbd8acd0a0e"
+    },
+    {
+      "path": "REPRODUCE.md",
+      "bytes": 1453,
+      "sha256": "e9e08a5dd25f7f5e3a03a7a1a31a2abf597bc57dcb8c43d89d241232b4112470"
+    },
+    {
+      "path": "evidence/analysis-summary.json",
+      "bytes": 2222,
+      "sha256": "f8db83cdadce06d2a918655b18396198c77e28fa22b0367285cb3a202965ddb4"
+    },
+    {
+      "path": "evidence/sph-mutations-raw.ndjson",
+      "bytes": 3777,
+      "sha256": "54835e8ed4d93e02d82c56cf1db0bc3eeff7308f9ef66eec6f63d061234c084f"
+    },
+    {
+      "path": "evidence/sph-opt-raw.ndjson",
+      "bytes": 33028,
+      "sha256": "ea2aae0098bdc5aef173d1016b03beb67e98bf6caf023a715929c6efb2262515"
+    },
+    {
+      "path": "tests/test_package.py",
+      "bytes": 4323,
+      "sha256": "a60e1357c546a453fb806b20eb6b0bc6cea7b91795d607da1bfc93a592e5bbee"
+    },
+    {
+      "path": "tools/analyze_bench.py",
+      "bytes": 6607,
+      "sha256": "7d393a3624b6bd9d0cb2faec69a134ff17804f4d8e15bee452350aec417c2e7d"
+    },
+    {
+      "path": "tools/bin/sph_mutations.exe",
+      "bytes": 235008,
+      "sha256": "ee4ffa27bd986722f798d2bc0afc5b301adc2fe97e717d3bf0943c35b48fafe7"
+    },
+    {
+      "path": "tools/bin/sph_opt_bench.exe",
+      "bytes": 264704,
+      "sha256": "39563cac9ba58d8bd0430cc033b5bb0d83234266ba14820f6e1cb2e88321e076"
+    },
+    {
+      "path": "tools/make_manifest.py",
+      "bytes": 4899,
+      "sha256": "54ea42abef77d6e7937dde1e7daaeed38d6593aeef081a09392f75c3429637bc"
+    },
+    {
+      "path": "tools/sph_baseline.hpp",
+      "bytes": 15028,
+      "sha256": "4520a6e2ef2dde765b80d8cfa9ab195caebd70c196c8527d0e5e870a6765fe44"
+    },
+    {
+      "path": "tools/sph_csr.hpp",
+      "bytes": 17195,
+      "sha256": "6ed77e40a912038b83628a869b34b619186a7c3449e38421dac1ec73bc44e74c"
+    },
+    {
+      "path": "tools/sph_math.hpp",
+      "bytes": 5935,
+      "sha256": "bb039ae08f4396360f3ab1724d8bffbf7bedbaa55c608b00e7b9b958f6275818"
+    },
+    {
+      "path": "tools/sph_mutations.cpp",
+      "bytes": 9040,
+      "sha256": "3a4376bceb15a87a7746475ca6e80cf2bd4539d6d11d3039164d399375293930"
+    },
+    {
+      "path": "tools/sph_opt_bench.cpp",
+      "bytes": 13994,
+      "sha256": "aba37f81d9b3b0442f9383122f57d66091d887aeeb8279efd300b605f3658f2d"
+    },
+    {
+      "path": "tools/sph_scenarios.hpp",
+      "bytes": 3755,
+      "sha256": "49e3bfc324b22705dac81ad897979677c85f231c54c67d0ebf5eebd092c95d88"
+    },
+    {
+      "path": "tools/sph_verlet.hpp",
+      "bytes": 11905,
+      "sha256": "506fcf7a355ffb0eedabd2cc7368b52186d737de65c7930603320aa0e0acee67"
+    }
+  ]
+}

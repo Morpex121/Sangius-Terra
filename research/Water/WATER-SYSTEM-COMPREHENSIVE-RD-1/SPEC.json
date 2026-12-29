@@ -1,0 +1,44 @@
+{
+  "id": "WATER-SYSTEM-COMPREHENSIVE-RD-1",
+  "frozen_at": "2026-12-24",
+  "baseline": {
+    "branch": "master",
+    "sha": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+    "worktree": "C:/Users/Hasee/Desktop/projekt/Game-WaterSystemRD1",
+    "research_branch": "terralab/water-system-comprehensive-rd-1"
+  },
+  "forbidden": ["C++ compile", "HLSL compile", "UBT/UE/Editor/Monolith/cook", "GPU/RHI runtime",
+                "production SPH activation", "TerraLab behavior change", "merge/push"],
+  "statuses": ["SOURCE_VERIFIED", "CPU_EXPERIMENT_VERIFIED", "NATIVE_SOURCE_UNVERIFIED",
+               "GPU_NOT_MEASURED", "UE_NOT_RUN", "PRODUCTION_NOT_INTEGRATED", "REVIEW_PENDING"],
+  "mirror_validation_D0": [
+    {"check": "poly6_integral", "criterion": "abs(I-1)<1e-6"},
+    {"check": "poly6_grad_vs_fd", "criterion": "rel<1e-6"},
+    {"check": "isolated_pair_vs_SI", "criterion": "rel<1e-9"},
+    {"check": "pair_momentum_sum", "criterion": "abs<1e-12"},
+    {"check": "lattice_center_surface", "criterion": "center in [0.99,1.02]rho0; surface<0.7rho0"}
+  ],
+  "experiments": {
+    "D1": {"particles": 128, "dx_cm": 2.0, "frames": 60, "dt": 0.0166666667,
+           "criteria": {"steady_vmax_cms": "<1", "core_rho_rel": "abs<0.05", "P_min_Pa": ">=0"},
+           "variants": ["current_B2000", "current_B2000_Pclamp0", "consistent_B2000_Pclamp0", "current_B20000_Pclamp0"]},
+    "D2": {"dx_cm": [2.0, 1.5], "seconds": 0.45, "solver_seconds": 0.30,
+           "solvers": ["current", "consistent", "pcisph", "pbf"],
+           "reference": "Martin & Moyce context only, not gate"},
+    "D3": {"particles": 64, "scale": [0.9, 1.1], "steps": 60, "dt_s": [0.001, 0.00025, 0.0000625],
+           "criteria": {"mass_exact": true, "momentum_drift": "<1e-12", "dE_monotone_in_dt": true},
+           "power_defect": "P_mech + dUc/dt"},
+    "D4": {"particles": 64, "steps": 300, "box_cm": 30, "cases": ["box_confinement", "thin_boundary", "tilted_gravity", "static_wall_impulse"]},
+    "D5": {"column": [4, 4, 12], "criteria": "P_bottom/analytic; body coupling presence"},
+    "D6": {"g_vectors": 5, "criteria": "accel==g error<1e-9; nonuniform API absent"},
+    "D7": {"patch": "4x4x4", "criteria": "mass 0 rel, momentum<1e-12, Uc jump reported"},
+    "D8": {"conduction": "1D FTCS vs analytic mode", "ledger": "project consts vs materials.csv row Water"},
+    "D9": {"cases": 6, "criteria": "pair sets equal, duplicates 0"},
+    "D10": {"sphere_particles": 515, "dx_cm": 2.0, "grid": 29, "iso": 0.6, "kernels": ["poly6", "cubic"]},
+    "D11": {"N": [125, 512, 1000, 1728], "not_a_gpu_budget": true},
+    "D12": {"mutations": ["nan_position", "zero_mass", "zero_radius", "negative_dt", "zero_stiffness",
+                          "compression_overflow", "extreme_coordinates", "coincident_particles", "infinite_gravity"]}
+  },
+  "gates": {"A": "audit", "B": "open source", "C": "solver comparison", "D": "CPU experiments",
+            "E": "adaptive matter", "F": "GPU/visualization", "G": "experimental code", "H": "path choice"}
+}

@@ -1,0 +1,140 @@
+{
+  "criteria_status": "FAIL",
+  "fail_closed_exit_code": 1,
+  "finding_verdicts": {
+    "F-AUD-01": "FIXED_SCOPED",
+    "F-AUD-02": "PARTIAL",
+    "F-AUD-03": "PARTIAL",
+    "F-AUD-04": "PARTIAL",
+    "F-AUD-05": "PARTIAL",
+    "F-AUD-06": "PARTIAL",
+    "F-AUD-07": "PARTIAL",
+    "F-AUD-08": "FIXED_SCOPED",
+    "F-AUD-09": "FIXED_SCOPED"
+  },
+  "flags": {
+    "BUILD": "NOT_RUN",
+    "CPP_TEST": "NOT_RUN",
+    "DEFAULT_OFF": true,
+    "GPU": "NOT_MEASURED",
+    "INDEPENDENT_REAUDIT_REQUIRED": true,
+    "MERGE_ALLOWED": false,
+    "PRODUCTION_ACCEPTANCE": false,
+    "PRODUCTION_ACTIVATION": false,
+    "RUNTIME": "NOT_RUN",
+    "UE": "NOT_RUN"
+  },
+  "gate_matrix": {
+    "A": {
+      "checks_failed": [],
+      "checks_total": 14,
+      "execution_status": "OK",
+      "mutations_not_killed": [],
+      "mutations_total": 0,
+      "name": "Acceptance harness and fail-closed aggregator (F-AUD-01)",
+      "physical_verdict": "PASS"
+    },
+    "B": {
+      "checks_failed": [
+        "B_E3_lattice_through_crack_criterion",
+        "B_E3_lattice_gf_criterion",
+        "B_E3_fem_through_crack_criterion",
+        "B_E3_fem_gf_criterion",
+        "B_HIGH05_affine_pass_criterion"
+      ],
+      "checks_total": 20,
+      "execution_status": "OK",
+      "mutations_not_killed": [],
+      "mutations_total": 7,
+      "name": "Structural physics E3/E06 and HIGH04-07 (F-AUD-02/03)",
+      "physical_verdict": "FAIL"
+    },
+    "C": {
+      "checks_failed": [
+        "C_tilted_gravity",
+        "C_projection_loss_ledger",
+        "C_C8_coupling_criterion"
+      ],
+      "checks_total": 15,
+      "execution_status": "OK",
+      "mutations_not_killed": [],
+      "mutations_total": 4,
+      "name": "Water S1/mixed/kernel/projection/C8 (F-AUD-04)",
+      "physical_verdict": "FAIL"
+    },
+    "D": {
+      "checks_failed": [
+        "D_water_profile_ratified"
+      ],
+      "checks_total": 16,
+      "execution_status": "OK",
+      "mutations_not_killed": [],
+      "mutations_total": 3,
+      "name": "Matter/EM/thermal profile and oracles (F-AUD-05)",
+      "physical_verdict": "OWNER_DECISION_REQUIRED"
+    },
+    "E": {
+      "checks_failed": [
+        "E_S06_original_monopole_p95_le_1pct",
+        "E_S06_original_tree_slope_lt_1_5",
+        "E_quadrupole_adversarial_cube_criterion"
+      ],
+      "checks_total": 13,
+      "execution_status": "OK",
+      "mutations_not_killed": [],
+      "mutations_total": 3,
+      "name": "Spacetime S06 original/adversarial and policies (F-AUD-06)",
+      "physical_verdict": "FAIL"
+    },
+    "F": {
+      "checks_failed": [],
+      "checks_total": 11,
+      "execution_status": "OK",
+      "mutations_not_killed": [],
+      "mutations_total": 15,
+      "name": "Stateful transactions E17-E24 + E01-E16 replay (F-AUD-08)",
+      "physical_verdict": "PASS"
+    },
+    "G": {
+      "checks_failed": [
+        "G_build_cpp_test_ue_runtime_executed"
+      ],
+      "checks_total": 9,
+      "execution_status": "OK",
+      "mutations_not_killed": [],
+      "mutations_total": 0,
+      "name": "Native gap trace and successor worktrees (F-AUD-07)",
+      "physical_verdict": "NOT_RUN"
+    },
+    "H": {
+      "checks_failed": [],
+      "checks_total": 9,
+      "execution_status": "OK",
+      "mutations_not_killed": [],
+      "mutations_total": 0,
+      "name": "Deterministic evidence/timing split and manifest replay (F-AUD-09)",
+      "physical_verdict": "PASS"
+    }
+  },
+  "harness_execution_status": "PASS",
+  "original_16_packages_content_audit": "NOT CONTENT-REAUDITED this round: lock/manifest/head only verified (Gate G); used as locked inputs for specific reproduction (RD1 structural/spacetime, RD2/RD3 water, SMS native, Character native) and recorded as such. Do not treat lock verification as content acceptance.",
+  "overall_verdict": "PARTIAL_BLOCKED",
+  "physical_verdict": "PARTIAL",
+  "retained_original_FAILs": [
+    "E3/E06 original FAIL retained",
+    "HIGH05 affine FAIL retained",
+    "Water S1 V0 0.1364/V2 0.0884 >0.01",
+    "Water mixed 611.608/191.1853 >0.981",
+    "Water M2 pressure/vmax criteria fail",
+    "projection loss single-step criterion fail",
+    "C8 NOT_RUN",
+    "Spacetime S06 original p95 2.3879% >1% and slope>1.5",
+    "Spacetime cube adversarial quadrupole 4.69% >1%",
+    "Tilted gravity C6 pressure slope rel err >25%",
+    "native HIGH04 ledger OPEN",
+    "WATER_PROFILE_OPEN owner decision",
+    "BUILD/CPP_TEST/UE/RUNTIME NOT_RUN",
+    "GPU_NOT_MEASURED"
+  ],
+  "schema": "master-remediation-2.acceptance-matrix.v1"
+}

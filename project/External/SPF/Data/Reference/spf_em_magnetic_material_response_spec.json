@@ -1,0 +1,222 @@
+{
+  "gate": "SPF-EM-MAGNETIC-MATERIAL-RESPONSE-1",
+  "pack": "SPF-EM-MAGNETIC-MATERIALS-PACK-3-R1",
+  "created_before_implementation": true,
+  "created_at_utc": "2026-12-17T11:00:00+00:00",
+  "change_log": [],
+  "baseline_commit": "e51d06d87810ad4a5a52370b79f4270be2f920e5",
+  "baseline_note": "Pack 3 Gate A SPF-EM-FINITE-MAGNET-REFERENCE-1 commit; Gate B started after Gate A scoped PASS; preflight baseline for Pack 3 R1 was 9af19b1e...",
+  "scope": {
+    "model": "bounded scalar/collinear homogeneous magnetic material response with explicit demagnetizing factor N in [0,1], volume V>0, scalar internal field H_int=H_applied-N*M (A/m), B=mu0*(H_int+M) (T), magnetic moment m=M*V (A*m^2). Three explicitly separated constitutive models: reversible linear M=chi*H_int; reversible saturating tanh M=Ms*tanh(H_int/Hs) with forward? (M(H)=Ms tanh(H/Hs), finite Ms, positive differential slope Ms/Hs sech^2>0); history-dependent Prandtl-Ishlinskii passive stop/play ensemble M=sum_i w_i*y_i driven by H_int with nonnegative thresholds r_i and positive weights w_i. Scalar demagnetizing factor only for declared homogeneous ellipsoid-axis/lumped circuit scope; NOT applied to arbitrary geometry.",
+    "reversible_models": {
+      "linear": "M(H_int)=chi*H_int, chi>0 dimensionless; closed-form demag solve M=chi*H_applied/(1+N*chi), H_int=H_applied-N*M; initial slope chi; B=mu0(H_int+M).",
+      "tanh": "M(H_int)=Ms*tanh(H_int/Hs), Ms>0,Hs>0; linear low-field limit chi0=Ms/Hs; unique bounded solve M=Ms*tanh((H_applied-N*M)/Hs) via monotone f(M)=M-Ms*tanh((H_applied-N*M)/Hs), f'>0; saturation of M to +-Ms while B=mu0(H_applied+(1-N)M) grows with H_int for N<1."
+    },
+    "hysteresis_model": {
+      "chosen": "Prandtl-Ishlinskii stop/play ensemble (passive, explicit stored-energy/dissipation identity); Jiles-Atherton and Preisach fitting not adopted; no fitted curve without passivity proof; no source copied",
+      "stop_operator": "per element state y_i(t), threshold r_i>=0, weight w_i>0; for monotone segment from previous state y_prev to new internal field x: y_new=min(x+r_i, max(y_prev, x-r_i)); active rising y=x-r, active falling y=x+r, sticking otherwise; M=sum_i w_i y_i.",
+      "implicit_demag_step": "given previous states y_prev and new applied field H_app, solve scalar strictly monotone f(x)=x+N*sum_i w_i*stop(x;y_prev_i)-H_app=0 for x=H_int_new, then y_new_i=stop(x;y_prev_i); f nondecreasing with slope>=1, unique root; bisection/Newton bounded with typed refusal if not converged/nonfinite; no clamp.",
+      "stored_and_dissipation": "material stored energy density u_mat=0.5*mu0*sum_i w_i*y_i^2; demag energy density u_demag=0.5*mu0*N*M^2; dissipative increment density q_step=mu0*sum_i w_i*r_i*|y_new_i-y_prev_i| >=0 exactly; material work increment density=Delta u_mat+q_step; applied source work increment density=mu0*[sum_i w_i(0.5*Delta(y_i^2)+r_i*|Delta y_i|)+0.5*N*Delta(M^2)]=Delta u_mat+Delta u_demag+q_step; total U=V*integral density; no double counting of vacuum/field energy; no eddy/Joule loss in magnetic material model.",
+      "internal_dB_work": "B=mu0(H_int+M); for a monotone segment exact integral H_int*dB per volume = mu0*(0.5*Delta(H_int^2) + sum_i w_i*(0.5*Delta(y_i^2)+r_i*|Delta y_i|)); over closed-state cycle H_int returns initial and sum equals Q_diss >=0, matching source work Q_diss and zero net stored/demag change.",
+      "zero_loss_limit": "all r_i=0 => y_i=H_int, M=(sum w_i)*H_int, q_step=0 exactly, recovers reversible linear response with chi=sum w_i.",
+      "initial_state": "virgin all y_i=0 at H_applied=0 (M=0); histories are piecewise-monotone applied-field knot sequences starting from current state; state is history-dependent, rate-independent quasistatic (no time/dt dependence), memory limit max_play_elements=32, max_history_knots=10000.",
+      "supports": "major/minor loops, reversal, remanence and coercivity for r_i>0, rate independence, partition/substep consistency (splitting monotone segment preserves final state/energy/loss), closed-state cycle nonnegative loss, zero-loss reversible limit, exact replay/conflict/stale/atomic rollback, dissipative heat staged once to existing verified thermal API if >0 (no negative heat clamp, compensation_J=0)."
+    },
+    "explicitly_unsupported": [
+      "vector/domain/micromagnetic/FEM/BEM models; arbitrary geometry applying scalar N; universal ferromagnet/material claim",
+      "catalog 5286 rows unchanged; material tags/classes are not SI parameters; unknown magnetic properties typed refusal; no catalog-derived Ms/Hs/chi/weights/thresholds",
+      "Curie behavior, temperature-dependent magnetic free energy/free parameters, magnetocaloric effects (fixed-T parameter fixture only; parameter valid range explicit; temperature changes refused or out-of-range typed refusal; no abrupt M reset with lost energy; no guessing Curie from catalog)",
+      "arbitrary finite-magnet/material-response coupling unless separately proven (coupling request refused); magnet cutting/state transfer refused",
+      "eddy/Joule loss in magnetic material response; double counting field/vacuum energy; hidden clamps or negative heat compensation",
+      "production/UE/Game/SAR/WMS/ARS/WGS integration; automatic actuator; SAR schema change"
+    ],
+    "production_integration": "standalone Python reference + C++17 kernel parity only; no production/UE/Game/SAR integration"
+  },
+  "units": {
+    "H_applied_H_int": "A/m",
+    "magnetization_M": "A/m",
+    "polarization_J": "T = mu0*M",
+    "B": "T = mu0*(H_int+M)",
+    "mu0": "4*pi*1e-7 H/m",
+    "demagnetizing_factor_N": "dimensionless [0,1]",
+    "volume_V": "m^3",
+    "magnetic_moment_m": "A*m^2 = M*V",
+    "susceptibility_chi": "dimensionless >0",
+    "saturation_Ms": "A/m >0",
+    "field_scale_Hs": "A/m >0",
+    "threshold_r": "A/m >=0",
+    "weight_w": "dimensionless >0 (M=sum w_i y_i)",
+    "energy_and_work": "J; energy density J/m^3",
+    "temperature_K": "K (explicit fixed parameter range fixture only)"
+  },
+  "sign_conventions": {
+    "internal_applied": "H_int=H_applied-N*M; B=mu0*(H_int+M); positive M parallel positive H along declared scalar axis; reversal of applied field reverses M/B branches per model.",
+    "energies": "material stored u_mat=mu0*integral_0^M H_int(m) dm (linear mu0*M^2/(2chi); tanh mu0*Hs*Ms*[u*atanh(u)+0.5*ln(1-u^2)] with u=M/Ms); demag stored u_demag=0.5*mu0*N*M^2; coenergy material w_co=mu0*(H_int*M-G(M)); total stored U=V*(u_mat+u_demag).",
+    "source_work": "applied field source work per step = Delta U_mat + Delta U_demag + Q_diss; reversible Q_diss=0; hysteresis Q_diss=mu0*V*sum_i w_i*r_i*|Delta y_i|>=0 exactly; no negative heat clamp; compensation_J=0.",
+    "cycle": "closed-state hysteresis cycle returns all y_i and x=H_int to initial values; Delta U_mat=Delta U_demag=0; W_source=Q_diss>=0; exact integral H_int*dB per volume equals Q_diss; reversible closed cycle W_source=0,Q=0.",
+    "temperature": "all material parameters explicitly supplied by fixture are evaluated at fixed supplied temperature_K within explicit valid_temperature_range_K; no automatic temperature scaling, no Curie reset; outside range typed refusal."
+  },
+  "state_domain": {
+    "N_demag": "[0,1] finite",
+    "volume_m3": ">0 finite, <=1e12",
+    "chi": ">0 finite <=1e6",
+    "Ms_A_per_m": ">0 finite <=1e9",
+    "Hs_A_per_m": ">0 finite <=1e9",
+    "play_weights": "positive finite, count 1..32, each <=1e6, sum finite positive",
+    "play_thresholds_r_A_per_m": "nonnegative finite <=1e9, count==weights count",
+    "max_play_elements": 32,
+    "max_history_knots": 10000,
+    "max_abs_H_A_per_m": 1e9,
+    "max_abs_M_A_per_m": 1e9,
+    "max_abs_B_T": 1e9,
+    "max_abs_energy_J": 1e12,
+    "solver_tol_rel": 1e-12,
+    "solver_max_iterations": 120,
+    "temperature_K_finite_and_inside_explicit_valid_range": true,
+    "energy_residual_abs_tol_J": 1e-8,
+    "energy_residual_scale_rel_tol": 1e-6,
+    "compensation_J": 0.0
+  },
+  "tolerances": {
+    "physical_justification": "double precision scalar constitutive solve with strict monotonicity and bounded volume energy; analytic linear/closed-form checks rel 1e-9; tanh energy finite differences rel 1e-5; hysteresis stored/dissipation identity exact to machine precision tolerance 1e-9 relative/1e-8 J absolute; parity abs 1e-8 + rel 1e-7*max(1,expected); partition/substep consistency rel 1e-9; thermal existing API tolerance 1e-4/float32 ULP accounted as in prior gates; no tolerance widened after results.",
+    "parity_abs_tol": 1e-8,
+    "parity_rel_tol": 1e-7,
+    "analytic_linear_rel_tol": 1e-9,
+    "tanh_energy_fd_rel_tol": 1e-5,
+    "energy_ledger_abs_tol_J": 1e-8,
+    "energy_ledger_scale_rel_tol": 1e-6,
+    "partition_consistency_rel_tol": 1e-9,
+    "thermal_sink_energy_rel_tol": 1e-4,
+    "solver_residual_rel_tol": 1e-10
+  },
+  "seeded_corpus": {
+    "seed": 20261227,
+    "valid_boundary_count": 40,
+    "typed_invalid_count": 12,
+    "generator": "deterministic Python random.Random(seed); no result-based filtering; valid cases across reversible linear/tanh point+history and hysteresis histories incl reversals/minor loops/zero-loss limit; invalid categories fixed expected typed refusals.",
+    "valid_modes": [
+      "reversible_linear point/history",
+      "reversible_tanh point/history low-field linear limit and near saturation",
+      "hysteresis play histories monotone/reversal/minor loop/closed cycle/zero-threshold reversible limit",
+      "N=0 and N>0 demagnetizing feedback",
+      "volume scaling and temperature fixed fixture range"
+    ],
+    "invalid_categories": [
+      "REFUSED_INVALID_PROTOCOL",
+      "REFUSED_NONFINITE",
+      "REFUSED_NEGATIVE_OR_INVALID_PARAMETER",
+      "REFUSED_N_INVALID",
+      "REFUSED_VOLUME_INVALID",
+      "REFUSED_TEMPERATURE_OUT_OF_RANGE",
+      "REFUSED_TEMPERATURE_DEPENDENCE_NOT_MODELED",
+      "REFUSED_CATALOG_MAGNETIC_PROPERTY_UNKNOWN",
+      "REFUSED_MAGNETIC_STATE_TRANSFER_ON_CUT_NOT_SUPPORTED",
+      "REFUSED_FINITE_MAGNET_COUPLING_NOT_SUPPORTED",
+      "REFUSED_BUDGET_EXCEEDED",
+      "REFUSED_OVERFLOW"
+    ]
+  },
+  "negative_controls": [
+    "wrong_sign_or_axis_detected",
+    "wrong_mu0_or_B_H_or_M_units_detected",
+    "missing_demagnetizing_feedback_detected",
+    "wrong_energy_or_double_count_demag_or_field_detected",
+    "hidden_negative_heat_or_dissipation_clamp_detected",
+    "non_zero_loss_in_reversible_cycle_or_zero_threshold_limit_detected",
+    "missing_reversal_remenance_coercivity_detected",
+    "partition_or_substep_inconsistency_detected",
+    "catalog_or_curie_parameter_fabrication_detected",
+    "stale_replay_conflict_or_sink_rollback_detected"
+  ],
+  "resource_cap": {
+    "max_play_elements": 32,
+    "max_history_knots": 10000,
+    "no_new_dependency": true,
+    "no_ue_ubt_editor_gpu": true,
+    "sanitizers": "ASan/UBSan attempts clang-cl exact TU coverage; unavailable NOT_RUN"
+  },
+  "benchmark_protocol": {
+    "warmup": 5,
+    "repeats": 30,
+    "cases": [
+      "native C++ in-process Release reversible solve point 1/10/100 independent points",
+      "native C++ in-process Release reversible history and hysteresis sequence 1/10/100 independent states (small fixed histories)",
+      "native C++ in-process Release hysteresis history 1/10/100 elements? states; full state/thermal path separately",
+      "driver subprocess startup/JSON separately",
+      "Python validation/solve/hysteresis/thermal staging stages separately with tracemalloc; 1/10/100 independent states/sources (sources=N/A scalar material states)"
+    ],
+    "metrics": ["raw", "p50_ms", "p95_ms", "p99_ms", "max_ms", "min_ms", "mad_ms", "cv", "peak_working_set_bytes_label", "peak_python_tracemalloc_bytes", "memory_metric_label", "time_metric_label", "deterministic_repeat_exact", "valid", "iteration_counts", "complexity_note"],
+    "activation_conditions": "stateful hysteresis material is active while H_applied history changes or state y_i nonzero; idle state remains authoritative (no reset/decay), pinned state memory bounded; no distance cutoff; no auto deactivation; reversible response stateless; no actuator/scheduler integration; fixed-T only",
+    "far_field_switch": "NOT_APPLICABLE",
+    "machine_guidance": "actual machine identity in environment; target planning reference i5 10th gen / RTX 3060 Laptop 6 GB / 32 GB RAM; no UE/FPS claim"
+  },
+  "acceptance_matrix": [
+    "B_1_reversible_linear_lowfield_demag_feedback_analytic",
+    "B_2_reversible_tanh_saturation_monotonic_positive_diff_permeability_unique_solve",
+    "B_3_reversible_energy_coenergy_field_source_work_reversal_no_creation",
+    "B_4_hysteresis_play_model_major_minor_reversal_remanence_coercivity",
+    "B_5_hysteresis_stored_dissipation_source_work_Hint_dB_cycle",
+    "B_6_hysteresis_zero_loss_limit_and_partition_substep_rate_independence",
+    "B_7_thermal_staging_once_no_negative_clamp_existing_api_replay_rollback",
+    "B_8_demag_geometry_volume_temperature_fixed_range_catalog_refusals",
+    "B_9_invalid_parameters_cut_state_transfer_coupling_safety_refusals",
+    "B_10_negative_controls_units_sign_energy_heat_state",
+    "B_11_python_cpp17_release_debug_parity_seeded_40_12",
+    "B_12_sanitizer_attempt_coverage_honest",
+    "B_13_performance_native_inprocess_python_driver_stages_raw",
+    "B_14_technology_scout_play_vs_jiles_alton_preisach_no_dependency",
+    "B_15_capability_matrix_reversible_hysteresis_separate_limits_preserved",
+    "B_16_isolation_archive_historical_evidence_manifest_verify_all"
+  ],
+  "failure_taxonomy": [
+    "REFUSED_INVALID_PROTOCOL",
+    "REFUSED_NONFINITE",
+    "REFUSED_NEGATIVE_OR_INVALID_PARAMETER",
+    "REFUSED_N_INVALID",
+    "REFUSED_VOLUME_INVALID",
+    "REFUSED_TEMPERATURE_OUT_OF_RANGE",
+    "REFUSED_TEMPERATURE_DEPENDENCE_NOT_MODELED",
+    "REFUSED_CATALOG_MAGNETIC_PROPERTY_UNKNOWN",
+    "REFUSED_MAGNETIC_STATE_TRANSFER_ON_CUT_NOT_SUPPORTED",
+    "REFUSED_FINITE_MAGNET_COUPLING_NOT_SUPPORTED",
+    "REFUSED_SOLVER_NOT_CONVERGED",
+    "REFUSED_BUDGET_EXCEEDED",
+    "REFUSED_OVERFLOW",
+    "REFUSED_ENERGY_LEDGER_RESIDUAL",
+    "REFUSED_THERMAL_SINK_FAILURE",
+    "REFUSED_REQUEST_ID_CONFLICT",
+    "REFUSED_STALE_REVISION"
+  ],
+  "capability_matrix": {
+    "reversible_linear_demag_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "reversible_saturating_tanh_demag_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "passive_play_stop_hysteresis_python_cpp": "REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED if checks pass",
+    "hysteresis_thermal_staging_state_journal": "REFERENCE_VERIFIED_SCOPED_PYTHON (existing verified thermal sink + constant-C; C++ stateless kernel parity + existing native thermal test)",
+    "jiles_alton_preisach_fitting": "NOT_ADOPTED_SCOUTED_ONLY",
+    "vector_domain_micromagnetic_FEM": "NOT_IMPLEMENTED",
+    "curie_temperature_free_energy_magnetocaloric": "NOT_MODELED",
+    "catalog_magnetic_parameters": "UNKNOWN_REFUSED_EXPLICIT_FIXTURES_ONLY",
+    "finite_magnet_coupling": "REFUSED_UNSUPPORTED",
+    "cut_state_transfer": "REFUSED_UNSUPPORTED",
+    "production_integration": "NOT_STARTED_OFF"
+  },
+  "status_policy": {
+    "suggested_statuses": {
+      "REVERSIBLE_MAGNETIC_MATERIAL_RESPONSE": "VERIFIED_SCOPED if checks pass",
+      "PASSIVE_PLAY_HYSTERESIS": "VERIFIED_SCOPED if checks pass else NOT_ACCEPTED",
+      "MAGNETIC_MATERIAL_NATIVE_PARITY": "VERIFIED_SCOPED if parity pass",
+      "production": "OFF"
+    },
+    "preserved_statuses": {
+      "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF", "PRODUCTION_SPH_STEPPING": "OFF",
+      "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED", "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+      "UE_SPEEDUP": "NOT_MEASURED", "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false, "SAR_SCHEMA_MATCH": false, "SAR_migration": "PARTIAL",
+      "runtime_integration": false, "GENERAL_MESH_BACKEND": "EXPERIMENTAL",
+      "UE_RUNTIME_STATUS": "PARTIAL_RUNTIME_VERIFIED_SCOPED",
+      "UE_CORE_RUNTIME_VERIFIED_SCOPED": "NOT_AWARDED_PARTIAL_SCOPE",
+      "NEW_SPF_PIN": null,
+      "canonical_SPF_SAR_pin": "433341086bc3736dafd903958c085bda9c60a774"
+    }
+  }
+}

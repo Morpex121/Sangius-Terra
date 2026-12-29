@@ -1,0 +1,289 @@
+{
+  "principle": "one authoritative writer per object/quantity; others read snapshots/events; AM is numerical primitives only, not a second matter owner; WMS is persistence, not physics; SAR advisory only.",
+  "quantities": [
+    {
+      "conflict": "MatterSeparation RD and MatterNative both model layers; MatterNative owns runtime DTO, separation RD is topology/functional adapter",
+      "generation_epoch": "FIdGeneration {Id,Generation,Epoch}",
+      "invalidation": "stale generation refused; catalog row missing -> UNKNOWN/UNSUPPORTED fail closed",
+      "owner": "SPF/Matter (MatterNative DTO + project material catalog)",
+      "precision": "double SI at authoritative boundary; float only explicit UE adapter",
+      "publish": "transaction commit of matter state",
+      "quantity": "material composition / species / chemical amount",
+      "readers": [
+        "SMS",
+        "Water",
+        "Crafting",
+        "EM",
+        "WorldSim aggregation"
+      ],
+      "rollback": "snapshot->reserve->rollback (D2)",
+      "serialization": "canonical DTO; no raw UObject pointers",
+      "units": "kg, mol, mol-fraction; catalog row by stable id"
+    },
+    {
+      "conflict": "E04/E07 verified only scoped; WATER_PROFILE_OPEN remains open",
+      "generation_epoch": "event id + topology generation",
+      "invalidation": "duplicate event id is no-op; stale epoch rejected",
+      "owner": "MatterNative FMatterPhaseCV/FMatterThermalGraph (single thermal commit)",
+      "precision": "double accumulator, explicit latent bucket",
+      "publish": "commit after idempotency check (event id)",
+      "quantity": "enthalpy / temperature / phase state",
+      "readers": [
+        "SMS thermal strain via proposal",
+        "Water phase/heat transfer",
+        "EM Joule via CommitJouleHeatOnce",
+        "Crafting history"
+      ],
+      "rollback": "ledger/state snapshot restore",
+      "serialization": "state DTO + ledger entries",
+      "units": "J, K, J/(kg K), W/K"
+    },
+    {
+      "conflict": "E3/E06 mesh objectivity and HIGH04 dynamic PD ledger remain OPEN; nonconvex cutting NOT_READY",
+      "generation_epoch": "parent topology generation increment",
+      "invalidation": "stale topology generation rejected; missing fragment id refused",
+      "owner": "SMS (SmsNative topology/fragments/connectivity)",
+      "precision": "double SI",
+      "publish": "explicit fracture commit after separate proposal",
+      "quantity": "structural topology / bonds / fragments",
+      "readers": [
+        "CharacterPhysics contact proposals",
+        "Water rigid coupling",
+        "Crafting",
+        "WorldSim remote events",
+        "ARS representation"
+      ],
+      "rollback": "fracture commit is reject-all on any invalid id",
+      "serialization": "stable ids + generation; no pointers",
+      "units": "ids, nodes, bonds, fragment bounds (SI m/kg/s/N)"
+    },
+    {
+      "conflict": "C8 actual rigid/DFSPH coupling NOT_RUN; no double damage rule",
+      "generation_epoch": "contact event id + body generation",
+      "invalidation": "duplicate event ignored; no mode-specific physics rules",
+      "owner": "Chaos/Character agreed contact interface (CharacterPhysicsNative SolvePointContactOnce adapter)",
+      "precision": "double in adapter; UE float explicit conversion once",
+      "publish": "single event id per contact; applied once",
+      "quantity": "contact impulse / rigid body linear+angular momentum",
+      "readers": [
+        "SMS fracture proposal",
+        "Water C8 body",
+        "Crafting damage",
+        "EM electromechanical reaction"
+      ],
+      "rollback": "proposal before commit; rejected contact leaves state untouched",
+      "serialization": "contact DTO / journal event",
+      "units": "N*s, kg*m/s, kg*m^2/s, N*m"
+    },
+    {
+      "conflict": "DFSPH RD3 candidate only; old FCore stepping and AM SPH candidate must NOT run in parallel; mixed resolution/tilted hydrostatic/vmax/projection loss OPEN",
+      "generation_epoch": "region generation + event id",
+      "invalidation": "stale generation rejected; overflow refuses; no hidden damping",
+      "owner": "Water (WaterDfsphR3 candidate + WaterTransferLedger adapter; REST/heightfield only when preconditions verified)",
+      "precision": "double ledger; mass double (WATER-2-LEDGER)",
+      "publish": "transfer plan validate commit",
+      "quantity": "fluid mass / momentum / enthalpy / species (patch/region)",
+      "readers": [
+        "Matter thermal/phase",
+        "SMS buoyancy/rigid two-way C8",
+        "WorldSim aggregates"
+      ],
+      "rollback": "restore pre-commit region snapshot exactly",
+      "serialization": "region snapshot + transfer plan + ledger",
+      "units": "kg, kg*m/s, J, mol"
+    },
+    {
+      "conflict": "AMNumericalCore is primitives only, never a second matter owner; AVX2 not compiled in baseline Build.cs",
+      "generation_epoch": "explicit revision/owner in adaptive scalar",
+      "invalidation": "wrong owner/epoch refused; non-finite refused",
+      "owner": "AM (AMNumericalCore)",
+      "precision": "per-quantity policy; FP64 reference/ledger; FP32 guarded with residual",
+      "publish": "pure functions / dispatch decision",
+      "quantity": "shared numerical primitives (field ops, precision policy, bounded reductions)",
+      "readers": [
+        "Water",
+        "SMS",
+        "Matter",
+        "Fields adapters"
+      ],
+      "rollback": "stateless pure functions",
+      "serialization": "not persisted as physics authority",
+      "units": "SI doubles; FP32 selected paths with declared error bound"
+    },
+    {
+      "conflict": "no hardcoded rune pairs, no immunity; field source contributions must not double count work",
+      "generation_epoch": "registry generation",
+      "invalidation": "stale generation -> StaleGeneration; outside validity -> invalid; nonlinear superposition refused",
+      "owner": "Fields contract (CrossSystemFields) / domain systems own their source parameters; rune pipeline keeps 44 runes",
+      "precision": "double at boundary; generation-tagged",
+      "publish": "read-only sample with validity region/time/generation",
+      "quantity": "field samples: gravity/acceleration, thermal, EM, spacetime, rune contributions",
+      "readers": [
+        "Character movement",
+        "Matter heat",
+        "EM forces",
+        "Water",
+        "Spacetime clocks/portal"
+      ],
+      "rollback": "n/a read-only",
+      "serialization": "immutable sample snapshots",
+      "units": "field-specific SI (m/s^2, K/m or W/m^2, V/m, T, etc.) with explicit units string"
+    },
+    {
+      "conflict": "Copper-only WMS scope remains scoped; new providers test-only; structural/water providers absent",
+      "generation_epoch": "generation ownership per region/object",
+      "invalidation": "corrupt latest falls back or fails closed; no pointer/transient GPU buffers as authority",
+      "owner": "WMS (journal durable store + snapshot)",
+      "precision": "lossless canonical serialization; double",
+      "publish": "append-only journal / snapshot commit",
+      "quantity": "persistence / journal / snapshots / region handoff",
+      "readers": [
+        "WorldSim",
+        "CharacterPhysics durability adapter",
+        "Crafting history"
+      ],
+      "rollback": "last committed snapshot / journal tail replay",
+      "serialization": "stable entity ids + version/schema",
+      "units": "event ordering by global seq + local clocks; SI payloads"
+    },
+    {
+      "conflict": "WGS production integration NOT_RUN; harness uses scoped seed hash only",
+      "generation_epoch": "seed + generation owner",
+      "invalidation": "order/resolution independence checks; no double materialization",
+      "owner": "WGS (wgs-genesis-foundation-1)",
+      "precision": "deterministic integer hash",
+      "publish": "immutable generated state hash",
+      "quantity": "initial world state / WGS seed and generation order",
+      "readers": [
+        "WMS",
+        "WorldSim",
+        "ARS materialization requests"
+      ],
+      "rollback": "replay from seed",
+      "serialization": "golden vectors/hashes",
+      "units": "seed integer, world coordinates m, chunk size 32 m per GEN-2"
+    },
+    {
+      "conflict": "WorldSim aggregates must not create/destroy resources without ledger; remote production uses same contracts with explicit aggregation error",
+      "generation_epoch": "causal event id + region generation",
+      "invalidation": "duplicate id idempotent; conflict key rejected; out-of-order rejected",
+      "owner": "WorldSim (WorldSimNative)",
+      "precision": "double",
+      "publish": "event-driven transitions on step/commit boundary",
+      "quantity": "regional aggregated simulation and causal events",
+      "readers": [
+        "WMS persistence",
+        "ARS",
+        "Crafting remote production",
+        "Scheduler"
+      ],
+      "rollback": "snapshot recover last committed",
+      "serialization": "journal events + golden fixtures",
+      "units": "SI s/m/kg/J/persons/AP; local clocks"
+    },
+    {
+      "conflict": "ARS native/lease and RTX3060 6GB GPU layout deferred; no FPS promise",
+      "generation_epoch": "epoch per tick; stale plan rejected",
+      "invalidation": "schema mismatch not bypassed; overflow refused",
+      "owner": "ARS (plan/commit representations)",
+      "precision": "integer budget units",
+      "publish": "plan commit per tick; fallback on budget shortage",
+      "quantity": "presentation state / transitions / hysteresis",
+      "readers": [
+        "Renderer/UE scene",
+        "SAR advisory"
+      ],
+      "rollback": "budget fallback to coarse representation; quantities preserved",
+      "serialization": "representation id + committed map",
+      "units": "bytes/work estimate, representation key, epoch"
+    },
+    {
+      "conflict": "SAR/SPF mismatch remains; no actuator in adapter",
+      "generation_epoch": "none (stateless advice)",
+      "invalidation": "never actuates; schema mismatch fails closed",
+      "owner": "SAR",
+      "precision": "integer advisory",
+      "publish": "observe-only",
+      "quantity": "budget advisory",
+      "readers": [
+        "ARS planner",
+        "diagnostics"
+      ],
+      "rollback": "n/a",
+      "serialization": "advice DTO only",
+      "units": "work units / bytes estimate (not timings)"
+    },
+    {
+      "conflict": "conductivity depends on state only when data present; 5286 materials lack EM/biological props -> UNKNOWN fail closed",
+      "generation_epoch": "FEventKey + generation",
+      "invalidation": "duplicate event id no-op; unsupported B-H/PIC/MHD/FDTD returns explicit status",
+      "owner": "EM (EmRd1 circuit-field interface) for charge/current; thermal commit via Matter thermal owner once",
+      "precision": "double; idempotent Joule event",
+      "publish": "charge ledger step; Joule event commit once",
+      "quantity": "EM charge / current / circuit state / Joule heat",
+      "readers": [
+        "Matter thermal",
+        "Character electromechanical force",
+        "Water electrolysis/phase if supported"
+      ],
+      "rollback": "rejected event leaves charge/thermal unchanged",
+      "serialization": "event key, circuit state DTO",
+      "units": "C, A, V, Ohm, J, W"
+    },
+    {
+      "conflict": "S06 monopole p95 FAIL; quadrupole separate candidate; local-clock/portal policy OWNER_DECISION_REQUIRED; fictional laws never claimed as GR",
+      "generation_epoch": "topology generation; stale event rejected",
+      "invalidation": "out-of-order refused; monotonic causal journal; crossing with cooldown",
+      "owner": "Spacetime (StSpacetimeFields FFieldSample/FClockScheduler/FPortalTransform)",
+      "precision": "double",
+      "publish": "field sample/clock event/portal topology event",
+      "quantity": "spacetime geometry / local clocks / portal mapping",
+      "readers": [
+        "Scheduler",
+        "SMS tidal loads",
+        "Water",
+        "EM",
+        "Character"
+      ],
+      "rollback": "portal event applied once; inverse mapping checked",
+      "serialization": "region/affine chart + clock schedule",
+      "units": "SI geometry, local time s; fictional clock policies flagged"
+    },
+    {
+      "conflict": "history preservation verified scoped; WMS structural provider absent",
+      "generation_epoch": "entity generation + operation id",
+      "invalidation": "impossible operation rejected; no free output; recipe never creates item",
+      "owner": "Crafting (CraftRD1 process graph + transaction store) with Matter state owner",
+      "precision": "double; history list append-only",
+      "publish": "operation transaction commit",
+      "quantity": "crafting operations / property provenance",
+      "readers": [
+        "WorldSim production",
+        "WMS history",
+        "ARS"
+      ],
+      "rollback": "transaction store snapshot rollback",
+      "serialization": "operation DAG + material history snapshot",
+      "units": "kg, mol, J, K, operation time"
+    },
+    {
+      "conflict": "living vs necromantic control separated from mechanics; E13 scoped only",
+      "generation_epoch": "fragment ids from parent+generation+node set",
+      "invalidation": "missing fragment id refused",
+      "owner": "Biomechanics RD functional graph (separate from SMS mechanical topology)",
+      "precision": "stable ids",
+      "publish": "link damage/control events; physics laws unchanged by controller",
+      "quantity": "functional anatomy / biomechanical graph",
+      "readers": [
+        "Creature/NPC control",
+        "SMS body",
+        "ARS"
+      ],
+      "rollback": "graph event rollback via transaction",
+      "serialization": "functional graph + fragment map",
+      "units": "node ids, link ids, alive/damaged flags; mass/ID SI"
+    }
+  ],
+  "schema": "cross-system-coupling-native-1.ownership-matrix.v1",
+  "unit_conversion_rule": "SI double at all authoritative C++/Python boundaries; UE cm/float only explicit adapter functions (CmToM/MToCm); conversion applied once."
+}

@@ -1,0 +1,155 @@
+{
+  "conservation_rules": [
+    "mass",
+    "linear momentum",
+    "angular momentum about explicit point",
+    "energy with external work/boundaries",
+    "enthalpy",
+    "chemical species",
+    "charge",
+    "volume where applicable"
+  ],
+  "fail_criteria": "any oracle mismatch beyond tolerance, any unexpected exception, any mutation survivor, manifest/lf mismatch -> FAIL (no weakening)",
+  "frozen": "2026-12-24 before recording raw/; any change requires separate commit + changelog and preserves first run",
+  "performance_measurement": {
+    "metric": "wall-clock Python proxy elapsed_s from raw/all_results.json, p50/p95 not claimed due single small run; bytes/work estimates only; no transfer to UE timings or FPS"
+  },
+  "precision_policy": {
+    "UE_adapter": "float/cm only explicit conversion once",
+    "comparison": "math.isfinite; relative/absolute tolerances per scenario; no hidden clamps",
+    "ledger_and_boundary": "float64/double",
+    "non_finite": "reject"
+  },
+  "reference_status": "CPU_EXPERIMENT_VERIFIED_SCOPED; not C++ execution",
+  "residual_classes": [
+    "physical_loss",
+    "numerical_residual",
+    "unresolved_energy_LOD",
+    "external_work_including_rune_sources"
+  ],
+  "scenarios": {
+    "E01": {
+      "initial": "250 cm, 1.5 m, dt=1/60, bad dt 0/-1/NaN, overflow 1e308*10, unknown material",
+      "oracle": "x*0.01 / x*100 and explicit finite checks",
+      "steps": "single checks",
+      "tolerance": "1e-12 relative; exact error codes",
+      "units": "cm,m,s"
+    },
+    "E02": {
+      "initial": "obj:a owner R1, obj:b owner R2, epoch 0",
+      "oracle": "rollback hash equality; canonical min op_id",
+      "steps": "commit, replay, stale, conflict, inject fail after reserve, conflict winner",
+      "tolerance": "exact digest equality",
+      "units": "ids, epochs, hash"
+    },
+    "E03": {
+      "initial": "m1=2,m2=3,v1=4,v2=-2,e=0.5; off-center rA=(0.5,0.3,0), rB=(-1.5,-0.2,0)",
+      "oracle": "j=(1+e)(v1-v2)/(1/m1+1/m2); point effective mass; p/L conserved",
+      "steps": "single 1D and point contact; duplicate event dedup; repeated separate contact",
+      "tolerance": "1e-9..1e-12",
+      "units": "kg,m,s,N*s"
+    },
+    "E04": {
+      "initial": "C1=100 T1=350, C2=200 T2=300, k=2 W/K, dt=1e-3, 200 steps; phase m=1,c=1000,latent=333500J/kg,T0=263.15,melt=273.15; strain E=200GPa,alpha=12e-6,dT=50,V=1e-3",
+      "oracle": "two-capacity closed form; sensible+latent balance; 0.5 E eps^2 V once",
+      "steps": "200 steps; +500000 J phase heat",
+      "tolerance": "1e-4 rel thermal transient, 1e-12 energy",
+      "units": "J,K,J/K"
+    },
+    "E05": {
+      "initial": "V=0.02 m3, rho=1000, g=9.81, m=10 kg",
+      "limits": "scoped analytic geometry only; DFSPH hydro NOT_RUN",
+      "oracle": "rho g V; fraction m/(rho V); work F dz",
+      "steps": "analytic buoyancy/reaction/moving boundary dz=0.01 m",
+      "tolerance": "1e-12",
+      "units": "m3,kg,m/s^2,N,J"
+    },
+    "E06": {
+      "hydro": "NOT_RUN",
+      "initial": "patch 10 kg, v=(2,0,0), H=1000 J, Fe=3,C=0.5; split 0.3; merge 7 kg v=2 with 3 kg v=6",
+      "oracle": "proportional split; KE_before-KE_cm=16.8 J separate bucket",
+      "steps": "split/merge + unresolved KE",
+      "tolerance": "1e-12",
+      "units": "kg,kg*m/s,J,mol"
+    },
+    "E07": {
+      "initial": "V=5,R=10,C=0.01,tau=0.1,dt=1e-5,t_break=0.25,t_end=0.5,Cth=50,T0=300",
+      "oracle": "q=CV(1-e^-t/tau), E_joule=0.5 C V^2(1-e^-2t/tau), one thermal commit",
+      "steps": "50000 (break at step 25000)",
+      "tolerance": "1e-6 rel, KCL 1e-3",
+      "units": "V,A,Ohm,F,C,J,K"
+    },
+    "E08": {
+      "initial": "q=2,E=(3,0,0),B=(0,0,2),v=(1,0,4); geometry q=1,m=1,E=2,d=1",
+      "oracle": "F=q(E+vxB); magnetic power 0; electric power 6 W; work=KE=2 J",
+      "steps": "instantaneous + bounded work",
+      "tolerance": "1e-12",
+      "units": "C,V/m,m/s,T,N,W,J"
+    },
+    "E09": {
+      "initial": "g=9.81,y0=10,v0=3,t=1.5; mu=3.986e14,r=(2e7,-3e7,1.5e7) and rotated r",
+      "limits": "tilted hydrostatic NOT_RUN",
+      "oracle": "y=y0+v0t-0.5gt^2; tidal T=mu/r^5(3rr^T-r^2 I), tr=0",
+      "steps": "free fall, velocity Verlet dt=0.05",
+      "tolerance": "1e-9..1e-12",
+      "units": "m,m/s,m/s^2,kg"
+    },
+    "E10": {
+      "initial": "rates A=1,B=0.1,C=0,D=5; dt=0.5; exchange 10 J A->B",
+      "oracle": "rate*dt; pair A=min, B=mean (fictional comparison); external work recorded",
+      "policy": "OWNER_DECISION_REQUIRED",
+      "steps": "step, stop/resume, save/load",
+      "tolerance": "1e-12",
+      "units": "s,dimensionless rate,J"
+    },
+    "E11": {
+      "continuous fields": "NOT_RUN",
+      "initial": "rot_z(pi/2), t=(10,2,-1), p=(1,2,3); crossing steps=2, cooldown=1, M=rot_z(pi/2), t=0",
+      "oracle": "M p+t, M v, M T M^T; crossing once; final pos (0,1,0)",
+      "steps": "transform + 2 crossing steps",
+      "tolerance": "1e-12",
+      "units": "m, vectors, tensors"
+    },
+    "E12": {
+      "initial": "blank 2 kg Fe=1.8 C=0.2; split 0.6; heat 5000 J; deform 200 J; assemble waste frac 0.05",
+      "oracle": "closed mass/species/energy ledger; property from state; impossible rejected",
+      "steps": "operation chain + rejects",
+      "tolerance": "1e-12 mass/species, 1e-9 energy",
+      "units": "kg,mol,J,K"
+    },
+    "E13": {
+      "initial": "nodes f1,f2,f3 links l12,l23; body mass 3 kg split {f1}/{f2,f3}; contact m1=2,m2=3,v1=4,v2=-2,e=0.5",
+      "oracle": "mass sum 3; stable nonempty IDs; identical impulse outcome",
+      "steps": "damage l12, split, contact living/necromantic",
+      "tolerance": "exact",
+      "units": "kg, ids"
+    },
+    "E14": {
+      "initial": "ore 100 kg R1, crate 10 kg R1; clocks R1=1,R2=0.5; seed 1337 coord (0,0)",
+      "oracle": "owner checks; mass 110 kg conserved; deterministic replay; seed hash deterministic",
+      "steps": "handoff, wrong owner reject, remote produce 40 kg, overproduce reject, replay, crash truncation, materialize twice",
+      "tolerance": "1e-12 mass, exact hashes",
+      "units": "kg, s, integer seeds"
+    },
+    "E15": {
+      "initial": "budget=3; items obj1 cost2 prio5, obj2 cost2 prio4, obj3 cost1 prio3, epoch0",
+      "oracle": "committed cost<=budget; backlog retained; stale rejected; order-independent digest; SAR advisory only",
+      "steps": "2 ticks + SAR observe + order permutation + budget1",
+      "tolerance": "exact",
+      "units": "work units, IDs"
+    },
+    "E16": {
+      "initial": "2 linear rune fields 1.5 and -0.5 m/s^2; gravity 9.81, ax=1, dt=0.5; contact 1D; split patch 0.25; RC chain",
+      "limits": "UE gameplay NOT_RUN; test-only components labeled",
+      "oracle": "linear superposition; analytic motion; closed ledgers; save digest roundtrip",
+      "steps": "one scoped end-to-end pass",
+      "tolerance": "1e-12..1e-6",
+      "units": "mixed SI"
+    }
+  },
+  "schema": "cross-system-coupling-native-1.spec.v1",
+  "seeds": {
+    "global": 20261224
+  },
+  "units": "SI double at authoritative boundaries; explicit cm/float adapters only"
+}

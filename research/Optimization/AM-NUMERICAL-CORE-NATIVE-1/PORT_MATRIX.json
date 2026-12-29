@@ -1,0 +1,147 @@
+{
+  "task": "AM-NUMERICAL-CORE-NATIVE-1",
+  "verdict": "PARTIAL",
+  "build": "NOT_RUN",
+  "test_execution": "NOT_RUN",
+  "runtime": "NOT_RUN",
+  "production_acceptance": false,
+  "independent_review": "PENDING",
+  "matrix": [
+    {
+      "rd": "AM-VECTORIZED-PHYSICS-KERNELS-RD-2 e8ef8494",
+      "scenario_or_criterion": "field ops tails N=0,1,7,8,9, unaligned, canaries, scalar vs SIMD parity, alias/domain atomic refusal",
+      "function": "AmNumerical::ApplyFieldScalarF64/F32, ApplyFieldAvx2F32, ApplyFieldDispatchF32",
+      "test": "Game.AM.Numerics.FieldOpsTailsUnaligned; Game.AM.Numerics.DispatchAndGuardedRsqrt",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN",
+      "note": "AVX2 compiled only with AVX2+FMA compiler target; scalar fallback guaranteed; default module build has no /arch:AVX2"
+    },
+    {
+      "rd": "AM-VECTORIZED e8ef8494",
+      "scenario_or_criterion": "Kahan/Neumaier/pairwise stable reduction on 1.0+999999*1e-6 cancellation, determinism, stride",
+      "function": "AmNumerical::SumNaive/SumKahan/SumNeumaier/SumPairwise/SumF32Neumaier/WeightedSumNeumaier",
+      "test": "Game.AM.Numerics.ReductionsStable",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN"
+    },
+    {
+      "rd": "AM-VECTORIZED e8ef8494 + AM-ADAPTIVE 7b79c63d",
+      "scenario_or_criterion": "CPU AVX2 detection via CPUID+OSXSAVE+XGETBV; guarded rsqrt range/specials; FP64 fallback",
+      "function": "AmNumerical::DetectCpuFeatures, ResolveBackend, GuardedRsqrtF64/F32, RsqrtNewtonScalar",
+      "test": "Game.AM.Numerics.DispatchAndGuardedRsqrt",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN"
+    },
+    {
+      "rd": "AM-VECTORIZED e8ef8494 gravity_rd2",
+      "scenario_or_criterion": "central gravity field, FP32 selected error bound, pair Newton third law, tidal leading order",
+      "function": "AmNumerical::CentralFieldAccelF64/F32Selected, PairGravityF64, TidalDifferentialAccelF64, Gradient3DF64",
+      "test": "Game.AM.Numerics.GravityFieldAndPair",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN"
+    },
+    {
+      "rd": "AM-ADAPTIVE 7b79c63d",
+      "scenario_or_criterion": "FP32 stored + FP64 residual; hysteresis; owner/epoch; plan/commit stale; ledger never downgraded; per-quantity policy",
+      "function": "AmNumerical::AdaptiveScalarInit/Add/PlanTransition/Commit, RecommendedPrecision, IsLedgerIdentityQuantity; AmObserve::EvaluatePrecisionBudget",
+      "test": "Game.AM.Numerics.AdaptiveScalarPolicy",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN"
+    },
+    {
+      "rd": "AM-SPH-PHYSICAL-CANDIDATE-1 de40b0c4",
+      "scenario_or_criterion": "Poly6 normalization/gradient FD, Tait EOS derivative, u'(rho)=P/rho^2, hydrostatic Tait consistency",
+      "function": "AmSph::FCandidateCore::Poly6W/Grad, CubicW/Grad, GasPressure/Pressure/DpDrho/SoundSpeed/SpecificInternalEnergy, HydrostaticPressurePa/HydrostaticDensityTaitKgM3",
+      "test": "Game.AM.Sph.KernelAndEos",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN"
+    },
+    {
+      "rd": "AM-SPH de40b0c4 + SPH-PRESSURE-FORM-1 24ac777e + SPH-PRESSURE-SI-1",
+      "scenario_or_criterion": "density/force vs independent long-double oracle; mixed masses; pair antisymmetry; D2 SI unit regression; mixed-h atomic refusal",
+      "function": "AmSph::FCandidateCore::ComputeDensityPressure, ComputeAcceleration, EvaluateState",
+      "test": "Game.AM.Sph.DensityForceOracleD2",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN",
+      "note": "D2 production defect not edited; mixed-h physics remains refused per SPF C2 (BLOCKED)"
+    },
+    {
+      "rd": "SPH-HYDRODYNAMIC-CORRECTION-RD-2 53e45606",
+      "scenario_or_criterion": "cubic spline kernel; Monaghan viscosity dissipation/antisymmetry; separating pair zero; legacy lump refusal; boundary impulse/safety",
+      "function": "AmSph::FCandidateCore::CubicW/Grad, MonaghanPi, ComputeAcceleration, Step (boundary)",
+      "test": "Game.AM.Sph.ViscosityAndBoundary",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN",
+      "note": "legacy lump mode explicitly UnsupportedOperation, not silently substituted"
+    },
+    {
+      "rd": "SPH-H-D-RD-2 53e45606",
+      "scenario_or_criterion": "canonical deterministic neighbor pair list complete vs brute force; capacity overflow explicit; tails; density parity grid vs brute",
+      "function": "AmSph::FCandidateCore::BuildCanonicalPairs",
+      "test": "Game.AM.Sph.NeighborCanonical",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN"
+    },
+    {
+      "rd": "AM-SPH de40b0c4 OPT-C1/C2",
+      "scenario_or_criterion": "local per-substep CFL ratios <=0.8, post acoustic <=1, work budget atomic refusal, determinism 3 repeats, pressure-only power identity, mass exact",
+      "function": "AmSph::FCandidateCore::Step, ComputePowerResidual, StateHash",
+      "test": "Game.AM.Sph.CflAndDeterminism",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN"
+    },
+    {
+      "rd": "AM-SPH de40b0c4 C2 transitions",
+      "scenario_or_criterion": "conservative static merge/split invariants; transverse moving merge refused; mixed-result refused; invalid source refused atomically",
+      "function": "AmSph::FCandidateCore::EvaluateTransition, ApplyTransition",
+      "test": "Game.AM.Sph.TransitionsConservative",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN"
+    },
+    {
+      "rd": "SPH-H-D-RD-2 53e45606 hydrostatic/dam-break reference",
+      "scenario_or_criterion": "hydrostatic-consistent column builder, dam-break block, mass exact, finite/boundary confinement, column L1 reference",
+      "function": "AmSph::FCandidateCore::BuildHydrostaticColumn, BuildDamBreakBlock, MeasureMaterialFrontX, MeasureColumnL1",
+      "test": "Game.AM.Sph.HydrostaticAndDamBreak",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN",
+      "note": "Full dx/dt convergence sweep and RD-2 holdout FAIL preservation are NOT claimed as C++ PASS"
+    },
+    {
+      "rd": "AM-SPH de40b0c4 SAR/ARS contracts v1",
+      "scenario_or_criterion": "SAR schema mismatch, stale epoch, duplicate proposal no-op, CFL override forbidden, actuator forbidden, unsupported dimension, NOT_MEASURED null samples, memory/work estimates, ARS test-only partition fallback",
+      "function": "AmObserve::BuildSarTelemetryFromCandidate, ValidateSarTelemetryContract, ValidateSarProposal, EstimateMemory, EstimateWork, PartitionArsVisualTestOnly",
+      "test": "Game.AM.Observe.ContractAndEstimates",
+      "source_status": "IMPLEMENTED_STATIC",
+      "test_status": "NOT_RUN",
+      "note": "schema v2/v2.1 mismatch remains blocker; no actuator"
+    },
+    {
+      "rd": "SPF-AM b9582e2b 147 checks / 8 mutants / 50 cycles",
+      "scenario_or_criterion": "full Python parity/mutation/thermal-cycle suite",
+      "function": "not ported in this task",
+      "test": "NONE",
+      "source_status": "DEFER_BLOCKED",
+      "test_status": "NOT_RUN",
+      "note": "belongs to SPF-AM core; thermal belongs to Matter Interaction, not SPH"
+    },
+    {
+      "rd": "SPH D1 mixed-h pressure symmetry correction",
+      "scenario_or_criterion": "mixed resolution support",
+      "function": "not implemented",
+      "test": "NONE",
+      "source_status": "DEFER_BLOCKED",
+      "test_status": "NOT_RUN",
+      "note": "SPH-B1 mixed-resolution unsupported; policy refuses atomically"
+    },
+    {
+      "rd": "GPU/RHI/shader parity",
+      "scenario_or_criterion": "shader interfaces / permutations / GPU timings",
+      "function": "not implemented (contract fixtures only)",
+      "test": "NONE",
+      "source_status": "NOT_APPLICABLE_SOURCE_ONLY",
+      "test_status": "NOT_RUN",
+      "note": "forbidden in source-only mode; expected GPU/RHI evidence absent"
+    }
+  ]
+}

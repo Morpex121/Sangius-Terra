@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""WORLD-SIMULATION-RD-1 offline run_all: tests + benchmark + reproducibility digest.
+
+Usage: python scripts/run_all
+Exit code 0 only if all unittest modules pass and benchmark all_ok is true.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+PROTO = os.path.join(ROOT, "prototype")
+RAW = os.path.join(ROOT, "evidence", "raw")
+LOG = os.path.join(ROOT, "evidence", "run-all.log")
+
+
+def run(cmd: list[str], log_path: str | None = None) -> tuple[int, str]:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = PROTO + os.pathsep + ROOT
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    proc = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True)
+    text = proc.stdout + proc.stderr
+    if log_path:
+        with open(log_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(f"$ {' '.join(cmd)}\n")
+            f.write(f"exit_code={proc.returncode}\n")
+            f.write(text)
+    return proc.returncode, text
+
+
+def digest_file(path: str) -> str:
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def build_reproducibility() -> dict:
+    out = {}
+    wg = json.load(open(os.path.join(RAW, "worldgen.json"), encoding="utf-8"))
+    out["worldgen_seed_hashes"] = {k: v["state_hash"] for k, v in sorted(wg["seeds"].items())}
+    ev = json.load(open(os.path.join(RAW, "events.json"), encoding="utf-8"))
+    out["events"] = {"head_hash": ev["head_hash"], "full_replay_hash": ev["full_replay_hash"],
+                     "snapshot_tail_hash": ev["snapshot_tail_hash"]}
+    rg = json.load(open(os.path.join(RAW, "region.json"), encoding="utf-8"))
+    out["region_state_hash"] = rg["state_hash"]
+    ec = json.load(open(os.path.join(RAW, "economy.json"), encoding="utf-8"))
+    out["economy"] = {
+        "event_state_hash": ec["event_driven"]["state_hash"],
+        "event_stocks": ec["event_driven"]["stocks"],
+        "causal_trace": {k: ec["causal_trace"][k] for k in
+                         ("root_cause", "path", "sink_deficit_kg", "converted_grain_kg", "deficit_start_s")},
+        "full_tick_errors": {k: v["error_rel"] for k, v in sorted(ec["full_tick"].items(), key=lambda x: int(x[0]))},
+    }
+    ag = json.load(open(os.path.join(RAW, "agents.json"), encoding="utf-8"))
+    out["agents"] = {"event_state_hash": ag["event_driven"]["state_hash"],
+                     "event_total_actions": ag["event_driven"]["total_actions"],
+                     "event_work_s": ag["event_driven"]["work_s"],
+                     "scaling_steps": {k: v["steps"] for k, v in sorted(ag["scaling"].items(), key=lambda x: int(x[0]))}}
+    so = json.load(open(os.path.join(RAW, "society.json"), encoding="utf-8"))
+    out["society"] = {
+        "outcomes": {k: v["outcomes"] for k, v in sorted(so["ensemble"]["empires"].items())},
+        "final_population_ranges": {k: [v["physical_truth"]["final_population_min"],
+                                        v["physical_truth"]["final_population_max"]]
+                                    for k, v in sorted(so["ensemble"]["empires"].items())},
+        "social_estimates_std": {k: {ik: round(iv, 12) for ik, iv in
+                                     sorted(v["social_estimates"]["std_across_seeds"].items())}
+                                 for k, v in sorted(so["ensemble"]["empires"].items())},
+    }
+    st = json.load(open(os.path.join(RAW, "store.json"), encoding="utf-8"))
+    out["store"] = {"all_crash_trials_ok": st["all_crash_trials_ok"],
+                    "total_trials": st["total_trials"]}
+    mu = json.load(open(os.path.join(RAW, "mutations.json"), encoding="utf-8"))
+    out["mutations"] = {k: v["invariant_broken"] for k, v in sorted(mu["mutants"].items())}
+    return out
+
+
+def main() -> int:
+    t0 = time.perf_counter()
+    os.makedirs(RAW, exist_ok=True)
+    lines = []
+    rc_tests, text_tests = run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py", "-v"])
+    with open(os.path.join(ROOT, "evidence", "tests.log"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"exit_code={rc_tests}\n{text_tests}")
+    lines.append(f"tests_exit={rc_tests}")
+    rc_bench, text_bench = run([sys.executable, "-B", "-m", "worldsim.benchmark", "--outdir", RAW],
+                               os.path.join(RAW, "benchmark.log"))
+    lines.append(f"benchmark_exit={rc_bench}")
+    if rc_tests == 0 and rc_bench == 0:
+        repro = build_reproducibility()
+        with open(os.path.join(RAW, "reproducibility.json"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(repro, ensure_ascii=True, indent=2, sort_keys=True) + "\n")
+        lines.append("reproducibility_digest=" + digest_file(os.path.join(RAW, "reproducibility.json")))
+    wall = time.perf_counter() - t0
+    lines.append(f"wall_s={wall:.3f}")
+    rc = 0 if (rc_tests == 0 and rc_bench == 0) else 1
+    lines.append(f"exit_code={rc}")
+    with open(LOG, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+        f.write("\n[unittest output]\n" + text_tests + "\n[benchmark output]\n" + text_bench + "\n")
+    print("\n".join(lines))
+    return rc
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

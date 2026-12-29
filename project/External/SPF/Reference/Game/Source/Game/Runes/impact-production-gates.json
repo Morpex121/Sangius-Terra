@@ -1,0 +1,47 @@
+{
+  "status": "in-progress",
+  "gates": {
+    "ImpactProductionPropDrop": {
+      "status": "pass",
+      "evidence": "Game.Runes.ImpactFractureProduction Phase A Success, run-20261127-152608 (Tests-20261127-152608.log; build-20261127-152608.log Succeeded). Polygon-idiom wiring (PolygonWirePhysics order: AddToActor BEFORE SetSimulatePhysics, BlockAll, no mass override, no physmat, budget TryActivate), 10 m real free fall -> IMPACTFRACTURE mass=177.8kg v=15.75m/s load=220.6 > thr 30, PRODFRACTURE GC source-mesh carrier, charge inheritance, auto-crumble IsRootBroken + dynamic leaves."
+    },
+    "CarrierLandingShards": {
+      "status": "pass",
+      "evidence": "Game.Runes.ImpactFractureProduction Phase B Success, run-20261127-152608. RuntimeCut carrier intact at spawn (PRODCARRIER spawnState rootBroken=0 mass=2500.0 loc=fracture site, run-20261127-151823), 7 m fall -> rootBroken=1 + dynamic leaves > 0, carrier VISIBLE, charge inherited. Shards reachable by a plain drop: the landing impact strain releases the source-mesh pieces through the GC damage model."
+    },
+    "CarrierImpactSignal": {
+      "status": "red",
+      "evidence": "run-20261127-151823 PRODCARRIER diag: load=0.00 v=0.00 while rootBroken 0->1 across the landing; HandleImpactHit never processed a GC hit despite bNotifyCollisions=true at registration (FractureGC.cpp RuneGcConfigureComponent) + EnsureImpactHook SetNotifyRigidBodyCollision. Engine root: UGeometryCollectionComponent::SetNotifyRigidBodyCollision override only calls UpdateRBCollisionEventRegistration (dispatcher interest), never re-runs RegisterChaosEvents/SetGenerateCollisionData; RegisterForEvents is protected (GeometryCollectionComponent.h:1499/1621). ANTI-LOOP: 4 attempts spent (run-20261127-150313 / -150821 / -151536 / -151823), each fixed a distinct real root (origin spawn, 0.4 kg cook mass, hook fallback, registration) — stopped per AGENTS §6.",
+      "reason": "Hypothesis for next session: GC collision events route via the chaos handler path (OnChaosPhysicsCollision / DispatchChaosPhysicsCollisionBlueprintEvents) rather than legacy OnComponentHit, or need break-event consumption (bNotifyBreaks -> OnGeometryCollectionBreakEvent) as the carrier impact signal; alternative: velocity-drop detector in TickFixedStep for GC carriers. The HandleImpactHit GC branch + FractureGCProductionCrumble backend are in place and will fire once a hit signal arrives."
+    },
+    "FieldComposition.FireThenFreeze": {
+      "status": "pass",
+      "evidence": "Game.Runes.FieldComposition.FireThenFreeze Success, run-20261127-152608. Thin granite (1 cm, core tau ~27 s): production Fehu cast + 60 s compressed node soak (core > 330 K), production Isa cast -> cooling gradient Surface < Core - 30 K, sigma > tensile 15.78 MPa, fixed step fractures via ApplyFractureStress (hidden + fragments). Gentle -5 K control holds. Water cycles Liquid -> Solid (SolidFraction 1) -> Liquid through the same casts."
+    },
+    "FieldComposition.FireWaterSteam": {
+      "status": "pass",
+      "evidence": "Game.Runes.FieldComposition.FireWaterSteam Success, run-20261127-152608. Sustained production Fehu casts: water SI heat capacity attenuates each cast and the 2.26 MJ/kg vaporization plateau absorbs > 1 cast (FireCasts > 1 asserted) -> Gas at >= 373.15 K, SolidFraction 0; sustained Isa deposits back to Solid (SolidFraction 1, T < 273.15). Steam emerges from enthalpy, no reaction-table pair."
+    },
+    "FieldComposition.GravityThermal": {
+      "status": "pass",
+      "evidence": "Game.Runes.FieldComposition.GravityThermal Success, run-20261127-152608. Zero-restitution control 10 m free fall load < 30 intact; pre-heated stone (2 Fehu casts > 450 K) well-pulled (Mu 3000) -> impact load > thr and > control, GC fragments carry live heat > 350 K (Physics Temperature + UMaterialStateComponent profile) and charge marker. Two field operators compose on one body through production inheritance."
+    }
+  },
+  "fixes": [
+    "RunePhysicsComponent.cpp ResolveSimulatingPrimitive: child-primitive fallback when the root is a USceneComponent (GC carriers) — impact hook now binds on debris.",
+    "RunePhysicsComponent.cpp HandleImpactHit: GC carrier branch -> FractureGCProductionCrumble in place, carrier stays visible (never hide+re-cut a carrier).",
+    "FractureGC.cpp FractureGCProductionCrumble: production in-place crumble (burst + deferred CrumbleActiveClusters timer + PRODFRACTURE log), refuses cleanly when root already broken.",
+    "FractureGC.cpp FractureGCRuntimeCut: carrier anchored at the fracture site (bare-AActor spawn transform discard landed every carrier at WORLD ORIGIN inside/below the floor).",
+    "FractureGC.cpp RuneGcBuildClusteredCollection: leaf Mass rescaled to 2500 kg/m^3 x real source-mesh volume + root aggregation (engine cook clamped every leaf to 0.1 kg: convex Volume m^3 vs converted density kg/cm^3; a 1 m^3 stone read 0.4 kg total, impact energy ~1000x too small; GetMass root=0).",
+    "FractureGC.cpp RuneGcConfigureComponent: bNotifyCollisions=true before proxy registration.",
+    "ImpactFractureTests.cpp: fixed 1.5 s post-fracture pumps replaced with conditional PumpUntilRootBroken (assertions unchanged)."
+  ],
+  "regression": "Game.Runes.ImpactFractureByMaterial, Game.Levels.GravityImpactFracture, Game.Runes.CutRuneShatters, Game.Levels.GravityTidalTears, Game.Runes.FractureTriggerInterface, Game.Runes.ThermalGradientFracture — all Success run-20261127-152608 (10/10 TESTS_OK).",
+  "dependency": "Combat/SwordComponent.cpp (FOREIGN zone): sweep hits only UHealthComponent, no fracture caller — FractureGCTriggerFracture/ApplyFractureStress melee API has no production caller; melee fracture unreachable until Combat wires it. Not edited.",
+  "evidence": {
+    "run": "run-20261127-152608",
+    "build_log": "C:/Temp/ue-runs/build-20261127-152608.log",
+    "test_log": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Logs/Tests-20261127-152608.log",
+    "report": "C:/Users/Hasee/Desktop/projekt/Game/Game/Saved/Automation/run-20261127-152608/index.json"
+  }
+}

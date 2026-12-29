@@ -1,0 +1,446 @@
+cmake_minimum_required(VERSION 3.20)
+project(SangiusPhysicsCore VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(spf_core STATIC
+  src/ThermalMaterial.cpp
+  src/MaterialCsv.cpp
+  src/RepresentationMapping.cpp
+  src/PropertyFunctions.cpp
+  src/ThermalSnapshot.cpp
+  src/MatterSeparation.cpp
+  src/Electrostatics.cpp
+  src/Magnetostatics.cpp
+  src/Circuits.cpp
+  src/Induction.cpp
+  src/Electromechanical.cpp
+  src/EddyCurrent.cpp
+  src/FiniteMagnet.cpp
+  src/MagneticMaterials.cpp
+  src/RLC.cpp
+  src/FiniteStorage.cpp
+  src/SpatialThermal.cpp
+  src/StatefulFacade.cpp
+)
+include(GNUInstallDirs)
+target_include_directories(spf_core PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+add_library(spf::core ALIAS spf_core)
+set_target_properties(spf_core PROPERTIES EXPORT_NAME core)
+# Public install/export for external CMake consumers; same-toolchain static link only.
+include(CMakePackageConfigHelpers)
+install(TARGETS spf_core EXPORT SangiusPhysicsCoreTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR} INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../Data/Materials/materials.csv" DESTINATION ${CMAKE_INSTALL_DATADIR}/spf)
+configure_package_config_file(
+  "${CMAKE_CURRENT_SOURCE_DIR}/cmake/SangiusPhysicsCoreConfig.cmake.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/SangiusPhysicsCoreConfig.cmake"
+  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/SangiusPhysicsCore)
+write_basic_package_version_file(
+  "${CMAKE_CURRENT_BINARY_DIR}/SangiusPhysicsCoreConfigVersion.cmake"
+  VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
+install(FILES
+  "${CMAKE_CURRENT_BINARY_DIR}/SangiusPhysicsCoreConfig.cmake"
+  "${CMAKE_CURRENT_BINARY_DIR}/SangiusPhysicsCoreConfigVersion.cmake"
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/SangiusPhysicsCore)
+install(EXPORT SangiusPhysicsCoreTargets
+  FILE SangiusPhysicsCoreTargets.cmake
+  NAMESPACE spf::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/SangiusPhysicsCore)
+if(MSVC)
+  target_compile_options(spf_core PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_core PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(spf-core cli/main.cpp)
+target_link_libraries(spf-core PRIVATE spf_core)
+
+add_executable(spf-matter-separation-driver cli/matter_separation_driver.cpp)
+target_link_libraries(spf-matter-separation-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-matter-separation-driver PRIVATE /W4 /permissive- /utf-8)
+  target_link_libraries(spf-matter-separation-driver PRIVATE psapi)
+else()
+  target_compile_options(spf-matter-separation-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+enable_testing()
+add_executable(spf_core_tests tests/test_thermal.cpp)
+target_link_libraries(spf_core_tests PRIVATE spf_core)
+add_test(NAME spf_core_tests COMMAND spf_core_tests)
+set_tests_properties(spf_core_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf_representation_tests tests/test_representation.cpp)
+target_link_libraries(spf_representation_tests PRIVATE spf_core)
+add_test(NAME spf_representation_tests COMMAND spf_representation_tests)
+set_tests_properties(spf_representation_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf_property_tests tests/test_property_functions.cpp)
+target_link_libraries(spf_property_tests PRIVATE spf_core)
+add_test(NAME spf_property_tests COMMAND spf_property_tests)
+set_tests_properties(spf_property_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf_thermal_snapshot_tests tests/test_thermal_snapshot.cpp)
+target_link_libraries(spf_thermal_snapshot_tests PRIVATE spf_core)
+add_test(NAME spf_thermal_snapshot_tests COMMAND spf_thermal_snapshot_tests)
+set_tests_properties(spf_thermal_snapshot_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf_matter_separation_tests tests/test_matter_separation.cpp)
+target_link_libraries(spf_matter_separation_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_matter_separation_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_matter_separation_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_matter_separation_tests COMMAND spf_matter_separation_tests)
+set_tests_properties(spf_matter_separation_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf-electrostatics-driver cli/electrostatics_driver.cpp)
+target_link_libraries(spf-electrostatics-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-electrostatics-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-electrostatics-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_electrostatics_tests tests/test_electrostatics.cpp)
+target_link_libraries(spf_electrostatics_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_electrostatics_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_electrostatics_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_electrostatics_tests COMMAND spf_electrostatics_tests)
+set_tests_properties(spf_electrostatics_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf-magnetostatics-driver cli/magnetostatics_driver.cpp)
+target_link_libraries(spf-magnetostatics-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-magnetostatics-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-magnetostatics-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_magnetostatics_tests tests/test_magnetostatics.cpp)
+target_link_libraries(spf_magnetostatics_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_magnetostatics_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_magnetostatics_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_magnetostatics_tests COMMAND spf_magnetostatics_tests)
+set_tests_properties(spf_magnetostatics_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf-circuit-driver cli/circuit_driver.cpp)
+target_link_libraries(spf-circuit-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-circuit-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-circuit-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_circuit_tests tests/test_circuit.cpp)
+target_link_libraries(spf_circuit_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_circuit_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_circuit_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_circuit_tests COMMAND spf_circuit_tests)
+set_tests_properties(spf_circuit_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf-induction-driver cli/induction_driver.cpp)
+target_link_libraries(spf-induction-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-induction-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-induction-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_induction_tests tests/test_induction.cpp)
+target_link_libraries(spf_induction_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_induction_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_induction_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_induction_tests COMMAND spf_induction_tests)
+set_tests_properties(spf_induction_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf-electromechanical-driver cli/electromechanical_driver.cpp)
+target_link_libraries(spf-electromechanical-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-electromechanical-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-electromechanical-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_electromechanical_tests tests/test_electromechanical.cpp)
+target_link_libraries(spf_electromechanical_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_electromechanical_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_electromechanical_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_electromechanical_tests COMMAND spf_electromechanical_tests)
+set_tests_properties(spf_electromechanical_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf-eddy-current-driver cli/eddy_current_driver.cpp)
+target_link_libraries(spf-eddy-current-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-eddy-current-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-eddy-current-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf-eddy-current-bench cli/eddy_current_bench.cpp)
+target_link_libraries(spf-eddy-current-bench PRIVATE spf_core)
+if(WIN32)
+  target_link_libraries(spf-eddy-current-bench PRIVATE psapi)
+endif()
+if(MSVC)
+  target_compile_options(spf-eddy-current-bench PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-eddy-current-bench PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_eddy_current_tests tests/test_eddy_current.cpp)
+target_link_libraries(spf_eddy_current_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_eddy_current_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_eddy_current_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_eddy_current_tests COMMAND spf_eddy_current_tests)
+set_tests_properties(spf_eddy_current_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+add_executable(spf-finite-magnet-driver cli/finite_magnet_driver.cpp)
+target_link_libraries(spf-finite-magnet-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-finite-magnet-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-finite-magnet-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_finite_magnet_tests tests/test_finite_magnet.cpp)
+target_link_libraries(spf_finite_magnet_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_finite_magnet_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_finite_magnet_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_finite_magnet_tests COMMAND spf_finite_magnet_tests)
+set_tests_properties(spf_finite_magnet_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+add_executable(spf-finite-magnet-bench cli/finite_magnet_bench.cpp)
+target_link_libraries(spf-finite-magnet-bench PRIVATE spf_core)
+if(WIN32)
+  target_link_libraries(spf-finite-magnet-bench PRIVATE psapi)
+endif()
+if(MSVC)
+  target_compile_options(spf-finite-magnet-bench PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-finite-magnet-bench PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(spf-magnetic-materials-driver cli/magnetic_materials_driver.cpp)
+target_link_libraries(spf-magnetic-materials-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-magnetic-materials-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-magnetic-materials-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_magnetic_materials_tests tests/test_magnetic_materials.cpp)
+target_link_libraries(spf_magnetic_materials_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_magnetic_materials_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_magnetic_materials_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_magnetic_materials_tests COMMAND spf_magnetic_materials_tests)
+set_tests_properties(spf_magnetic_materials_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+add_executable(spf-magnetic-materials-bench cli/magnetic_materials_bench.cpp)
+target_link_libraries(spf-magnetic-materials-bench PRIVATE spf_core)
+if(WIN32)
+  target_link_libraries(spf-magnetic-materials-bench PRIVATE psapi)
+endif()
+if(MSVC)
+  target_compile_options(spf-magnetic-materials-bench PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-magnetic-materials-bench PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(spf-rlc-driver cli/rlc_driver.cpp)
+target_link_libraries(spf-rlc-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-rlc-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-rlc-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_rlc_tests tests/test_rlc.cpp)
+target_link_libraries(spf_rlc_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_rlc_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_rlc_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_rlc_tests COMMAND spf_rlc_tests)
+set_tests_properties(spf_rlc_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+add_executable(spf-rlc-bench cli/rlc_bench.cpp)
+target_link_libraries(spf-rlc-bench PRIVATE spf_core)
+if(WIN32)
+  target_link_libraries(spf-rlc-bench PRIVATE psapi)
+endif()
+if(MSVC)
+  target_compile_options(spf-rlc-bench PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-rlc-bench PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf-finite-storage-driver cli/finite_storage_driver.cpp)
+target_link_libraries(spf-finite-storage-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-finite-storage-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-finite-storage-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_finite_storage_tests tests/test_finite_storage.cpp)
+target_link_libraries(spf_finite_storage_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_finite_storage_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_finite_storage_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_finite_storage_tests COMMAND spf_finite_storage_tests)
+set_tests_properties(spf_finite_storage_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+add_executable(spf-finite-storage-bench cli/finite_storage_bench.cpp)
+target_link_libraries(spf-finite-storage-bench PRIVATE spf_core)
+if(WIN32)
+  target_link_libraries(spf-finite-storage-bench PRIVATE psapi)
+endif()
+if(MSVC)
+  target_compile_options(spf-finite-storage-bench PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-finite-storage-bench PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(spf-spatial-thermal-driver cli/spatial_thermal_driver.cpp)
+target_link_libraries(spf-spatial-thermal-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-spatial-thermal-driver PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-spatial-thermal-driver PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_executable(spf_spatial_thermal_tests tests/test_spatial_thermal.cpp)
+target_link_libraries(spf_spatial_thermal_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_spatial_thermal_tests PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf_spatial_thermal_tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME spf_spatial_thermal_tests COMMAND spf_spatial_thermal_tests)
+set_tests_properties(spf_spatial_thermal_tests PROPERTIES
+  WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+add_executable(spf-spatial-thermal-bench cli/spatial_thermal_bench.cpp)
+target_link_libraries(spf-spatial-thermal-bench PRIVATE spf_core)
+if(WIN32)
+  target_link_libraries(spf-spatial-thermal-bench PRIVATE psapi)
+endif()
+if(MSVC)
+  target_compile_options(spf-spatial-thermal-bench PRIVATE /W4 /permissive- /utf-8)
+else()
+  target_compile_options(spf-spatial-thermal-bench PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+add_executable(spf-stateful-facade-driver cli/stateful_facade_driver.cpp)
+target_link_libraries(spf-stateful-facade-driver PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf-stateful-facade-driver PRIVATE /W4 /permissive- /utf-8)
+endif()
+add_executable(spf_stateful_facade_tests tests/test_stateful_facade.cpp)
+target_link_libraries(spf_stateful_facade_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_stateful_facade_tests PRIVATE /W4 /permissive- /utf-8)
+endif()
+add_test(NAME spf_stateful_facade_tests COMMAND spf_stateful_facade_tests)
+set_tests_properties(spf_stateful_facade_tests PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/..")
+add_executable(spf-stateful-facade-bench cli/stateful_facade_bench.cpp)
+target_link_libraries(spf-stateful-facade-bench PRIVATE spf_core)
+if(WIN32)
+  target_link_libraries(spf-stateful-facade-bench PRIVATE psapi)
+endif()
+if(MSVC)
+  target_compile_options(spf-stateful-facade-bench PRIVATE /W4 /permissive- /utf-8)
+endif()
+add_executable(spf_integration_contract_tests tests/test_integration_contract.cpp)
+target_link_libraries(spf_integration_contract_tests PRIVATE spf_core)
+if(MSVC)
+  target_compile_options(spf_integration_contract_tests PRIVATE /W4 /permissive- /utf-8)
+endif()
+add_test(NAME spf_integration_contract_tests COMMAND spf_integration_contract_tests)
+set_tests_properties(spf_integration_contract_tests PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/..")
+# SPF-MATTER-SEPARATION-BACKEND-HOMOGENEOUS-ADOPTION-1 optional isolated target.
+# OFF by default: default SPF configure/build remains offline and has no dependency.
+option(SPF_ENABLE_MATTER_SEPARATION_BACKEND "Enable optional Manifold v4.0.0 matter separation backend target (requires pinned local cache)" OFF)
+if(SPF_ENABLE_MATTER_SEPARATION_BACKEND)
+  if(NOT DEFINED SPF_MATTER_BACKEND_MANIFOLD_SOURCE_DIR OR NOT DEFINED SPF_MATTER_BACKEND_MANIFOLD_LIBRARY)
+    message(FATAL_ERROR "SPF_ENABLE_MATTER_SEPARATION_BACKEND=ON requires explicit -DSPF_MATTER_BACKEND_MANIFOLD_SOURCE_DIR=<pinned Manifold v4.0.0 source> and -DSPF_MATTER_BACKEND_MANIFOLD_LIBRARY=<verified built manifold.lib>; no implicit network/download is performed.")
+  endif()
+  if(NOT EXISTS "${SPF_MATTER_BACKEND_MANIFOLD_SOURCE_DIR}/include/manifold/manifold.h")
+    message(FATAL_ERROR "Optional matter backend dependency invalid/missing: Manifold header not found under SPF_MATTER_BACKEND_MANIFOLD_SOURCE_DIR=${SPF_MATTER_BACKEND_MANIFOLD_SOURCE_DIR}; use verified pinned local cache.")
+  endif()
+  if(NOT EXISTS "${SPF_MATTER_BACKEND_MANIFOLD_LIBRARY}")
+    message(FATAL_ERROR "Optional matter backend dependency invalid/missing: SPF_MATTER_BACKEND_MANIFOLD_LIBRARY=${SPF_MATTER_BACKEND_MANIFOLD_LIBRARY} does not exist.")
+  endif()
+  add_library(spf_matter_separation_backend STATIC src/MatterSeparationBackend.cpp)
+  target_include_directories(spf_matter_separation_backend PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_include_directories(spf_matter_separation_backend PRIVATE "${SPF_MATTER_BACKEND_MANIFOLD_SOURCE_DIR}/include")
+  target_link_libraries(spf_matter_separation_backend PUBLIC "${SPF_MATTER_BACKEND_MANIFOLD_LIBRARY}")
+  if(MSVC)
+    target_compile_options(spf_matter_separation_backend PRIVATE /W4 /permissive- /utf-8 /fp:precise)
+    target_link_libraries(spf_matter_separation_backend PUBLIC psapi)
+  else()
+    target_compile_options(spf_matter_separation_backend PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
+  add_executable(spf-matter-separation-backend-driver cli/matter_separation_backend_driver.cpp)
+  target_link_libraries(spf-matter-separation-backend-driver PRIVATE spf_matter_separation_backend)
+  if(MSVC)
+    target_compile_options(spf-matter-separation-backend-driver PRIVATE /W4 /permissive- /utf-8 /fp:precise)
+    target_link_libraries(spf-matter-separation-backend-driver PRIVATE psapi)
+  endif()
+  add_executable(spf_matter_separation_backend_tests tests/test_matter_separation_backend.cpp)
+  target_link_libraries(spf_matter_separation_backend_tests PRIVATE spf_matter_separation_backend)
+  if(MSVC)
+    target_compile_options(spf_matter_separation_backend_tests PRIVATE /W4 /permissive- /utf-8 /fp:precise)
+    target_link_libraries(spf_matter_separation_backend_tests PRIVATE psapi)
+  endif()
+  add_test(NAME spf_matter_separation_backend_tests COMMAND spf_matter_separation_backend_tests)
+  set_tests_properties(spf_matter_separation_backend_tests PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+  )
+endif()
+

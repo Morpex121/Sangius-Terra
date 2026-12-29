@@ -1,0 +1,129 @@
+{
+  "E1": {
+    "p_reserved": 0.0,
+    "ke_reserved": 0.0,
+    "latent_released_j": 700032.0,
+    "expected_latent_j": 700032.0,
+    "latent_absorbed_j": 700032.0,
+    "latent_cycle_residual_j": 0.0,
+    "h_before": 2138232.0,
+    "h_after": 2138232.0,
+    "h_cycle_residual_j": 0.0,
+    "phase_frozen": "ice",
+    "phase_thawed": "liquid",
+    "status": "PASS_SCOPED"
+  },
+  "E2": {
+    "plateau_info": {
+      "phase": "melting",
+      "T": 273.0,
+      "x_liquid": 0.5,
+      "x_vapor": 0.0,
+      "h_specific": 780249.0,
+      "h_total_j": 780249.0
+    },
+    "plateau_mixed_ok": true,
+    "local_freeze_mass_total": 1.0,
+    "expected_mass": 1.0,
+    "ice_phase": "ice",
+    "liquid_phase": "liquid",
+    "mass_closure_ok": true,
+    "status": "PASS_SCOPED"
+  },
+  "E3": {
+    "boiling_info": {
+      "phase": "boiling",
+      "T": 373.0,
+      "x_liquid": 1.0,
+      "x_vapor": 0.5,
+      "h_specific": 2551997.0,
+      "h_total_j": 2551997.0
+    },
+    "boiling_ok": true,
+    "gas_phase": "vapor",
+    "gas_T": 383.0,
+    "v_gas_m3": 1.7445446132904985,
+    "condense_phase": "liquid",
+    "condense_T": 363.0,
+    "h0": 1334787.0,
+    "h_gas": 3747707.0,
+    "h_back": 1334787.0,
+    "h_cycle_residual_j": 0.0,
+    "latent_vaporization_j": 2350080.0,
+    "latent_ledger_j": [
+      1175040.0,
+      1175040.0,
+      -2350080.0
+    ],
+    "pressure_work_boil_pa_m3": 176664.65794165977,
+    "note": "gas is 0-D homogeneous enthalpy/ideal-gas scope; NOT SPH water",
+    "status": "PASS_SCOPED"
+  },
+  "E4": {
+    "isothermal_work": 1728.9438964613287,
+    "isothermal_oracle": 1728.9438964613287,
+    "isothermal_rel_err": 0.0,
+    "adiabatic_work": 1509.958689099744,
+    "adiabatic_oracle": 1509.958689099744,
+    "adiabatic_rel_err": 0.0,
+    "adiabatic_dU": -1509.9586890997434,
+    "adiabatic_Q": 0.0,
+    "scope": "0-D ideal gas only; explicitly NOT SPH liquid water",
+    "status": "PASS_SCOPED"
+  },
+  "E5": {
+    "elapsed_s": 1.2028112000552937,
+    "material": "SYNTHETIC (not water game numbers)",
+    "material_fields": {
+      "rho": 1000.0,
+      "cp": 2000.0,
+      "k": 10.0,
+      "L": 100000.0,
+      "Tm": 273.15,
+      "alpha": 5e-06
+    },
+    "calibration": {
+      "ste": 0.2,
+      "t_end": 1000.0,
+      "front_m": 0.0432421487624819,
+      "neumann_m": 0.04333488427971548,
+      "abs_err_m": 9.273551723357892e-05,
+      "err_in_cells": 0.09273551723357892,
+      "steps": 16667
+    },
+    "holdout": {
+      "ste": 0.4,
+      "t_end": 800.0,
+      "front_m": 0.05318773181014392,
+      "neumann_m": 0.05328283770851291,
+      "abs_err_m": 9.510589836898842e-05,
+      "err_in_cells": 0.09510589836898842,
+      "steps": 13334
+    },
+    "tolerance_cells": 3.0,
+    "status": "PASS_SCOPED"
+  },
+  "E6": {
+    "ab_ba_diff": 0.0,
+    "sequential_heat_diff": 0.0,
+    "latent_two_half_j": 350016.0,
+    "latent_one_shot_j": 350016.0,
+    "latent_diff": 0.0,
+    "expected_latent_j": 350016.0,
+    "gravity_time_commute_diff": 0.0,
+    "resonance_fixed": 1.0,
+    "channels": [
+      "heat -> PhaseState.add_heat",
+      "impulse -> add_impulse",
+      "gravity -> apply_gravity/advance_position",
+      "time -> advance_position"
+    ],
+    "resonance_note": "fixed resonance=1.0 PROPOSED_ADAPTER; FCore has no resonance channel implemented; no R2 game fitting",
+    "status": "PASS_SCOPED"
+  },
+  "E7": {
+    "status": "BLOCKED",
+    "reason": "SMS structural/load transfer contract not ready; enum phase change is not structural ice",
+    "requirement": "ice load/contact contract from SMS; no SMS fracture PASS claimed"
+  }
+}

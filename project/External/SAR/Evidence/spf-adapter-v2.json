@@ -1,0 +1,1771 @@
+{
+  "schema_version": "2.0",
+  "gate": "SAR-ADAPTER-V2-MIGRATION-1",
+  "generated_at_utc": "2026-12-16T00:55:13.750280+00:00",
+  "status": "SAR_ADAPTER_V2_VERIFIED",
+  "status_note": "Local SAR-side execution verification only; global SAR_SCHEMA_MATCH remains false pending independent audit.",
+  "local_flags": {
+    "SAR_V2_SCHEMA_VALIDATED": true,
+    "SAR_SCHEMA_MATCH": false,
+    "SAR_SCHEMA_MATCH_claimed": false,
+    "runtime_integration": false,
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false
+  },
+  "checks": {
+    "schema_meta_valid": true,
+    "dependencies_pinned_mit": true,
+    "provenance_self_audit": true,
+    "fixtures_26_expected_outcomes": true,
+    "legacy_v1_defect_reproduced_2": true,
+    "behavioral_14_of_14": true,
+    "additional_regressions": true,
+    "wire_boundary_supported_messages": true,
+    "migration_packet_hashes_and_partial": true,
+    "cross_repo_audit": true,
+    "actuator_absence_source_audit": true
+  },
+  "preflight": {
+    "expected_sar_base_commit_from_task": "bbed321a4012885e7138f7a50497f9ff4a917856",
+    "actual_preflight_head": "f822eda663edc728846c8dfdcb0d162921fb3ad4",
+    "branch": "main",
+    "expected_base_is_ancestor_of_actual_head": true,
+    "provenance_note": "Actual SAR head f822eda (SAR-UE-SHADOW-RHI-1 continuation) is a linear descendant of expected bbed321; no reset/checkout/stash performed.",
+    "changed_paths_expected_base_to_preflight": [
+      "CHANGELOG.md",
+      "Data/Knowledge/evidence.json",
+      "Data/Knowledge/known_issues.json",
+      "Data/Knowledge/spf-sar-compatibility.json",
+      "Data/Knowledge/spf-sar-discrepancy-packet.json",
+      "Evidence/benchmark.json",
+      "Evidence/core-tests.json",
+      "Evidence/mcp-protocol.json",
+      "Evidence/oracle-traces.json",
+      "Evidence/python-tests.json",
+      "Evidence/python-tests.log",
+      "Evidence/replay.json",
+      "Evidence/scenarios.json",
+      "Evidence/source-check.json",
+      "Evidence/ue-shadow-status.json",
+      "Evidence/verify-all-summary.json",
+      "README.md",
+      "SAR-NEXT.md",
+      "SAR-STATUS.md",
+      "Tests/test_spf_sar_compatibility.py"
+    ],
+    "pinned_baseline_hashes_verified_via_git_show_at_bbed321": [
+      {
+        "path": "Core/include/sar/SpfContract.h",
+        "expected_sha256": "394079a578e383eceaada6d847d2dde460b46f2c949b3888ae7121f9cfe3b064",
+        "git_show_sha256": "394079a578e383eceaada6d847d2dde460b46f2c949b3888ae7121f9cfe3b064",
+        "match": true
+      },
+      {
+        "path": "Core/src/SpfContract.cpp",
+        "expected_sha256": "d673529edb6e87e84c82fde4baa3507628acd50e00f5f68d7d18974a50e9dd4c",
+        "git_show_sha256": "d673529edb6e87e84c82fde4baa3507628acd50e00f5f68d7d18974a50e9dd4c",
+        "match": true
+      },
+      {
+        "path": "Core/src/SpfScenario.cpp",
+        "expected_sha256": "09bbcdb931d5ba5ebb6eb5eb7c2db3f359207416d85943b4fd4ab04d91d80298",
+        "git_show_sha256": "09bbcdb931d5ba5ebb6eb5eb7c2db3f359207416d85943b4fd4ab04d91d80298",
+        "match": true
+      },
+      {
+        "path": "Data/Knowledge/spf-sar-compatibility.json",
+        "expected_sha256": "e14f7488eb8e53edf448924e1199deb1bac1c66a9ef15e3b6f39bab11354e389",
+        "git_show_sha256": "e14f7488eb8e53edf448924e1199deb1bac1c66a9ef15e3b6f39bab11354e389",
+        "match": true
+      },
+      {
+        "path": "SPF-UE-INTERFACE.md",
+        "expected_sha256": "ca8f3096196a232aab3da2c73e1d062ee50e836be4abce6d7725fb272904e3b7",
+        "git_show_sha256": "ca8f3096196a232aab3da2c73e1d062ee50e836be4abce6d7725fb272904e3b7",
+        "match": true
+      },
+      {
+        "path": "Tests/test_spf_sar_compatibility.py",
+        "expected_sha256": "6f1c2e57ba2053512e3241fb927449cc31e1f25e013941d3af278448bf110e81",
+        "git_show_sha256": "6f1c2e57ba2053512e3241fb927449cc31e1f25e013941d3af278448bf110e81",
+        "match": true
+      },
+      {
+        "path": "SAR-STATUS.md",
+        "expected_sha256": "4eefa40ba25551e736a1c0e7358c2e2a2f0a440a118facc168efe2caf38f6452",
+        "git_show_sha256": "4eefa40ba25551e736a1c0e7358c2e2a2f0a440a118facc168efe2caf38f6452",
+        "match": true
+      },
+      {
+        "path": "SAR-NEXT.md",
+        "expected_sha256": "3b529833fb0865e3593d4ff90153132bc83faf8a648b95d01b865673d68c0ae4",
+        "git_show_sha256": "3b529833fb0865e3593d4ff90153132bc83faf8a648b95d01b865673d68c0ae4",
+        "match": true
+      },
+      {
+        "path": "ADAPTIVE-CONTROLLER-CONTRACT.md",
+        "expected_sha256": "5787f3cc772e3f54d4715066ac9874b5ead797ff28ae32452e163ea1f950e0a1",
+        "git_show_sha256": "5787f3cc772e3f54d4715066ac9874b5ead797ff28ae32452e163ea1f950e0a1",
+        "match": true
+      },
+      {
+        "path": "RESOURCE-BUDGET-CONTRACT.md",
+        "expected_sha256": "c0d43d791261b0b5f65b0dc1cb74c19f03283b2b0dc7adb2fa1cbd8f91be0f4f",
+        "git_show_sha256": "c0d43d791261b0b5f65b0dc1cb74c19f03283b2b0dc7adb2fa1cbd8f91be0f4f",
+        "match": true
+      }
+    ],
+    "baseline_tests_before_modification": {
+      "cpp": {
+        "command": "Core/bin/sar_tests.exe",
+        "exit_code": 0,
+        "tests": 20,
+        "failures": 0,
+        "result": "PASS"
+      },
+      "python": {
+        "command": "python -m unittest discover -s Tests -v",
+        "exit_code": 0,
+        "tests": 28,
+        "result": "OK"
+      },
+      "captured": "preflight before tracked SAR code changes; command results recorded from actual execution"
+    },
+    "pinned_spf_commit_checked": "68edae4ad49508b4877595a1544a983bade03a01",
+    "pinned_spf_commit_short": "68edae4",
+    "spf_worktree_note": "SPF working tree had external parallel changes; SAR vendored/audited only pinned git objects via read-only git show and wrote nothing to SPF."
+  },
+  "input_hashes": {
+    "pinned_spf_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+    "contract_version": "SPF-SAR-2.0",
+    "schema": {
+      "path": "Data/SPFContract/v2/Integration/SAR/spf-sar-contract.v2.schema.json",
+      "sha256": "3de6de13580f74fac2fe01988f0939669bb377032f975aa0e69560fe22e19563"
+    },
+    "migration_packet": {
+      "path": "Data/SPFContract/v2/Integration/SAR/spf-sar-migration-packet.json",
+      "sha256": "cf8be2b615b2407721c0b307b6d6158e827cdb35077f6aa37dde9fbf6008c97f"
+    },
+    "fixture_manifest": {
+      "path": "Data/SPFContract/v2/Integration/SAR/v2/fixture-manifest.json",
+      "sha256": "a15326b535cde4a840892bdb2064be99d7b17846845c490b203b05c3085836d2"
+    },
+    "behavioral_scenarios": {
+      "path": "Data/SPFContract/v2/Integration/SAR/v2/behavioral-scenarios.json",
+      "sha256": "d243c1850968ceb966ae3bfb2a906ceb2e34b44408b380059f5c7c582af81d6d"
+    },
+    "requirements": {
+      "path": "Data/SPFContract/v2/Integration/SAR/requirements-contract.txt",
+      "sha256": "95c544b3be68df5072dff1ef6ff639d3eb883ff32399bc7c97761f72b9ab71cd"
+    },
+    "legacy_v1_schema": {
+      "path": "Data/SPFContract/legacy-v1/spf-sar-interface.schema.json",
+      "sha256": "96e1148db033f2a3f96be3cff1b0f9236e251896dcdbb7a943320a9cec864b88"
+    },
+    "legacy_v1_fixture": {
+      "path": "Data/SPFContract/legacy-v1/spf-sar-interface.fixture.json",
+      "sha256": "7529b96f6d56f33cfe315bfa950b27fcf0740038c712e0562b6a3f85e3c2d831"
+    },
+    "provenance_manifest": {
+      "path": "Data/SPFContract/PROVENANCE-MANIFEST.json",
+      "sha256": "06e0252acc751cea49b26d490f20aa26bb88dae83e5955e2506758b5ade334ac"
+    }
+  },
+  "implementation_hashes": {
+    "Core/include/sar/JsonValue.h": "9d436dd5349f896921deed148944910b57e950d0fd5a615c0a107f53593fb67e",
+    "Core/include/sar/SpfContractV2.h": "f5c0cbb7ca7103e675b90f9d7f561cf1fef08c4680bebd25e2c66b8de6f6cab4",
+    "Core/src/SpfContractV2.cpp": "32db9dde4caf14d867d019ed6776ab2b7ec77d4af492435bdffc909a2cdbebac",
+    "Core/cli/main.cpp": "b862714d302c08efee5772513c6cae379b1ad00c426bf05092c959e5e07d73b1",
+    "Core/python/sar/spf_contract_v2.py": "90e605b7cfd53bd52baf4347b09381093ad2aadf79fba9b908aa39bf7fed6535",
+    "CLI/sar.py": "0a6fc251664040121afb136b0bd61fab6d1897a50617cc33c450be7ee7552ffa",
+    "Tests/test_spf_contract_v2.py": "1f563f4c9d1cfe07533b4c8a96329322c481865aa158dc3d34b1d23d198e2a48",
+    "Tools/vendor_spf_v2_contract.py": "08c6db3f166cd5db7598349c9edcc1c53313fa811575a5787ec8e4abb31454b7",
+    "Tools/audit_spf_adapter_v2_cross_repo.py": "b467cf4fedcd09f284f4816d443f276eed066803131e1a33ef04fa69d3570e04",
+    "Tools/run_spf_adapter_v2_gate.py": "7dcafceb8c4336707f75e45ed2d67daf3e1ad4fe906f6c2f2c7a935b26ce1e09"
+  },
+  "pinned_spf_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+  "contract_version": "SPF-SAR-2.0",
+  "schema_meta_validation": {
+    "status": "PASS",
+    "schema_path": "Data/SPFContract/v2/Integration/SAR/spf-sar-contract.v2.schema.json",
+    "schema_sha256": "3de6de13580f74fac2fe01988f0939669bb377032f975aa0e69560fe22e19563",
+    "declared_draft": "https://json-schema.org/draft/2020-12/schema",
+    "resolved_validator": "Draft202012Validator",
+    "errors": []
+  },
+  "dependency_audit": {
+    "status": "PASS",
+    "dependencies": [
+      {
+        "name": "jsonschema",
+        "installed_version": "4.26.0",
+        "expected_version": "4.26.0",
+        "license_metadata": "MIT",
+        "expected_license": "MIT",
+        "match": true
+      },
+      {
+        "name": "attrs",
+        "installed_version": "26.1.0",
+        "expected_version": "26.1.0",
+        "license_metadata": "MIT",
+        "expected_license": "MIT",
+        "match": true
+      },
+      {
+        "name": "jsonschema-specifications",
+        "installed_version": "2025.9.1",
+        "expected_version": "2025.9.1",
+        "license_metadata": "MIT",
+        "expected_license": "MIT",
+        "match": true
+      },
+      {
+        "name": "referencing",
+        "installed_version": "0.37.0",
+        "expected_version": "0.37.0",
+        "license_metadata": "MIT",
+        "expected_license": "MIT",
+        "match": true
+      },
+      {
+        "name": "rpds-py",
+        "installed_version": "2026.6.3",
+        "expected_version": "2026.6.3",
+        "license_metadata": "MIT",
+        "expected_license": "MIT",
+        "match": true
+      }
+    ],
+    "requirements_path": "Data/SPFContract/v2/Integration/SAR/requirements-contract.txt",
+    "requirements_sha256": "95c544b3be68df5072dff1ef6ff639d3eb883ff32399bc7c97761f72b9ab71cd",
+    "requirements_match": true,
+    "validator": "jsonschema==4.26.0 Draft202012Validator+FormatChecker",
+    "all_open_source_mit": true
+  },
+  "provenance": {
+    "status": "PASS",
+    "checks": {
+      "pinned_commit_matches_gate": true,
+      "schema_sha_matches_manifest": true,
+      "schema_sha_matches_migration_packet": true,
+      "manifest_entry_count_34": true,
+      "no_hash_mismatch": true,
+      "source_isolation_declared": true
+    },
+    "pinned_spf_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+    "pinned_spf_commit_short": "68edae4",
+    "provenance_manifest_path": "Data/SPFContract/PROVENANCE-MANIFEST.json",
+    "provenance_manifest_sha256": "06e0252acc751cea49b26d490f20aa26bb88dae83e5955e2506758b5ade334ac",
+    "entries_checked": 34,
+    "hash_mismatches": [],
+    "schema_sha256": "3de6de13580f74fac2fe01988f0939669bb377032f975aa0e69560fe22e19563",
+    "cross_repo": {
+      "checked": false,
+      "status": "NOT_RUN"
+    }
+  },
+  "fixture_validation": {
+    "status": "PASS",
+    "fixture_count": 26,
+    "declared_count": 26,
+    "positive_count": 10,
+    "negative_count": 16,
+    "all_matched": true,
+    "fixtures": [
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/contract_declaration.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/contract_declaration.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Contract declaration v2.0: negotiation, hard caps, soft targets, protected support and lifecycle policies.",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/offer_optional_preload.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/offer_optional_preload.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Valid optional preload offer with locality, costs (estimate/theoretical/not-measured), temporary peak, protected support and soft target.",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/offer_mandatory_support.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/offer_mandatory_support.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Valid mandatory support offer: protected required support, zero transitional peak.",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/offer_unknown_cost.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/offer_unknown_cost.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Valid offer with explicit UNKNOWN/NOT_MEASURED/NOT_APPLICABLE cost components; values null, not zero.",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/decision_accepted_reserved.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/decision_accepted_reserved.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Valid SPF decision accepting reservation; physical caps and protected support not modified/released; no automatic actuator.",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/ack_applied_pending_reconcile.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/ack_applied_pending_reconcile.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Valid ACK applied pending reconciliation; credits_resource=false (ACK is not reconciliation).",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/reconcile_measured_once.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/reconcile_measured_once.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Valid authoritative SPF reconciliation with measured release/new/savings and separate theoretical cost; double credit forbidden.",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/cancel_optional.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/cancel_optional.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Valid optional cancellation request releasing reservation; mandatory support never cancellable.",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/expire_optional.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/expire_optional.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Valid optional expiry releasing reservation.",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/positive/capacity_shrink_overcommitted.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/positive/capacity_shrink_overcommitted.json",
+        "expected_valid": true,
+        "actual_valid": true,
+        "expected_error_path_contains": "",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Valid unexpected capacity shrink notice: explicit overcommitted behavior, no forced deallocation/new allocations.",
+        "errors": []
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_missing_units.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/offer_missing_units.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "resource_vector/estimated/0",
+        "expected_keyword_contains": "required",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Missing unit in resource vector cost component must fail schema.",
+        "errors": [
+          {
+            "path": "resource_vector/estimated/0",
+            "keyword": "required",
+            "message": "'unit' is a required property"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_unknown_cost_with_number.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/offer_unknown_cost_with_number.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "value",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "UNKNOWN cost with numeric value must fail (absence of measurement is null, not 0).",
+        "errors": [
+          {
+            "path": "resource_vector/estimated/1/value",
+            "keyword": "type",
+            "message": "0.0 is not of type 'null'"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_wrong_cost_status_enum.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/offer_wrong_cost_status_enum.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "status",
+        "expected_keyword_contains": "enum",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Legacy NOT_MEASURED_UE is outside v2 cost status enum (maps to NOT_MEASURED + environment UE_RUNTIME).",
+        "errors": [
+          {
+            "path": "resource_vector/measured/0/status",
+            "keyword": "enum",
+            "message": "'NOT_MEASURED_UE' is not one of ['SYNTHETIC_ESTIMATE', 'MEASURED_STANDALONE', 'MEASURED_UE', 'NOT_MEASURED', 'NOT_APPLICABLE', 'UNKNOWN']"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_unsupported_version.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/offer_unsupported_version.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "contract_version",
+        "expected_keyword_contains": "const",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Unsupported contract version must be rejected explicitly.",
+        "errors": [
+          {
+            "path": "contract_version",
+            "keyword": "const",
+            "message": "'SPF-SAR-2.0' was expected"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_locality_mismatch.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/offer_locality_mismatch.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "region_id",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "REGION locality without region_id violates locality structure.",
+        "errors": [
+          {
+            "path": "locality/region_id",
+            "keyword": "type",
+            "message": "None is not of type 'string'"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_missing_solver_revision.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/offer_missing_solver_revision.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "validity_epoch",
+        "expected_keyword_contains": "required",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Validity epoch must carry model/solver/representation/capability revisions.",
+        "errors": [
+          {
+            "path": "validity_epoch",
+            "keyword": "required",
+            "message": "'solver_revision' is a required property"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_missing_protected_support.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/offer_missing_protected_support.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "protected_support",
+        "expected_keyword_contains": "minItems",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Protected support declaration is required and non-empty.",
+        "errors": [
+          {
+            "path": "protected_support",
+            "keyword": "minItems",
+            "message": "[] should be non-empty"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_soft_target_as_hard_limit.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/offer_soft_target_as_hard_limit.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "is_hard_limit",
+        "expected_keyword_contains": "const",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Soft target cannot be marked as hard limit.",
+        "errors": [
+          {
+            "path": "soft_targets/0/is_hard_limit",
+            "keyword": "const",
+            "message": "False was expected"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_negative_cost_value.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/offer_negative_cost_value.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "value",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Negative cost value must fail.",
+        "errors": [
+          {
+            "path": "resource_vector/estimated/0/value",
+            "keyword": "anyOf",
+            "message": "-1.0 is not valid under any of the given schemas"
+          },
+          {
+            "path": "resource_vector/estimated/0/value",
+            "keyword": "minimum",
+            "message": "-1.0 is less than the minimum of 0"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/decision_releases_protected_support.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/decision_releases_protected_support.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "protected_support_released",
+        "expected_keyword_contains": "const",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Decision cannot release protected support.",
+        "errors": [
+          {
+            "path": "protected_support_released",
+            "keyword": "const",
+            "message": "False was expected"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/decision_automatic_actuator_true.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/decision_automatic_actuator_true.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "automatic_actuator",
+        "expected_keyword_contains": "const",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Decision cannot grant automatic actuator.",
+        "errors": [
+          {
+            "path": "automatic_actuator",
+            "keyword": "const",
+            "message": "False was expected"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/ack_credits_resource.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/ack_credits_resource.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "credits_resource",
+        "expected_keyword_contains": "const",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "ACK cannot credit resource; reconciliation is separate.",
+        "errors": [
+          {
+            "path": "credits_resource",
+            "keyword": "const",
+            "message": "False was expected"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/reconcile_double_credit_allowed.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/reconcile_double_credit_allowed.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "double_credit_allowed",
+        "expected_keyword_contains": "const",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Reconcile cannot allow double credit.",
+        "errors": [
+          {
+            "path": "double_credit_allowed",
+            "keyword": "const",
+            "message": "False was expected"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/reconcile_unmeasured_release.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/reconcile_unmeasured_release.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "measured_release",
+        "expected_keyword_contains": "",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Reconcile measured release must be measured, not NOT_MEASURED.",
+        "errors": [
+          {
+            "path": "measured_release/0/status",
+            "keyword": "enum",
+            "message": "'NOT_MEASURED' is not one of ['MEASURED_STANDALONE', 'MEASURED_UE']"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/capacity_shrink_forced_deallocation.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/capacity_shrink_forced_deallocation.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "forced_deallocation_allowed",
+        "expected_keyword_contains": "const",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Unexpected shrink cannot allow forced deallocation.",
+        "errors": [
+          {
+            "path": "forced_deallocation_allowed",
+            "keyword": "const",
+            "message": "False was expected"
+          }
+        ]
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/capacity_shrink_new_allocations_allowed.json",
+        "vendored_path": "Data/SPFContract/v2/Integration/SAR/v2/fixtures/negative/capacity_shrink_new_allocations_allowed.json",
+        "expected_valid": false,
+        "actual_valid": false,
+        "expected_error_path_contains": "new_allocations_allowed_when_overcommitted",
+        "expected_keyword_contains": "const",
+        "diagnostic_match": true,
+        "matched": true,
+        "purpose": "Overcommitted state forbids new allocations.",
+        "errors": [
+          {
+            "path": "new_allocations_allowed_when_overcommitted",
+            "keyword": "const",
+            "message": "False was expected"
+          }
+        ]
+      }
+    ],
+    "schema_path": "Data/SPFContract/v2/Integration/SAR/spf-sar-contract.v2.schema.json",
+    "schema_sha256": "3de6de13580f74fac2fe01988f0939669bb377032f975aa0e69560fe22e19563",
+    "manifest_sha256": "a15326b535cde4a840892bdb2064be99d7b17846845c490b203b05c3085836d2",
+    "validator": "jsonschema.Draft202012Validator+FormatChecker (jsonschema==4.26.0, MIT)"
+  },
+  "legacy_defect_reproduction": {
+    "status": "REPRODUCED",
+    "legacy_schema_path": "Data/SPFContract/legacy-v1/spf-sar-interface.schema.json",
+    "legacy_fixture_path": "Data/SPFContract/legacy-v1/spf-sar-interface.fixture.json",
+    "legacy_schema_sha256": "96e1148db033f2a3f96be3cff1b0f9236e251896dcdbb7a943320a9cec864b88",
+    "legacy_fixture_sha256": "7529b96f6d56f33cfe315bfa950b27fcf0740038c712e0562b6a3f85e3c2d831",
+    "error_count": 2,
+    "errors": [
+      {
+        "path": "physical_operations/1/measured_cost/status",
+        "keyword": "enum",
+        "message": "'NOT_MEASURED_UE' is not one of ['SYNTHETIC_ESTIMATE', 'MEASURED_STANDALONE', 'MEASURED_UE', 'NOT_MEASURED', 'NOT_APPLICABLE']"
+      },
+      {
+        "path": "safe_adaptation_options/0/measured_cost/status",
+        "keyword": "enum",
+        "message": "'NOT_MEASURED_UE' is not one of ['SYNTHETIC_ESTIMATE', 'MEASURED_STANDALONE', 'MEASURED_UE', 'NOT_MEASURED', 'NOT_APPLICABLE']"
+      }
+    ],
+    "mapping": {
+      "legacy_v1_status": "NOT_MEASURED_UE",
+      "v2_status": "NOT_MEASURED",
+      "v2_environment": "UE_RUNTIME",
+      "v2_value": null,
+      "v2_confidence": null,
+      "v2_sample_age_s": null,
+      "semantics": "Absence of measurement is NOT zero and NOT measured savings."
+    },
+    "legacy_files_untouched": true
+  },
+  "behavioral_state_machine": {
+    "status": "PASS",
+    "scenario_count": 14,
+    "declared_count": 14,
+    "passed": 14,
+    "failed": 0,
+    "required_check_coverage_ok": true,
+    "scenarios": [
+      {
+        "id": "valid_offer_lifecycle_and_measured_credit",
+        "checks": {
+          "offer_registered_requested": true,
+          "reserve_ok": true,
+          "mark_pending_ok": true,
+          "pending_acks_no_resource_credit": true,
+          "reconcile_credits_measured_only": true,
+          "theoretical_cost_not_credited": true,
+          "peak_within_budget": true,
+          "no_physical_caps_or_protected_support_mutation": true,
+          "no_automatic_actuator": true
+        },
+        "passed": true,
+        "failed_checks": [],
+        "ledger_after_reconcile": {
+          "budget_mb": 6144,
+          "cap_mb": 6144,
+          "committed_steady_mb": 4800,
+          "credit_event_count": 1,
+          "mandatory_admitted": true,
+          "mandatory_cap": 40,
+          "mandatory_required": 20,
+          "measured_credits_mb": 200,
+          "overcommit_reason": "",
+          "overcommitted": false,
+          "peak_committed_observed_mb": 5800,
+          "transitional_reserved_mb": 0,
+          "unsatisfied_required": []
+        }
+      },
+      {
+        "id": "duplicate_ids_idempotent_no_double_credit",
+        "checks": {
+          "duplicate_offer_refused": true,
+          "duplicate_ack_ignored_no_credit": true,
+          "duplicate_reconcile_no_double_credit": true
+        },
+        "passed": true,
+        "failed_checks": [],
+        "measured_credits_mb": 200
+      },
+      {
+        "id": "stale_epoch_and_missing_revision_refused",
+        "checks": {
+          "stale_state_revision_offer_refused": true,
+          "missing_epoch_offer_refused": true,
+          "refusal_has_no_side_effect": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "id": "unsupported_version_rejected",
+        "checks": {
+          "v1_version_rejected": true,
+          "unknown_version_rejected": true,
+          "no_silent_downgrade": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "id": "locality_mismatch_rejected",
+        "checks": {
+          "wrong_region_refused": true,
+          "wrong_coordinate_system_version_refused": true,
+          "wrong_representation_refused": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "id": "protected_support_release_denied",
+        "checks": {
+          "protected_support_release_denied": true,
+          "mandatory_support_not_cancelled": true,
+          "policy_preserved": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "id": "mandatory_over_cap_explicit_refusal",
+        "checks": {
+          "overcap_admission_refused": true,
+          "all_required_unsatisfied": true,
+          "zero_optional_admitted": true,
+          "no_silent_release_or_caps_change": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "id": "optional_aging_mandatory_first",
+        "checks": {
+          "mandatory_first": true,
+          "optional_aged_oldest_first": true,
+          "mandatory_not_rotated": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "id": "peak_overflow_and_mandatory_conflict",
+        "checks": {
+          "optional_peak_overflow_refused": true,
+          "mandatory_conflict_unresolved": true,
+          "old_support_retained": true,
+          "peak_within_budget": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "id": "owner_conflict_cancel_and_release",
+        "checks": {
+          "owner_conflict_cancel_refused": true,
+          "correct_owner_cancel_released": true,
+          "mandatory_cancel_refused": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "id": "late_ack_after_cancel_and_expiry_rejected",
+        "checks": {
+          "expiry_released_reservation": true,
+          "late_ack_after_cancel_rejected": true,
+          "late_ack_after_expire_rejected": true,
+          "no_credit_on_late_ack": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "id": "failed_transition_no_credit",
+        "checks": {
+          "failed_transition_refused": true,
+          "reservation_released": true,
+          "no_resource_credit": true
+        },
+        "passed": true,
+        "failed_checks": [],
+        "ledger": {
+          "budget_mb": 6144,
+          "cap_mb": 6144,
+          "committed_steady_mb": 5000,
+          "credit_event_count": 0,
+          "mandatory_admitted": true,
+          "mandatory_cap": 40,
+          "mandatory_required": 20,
+          "measured_credits_mb": 0,
+          "overcommit_reason": "",
+          "overcommitted": false,
+          "peak_committed_observed_mb": 5800,
+          "transitional_reserved_mb": 0,
+          "unsatisfied_required": []
+        }
+      },
+      {
+        "id": "capacity_shrink_overcommitted_no_new_allocations",
+        "checks": {
+          "shrink_unresolved_explicit": true,
+          "overcommitted_flag": true,
+          "no_forced_deallocation": true,
+          "new_allocations_refused_while_overcommitted": true
+        },
+        "passed": true,
+        "failed_checks": [],
+        "ledger": {
+          "budget_mb": 5600,
+          "cap_mb": 5600,
+          "committed_steady_mb": 5800,
+          "credit_event_count": 0,
+          "mandatory_admitted": true,
+          "mandatory_cap": 40,
+          "mandatory_required": 20,
+          "measured_credits_mb": 0,
+          "overcommit_reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+          "overcommitted": true,
+          "peak_committed_observed_mb": 5800,
+          "transitional_reserved_mb": 0,
+          "unsatisfied_required": []
+        }
+      },
+      {
+        "id": "stale_ack_and_reconcile_state_guards",
+        "checks": {
+          "stale_ack_rejected": true,
+          "reconcile_before_ack_refused": true,
+          "reconcile_requires_ack_applied": true
+        },
+        "passed": true,
+        "failed_checks": []
+      }
+    ],
+    "execution_boundary": "Core/bin/sar-core spf-v2-session -> Core/src/SpfContractV2.cpp ledger",
+    "oracle_note": "Scenario inputs/expected checks mirror SPF canonical behavioral declarations; SPF Python state machine is NOT invoked."
+  },
+  "additional_regressions": {
+    "status": "PASS",
+    "case_count": 6,
+    "passed": 6,
+    "cases": [
+      {
+        "name": "simultaneous_pending_offers_limited_peak",
+        "checks": {
+          "second_peak_refused": true,
+          "first_reservation_preserved": true,
+          "offers_state_consistent": true,
+          "peak_within_budget": true
+        },
+        "passed": true,
+        "failed_checks": [],
+        "ledger": {
+          "budget_mb": 6144,
+          "cap_mb": 6144,
+          "committed_steady_mb": 5000,
+          "credit_event_count": 0,
+          "mandatory_admitted": true,
+          "mandatory_cap": 40,
+          "mandatory_required": 20,
+          "measured_credits_mb": 0,
+          "overcommit_reason": "",
+          "overcommitted": false,
+          "peak_committed_observed_mb": 5800,
+          "transitional_reserved_mb": 800,
+          "unsatisfied_required": []
+        },
+        "offers": {
+          "offer_A": "RESERVED",
+          "offer_B": "REFUSED"
+        }
+      },
+      {
+        "name": "duplicate_ids_changed_payload_no_mutation",
+        "checks": {
+          "duplicate_offer_same_id_changed_payload_refused": true,
+          "stored_offer_owner_and_peak_unchanged": true,
+          "duplicate_ack_same_id_changed_payload_ignored": true,
+          "duplicate_reconcile_same_id_changed_payload_no_double_credit": true
+        },
+        "passed": true,
+        "failed_checks": [],
+        "ledger_after": {
+          "budget_mb": 6144,
+          "cap_mb": 6144,
+          "committed_steady_mb": 4800,
+          "credit_event_count": 1,
+          "mandatory_admitted": true,
+          "mandatory_cap": 40,
+          "mandatory_required": 20,
+          "measured_credits_mb": 200,
+          "overcommit_reason": "",
+          "overcommitted": false,
+          "peak_committed_observed_mb": 5800,
+          "transitional_reserved_mb": 0,
+          "unsatisfied_required": []
+        }
+      },
+      {
+        "name": "incompatible_units_no_implicit_conversion",
+        "checks": {
+          "gb_peak_refused_explicitly": true,
+          "no_offer_registered": true,
+          "no_reservation_or_credit": true
+        },
+        "passed": true,
+        "failed_checks": []
+      },
+      {
+        "name": "estimated_savings_never_credited_as_measured",
+        "checks": {
+          "reconcile_refused_unmeasured_savings": true,
+          "no_credit": true,
+          "reservation_not_released_by_refused_reconcile": true
+        },
+        "passed": true,
+        "failed_checks": [],
+        "ledger": {
+          "budget_mb": 6144,
+          "cap_mb": 6144,
+          "committed_steady_mb": 5000,
+          "credit_event_count": 0,
+          "mandatory_admitted": true,
+          "mandatory_cap": 40,
+          "mandatory_required": 20,
+          "measured_credits_mb": 0,
+          "overcommit_reason": "",
+          "overcommitted": false,
+          "peak_committed_observed_mb": 5800,
+          "transitional_reserved_mb": 800,
+          "unsatisfied_required": []
+        }
+      },
+      {
+        "name": "sar_generated_decision_canonical_and_roundtrip",
+        "checks": {
+          "input_schema_valid": true,
+          "output_decision_schema_valid": true,
+          "owner_role_sar": true,
+          "decision_separate_lifecycle": true,
+          "no_actuator_or_caps_mutation": true,
+          "canonical_roundtrip_preserves_fields": true
+        },
+        "passed": true,
+        "failed_checks": [],
+        "generated_message_keys": [
+          "authority",
+          "automatic_actuator",
+          "contract_version",
+          "created_at_ms",
+          "decision_id",
+          "decision_outcome",
+          "lifecycle_state",
+          "locality",
+          "message_id",
+          "message_type",
+          "offer_id",
+          "owner",
+          "physical_caps_modified",
+          "protected_support_released",
+          "reason",
+          "reserved_peak",
+          "schema_version",
+          "transaction_id",
+          "unsatisfied_required",
+          "validity_epoch",
+          "version_negotiation"
+        ]
+      },
+      {
+        "name": "wire_boundary_rejects_schema_invalid_before_ledger",
+        "checks": {
+          "rejected_schema": true,
+          "no_ledger_side_effect": true
+        },
+        "passed": true,
+        "failed_checks": []
+      }
+    ]
+  },
+  "wire_boundary": {
+    "status": "PASS",
+    "messages": [
+      {
+        "op": "submit_offer",
+        "message_type": "OFFER",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": true,
+        "output_passed": true,
+        "result_status": "ACCEPTED"
+      },
+      {
+        "op": "reserve_offer",
+        "message_type": "DECISION/RESERVED",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": true,
+        "output_passed": true,
+        "result_status": "ACCEPTED"
+      },
+      {
+        "op": "mark_pending",
+        "message_type": "DECISION/PENDING",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": true,
+        "output_passed": true,
+        "result_status": "ACCEPTED"
+      },
+      {
+        "op": "submit_ack",
+        "message_type": "ACK",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": false,
+        "output_passed": true,
+        "result_status": "ACCEPTED"
+      },
+      {
+        "op": "reconcile",
+        "message_type": "RECONCILE",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": false,
+        "output_passed": true,
+        "result_status": "ACCEPTED"
+      },
+      {
+        "op": "cancel_offer",
+        "message_type": "CANCEL",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": false,
+        "output_passed": true,
+        "result_status": "ACCEPTED"
+      },
+      {
+        "op": "expire_offer",
+        "message_type": "EXPIRE",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": false,
+        "output_passed": true,
+        "result_status": "ACCEPTED"
+      },
+      {
+        "op": "apply_capacity_shrink",
+        "message_type": "CAPACITY_SHRINK",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": false,
+        "output_passed": true,
+        "result_status": "UNRESOLVED"
+      },
+      {
+        "op": "submit_offer",
+        "message_type": "OFFER/mandatory_support",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": true,
+        "output_passed": true,
+        "result_status": "ACCEPTED"
+      },
+      {
+        "op": "decode_contract_declaration",
+        "message_type": "CONTRACT_DECLARATION",
+        "ok": true,
+        "schema_valid": true,
+        "output_checked": false,
+        "output_passed": true,
+        "result_status": "DECODED"
+      }
+    ],
+    "generated_sar_capacity_shrink_notice": {
+      "status": "PASS",
+      "message_type": "CAPACITY_SHRINK",
+      "owner_role": "SAR",
+      "schema_valid": true,
+      "canonical_roundtrip_preserves_fields": true,
+      "forced_deallocation_allowed": false,
+      "new_allocations_allowed_when_overcommitted": false
+    },
+    "negative_fixtures_rejected": [
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_missing_units.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_unknown_cost_with_number.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_wrong_cost_status_enum.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_unsupported_version.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_locality_mismatch.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_missing_solver_revision.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_missing_protected_support.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_soft_target_as_hard_limit.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/offer_negative_cost_value.json",
+        "rejected_schema": true,
+        "error_count": 2
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/decision_releases_protected_support.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/decision_automatic_actuator_true.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/ack_credits_resource.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/reconcile_double_credit_allowed.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/reconcile_unmeasured_release.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/capacity_shrink_forced_deallocation.json",
+        "rejected_schema": true,
+        "error_count": 1
+      },
+      {
+        "path": "Integration/SAR/v2/fixtures/negative/capacity_shrink_new_allocations_allowed.json",
+        "rejected_schema": true,
+        "error_count": 1
+      }
+    ]
+  },
+  "generated_sar_capacity_shrink_notice": {
+    "status": "PASS",
+    "message_type": "CAPACITY_SHRINK",
+    "owner_role": "SAR",
+    "schema_valid": true,
+    "canonical_roundtrip_preserves_fields": true,
+    "forced_deallocation_allowed": false,
+    "new_allocations_allowed_when_overcommitted": false
+  },
+  "migration_packet": {
+    "pass": true,
+    "checks": {
+      "packet_status_partial": true,
+      "sar_schema_match_false": true,
+      "runtime_integration_false": true,
+      "actuator_grant_none": true,
+      "automatic_actuator_false": true,
+      "schema_sha_matches": true,
+      "manifest_sha_matches": true,
+      "behavioral_sha_matches": true,
+      "legacy_schema_sha_matches": true,
+      "legacy_fixture_sha_matches": true,
+      "incompatibility_count_12": true,
+      "migration_action_count_8": true
+    },
+    "status": "PARTIAL",
+    "incompatibility_ids": [
+      "INC-001",
+      "INC-002",
+      "INC-003",
+      "INC-004",
+      "INC-005",
+      "INC-006",
+      "INC-007",
+      "INC-008",
+      "INC-009",
+      "INC-010",
+      "INC-011",
+      "INC-012"
+    ],
+    "migration_packet_sha256": "cf8be2b615b2407721c0b307b6d6158e827cdb35077f6aa37dde9fbf6008c97f"
+  },
+  "migration_coverage": {
+    "incompatibilities": [
+      {
+        "id": "INC-001",
+        "severity": "HIGH",
+        "area": "version_negotiation",
+        "component": "Core/python/sar/spf_contract_v2.py::negotiate_version, BridgeSession.wire_apply; Core/src/SpfContractV2.cpp::NegotiateVersion",
+        "resolution": "Explicit SPF-SAR-2.0/schema 2.0 negotiation with REJECT_EXPLICIT/V1 migration reason; no silent downgrade; legacy mock version not accepted on v2 boundary.",
+        "tests": [
+          "behavioral:unsupported_version_rejected",
+          "Tests/test_spf_contract_v2.py::test_unsupported_version_explicit_reject_no_silent_downgrade"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#behavioral_state_machine.scenarios[4], #wire_boundary.messages"
+      },
+      {
+        "id": "INC-002",
+        "severity": "HIGH",
+        "area": "locality",
+        "component": "Core/src/SpfContractV2.cpp::CheckLocality; canonical fixture decode in spf_contract_v2.py",
+        "resolution": "Structured locality world/region/scope/coordinate_system+version/representation_ids/count decoded and checked; mismatch refused explicitly before any budget mutation.",
+        "tests": [
+          "behavioral:locality_mismatch_rejected",
+          "fixture:offer_locality_mismatch.json",
+          "Tests/test_spf_contract_v2.py::test_all_26_fixtures_expected_outcomes_and_diagnostics"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#fixture_validation.fixtures, #behavioral_state_machine.scenarios[5]"
+      },
+      {
+        "id": "INC-003",
+        "severity": "HIGH",
+        "area": "cost_vector_units_status",
+        "component": "Core/src/SpfContractV2.cpp::MemorySum, IsMeasuredVector; spf_contract_v2.py canonical decode/encode",
+        "resolution": "Canonical per-component costVector with kind/unit/status/value/confidence/sample_age_s/environment validated by real jsonschema; SAR ledger requires MEMORY/MB and rejects non-MB unit without implicit conversion.",
+        "tests": [
+          "behavioral:valid_offer_lifecycle_and_measured_credit",
+          "additional:incompatible_units_no_implicit_conversion",
+          "fixture:negative/offer_missing_units.json, offer_wrong_cost_status_enum.json"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#additional_regressions.cases, #fixture_validation.fixtures"
+      },
+      {
+        "id": "INC-004",
+        "severity": "HIGH",
+        "area": "measured_vs_theoretical",
+        "component": "Core/src/SpfContractV2.cpp::Reconcile; generated canonical DECISION serialization",
+        "resolution": "Theoretical cost recorded separately and never credited; only measured_release/measured_new/measured_savings with MEASURED_* status credit once; non-measured/estimated savings refused with no credit/reservation release.",
+        "tests": [
+          "behavioral:valid_offer_lifecycle_and_measured_credit",
+          "behavioral:failed_transition_no_credit",
+          "additional:estimated_savings_never_credited_as_measured"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#behavioral_state_machine.scenarios[1,12], #additional_regressions.cases"
+      },
+      {
+        "id": "INC-005",
+        "severity": "HIGH",
+        "area": "validity_epoch",
+        "component": "Core/src/SpfContractV2.cpp::CheckEpoch",
+        "resolution": "Full validity_epoch revision set (epoch/generation/state_revision/material/model/solver/representation/capability) checked on offers, ACKs and reconciles; missing/stale refused with no side effects and explicit stale ACK flags.",
+        "tests": [
+          "behavioral:stale_epoch_and_missing_revision_refused",
+          "behavioral:stale_ack_and_reconcile_state_guards",
+          "fixture:negative/offer_missing_solver_revision.json"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#behavioral_state_machine.scenarios[3,14]"
+      },
+      {
+        "id": "INC-006",
+        "severity": "MEDIUM",
+        "area": "predicates_preconditions",
+        "component": "spf_contract_v2.py canonical decode/encode; SpfContractV2::ProtectedPolicyOk; schema validation",
+        "resolution": "Structured physical_predicates, protected_state, protected_support, transition_preconditions, atomic_transition_required and requires_reserve_before_allocate are preserved on the v2 boundary and enforced by schema/protected policy; SAR never invents or executes physical predicates.",
+        "tests": [
+          "fixture:positive/offer_optional_preload.json, offer_mandatory_support.json",
+          "fixture:negative/offer_missing_protected_support.json",
+          "Tests/test_spf_contract_v2.py::test_real_wire_boundary_messages_decoded_and_generated_decisions_valid"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#fixture_validation.fixtures, #wire_boundary.messages"
+      },
+      {
+        "id": "INC-007",
+        "severity": "MEDIUM",
+        "area": "lifecycle_decision_enums",
+        "component": "Core/src/SpfContractV2.cpp::MakeDecision; canonical enum mapping",
+        "resolution": "Separate decision_outcome (ACCEPTED/REFUSED/PENDING/UNRESOLVED) and lifecycle_state (full canonical enum); SAR-generated DECISION validated against canonical schema and round-tripped.",
+        "tests": [
+          "additional:sar_generated_decision_canonical_and_roundtrip",
+          "behavioral:valid_offer_lifecycle_and_measured_credit",
+          "fixture:positive/decision_accepted_reserved.json"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#additional_regressions.cases, #wire_boundary.messages"
+      },
+      {
+        "id": "INC-008",
+        "severity": "HIGH",
+        "area": "typed_messages_ack_reconcile_cancel_expire",
+        "component": "Core/src/SpfContractV2.cpp::SubmitAck/Reconcile/CancelOffer/ExpireOffer; BridgeSession wire boundary",
+        "resolution": "Typed canonical ACK/RECONCILE/CANCEL/EXPIRE/contract messages accepted only after schema validation and behaviorally verified for ACK != credit, idempotency, stale/late rejection, owner conflict, mandatory protection.",
+        "tests": [
+          "behavioral:duplicate_ids_idempotent_no_double_credit",
+          "behavioral:owner_conflict_cancel_and_release",
+          "behavioral:late_ack_after_cancel_and_expiry_rejected",
+          "wire_boundary:submit_ack/reconcile/cancel_offer/expire_offer"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#wire_boundary.messages, #behavioral_state_machine.scenarios"
+      },
+      {
+        "id": "INC-009",
+        "severity": "MEDIUM",
+        "area": "protected_support_shape",
+        "component": "Core/src/SpfContractV2.cpp::AdmissionPlan, SimulateAdmissionTicks, ProtectedPolicyOk, CancelOffer",
+        "resolution": "Canonical protected_support_policy/protected_support fields accepted; mandatory support admitted first, never rotated/cancelled/released; over-cap admission REFUSED with all required unsatisfied and zero optional; optional aging only feasible remainder.",
+        "tests": [
+          "behavioral:protected_support_release_denied",
+          "behavioral:mandatory_over_cap_explicit_refusal",
+          "behavioral:optional_aging_mandatory_first",
+          "behavioral:peak_overflow_and_mandatory_conflict"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#behavioral_state_machine.scenarios[6,7,8,10]"
+      },
+      {
+        "id": "INC-010",
+        "severity": "MEDIUM",
+        "area": "overcommitted_capacity_shrink_typed_notice",
+        "component": "Core/src/SpfContractV2.cpp::ApplyCapacityShrink",
+        "resolution": "Typed canonical CAPACITY_SHRINK notice decoded/validated and applied: explicit overcommitted UNRESOLVED, committed usage preserved, forced deallocation forbidden, new allocations refused while overcommitted.",
+        "tests": [
+          "behavioral:capacity_shrink_overcommitted_no_new_allocations",
+          "fixture:positive/capacity_shrink_overcommitted.json",
+          "wire_boundary:apply_capacity_shrink"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#behavioral_state_machine.scenarios[13], #wire_boundary.messages"
+      },
+      {
+        "id": "INC-011",
+        "severity": "HIGH",
+        "area": "legacy_v1_fixture_defect",
+        "component": "Data/SPFContract/legacy-v1 immutable snapshot; spf_contract_v2.py semantic mapping",
+        "resolution": "Legacy v1.0 schema/fixture left immutable and defect reproduced (2 NOT_MEASURED_UE enum errors); v2 consumes canonical schema/fixtures and maps NOT_MEASURED_UE -> NOT_MEASURED + environment=UE_RUNTIME + null value/confidence/sample_age; absence is not zero/savings.",
+        "tests": [
+          "Tests/test_spf_contract_v2.py::test_legacy_v1_fixture_defect_reproduced_not_mutated",
+          "Tests/test_spf_contract_v2.py::test_all_26_fixtures_expected_outcomes_and_diagnostics"
+        ],
+        "status": "RESOLVED_BY_V2_AUTHORITY",
+        "evidence": "Evidence/spf-adapter-v2.json#legacy_defect_reproduction"
+      },
+      {
+        "id": "INC-012",
+        "severity": "HIGH",
+        "area": "schema_match_not_claimed",
+        "component": "gate flags / status",
+        "resolution": "SAR local flag SAR_V2_SCHEMA_VALIDATED=true only; global SAR_SCHEMA_MATCH=false not claimed by SAR; independent cross-repo audit handoff prepared; SPF migration packet not modified by SAR.",
+        "tests": [
+          "Tests/test_spf_contract_v2.py::test_full_gate_status_and_scope_flags"
+        ],
+        "status": "RESOLVED_AS_SCOPE_RULE",
+        "evidence": "Evidence/spf-adapter-v2.json#local_flags, #handoff"
+      }
+    ],
+    "migration_actions": [
+      {
+        "action_index": 1,
+        "action": "Acknowledge canonical schema and explicit version negotiation; reject unsupported versions explicitly.",
+        "component": "spf_contract_v2.py::negotiate_version; SpfContractV2.cpp::NegotiateVersion",
+        "tests": [
+          "behavioral:unsupported_version_rejected",
+          "test_unsupported_version_explicit_reject_no_silent_downgrade"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#behavioral_state_machine.scenarios[4]"
+      },
+      {
+        "action_index": 2,
+        "action": "Add serialized authority/owner/stable IDs and structured locality/representation fields.",
+        "component": "canonical v2 fixtures decode/encode; generated DECISION authority/owner/decision_id/transaction_id/offer_id; CheckLocality",
+        "tests": [
+          "wire_boundary:messages",
+          "additional:sar_generated_decision_canonical_and_roundtrip",
+          "behavioral:locality_mismatch_rejected"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#wire_boundary.messages, #additional_regressions.cases"
+      },
+      {
+        "action_index": 3,
+        "action": "Replace/adapt SpfCostVector into per-component costVector with kind/unit/status/value/confidence/sample_age/environment and explicit phases.",
+        "component": "canonical schema validation; SpfContractV2.cpp::MemorySum strict MEMORY/MB; fixture corpus",
+        "tests": [
+          "test_all_26_fixtures_expected_outcomes_and_diagnostics",
+          "additional:incompatible_units_no_implicit_conversion"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#fixture_validation.fixtures"
+      },
+      {
+        "action_index": 4,
+        "action": "Split theoretical cost from measured savings; credit only authoritative measured reconciliation once; ACK never credits.",
+        "component": "SpfContractV2.cpp::Reconcile, SubmitAck",
+        "tests": [
+          "behavioral:valid_offer_lifecycle_and_measured_credit",
+          "behavioral:duplicate_ids_idempotent_no_double_credit",
+          "behavioral:failed_transition_no_credit",
+          "additional:estimated_savings_never_credited_as_measured"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#behavioral_state_machine.scenarios[1,2,12]"
+      },
+      {
+        "action_index": 5,
+        "action": "Add typed ACK/RECONCILE/CANCEL/EXPIRE/CAPACITY_SHRINK messages preserving duplicate/owner/late-ACK semantics.",
+        "component": "BridgeSession.wire_apply; SpfContractV2.cpp typed operations",
+        "tests": [
+          "wire_boundary:messages",
+          "behavioral:owner_conflict_cancel_and_release",
+          "behavioral:late_ack_after_cancel_and_expiry_rejected",
+          "behavioral:capacity_shrink_overcommitted_no_new_allocations"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#wire_boundary.messages"
+      },
+      {
+        "action_index": 6,
+        "action": "Add full validity_epoch revision fields and explicit stale/missing rejection codes.",
+        "component": "SpfContractV2.cpp::CheckEpoch",
+        "tests": [
+          "behavioral:stale_epoch_and_missing_revision_refused",
+          "behavioral:stale_ack_and_reconcile_state_guards"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#behavioral_state_machine.scenarios[3,14]"
+      },
+      {
+        "action_index": 7,
+        "action": "Add protected_support policy/counters/unsatisfied list if full schema match is sought; preserve mandatory invariant.",
+        "component": "SpfContractV2.cpp::AdmissionPlan/SimulateAdmissionTicks/ProtectedPolicyOk/CancelOffer",
+        "tests": [
+          "behavioral:protected_support_release_denied",
+          "behavioral:mandatory_over_cap_explicit_refusal",
+          "behavioral:optional_aging_mandatory_first"
+        ],
+        "status": "RESOLVED",
+        "evidence": "Evidence/spf-adapter-v2.json#behavioral_state_machine.scenarios[6,7,8]"
+      },
+      {
+        "action_index": 8,
+        "action": "Run SAR-side schema validation and behavioral tests against SPF-SAR-2.0; no runtime bridge/actuator in this gate.",
+        "component": "Tools/run_spf_adapter_v2_gate.py; Tests/test_spf_contract_v2.py; real C++ adapter boundary",
+        "tests": [
+          "Tests/test_spf_contract_v2.py",
+          "Tools/run_spf_adapter_v2_gate.py"
+        ],
+        "status": "RESOLVED_LOCAL_ONLY_NO_RUNTIME_BRIDGE",
+        "evidence": "Evidence/spf-adapter-v2.json"
+      }
+    ],
+    "note": "Statuses reflect SAR-side contract adapter evidence; global SAR_SCHEMA_MATCH remains false pending independent audit. PARTIAL packet in SPF not edited."
+  },
+  "boundary_paths": {
+    "checked_real_sar_boundary_paths": [
+      {
+        "path": "Core/bin/sar-core spf-v2-session",
+        "role": "canonical JSON-lines wire adapter session -> compiled C++ SpfContractV2 transactional ledger"
+      },
+      {
+        "path": "Core/python/sar/spf_contract_v2.py::BridgeSession.wire_apply",
+        "role": "SAR wire input/output boundary: explicit version negotiation, real jsonschema Draft2020-12 validation, adapter dispatch, generated DECISION validation"
+      },
+      {
+        "path": "CLI/sar.py spf-v2-scenario | spf-v2-check",
+        "role": "user-facing CLI boundary for canonical v2 behavioral suite and contract gate summary"
+      },
+      {
+        "path": "Core/tests/test_sar.cpp::TestSpfContractV2Adapter",
+        "role": "compiled C++ tests directly exercise canonical fixture adapter/ledger"
+      },
+      {
+        "path": "Tests/test_spf_contract_v2.py",
+        "role": "SAR test suite: schema/provenance/fixtures/legacy/behavioral/wire boundary/additional regressions"
+      }
+    ],
+    "legacy_isolated_paths": [
+      {
+        "path": "Core/src/SpfContract.cpp / SpfContract.h / SpfScenario.cpp / scenario-spf",
+        "status": "LEGACY_MOCK_TEST_ONLY_PRESERVED_AS_HISTORICAL_REGRESSION",
+        "note": "Not used by canonical v2 boundary; no automatic fallback; documented as legacy in SPF-UE-INTERFACE.md and compat files."
+      }
+    ],
+    "authority_roles_verified": {
+      "SPF inputs": [
+        "CONTRACT_DECLARATION",
+        "OFFER",
+        "ACK",
+        "RECONCILE",
+        "CANCEL",
+        "EXPIRE"
+      ],
+      "SAR generated message": [
+        "DECISION (owner_role=SAR, owner_id=sar_budget_authority, authority_grant=NONE_IN_THIS_GATE, automatic_actuator=false, physical_caps_modified=false, protected_support_released=false)",
+        "CAPACITY_SHRINK budget-authority notice (owner_role=SAR; canonical schema validation + round-trip; forced_deallocation_allowed=false; new_allocations_allowed_when_overcommitted=false)"
+      ],
+      "SAR received notice": [
+        "CAPACITY_SHRINK canonical notice (validated and applied to budget ledger)"
+      ],
+      "physical_authority": "SPF (SAR never mutates physical caps/support or creates physical grants)",
+      "budget_authority": "SAR"
+    },
+    "not_existing_or_not_tested": [
+      "No UE runtime adapter/bridge in this gate (NOT_IMPLEMENTED_THIS_GATE); no UE run",
+      "No production physics/SPH/Chaos execution or real actuator",
+      "No real telemetry/RHI/frame timing measured",
+      "No transport/session durability beyond in-process contract-only JSON-lines boundary",
+      "Independent cross-repo audit is self-check handoff, not independent acceptance",
+      "SPF migration packet remains PARTIAL and unmodified"
+    ]
+  },
+  "ledger_checks": {
+    "reservation_ledger_verified": {
+      "reserve_before_allocate": true,
+      "temporary_peak_reserved": true,
+      "simultaneous_pending_offers_limited_peak_refused": true,
+      "peak_within_budget": true,
+      "peak_committed_observed_after_scenarios": 5800
+    },
+    "credit_ledger_verified": {
+      "pending_ack_credits_zero": true,
+      "ack_is_not_reconciliation": true,
+      "measured_reconcile_credits_once": true,
+      "theoretical_cost_credited_zero": true,
+      "duplicate_ack_no_credit": true,
+      "duplicate_reconcile_no_double_credit": true,
+      "late_ack_after_cancel_expire_no_credit": true,
+      "failed_transition_no_credit_and_reservation_released": true,
+      "estimated_savings_never_credited": true
+    },
+    "protected_support_verified": {
+      "protected_support_release_denied": true,
+      "mandatory_support_not_cancelled": true,
+      "mandatory_over_cap_refused_all_required_unsatisfied_zero_optional": true,
+      "optional_aging_mandatory_first": true,
+      "mandatory_never_rotated": true,
+      "old_support_retained_on_conflict": true
+    },
+    "overcommitted_verified": {
+      "capacity_shrink_sets_explicit_overcommitted": true,
+      "forced_deallocation_allowed_false": true,
+      "committed_usage_preserved": true,
+      "new_allocations_refused_while_overcommitted": true
+    },
+    "idempotency_verified": {
+      "duplicate_offer_refused": true,
+      "duplicate_ack_with_changed_payload_ignored_no_credit": true,
+      "duplicate_reconcile_with_changed_payload_ignored_no_double_credit": true,
+      "same_offer_id_different_owner_payload_refused_stored_unchanged": true
+    }
+  },
+  "actuator_absence_source_audit": {
+    "status": "PASS",
+    "checked_files": [
+      "Core/include/sar/SpfContractV2.h",
+      "Core/src/SpfContractV2.cpp"
+    ],
+    "forbidden_tokens_absent": {
+      "ActuatorRegistry": true,
+      "MockActuator": true,
+      "AdaptiveController": true,
+      "Dispatch(": true,
+      "CreatePhysics": true,
+      "SetCVar": true,
+      "Unreal": true
+    },
+    "actuator_grant": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "runtime_integration": false
+  },
+  "scope_isolation": {
+    "sar_repo_modified_this_gate": true,
+    "spf_repo_modified_by_sar": false,
+    "game_repo_modified_by_sar": false,
+    "spf_cross_repo_audit": {
+      "available": true,
+      "status": "PASS",
+      "pinned_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+      "pinned_short": "68edae4",
+      "resolved_commit": "68edae4ad49508b4877595a1544a983bade03a01",
+      "commit_resolves_uniquely": true,
+      "entries_checked": 34,
+      "mismatches": [],
+      "live_head_read_only": "433341086bc3736dafd903958c085bda9c60a774",
+      "working_tree_dirty_entries_observed_without_write": 53,
+      "note": "SAR read only pinned git objects via git show; parallel SPF working-tree changes are external and not used for vendoring."
+    },
+    "game_read_only_observation": {
+      "status": "OBSERVED_READ_ONLY",
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "working_tree_dirty_entries_count": 65,
+      "note": "Read-only git observation only; SAR wrote nothing to Game."
+    },
+    "no_ue_run": true,
+    "no_production_wiring": true,
+    "no_physics_solver_change": true,
+    "no_automatic_actuator": true
+  },
+  "cross_repo_audit_evidence": "Evidence/spf-adapter-v2-cross-repo.json",
+  "limitations": [
+    "SAR_SCHEMA_MATCH is NOT claimed (global flag stays false); SAR local SAR_V2_SCHEMA_VALIDATED=true only.",
+    "runtime_integration=false; no runtime bridge/transport/UE integration in this gate.",
+    "actuator_grant=NONE_IN_THIS_GATE; automatic_actuator=false; no physical provider/actuator call from adapter/tests.",
+    "No automatic physics effects, no hard cap/protected support mutation; SAR remains budget authority only.",
+    "SPF/Game repositories read-only and not modified by SAR; SPF pinned commit 68edae4 verified via git show; external SPF working-tree changes exist and were not used.",
+    "Legacy mock SpfContract/SpfScenario retained as historical test-only regression; not used by canonical v2 boundary and no automatic fallback.",
+    "Behavioral model is single-threaded contract-only; no thread-safety/atomicity claim beyond deterministic in-process transitions.",
+    "Game read-only observation shows foreign dirty entries; status is observed read-only, not clean-workspace certification.",
+    "Independent cross-repo acceptance/audit not performed by executor; handoff provided."
+  ],
+  "handoff": {
+    "purpose": "Independent cross-repo verification of SAR-ADAPTER-V2-MIGRATION-1 and decision whether to grant any SAR_SCHEMA_MATCH status in a separate owner-approved step.",
+    "required_files": [
+      "Data/SPFContract/** (vendored snapshot + PROVENANCE-MANIFEST.json + legacy-v1 + requirements-jsonschema.txt)",
+      "Core/include/sar/JsonValue.h",
+      "Core/include/sar/SpfContractV2.h",
+      "Core/src/SpfContractV2.cpp",
+      "Core/cli/main.cpp",
+      "Core/python/sar/spf_contract_v2.py",
+      "CLI/sar.py",
+      "Tests/test_spf_contract_v2.py",
+      "Tools/vendor_spf_v2_contract.py",
+      "Tools/audit_spf_adapter_v2_cross_repo.py",
+      "Tools/run_spf_adapter_v2_gate.py",
+      "Evidence/spf-adapter-v2.json",
+      "Evidence/spf-adapter-v2-cross-repo.json",
+      "SPF-SAR-ADAPTER-V2-REPORT.md"
+    ],
+    "reproduction_commands_from_clean_sar_checkout": [
+      "powershell -ExecutionPolicy Bypass -File Tools/build_core.ps1",
+      "python -m unittest discover -s Tests -v",
+      "python Tools/audit_spf_adapter_v2_cross_repo.py --write",
+      "python Tools/run_spf_adapter_v2_gate.py"
+    ],
+    "expected_results": {
+      "core_cpp_tests": "23 tests, 0 failures, PASS",
+      "python_tests": "all PASS (baseline 28 + new spf contract v2 tests)",
+      "schema_meta_validation": "PASS Draft202012Validator",
+      "fixtures": "26/26 (10 positive valid, 16 negative rejected with expected path/keyword)",
+      "legacy_v1_defect": "REPRODUCED 2 errors, legacy files immutable",
+      "behavioral_scenarios": "14/14 PASS",
+      "additional_regressions": "6/6 PASS",
+      "cross_repo_audit": "PASS when pinned SPF commit available read-only; vendored snapshot works standalone",
+      "gate_status": "SAR_ADAPTER_V2_VERIFIED with SAR_SCHEMA_MATCH=false, runtime_integration=false, actuator_grant=NONE_IN_THIS_GATE"
+    },
+    "remaining_blockers_before_runtime": [
+      "Independent cross-repo verification/acceptance (this executor cannot self-accept SAR_SCHEMA_MATCH).",
+      "Any runtime bridge/transport or UE adapter is a separate owner-approved gate; not in scope here.",
+      "Any actuator requires separate owner-approved gate after shadow/runtime verification; no actuator granted."
+    ]
+  },
+  "note": "Machine-readable evidence from actual executed SAR runs. Contract-only; no runtime bridge/actuator; no global SAR_SCHEMA_MATCH claim."
+}

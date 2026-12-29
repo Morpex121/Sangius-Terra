@@ -1,0 +1,370 @@
+{
+  "status": "UNIFORM_PATCH_REFERENCE_POLICY_VERIFIED",
+  "gate": "SPF-SPH-UNIFORM-PATCH-POLICY-1",
+  "classification": "REFERENCE_POLICY_ONLY",
+  "spec_path": "Data/Reference/sph_uniform_patch_policy_spec.json",
+  "spec_sha256": "2aa7689ff7be459248e85cef78845912ef78f4fd83c1cd765b329c1b47a15cff",
+  "module_path": "Core/python/spf/sph_uniform_patch_policy.py",
+  "module_sha256": "3b23f994c86a99a73f1383f109df6eb21f16fedb65e9b1fb719e523d8bfed8ee",
+  "parent_commit": "09c25ba",
+  "UNIFORM_PATCH_REFERENCE_POLICY": "VERIFIED",
+  "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+  "CANDIDATE_ACCEPTANCE": "NONE_ACCEPTED",
+  "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+  "PRODUCTION_SPH_STEPPING": "OFF",
+  "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+  "automatic_actuator": false,
+  "SAR_migration": "PARTIAL",
+  "SAR_SCHEMA_MATCH": false,
+  "acceptance_matrix": [
+    {
+      "id": "A_uniform_environment",
+      "requirement": "Uniform interacting environment accepted as UNIFORM_INTERACTION_SUPPORTED and existing uniform reference physics results preserved (density/forces identical to prior fixed-H uniform reference within 1e-12 absolute/relative)",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "B_separate_resolutions_gap",
+      "requirement": "Different H classes with sufficient gap d>=max(H_i,H_j) allowed as SEPARATE_RESOLUTIONS_NO_OVERLAP",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "C_overlap_refused",
+      "requirement": "Different H classes with overlap refused MIXED_RESOLUTION_UNSUPPORTED; no mixed physics computed",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "D_boundary_epsilon_order",
+      "requirement": "d=max(H) safe; d=max(H)-1e-9 conflict; d=max(H)+1e-9 safe; unequal H uses max; argument order symmetric",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "E_dynamic_approach",
+      "requirement": "Safe start, moving to invalid end: PREDICTED_MIXED_RESOLUTION_CONFLICT detected at declared horizon with earliest conflict time; shorter safe horizon NO_CONFLICT_ON_INTERVAL",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "F_crossing_inside_interval",
+      "requirement": "Safe endpoints but interior crossing detected; non-crossing control and zero relative velocity safe",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "G_support_change_bounds",
+      "requirement": "H change without movement and joint motion+H change use conservative bound; missing/insufficient forecast bounds return INDETERMINATE_INSUFFICIENT_DATA/UNSUPPORTED_TRAJECTORY_MODEL, never PASS",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "H_patch_id_chain_centers",
+      "requirement": "Patch IDs ignored; chains and boundary particle overlap detected even when patch centers are far; false center-distance safety rejected, including multi-conflict order",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "I_transition_third_party_conflict",
+      "requirement": "Split/merge/class change causing conflict with third particle/region is refused atomically; no partial result; input unchanged",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "J_allowed_split_merge_accounting",
+      "requirement": "Reference-scope split/merge allowed: exact M/P/L about declared origin within 1e-12, pressure/internal energy jump measured separately, compensation_J=0, safe_for_automatic_adaptation=false (no unjustified safe-adaptation status)",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "K_determinism_permutation",
+      "requirement": "Repeated runs and input permutations produce same status/conflict set/order; original state unchanged on any refusal",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "L_invalid_inputs_fail_closed",
+      "requirement": "Invalid H (<=0/NaN/Inf), malformed IDs, duplicate IDs, nonfinite positions/velocities, unknown kernel model/class or missing forecast data -> structured refusal, never PASS",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "M_sar_boundary",
+      "requirement": "Canonical SPF-SAR-2.0 schema/migration untouched and still validates fixtures; local DTO not injected into closed canonical schema; no actuator grant; NOT_MEASURED cost is value=null/environment UNKNOWN; no invented UE measurements/savings",
+      "expected": "PASS",
+      "passed": true
+    },
+    {
+      "id": "N_regressions_preserved",
+      "requirement": "All prior suites/evidence preserved; C1 stays FAIL; mixed resolution stays UNSUPPORTED; production stepping OFF; known-red inventory untouched; Game/SAR read-only",
+      "expected": "PASS",
+      "passed": true
+    }
+  ],
+  "checks": {
+    "A_uniform_environment": true,
+    "B_separate_resolutions_gap": true,
+    "C_overlap_refused": true,
+    "D_boundary_epsilon_order": true,
+    "E_dynamic_approach": true,
+    "F_crossing_inside_interval": true,
+    "G_support_change_bounds": true,
+    "H_patch_id_chain_centers": true,
+    "I_transition_third_party_conflict": true,
+    "J_allowed_split_merge_accounting": true,
+    "K_determinism_permutation": true,
+    "L_invalid_inputs_fail_closed": true,
+    "M_sar_boundary": true,
+    "N_regressions_preserved": true
+  },
+  "oracle_checks": {
+    "state_multi_conflict_match": true,
+    "interval_approach_match": true,
+    "interval_crossing_match": true,
+    "interval_support_change_match": true
+  },
+  "metrics": {
+    "A": {
+      "policy_status": "UNIFORM_INTERACTION_SUPPORTED",
+      "fine_density_offset": 0.009775166894685298,
+      "uniform_max_force_N": 1.3006782640374948e-15
+    },
+    "B": {
+      "status": "SEPARATE_RESOLUTIONS_NO_OVERLAP",
+      "gap_m": 0.1,
+      "maxH_m": 0.06
+    },
+    "C": {
+      "status": "MIXED_RESOLUTION_UNSUPPORTED",
+      "conflicts": [
+        {
+          "type": "MIXED_RESOLUTION_INTERACTION",
+          "particles": [
+            "coarse",
+            "fine"
+          ],
+          "distance_m": 0.02,
+          "max_support_m": 0.06,
+          "overlap_m": 0.039999999999999994,
+          "H_values_m": {
+            "coarse": 0.06,
+            "fine": 0.03
+          }
+        }
+      ]
+    },
+    "D": {
+      "boundary_checks": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "E": {
+      "long_status": "PREDICTED_MIXED_RESOLUTION_CONFLICT",
+      "short_status": "NO_CONFLICT_ON_INTERVAL",
+      "first_conflict_time_s": 0.04000000000000001
+    },
+    "F": {
+      "cross_status": "PREDICTED_MIXED_RESOLUTION_CONFLICT",
+      "first_conflict_time_s": 0.3400000000000001,
+      "control_status": "NO_CONFLICT_ON_INTERVAL",
+      "zero_rel_velocity_status": "NO_CONFLICT_ON_INTERVAL"
+    },
+    "G": {
+      "change_no_motion": "PREDICTED_MIXED_RESOLUTION_CONFLICT",
+      "joint_motion_support_change": "PREDICTED_MIXED_RESOLUTION_CONFLICT",
+      "missing_H_bound": "INDETERMINATE_INSUFFICIENT_DATA",
+      "missing_velocity": "INDETERMINATE_INSUFFICIENT_DATA",
+      "nonzero_acceleration": "UNSUPPORTED_TRAJECTORY_MODEL"
+    },
+    "H": {
+      "status": "MIXED_RESOLUTION_UNSUPPORTED",
+      "conflict_pairs": [
+        [
+          "pA",
+          "pB"
+        ],
+        [
+          "pB",
+          "pC"
+        ]
+      ],
+      "oracle_pairs": [
+        [
+          "pA",
+          "pB"
+        ],
+        [
+          "pB",
+          "pC"
+        ]
+      ],
+      "permutation_equal": true
+    },
+    "I": {
+      "status": "TRANSITION_REFUSED_MIXED_RESOLUTION",
+      "conflicts": [
+        {
+          "type": "MIXED_RESOLUTION_INTERACTION",
+          "particles": [
+            "p1",
+            "p3"
+          ],
+          "distance_m": 0.05,
+          "max_support_m": 0.06,
+          "overlap_m": 0.009999999999999995,
+          "H_values_m": {
+            "p1": 0.06,
+            "p3": 0.03
+          }
+        }
+      ],
+      "input_unchanged": true
+    },
+    "J": {
+      "split_status": "TRANSITION_REFERENCE_ALLOWED",
+      "merge_status": "TRANSITION_REFERENCE_ALLOWED",
+      "invariants": {
+        "split_merge_operations": [
+          {
+            "kind": "SPLIT",
+            "source": "coarse",
+            "children": [
+              "f0",
+              "f1",
+              "f2",
+              "f3",
+              "f4",
+              "f5",
+              "f6",
+              "f7"
+            ],
+            "errors": {
+              "ok": true,
+              "mass_error_kg": 0.0,
+              "linear_momentum_error_kg_m_s": 0.0,
+              "angular_momentum_error_kg_m2_s": 4.336808689942018e-19,
+              "origin_m": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "ok": true
+          }
+        ],
+        "global": {
+          "ok": true,
+          "mass_error_kg": 0.0,
+          "linear_momentum_error_kg_m_s": 0.0,
+          "angular_momentum_error_kg_m2_s": 4.336808689942018e-19,
+          "origin_m": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status": "PRESERVED",
+        "origin_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "internal_degrees_of_freedom": "NONE_IN_DECLARED_RIGID_PARTICLE_SCOPE"
+      },
+      "energy_accounting": {
+        "model": "C2_uniform_patch_policy_fixed_h/R1 barotropic mechanical reference accounting",
+        "U_before_J": 0.2127425828713118,
+        "U_after_J": 0.04098710143839756,
+        "delta_U_J": -0.17175548143291422,
+        "pressure_before_Pa": {
+          "min": -1999.9779064737868,
+          "max": -1999.9779064737868,
+          "mean": -1999.9779064737868
+        },
+        "pressure_after_Pa": {
+          "min": -1979.3866931481398,
+          "max": -1979.3866931481398,
+          "mean": -1979.3866931481398
+        },
+        "pressure_energy_jump_Pa": 20.591213325647004,
+        "compensation_J": 0.0,
+        "energy_ledger_error_J": 0.0,
+        "thermal_energy": "NOT_MODELED",
+        "physical_cutting_work": "NOT_MODELED",
+        "physical_acceptability": "NOT_ESTABLISHED_BY_MECHANICAL_REFERENCE_SCOPE",
+        "origin_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "safe_for_automatic_adaptation": false
+    },
+    "K": {
+      "repeat_equal": true,
+      "permutation_conflict_equal": true
+    },
+    "L": {
+      "invalid_case_results": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "M": {
+      "schema_hash_matches_migration_packet": true,
+      "canonical_positive_fixture_valid": true,
+      "local_status_absent_from_canonical_schema": true,
+      "migration_status": "PARTIAL",
+      "sar_schema_match": false,
+      "runtime_integration": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "automatic_actuator": false,
+      "cost_measurement": {
+        "status": "NOT_MEASURED",
+        "environment": "UNKNOWN",
+        "value": null,
+        "note": "local reference evaluator cost is not measured and not a UE/network estimate"
+      }
+    },
+    "N": {
+      "mixed_evidence_preserved": true,
+      "known_red_preserved": true
+    }
+  },
+  "spec_change_log": [],
+  "workspace_read_only_audit": {
+    "Game": {
+      "path": "C:/Users/Hasee/Desktop/projekt/Game",
+      "read_only": true,
+      "spf_modified": false,
+      "head": "9058f15d63cf09731f010c7a13bc63494ad06069",
+      "worktree_dirty": true,
+      "status_count": 64,
+      "status_sha256": "02db71c6e77538c712859fa3050cb41394c35d1bb1af75f2b237cac78d3aa7d0"
+    },
+    "SAR": {
+      "path": "C:/Users/Hasee/Desktop/projekt/SangiusAdaptiveRuntime",
+      "read_only": true,
+      "spf_modified": false,
+      "head": "20b3162ca1ce0ee64bca16523cc376f42d8fab24",
+      "worktree_dirty": false,
+      "status_count": 0,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "scope_note": "Pure reference policy only: no world mutation, no production scheduler, no mixed-resolution physics, no actuator grant, no SAR schema change, no UE run; transitions report separate pressure/energy jump with compensation_J=0 and are not safe-for-automatic-adaptation acceptance.",
+  "generated_at_utc": "2026-12-16T12:07:35.264861+00:00"
+}

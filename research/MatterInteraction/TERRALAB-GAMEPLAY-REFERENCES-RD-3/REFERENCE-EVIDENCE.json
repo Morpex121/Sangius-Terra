@@ -1,0 +1,329 @@
+{
+  "package": "TERRALAB-GAMEPLAY-REFERENCES-RD-3",
+  "generated_utc": "2026-12-19",
+  "access_date_all": "2026-12-19",
+  "external_access": "AVAILABLE (web_search + web_fetch via DashScope bridge)",
+  "method": "Официальные описания, GDC-страницы, академические статьи, достоверные вторичные разборы. Проприетарный код не реконструировался, assets не извлекались. Наблюдения отделены от интерпретаций: OBSERVED_REFERENCE = факт из источника; INFERRED_PRINCIPLE = абстракция/интерпретация; PROPOSED_ADAPTATION = наше предложение (в MECHANIC-CATALOG.json).",
+  "limitations_global": [
+    "Видео GDC-докладов не просматривались (нет доступа к видеопотоку); содержание докладов известно по официальным описаниям и вторичным пересказам — такие записи помечены secondary_reported.",
+    "Числовые параметры референсов (кадры, окна, урон) НЕ переносились; везде где источник не даёт числа, стоит null и пометка.",
+    "tvtropes.org и magicka.fandom.com вернули 403 Forbidden — не использованы как доказательство.",
+    "Bloodborne rally: несколько согласующихся вторичных источников (поисковые сниппеты), полный текст не загружен — confidence medium.",
+    "Секiro traversal-детали (grapple points, air control) во внешних источниках слабо документированы — помечены INFERRED, способ проверки: запись игрового процесса."
+  ],
+  "evidence": [
+    {
+      "id": "E01",
+      "reference": "Sekiro: Shadows Die Twice",
+      "topic": "combat: posture, deflect, perilous attacks, commitment",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "url": "https://www.gamedeveloper.com/design/how-i-broke-sekiro-shadows-die-twice",
+        "title": "How I Broke Sekiro Shadows Die Twice",
+        "author": "Josh Bycer (Game-Wisdom)",
+        "type": "secondary_design_analysis",
+        "published": "2019-04-25",
+        "accessed": "2026-12-19",
+        "fetch": "full page fetched, HTTP 200"
+      },
+      "observations": [
+        "Posture есть у всех персонажей включая игрока; растёт при защите/блоке, спадает вне активного боя; скорость спада зависит от здоровья (оценка автора: замедление ~75% HP, почти нет спада ниже 50% HP — eyeballed, не точные числа).",
+        "Posture врага заполнен → deathblow доступен независимо от оставшегося HP; posture игрока заполнен → стан на несколько секунд.",
+        "Блок: безопасно, но копит СВОЮ posture. Deflect: урона нет, наносит максимум posture врагу. Точное окно deflect в статье не указано (null).",
+        "Неблокируемые (perilous) атаки требуют правильной реакции: выпад → Mikiri counter (своевременное нажатие уклонения), размах → прыжок, вертикальный удар → уклонение; каждая оставляет врага открытым для контратаки.",
+        "Анимации атак игрока НЕ прерываются (commitment): враг может ударить в середине замаха; непрерывная агрессивная атака наказуема.",
+        "Близкая реактивная игра 'ломает AI': враги чаще повторяют комбо и реже используют самые наказующие приёмы; камера лучше кадрирует телеграфы.",
+        "Три класса врагов: grunt (эксплуатируемый AI), гуманоидные боссы (posture-фокус, наиболее сбалансированы), негуманоидные (erratic, требуется агрессия, проблемы камеры)."
+      ],
+      "not_observed": ["точные кадры окон deflect", "формулы posture-урона", "устройство AI-кода"],
+      "confidence": "high_for_mechanics_existence, medium_for_numbers",
+      "developer_quote": false
+    },
+    {
+      "id": "E02",
+      "reference": "Sekiro: Shadows Die Twice",
+      "topic": "official pillars: vertical traversal + stealth + combat",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "url": "https://store.steampowered.com/app/814380/Sekiro_Shadows_Die_Twice__GOTY_Edition/",
+        "title": "Sekiro GOTY Edition — official Steam store description",
+        "author": "FromSoftware / Activision (publisher copy)",
+        "type": "primary_official_marketing",
+        "published": "2019-03-21 (release)",
+        "accessed": "2026-12-19",
+        "fetch": "full page fetched, HTTP 200"
+      },
+      "observations": [
+        "Официальная формулировка: 'blend stealth, vertical traversal, and visceral head to head combat'.",
+        "'an arsenal of deadly prosthetic tools and powerful ninja abilities' — инструменты как расширяемый набор решений.",
+        "'Carve your own clever path to vengeance' — свобода маршрута заявлена как столп.",
+        "Слова grappling hook / parkour / deflect / posture в официальном описании ОТСУТСТВУЮТ — эти термины из gameplay-документации, не из маркетинга."
+      ],
+      "confidence": "high (official text)",
+      "developer_quote": false
+    },
+    {
+      "id": "E03",
+      "reference": "Sekiro: Shadows Die Twice",
+      "topic": "traversal: grappling hook, rooftops, vertical routes",
+      "status": "INFERRED_PRINCIPLE",
+      "source": {
+        "url": null,
+        "title": "Обобщение жанровых наблюдений + E02 (vertical traversal заявлен официально)",
+        "type": "internal_knowledge_interpretation",
+        "accessed": "2026-12-19"
+      },
+      "observations": [
+        "ИНТЕРПРЕТАЦИЯ (не факт из источника): быстрый вертикальный traversal строится на заранее размещённых точках захвата (grapple points), коротком времени подлёта, сохранении импульса на выходе и предсказуемых ограничениях (нельзя зацепиться за что угодно).",
+        "ИНТЕРПРЕТАЦИЯ: скорость ощущается из-за отсутствия остановок между опорами, а не из-за высокой базовой скорости бега."
+      ],
+      "verification_method": "Запись игрового процесса с покадровым разбором: время от ввода до начала перемещения, траектория, сохранение скорости; или официальный дизайн-доклад (не найден в доступных источниках).",
+      "confidence": "low_until_verified",
+      "flag": "НЕ выдавать за факт об устройстве оригинальной игры"
+    },
+    {
+      "id": "E04",
+      "reference": "Bloodborne",
+      "topic": "rally/regain: агрессия после полученного урона",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "urls": [
+          "https://tvtropes.org/pmwiki/pmwiki.php/Bloodborne/TropesAToI",
+          "https://uu.diva-portal.org/smash/get/diva2:1762862/FULLTEXT01.pdf",
+          "https://gengyou.games/download/425/pdf/425.pdf"
+        ],
+        "title": "Rally mechanic descriptions (trope wiki snippet + академические работы по Soulsborne)",
+        "type": "secondary_corroborated_snippets",
+        "accessed": "2026-12-19",
+        "fetch": "поисковые сниппеты; полные тексты НЕ загружены (403/объём)"
+      },
+      "observations": [
+        "Rally: после получения урона часть потерянного HP можно вернуть, если быстро нанести урон врагу в короткое окно после удара (несколько согласующихся источников).",
+        "Разные оружия имеют разный regain-потенциал (tvtropes snippet).",
+        "Академический разбор (Pettit 2022, NCF): regain-система — инструмент Miyazaki для 'shackle-breaking' трансформации игрока в агрессивный/звериный стиль; поощряется continuа атаки даже после получения урона.",
+        "Дизайн-намерение (интерпретация академического источника): агрессия — не опция, а обучаемая необходимость."
+      ],
+      "not_observed": ["точное окно rally в секундах", "процент возврата", "формулы"],
+      "confidence": "medium (secondary, corroborated)",
+      "developer_quote": "indirect (академический пересказ интервью Miyazaki)"
+    },
+    {
+      "id": "E05",
+      "reference": "Magicka",
+      "topic": "spell composition: elements, queue, delivery forms",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "url": "https://en.wikipedia.org/wiki/Magicka",
+        "title": "Magicka — Wikipedia",
+        "type": "secondary_encyclopedic",
+        "published": "2011-01-25 (release Arrowhead Game Studios / Paradox)",
+        "accessed": "2026-12-19",
+        "fetch": "full page fetched, HTTP 200"
+      },
+      "observations": [
+        "8 базовых элементов: water, life, shield, cold, lightning, arcane, earth, fire; 2 производных: steam (water+fire), ice (water+cold) — ведут себя как базовые (итого 10).",
+        "До 5 элементов в очереди на заклинание; ввод последовательными нажатиями, затем выбор способа доставки другой кнопкой мыши.",
+        "ПОРЯДОК элементов НЕ влияет на тип/силу заклинания — ИСКЛЮЧЕНИЕ: Magicks требуют точного порядка ('follow the recipe') + Spellbook.",
+        "Противоположности не комбинируются (fire и cold).",
+        "Иерархия типов при мульти-элементе: shields > projectiles (earth, ice) > beams (life, arcane) > steam > lightning > sprays (water, fire, cold) — детерминированное разрешение формы.",
+        "4 способа доставки: projectile/beam, area, weapon enchant, self-cast; способ меняет результат (shield+arcane area = мины вокруг кастера; self = аура неуязвимости).",
+        "Нет маны/энергии — каст не лимитирован ресурсом; лимит — последствия (friendly fire в этом источнике не упомянут, но физика взрывов отбрасывает игроков/монстров).",
+        "Life лечит, Shield создаёт барьеры; для undead инверсия (Arcane лечит, Life ранит).",
+        "Примеры композиций: fire+earth=fireball; fire+arcane=flaming beam; fire+arcane+earth+shield=flaming arcane rock barrier."
+      ],
+      "design_lesson_extracted": "Композиция работает без маны и без рецептов: детерминированная иерархия форм + противоположности + порядок только для специальных ритуалов. НАШЕ отличие: в нашем каноне порядок значим ВСЕГДА (CANON §6), и среда — часть уравнения.",
+      "confidence": "high (encyclopedic, detailed)",
+      "developer_quote": false
+    },
+    {
+      "id": "E06",
+      "reference": "The Legend of Zelda: Breath of the Wild",
+      "topic": "systemic design: chemistry engine, multiplicative gameplay",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "url": "https://www.gdcvault.com/play/1024562/Change-and-Constant-Breaking-Conventions",
+        "title": "Change and Constant: Breaking Conventions with 'The Legend of Zelda: Breath of the Wild' (GDC 2017)",
+        "author": "Hidemaro Fujibayashi (Game Director), Satoru Takizawa (Art Director), Takuhiro Dohta (Technical Director), Nintendo",
+        "type": "primary_official_session_page",
+        "published": "GDC 2017",
+        "accessed": "2026-12-19",
+        "fetch": "full page fetched, HTTP 200; официальная аннотация получена; ВИДЕО не просматривалось"
+      },
+      "observations": [
+        "Официальная аннотация: 'in-depth look at how many of these convention-breaking changes were implemented' — доклад существует, спикеры подтверждены.",
+        "Secondary-reported (theseus.fi case study + gamedevsuperpowers.com + gdad.wiki, поисковые сниппеты): chemistry engine классифицирует объекты на элементы и материалы; fire/water/metal/wind подчиняются общим правилам; Nintendo сначала проверила системные идеи в 2D NES-подобном прототипе; 'multiplicative gameplay' — взаимодействия умножаются, а не складываются."
+      ],
+      "not_observed": ["точные правила chemistry engine из первых рук (видео не просмотрено)", "числовые параметры"],
+      "confidence": "high_for_talk_existence, medium_for_content_details (secondary_reported)",
+      "developer_quote": false,
+      "secondary_urls": [
+        "https://www.theseus.fi/server/api/core/bitstreams/622e4786-554a-44c7-aeea-00352aa0746e/content",
+        "https://gamedevsuperpowers.com/lessons/emergent-play-systems/",
+        "https://gdad.wiki/"
+      ]
+    },
+    {
+      "id": "E07",
+      "reference": "Red Faction (2001) / Red Faction II",
+      "topic": "GeoMod 1.0: real-time geometry destruction, new pathways",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "url": "https://www.redfactionwiki.com/wiki/Geo-Mod",
+        "title": "Geo-Mod — Red Faction Wiki",
+        "type": "secondary_fan_wiki (under construction)",
+        "published": "last edited 2025-05-02",
+        "accessed": "2026-12-19",
+        "fetch": "full page fetched, HTTP 200"
+      },
+      "observations": [
+        "GeoMod = 'Realtime geometry destruction using CSG operations' (constructive solid geometry), не воксели.",
+        "Игрок оружием пробивает стены/полы/барьеры, создавая новые пути и тактические преимущества — разрушение как инструмент маршрута.",
+        "Происхождение: наработки 1998 года для Descent-подобного 6-DOF шутера; физика внутри называлась ASS (Advanced Simulation System) — ссылка на интервью Eric Arnold (YouTube, не просмотрено).",
+        "Ограничения (что неразрушимо) на странице НЕ описаны."
+      ],
+      "confidence": "medium (fan wiki, но согласуется с общеизвестным поведением игры)",
+      "developer_quote": "indirect (ссылка на интервью, не проверено)"
+    },
+    {
+      "id": "E08",
+      "reference": "Red Faction: Guerrilla (2009) / Armageddon",
+      "topic": "GeoMod 2.0: pre-broken meshes, structural stress, support-point collapse",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "url": "https://www.redfactionwiki.com/wiki/Geo-Mod_2.0",
+        "title": "Geo-Mod 2.0 — Red Faction Wiki",
+        "type": "secondary_fan_wiki (under construction)",
+        "published": "last edited 2024-08-04",
+        "accessed": "2026-12-19",
+        "fetch": "full page fetched, HTTP 200"
+      },
+      "observations": [
+        "GeoMod 2.0 — новый движок: 'uses pre-broken meshes that respond in a realistic manner to physical forces such as stress and kinetic impact' (НЕ real-time CSG как 1.0).",
+        "Фокус — physics-based destruction of man-made structures: 'a building could be strategically weakened at key structural points, causing it to collapse on enemy forces'.",
+        "Внутреннее устройство stress/support graph, лимиты и бюджеты на странице НЕ описаны — не реконструировать."
+      ],
+      "design_lesson_extracted": "Два поколения = два уровня fidelity: (1) локальное пробитие геометрии, (2) предварительно разделённые тела + структурные зависимости. Это прямо соответствует нашей задаче '3 уровня fidelity разрушения'.",
+      "confidence": "medium",
+      "developer_quote": false
+    },
+    {
+      "id": "E09",
+      "reference": "Noita",
+      "topic": "systemic simulation at scale: chunking, dirty rects, update order, rigid bodies",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "url": "https://sandlab.app/learn/history-of-falling-sand-games",
+        "title": "A short history of falling-sand games — Sandlab",
+        "type": "secondary_technical_article (cites GDC 2019 talk + 80.lv interview 2019-04-05 + RPS 2019-10-10)",
+        "accessed": "2026-12-19",
+        "fetch": "full page fetched, HTTP 200"
+      },
+      "observations": [
+        "Движок 'Falling Everything' (Nolla Games: Petri Purho, Olli Harjola, Arvi Teikari); каждый пиксель — материал; огонь/жидкости/газы/падающий грунт симулируются попиксельно.",
+        "Мир слишком велик для обновления каждого пикселя каждый кадр → чанки 64×64; у чанка 'dirty rect' — обновляются только реально меняющиеся пиксели.",
+        "Обновление снизу вверх; многопоточность через checker pattern: 4 прохода за кадр, чанку разрешено двигать пиксели на 32 клетки за свои края (GDC 2019 'Exploring the Tech and Design of Noita', Petri Purho — существование доклада подтверждено поиском, видео не просмотрено).",
+        "Жидкость: сначала вниз, потом влево/вправо; сравнение плотностей перед swap → нефть плавает на воде.",
+        "Твёрдые куски — rigid bodies, помнящие свои пиксели; отколовшийся грунт падает как объект и может рассыпаться обратно в частицы.",
+        "Общий принцип масштабирования: последовательный CPU-скан допускает зависимости между клетками; GPU-параллелизм требует независимости (checker passes или Margolus blocks)."
+      ],
+      "design_lesson_extracted": "Системная симуляция масштабируется НЕ мощностью, а локализацией активности (dirty regions) + детерминированным порядком обновления + явной границей 'частица ↔ тело'. Это наш ориентир для разрушения и полей на RTX 3060 Laptop.",
+      "confidence": "high_for_architecture_principles (technical article with cited primary talks)",
+      "developer_quote": "indirect"
+    },
+    {
+      "id": "E10",
+      "reference": "Outer Wilds",
+      "topic": "knowledge as progression, world on a schedule",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "url": "https://casestudies.chat/creatives/w/outer-wilds-knowledge-as-progression-2019",
+        "title": "Outer Wilds — knowledge as progression (case study)",
+        "type": "secondary_editorial_synthesis (cites GDC 2020 IGS talk + thesis + interviews)",
+        "accessed": "2026-12-19",
+        "fetch": "full page fetched, HTTP 200"
+      },
+      "observations": [
+        "Нет XP/лута/апгрейдов/вейпоинтов: прогресс = только знание игрока; смерть сбрасывает вселенную, но не знание.",
+        "22-минутная петля: сверхновая каждые 22 минуты; единственные персистентные артефакты — память игрока и ship log.",
+        "Ship log тихо записывает открытия и позволяет связывать улики между циклами — журнал знаний как интерфейс прогрессии.",
+        "Детерминированная солнечная система: планеты меняются по расписанию независимо от игрока (город засыпает песком, планета разрушается в чёрную дыру); один и тот же маршрут ведёт в разные места в разные циклы.",
+        "Происхождение: магистерский вопрос Alex Beachum (2012) — может ли игра заставить исследовать из любопытства, а не по указке.",
+        "GDC 2020 IGS talk: 'Sparking Curiosity-Driven Exploration Through Narrative in Outer Wilds' (gdcvault.com/play/1027008/... — URL из вторичного источника, не открывался)."
+      ],
+      "design_lesson_extracted": "Прогрессия через знание совместима с нашим каноном 'Понимание — свидетельство, не уровень' (CANON §7): журнал гипотез/летопись = наш ship log. Мир по расписанию = наш sim-LOD тик и сутки 1:1 (LOG-45).",
+      "confidence": "medium_high (editorial synthesis, факты общеизвестны и согласуются)",
+      "developer_quote": "paraphrased only"
+    },
+    {
+      "id": "E11",
+      "reference": "Generative Agents (Park et al. 2023) — научный референс для NPC-концепции владельца",
+      "topic": "memory stream + retrieval + reflection + planning architecture",
+      "status": "OBSERVED_REFERENCE",
+      "source": {
+        "url": "https://arxiv.org/html/2304.03442v2",
+        "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+        "author": "Joon Sung Park et al. (Stanford / Google)",
+        "type": "primary_peer_reviewed (UIST 2023, arXiv v2 2023-08-06)",
+        "accessed": "2026-12-19",
+        "fetch": "full HTML fetched; разделы 4.1-4.3, 6.5, 7 прочитаны напрямую"
+      },
+      "observations": [
+        "Архитектура: memory stream (полный лог опыта на естественном языке) + retrieval (recency/importance/relevance) + reflection (синтез выводов) + planning (рекурсивная декомпозиция планов).",
+        "Recency: экспоненциальный распад по игровым часам с момента последнего ИЗВЛЕЧЕНИЯ, фактор 0.995 (§4.1).",
+        "Importance: LLM оценивает poignancy 1-10 при СОЗДАНИИ памяти (§4.1).",
+        "Relevance: cosine similarity embedding'ов памяти и запроса (§4.1).",
+        "Итоговый score = α_recency·recency + α_importance·importance + α_relevance·relevance, все α=1, min-max нормализация в [0,1]; top-ranked в пределах контекста (§4.1).",
+        "Reflection: генерируется когда сумма importance последних событий > 150 (≈2-3 раза в день); LLM формулирует 3 salient вопроса по 100 последним записям, извлекает insights С ЦИТИРОВАНИЕМ записей-доказательств; reflection хранится в том же stream и участвует в retrieval (§4.2).",
+        "Plans хранятся в memory stream (location/start/duration), могут меняться midstream (§4.3).",
+        "Ablation: полная архитектура наиболее believable (TrueSkill μ=29.89); без reflection 26.88; без reflection+planning 25.64; crowdworker 22.95; без памяти 21.21 (§6.5).",
+        "Эмерджентность: из одной заданной идеи 'вечеринка на День святого Валентина' агенты сами распространили приглашения за 2 дня, познакомились, скоординировали приход (§Abstract).",
+        "ОГРАНИЧЕНИЯ (важно для нас): 25 агентов × 2 дня стоили тысячи долларов token credits и несколько дней реального времени; авторы прямо называют cost/latency проблемой и предлагают параллелизацию/специализированные модели (§7)."
+      ],
+      "design_lesson_extracted": "Разделение observation/reflection/plan + retrieval с цитированием provenance — переносимый принцип. НО: LLM-в-цикле-каждого-агента экономически неприемлем для нашей игры; наша адаптация — детерминированная симуляция убеждений + LLM только как потребитель/генератор реплик (см. NPC-MEMORY-RD.md).",
+      "confidence": "high (primary source, read directly)",
+      "developer_quote": false
+    },
+    {
+      "id": "E12",
+      "reference": "Дополнительные референсы (Prey 2017, Stationeers, Vintage Story, Dwarf Fortress, Eco)",
+      "topic": "использованы только как внутренние принципы, без внешних источников",
+      "status": "INFERRED_PRINCIPLE",
+      "source": {
+        "url": null,
+        "title": "Внутреннее знание ассистента; внешние источники НЕ запрашивались (релевантность точечная)",
+        "type": "internal_knowledge_interpretation",
+        "accessed": "2026-12-19"
+      },
+      "observations": [
+        "Prey (2017): принцип 'одна проблема — несколько системных решений' (вентиляция, взлом, стрельба, мимикрия) — используется только как жанровый ориентир для multi-solution задач; конкретные механики не переносим.",
+        "Stationeers/Vintage Story: принцип 'процесс требует измерений и последовательности шагов' (температура/давление/время как наблюдаемые величины) — ориентир для инженерных задач TerraLab.",
+        "Dwarf Fortress/Eco: принцип 'последствия действий распространяются через системы мира' — ориентир для сквозных сценариев; конкретные симуляции не переносим.",
+        "Эти принципы НЕ выдаются за наблюдения из источников; проверка — через наши собственные offline-модели и будущие UE-гейты."
+      ],
+      "confidence": "low (interpretation only)",
+      "flag": "Владелец не утверждал эти игры как механики; использованы только там, где отвечают на конкретный вопрос."
+    }
+  ],
+  "failed_or_weak_access": [
+    {"url": "https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/Magicka", "result": "403 Forbidden", "consequence": "Magicka описан по Wikipedia (E05)"},
+    {"url": "https://magicka.fandom.com/wiki/Elements", "result": "403 Forbidden", "consequence": "то же"},
+    {"url": "https://tube.jic.io/talk/138", "result": "только navigation shell, метаданные грузятся JS", "consequence": "Noita GDC-доклад подтверждён через sandlab (E09) и поиск"},
+    {"query": "gdcvault \"Exploring the Tech and Design of Noita\" Harjola Purho 2019", "result": "0 результатов", "consequence": "прямая gdcvault-страница Noita не найдена; не фабрикована"},
+    {"query": "Sekiro grappling hook verticality level design", "result": "слабые результаты (reddit/facebook)", "consequence": "traversal-детали помечены INFERRED (E03)"}
+  ],
+  "queries_executed": [
+    "Sekiro Shadows Die Twice combat design GDC developer interview deflection posture telegraph readable attack patterns",
+    "Bloodborne rally system regain health aggressive combat design Miyazaki interview why attack after taking damage",
+    "Zelda Breath of the Wild GDC 2017 chemistry engine multiplicative gameplay systemic design Fujibayashi Takizawa",
+    "Magicka spell crafting system eight elements combinations design how spells combine queue order developer",
+    "Red Faction GeoMod destruction technology GDC talk deformation geometry modification level design tunneling",
+    "Noita GDC 2019 talk falling sand simulation every pixel simulated spell design emergent gameplay Nolla Games",
+    "Magicka wiki elements combination rules spell queue order opposite elements cancel shield beam projectile",
+    "Generative Agents Interactive Simulacra of Human Behavior Park 2023 memory stream retrieval reflection planning architecture",
+    "Sekiro grappling hook verticality level design traversal speed mobility design analysis rooftops grapple points",
+    "Outer Wilds GDC talk knowledge progression curiosity design Alex Beachum",
+    "gdcvault Change and Constant Breath of the Wild Fujibayashi Dohta Takizawa 2017",
+    "gdcvault Exploring the Tech and Design of Noita Harjola Purho 2019 (0 results)",
+    "Noita GDC 2019 Exploring the Tech and Design talk falling sand engine"
+  ]
+}

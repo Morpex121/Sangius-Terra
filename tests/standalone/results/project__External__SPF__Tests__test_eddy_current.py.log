@@ -1,0 +1,40 @@
+cmd: C:\Python314\python.exe -B test_eddy_current.py
+cwd: C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests
+exit: 1
+seconds: 40.0
+---
+FFF..
+======================================================================
+FAIL: test_allowlisted_cli_mcp_suite_additive (__main__.EddyCurrentTests.test_allowlisted_cli_mcp_suite_additive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_eddy_current.py", line 230, in test_allowlisted_cli_mcp_suite_additive
+    self.assertTrue(res["passed"], res)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : {'status': 'OK', 'suite': 'em_eddy_current', 'checks': [{'name': 'SPF-EM-EDDY-CURRENT-1 lumped shorted loop / exact exponential / induction heating-braking / energy-thermal ledger (VERIFIED_SCOPED)', 'passed': False, 'status': 'FAIL', 'LUMPED_EDDY_CURRENT_REFERENCE': 'FAIL', 'LUMPED_EDDY_CURRENT_NATIVE_PARITY': 'VERIFIED_SCOPED', 'INDUCTION_HEATING_BRAKING': 'FAIL', 'SPATIAL_EDDY_CURRENT': 'NOT_MODELED', 'checks': {'E_EDDY_1_analytic_decay_ramp_sinusoid_R0_exact': True, 'E_EDDY_2_prescribed_motion_reciprocity_force_work_braking': True, 'E_EDDY_3_energy_closure_initial_energy_and_field_mechanical_split': True, 'E_EDDY_4_thermal_staging_once_load_separate_replay_rollback': True, 'E_EDDY_5_convergence_dt_phase_amplitude_small_large_tau_and_E1_E2_comparison': True, 'E_EDDY_6_stiffness_nonoscillatory_exact_or_typed_refusal': True, 'E_EDDY_7_small_x_stability_no_R0_substitution_no_compensation': True, 'E_EDDY_8_unit_scaling_sign_invariance_and_static_zero_heating': True, 'E_EDDY_9_free_coordinate_e2_compatibility_no_perpetual_motion': True, 'E_EDDY_10_invalid_domain_near_zero_L_nonfinite_spatial_budget_refusals': True, 'E_EDDY_13_negative_controls_wrong_sign_double_heat_rollback_hidden_damping': True, 'E_EDDY_16_technology_scout_existing_E1_E2_ngspice_NOT_RUN_future_not_claims': True, 'E_EDDY_17_capability_matrix_scopes_preserved_statuses_no_broad_pass': True, 'E_EDDY_18_scope_isolation_baseline_read_only': False, 'E_EDDY_11_native_parity_controls_release_debug_scope': True, 'E_EDDY_12_sanitizer_scope_honest_no_false_claim': True, 'E_EDDY_14_seeded_40_valid_boundary_plus_12_typed_invalid_parity': True, 'E_EDDY_15_performance_benchmark_stages_memory_noise_active_idle': True}, 'parity': {'case_count': 52, 'valid_cases': 40, 'refusal_cases': 12, 'numeric_checks': 8018, 'mismatch_count': 0, 'max_error_to_tolerance_ratio': 0.0}, 'capability_matrix': {'lumped_shorted_loop_time_flux_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'lumped_prescribed_motion_reciprocity_braking_python_cpp': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'exact_exponential_piecewise_constant_emf_step': 'REFERENCE_VERIFIED_SCOPED / NATIVE_PARITY_VERIFIED_SCOPED', 'thermal_staging_state_journal': 'REFERENCE_VERIFIED_SCOPED_PYTHON (existing verified thermal sink + constant-C fixture; C++ stateless kernel parity + existing native thermal coupling in test)', 'free_coordinate_coasting_braking': 'DELEGATED_TO_EXISTING_VERIFIED_E2_SCOPED', 'spatial_eddy_current_general_plate_FEM': 'NOT_MODELED', 'skin_depth_proximity_nonlinear_material': 'NOT_IMPLEMENTED', 'temperature_dependent_R_electrothermal_feedback': 'NOT_MODELED', 'finite_battery_sources': 'NOT_MODELED', 'ngspice_comparator': 'NOT_RUN_NOT_INSTALLED', 'production_integration': 'NOT_STARTED_OFF'}, 'preserved_statuses': {'PRODUCTION_INTEGRATION': 'NOT_STARTED_OFF', 'PRODUCTION_SPH_STEPPING': 'OFF', 'MIXED_RESOLUTION_SUPPORT': 'MIXED_RESOLUTION_UNSUPPORTED', 'PHYSICAL_CUTTING_LAW': 'NOT_MODELED', 'UE_SPEEDUP': 'NOT_MEASURED', 'ACTUATOR_GRANT': 'NONE_IN_THIS_GATE', 'automatic_actuator': False, 'SAR_SCHEMA_MATCH': False, 'SAR_migration': 'PARTIAL', 'runtime_integration': False, 'GENERAL_MESH_BACKEND': 'EXPERIMENTAL'}}], 'passed': False}
+
+======================================================================
+FAIL: test_evidence_acceptance_benchmark_native_and_preserved_statuses (__main__.EddyCurrentTests.test_evidence_acceptance_benchmark_native_and_preserved_statuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_eddy_current.py", line 171, in test_evidence_acceptance_benchmark_native_and_preserved_statuses
+    self.assertEqual(anc.returncode, 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: 128 != 0
+
+======================================================================
+FAIL: test_live_suite_and_cpp_parity (__main__.EddyCurrentTests.test_live_suite_and_cpp_parity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Hasee\Desktop\projekt\CLOUD-LAB-MIRROR\project\External\SPF\Tests\test_eddy_current.py", line 139, in test_live_suite_and_cpp_parity
+    self.assertEqual(live["status"], "VERIFIED", [k for k, v in live["checks"].items() if not v])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'FAIL' != 'VERIFIED'
+- FAIL
++ VERIFIED
+ : ['E_EDDY_18_scope_isolation_baseline_read_only']
+
+----------------------------------------------------------------------
+Ran 5 tests in 39.702s
+
+FAILED (failures=3)

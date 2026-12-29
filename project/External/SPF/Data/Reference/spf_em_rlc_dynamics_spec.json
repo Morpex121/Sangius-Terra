@@ -1,0 +1,136 @@
+{
+  "gate": "SPF-EM-RLC-DYNAMICS-REFERENCE-1",
+  "pack": "SPF-EM-RLC-AND-FINITE-ENERGY-STORAGE-PACK-4",
+  "created_before_implementation": true,
+  "created_at_utc": "2026-12-18T12:00:00+00:00",
+  "change_log": [],
+  "baseline_commit": "af586a73a6858f6cfb329c74c43c44a4e804ccf1",
+  "scope": {
+    "topology": "three explicitly separate single-source lumped series topologies: rc (R_total>0, C>0), rl (R_total>0, L>0), rlc (L>0,C>0,R_total>=0). R_total=R_coil_ohm+R_load_ohm. Additional topologies/arbitrary MNA/DAE/ideal switches/semiconductors/spatial Maxwell are refused NOT_MODELED.",
+    "state_and_sign": {
+      "rc": "state q [C]; i=dq/dt [A]; v_C=q/C [V]; R_total*i + q/C = V_s(t).",
+      "rl": "state i [A]; flux linkage L*i [Wb]; L*di/dt + R_total*i = V_s(t).",
+      "rlc": "state q [C], i [A]; dq/dt=i; L*di/dt = V_s(t) - R_total*i - q/C; v_C=q/C; flux linkage=L*i.",
+      "sign_convention": "positive current leaves ideal voltage source positive terminal and charges capacitor/inductor in series loop; source work W_source=integral V_s*i dt (positive delivered by source to circuit; negative means external source absorbs energy).",
+      "voltage_source": "prescribed ideal external voltage source V_s(t), constant on each event-free subinterval, right-continuous piecewise-constant with explicit voltage_initial_V and sorted voltage_events {time_s, voltage_V}; exact splitting at known event times; no topology-changing events/disconnect/impulse."
+    },
+    "parameters_units": {
+      "R_coil_ohm": "ohm >=0 (circuit/coil resistor heat)",
+      "R_load_ohm": "ohm >=0 (external/load resistor heat, tracked separately from coil heat)",
+      "C_F": "farad >0 for rc/rlc",
+      "L_H": "henry >0 for rl/rlc",
+      "dt_s": "second in [1e-9, 1e6]",
+      "steps": "integer in [1,10000], total duration steps*dt_s",
+      "voltage_V": "volt abs<=1e9",
+      "q0_C": "coulomb abs<=1e6",
+      "i0_A": "ampere abs<=1e9",
+      "energy": "joule abs<=1e12; energies above refusal bound produce typed refusal"
+    },
+    "energy": "stored U=0.5*L*i^2+q^2/(2C); W_source independent integral V_s*dq (or exact RL closed form integral V_s*i dt); Q_total=integral R_total*i^2 dt computed independently (analytic RC/RL closed form, RLC monomial exact transition / exact lossless zero), Q_coil=(R_coil/R_total)*Q_total, Q_load=(R_load/R_total)*Q_total, R_total=0 => Q=0. Ledger W_source = Delta U + Q_total; residual checked, compensation_J=0, no clamp.",
+    "events": "source changes split intervals exactly at event time; charge q and current i continuous across source value changes; no automatic capacitor discharge on disconnect, no instants deletion of inductive energy, no switching/arc/contact/severing topology model. Events out of [0,T_end], conflicting duplicate events, or topology/switch events refused typed; invalid/refusing requests never mutate stateful journal/sink."
+  },
+  "numerical_method": {
+    "rc_rl": "closed-form exponential exact segment update with expm1/stable small-x series for energy/source integrals; no trapezoidal dissipation artifact.",
+    "rlc": "exact 2x2 state-transition matrix exponential via scaling-and-squaring Taylor with fixed max terms and exact critical/under/over-damped coverage; R=0 lossless branch uses exact rotation (cos/sin) with independent Q=0; Q integral via exact 4x4 monomial ODE (x^2,xy,y^2,integral y^2) matrix exponential; no eigenvalue subtraction singularity, no hidden damping/gmin/clamp; errors or nonfinite results typed refusal.",
+    "lossless_R0": "exact lossless LC rotation, Q=0 exactly, energy conserved within floating roundoff; not replaced by small resistance.",
+    "stiffness": "analytic/lossless branch must not repeat E1 trapezoid negative-current oscillation for RL decay at R*dt/L=2.4; E1 default unchanged.",
+    "oracle": "independent Python analytic oracles: RC/RL closed-form charge/current/voltage/work/heat; RLC modal closed forms for underdamped/critical/overdamped and lossless rotation; finite-difference/refinement invariance and energy/phase identities; C++ driver differential parity against Python reference."
+  },
+  "tolerances": {
+    "state_abs": 1e-8,
+    "state_rel": 1e-9,
+    "energy_abs_J": 1e-9,
+    "energy_rel": 1e-8,
+    "ledger_residual_abs_J": 1e-8,
+    "ledger_residual_scale_rel": 1e-7,
+    "parity_abs": 1e-8,
+    "parity_rel": 1e-7,
+    "refinement_invariance_abs": 1e-7,
+    "refinement_invariance_rel": 1e-7
+  },
+  "seeded_corpus": {
+    "seed": 20261228,
+    "valid_boundary_count": 40,
+    "typed_invalid_count": 12,
+    "case_count": 52,
+    "generation": "deterministic Python random.Random(seed); 40 valid/boundary cases covering RC/RL/RLC event/step/extreme ratios/lossless/under-critical-over damped/polarity; 12 typed invalid controls from declared refusal taxonomy; same corpus fed to Python reference and C++ driver."
+  },
+  "negative_controls": [
+    "wrong_sign_or_orientation_detected",
+    "wrong_resistance_exponent_or_resistor_omitted_detected",
+    "wrong_capacitor_voltage_or_inductor_flux_energy_double_count_detected",
+    "trapezoidal_or_wrong_integrator_stiff_oscillation_detected",
+    "event_boundary_charge_or_flux_jump_detected",
+    "E1_large_step_defect_not_repeated_by_new_rlc_solver",
+    "wrong_temperature_or_thermal_heat_double_apply_detected",
+    "replay_conflict_stale_or_failed_sink_mutation_detected",
+    "NaN_or_negative_parameter_accepted_detected",
+    "R0_lossless_nonzero_heat_or_energy_nonconservation_detected"
+  ],
+  "acceptance_matrix": [
+    "A_1_RC_charge_discharge_analytic_time_constants_events",
+    "A_2_RL_step_decay_analytic_and_stiff_exact_no_oscillation",
+    "A_3_RLC_lossless_LC_resonance_phase_energy",
+    "A_4_RLC_under_critical_over_damped_analytic_demag_energy",
+    "A_5_RLC_steady_state_DC_source_polarity_reversal_zero_source",
+    "A_6_energy_ledger_independent_integrals_R0_Q0_passive_discharge_negative_source_work",
+    "A_7_coil_vs_load_heat_separation_and_existing_thermal_staging_once",
+    "A_8_state_journal_replay_conflict_stale_failure_rollback_and_restart",
+    "A_9_exact_event_splits_continuity_and_refused_topology_jumps",
+    "A_10_extreme_valid_ratios_subdivision_convergence_or_invariance",
+    "A_11_invalid_inputs_nonfinite_budgets_overflow_atomic_refusals",
+    "A_12_seeded_40_valid_boundary_plus_12_typed_invalid_parity",
+    "A_13_negative_controls_sign_resistance_energy_integrator_events_replay",
+    "A_14_sanitizers_release_debug_native_tests_honest_attempts",
+    "A_15_benchmark_native_inprocess_python_cli_separate_idle_decay_lossless_1_10_100_1000",
+    "A_16_scope_isolation_baseline_read_only_historical_evidence_preserved"
+  ],
+  "failure_taxonomy": [
+    "REFUSED_INVALID_PROTOCOL",
+    "REFUSED_UNSUPPORTED_TOPOLOGY",
+    "REFUSED_NONFINITE",
+    "REFUSED_NUMERIC_DOMAIN",
+    "REFUSED_BUDGET_EXCEEDED",
+    "REFUSED_EVENT_OUT_OF_RANGE",
+    "REFUSED_CONFLICTING_EVENT",
+    "REFUSED_TOPOLOGY_EVENT_NOT_MODELED",
+    "REFUSED_OVERFLOW",
+    "REFUSED_ENERGY_LEDGER_RESIDUAL",
+    "REFUSED_INVALID_SOURCE_ID",
+    "REFUSED_STALE_REVISION",
+    "REFUSED_REQUEST_ID_CONFLICT",
+    "REFUSED_THERMAL_SINK_FAILURE"
+  ],
+  "performance_protocol": {
+    "warmup": 5,
+    "repeats": 30,
+    "threads": 1,
+    "metric": "wall steady_clock/perf_counter milliseconds per invocation; p50/p95/p99/max/min/MAD/coefficient of variation raw 30 samples; C++ Release in-process kernel separate from Python reference, CLI subprocess, JSON/logging and process startup; deterministic work counts and consumed checksum prevent dead-code elimination.",
+    "stages": ["validation", "single_step", "active_multistep", "idle_noop_only_when_state_exact_and_dependencies_unchanged", "decay_long_step", "lossless_oscillation_long_step", "state_journal_thermal_apply", "independent circuits batch 1/10/100/1000"],
+    "memory": "process working set/peak working set bytes method via Windows GetProcessMemoryInfo; Python tracemalloc separate; allocations counter method NOT_MEASURED_STDLIB if not instrumented, explicitly labeled.",
+    "no_ue_claim": "UE_SPEEDUP=NOT_MEASURED; no UE/FPS/GPU claim; planned target hardware reference only."
+  },
+  "capability_matrix_expected": {
+    "RLC_REFERENCE": "VERIFIED_SCOPED_OR_FAIL",
+    "RLC_NATIVE_PARITY": "VERIFIED_SCOPED_OR_FAIL",
+    "RLC_THERMAL_JOURNAL": "VERIFIED_SCOPED_PYTHON",
+    "RLC_NATIVE_TRANSACTION_PARITY": "NOT_CLAIMED",
+    "RLC_INDEPENDENT_ORACLE": "VERIFIED_SCOPED_OR_NOT_RUN",
+    "RLC_PERFORMANCE": "MEASURED_RAW_OR_FAIL",
+    "NGSPICE_ORACLE": "NOT_RUN_NOT_INSTALLED_OR_AVAILABLE_SCOPED",
+    "production_integration": "NOT_STARTED_OFF"
+  },
+  "preserved_flags": {
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+    "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+    "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "UE_SPEEDUP": "NOT_MEASURED",
+    "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false,
+    "SAR_SCHEMA_MATCH": false,
+    "SAR_migration": "PARTIAL",
+    "runtime_integration": false,
+    "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+  }
+}

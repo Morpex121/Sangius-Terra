@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "contract_version": "SPF-SAR-2.0",
+  "note": "Schema validation does not prove transactional correctness. These scenarios are executed by the independent Python state machine in Core/python/spf/sar_contract.py; results are recorded in Evidence/sar-contract-v2.json.",
+  "scenario_count": 14,
+  "scenarios": [
+    {
+      "id": "valid_offer_lifecycle_and_measured_credit",
+      "title": "Valid offer -> reserve -> pending -> ACK pending reconcile -> measured reconcile credited once",
+      "required_checks": [
+        "offer_registered_requested",
+        "reserve_ok",
+        "mark_pending_ok",
+        "pending_acks_no_resource_credit",
+        "reconcile_credits_measured_only",
+        "theoretical_cost_not_credited",
+        "peak_within_budget",
+        "no_physical_caps_or_protected_support_mutation",
+        "no_automatic_actuator"
+      ]
+    },
+    {
+      "id": "duplicate_ids_idempotent_no_double_credit",
+      "title": "Duplicate offer, duplicate ACK and duplicate reconcile are refused/ignored without extra credit",
+      "required_checks": [
+        "duplicate_offer_refused",
+        "duplicate_ack_ignored_no_credit",
+        "duplicate_reconcile_no_double_credit"
+      ]
+    },
+    {
+      "id": "stale_epoch_and_missing_revision_refused",
+      "title": "Missing/stale validity epoch revision or generation is refused explicitly",
+      "required_checks": [
+        "stale_state_revision_offer_refused",
+        "missing_epoch_offer_refused",
+        "refusal_has_no_side_effect"
+      ]
+    },
+    {
+      "id": "unsupported_version_rejected",
+      "title": "Unsupported contract version is explicitly rejected; no silent downgrade",
+      "required_checks": [
+        "v1_version_rejected",
+        "unknown_version_rejected",
+        "no_silent_downgrade"
+      ]
+    },
+    {
+      "id": "locality_mismatch_rejected",
+      "title": "Locality world/region/coordinate/representation mismatch is refused",
+      "required_checks": [
+        "wrong_region_refused",
+        "wrong_coordinate_system_version_refused",
+        "wrong_representation_refused"
+      ]
+    },
+    {
+      "id": "protected_support_release_denied",
+      "title": "Protected/mandatory support release is explicitly denied and never silently released",
+      "required_checks": [
+        "protected_support_release_denied",
+        "mandatory_support_not_cancelled",
+        "policy_preserved"
+      ]
+    },
+    {
+      "id": "mandatory_over_cap_explicit_refusal",
+      "title": "Mandatory required support over hard cap is explicitly refused with all required unsatisfied and zero optional",
+      "required_checks": [
+        "overcap_admission_refused",
+        "all_required_unsatisfied",
+        "zero_optional_admitted",
+        "no_silent_release_or_caps_change"
+      ]
+    },
+    {
+      "id": "optional_aging_mandatory_first",
+      "title": "Mandatory support always first and never rotated; optional aging applies only to feasible optional jobs",
+      "required_checks": [
+        "mandatory_first",
+        "optional_aged_oldest_first",
+        "mandatory_not_rotated"
+      ]
+    },
+    {
+      "id": "peak_overflow_and_mandatory_conflict",
+      "title": "Peak transitional reservation overflow refuses optional and explicitly marks mandatory conflict while retaining old support",
+      "required_checks": [
+        "optional_peak_overflow_refused",
+        "mandatory_conflict_unresolved",
+        "old_support_retained",
+        "peak_within_budget"
+      ]
+    },
+    {
+      "id": "owner_conflict_cancel_and_release",
+      "title": "Cancel by wrong owner refused; correct owner cancel releases reservation; mandatory cancel refused",
+      "required_checks": [
+        "owner_conflict_cancel_refused",
+        "correct_owner_cancel_released",
+        "mandatory_cancel_refused"
+      ]
+    },
+    {
+      "id": "late_ack_after_cancel_and_expiry_rejected",
+      "title": "Late ACK after cancel/expiry is rejected with no credit; expiry releases reservation",
+      "required_checks": [
+        "expiry_released_reservation",
+        "late_ack_after_cancel_rejected",
+        "late_ack_after_expire_rejected",
+        "no_credit_on_late_ack"
+      ]
+    },
+    {
+      "id": "failed_transition_no_credit",
+      "title": "Failed ACK transition releases reservation and gives no resource credit",
+      "required_checks": [
+        "failed_transition_refused",
+        "reservation_released",
+        "no_resource_credit"
+      ]
+    },
+    {
+      "id": "capacity_shrink_overcommitted_no_new_allocations",
+      "title": "Unexpected shrink below committed usage sets explicit overcommitted, forbids forced deallocation and new allocations",
+      "required_checks": [
+        "shrink_unresolved_explicit",
+        "overcommitted_flag",
+        "no_forced_deallocation",
+        "new_allocations_refused_while_overcommitted"
+      ]
+    },
+    {
+      "id": "stale_ack_and_reconcile_state_guards",
+      "title": "Stale generation/revision ACK rejected; reconcile requires ACK-applied pending-reconcile state",
+      "required_checks": [
+        "stale_ack_rejected",
+        "reconcile_before_ack_refused",
+        "reconcile_requires_ack_applied"
+      ]
+    }
+  ]
+}

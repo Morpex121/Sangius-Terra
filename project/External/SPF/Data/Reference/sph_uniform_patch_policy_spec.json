@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "gate": "SPF-SPH-UNIFORM-PATCH-POLICY-1",
+  "classification": "REFERENCE_POLICY_ONLY",
+  "status_expected_if_pass": "UNIFORM_PATCH_REFERENCE_POLICY=VERIFIED",
+  "created_before_implementation": true,
+  "change_log": [],
+  "parent_head": "09c25ba",
+  "research_baseline": "9d61d195e8a7b412695775e8ee46477ab08d8b63",
+  "preserved_previous_results": {
+    "RESEARCH_EXECUTED": "PASS",
+    "CANDIDATE_ACCEPTANCE": "NONE_ACCEPTED",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED",
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF",
+    "PRODUCTION_SPH_STEPPING": "OFF",
+    "C1": "FAIL (density max 0.5128 > 0.02; pressure 17.137 B > 0.25 B; spurious accel ~229 m/s^2 > 0.1)",
+    "C2": "PASS_UNIFORM_SCOPE_ONLY_MIXED_REFUSED",
+    "SAR_migration": "PARTIAL",
+    "SAR_SCHEMA_MATCH": false,
+    "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false
+  },
+  "scope": {
+    "policy_only": true,
+    "production_scheduler": false,
+    "world_mutation": false,
+    "production_sph_stepping": "OFF",
+    "mixed_resolution_physics": "MIXED_RESOLUTION_UNSUPPORTED",
+    "supported_reference": "uniform-resolution interacting SPH patches under fixed per-particle support H_i=2r_i (Poly6 compact support, SI units)",
+    "explicitly_not_supported": [
+      "in-place mixed-resolution SPH interaction",
+      "arbitrary accelerated trajectories without declared motion bounds",
+      "unknown support/kernel conventions or classes",
+      "automatic physics acceptance based only on geometric admissibility",
+      "silent merge/freeze/force scaling/particle removal to resolve conflict"
+    ]
+  },
+  "physical_model": {
+    "units": "SI: m, kg, s, kg/m^3, Pa, J, W; double precision; origin_m default [0,0,0] for angular momentum accounting",
+    "kernel": "Poly6 3D compact support W(r,H)=315/(64*pi*H^9)*(H^2-r^2)^3 for r<H; reference kernel support radius = H_i",
+    "support_convention": "H_i=2*r_i=2*dx_i; H_i is the compact support radius (cutoff), NOT particle radius; pair overlap between different classes exists iff center distance d_ij < max(H_i,H_j)",
+    "resolution_class_definition": "Physical resolution class is derived from fixed per-particle support H_i=2r_i (kernel/model convention poly6_h2r), NOT from patch ID, visual LOD or arbitrary label. Same class iff |H_i-H_j| <= resolution_equal_rel_tol * max(H_i,H_j). Differences in mass, density, pressure or (unsupported thermal) state do not by themselves create a different resolution class within the declared mechanical scope; they remain physical state variables of the model. A patch_id/visual_lod field is diagnostic only and never grants safety.",
+    "allowed_parameter_differences_within_class": ["mass_kg > 0 (mechanical SPH allows different masses)", "density/pressure consistent with barotropic mechanical reference model", "velocity (finite) and position (finite)", "diagnostic patch_id/visual_lod labels (ignored for admissibility)"],
+    "outside_supported_scope": ["different H/kernel support convention (resolution class change)", "supported class mismatch when supports overlap", "unknown kernel_model/support_definition", "temperature/thermal enthalpy coupling (NOT part of this mechanical policy; no thermal acceptance claimed)", "accelerations/trajectories without declared kinematic bounds", "nonlinear/unknown H(t) evolution without explicit endpoint/bound bound"],
+    "forecast_model": {
+      "constant_support": "positions move linearly x(t)=x0+v*t over t in [0,T]; H constant; exact minimum center distance over the closed interval; conflict for different classes iff min distance < max(H_i,H_j).",
+      "linear_support": "declared H(t)=H0+(H1-H0)*t/T for t in [0,T] with explicit H_end_m; conservative upper bound H_max_i=max(H0,H1); relative motion linear; conflict if classes can differ at any t and the conservative interval distance using H_max pair falls below max(H_max_i,H_max_j). This is intentionally conservative; it is not an exact proof for arbitrary H(t).",
+      "unsupported": "acceleration field present/nonzero, missing velocity/H_end/bounds, unknown trajectory model -> fail closed INDETERMINATE_INSUFFICIENT_DATA or UNSUPPORTED_TRAJECTORY_MODEL; never PASS."
+    }
+  },
+  "tolerances": {
+    "resolution_equal_rel_tol": 1e-9,
+    "support_boundary_strict_lt": true,
+    "support_boundary_abs_tol_m": 0.0,
+    "epsilon_m": 1e-9,
+    "position_abs_tol_m": 1e-12,
+    "velocity_abs_tol_m_s": 1e-12,
+    "conservation_abs_tol": 1e-12,
+    "conservation_rel_tol": 1e-12,
+    "energy_accounting_abs_tol_J": 1e-12,
+    "pressure_jump_abs_tol_Pa": 1e-12,
+    "timestamp_order_tol_s": 1e-15,
+    "max_particles": 4096,
+    "max_operations": 256,
+    "max_interval_s": 1e6
+  },
+  "local_statuses": {
+    "note": "These are local reference-policy diagnostic statuses, NOT added to canonical SPF-SAR-2.0 enum. Canonical SAR schema/payload is untouched; results stay in local diagnostic DTO.",
+    "state": [
+      "UNIFORM_INTERACTION_SUPPORTED",
+      "SEPARATE_RESOLUTIONS_NO_OVERLAP",
+      "MIXED_RESOLUTION_UNSUPPORTED",
+      "INVALID_INPUT"
+    ],
+    "interval": [
+      "NO_CONFLICT_ON_INTERVAL",
+      "PREDICTED_MIXED_RESOLUTION_CONFLICT",
+      "INDETERMINATE_INSUFFICIENT_DATA",
+      "UNSUPPORTED_TRAJECTORY_MODEL",
+      "INVALID_INPUT"
+    ],
+    "transition": [
+      "TRANSITION_REFERENCE_ALLOWED",
+      "TRANSITION_REFUSED_ATOMIC",
+      "TRANSITION_REFUSED_INVARIANT_VIOLATION",
+      "TRANSITION_REFUSED_MIXED_RESOLUTION",
+      "INVALID_INPUT"
+    ]
+  },
+  "api_contract": {
+    "module": "Core/python/spf/sph_uniform_patch_policy.py",
+    "functions": [
+      "resolution_class_of(particle) -> local class descriptor derived from physical H/kernel model",
+      "evaluate_state(state) -> full-state admissibility (uniform interaction / separate noninteracting resolutions / mixed refusal / invalid)",
+      "evaluate_interval(state, interval_s) -> kinematic predicted conflict risk over [0,T] under declared forecast model",
+      "evaluate_transition(state, proposal) -> atomic validation of resulting full configuration + split/merge invariants + local pressure/energy accounting; input never mutated",
+      "brute_force_conflict_oracle(state) / brute_force_interval_oracle(state, T) in tests as independent simple pair oracle"
+    ],
+    "result_fields": ["status", "reason", "conflicts", "affected_ids", "resolution_classes", "policy_scope", "safe_for_automatic_adaptation", "physical_acceptability", "operation_invariants", "configuration_status", "energy_accounting", "cost_measurement", "actuator_grant", "automatic_actuator", "canonical_sar_payload_created"],
+    "safe_adaptation_rule": "safe_for_automatic_adaptation is false unless a physical acceptance criterion is explicitly established and passed; this gate has no physical cutting/adaptation energy law, so transitions are at most reference-allowed with nonzero pressure/energy jump reported separately and compensation_J=0.",
+    "determinism": "Deterministic sorting of conflict pairs by (min_id,max_id); result canonical lists sorted by id; repeated runs identical; input order permutation yields identical status/conflict set within declared tolerance; input objects never mutated; refusal has no partial result.",
+    "limits": "Pure Python reference evaluator; no spatial index/performance claim; no Game/UE/SAR modification; operation offer is not an actuator grant."
+  },
+  "acceptance_matrix": [
+    {"id": "A_uniform_environment", "requirement": "Uniform interacting environment accepted as UNIFORM_INTERACTION_SUPPORTED and existing uniform reference physics results preserved (density/forces identical to prior fixed-H uniform reference within 1e-12 absolute/relative)", "expected": "PASS"},
+    {"id": "B_separate_resolutions_gap", "requirement": "Different H classes with sufficient gap d>=max(H_i,H_j) allowed as SEPARATE_RESOLUTIONS_NO_OVERLAP", "expected": "PASS"},
+    {"id": "C_overlap_refused", "requirement": "Different H classes with overlap refused MIXED_RESOLUTION_UNSUPPORTED; no mixed physics computed", "expected": "PASS"},
+    {"id": "D_boundary_epsilon_order", "requirement": "d=max(H) safe; d=max(H)-1e-9 conflict; d=max(H)+1e-9 safe; unequal H uses max; argument order symmetric", "expected": "PASS"},
+    {"id": "E_dynamic_approach", "requirement": "Safe start, moving to invalid end: PREDICTED_MIXED_RESOLUTION_CONFLICT detected at declared horizon with earliest conflict time; shorter safe horizon NO_CONFLICT_ON_INTERVAL", "expected": "PASS"},
+    {"id": "F_crossing_inside_interval", "requirement": "Safe endpoints but interior crossing detected; non-crossing control and zero relative velocity safe", "expected": "PASS"},
+    {"id": "G_support_change_bounds", "requirement": "H change without movement and joint motion+H change use conservative bound; missing/insufficient forecast bounds return INDETERMINATE_INSUFFICIENT_DATA/UNSUPPORTED_TRAJECTORY_MODEL, never PASS", "expected": "PASS"},
+    {"id": "H_patch_id_chain_centers", "requirement": "Patch IDs ignored; chains and boundary particle overlap detected even when patch centers are far; false center-distance safety rejected, including multi-conflict order", "expected": "PASS"},
+    {"id": "I_transition_third_party_conflict", "requirement": "Split/merge/class change causing conflict with third particle/region is refused atomically; no partial result; input unchanged", "expected": "PASS"},
+    {"id": "J_allowed_split_merge_accounting", "requirement": "Reference-scope split/merge allowed: exact M/P/L about declared origin within 1e-12, pressure/internal energy jump measured separately, compensation_J=0, safe_for_automatic_adaptation=false (no unjustified safe-adaptation status)", "expected": "PASS"},
+    {"id": "K_determinism_permutation", "requirement": "Repeated runs and input permutations produce same status/conflict set/order; original state unchanged on any refusal", "expected": "PASS"},
+    {"id": "L_invalid_inputs_fail_closed", "requirement": "Invalid H (<=0/NaN/Inf), malformed IDs, duplicate IDs, nonfinite positions/velocities, unknown kernel model/class or missing forecast data -> structured refusal, never PASS", "expected": "PASS"},
+    {"id": "M_sar_boundary", "requirement": "Canonical SPF-SAR-2.0 schema/migration untouched and still validates fixtures; local DTO not injected into closed canonical schema; no actuator grant; NOT_MEASURED cost is value=null/environment UNKNOWN; no invented UE measurements/savings", "expected": "PASS"},
+    {"id": "N_regressions_preserved", "requirement": "All prior suites/evidence preserved; C1 stays FAIL; mixed resolution stays UNSUPPORTED; production stepping OFF; known-red inventory untouched; Game/SAR read-only", "expected": "PASS"}
+  ],
+  "reference_physics_for_split_merge": {
+    "model": "C2_uniform_patch_policy_fixed_h / R1 uniform barotropic reference accounting from SPF-SPH-MIXED-RESOLUTION-1 (no thermal/enthalpy coupling)",
+    "split": "coarse dx=0.03 rho0=1000 m=0.027 H=0.06 -> 8 fine dx=0.015 m=0.003375 H=0.03 at center x0 + (+/-0.0075)^3",
+    "merge": "inverse 8 fine -> coarse",
+    "origin_m": [0.0, 0.0, 0.0],
+    "compensation_J": 0.0,
+    "energy_jump_measured_not_compensated": true
+  },
+  "acceptance_decision": "PASS only if all mandatory acceptance_matrix items A-N pass, independent oracle matches, failures atomic, deterministic, and verify_all PASS with no regressions. Otherwise UNIFORM_PATCH_REFERENCE_POLICY=BLOCKED with minimal reproducer."
+}

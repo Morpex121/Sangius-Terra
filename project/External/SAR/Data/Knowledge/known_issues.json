@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0",
+  "note": "Honest known limitations and unverified areas. Historical reports are not current runtime evidence. DATA != IMPLEMENTED != VERIFIED != AVAILABLE.",
+  "issues": [
+    {
+      "id": "SPF-SAR-V21-INDEPENDENT-AUDIT-PENDING",
+      "category": "REPRESENTATION_LIMITATION",
+      "status": "SAR_REMEDIATION_VERIFIED_LOCAL_NOT_INDEPENDENTLY_AUDITED",
+      "summary": "SAR implemented SPF-SAR-2.1 remediation for audit D-01..D-14: strict parser/schema/route/public boundary, trusted owner/provider tables, full epoch/locality, ID replay/conflict, terminal lifecycle, derived overcommit/truthful actual reconcile, mandatory wire refusal, MEMORY/MB accounting, D-14 .gitattributes/byte preservation. Local status SAR_REMEDIATION_VERIFIED_LOCAL; independent audit pending.",
+      "detail": "Pinned SPF 433341086bc3736dafd903958c085bda9c60a774 (tag spf-sar-contract-v2.1). 50/50 fixtures (14+/36-), 23/23 state-machine + D-14 conformance, D-01..D-14 checks, 8 seeded sequences; C++ 23/23, Python 54/54. SAR_SCHEMA_MATCH=false; runtime_integration=false; actuator_grant=NONE_IN_THIS_GATE; automatic_actuator=false; only MEMORY/MB accounting; sequential offline trusted-context model only. Legacy v2.0 test-only ledger isolated; sar-core spf-v2-session disabled. Evidence: Evidence/spf-adapter-v21.json, Evidence/spf-adapter-v21-cross-repo.json, SPF-SAR-AUDIT-REMEDIATION-1-REPORT.md."
+    },
+    {
+      "id": "SAR-V21-LEGACY-ENDPOINTS-ISOLATED",
+      "category": "REPRESENTATION_LIMITATION",
+      "status": "HISTORICAL_TEST_ONLY_RETAINED",
+      "summary": "Legacy v1.0/v2.0 artifacts and tests retained as historical regression; current public wire endpoint accepts only SPF-SAR-2.1. Direct sar-core spf-v2-session is disabled; explicit spf-v2-session-legacy and historical sar.spf_contract_v2 module use a separate isolated v2.0 ledger.",
+      "detail": "UE legacy SpfContract/SpfScenario shadow adapter remains unchanged and disconnected; no runtime bridge/actuator. Legacy v1.0 fixture defect NOT_MEASURED_UE 2 errors still reproduced with immutable hashes."
+    },
+    {
+      "id": "SPF-SAR-RUNTIME-BRIDGE-NOT-IMPLEMENTED",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "status": "NOT_IMPLEMENTED_CONTRACT_ONLY",
+      "summary": "SPF-SAR-2.0 adapter is a contract-only boundary: no runtime transport/bridge/UE integration and no automatic actuator granted. SAR remains budget authority only.",
+      "detail": "SAR-SPF-AUDIT-REMEDIATION-1 remains contract-only: no runtime bridge/transport/UE integration/actuator. SPF-SAR-2.1 public boundary is sar.spf_contract_v21 / CLI spf-v21-*; legacy v2.0 raw C++ session disabled."
+    },
+    {
+      "id": "SPF-SAR-V2-INDEPENDENT-AUDIT-PENDING",
+      "category": "REPRESENTATION_LIMITATION",
+      "status": "SUPERSEDED_BY_REMEDIATION_1_LOCAL_VERIFICATION",
+      "summary": "SAR migrated its SPF adapter to canonical SPF-SAR-2.0 (vendored pinned SPF 68edae4 snapshot, jsonschema 4.26.0): 26/26 fixtures, legacy v1 defect reproduced, 14/14 behavioral scenarios, 6/6 additional regressions, real C++ adapter boundary. Local SAR_V2_SCHEMA_VALIDATED=true; SAR_SCHEMA_MATCH is NOT claimed; independent cross-repo audit pending.",
+      "detail": "Contract-only gate SAR-ADAPTER-V2-MIGRATION-1: runtime_integration=false, actuator_grant=NONE_IN_THIS_GATE, automatic_actuator=false, no UE run, no SPF/Game writes. Legacy mock SpfContract/SpfScenario/scenario-spf preserved as historical test-only regression and not used by v2 boundary. SPF migration packet remains PARTIAL/unmodified. Evidence: Evidence/spf-adapter-v2.json, Evidence/spf-adapter-v2-cross-repo.json, SPF-SAR-ADAPTER-V2-REPORT.md. Independent audit SAR-SPF-INDEPENDENT-AUDIT-1 subsequently BLOCKED D-01..D-14; remediation implemented in SAR-SPF-AUDIT-REMEDIATION-1. Current status below."
+    },
+    {
+      "id": "UE-ADAPTER-SOURCE-ONLY",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "status": "PARTIAL_COMPILED_LOADED_NULLRHI_VERIFIED_RHI_BLOCKED",
+      "summary": "UE shadow adapter compiled and loaded in independent test project; scoped NullRHI automation 5/5 Success exit 0; real RHI/DXGI/GPU provider runtime verification and off/on shadow measurement NOT run (foreign original Game UnrealEditor-Cmd active). ACTUATOR_VERIFIED=false.",
+      "detail": "Build OK log Evidence/logs/ue-build-20261216-023236.log; automation log Evidence/logs/ue-automation-20261216-023255.log; real RHI attempt exit 11 due foreign Game UnrealEditor-Cmd PID 16540, no foreign process stopped. See Evidence/ue-build.json, Evidence/ue-automation.json, Evidence/ue-shadow-status.json."
+    },
+    {
+      "id": "NO-REAL-RHI-EVIDENCE",
+      "category": "PERFORMANCE_LIMITATION",
+      "status": "NOT_MEASURED",
+      "summary": "No UE/RHI frame timing, GPU timestamps, DXGI VRAM budget, PresentMon or real actuator savings were measured by SAR.",
+      "detail": "SAR-UE-SHADOW-1 continuation: NullRHI automation verifies logic/provider honesty subset only; real D3D12/RHI shadow off/on run was blocked by foreign original Game UnrealEditor-Cmd PID 16540. No real frame/VRAM/GPU timings exist; no performance claim."
+    },
+    {
+      "id": "SYNTHETIC-MOCK-ACTUATORS",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "status": "STANDALONE_MOCK_VERIFIED",
+      "summary": "Only SYNTHETIC mock actuators (CPU quota, GPU decorative quality, VRAM streaming with pending latency) exist in standalone Core; real UE actuators are not implemented.",
+      "detail": "VFX admission, RAM streaming, IO throttle have no registered actuator in the default trace registry -> explicit UNRESOLVED with protected physical caps. VRAM pending accounting models applied-release credit only."
+    },
+    {
+      "id": "LEGACY-GOVERNOR-IS-MODEL",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "status": "BASELINE_MODEL",
+      "summary": "LegacyGovernor in Core is a standalone policy port of SIM-LOAD-C2 (reference snapshot), not the original UE runtime and not a re-run of original UE tests.",
+      "detail": "Historical SIMLOAD-C/C2/D/HOOK pass records are preserved as historical evidence only. Standalone policy tests reproduce ladder/cooldown/caps semantics and historical timeline approximately; see Evidence and SAR-STATUS."
+    },
+    {
+      "id": "SPF-PHYSICS-BLOCKERS-HISTORICAL",
+      "category": "ENGINE_INTEGRATION_DEFECT",
+      "status": "HISTORICAL_REFERENCE",
+      "summary": "Historical source snapshot records SPH-PRESSURE-SI-1 blocked, production SPH stepping off, known red Water tests, TERRAIN-SUPPORT-1 blocked. SAR does not fix or claim to fix them.",
+      "detail": "SAR treats physical caps/support as read-only. Check original repos for current status; Reference/SPF snapshot never auto-synced."
+    },
+    {
+      "id": "DRR-NOT-HARD-REALTIME",
+      "category": "PERFORMANCE_LIMITATION",
+      "status": "KNOWN_LIMIT",
+      "summary": "DRR fairness and bounded wait hold only under feasible load, bounded quantum and available resource; no starvation-free guarantee under infinite critical overload.",
+      "detail": "Impossible load is reported explicitly via impossible_load_explicit/backlog/deadline_misses; scheduler is single-threaded cooperative."
+    },
+    {
+      "id": "PENDING-ACTUAL-RECONCILIATION",
+      "category": "REPRESENTATION_LIMITATION",
+      "status": "KNOWN_LIMIT",
+      "summary": "Standalone VRAM trace keeps vram_mb constant and credits only APPLIED release acks; a real UE adapter must reconcile applied release vs measured usage and discard stale acks.",
+      "detail": "No double credit on duplicate ack/decision id is verified. Real async resource destruction/release race is not proven."
+    },
+    {
+      "id": "OPCODE-CLIENT-AGENT-UNVERIFIED",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "status": "VERIFIED_CLI",
+      "summary": "MCP server verified via raw JSON-RPC, official SDK client (all 17 tools + structured refusals) and a real OpenCode CLI v2.4.5 --standalone session with project-local config and isolated .venv.",
+      "detail": "Session ses_d849490ddffeIfoLRivzOlTtdI, 8 tool calls, parsed final JSON with 17 tools/contracts/replay K identical. OpenCode GUI/desktop session is not claimed; global config and credentials were not modified."
+    },
+    {
+      "id": "SPATIAL-FUTURE",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "status": "NOT_IMPLEMENTED",
+      "summary": "SPF bridge, spatial prioritization, multi-resource cost models from real telemetry, local controller coordination, Mass NPC/world generation are future gates.",
+      "detail": "Bootstrap contains only the working standalone Core vertical slice plus source skeleton."
+    },
+    {
+      "id": "SPF-THERMAL-BRIDGE-1-NOT-FOUND",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "status": "RESOLVED_IN_SPF_2169CDC",
+      "summary": "SPF commit 2169cdc (SPF-THERMAL-BRIDGE-1) adds committed SPF-SAR-INTERFACE schema 1.0/fixture/evidence; preserved as versioned Reference/SPF-2169cdc. Exact file name SPF-THERMAL-BRIDGE-1 does not exist; contract is Integration/SAR/spf-sar-interface.schema.json + SPF-SAR-INTERFACE.md.",
+      "detail": "Compatibility vs SAR mock assessed as PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION; committed SPF fixture fails own schema enum (NOT_MEASURED_UE, 2 errors) recorded as SPF proposal; SPF not edited."
+    },
+    {
+      "id": "SHADOW-NO-ACTUATOR-NO-PERF-CLAIM",
+      "category": "UNVERIFIED_HYPOTHESIS",
+      "status": "SHADOW_ONLY",
+      "summary": "SAR-UE-SHADOW-1 produces recommendations only (RECOMMENDED_NOT_APPLIED) and never writes CVars/settings/physics. No performance improvement is claimed and no real UE telemetry was measured while UE build/run was blocked.",
+      "detail": "No UE RHI measurements, no frame-drop claims; all remaining synthetic trace/benchmark numbers are not game FPS."
+    },
+    {
+      "id": "SPF-SAR-SCHEMA-FIXTURE-MISMATCH",
+      "category": "REPRESENTATION_LIMITATION",
+      "status": "SPF_CONTRACT_DEFECT_RECORDED_NOT_EDITED",
+      "summary": "Committed SPF 2169cdc spf-sar-interface.fixture.json fails its own schema 1.0 validation: measured_cost.status NOT_MEASURED_UE is not in the schema enum (2 errors).",
+      "detail": "Recorded for SPF session; SPF read-only, SAR snapshot Reference/SPF-2169cdc preserves exact blobs. SAR mock additionally has semantic shape mismatches (locality missing, cost status model, validity epoch shape, decision enums, ACK/reconcile/cancel/expiry absent from SPF schema). Verdict PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION."
+    },
+    {
+      "id": "SPF-SAR-COMPATIBILITY-PARTIAL",
+      "category": "REPRESENTATION_LIMITATION",
+      "status": "CONTRACT_PARTIAL_MISMATCH",
+      "summary": "SPF-SAR-INTERFACE schema 1.0 (SPF 2169cdc) vs SAR SPF mock 1.0: behavioral invariants aligned (mandatory support never rotated, optional-only aging, over-cap explicit, ACK/reconcile separate, budget shrink overcommitted explicit) but schema/lifecycle shapes mismatch (locality missing, cost status enum, resource vector, validity epoch shape, decision enums, ACK/cancel/expiry absent from SPF schema).",
+      "detail": "Verdict PARTIAL_SEMANTIC_MISMATCH_CONTRACT_ONLY_NOT_RUNTIME_INTEGRATION; proposals recorded; SPF read-only. SPF committed fixture also fails own schema enum (NOT_MEASURED_UE, 2 errors)."
+    },
+    {
+      "id": "RHI-SHADOW-NOT-RUN",
+      "category": "PERFORMANCE_LIMITATION",
+      "status": "BLOCKED_PROCESS_CONFLICT",
+      "summary": "Real D3D12/RHI shadow off/on measurement not run: foreign original Game UnrealEditor-Cmd PID 16540 active when attempted; exit 11, no process stopped, no retry loop.",
+      "detail": "SAR-UE-SHADOW-RHI-1 formal OFF attempt returned RESULT=11 EDITOR_OR_BUILD_RUNNING pids=LiveCodingConsole:4128,UnrealEditor:11856 (foreign original Game/Game/Game.uproject). No foreign process stopped, no polling/force-kill. SHADOW_RHI_VERIFIED=false; real provider TELEMETRY_VERIFIED=false; proposed pre-measurement overhead threshold p95<=0.2ms/frame NOT measured. Discrepancy packet for SPF schema unchanged: Data/Knowledge/spf-sar-discrepancy-packet.json."
+    }
+  ]
+}

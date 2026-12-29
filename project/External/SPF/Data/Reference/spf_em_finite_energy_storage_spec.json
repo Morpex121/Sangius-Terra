@@ -1,0 +1,98 @@
+{
+  "gate": "SPF-EM-FINITE-ENERGY-STORAGE-1",
+  "pack": "SPF-EM-RLC-AND-FINITE-ENERGY-STORAGE-PACK-4",
+  "created_before_implementation": true,
+  "created_at_utc": "2026-12-18T13:10:00+00:00",
+  "change_log": [],
+  "baseline_commit": "c19844fed5361465483a9aa807cefd6c39ab4857",
+  "baseline_note": "Gate A commit c19844fed5361465483a9aa807cefd6c39ab4857 on top of af586a73a6858f6cfb329c74c43c44a4e804ccf1.",
+  "scope": {
+    "reservoir": {
+      "state": "finite discharge-only energy reservoir: E_available_J [J], E_capacity_J [J] >0, bounded 0<=E<=E_capacity; reservoir_id/revision/time_s; initial capacity/energy explicit; E_initial represents only available energy, not electric charge/SOC; no J=C equivalence.",
+      "voltage_law": "constant open-circuit EMF V_oc_V>0 in series with internal resistance R_int_ohm>=0: terminal voltage V_term=V_oc-R_int*i for terminal current i>=0 leaving positive terminal toward circuit; terminal power P_term=V_term*i; internal loss P_internal=R_int*i^2; reservoir depletion P_src=V_oc*i=P_term+P_internal; dE_reservoir/dt=-V_oc*i.",
+      "direction_and_regulator": "DISCHARGE_ONLY; no charging/regeneration/recharge accepted; negative terminal work/current refused atomically REFUSED_SOURCE_RECHARGE_NOT_SUPPORTED; ideal regulator/current clamp NOT assumed; current limit i_max_A>0 and terminal power limit P_terminal_max_W>0 are hard validity bounds enforced by refusal/event split, never silently clamped; no battery chemistry/SoC-voltage curve/aging/temperature-dependent capacity/short-circuit chemistry modeled (REFUSED_BATTERY_CHEMISTRY_NOT_MODELED).",
+      "limits_bounds": "E_capacity_J in (0,1e12] J; 0<=E_available<=E_capacity; V_oc in (0,1e9] V; R_int in [0,1e12] ohm; i_max in (0,1e9] A; P_terminal_max in (0,1e12] W; dt_s in [1e-9,1e6] s; steps in [1,10000]; circuit R_coil>=0,R_load>=0; L,C positive for rl/rlc/rc; energy/work values <=1e12 J else typed refusal."
+    },
+    "supported_circuits": {
+      "resistor": "R_load_ohm>0 external load resistor plus optional R_coil_ohm>=0; algebraic constant i=V_oc/(R_int+R_coil+R_load); no storage; supports exact predeclared depletion event split at t_dep=E_available/(V_oc*i) if depletion_policy=event_split_resistor_only (default), with explicit terminal state at depletion: E=0, i=0, V_term=0, P_term=0, no stored circuit energy, load/internal/coil heat accounted only for active duration; requested remaining interval zero output; or refusal rollback policy with unchanged state and admissible_interval_s bound.",
+      "rc": "R_total=R_int+R_coil+R_load>0, C>0; q/i state; terminal source connected series RC; R_total*i+q/C=V_oc; finite-source transient accepted only within energy/current/power/recharge limits; no safe switching/discharge transition at depletion with charged capacitor -> refuse entire proposed interval atomically with admissible_interval_s bound and state unchanged.",
+      "rl": "R_total>0, L>0; state i; flux L*i; L*di/dt+R_total*i=V_oc; no abrupt disconnection of nonzero inductive current; depletion/limits/recharge -> refuse entire proposed interval atomically with admissible_interval_s bound and unchanged state.",
+      "rlc": "R_total>0, L>0,C>0; finite-source RLC coupling supported only non-oscillatory overdamped/critical R_total^2 >= 4*L/C with zero initial state q0=0,i0=0 and V_oc>0 (step charge, current nonnegative unimodal); underdamped or nonzero initial finite-source RLC refused atomic REFUSED_SOURCE_RLC_UNSUPPORTED_SCOPE; depletion/limits/recharge -> refuse entire interval atomically with admissible_interval_s bound.",
+      "no_other_topology": "arbitrary MNA/DAE/switches/semiconductors/spatial Maxwell/motor/generator/rechargeable storage not modeled; optional E2 motor coupling NOT_RUN/NOT_IMPLEMENTED, REFUSED_E2_COUPLING_NOT_IMPLEMENTED; no double owner of current/energy."
+    },
+    "energy_ledger": {
+      "reservoir_local": "Delta E_reservoir + W_terminal + Q_internal = 0, where Delta E_reservoir=E_after-E_before, W_terminal=integral V_term*i dt (positive source terminal work delivered to circuit), Q_internal=integral R_int*i^2 dt >=0.",
+      "closed_system_no_external_work": "Delta E_reservoir + Delta U_circuit + Q_internal + Q_coil + Q_load = 0, with U_circuit=0.5*L*i^2+q^2/(2C); Q_coil=R_coil/R_total*Q_circuit_resistive, Q_load=R_load/R_total*Q_circuit_resistive; W_terminal = Delta U_circuit+Q_coil+Q_load; W_source_oc=integral V_oc*i dt = W_terminal+Q_internal; Delta E_reservoir=-W_source_oc; terminal work never counted twice as loss/storage; compensation_J=0; residual checks abs+rel; heat/energy not invented on retry/refusal."
+    },
+    "thermal_and_state": "Python-only finite reservoir session with revision/time_s/reservoir_id/request journal; accepted request stages Q_internal once to existing verified thermal sink for designated material when Q_internal>0; Q_coil/Q_load tracked separately; replay idempotent (no time/energy/heat double apply); conflict/stale/invalid/depletion/limit/recharge fail-closed atomic mutation none; thermal sink failure atomic rollback; cumulative ledger; zero draw / no-op accepted only when exact residual current/power zero and dependencies unchanged (e.g. charged RC steady); state/history retained for replay; C++ stateless numeric kernel parity separate from stateful transaction parity (NOT_CLAIMED)."
+  },
+  "oracles_and_tolerances": {
+    "oracles": "independent Python analytic resistor V/R current/voltage/power/depletion time/energy/heat; RC/RL closed-form integrals and Gate A exact state transition cross-check; RLC zero-initial overdamped/critical modal formula for state/current peak/energy; independent energy ledger integrals; seeded differential parity Python vs C++ driver; negative controls.",
+    "tolerances": {"state_abs": 1e-8, "state_rel": 1e-9, "energy_abs_J": 1e-9, "energy_rel": 1e-8, "ledger_residual_abs_J": 1e-8, "ledger_residual_scale_rel": 1e-7, "parity_abs": 1e-8, "parity_rel": 1e-7}
+  },
+  "seeded_corpus": {"seed": 20261229, "valid_boundary_count": 40, "typed_invalid_count": 12, "case_count": 52},
+  "negative_controls": [
+    "wrong_sign_or_terminal_voltage_full_emf_detected",
+    "wrong_power_or_resistance_heat_detected",
+    "free_energy_or_silent_energy_clamp_detected",
+    "double_count_terminal_work_or_missing_internal_loss_detected",
+    "abrupt_inductor_disconnect_or_unsafe_depletion_transition_detected",
+    "recharge_or_generator_negative_work_accepted_detected",
+    "battery_chemistry_soc_voltage_fabrication_detected",
+    "stale_replay_conflict_or_retry_heat_loss_detected",
+    "capacity_boundary_or_initial_energy_fabrication_detected",
+    "overcurrent_overpower_skip_or_nonatomic_refusal_detected"
+  ],
+  "acceptance_matrix": [
+    "B_1_finite_reservoir_state_capacity_voltage_law_internal_R_limits_sign",
+    "B_2_resistor_analytic_work_heat_exhaustion_event_split_and_rollback_bound",
+    "B_3_capacitor_charge_discharge_and_LC_exchange_energy_conservation",
+    "B_4_internal_R_RL_RLC_allowed_interval_ledger_terminal_internal_circuit_load",
+    "B_5_overcurrent_overpower_depletion_zero_draw_recharge_rejection_atomic_retry",
+    "B_6_state_journal_thermal_once_replay_conflict_stale_restart_failure_rollback",
+    "B_7_invalid_inputs_budgets_nonfinite_negative_state_atomic_refusals",
+    "B_8_seeded_40_valid_boundary_plus_12_typed_invalid_parity",
+    "B_9_independent_analytic_oracles_vs_parity_and_energy_identities",
+    "B_10_negative_controls_sign_units_clamp_double_count_recharge_retry",
+    "B_11_python_cpp17_numeric_kernel_parity_release_debug_native",
+    "B_12_sanitizer_attempt_coverage_honest",
+    "B_13_benchmark_native_inprocess_python_cli_long_run_drift_memory_1_10_100_1000",
+    "B_14_e2_motor_coupling_not_run_no_competing_owner_or_recharging",
+    "B_15_catalog_guardrails_no_dependency_unchanged",
+    "B_16_scope_isolation_baseline_read_only_historical_evidence_archive_verify_all"
+  ],
+  "failure_taxonomy": [
+    "REFUSED_INVALID_PROTOCOL", "REFUSED_UNSUPPORTED_TOPOLOGY", "REFUSED_NONFINITE", "REFUSED_NUMERIC_DOMAIN",
+    "REFUSED_BUDGET_EXCEEDED", "REFUSED_SOURCE_RECHARGE_NOT_SUPPORTED", "REFUSED_SOURCE_DEPLETED",
+    "REFUSED_INSUFFICIENT_SOURCE_ENERGY", "REFUSED_SOURCE_OVERCURRENT", "REFUSED_SOURCE_OVERPOWER",
+    "REFUSED_SOURCE_NEGATIVE_TERMINAL_POWER", "REFUSED_SOURCE_RLC_UNSUPPORTED_SCOPE",
+    "REFUSED_BATTERY_CHEMISTRY_NOT_MODELED", "REFUSED_E2_COUPLING_NOT_IMPLEMENTED",
+    "REFUSED_OVERFLOW", "REFUSED_ENERGY_LEDGER_RESIDUAL", "REFUSED_INVALID_SOURCE_ID",
+    "REFUSED_STALE_REVISION", "REFUSED_REQUEST_ID_CONFLICT", "REFUSED_THERMAL_SINK_FAILURE"
+  ],
+  "performance_protocol": {
+    "warmup": 5, "repeats": 30, "threads": 1,
+    "metric": "wall steady_clock/perf_counter milliseconds per invocation; p50/p95/p99/max/min/MAD/coefficient of variation; raw 30 samples; native C++17 Release in-process numeric kernel separate from Python reference, CLI subprocess, JSON/process startup; checksum consumed; deterministic work counts; idle no-op only after exact zero-current/power residual proof and unchanged dependencies.",
+    "stages": ["native resistor/RC/RL/RLC active 1/10/100/1000 circuits", "depletion event split and rollback refusal stages", "zero-draw idle no-op", "thermal apply-only 1/10/100/1000 loops", "Python numeric stages", "Python stateful long-run accepted/rejected/replayed 1/10/100/1000 requests with drift/memory/time distributions", "CLI subprocess separate"],
+    "memory": "native Windows working/peak set bytes; Python tracemalloc; CLI subprocess NOT measured; allocations method NOT_MEASURED_STDLIB if not instrumented explicitly labeled.",
+    "no_ue_claim": "UE_SPEEDUP=NOT_MEASURED; no UE/FPS/GPU claim."
+  },
+  "capability_matrix_expected": {
+    "FINITE_ENERGY_STORAGE_REFERENCE": "VERIFIED_SCOPED_OR_FAIL",
+    "FINITE_ENERGY_STORAGE_NATIVE_PARITY": "VERIFIED_SCOPED_OR_FAIL",
+    "FINITE_ENERGY_STORAGE_STATE_JOURNAL": "VERIFIED_SCOPED_PYTHON",
+    "FINITE_ENERGY_STORAGE_NATIVE_TRANSACTION_PARITY": "NOT_CLAIMED",
+    "E2_MOTOR_COUPLING": "NOT_RUN_NOT_IMPLEMENTED",
+    "BATTERY_CHEMISTRY_SOC": "NOT_MODELED",
+    "RECHARGE_REGENERATION": "NOT_IMPLEMENTED_REFUSED",
+    "NGSPICE_ORACLE": "NOT_RUN_NOT_INSTALLED_OR_SCOPED_AVAILABLE",
+    "production_integration": "NOT_STARTED_OFF"
+  },
+  "preserved_flags": {
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF", "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED", "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "UE_SPEEDUP": "NOT_MEASURED", "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false, "SAR_SCHEMA_MATCH": false, "SAR_migration": "PARTIAL",
+    "runtime_integration": false, "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+  }
+}

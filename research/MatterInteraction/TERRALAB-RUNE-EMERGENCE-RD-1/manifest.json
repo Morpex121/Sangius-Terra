@@ -1,0 +1,154 @@
+{
+  "package": "TERRALAB-RUNE-EMERGENCE-RD-1",
+  "role": "independent source-only research; no production edits; no UE/UBT/GPU runs",
+  "baseline_commit": "b2f8c86889e02de101a673810c7593bc092ac0cb",
+  "baseline_tree": "ffb6fa6b0b0d368b835249d380b5aaa3929fcdd5",
+  "candidate_commit": "7f325697d03a8245c482f158a442bc26c0fc9d43",
+  "branch": "terralab/rune-emergence-rd-1",
+  "worktree": "Game-Rune-Emergence-RD",
+  "generated_utc": "2026-12-19T10:42:23Z",
+  "verdict": "RD_COMPLETE_SCOPED",
+  "verdict_meaning": "research + analyzer complete in permitted scope; NOT runtime PASS",
+  "scope": {
+    "runes_covered": 44,
+    "ordered_pairs_analyzed": 1936,
+    "ordered_triples_analyzed": 85184,
+    "curated_chains": 28,
+    "experiments_cataloged": 30,
+    "selftests": "37/37 PASS",
+    "perthro": "pinned factor 1.0 (stochastic in gameplay)"
+  },
+  "commands": {
+    "selftest": "python analyzer/rune_emergence.py --selftest",
+    "inventory": "python analyzer/rune_emergence.py --inventory",
+    "analyze": "python analyzer/rune_emergence.py --analyze",
+    "manifest": "python analyzer/gen_manifest.py",
+    "python_verified": "3.14.7 (Windows), stdlib only"
+  },
+  "tests": {
+    "analyzer_selftest": {
+      "total": 37,
+      "passed": 37,
+      "failed": 0,
+      "result_file": "analyzer/results/selftest.json"
+    },
+    "parity_gate_reference": "Game.Data.RuneEffectParity / RuneParity, run-20261122-210556 (Data/data-gates.json)",
+    "note": "analyzer self-tests pin the model to source; they are NOT UE runtime tests"
+  },
+  "constraints": [
+    "no production/Content/Config/Build.cs/contract edits",
+    "no existing test/threshold changes",
+    "no UE/UBT/editor/GPU/cook runs; no lease; no FPS claim",
+    "no WMS enable in normal game; no foreign branch interference",
+    "no SPF/ARS/SAR/WGS/WMS contract changes; no rune alphabet expansion",
+    "no merge/push; single local docs-only commit",
+    "self-review is NOT independent review"
+  ],
+  "external_sources": {
+    "access": "web search available; one query executed (Noita)",
+    "quality": "community-level (HN/Reddit), weak evidence; other game principles are internal-knowledge interpretation",
+    "urls": [
+      "https://news.ycombinator.com/item?id=24394880",
+      "https://news.ycombinator.com/item?id=24394259",
+      "https://www.reddit.com/r/noita/comments/1eqo5nt/an_actual_steam_review_of_the_game/"
+    ]
+  },
+  "files": [
+    {
+      "path": "CODEX-HANDOFF.md",
+      "sha256": "74e822126b83edcea5ee02a787c1f2ffc3e67ecbc66765e96ac66235d34a49ff",
+      "bytes": 9327
+    },
+    {
+      "path": "COMBINATION-ANALYSIS.md",
+      "sha256": "273ea792d95600a167a1dba3428c2a6cbe64cca94e0cb46bbe472a271aae24ac",
+      "bytes": 13077
+    },
+    {
+      "path": "EXPERIMENT-CATALOG.json",
+      "sha256": "63b16b02ea19468a78fbe6230d7a6b597ce1e4264263e535d371bada93d8b40a",
+      "bytes": 54092
+    },
+    {
+      "path": "FIELD-COMPOSITION.md",
+      "sha256": "cc6d1a2a1e230cbb094f47bd399bae117b649f128e8335ac32000b96c3e97dc4",
+      "bytes": 20242
+    },
+    {
+      "path": "GAMEPLAY-RD.md",
+      "sha256": "0cb7e6364da09a20f28f101c81f3980e3944c2a7aca4f16d2d3ec6e5215dd6ef",
+      "bytes": 10492
+    },
+    {
+      "path": "INTEGRATION-MAP.md",
+      "sha256": "761c82f47b38331e0956e8e2166d0dec2fc81b8a068fccbe9371c16a257bf335",
+      "bytes": 11227
+    },
+    {
+      "path": "OPEN-BLOCKERS.json",
+      "sha256": "c318b06d8dcf82165aa9f84d4b93f80ea6a85cf89c8030293469b4794a7afd17",
+      "bytes": 10087
+    },
+    {
+      "path": "REPORT.md",
+      "sha256": "90fe5b88233f5c533a786e8a466b00ef0aa50fa4267af578f7ffe92f767fbdc7",
+      "bytes": 16132
+    },
+    {
+      "path": "RUNE-INVENTORY.json",
+      "sha256": "28b68a6262dc03365380a518ed0d7fc00abd0b5333cf8190e280b3cd59e90ac7",
+      "bytes": 83264
+    },
+    {
+      "path": "analyzer/README.md",
+      "sha256": "b348bdced57b5a27f3fc0b69a2fea1c475be8d249869b930066c4784b1b16192",
+      "bytes": 4390
+    },
+    {
+      "path": "analyzer/gen_manifest.py",
+      "sha256": "efae2880f1ccd16f602723163ef995916fe7ecc0e63acef6639c9a2572ab2156",
+      "bytes": 4153
+    },
+    {
+      "path": "analyzer/results/chains.json",
+      "sha256": "29c5766dc47da6ffe7bccfbc0c24923d67a2ce651dec88cc62fcec0b6df1b22e",
+      "bytes": 37252
+    },
+    {
+      "path": "analyzer/results/pair_signature_classes.json",
+      "sha256": "889db3446136e5b19caf54b28ec45a7a36e0816b2e8468571059e5a3c1ab26e3",
+      "bytes": 43520
+    },
+    {
+      "path": "analyzer/results/pairs.json",
+      "sha256": "9171a0ee291b4e8c890fca7279e4d460e2b62990498eb67ef930d4551add3092",
+      "bytes": 782030
+    },
+    {
+      "path": "analyzer/results/rune_inventory.json",
+      "sha256": "28b68a6262dc03365380a518ed0d7fc00abd0b5333cf8190e280b3cd59e90ac7",
+      "bytes": 83264
+    },
+    {
+      "path": "analyzer/results/selftest.json",
+      "sha256": "3dc1399b5b7c329d9f99065d44346160e30683ba589d7a633f79023ba09c7abf",
+      "bytes": 41
+    },
+    {
+      "path": "analyzer/results/summary.json",
+      "sha256": "0eddc6358a34a9ee5651a97ac424a3b9b595ed5ba31800210ccfcd05911ee00d",
+      "bytes": 780
+    },
+    {
+      "path": "analyzer/results/triples_summary.json",
+      "sha256": "f21a2766df8cabde44fce7ae65d8ceecca29149a6ef12ded20381718df94d28d",
+      "bytes": 12433
+    },
+    {
+      "path": "analyzer/rune_emergence.py",
+      "sha256": "141fa3c7b28950333869040551632deb611a9c690742fe63d5fb7e4a6919fcf2",
+      "bytes": 47745
+    }
+  ],
+  "file_count": 19
+}

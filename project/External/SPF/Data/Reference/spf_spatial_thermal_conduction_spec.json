@@ -1,0 +1,101 @@
+{
+  "gate": "SPF-SPATIAL-THERMAL-CONDUCTION-1",
+  "pack": "SPF-INTEGRATION-READINESS-PACK-5-7",
+  "created_before_implementation": true,
+  "created_at_utc": "2026-12-18T16:00:00+00:00",
+  "change_log": [],
+  "baseline_commit": "d737d47a310926d629fcc4bb116c65addcd1e052",
+  "scope": {
+    "graph": "bounded finite control-volume graph: explicitly listed cells (1D slab or small orthogonal 2D graph are declared usage examples, NOT arbitrary FEM/CFD), explicit per-cell mass_kg/volume_m3/material/enthalpy/temperature, explicitly listed edges (i,j, symmetric conductance G [W/K]) or explicit edge geometry (area_m2, half-cell lengths, contact specific resistance, explicit cell k W/mK). Edges stored/evaluated once; exchange Q_ij=-Q_ji. Zero G insulated. Unknown geometry/contact/conductivity refused; catalog material electrical/magnetic parameters not inferred; verified material enthalpy/phase from existing thermal API/model only; explicit constant-capacity SI fixture separate.",
+    "material_models": {
+      "constant_capacity_fixture": "explicit SI fixture C_J_per_K>0, mass_kg>0, volume_m3>0; U=C*T (Kelvin absolute), T=U/C, exact linear enthalpy; not catalog thermal model.",
+      "verified_material": "catalog material id resolved through existing verified thermal API/data (e.g. Copper/Water), mass_kg>0, volume_m3>0, initial T; U/T/phase/solid_fraction evolve via existing enthalpy/phase model (C++ FThermalSession/ApplyThermalEnergy; Python reference uses existing documented enthalpy oracle contract). No duplicated latent heat; phase plateau allowed only when verified model succeeds and valid range/strict ledger checks pass; clamp/compensation/nonconservation refused typed. Unknown material refused."
+    },
+    "edge_conductance": "either explicit G_W_per_K >=0 or R_total=length_i_m/(2*k_i*area_m2)+contact_resistance_m2K_per_W/area_m2+length_j_m/(2*k_j*area_m2); G=1/R_total W/K; k=0 on positive path or explicit G=0 => insulated G=0; positive zero-resistance/duplicate-edge/self-edge refused; edge property symmetric, computed once, Q_into_i=G*(T_j-T_i)*dt, Q_into_j=-Q_into_i.",
+    "boundaries": {
+      "flux": "prescribed_heat_flux_W_per_m2 signed positive INTO cell; Q=flux*area_m2*dt; explicit area>0; negative removes heat to external reservoir; external reservoir energy change=-Q; source counted once per boundary per substep.",
+      "prescribed_temperature_conductance": "external reservoir at T_bc_K coupled via h_W_per_m2K*area_m2 = G_bc [W/K]; Q=G_bc*(T_bc-T_cell)*dt into cell; external reservoir energy change=-Q; area>0, h>=0.",
+      "dirichlet": "cell temperature held fixed at T_bc_K (must match its initial T within 1e-9 K; state/enthalpy fixed); edges to fixed cell use T_bc; cell internal energy unchanged; external reservoir takes the edge-side energy that would enter fixed cell (ledger adjusted explicitly); no flux/temperature BC on Dirichlet cell; edge between two Dirichlet cells refused.",
+      "insulated": "no BC term; default."
+    },
+    "ledger": "Delta U_cells + Delta E_external_reservoir = energy_residual_J with external reservoir energy change negative of net source heat into normal cells and adjusted for Dirichlet fixed-cell exchange; edge exchange antisymmetric residual 0; per-step and cumulative max residual checked; external source counted once; no clamp/compensation; compensation_J=0; U total uses existing internal energy for verified material and C*T for constant-C fixture.",
+    "stability_explicit": "forward Euler conservative heat update; per-cell heat capacity floor C_floor=mass*min(cp_solid,cp_liquid,cp_gas) for verified material (or C fixture) >0; S_i=sum incident G + prescribed-temperature conductance for non-Dirichlet cells; stable h <= 0.5*min_i(C_floor_i/S_i) for S_i>0; auto substep N=ceil(dt/stable_h); if N>substep_budget or work budget exceeded typed REFUSED_DT_STABILITY_BUDGET; nonfinite/out-of-range/negative internal energy/clamp/nonconservation -> atomic request refusal, state unchanged; existing thermal API clamp is detected and refused, never hidden. For nonlinear enthalpy, C_floor lower bound on dT/dH plus explicit monotone enthalpy update is conservative for small substeps; phase plateau dT/dH=0 does not increase effective stiffness; ledger/valid-range enforced.",
+    "topology_and_split": "stateful Python graph supports topology/contact revision change via explicit edge/BC replacement and revision check; unknown cells/contacts refused; split/merge conservative transfer helper only when child volumes explicitly sum to parent volume and all children have identical material/state within exact tolerance, mass/internal energy split by volume fraction; otherwise typed REFUSED_MIXED_SPH_OR_UNKNOWN_INTERSECTION / REFUSED_HETEROGENEOUS_SPLIT_NOT_SUPPORTED; no mixed-resolution/SPH claims."
+  },
+  "tolerances": {
+    "constant_capacity_temp_abs_K": 1e-8, "constant_capacity_temp_rel": 1e-9,
+    "verified_material_temp_abs_K": 0.1, "verified_material_temp_rel": 1e-5,
+    "verified_material_energy_abs_J": 0.1, "verified_material_energy_rel": 1e-4,
+    "ledger_residual_abs_J": 1e-3, "ledger_residual_scale_rel": 1e-4,
+    "parity_constant_abs": 1e-8, "parity_constant_rel": 1e-7,
+    "parity_verified_abs": 0.1, "parity_verified_rel": 1e-5
+  },
+  "numeric_bounds": {
+    "max_cells": 100000, "max_edges": 500000, "max_bcs": 100000, "max_steps": 1000,
+    "max_substeps_per_step": 100000, "max_total_substeps": 1000000,
+    "dt_min_s": 1e-9, "dt_max_s": 1e6, "temp_min_K": 0.0, "temp_max_K": 1e7,
+    "g_max_W_per_K": 1e9, "energy_max_J": 1e12, "mass_max_kg": 1e9, "volume_max_m3": 1e9
+  },
+  "seeded_corpus": {"seed": 20261230, "valid_boundary_count": 40, "typed_invalid_count": 12, "case_count": 52},
+  "negative_controls": [
+    "non_antisymmetric_or_double_count_edge_detected",
+    "insulated_energy_drift_or_clamp_detected",
+    "wrong_sign_flux_or_external_reservoir_detected",
+    "wrong_conductance_geometry_or_contact_detected",
+    "unstable_explicit_dt_or_unbounded_source_detected",
+    "unknown_material_or_catalog_conductivity_guess_detected",
+    "phase_latent_heat_duplication_or_state_range_ignored_detected",
+    "topology_revision_or_mixed_state_split_guard_detected",
+    "rollback_replay_conflict_stale_or_partial_commit_detected",
+    "overflow_budget_or_nonfinite_input_accepted_detected"
+  ],
+  "acceptance_matrix": [
+    "A_1_insulated_total_energy_conservation_each_step",
+    "A_2_two_cell_analytic_exponential_and_refinement",
+    "A_3_steady_layered_slab_analytic_flux",
+    "A_4_transient_slab_refinement_convergence_independent_oracle",
+    "A_5_uniform_equilibrium_exact_and_rotational_permutation_invariance",
+    "A_6_heterogeneous_conductivity_series_halfcell_contact_resistance",
+    "A_7_zero_conductance_insulation_and_unknown_geometry_conductivity_refusal",
+    "A_8_dirichlet_neumann_flux_energy_ledger_external_reservoir_source_once",
+    "A_9_phase_plateau_latent_heat_repeated_steps_via_existing_verified_thermal_api",
+    "A_10_explicit_stability_dt_estimate_auto_substeps_budget_refusal_no_hidden_clamp",
+    "A_11_topology_revision_state_journal_replay_conflict_stale_rollback",
+    "A_12_split_merge_conservative_homogeneous_only_mixed_refused",
+    "A_13_invalid_geometry_material_dt_budget_overflow_typed_atomic_refusals",
+    "A_14_seeded_40_valid_boundary_plus_12_typed_invalid_parity",
+    "A_15_negative_controls_independent_oracle_vs_parity_and_native_release_debug_sanitizers",
+    "A_16_benchmark_1_10_100_1000_10000_cells_edges_assembly_step_thermal_idle_active_scope_isolation"
+  ],
+  "failure_taxonomy": [
+    "REFUSED_INVALID_PROTOCOL", "REFUSED_UNSUPPORTED_GRAPH_TYPE", "REFUSED_NONFINITE", "REFUSED_NUMERIC_DOMAIN",
+    "REFUSED_BUDGET_EXCEEDED", "REFUSED_UNKNOWN_MATERIAL", "REFUSED_THERMAL_CONDUCTIVITY_UNKNOWN",
+    "REFUSED_DUPLICATE_EDGE", "REFUSED_SELF_EDGE", "REFUSED_INVALID_BC", "REFUSED_DIRICHLET_INITIAL_MISMATCH",
+    "REFUSED_DIRICHLET_DIRICHLET_EDGE", "REFUSED_DT_STABILITY_BUDGET",
+    "REFUSED_THERMAL_API_ERROR", "REFUSED_OUT_OF_VALID_TEMPERATURE_RANGE",
+    "REFUSED_ENERGY_LEDGER_RESIDUAL", "REFUSED_OVERFLOW",
+    "REFUSED_INVALID_SOURCE_ID", "REFUSED_STALE_REVISION", "REFUSED_REQUEST_ID_CONFLICT",
+    "REFUSED_UNKNOWN_CELL", "REFUSED_UNKNOWN_CONTACT", "REFUSED_MIXED_SPH_OR_UNKNOWN_INTERSECTION",
+    "REFUSED_HETEROGENEOUS_SPLIT_NOT_SUPPORTED"
+  ],
+  "performance_protocol": {
+    "warmup": 5, "repeats": 30, "threads": 1,
+    "metric": "wall steady_clock/perf_counter ms; raw p50/p95/p99/max/MAD; checksum consumed; stages assembly, step active, step idle equilibrium, thermal mapping; 1/10/100/1000/10000 cells/edges bounded workloads; memory method process working/peak set bytes; Python separate; no UE/FPS claim; allocations method explicitly labeled NOT_MEASURED_STDLIB unless instrumented."
+  },
+  "capability_matrix_expected": {
+    "SPATIAL_THERMAL_CONDUCTION_REFERENCE": "VERIFIED_SCOPED_OR_FAIL",
+    "SPATIAL_THERMAL_CONDUCTION_NATIVE_PARITY": "VERIFIED_SCOPED_OR_FAIL",
+    "THERMAL_GRAPH_STATE_JOURNAL": "VERIFIED_SCOPED_PYTHON",
+    "PHASE_COUPLING_EXISTING_THERMAL_API": "VERIFIED_SCOPED_OR_BLOCKED",
+    "ARBITRARY_FEM_CFD": "NOT_IMPLEMENTED",
+    "MIXED_RESOLUTION_SPH": "MIXED_RESOLUTION_UNSUPPORTED",
+    "production_integration": "NOT_STARTED_OFF"
+  },
+  "preserved_flags": {
+    "PRODUCTION_INTEGRATION": "NOT_STARTED_OFF", "PRODUCTION_SPH_STEPPING": "OFF",
+    "MIXED_RESOLUTION_SUPPORT": "MIXED_RESOLUTION_UNSUPPORTED", "PHYSICAL_CUTTING_LAW": "NOT_MODELED",
+    "UE_SPEEDUP": "NOT_MEASURED", "ACTUATOR_GRANT": "NONE_IN_THIS_GATE",
+    "automatic_actuator": false, "SAR_SCHEMA_MATCH": false, "SAR_migration": "PARTIAL",
+    "runtime_integration": false, "GENERAL_MESH_BACKEND": "EXPERIMENTAL"
+  }
+}

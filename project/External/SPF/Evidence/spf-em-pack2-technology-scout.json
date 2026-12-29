@@ -1,0 +1,58 @@
+{
+  "gate": "SPF-ELECTROMAGNETISM-PACK-2",
+  "scout_scope": "bounded E1/E2 references and optional external oracle evaluation; no dependency added, no code/data copied, offline default preserved",
+  "checked_at_utc": "2026-12-17",
+  "references": [
+    {
+      "id": "openstax-physics-20-3-electromagnetic-induction",
+      "url": "https://openstax.org/books/physics/pages/20-3-electromagnetic-induction",
+      "observed_title": "20.3 Electromagnetic Induction",
+      "license_observed": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0) per page footer (except where otherwise noted); no content copied",
+      "version_observed": "OpenStax Physics web edition checked 2026-12-17; no commit hash exposed/archived",
+      "role": "independent conceptual reference for Faraday-Lenz sign, flux linkage N*B*A*cos(theta), sliding-rod motional EMF and external-agent pull power balancing I^2 R dissipation",
+      "status": "REFERENCE_STUDY_ONLY_NO_CODE_COPIED",
+      "applied_in_spf": "E1 Faraday-Lenz/open/motional EMF sign conventions; E2 translation/slider motional EMF and mechanical-work/Joule balance; no textbook text copied"
+    },
+    {
+      "id": "libretexts-kirtley-energy-conversion-process",
+      "url": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electro-Optics/Introduction_to_Electric_Power_Systems_%28Kirtley%29/08%253A_Electromagnetic_forces_and_loss_mechanisms/8.01%253A_Energy_Conversion_Process-",
+      "observed_title": "8.1: Energy Conversion Process",
+      "observed_metadata": {"libretexts_id": 55593, "revision": 5, "modified": "2022-05-07T23:43:36Z", "license": "CC BY-NC-SA 4.0", "source": "MIT OCW 6.061 Introduction to Electric Power Systems (J. Kirtley)"},
+      "role": "independent conceptual reference for energy conversion P_e - P_m = losses, magnetic energy W_m(lam,x), force f=-dW_m/dx at fixed flux, linear W_m=lambda^2/(2L), coenergy W_m'=lambda*i-W_m, f=+dW_m'/dx, and Poynting/field-reservoir distinction",
+      "status": "REFERENCE_STUDY_ONLY_NO_CODE_COPIED",
+      "applied_in_spf": "E2 fixed-current coenergy force vs fixed-flux energy relation and energy ledger sign convention; E1/E2 do not claim general nonlinear/continuum field solution; no text/code copied"
+    },
+    {
+      "id": "ngspice-manual-and-executable",
+      "url": "https://nmg.gitlab.io/ngspice-manual/print.html",
+      "version_or_commit_observed": "ngspice documentation; executable not installed on PATH and not downloaded/isolated in this session; exact commit not audited",
+      "license_observed": "modified BSD 3-Clause with few exceptions from Pack 1 official devel/docs review; component exceptions not further audited",
+      "role": "optional external independent RL/mutual transient comparator",
+      "status": "NOT_RUN_NOT_INSTALLED",
+      "reason": "ngspice executable not installed and no separately permitted pinned isolated tool available; analytic and independently coded high-resolution RK4 oracles used instead; no ngspice comparison claimed"
+    },
+    {
+      "id": "magpylib",
+      "url": "https://github.com/magpylib/magpylib",
+      "status": "REFERENCE_ONLY_NOT_RUN_NOT_INSTALLED",
+      "license_observed": "BSD-2-Clause from Pack 1 scout",
+      "role": "future finite-magnet/material field research (E3), not needed for E1/E2 lumped induction/electromechanics; not installed/adopted"
+    },
+    {
+      "id": "mfem",
+      "url": "https://mfem.org/electromagnetics/",
+      "status": "REFERENCE_ONLY_NOT_RUN_NOT_INSTALLED",
+      "license_observed": "BSD-3-Clause from Pack 1 scout",
+      "role": "future spatial eddy-current/full-wave research (E4/E6), not needed for lumped E1/E2; not built/adopted"
+    },
+    {
+      "id": "solver_choice_dense_mna_vs_sparse",
+      "status": "MEASURED_DENSE_SMALL_SCOPE",
+      "evidence": "E1 dense trapezoidal benchmark (Release/CPython) scales from 1 to 8 coils and E2 RK4 one-coordinate workload; small matrices n<=16 within declared budget; no sparse MNA/Eigen/MFEM rewrite justified without measured need; no new linear solver dependency"
+    }
+  ],
+  "external_comparisons_run": [],
+  "external_dependencies_added": [],
+  "default_build": "offline C++17 + Python stdlib; existing test-only environment packages not required; no arbitrary downloads/scripts executed",
+  "conclusion": "Open references used for conceptual verification only with licenses recorded; ngspice RL/mutual comparator NOT_RUN (not installed); no dependency adopted; analytic/independent high-resolution oracles remain mandatory and are executed."
+}

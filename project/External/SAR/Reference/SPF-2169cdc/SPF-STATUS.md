@@ -1,0 +1,42 @@
+# SPF-STATUS ? SPF-THERMAL-BRIDGE-1 (2026-12-16)
+
+Source snapshot: Sangius Terra commit `de595b56cc575e41d6549271fbfd3178204b9417` (read-only; parallel agents may move original HEAD).
+SPF version: `0.1.0`. Gate **SPF-THERMAL-BRIDGE-1 PASS** for the bounded single-authority thermal bridge scope. Wider SPF programme remains **PARTIAL**: production SPH/REST/fields/terrain/persistence and Chaos/SPH/fields UE adapters remain blocked/unimplemented.
+
+| Area | Status | Evidence |
+|---|---|---|
+| Source isolation / copy | DONE | `Evidence/reference-copy.json`, `Evidence/isolation-check.json`; original Game untouched/read-only; SAR observed read-only, not modified |
+| Catalog integrity | VERIFIED | 5286 rows, 38 columns, SHA-256 `4d1e1bbb...`; `Evidence/catalog-integrity.json` |
+| Single thermal implementation | **INTEGRATED / SOURCE-HASHED** | Canonical Core TUs staged exact-byte to UE plugin via `Tools/sync_spf_core_to_ue.py` with SHA-256 manifest; `Tools/build_ue_plugin.ps1` runs `--check` fail-on-drift before UBT; UBT compiles the same TUs inside `SangiusPhysicsRuntime` (no formula duplication/static-lib ABI mismatch). `Evidence/core-staging.json`, `STAGING-MANIFEST.json`, `Tests/test_core_staging.py` |
+| Thermal API edge/ledger audit | VERIFIED | Atomic session/apply failure (no partial state publish), invalid/NaN/Inf/overflow/mass/T, unknown material, stale revision, cooling clamp ledger distinguishes signed input/applied/unapplied/rejected/residual/reason, partial fusion visible via solid fraction + `bPartialFusion` independent of legacy phase enum. `Core/tests/test_thermal_snapshot.cpp` 28/28; `Tests/test_thermal_contract.py` |
+| Thermal snapshot/restore/replay | **CORE_VERIFIED** | Snapshot v1 adds versioned canonical field order, units, material revision_id, explicit ledger fields, actual parse->checksum->revision->inversion-consistency->restore, replay recomputation, restore+atomic signed-energy continuation. CLI `snapshot`/`snapshot-restore`, Python restore API, MCP `physics_snapshot action=create/restore`; `Evidence/thermal-snapshot.json`, `Evidence/thermal-bridge-parity.json` |
+| UE native thermal bridge | **UE_RUNTIME_VERIFIED (isolated nullrhi commandlet)** | `SangiusPhysics::FSangiusThermalBridge` native C++ API: catalog lookup+revision, create thermal state, signed energy apply, read state, snapshot/restore/replay, restore+apply. Isolated `SangiusPhysicsTest` build + `UnrealEditor-Cmd` automation: `SangiusPhysics.ThermalBridge.Parity` **23/23 PASS** (Water/Copper single-phase, fusion, boiling, cooling, clamp, missing t_boil, roundtrip, snapshot/restore/replay, invalid inputs, unknown material, stale revision, checksum tamper, independent instances). `Evidence/thermal-bridge-ue.json`, `Evidence/thermal-bridge-parity.json`, `Evidence/ue-plugin.json` |
+| UE plugin build/load | **COMPILED / LOADED** | DLLs built; `SangiusPhysicsRuntime`+`SangiusPhysicsEditor` loaded/start logs; catalog parity `SangiusPhysics.Catalog.CanonicalCsvParity` (5286 rows from CSV) PASS; build/automation logs in `Evidence/logs/` and `Evidence/ue-build-attempts.json` |
+| UE packaging / PIE / RHI / Blueprint / Chaos | **NOT VERIFIED / NOT CLAIMED** | No packaged runtime test, no PIE/RHI visual proof, no Blueprint invocation claim, no Chaos/SPH/fields adapter, no editor panel |
+| MCP 21 tools | WORKING/VERIFIED | 18 baseline + `material_property_evaluate`, `material_property_list`, `physics_snapshot`; protocol test calls all 21 advertised tools with valid/structured scenarios; `physics_snapshot` create+restore exercised over real stdio. `Evidence/mcp-protocol.json` |
+| OpenCode full onboarding | **VERIFIED (CLI, independent session)** | OpenCode Desktop CLI v2.4.5 `--standalone`, fresh isolated project-local config; `deepseek/deepseek-flash` session `ses_d84a757c2ffeLiR9bzP3zS6y4X` exercised 13 MCP tools across materials/units/capabilities/contract/experiment/property/snapshot restore+replay/evidence/blockers/registry/describe. `Evidence/opencode-full-onboarding.json`, raw `Evidence/opencode-full-onboarding-session.jsonl`. Not a GUI session; no global config/credentials modified. |
+| Parity corpus | **PASS** | 23 scenarios across canonical Core CLI, real MCP backend, Python access layer and independent Python closed-form oracle; predeclared tolerances (T max(0.05K,1e-5rel), solid fraction 1e-3 abs, energy 1e-4 rel); all 23/23 PASS; timings/errors/residuals in `Evidence/thermal-bridge-parity.json`, `Data/Reference/thermal_bridge_parity_cases.{json,tsv}` |
+| SPF <-> SAR contract | **CONTRACT ONLY / PASS** | `Integration/SAR/spf-sar-interface.schema.json` v1 + fixture + `SPF-SAR-INTERFACE.md`; authority split, read-only physical caps, explicit costs/units/peaks/locality/epoch, no automatic actuator; protected-support invariant regression: mandatory required support never aged/rotated/released, mandatory over cap explicitly REFUSED with all required unsatisfied. `Evidence/sar-interface-contract.json`, `Tests/test_sar_interface.py`, `representation_3d.py` |
+| Material property functions (SPF-MATERIAL-FUNCTIONS-1) | IMPLEMENTED / CORE_VERIFIED | unchanged from `1414104`; catalog unchanged; `Evidence/material-functions.json` |
+| SPF-SPH-REFERENCE-1 | RESEARCH-ONLY PASS | unchanged 8/8 reference corpus/oracles; production SPH stepping OFF; blockers preserved; `Evidence/sph-reference.json` |
+| Representation 3D research | RESEARCH_ONLY / PASS | protected mandatory-support invariant + optional-only aging; `Evidence/representation-3d-research.json`, `Tests/test_representation_3d_research.py`, `SPF-REPRESENTATION-3D-RESEARCH.md` |
+| External registry / historical provenance | VERIFIED | 26 technologies / 11 categories; owner historical file SHA-256 `163952c0...`; no external code/data copied, no commercial SDK, no GPL/LGPL code used |
+| C++ tests | **PASS** | thermal 16/16, representation 8/8, property 39/39, thermal snapshot 28/28 (`Evidence/cpp-core-tests.json`, `Evidence/thermal-snapshot-tests.txt`, `Evidence/property-functions-tests.txt`, `Evidence/representation-prototype-tests.txt`) |
+| Python tests | **PASS** | 92 tests PASS (`Evidence/python-tests.log`) |
+| Full verify suite | **PASS** | `python Tools/verify_all.py`; `Evidence/verify-all-summary.json`; all steps PASS |
+
+## Protected invariants / blockers preserved
+
+- SPF formulas unchanged in this gate (only canonical `SMALL_NUMBER` -> `SPF_SMALL_NUMBER` identifier rename for UE macro collision; no physical formula changes). New snapshot/restore/bridge layers wrap the canonical formulas.
+- `SPH-PRESSURE-SI-1` **BLOCKED**; next research gate proposed: `SPF-SPH-PRESSURE-ENERGY-REFERENCE-1` (independent numerical reference solver, pressure-work/enthalpy/barotropic energy, convergence, mixed-resolution, CFL; not run in this gate). Production SPH stepping stays OFF; known-red REST tests and Terra gates untouched.
+- CHAOS-COLLIDER-SWAP-WAKE / TERRAIN-SUPPORT-1 / LAKE-CONTACT-TUNNEL-1 / AM-03B / collective matter blockers remain unchanged.
+- Capability matrix now separates `spf_core_cpp` (`CORE_VERIFIED`) from `unreal_runtime` (`RUNTIME_VERIFIED`, water/copper thermal parity scope) per process/representation/environment; MCP validation refuses to substitute standalone execution for UE runtime validation (`VALIDATION_BACKEND_NOT_AVAILABLE_FROM_MCP_FOR_UNREAL_RUNTIME`).
+- FNV-1a64 is diagnostic canonical change detection, not cryptographic integrity or cross-platform bitwise equality proof. Approximate physical parity uses declared tolerances against independent Python oracle.
+- No automatic physics actuator for SAR; no thermal property evaluator coupled into integrator (cp(T) coupling requires separate enthalpy-consistency gate).
+- No packaged runtime, PIE/RHI visual, Blueprint invocation, Chaos/SPH/fields adapter, or editor panel claim.
+
+## Next bounded gates (see SPF-NEXT.md)
+
+1. **SPF-SPH-PRESSURE-ENERGY-REFERENCE-1** (proposal only; not run): independent numerical reference solver/corpus for discrete pressure work and enthalpy/barotropic energy, convergence, mixed-resolution (follow up gamma=7 interface amplitude finding), CFL; production SPH remains OFF.
+2. Material data extension from confirmed open sources, separate from evaluator and thermal coupling. Do not invent curves or couple cp(T) into integrator before separate energy-consistency gate.
+3. Optional packaged-runtime UE verification, Blueprint invocation test if claimed, and future Chaos adapter as separate bounded gates.

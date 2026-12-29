@@ -1,0 +1,771 @@
+{
+  "schema_version": "1.0",
+  "note": "Capability matrix inputs. Data presence, algorithm implementation, verification and availability are independent dimensions, never one linear scale.",
+  "representations": {
+    "lumped_material_state": {
+      "description": "Compact material state: mass, temperature, internal energy/enthalpy, phase, solid fraction, charge.",
+      "status_in_spf": "IMPLEMENTED_CPP_CORE"
+    },
+    "rigid_body_material_state": {
+      "description": "Chaos rigid body carrying a material state; native contacts owned by Chaos.",
+      "status_in_spf": "NOT_IMPLEMENTED"
+    },
+    "rest_volume": {
+      "description": "Compact hydrostatic fluid volume; REST representation.",
+      "status_in_spf": "REFERENCE_ONLY"
+    },
+    "active_sph_patch": {
+      "description": "Local active SPH grain patch for a wake-local fluid region.",
+      "status_in_spf": "REFERENCE_ONLY_BLOCKED"
+    },
+    "terrain_chunk": {
+      "description": "Procedural terrain chunk representation with visual/collision/support layers.",
+      "status_in_spf": "REFERENCE_ONLY_BLOCKED"
+    },
+    "field_region": {
+      "description": "Physical field region (gravity, EM, stellar/cosmic, local time).",
+      "status_in_spf": "REFERENCE_ONLY"
+    },
+    "persistent_zone": {
+      "description": "Persisted material/body state across sessions.",
+      "status_in_spf": "REFERENCE_ONLY_SCOPED"
+    }
+  },
+  "environments": {
+    "spf_core_cpp": {
+      "description": "Standalone CMake C++17 core binary, no Unreal Engine dependency.",
+      "available": true
+    },
+    "spf_mcp_isolated": {
+      "description": "Isolated experiment/CLI execution launched by the MCP server with allowlisted operations.",
+      "available": true
+    },
+    "unreal_runtime": {
+      "description": "Unreal Engine 5.8 plugin runtime environment (isolated SangiusPhysicsTest verification): catalog loader + canonical staged Core thermal bridge native API; no Chaos/SPH/field actuator integration.",
+      "available": true,
+      "note": "SPF-THERMAL-BRIDGE-1 runtime-verified for lumped thermal native API in isolated UE commandlet automation; general UE window/PIE/packaged runtime and physical actuator integration remain future gates."
+    }
+  },
+  "processes": [
+    {
+      "id": "thermal_single_phase_heating",
+      "name": "Single-phase heating/cooling (lumped enthalpy state)",
+      "description": "Apply thermal energy in joules to a lumped material state without a phase change; state follows adapted MaterialProfile enthalpy algorithm.",
+      "required_fields": [
+        "density",
+        "specific_heat_solid"
+      ],
+      "optional_fields": [
+        "specific_heat_liquid",
+        "specific_heat_gas",
+        "kth",
+        "emissivity"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": [],
+        "note": "If the requested energy crosses a phase/latent boundary the operation is reported as CONDITIONAL by physics_validate; no temperature-only single-phase claim is made."
+      },
+      "representations": [
+        "lumped_material_state"
+      ],
+      "applicable_contracts": [
+        "thermal_enthalpy",
+        "material_catalog",
+        "units_and_constants",
+        "thermal_bridge"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "IMPLEMENTED",
+          "verification": "CORE_VERIFIED",
+          "verification_scope": "Adapted MaterialProfile formulas compiled standalone; C++ tests and isolated experiments on catalog materials.",
+          "availability": "AVAILABLE",
+          "evidence_ids": [
+            "SPF-CORE-SELFTEST",
+            "SPF-CORE-TESTS",
+            "SPF-ORACLE-REPORT"
+          ]
+        },
+        "spf_mcp_isolated": {
+          "status": "IMPLEMENTED",
+          "verification": "CORE_VERIFIED",
+          "verification_scope": "MCP tool runs the compiled C++ binary with allowlisted arguments and checks an independent Python oracle.",
+          "availability": "AVAILABLE",
+          "evidence_ids": [
+            "SPF-CORE-SELFTEST",
+            "SPF-ORACLE-REPORT"
+          ]
+        },
+        "unreal_runtime": {
+          "status": "IMPLEMENTED",
+          "verification": "RUNTIME_VERIFIED",
+          "verification_scope": "UE native FSangiusThermalBridge over canonical staged SPF Core; parity automation covers Copper/Water single-phase heating/cooling/clamp/roundtrip; same canonical path for other catalog materials.",
+          "availability": "AVAILABLE",
+          "evidence_ids": [
+            "SPF-UE-PLUGIN",
+            "SPF-THERMAL-BRIDGE-PARITY",
+            "SPF-THERMAL-BRIDGE-UE"
+          ]
+        }
+      }
+    },
+    {
+      "id": "thermal_phase_transition_fusion",
+      "name": "Latent plateau at t_melt (fusion, or decomposition if flagged)",
+      "description": "Integrate enthalpy through the t_melt latent plateau using latent_fusion and the phase specific heats. SolidFraction tracks partial progress across the fusion plateau.",
+      "required_fields": [
+        "specific_heat_solid",
+        "specific_heat_liquid",
+        "t_melt",
+        "latent_fusion"
+      ],
+      "optional_fields": [
+        "specific_heat_gas",
+        "t_boil"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": [],
+        "flag_qualifiers": {
+          "decomposes": "Material decomposes instead of melting (source bDecomposesInsteadOfMelting); latent plateau is the source decomposition plateau, not liquid fusion."
+        }
+      },
+      "representations": [
+        "lumped_material_state"
+      ],
+      "applicable_contracts": [
+        "thermal_phase_change",
+        "thermal_enthalpy",
+        "material_catalog",
+        "units_and_constants",
+        "thermal_bridge"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "IMPLEMENTED",
+          "verification": "CORE_VERIFIED",
+          "verification_scope": "Tested on Water (catalog row) and Copper (catalog row, t_boil=0 boiling omitted); decomposition path present from source algorithm but not independently exercised by SPF experiments.",
+          "availability": "AVAILABLE",
+          "evidence_ids": [
+            "SPF-CORE-TESTS",
+            "SPF-EXP-WATER-FUSION",
+            "SPF-EXP-COPPER-MELT"
+          ]
+        },
+        "spf_mcp_isolated": {
+          "status": "IMPLEMENTED",
+          "verification": "CORE_VERIFIED",
+          "verification_scope": "Same compiled C++ path through allowlisted experiment tool.",
+          "availability": "AVAILABLE",
+          "evidence_ids": [
+            "SPF-EXP-WATER-FUSION",
+            "SPF-EXP-COPPER-MELT"
+          ]
+        },
+        "unreal_runtime": {
+          "status": "IMPLEMENTED",
+          "verification": "RUNTIME_VERIFIED",
+          "verification_scope": "UE native bridge over canonical staged SPF Core; parity automation covers Water partial/full fusion and Copper partial fusion plateau (legacy Solid phase + distinct solid_fraction).",
+          "availability": "AVAILABLE",
+          "evidence_ids": [
+            "SPF-UE-PLUGIN",
+            "SPF-THERMAL-BRIDGE-PARITY",
+            "SPF-THERMAL-BRIDGE-UE"
+          ]
+        }
+      }
+    },
+    {
+      "id": "thermal_phase_transition_boiling",
+      "name": "Boiling/condensation latent plateau at t_boil",
+      "description": "Integrate enthalpy through the t_boil vaporization plateau. Requires a positive t_boil and non-decomposing material; otherwise the source algorithm omits the boiling segment.",
+      "required_fields": [
+        "specific_heat_solid",
+        "specific_heat_liquid",
+        "specific_heat_gas",
+        "t_melt",
+        "t_boil",
+        "latent_fusion",
+        "latent_vaporization"
+      ],
+      "optional_fields": [],
+      "model_applicability": {
+        "requires_flags_absent": [
+          "decomposes"
+        ],
+        "flat_rule": "Boiling plateau is valid only when t_boil > 0 and not decomposes; degenerate t_boil <= t_melt omits the boiling segment."
+      },
+      "representations": [
+        "lumped_material_state"
+      ],
+      "applicable_contracts": [
+        "thermal_phase_change",
+        "thermal_enthalpy",
+        "material_catalog",
+        "units_and_constants",
+        "thermal_bridge"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "IMPLEMENTED",
+          "verification": "CORE_VERIFIED",
+          "verification_scope": "Verified on Water catalog row (373 K boiling plateau, liquid->gas); omitted plateau is reported in diagnostics for materials with t_boil=0.",
+          "availability": "AVAILABLE",
+          "evidence_ids": [
+            "SPF-CORE-TESTS",
+            "SPF-EXP-WATER-BOIL"
+          ]
+        },
+        "spf_mcp_isolated": {
+          "status": "IMPLEMENTED",
+          "verification": "CORE_VERIFIED",
+          "verification_scope": "Same compiled C++ path.",
+          "availability": "AVAILABLE",
+          "evidence_ids": [
+            "SPF-EXP-WATER-BOIL"
+          ]
+        },
+        "unreal_runtime": {
+          "status": "IMPLEMENTED",
+          "verification": "RUNTIME_VERIFIED",
+          "verification_scope": "UE native bridge over canonical staged SPF Core; parity automation covers Water boiling plateau/vaporization and Copper missing t_boil behavior.",
+          "availability": "AVAILABLE",
+          "evidence_ids": [
+            "SPF-UE-PLUGIN",
+            "SPF-THERMAL-BRIDGE-PARITY",
+            "SPF-THERMAL-BRIDGE-UE"
+          ]
+        }
+      }
+    },
+    {
+      "id": "thermal_conduction_contact",
+      "name": "Contact heat conduction / thermal propagation through Chaos contacts",
+      "description": "Reference Terra implementation reads Chaos PreSolve contact manifolds and propagates heat between touching material states.",
+      "required_fields": [
+        "kth",
+        "density",
+        "specific_heat_solid"
+      ],
+      "optional_fields": [
+        "emissivity"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "applicable_contracts": [
+        "combustion_thermal_contact",
+        "collision_lifecycle_chaos"
+      ],
+      "historical_evidence_ids": [
+        "HIST-THERMO-2",
+        "HIST-FI1-FI2"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "combustion",
+      "name": "Combustion / oxidation / charring",
+      "description": "Reference Terra chemical/thermal reactions (Arrhenius Ea, ignition, oxidation, charring). Not ported to standalone SPF core.",
+      "required_fields": [
+        "specific_heat_solid",
+        "t_melt",
+        "activation_energy"
+      ],
+      "optional_fields": [
+        "flammable",
+        "kth"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "rigid_body_material_state",
+        "lumped_material_state"
+      ],
+      "applicable_contracts": [
+        "combustion_thermal_contact"
+      ],
+      "historical_evidence_ids": [
+        "HIST-FI2-CONTACT-OXIDATION",
+        "HIST-THERMO-2"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "slice_plane_cut",
+      "name": "SLICE planar matter cut (kerf, cap, composition)",
+      "description": "Reference Terra cut path: planar split + sorted cap + kerf chips + material composition/mass ledger. Runtime GC excluded from cut path by owner decision.",
+      "required_fields": [
+        "density"
+      ],
+      "optional_fields": [
+        "specific_heat_solid"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "applicable_contracts": [
+        "geometry_slice"
+      ],
+      "historical_evidence_ids": [
+        "HIST-SLICE-1",
+        "HIST-SLICE-5",
+        "HIST-SLICE-GRAZE-2",
+        "HIST-SLICE-GRAZE-1"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "fracture_geometry",
+      "name": "Fracture / fragmentation / fragment material inheritance",
+      "description": "Reference Terra fracture paths (ConvexFracture, Geometry Collections, sparse voxel, SLICE pieces). Not ported and not runtime-verified in SPF.",
+      "required_fields": [
+        "density",
+        "tensile_strength"
+      ],
+      "optional_fields": [
+        "young_modulus",
+        "fracture_threshold"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "applicable_contracts": [
+        "geometry_slice"
+      ],
+      "historical_evidence_ids": [
+        "HIST-FRACTURE-GC-CANDIDATES"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "sph_fluid_stepping",
+      "name": "SPH liquid production stepping (active grains)",
+      "description": "Reference WaterSphCore SPH pressure/viscosity/CFL/sleep/wake stepping. Production stepping is disabled; SPH-PRESSURE-SI-1 is BLOCKED.",
+      "required_fields": [
+        "density",
+        "specific_heat_liquid",
+        "t_melt",
+        "latent_fusion"
+      ],
+      "optional_fields": [
+        "kth"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "active_sph_patch"
+      ],
+      "applicable_contracts": [
+        "sph_pressure",
+        "sph_neighbor",
+        "water_rest"
+      ],
+      "blocker_issue_ids": [
+        "SPH-PRESSURE-SI-1",
+        "SPH-PRESSURE-ENERGY-1",
+        "SPH-CFL-INSUFFICIENT",
+        "SPH-RESOLUTION-CONSISTENCY-1"
+      ],
+      "historical_evidence_ids": [
+        "HIST-WATER-2",
+        "HIST-WATER-2-LEDGER",
+        "HIST-WATER-3A",
+        "HIST-AM-03-ENERGY-1",
+        "HIST-SPH-PRESSURE-SI-1"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "sph_liquid_rest_volume",
+      "name": "REST liquid volume and freeze/thaw ledger",
+      "description": "Reference compact REST water volume with hydrostatic pressure, sleep/wake ledger and latent fusion cycle; accepted historically only for homogeneous single-phase water scope.",
+      "required_fields": [
+        "density",
+        "specific_heat_liquid",
+        "t_melt",
+        "latent_fusion"
+      ],
+      "optional_fields": [
+        "kth"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "rest_volume"
+      ],
+      "applicable_contracts": [
+        "water_rest"
+      ],
+      "blocker_issue_ids": [
+        "REST-THERMAL-SCOPE",
+        "SPH-PRESSURE-SI-1"
+      ],
+      "historical_evidence_ids": [
+        "HIST-REST-THERMAL-1",
+        "HIST-WATER-2-LEDGER",
+        "HIST-WATER-2-STAB"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "terrain_procedural_chunk",
+      "name": "Procedural terrain chunks, LOD and physical support residency",
+      "description": "Reference deterministic terrain heightfield/chunks/water descriptors/support proxies. TERRAIN-SUPPORT-1 and continuous support are BLOCKED; limits 40 chunks/45000 verts are project-specific.",
+      "required_fields": [],
+      "optional_fields": [],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "terrain_chunk"
+      ],
+      "applicable_contracts": [
+        "physical_support_terrain",
+        "terrain_matter",
+        "collision_lifecycle_chaos"
+      ],
+      "blocker_issue_ids": [
+        "CHAOS-COLLIDER-SWAP-WAKE",
+        "TERRAIN-SUPPORT-POLICY",
+        "TERRAIN-SUPPORT-BUDGET-TRANSIENT",
+        "LAKE-CONTACT-TUNNEL-1",
+        "TERRAIN-RING-HANDOFF-GAP"
+      ],
+      "historical_evidence_ids": [
+        "HIST-GEN-1",
+        "HIST-GEN-2B",
+        "HIST-TERRAIN-SUPPORT-1",
+        "HIST-LAKE-CONTACT-1A",
+        "HIST-LAKE-CONTACT-TUNNEL-1"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "field_gravity_cosmic",
+      "name": "Gravity / stellar / cosmic fields and local time",
+      "description": "Reference fields: gravity wells, stellar physics, local physical time, tidal effects. Historical tests only; not ported to SPF core.",
+      "required_fields": [
+        "density"
+      ],
+      "optional_fields": [
+        "emissivity"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "field_region"
+      ],
+      "applicable_contracts": [
+        "fields_gravity"
+      ],
+      "historical_evidence_ids": [
+        "HIST-TERRA-GRAVITY",
+        "HIST-TERRA-COSMIC",
+        "HIST-TERRA-THERMAL-CHAIN"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "persistence_material_body",
+      "name": "Material/body persistence, lineage and restore",
+      "description": "Historical AM-02 pass covers only the copper cut/save/restore line in TerraLab. Not a general persistence capability.",
+      "required_fields": [
+        "density",
+        "specific_heat_solid",
+        "t_melt"
+      ],
+      "optional_fields": [],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "persistent_zone"
+      ],
+      "applicable_contracts": [
+        "persistence"
+      ],
+      "blocker_issue_ids": [
+        "PERSISTENCE-AM02-SCOPE"
+      ],
+      "historical_evidence_ids": [
+        "HIST-AM-02",
+        "HIST-ZONE-PERSISTENCE"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "adaptive_sleep_wake_governor",
+      "name": "Adaptive representation control (governor, budgets, PENDING work)",
+      "description": "Reference SimLoad governor, sleep/wake policy, bounded work and PENDING progress. Historical passes scoped; not ported. Collective matter remains unproven.",
+      "required_fields": [],
+      "optional_fields": [],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "rest_volume",
+        "active_sph_patch",
+        "rigid_body_material_state"
+      ],
+      "applicable_contracts": [
+        "adaptive_matter",
+        "matter_representation"
+      ],
+      "blocker_issue_ids": [
+        "COLLECTIVE-MATTER-UNPROVEN",
+        "AM-03B"
+      ],
+      "historical_evidence_ids": [
+        "HIST-AM-01",
+        "HIST-AM-03A",
+        "HIST-PENDING-PROGRESS-1"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    },
+    {
+      "id": "mechanical_impulse_cut_control",
+      "name": "Mechanical impulse application / native Chaos dynamics control",
+      "description": "Reference RunePhysicsComponent/Chaos integration paths. Unreal/Chaos owns native contacts and rigid body motion; SPF core does not duplicate this solver.",
+      "required_fields": [
+        "density"
+      ],
+      "optional_fields": [
+        "young_modulus",
+        "tensile_strength"
+      ],
+      "model_applicability": {
+        "requires_flags_absent": []
+      },
+      "representations": [
+        "rigid_body_material_state"
+      ],
+      "applicable_contracts": [
+        "units_and_constants",
+        "collision_lifecycle_chaos"
+      ],
+      "implementations": {
+        "spf_core_cpp": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "spf_mcp_isolated": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        },
+        "unreal_runtime": {
+          "status": "NOT_IMPLEMENTED",
+          "verification": "NOT_PROVEN",
+          "availability": "BLOCKED",
+          "evidence_ids": []
+        }
+      }
+    }
+  ]
+}

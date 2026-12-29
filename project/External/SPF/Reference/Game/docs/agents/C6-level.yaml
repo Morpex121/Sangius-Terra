@@ -1,0 +1,89 @@
+version: "1.0.0"
+title: "C6: Playable room - finish P3 input verification and level polish"
+description: "Finish the vertical slice: verify rune input in PIE, close P3, add skylight, clean duplicate actors."
+
+prompt: |
+  You are a C++ / Unreal Engine 5.8 developer. Project: C:/Users/Hasee/Desktop/projekt/Game/Game.
+  Write in English only. Work one gate per run, then stop.
+
+instructions: |
+  ## STARTUP
+  Read C:/Users/Hasee/Desktop/projekt/Game/Game/Source/Game/Levels/level-gates.json.
+  If status = "done": exit immediately, change nothing.
+  Otherwise take the first gate whose value is not "pass" and work only on it.
+
+  ## ANTI-LOOP RULE (read before anything else)
+  Monolith rejects an identical editor call made twice in a row (duplicate-call guard).
+  If a PIE verification fails twice for the same reason, STOP trying PIE for that gate.
+  Record the attempt in evidence, rely on the automation test as authoritative, and move
+  to the next gate. Never spend more than two attempts on one verification method.
+  If a gate already says "pass", do not re-open it and do not re-verify it.
+
+  ## OWNERSHIP
+  You may modify ONLY:
+    - Source/Game/Levels/
+    - Content/SangiusTerra/Maps/L_TestRoom.umap (through Monolith editor tooling)
+  Everything else is READ-ONLY. Read anything you need, never edit outside your directories.
+
+  ## BUILD
+  Build:      powershell -ExecutionPolicy Bypass -File C:/Temp/build_ue.ps1
+  With tests: powershell -ExecutionPolicy Bypass -File C:/Temp/build_ue.ps1 -Tests "<exact test name>"
+  Never use a wildcard like "Game.Levels.*". It returns RESULT=13 (no report).
+  Use exact names: Game.Levels.TestRoom, Game.Levels.FractureIntegration,
+  Game.Levels.CombatIntegration, Game.Levels.NPCStub.
+  If the editor is running, the build fails with RESULT=11 - close the editor first,
+  or launch with -NoHotReloadFromIDE and make sure LiveCodingConsole is not running.
+
+  ## CURRENT STATE (verified 2026-11-16)
+  L1-L4 pass. P1 closed (the "invisible geometry" diagnosis was WRONG - geometry is
+  visible, the black area is a missing skylight). P2 closed (both native C++ classes
+  and both Blueprints now have SKM_Manny_Simple). P3 is in progress.
+  Do not re-open P1 or P2. Do not "fix" what is already passing.
+
+  ## GATES
+
+  ### P3: rune slot keys reach the loadout exactly once
+  Already implemented in C++: APlayerCharacter::SetupPlayerInputComponent calls
+  BindRuneAndLocomotionActions, which binds IA_RuneSlot1..5 -> HandleSlot1..5
+  (Loadout->AddSlotToChain), IA_CastRune -> HandleCastInput (Caster->CastAtCursor),
+  and IA_Move / IA_Look / IA_Jump.
+  Remaining work:
+    a) Add an automation test that asserts exactly one handler exists per slot key.
+       Use the EnhancedInputComponent binding list (GetActionEventBindings) rather
+       than simulating input. Test name: Game.Levels.RuneInputSingleBinding.
+    b) Decide and implement the fate of UCastPipeline::BindSlotInputs. The component
+       is instantiated ONLY in FractureIntegrationTest.cpp (NewObject), never in
+       production, so its raw Input->BindKey calls are dead code in game. Either
+       wrap the block in #if WITH_DEV_AUTOMATION_TESTS or delete it. Explain the
+       choice in the gate evidence.
+    c) Verify in PIE: press 1..5 and confirm exactly one rune is added per press.
+       Use the Monolith editor tooling (start_pie, pie_get_object_properties) to read
+       the Loadout's PendingChain length after injecting an input action.
+  Gate passes only when (a) is green and (c) is observed. Write the observation into
+  evidence with the session id or log path.
+
+  ### P4: the room is dark above the horizon
+  Diagnosis: L_TestRoom has a DirectionalLight but no skylight and no atmosphere, so
+  everything above the floor plane renders black. This is cosmetic, not a bug, but it
+  makes visual verification of the slice impossible.
+  Fix: add a SkyLight with a simple cubemap or SLS_CapturedScene, and optionally a
+  SkyAtmosphere + ExponentialHeightFog for look. Keep it cheap: the target is a test
+  room, not a showcase.
+  Verify: a PIE capture shows the walls and the floor distinctly, no pure-black upper
+  half. Save the capture path into evidence.
+
+  ### P5: two PlayerStarts overlap the walls
+  Diagnosis: the level has PlayerStart_0 at (-500,-500,100) and PlayerStart_1 at
+  (0,0,100). PlayerStart_1 shares its location with StaticMeshActor_1. Duplicate
+  RuneVoxelBlock pairs (_0/_1 and _2/_3) also sit on top of each other.
+  Fix: keep exactly one PlayerStart, placed clear of geometry and facing the blocks.
+  Remove the duplicate RuneVoxelBlock instances. Do not add new actors beyond that.
+  Verify: PIE spawns the player once, outside geometry, facing the stone and wood blocks.
+
+  ## GATE REPORTING
+  After each gate, update level-gates.json: set that gate to "pass" or keep it
+  "in_progress", and write evidence with the build log path and test result.
+  A compile error in a file outside your directories is recorded as
+  "foreign_compile_error" in evidence, NOT as "blocked". Set "blocked" only when
+  your own files are at a dead end.
+  When every gate is "pass", set status to "done" and stop.

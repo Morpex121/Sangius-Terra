@@ -1,0 +1,197 @@
+{
+  "package": "WATER-SYSTEM-COMPREHENSIVE-RD-1",
+  "baseline": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "date": "2026-12-24",
+  "legends": {
+    "evidence_status": ["SOURCE_VERIFIED", "CPU_EXPERIMENT_VERIFIED", "UE_HISTORY_ONLY", "REVIEW_PENDING"],
+    "priority": ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+  },
+  "defects": [
+    {
+      "id": "RC-01",
+      "priority": "CRITICAL",
+      "title": "Free-surface neighbour deficit -> negative pressure / tensile instability",
+      "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+      "symbols": ["ComputeDensityPressure:252-280", "PressureOf:245-250", "ResolveCells:119-160"],
+      "mechanism": "surface grain rho=0.52*rho0 (self-only 0.196*rho0), Tait P=2000*((rho/rho0)^7-1) -> -1979 Pa; no boundary particles; pair forces compress the surface",
+      "consequence": "D1 steady vmax 63-128 cm/s vs MicroSpeedCmS=1, core rho 1012-1152, Pmax up to 7564 Pa; D10 Pmin -1997 Pa; UE history free block +0.231 J; known-red REST",
+      "evidence": ["raw/results_raw.json:D0_validation", "raw/results_raw.json:D1_hydrostatic", "raw/results_raw.json:D10_surface", "docs/SPH-PRESSURE-SI-1.md"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "boundary particles/ghost layer or boundary integral (Akinci2012/Koschier2017/DFSH) + tensile-free negative pressure policy; re-baseline D1/D10"
+    },
+    {
+      "id": "RC-02",
+      "priority": "HIGH",
+      "title": "Non-variational pair pressure law",
+      "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+      "symbols": ["StepForces:300-339", "line 323 (Pi+Pj)/(rhoi*rhoj)"],
+      "mechanism": "pair form (Pi+Pj)/(rhoi rhoj) gradW(max h) differs from Pi/rhoi^2+Pj/rhoj^2 with individual supports; power does not cancel",
+      "consequence": "D3 power defect 2.0008 W current vs 0.0000 W consistent; dE/E0 +23.8% (1ms) vs +4.77% consistent; UE history defects 35.417/7.994 W",
+      "evidence": ["raw/results_raw.json:D3_closed", "docs/SPH-PRESSURE-SI-1.md"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "switch to (Pi/rhoi^2 + Pj/rhoj^2) with per-pair supports or verified C1 force; owner decision, re-baseline tests"
+    },
+    {
+      "id": "RC-03",
+      "priority": "HIGH",
+      "title": "EOS stiffness mismatch with water body scale",
+      "path": "Game/Source/Game/Runes/WaterSphCore.h",
+      "symbols": ["FCoreParams.StiffnessPa=2000:81", "PolyGamma=7:82", "CflSubstepCount c0:225"],
+      "mechanism": "c0=sqrt(B*gamma/rho0)=3.74 m/s vs physical 1480 m/s; Tait density error 5.87%/28.88%/58.85%/74.89% at 0.1/1/5/10 m",
+      "consequence": "deep water either huge compressibility or 1542 CFL substeps per 1/60 s at physical c0; B=20000 gives 0.95% error but 15 substeps and vmax still 115 cm/s",
+      "evidence": ["raw/results_raw.json:D1_hydrostatic (tait_depth_extrapolation_B2000)"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "incompressible/velocity-based solver (DFSPH/PBF/PCISPH) for interactive water or depth-aware weakly-compressible c0 plus REST hydrostatic volume for deep lakes"
+    },
+    {
+      "id": "RC-04",
+      "priority": "HIGH",
+      "title": "CFL computed once per frame from HMax and stale extremes",
+      "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+      "symbols": ["CflSubstepCount:211-233", "Step:698-731"],
+      "mechanism": "HMax not h_min; RhoMax/VMax sampled before substep loop; acceleration term absent; dt<=0 returns 1 and integrates backwards",
+      "consequence": "UE history acoustic ratio up to 2.93/6.207, acceleration 2.065; D1 6-7 substeps still vmax>100 cm/s; D12 negative dt step runs backward",
+      "evidence": ["raw/results_raw.json:D1_hydrostatic", "raw/results_raw.json:D12_negative", "docs/SPH-PRESSURE-SI-1.md"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "per-substep local CFL on h_min/current c(ρ)/vmax/a_max/nu or implicit/incompressible solver; reject dt<=0"
+    },
+    {
+      "id": "RC-05",
+      "priority": "HIGH",
+      "title": "Merge/Split/Coarsen break kernel support and EOS energy",
+      "path": "Game/Source/Game/Runes/WaterSphCore.cpp; Game/Source/Game/Runes/WaterSphCoarsen.cpp",
+      "symbols": ["MergePair:386-434", "SplitGrain:436-484", "EnforceCaps/CoarsenTo:54-63"],
+      "mechanism": "merged radius (2V)^(1/3)=2.52 vs lattice 2; merged rho 502.2, P -1983.9 Pa; split children 857.6/334.9; block coarsen mean rho 729.9",
+      "consequence": "D7 dUc +0.009008 J merge, +0.002527 J split, block Uc +12.6%; UE history 2.2536->2.2750->2.3431 J",
+      "evidence": ["raw/results_raw.json:D7_adaptive", "docs/SPH-PRESSURE-SI-1.md"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "multi-resolution coupling with per-level support/rest density and explicit momentum/energy exchange (coarse-graining), or alternative representations (FLIP/APIC, heightfield) at coarse tier; ledger ΔUc"
+    },
+    {
+      "id": "RC-06",
+      "priority": "HIGH",
+      "title": "AABB clamp boundary only",
+      "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+      "symbols": ["SetBoundary:108", "ResolveBoundary:114", "ResolveCells:119-160"],
+      "mechanism": "clamp to [min+r,max-r], e=0.2 only when |vn|>=100 cm/s; no boundary particles, no oriented/curved/moving walls, no wall impulse ledger",
+      "consequence": "D4: momentum unrecorded [17.86,-9.64,-6.58]->[-0.22,-12.53,0]; thin wall width 3<2r teleports to x=1; tilted gravity drift -51.9 cm; no moving obstacle API",
+      "evidence": ["raw/results_raw.json:D4_boundaries"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "Akinci2012/Koschier2017 boundary model with dynamic/rigid geometry and impulse ledger"
+    },
+    {
+      "id": "RC-07",
+      "priority": "HIGH",
+      "title": "No two-way SPH <-> rigid body / Chaos coupling",
+      "path": "Game/Source/Game/Runes/WaterSphCore.h",
+      "symbols": ["FCore:170-315 (no rigid API)", "RuneBuoyancyComponent.*", "RunePhysicsWorldSubsystem.cpp:387"],
+      "mechanism": "no rigid body/obstacle structure or reaction; buoyancy reads MaterialState/Chaos mass only",
+      "consequence": "D5 Archimedes NOT_REACHABLE; column 4x4x12 P_bottom=1962.34 Pa vs analytic 2158.2 Pa (ratio 0.909) but unusable for immersed surface integration",
+      "evidence": ["raw/results_raw.json:D5_solid_body", "SOURCE_VERIFIED: FCore header has no rigid body API"],
+      "evidence_status": "SOURCE_VERIFIED",
+      "fix": "boundary-coupled body sampling (SDF/particle body) with two-way impulse and ledger, or GPU solver boundary model"
+    },
+    {
+      "id": "RC-08",
+      "priority": "HIGH",
+      "title": "Heat/phase outside SPH; MakeWaterProfile literal drift vs CSV",
+      "path": "Game/Source/Game/Materials/MaterialProfile.h; Game/Source/Game/Runes/WaterSphCore.h; Game/Source/Game/Runes/WaterIceMotion.cpp; Game/docs/data/materials.csv",
+      "symbols": ["MakeWaterProfile:173-194", "LatentFusionJPerKg=350016:114", "StepIce:73-89", "materials.csv:3400 Water"],
+      "mechanism": "literal cp_solid 2090 (CSV 2217), latent_fusion 334000 (CSV 350016), latent_vaporization 2260000 (CSV 2350080), melting 273.15 (CSV 273), boiling 373.15 (CSV 373); StepIce only gravity+wall; no conduction/advection/melting/vaporization",
+      "consequence": "D8 discrepancies 16016 J/kg fusion, 90080 J/kg vaporization, 127 J/kgK cp_solid; two authorities for latent heat; enthalpy at phase boundary inconsistent",
+      "evidence": ["raw/results_raw.json:D8_heat", "Game/docs/data/materials.csv:3400"],
+      "evidence_status": "SOURCE_VERIFIED",
+      "fix": "single CSV/EnvNorm authority; enthalpy ledger via GetStateFromEnthalpy; conduction and SPF phase processes over AM fields"
+    },
+    {
+      "id": "RC-09",
+      "priority": "MEDIUM",
+      "title": "CPU-only AoS data structures, single wide grid, O(N^2) fallback",
+      "path": "Game/Source/Game/Runes/WaterSphNeighbors.h",
+      "symbols": ["FNeighborGrid:7-128", "Build:27-54", "Row:99-127"],
+      "mechanism": "AoS FParticle; TMap cell head; W=max(2r); 27-cell scan; sequential fallback for NaN/extreme coords; no sorting/compaction/SoA/GPU",
+      "consequence": "D9 correctness 6/6; extreme coords fallback O(N^2); UE history 512 grains 31.6 ms 1 tick/5 substeps, 148.1 ms 4 ticks/27 substeps; D11 6.4->93.4 ms Python CPU (not GPU budget)",
+      "evidence": ["raw/results_raw.json:D9_neighbors", "raw/results_raw.json:D11_scaling", "docs/SPH-PRESSURE-SI-1.md"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "SoA/CSR, counting sort, per-level grid (CompactNSearch/cuNSearch pattern), HLSL compute with double buffering"
+    },
+    {
+      "id": "RC-10",
+      "priority": "MEDIUM",
+      "title": "Missing finite/parameter validation",
+      "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+      "symbols": ["ComputeDensityPressure:252-280", "StepForces:282-384", "PressureOf:245-250", "CflSubstepCount:211-233"],
+      "mechanism": "NaN pos -> Full fallback -> NaN density/force; m=0 -> P=-2000; r=0 loses self term, all r=0 disables pressure; dt<0 integrates backward; B=0 gives P=0; g=inf -> inf v",
+      "consequence": "D12 mutations: NaN infects 8/8 particles; KE 1.2509 J negative dt; no diagnostics for bad inputs",
+      "evidence": ["raw/results_raw.json:D12_negative"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "IsFinite guards at API boundary, parameter sanitization, rejection counters/logs, UE mutation tests"
+    },
+    {
+      "id": "RC-11",
+      "priority": "MEDIUM",
+      "title": "No SPH surface reconstruction; visual decoupled",
+      "path": "Game/Source/Game/Runes/RuneWaterSplashPresenter.*; Game/Source/Game/Runes/RuneShallowWaterSubsystem.h",
+      "symbols": ["URuneShallowWaterSimSubsystem:269-280", "no surface symbols in WaterSph*"],
+      "mechanism": "density field iso Poly6/cubic on lattice is noisy; no anisotropic kernel/normals/thickness",
+      "consequence": "D10 volume error +17.28% Poly6, +21.56% cubic; iso sensitivity +23.27%..+7.58%",
+      "evidence": ["raw/results_raw.json:D10_surface"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "splashsurf-style anisotropic kernel + marching cubes, or screen-space rendering"
+    },
+    {
+      "id": "RC-12",
+      "priority": "HIGH",
+      "title": "Production and AM subsystem disconnect",
+      "path": "Game/Source/Game/Runes/RuneShallowWaterSubsystem.cpp; Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp; Game/docs/AM-SPH-INTEGRATION-PREFLIGHT-1/REPORT.md",
+      "symbols": ["FCore::Step not called in production", "RunePhysicsWorldSubsystem.cpp:387 only StepIce", "no WMS water provider"],
+      "mechanism": "SPH stepping is tests/diagnostics only; ledger in-memory; no ARS/SAR bridges; MakeWaterProfile separate authority",
+      "consequence": "water cannot be persisted or budgeted through AM; integration 'as is' rejected",
+      "evidence": ["SOURCE_VERIFIED grep Sph.Step", "docs/AM-SPH-INTEGRATION-PREFLIGHT-1/REPORT.md"],
+      "evidence_status": "SOURCE_VERIFIED",
+      "fix": "ADAPTIVE_WATER_CONTRACT.md + INTEGRATION_HANDOFF.md"
+    },
+    {
+      "id": "RC-13",
+      "priority": "MEDIUM",
+      "title": "Viscosity heuristic not dimensional Laplacian",
+      "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+      "symbols": ["StepForces viscosity:345-366", "FCoreParams.Viscosity:83"],
+      "mechanism": "mu*10*W*(vj-vi)/m is a tuned pairwise damping, not a Laplacian of velocity",
+      "consequence": "dissipation depends on resolution/mass; energy balance with viscosity unverified; no surface tension/XSPH",
+      "evidence": ["SOURCE_VERIFIED lines 345-366", "D3 runs were viscosity-free"],
+      "evidence_status": "SOURCE_VERIFIED",
+      "fix": "Morris/Monaghan viscous term or artificial impact viscosity; calibrate and test D3/D4"
+    },
+    {
+      "id": "RC-14",
+      "priority": "MEDIUM",
+      "title": "Hard-coded vertical gravity; potential energy assumes z>=0",
+      "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+      "symbols": ["StepForces:296-299", "StepForces EnergyJ:373-380"],
+      "mechanism": "single scalar GravityCmS2; E = KE + m*g*max(z,0)*1e-4; no per-position acceleration field",
+      "consequence": "D6 isolated particle follows any g exactly (err 0) but non-uniform field unrepresentable; tilted gravity column vmax 69 cm/s; sleep threshold energy wrong under non-Earth fields",
+      "evidence": ["raw/results_raw.json:D6_local_gravity"],
+      "evidence_status": "CPU_EXPERIMENT_VERIFIED",
+      "fix": "per-particle acceleration field and true potential integral; remove max(z,0) assumption"
+    },
+    {
+      "id": "RC-15",
+      "priority": "MEDIUM",
+      "title": "REST/sleep criteria do not verify hydrostatic equilibrium",
+      "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+      "symbols": ["StepSleep:615-696", "FCoreParams Sleep/Micro:101-108"],
+      "mechanism": "sleep on EnergyJ<50 J and speed<1 cm/s for 30 frames; pressure/density residual not checked; merged/split support changes can sleep with wrong rho",
+      "consequence": "known-red REST not caused by threshold alone but by RC-01/03/04; 477/512, 361/375, 497/512 history",
+      "evidence": ["docs/SPH-PRESSURE-SI-1.md", "Game/docs/NEXT.md known-red"],
+      "evidence_status": "UE_HISTORY_ONLY",
+      "fix": "verify hydrostatic residual or make REST a distinct hydrostatic representation; do not weaken thresholds"
+    }
+  ],
+  "duplication_unit_conflicts": [
+    {"kind": "duplicate_authority", "detail": "LatentFusionJPerKg=350016 in WaterSphCore.h vs 334000 in MakeWaterProfile vs 350016 CSV row 3400"},
+    {"kind": "duplicate_authority", "detail": "MakeWaterProfile literals vs materials.csv row 3400 (cp_solid, cp_gas, t_melt, t_boil, latent_vap, latent_fus)"},
+    {"kind": "unit_conversion", "detail": "Poly6GradW in cm^-4 multiplied by 100^5 in StepForces:323 (already fixed by SPH-PRESSURE-SI-1 for SI; mirror validated)"},
+    {"kind": "duplicate_simulation_path", "detail": "SPH core (disabled in production) vs engine UShallowWaterSubsystem (GPU/Niagara, UNKNOWN) vs Niagara splash presenter (presentation-only)"}
+  ]
+}

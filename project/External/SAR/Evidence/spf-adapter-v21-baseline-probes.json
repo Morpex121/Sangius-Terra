@@ -1,0 +1,1483 @@
+{
+  "adversarial_probe": {
+    "cli_schema_invalid_offer": {
+      "schema_errors": [
+        {
+          "path": "",
+          "keyword": "additionalProperties",
+          "message": "Additional properties are not allowed ('unexpected_extra_field' was unexpected)"
+        },
+        {
+          "path": "",
+          "keyword": "required",
+          "message": "'message_id' is a required property"
+        },
+        {
+          "path": "",
+          "keyword": "required",
+          "message": "'transaction_id' is a required property"
+        }
+      ],
+      "responses": [
+        {
+          "ok": true,
+          "status": null,
+          "reason": null,
+          "reserved": null
+        },
+        {
+          "ok": true,
+          "status": "ACCEPTED",
+          "reason": "OFFER_REGISTERED",
+          "reserved": null
+        },
+        {
+          "ok": true,
+          "status": "ACCEPTED",
+          "reason": "RESERVED_PEAK_TRANSITIONAL",
+          "reserved": 800
+        },
+        {
+          "ok": true,
+          "status": null,
+          "reason": null,
+          "reserved": null
+        }
+      ],
+      "final_offers": {
+        "offer_cli_bypass": "RESERVED"
+      },
+      "final_ledger_reserved": 800
+    },
+    "stale_cancel": {
+      "schema_errors": [],
+      "result": {
+        "cancelled": true,
+        "lifecycle_state": "CANCELLED",
+        "reason": "CANCELLED_RELEASED_RESERVATION",
+        "reservation_released_mb": 800,
+        "status": "ACCEPTED"
+      },
+      "state": {
+        "offer_A": "CANCELLED"
+      }
+    },
+    "stale_expire": {
+      "schema_errors": [],
+      "result": {
+        "lifecycle_state": "EXPIRED",
+        "reason": "EXPIRED_RELEASED_RESERVATION",
+        "reservation_released_mb": 800,
+        "status": "ACCEPTED"
+      },
+      "state": {
+        "offer_A": "EXPIRED"
+      }
+    },
+    "stale_shrink": {
+      "schema_errors": [],
+      "result": {
+        "cap_mb": 5600,
+        "committed_preserved_mb": 5800,
+        "forced_deallocation_performed": false,
+        "new_allocations_allowed": false,
+        "overcommitted": true,
+        "reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+        "status": "UNRESOLVED"
+      },
+      "ledger": {
+        "budget_mb": 5600,
+        "cap_mb": 5600,
+        "committed_steady_mb": 5800,
+        "credit_event_count": 0,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+        "overcommitted": true,
+        "peak_committed_observed_mb": 5000,
+        "transitional_reserved_mb": 0,
+        "unsatisfied_required": []
+      }
+    },
+    "transaction_mismatch": {
+      "schema_errors": [],
+      "ack": {
+        "credit_applied": false,
+        "credits_resource": false,
+        "lifecycle_state": "APPLIED_ACK_AWAITING_RECONCILE",
+        "reason": "ACK_ACCEPTED_PENDING_RECONCILIATION",
+        "status": "ACCEPTED"
+      },
+      "reconcile": {
+        "committed_steady_mb": 4800,
+        "credit_applied": true,
+        "lifecycle_state": "APPLIED_RECONCILED",
+        "measured_credits_mb": 200,
+        "measured_savings_credited_mb": 200,
+        "reason": "RECONCILED_MEASURED_CREDIT_ONCE",
+        "status": "ACCEPTED",
+        "theoretical_cost_credited_mb": 0,
+        "theoretical_cost_not_credited_mb": 250
+      },
+      "state": {
+        "offer_A": "APPLIED_RECONCILED"
+      },
+      "ledger_credit": 200
+    },
+    "terminal_after_reconcile": {
+      "after_reconcile": {
+        "offer_A": "APPLIED_RECONCILED"
+      },
+      "cancel_result": {
+        "cancelled": true,
+        "lifecycle_state": "CANCELLED",
+        "reason": "CANCELLED_RELEASED_RESERVATION",
+        "reservation_released_mb": 0,
+        "status": "ACCEPTED"
+      },
+      "after_cancel": {
+        "offer_A": "CANCELLED"
+      },
+      "expire_result": {
+        "lifecycle_state": "EXPIRED",
+        "reason": "EXPIRED_RELEASED_RESERVATION",
+        "reservation_released_mb": 0,
+        "status": "ACCEPTED"
+      },
+      "after_expire": {
+        "offer_A": "EXPIRED"
+      }
+    },
+    "op_message_type_mismatch": {
+      "schema_errors": [],
+      "as_cancel": {
+        "cancelled": false,
+        "reason": "OWNER_CONFLICT_CANCEL_REFUSED",
+        "status": "REFUSED"
+      },
+      "state_after_cancel": {
+        "offer_A": "RESERVED"
+      },
+      "as_expire": {
+        "lifecycle_state": "EXPIRED",
+        "reason": "EXPIRED_RELEASED_RESERVATION",
+        "reservation_released_mb": 800,
+        "status": "ACCEPTED"
+      },
+      "state_after_expire": {
+        "offer_A": "EXPIRED"
+      }
+    },
+    "overcommitted_after_safe_release": {
+      "shrink": {
+        "cap_mb": 5700,
+        "committed_preserved_mb": 5800,
+        "forced_deallocation_performed": false,
+        "new_allocations_allowed": false,
+        "overcommitted": true,
+        "reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+        "status": "UNRESOLVED"
+      },
+      "after_shrink": {
+        "budget_mb": 5700,
+        "cap_mb": 5700,
+        "committed_steady_mb": 5000,
+        "credit_event_count": 0,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+        "overcommitted": true,
+        "peak_committed_observed_mb": 5800,
+        "transitional_reserved_mb": 800,
+        "unsatisfied_required": []
+      },
+      "cancel": {
+        "cancelled": true,
+        "lifecycle_state": "CANCELLED",
+        "reason": "CANCELLED_RELEASED_RESERVATION",
+        "reservation_released_mb": 800,
+        "status": "ACCEPTED"
+      },
+      "after_cancel": {
+        "budget_mb": 5700,
+        "cap_mb": 5700,
+        "committed_steady_mb": 5000,
+        "credit_event_count": 0,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+        "overcommitted": true,
+        "peak_committed_observed_mb": 5800,
+        "transitional_reserved_mb": 0,
+        "unsatisfied_required": []
+      },
+      "new_offer_after_safe_release": {
+        "reason": "OVERCOMMITTED_NO_NEW_ALLOCATIONS",
+        "side_effects": false,
+        "status": "REFUSED_OR_UNRESOLVED"
+      }
+    },
+    "mandatory_over_cap_wire": {
+      "submit": {
+        "lifecycle_state": "REQUESTED",
+        "offer_id": "offer_M",
+        "reason": "OFFER_REGISTERED",
+        "sar_decision": {
+          "authority": {
+            "authority_grant": "NONE_IN_THIS_GATE",
+            "automatic_actuator": false,
+            "budget_authority": "SAR",
+            "physical_authority": "SPF"
+          },
+          "automatic_actuator": false,
+          "contract_version": "SPF-SAR-2.0",
+          "created_at_ms": 100,
+          "decision_id": "dec_offer_M_1",
+          "decision_outcome": "ACCEPTED",
+          "lifecycle_state": "REQUESTED",
+          "locality": {
+            "coordinate_system": "SPF_WORLD",
+            "coordinate_system_version": "v1",
+            "count": 1,
+            "ids": [
+              "cell_0001"
+            ],
+            "region_id": "region_test",
+            "representation_ids": [
+              "physical_support",
+              "thermal",
+              "visual"
+            ],
+            "scope": "REGION",
+            "world_id": "sangius_terra"
+          },
+          "message_id": "msg_decision_1",
+          "message_type": "DECISION",
+          "offer_id": "offer_M",
+          "owner": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR"
+          },
+          "physical_caps_modified": false,
+          "protected_support_released": false,
+          "reason": "OFFER_REGISTERED",
+          "reserved_peak": [
+            {
+              "confidence": 0.5,
+              "environment": "STANDALONE",
+              "kind": "MEMORY",
+              "measurement_source": "synthetic_model",
+              "sample_age_s": null,
+              "status": "SYNTHETIC_ESTIMATE",
+              "unit": "MB",
+              "value": 0
+            }
+          ],
+          "schema_version": "2.0",
+          "transaction_id": "txn_M",
+          "unsatisfied_required": [],
+          "validity_epoch": {
+            "capability_revision": "core-capabilities-1.0",
+            "epoch": "epoch-2026-12-16-v2",
+            "generation": 3,
+            "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+            "model_revision": "spf-model-0.1.0",
+            "representation_revision": "physical-residency-1",
+            "solver_revision": "spf-core-0.1.0",
+            "state_revision": 7
+          },
+          "version_negotiation": {
+            "minimum_required_version": "2.0",
+            "silent_downgrade_allowed": false,
+            "supported_versions": [
+              "2.0"
+            ],
+            "unsupported_version_behavior": "REJECT_EXPLICIT"
+          }
+        },
+        "side_effects": true,
+        "status": "ACCEPTED"
+      },
+      "reserve": {
+        "lifecycle_state": "RESERVED",
+        "offer_id": "offer_M",
+        "peak_committed_observed_mb": 5000,
+        "peak_within_budget": true,
+        "reason": "RESERVED_PEAK_TRANSITIONAL",
+        "reserved_peak_mb": 0,
+        "sar_decision": {
+          "authority": {
+            "authority_grant": "NONE_IN_THIS_GATE",
+            "automatic_actuator": false,
+            "budget_authority": "SAR",
+            "physical_authority": "SPF"
+          },
+          "automatic_actuator": false,
+          "contract_version": "SPF-SAR-2.0",
+          "created_at_ms": 100,
+          "decision_id": "dec_offer_M_2",
+          "decision_outcome": "ACCEPTED",
+          "lifecycle_state": "RESERVED",
+          "locality": {
+            "coordinate_system": "SPF_WORLD",
+            "coordinate_system_version": "v1",
+            "count": 1,
+            "ids": [
+              "cell_0001"
+            ],
+            "region_id": "region_test",
+            "representation_ids": [
+              "physical_support",
+              "thermal",
+              "visual"
+            ],
+            "scope": "REGION",
+            "world_id": "sangius_terra"
+          },
+          "message_id": "msg_decision_2",
+          "message_type": "DECISION",
+          "offer_id": "offer_M",
+          "owner": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR"
+          },
+          "physical_caps_modified": false,
+          "protected_support_released": false,
+          "reason": "RESERVED_PEAK_TRANSITIONAL",
+          "reserved_peak": [
+            {
+              "confidence": 0.5,
+              "environment": "STANDALONE",
+              "kind": "MEMORY",
+              "measurement_source": "synthetic_model",
+              "sample_age_s": null,
+              "status": "SYNTHETIC_ESTIMATE",
+              "unit": "MB",
+              "value": 0
+            }
+          ],
+          "schema_version": "2.0",
+          "transaction_id": "txn_M",
+          "unsatisfied_required": [],
+          "validity_epoch": {
+            "capability_revision": "core-capabilities-1.0",
+            "epoch": "epoch-2026-12-16-v2",
+            "generation": 3,
+            "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+            "model_revision": "spf-model-0.1.0",
+            "representation_revision": "physical-residency-1",
+            "solver_revision": "spf-core-0.1.0",
+            "state_revision": 7
+          },
+          "version_negotiation": {
+            "minimum_required_version": "2.0",
+            "silent_downgrade_allowed": false,
+            "supported_versions": [
+              "2.0"
+            ],
+            "unsupported_version_behavior": "REJECT_EXPLICIT"
+          }
+        },
+        "status": "ACCEPTED"
+      },
+      "ledger": {
+        "budget_mb": 6144,
+        "cap_mb": 6144,
+        "committed_steady_mb": 5000,
+        "credit_event_count": 0,
+        "mandatory_admitted": false,
+        "mandatory_cap": 40,
+        "mandatory_required": 60,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "",
+        "overcommitted": false,
+        "peak_committed_observed_mb": 5000,
+        "transitional_reserved_mb": 0,
+        "unsatisfied_required": [
+          "required_0",
+          "required_1",
+          "required_2",
+          "required_3",
+          "required_4",
+          "required_5",
+          "required_6",
+          "required_7",
+          "required_8",
+          "required_9",
+          "required_10",
+          "required_11",
+          "required_12",
+          "required_13",
+          "required_14",
+          "required_15",
+          "required_16",
+          "required_17",
+          "required_18",
+          "required_19",
+          "required_20",
+          "required_21",
+          "required_22",
+          "required_23",
+          "required_24",
+          "required_25",
+          "required_26",
+          "required_27",
+          "required_28",
+          "required_29",
+          "required_30",
+          "required_31",
+          "required_32",
+          "required_33",
+          "required_34",
+          "required_35",
+          "required_36",
+          "required_37",
+          "required_38",
+          "required_39",
+          "required_40",
+          "required_41",
+          "required_42",
+          "required_43",
+          "required_44",
+          "required_45",
+          "required_46",
+          "required_47",
+          "required_48",
+          "required_49",
+          "required_50",
+          "required_51",
+          "required_52",
+          "required_53",
+          "required_54",
+          "required_55",
+          "required_56",
+          "required_57",
+          "required_58",
+          "required_59"
+        ]
+      },
+      "offers": {
+        "offer_M": "RESERVED"
+      }
+    },
+    "reconcile_over_cap": {
+      "schema_errors": [],
+      "result": {
+        "committed_steady_mb": 7000,
+        "credit_applied": true,
+        "lifecycle_state": "APPLIED_RECONCILED",
+        "measured_credits_mb": 0,
+        "measured_savings_credited_mb": 0,
+        "reason": "RECONCILED_MEASURED_CREDIT_ONCE",
+        "status": "ACCEPTED",
+        "theoretical_cost_credited_mb": 0,
+        "theoretical_cost_not_credited_mb": 250
+      },
+      "ledger": {
+        "budget_mb": 6144,
+        "cap_mb": 6144,
+        "committed_steady_mb": 7000,
+        "credit_event_count": 1,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "",
+        "overcommitted": false,
+        "peak_committed_observed_mb": 5800,
+        "transitional_reserved_mb": 0,
+        "unsatisfied_required": []
+      }
+    },
+    "duplicate_notice_id_changed_payload": {
+      "r1": {
+        "new_allocations_allowed": true,
+        "overcommitted": false,
+        "reason": "CAPACITY_SHRINK_ACCEPTED",
+        "status": "ACCEPTED"
+      },
+      "r2": {
+        "new_allocations_allowed": true,
+        "overcommitted": false,
+        "reason": "CAPACITY_SHRINK_ACCEPTED",
+        "status": "ACCEPTED"
+      },
+      "ledger": {
+        "budget_mb": 6144,
+        "cap_mb": 6144,
+        "committed_steady_mb": 5000,
+        "credit_event_count": 0,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "",
+        "overcommitted": false,
+        "peak_committed_observed_mb": 5000,
+        "transitional_reserved_mb": 0,
+        "unsatisfied_required": []
+      }
+    },
+    "reconcile_rogue_owner": {
+      "schema_errors": [],
+      "result": {
+        "committed_steady_mb": 4800,
+        "credit_applied": true,
+        "lifecycle_state": "APPLIED_RECONCILED",
+        "measured_credits_mb": 200,
+        "measured_savings_credited_mb": 200,
+        "reason": "RECONCILED_MEASURED_CREDIT_ONCE",
+        "status": "ACCEPTED",
+        "theoretical_cost_credited_mb": 0,
+        "theoretical_cost_not_credited_mb": 250
+      },
+      "credit": 200
+    },
+    "shrink_rogue_owner_role": {
+      "schema_errors": [],
+      "result": {
+        "cap_mb": 5600,
+        "committed_preserved_mb": 5800,
+        "forced_deallocation_performed": false,
+        "new_allocations_allowed": false,
+        "overcommitted": true,
+        "reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+        "status": "UNRESOLVED"
+      },
+      "ledger": {
+        "budget_mb": 5600,
+        "cap_mb": 5600,
+        "committed_steady_mb": 5800,
+        "credit_event_count": 0,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+        "overcommitted": true,
+        "peak_committed_observed_mb": 5000,
+        "transitional_reserved_mb": 0,
+        "unsatisfied_required": []
+      }
+    }
+  },
+  "probe3": {
+    "locality_scope_ids_count": {
+      "schema_errors": [],
+      "status": "ACCEPTED",
+      "reason": "OFFER_REGISTERED",
+      "offers": {
+        "offer_loc_scope_ids_count": "REQUESTED"
+      }
+    },
+    "locality_count_only": {
+      "schema_errors": [],
+      "status": "ACCEPTED",
+      "reason": "OFFER_REGISTERED",
+      "offers": {
+        "offer_loc_count_only": "REQUESTED"
+      }
+    },
+    "locality_ids_only_scope_region": {
+      "schema_errors": [],
+      "status": "ACCEPTED",
+      "reason": "OFFER_REGISTERED",
+      "offers": {
+        "offer_loc_ids_only_scope_region": "REQUESTED"
+      }
+    },
+    "double_expire": {
+      "r1": {
+        "lifecycle_state": "EXPIRED",
+        "reason": "EXPIRED_RELEASED_RESERVATION",
+        "reservation_released_mb": 800,
+        "status": "ACCEPTED"
+      },
+      "st1": {
+        "offer_A": "EXPIRED"
+      },
+      "r2": {
+        "lifecycle_state": "EXPIRED",
+        "reason": "EXPIRED_RELEASED_RESERVATION",
+        "reservation_released_mb": 0,
+        "status": "ACCEPTED"
+      },
+      "st2": {
+        "offer_A": "EXPIRED"
+      }
+    },
+    "expire_after_cancel": {
+      "cancel": {
+        "cancelled": true,
+        "lifecycle_state": "CANCELLED",
+        "reason": "CANCELLED_RELEASED_RESERVATION",
+        "reservation_released_mb": 800,
+        "status": "ACCEPTED"
+      },
+      "st1": {
+        "offer_A": "CANCELLED"
+      },
+      "expire": {
+        "lifecycle_state": "EXPIRED",
+        "reason": "EXPIRED_RELEASED_RESERVATION",
+        "reservation_released_mb": 0,
+        "status": "ACCEPTED"
+      },
+      "st2": {
+        "offer_A": "EXPIRED"
+      }
+    },
+    "stale_reconcile": {
+      "schema_errors": [],
+      "result": {
+        "reason": "STALE_VALIDITY_EPOCH_OR_REVISION_STATE_REVISION",
+        "status": "REFUSED"
+      },
+      "ledger": {
+        "budget_mb": 6144,
+        "cap_mb": 6144,
+        "committed_steady_mb": 5000,
+        "credit_event_count": 0,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "",
+        "overcommitted": false,
+        "peak_committed_observed_mb": 5800,
+        "transitional_reserved_mb": 800,
+        "unsatisfied_required": []
+      },
+      "offers": {
+        "offer_A": "APPLIED_ACK_AWAITING_RECONCILE"
+      }
+    },
+    "boundary_multiple_pending": {
+      "reserve_a": {
+        "lifecycle_state": "RESERVED",
+        "offer_id": "offer_a",
+        "peak_committed_observed_mb": 5200,
+        "peak_within_budget": true,
+        "reason": "RESERVED_PEAK_TRANSITIONAL",
+        "reserved_peak_mb": 200,
+        "sar_decision": {
+          "authority": {
+            "authority_grant": "NONE_IN_THIS_GATE",
+            "automatic_actuator": false,
+            "budget_authority": "SAR",
+            "physical_authority": "SPF"
+          },
+          "automatic_actuator": false,
+          "contract_version": "SPF-SAR-2.0",
+          "created_at_ms": 100,
+          "decision_id": "dec_offer_a_2",
+          "decision_outcome": "ACCEPTED",
+          "lifecycle_state": "RESERVED",
+          "locality": {
+            "coordinate_system": "SPF_WORLD",
+            "coordinate_system_version": "v1",
+            "count": 1,
+            "ids": [
+              "cell_0001"
+            ],
+            "region_id": "region_test",
+            "representation_ids": [
+              "physical_support",
+              "thermal",
+              "visual"
+            ],
+            "scope": "REGION",
+            "world_id": "sangius_terra"
+          },
+          "message_id": "msg_decision_2",
+          "message_type": "DECISION",
+          "offer_id": "offer_a",
+          "owner": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR"
+          },
+          "physical_caps_modified": false,
+          "protected_support_released": false,
+          "reason": "RESERVED_PEAK_TRANSITIONAL",
+          "reserved_peak": [
+            {
+              "confidence": 0.7,
+              "environment": "STANDALONE",
+              "kind": "MEMORY",
+              "measurement_source": "synthetic_model",
+              "sample_age_s": null,
+              "status": "SYNTHETIC_ESTIMATE",
+              "unit": "MB",
+              "value": 200
+            }
+          ],
+          "schema_version": "2.0",
+          "transaction_id": "txn_a",
+          "unsatisfied_required": [],
+          "validity_epoch": {
+            "capability_revision": "core-capabilities-1.0",
+            "epoch": "epoch-2026-12-16-v2",
+            "generation": 3,
+            "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+            "model_revision": "spf-model-0.1.0",
+            "representation_revision": "physical-residency-1",
+            "solver_revision": "spf-core-0.1.0",
+            "state_revision": 7
+          },
+          "version_negotiation": {
+            "minimum_required_version": "2.0",
+            "silent_downgrade_allowed": false,
+            "supported_versions": [
+              "2.0"
+            ],
+            "unsupported_version_behavior": "REJECT_EXPLICIT"
+          }
+        },
+        "status": "ACCEPTED"
+      },
+      "reserve_b": {
+        "lifecycle_state": "RESERVED",
+        "offer_id": "offer_b",
+        "peak_committed_observed_mb": 5344,
+        "peak_within_budget": true,
+        "reason": "RESERVED_PEAK_TRANSITIONAL",
+        "reserved_peak_mb": 144,
+        "sar_decision": {
+          "authority": {
+            "authority_grant": "NONE_IN_THIS_GATE",
+            "automatic_actuator": false,
+            "budget_authority": "SAR",
+            "physical_authority": "SPF"
+          },
+          "automatic_actuator": false,
+          "contract_version": "SPF-SAR-2.0",
+          "created_at_ms": 100,
+          "decision_id": "dec_offer_b_4",
+          "decision_outcome": "ACCEPTED",
+          "lifecycle_state": "RESERVED",
+          "locality": {
+            "coordinate_system": "SPF_WORLD",
+            "coordinate_system_version": "v1",
+            "count": 1,
+            "ids": [
+              "cell_0001"
+            ],
+            "region_id": "region_test",
+            "representation_ids": [
+              "physical_support",
+              "thermal",
+              "visual"
+            ],
+            "scope": "REGION",
+            "world_id": "sangius_terra"
+          },
+          "message_id": "msg_decision_4",
+          "message_type": "DECISION",
+          "offer_id": "offer_b",
+          "owner": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR"
+          },
+          "physical_caps_modified": false,
+          "protected_support_released": false,
+          "reason": "RESERVED_PEAK_TRANSITIONAL",
+          "reserved_peak": [
+            {
+              "confidence": 0.7,
+              "environment": "STANDALONE",
+              "kind": "MEMORY",
+              "measurement_source": "synthetic_model",
+              "sample_age_s": null,
+              "status": "SYNTHETIC_ESTIMATE",
+              "unit": "MB",
+              "value": 144
+            }
+          ],
+          "schema_version": "2.0",
+          "transaction_id": "txn_b",
+          "unsatisfied_required": [],
+          "validity_epoch": {
+            "capability_revision": "core-capabilities-1.0",
+            "epoch": "epoch-2026-12-16-v2",
+            "generation": 3,
+            "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+            "model_revision": "spf-model-0.1.0",
+            "representation_revision": "physical-residency-1",
+            "solver_revision": "spf-core-0.1.0",
+            "state_revision": 7
+          },
+          "version_negotiation": {
+            "minimum_required_version": "2.0",
+            "silent_downgrade_allowed": false,
+            "supported_versions": [
+              "2.0"
+            ],
+            "unsupported_version_behavior": "REJECT_EXPLICIT"
+          }
+        },
+        "status": "ACCEPTED"
+      },
+      "reserve_c": {
+        "lifecycle_state": "RESERVED",
+        "offer_id": "offer_c",
+        "peak_committed_observed_mb": 5344.000001,
+        "peak_within_budget": true,
+        "reason": "RESERVED_PEAK_TRANSITIONAL",
+        "reserved_peak_mb": 1e-06,
+        "sar_decision": {
+          "authority": {
+            "authority_grant": "NONE_IN_THIS_GATE",
+            "automatic_actuator": false,
+            "budget_authority": "SAR",
+            "physical_authority": "SPF"
+          },
+          "automatic_actuator": false,
+          "contract_version": "SPF-SAR-2.0",
+          "created_at_ms": 100,
+          "decision_id": "dec_offer_c_6",
+          "decision_outcome": "ACCEPTED",
+          "lifecycle_state": "RESERVED",
+          "locality": {
+            "coordinate_system": "SPF_WORLD",
+            "coordinate_system_version": "v1",
+            "count": 1,
+            "ids": [
+              "cell_0001"
+            ],
+            "region_id": "region_test",
+            "representation_ids": [
+              "physical_support",
+              "thermal",
+              "visual"
+            ],
+            "scope": "REGION",
+            "world_id": "sangius_terra"
+          },
+          "message_id": "msg_decision_6",
+          "message_type": "DECISION",
+          "offer_id": "offer_c",
+          "owner": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR"
+          },
+          "physical_caps_modified": false,
+          "protected_support_released": false,
+          "reason": "RESERVED_PEAK_TRANSITIONAL",
+          "reserved_peak": [
+            {
+              "confidence": 0.7,
+              "environment": "STANDALONE",
+              "kind": "MEMORY",
+              "measurement_source": "synthetic_model",
+              "sample_age_s": null,
+              "status": "SYNTHETIC_ESTIMATE",
+              "unit": "MB",
+              "value": 1e-06
+            }
+          ],
+          "schema_version": "2.0",
+          "transaction_id": "txn_c",
+          "unsatisfied_required": [],
+          "validity_epoch": {
+            "capability_revision": "core-capabilities-1.0",
+            "epoch": "epoch-2026-12-16-v2",
+            "generation": 3,
+            "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+            "model_revision": "spf-model-0.1.0",
+            "representation_revision": "physical-residency-1",
+            "solver_revision": "spf-core-0.1.0",
+            "state_revision": 7
+          },
+          "version_negotiation": {
+            "minimum_required_version": "2.0",
+            "silent_downgrade_allowed": false,
+            "supported_versions": [
+              "2.0"
+            ],
+            "unsupported_version_behavior": "REJECT_EXPLICIT"
+          }
+        },
+        "status": "ACCEPTED"
+      },
+      "ledger": {
+        "budget_mb": 6144,
+        "cap_mb": 6144,
+        "committed_steady_mb": 5000,
+        "credit_event_count": 0,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "",
+        "overcommitted": false,
+        "peak_committed_observed_mb": 5344.000001,
+        "transitional_reserved_mb": 344.000001,
+        "unsatisfied_required": []
+      },
+      "offers": {
+        "offer_a": "RESERVED",
+        "offer_b": "RESERVED",
+        "offer_c": "RESERVED"
+      }
+    },
+    "mandatory_failed_ack": {
+      "schema_errors": [],
+      "reserve": {
+        "lifecycle_state": "RESERVED",
+        "offer_id": "offer_M",
+        "peak_committed_observed_mb": 5300,
+        "peak_within_budget": true,
+        "reason": "RESERVED_PEAK_TRANSITIONAL",
+        "reserved_peak_mb": 300,
+        "sar_decision": {
+          "authority": {
+            "authority_grant": "NONE_IN_THIS_GATE",
+            "automatic_actuator": false,
+            "budget_authority": "SAR",
+            "physical_authority": "SPF"
+          },
+          "automatic_actuator": false,
+          "contract_version": "SPF-SAR-2.0",
+          "created_at_ms": 100,
+          "decision_id": "dec_offer_M_2",
+          "decision_outcome": "ACCEPTED",
+          "lifecycle_state": "RESERVED",
+          "locality": {
+            "coordinate_system": "SPF_WORLD",
+            "coordinate_system_version": "v1",
+            "count": 1,
+            "ids": [
+              "cell_0001"
+            ],
+            "region_id": "region_test",
+            "representation_ids": [
+              "physical_support",
+              "thermal",
+              "visual"
+            ],
+            "scope": "REGION",
+            "world_id": "sangius_terra"
+          },
+          "message_id": "msg_decision_2",
+          "message_type": "DECISION",
+          "offer_id": "offer_M",
+          "owner": {
+            "owner_id": "sar_budget_authority",
+            "owner_role": "SAR"
+          },
+          "physical_caps_modified": false,
+          "protected_support_released": false,
+          "reason": "RESERVED_PEAK_TRANSITIONAL",
+          "reserved_peak": [
+            {
+              "confidence": 0.5,
+              "environment": "STANDALONE",
+              "kind": "MEMORY",
+              "measurement_source": "synthetic_model",
+              "sample_age_s": null,
+              "status": "SYNTHETIC_ESTIMATE",
+              "unit": "MB",
+              "value": 300
+            }
+          ],
+          "schema_version": "2.0",
+          "transaction_id": "txn_M",
+          "unsatisfied_required": [],
+          "validity_epoch": {
+            "capability_revision": "core-capabilities-1.0",
+            "epoch": "epoch-2026-12-16-v2",
+            "generation": 3,
+            "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+            "model_revision": "spf-model-0.1.0",
+            "representation_revision": "physical-residency-1",
+            "solver_revision": "spf-core-0.1.0",
+            "state_revision": 7
+          },
+          "version_negotiation": {
+            "minimum_required_version": "2.0",
+            "silent_downgrade_allowed": false,
+            "supported_versions": [
+              "2.0"
+            ],
+            "unsupported_version_behavior": "REJECT_EXPLICIT"
+          }
+        },
+        "status": "ACCEPTED"
+      },
+      "ack": {
+        "credit_applied": false,
+        "credits_resource": false,
+        "lifecycle_state": "FAILED",
+        "reason": "FAILURE_ACK_RESERVATION_RELEASED_NO_CREDIT",
+        "reservation_released": true,
+        "status": "ACCEPTED"
+      },
+      "ledger": {
+        "budget_mb": 6144,
+        "cap_mb": 6144,
+        "committed_steady_mb": 5000,
+        "credit_event_count": 0,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "",
+        "overcommitted": false,
+        "peak_committed_observed_mb": 5300,
+        "transitional_reserved_mb": 0,
+        "unsatisfied_required": []
+      },
+      "offers": {
+        "offer_M": "FAILED"
+      }
+    },
+    "generated_shrink_applied": {
+      "schema_errors": [],
+      "result": {
+        "cap_mb": 5600,
+        "committed_preserved_mb": 5800,
+        "forced_deallocation_performed": false,
+        "new_allocations_allowed": false,
+        "overcommitted": true,
+        "reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+        "status": "UNRESOLVED"
+      },
+      "ledger": {
+        "budget_mb": 5600,
+        "cap_mb": 5600,
+        "committed_steady_mb": 5800,
+        "credit_event_count": 0,
+        "mandatory_admitted": true,
+        "mandatory_cap": 40,
+        "mandatory_required": 20,
+        "measured_credits_mb": 0,
+        "overcommit_reason": "UNRESOLVED_EXPLICIT_NO_FORCED_DEALLOCATION_SAFE_RELEASES_ONLY",
+        "overcommitted": true,
+        "peak_committed_observed_mb": 5800,
+        "transitional_reserved_mb": 0,
+        "unsatisfied_required": []
+      }
+    },
+    "ack_in_reserved_without_pending": {
+      "result": {
+        "credit_applied": false,
+        "credits_resource": false,
+        "lifecycle_state": "APPLIED_ACK_AWAITING_RECONCILE",
+        "reason": "ACK_ACCEPTED_PENDING_RECONCILIATION",
+        "status": "ACCEPTED"
+      },
+      "offers": {
+        "offer_A": "APPLIED_ACK_AWAITING_RECONCILE"
+      }
+    },
+    "ack_timing_owner": {
+      "before_reserve": {
+        "reason": "ACK_NOT_EXPECTED_IN_STATE",
+        "status": "REFUSED"
+      },
+      "rogue_owner_ack": {
+        "credit_applied": false,
+        "credits_resource": false,
+        "lifecycle_state": "APPLIED_ACK_AWAITING_RECONCILE",
+        "reason": "ACK_ACCEPTED_PENDING_RECONCILIATION",
+        "status": "ACCEPTED"
+      },
+      "offers": {
+        "offer_A": "APPLIED_ACK_AWAITING_RECONCILE"
+      }
+    }
+  },
+  "parser_probe": {
+    "valid_state": {
+      "input": "{\"op\":\"state\"}",
+      "rc": 0,
+      "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":6144,\"cap_mb\":6144,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak",
+      "utf8_valid": true,
+      "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a363134342c226361705f6d62",
+      "stderr": ""
+    },
+    "trailing_data": {
+      "input": "{\"op\":\"state\"} x",
+      "rc": 0,
+      "raw": "{\"error\":\"adapter_error: JSON trailing data\",\"ok\":false}\r\n",
+      "utf8_valid": true,
+      "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e20747261696c696e672064617461222c226f6b223a66616c73657d0d0a",
+      "stderr": ""
+    },
+    "duplicate_keys_last_wins_op": {
+      "input": "{\"op\":\"state\",\"op\":\"unknown\"}",
+      "rc": 0,
+      "raw": "{\"error\":\"unknown_op: unknown\",\"ok\":false}\r\n",
+      "utf8_valid": true,
+      "hex": "7b226572726f72223a22756e6b6e6f776e5f6f703a20756e6b6e6f776e222c226f6b223a66616c73657d0d0a",
+      "stderr": ""
+    },
+    "leading_zero_number": {
+      "input": "{\"op\":\"init\",\"initial_cap_mb\":01}",
+      "rc": 0,
+      "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":1,\"cap_mb\":1,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak_commi",
+      "utf8_valid": true,
+      "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a312c226361705f6d62223a31",
+      "stderr": ""
+    },
+    "trailing_dot_number": {
+      "input": "{\"op\":\"init\",\"initial_cap_mb\":1.}",
+      "rc": 0,
+      "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":1,\"cap_mb\":1,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak_commi",
+      "utf8_valid": true,
+      "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a312c226361705f6d62223a31",
+      "stderr": ""
+    },
+    "extreme_exponent_number": {
+      "input": "{\"op\":\"init\",\"initial_cap_mb\":1e999}",
+      "rc": 0,
+      "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":null,\"cap_mb\":null,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak",
+      "utf8_valid": true,
+      "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a6e756c6c2c226361705f6d62",
+      "stderr": ""
+    },
+    "nan_literal": {
+      "input": "{\"op\":\"init\",\"initial_cap_mb\":NaN}",
+      "rc": 0,
+      "raw": "{\"error\":\"adapter_error: JSON invalid value\",\"ok\":false}\r\n",
+      "utf8_valid": true,
+      "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e20696e76616c69642076616c7565222c226f6b223a66616c73657d0d0a",
+      "stderr": ""
+    },
+    "infinity_literal": {
+      "input": "{\"op\":\"init\",\"initial_cap_mb\":Infinity}",
+      "rc": 0,
+      "raw": "{\"error\":\"adapter_error: JSON invalid value\",\"ok\":false}\r\n",
+      "utf8_valid": true,
+      "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e20696e76616c69642076616c7565222c226f6b223a66616c73657d0d0a",
+      "stderr": ""
+    },
+    "invalid_utf8_in_string": {
+      "input": "b'{\"op\":\"bad_\\xff\"}'",
+      "rc": 0,
+      "raw": "{\"error\":\"unknown_op: bad_\\xff\",\"ok\":false}\r\n",
+      "utf8_valid": false,
+      "hex": "7b226572726f72223a22756e6b6e6f776e5f6f703a206261645fff222c226f6b223a66616c73657d0d0a",
+      "stderr": ""
+    },
+    "lone_surrogate_escape": {
+      "input": "{\"op\":\"bad_\\ud800\"}",
+      "rc": 0,
+      "raw": "{\"error\":\"unknown_op: bad_\\xed\\xa0\\x80\",\"ok\":false}\r\n",
+      "utf8_valid": false,
+      "hex": "7b226572726f72223a22756e6b6e6f776e5f6f703a206261645feda080222c226f6b223a66616c73657d0d0a",
+      "stderr": ""
+    },
+    "duplicate_nested_key": {
+      "input": "{\"op\":\"init\",\"reference_offer\":{\"validity_epoch\":{\"epoch\":\"a\",\"epoch\":\"b\"},\"locality\":{}}}",
+      "rc": 0,
+      "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":6144,\"cap_mb\":6144,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak",
+      "utf8_valid": true,
+      "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a363134342c226361705f6d62",
+      "stderr": ""
+    },
+    "single_quotes": {
+      "input": "{'op':'state'}",
+      "rc": 0,
+      "raw": "{\"error\":\"adapter_error: JSON expected object key\",\"ok\":false}\r\n",
+      "utf8_valid": true,
+      "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e206578706563746564206f626a656374206b6579222c226f6b223a66616c73657d0d0a",
+      "stderr": ""
+    },
+    "trailing_comma_object": {
+      "input": "{\"op\":\"state\",}",
+      "rc": 0,
+      "raw": "{\"error\":\"adapter_error: JSON expected object key\",\"ok\":false}\r\n",
+      "utf8_valid": true,
+      "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e206578706563746564206f626a656374206b6579222c226f6b223a66616c73657d0d0a",
+      "stderr": ""
+    },
+    "trailing_comma_array": {
+      "input": "{\"op\":\"init\",\"reference_offer\":[]}",
+      "rc": 0,
+      "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":6144,\"cap_mb\":6144,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak",
+      "utf8_valid": true,
+      "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a363134342c226361705f6d62",
+      "stderr": ""
+    },
+    "cli_parser": {
+      "valid_state": {
+        "input": "{\"op\":\"state\"}",
+        "rc": 0,
+        "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":6144,\"cap_mb\":6144,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak",
+        "utf8_valid": true,
+        "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a363134342c226361705f6d62",
+        "stderr": ""
+      },
+      "trailing_data": {
+        "input": "{\"op\":\"state\"} x",
+        "rc": 0,
+        "raw": "{\"error\":\"adapter_error: JSON trailing data\",\"ok\":false}\r\n",
+        "utf8_valid": true,
+        "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e20747261696c696e672064617461222c226f6b223a66616c73657d0d0a",
+        "stderr": ""
+      },
+      "duplicate_keys_last_wins_op": {
+        "input": "{\"op\":\"state\",\"op\":\"unknown\"}",
+        "rc": 0,
+        "raw": "{\"error\":\"unknown_op: unknown\",\"ok\":false}\r\n",
+        "utf8_valid": true,
+        "hex": "7b226572726f72223a22756e6b6e6f776e5f6f703a20756e6b6e6f776e222c226f6b223a66616c73657d0d0a",
+        "stderr": ""
+      },
+      "leading_zero_number": {
+        "input": "{\"op\":\"init\",\"initial_cap_mb\":01}",
+        "rc": 0,
+        "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":1,\"cap_mb\":1,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak_commi",
+        "utf8_valid": true,
+        "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a312c226361705f6d62223a31",
+        "stderr": ""
+      },
+      "trailing_dot_number": {
+        "input": "{\"op\":\"init\",\"initial_cap_mb\":1.}",
+        "rc": 0,
+        "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":1,\"cap_mb\":1,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak_commi",
+        "utf8_valid": true,
+        "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a312c226361705f6d62223a31",
+        "stderr": ""
+      },
+      "extreme_exponent_number": {
+        "input": "{\"op\":\"init\",\"initial_cap_mb\":1e999}",
+        "rc": 0,
+        "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":null,\"cap_mb\":null,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak",
+        "utf8_valid": true,
+        "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a6e756c6c2c226361705f6d62",
+        "stderr": ""
+      },
+      "nan_literal": {
+        "input": "{\"op\":\"init\",\"initial_cap_mb\":NaN}",
+        "rc": 0,
+        "raw": "{\"error\":\"adapter_error: JSON invalid value\",\"ok\":false}\r\n",
+        "utf8_valid": true,
+        "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e20696e76616c69642076616c7565222c226f6b223a66616c73657d0d0a",
+        "stderr": ""
+      },
+      "infinity_literal": {
+        "input": "{\"op\":\"init\",\"initial_cap_mb\":Infinity}",
+        "rc": 0,
+        "raw": "{\"error\":\"adapter_error: JSON invalid value\",\"ok\":false}\r\n",
+        "utf8_valid": true,
+        "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e20696e76616c69642076616c7565222c226f6b223a66616c73657d0d0a",
+        "stderr": ""
+      },
+      "invalid_utf8_in_string": {
+        "input": "b'{\"op\":\"bad_\\xff\"}'",
+        "rc": 0,
+        "raw": "{\"error\":\"unknown_op: bad_\\xff\",\"ok\":false}\r\n",
+        "utf8_valid": false,
+        "hex": "7b226572726f72223a22756e6b6e6f776e5f6f703a206261645fff222c226f6b223a66616c73657d0d0a",
+        "stderr": ""
+      },
+      "lone_surrogate_escape": {
+        "input": "{\"op\":\"bad_\\ud800\"}",
+        "rc": 0,
+        "raw": "{\"error\":\"unknown_op: bad_\\xed\\xa0\\x80\",\"ok\":false}\r\n",
+        "utf8_valid": false,
+        "hex": "7b226572726f72223a22756e6b6e6f776e5f6f703a206261645feda080222c226f6b223a66616c73657d0d0a",
+        "stderr": ""
+      },
+      "duplicate_nested_key": {
+        "input": "{\"op\":\"init\",\"reference_offer\":{\"validity_epoch\":{\"epoch\":\"a\",\"epoch\":\"b\"},\"locality\":{}}}",
+        "rc": 0,
+        "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":6144,\"cap_mb\":6144,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak",
+        "utf8_valid": true,
+        "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a363134342c226361705f6d62",
+        "stderr": ""
+      },
+      "single_quotes": {
+        "input": "{'op':'state'}",
+        "rc": 0,
+        "raw": "{\"error\":\"adapter_error: JSON expected object key\",\"ok\":false}\r\n",
+        "utf8_valid": true,
+        "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e206578706563746564206f626a656374206b6579222c226f6b223a66616c73657d0d0a",
+        "stderr": ""
+      },
+      "trailing_comma_object": {
+        "input": "{\"op\":\"state\",}",
+        "rc": 0,
+        "raw": "{\"error\":\"adapter_error: JSON expected object key\",\"ok\":false}\r\n",
+        "utf8_valid": true,
+        "hex": "7b226572726f72223a22616461707465725f6572726f723a204a534f4e206578706563746564206f626a656374206b6579222c226f6b223a66616c73657d0d0a",
+        "stderr": ""
+      },
+      "trailing_comma_array": {
+        "input": "{\"op\":\"init\",\"reference_offer\":[]}",
+        "rc": 0,
+        "raw": "{\"ok\":true,\"result\":{\"contract_version\":\"SPF-SAR-2.0\",\"events\":[],\"ledger\":{\"budget_mb\":6144,\"cap_mb\":6144,\"committed_steady_mb\":5000,\"credit_event_count\":0,\"mandatory_admitted\":true,\"mandatory_cap\":40,\"mandatory_required\":20,\"measured_credits_mb\":0,\"overcommit_reason\":\"\",\"overcommitted\":false,\"peak",
+        "utf8_valid": true,
+        "hex": "7b226f6b223a747275652c22726573756c74223a7b22636f6e74726163745f76657273696f6e223a225350462d5341522d322e30222c226576656e7473223a5b5d2c226c6564676572223a7b226275646765745f6d62223a363134342c226361705f6d62",
+        "stderr": ""
+      }
+    },
+    "python_parser": {
+      "created_at_ms_inf": {
+        "errors": [],
+        "encode": "{\"allowed_option_id\":\"optional.preload.next_cell\",\"atomic_transition_required\":true,\"authority\":{\"authority_grant\":\"NONE"
+      },
+      "created_at_ms_nan": {
+        "errors": [],
+        "encode": "{\"allowed_option_id\":\"optional.preload.next_cell\",\"atomic_transition_required\":true,\"authority\":{\"authority_grant\":\"NONE"
+      },
+      "cost_value_inf": {
+        "errors": [],
+        "encode_contains_Infinity": true
+      },
+      "json_loads_Infinity": {
+        "error": "Expecting ',' delimiter: line 6 column 28 (char 151)"
+      },
+      "decode_message_Infinity": {
+        "error": "JSONDecodeError: Expecting ',' delimiter: line 1 column 141 (char 140)"
+      },
+      "surrogate_expression": {
+        "errors": [],
+        "encode_repr": "'{\"allowed_option_id\":\"optional.preload.next_cell\",\"atomic_transition_required\":true,\"authority\":{\"au'",
+        "wire_result": {
+          "ok": true,
+          "code": "OK",
+          "schema_valid": true,
+          "schema_validation": {
+            "errors": []
+          },
+          "result": {
+            "lifecycle_state": "REQUESTED",
+            "offer_id": "offer_A",
+            "reason": "OFFER_REGISTERED",
+            "sar_decision": {
+              "authority": {
+                "authority_grant": "NONE_IN_THIS_GATE",
+                "automatic_actuator": false,
+                "budget_authority": "SAR",
+                "physical_authority": "SPF"
+              },
+              "automatic_actuator": false,
+              "contract_version": "SPF-SAR-2.0",
+              "created_at_ms": 100,
+              "decision_id": "dec_offer_A_1",
+              "decision_outcome": "ACCEPTED",
+              "lifecycle_state": "REQUESTED",
+              "locality": {
+                "coordinate_system": "SPF_WORLD",
+                "coordinate_system_version": "v1",
+                "count": 1,
+                "ids": [
+                  "cell_0001"
+                ],
+                "region_id": "region_test",
+                "representation_ids": [
+                  "physical_support",
+                  "thermal",
+                  "visual"
+                ],
+                "scope": "REGION",
+                "world_id": "sangius_terra"
+              },
+              "message_id": "msg_decision_1",
+              "message_type": "DECISION",
+              "offer_id": "offer_A",
+              "owner": {
+                "owner_id": "sar_budget_authority",
+                "owner_role": "SAR"
+              },
+              "physical_caps_modified": false,
+              "protected_support_released": false,
+              "reason": "OFFER_REGISTERED",
+              "reserved_peak": [
+                {
+                  "confidence": 0.7,
+                  "environment": "STANDALONE",
+                  "kind": "MEMORY",
+                  "measurement_source": "synthetic_model",
+                  "sample_age_s": null,
+                  "status": "SYNTHETIC_ESTIMATE",
+                  "unit": "MB",
+                  "value": 800
+                }
+              ],
+              "schema_version": "2.0",
+              "transaction_id": "txn_A",
+              "unsatisfied_required": [],
+              "validity_epoch": {
+                "capability_revision": "core-capabilities-1.0",
+                "epoch": "epoch-2026-12-16-v2",
+                "generation": 3,
+                "material_revision": "de595b56cc575e41d6549271fbfd3178204b9417:3400",
+                "model_revision": "spf-model-0.1.0",
+                "representation_revision": "physical-residency-1",
+                "solver_revision": "spf-core-0.1.0",
+                "state_revision": 7
+              },
+              "version_negotiation": {
+                "minimum_required_version": "2.0",
+                "silent_downgrade_allowed": false,
+                "supported_versions": [
+                  "2.0"
+                ],
+                "unsupported_version_behavior": "REJECT_EXPLICIT"
+              }
+            },
+            "side_effects": true,
+            "status": "ACCEPTED"
+          },
+          "output_validation": {
+            "checked": true,
+            "passed": true,
+            "errors": [],
+            "message_type": "DECISION",
+            "owner_role": "SAR"
+          }
+        }
+      },
+      "precision_2_53": {
+        "input_created_at_ms": 9007199254740993,
+        "output_decision_created_at_ms": 9007199254740990.0,
+        "output_exact_type": "float"
+      }
+    }
+  },
+  "parser_probe2": {
+    "created_at_ms_inf": {
+      "schema_errors": [],
+      "canonical_encode_has_token": "created_at_ms\":Infinity,\"deadline_ms\":51",
+      "decode_accepts_roundtrip": true,
+      "wire_apply": {
+        "exception": "SarError: adapter command failed: {'error': 'adapter_error: JSON invalid value', 'ok': False}"
+      }
+    },
+    "created_at_ms_nan": {
+      "schema_errors": [],
+      "canonical_encode_has_token": "created_at_ms\":NaN,\"deadline_ms\":5100.0,",
+      "decode_accepts_roundtrip": true,
+      "wire_apply": {
+        "exception": "SarError: adapter command failed: {'error': 'adapter_error: JSON invalid value', 'ok': False}"
+      }
+    },
+    "peak_inf": {
+      "schema_errors": [],
+      "encode_token": true,
+      "wire_exception": "SarError: adapter command failed: {'error': 'adapter_error: JSON invalid value', 'ok': False}"
+    },
+    "duplicate_key_decode": {
+      "accepted": true
+    },
+    "json_loads_trailing": "JSONDecodeError: Extra data: line 1 column 9 (char 8)",
+    "json_loads_nan": {
+      "parsed": true,
+      "value": "{'a': nan}"
+    },
+    "json_loads_inf": {
+      "parsed": true,
+      "value": "{'a': inf}"
+    }
+  }
+}

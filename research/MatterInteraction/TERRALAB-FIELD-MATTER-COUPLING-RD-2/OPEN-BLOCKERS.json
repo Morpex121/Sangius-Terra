@@ -1,0 +1,139 @@
+{
+  "package": "TERRALAB-FIELD-MATTER-COUPLING-RD-2",
+  "baseline_commit": "2c3a6fe7e667dfa88deefd43e71a166599a671a8",
+  "verdict": "RD_COMPLETE_SCOPED",
+  "runtime": "NOT RUN",
+  "blockers": [
+    {
+      "id": "FB-01",
+      "severity": "HIGH",
+      "kind": "property_split",
+      "title": "Вода: MakeWaterProfile drift от CSV (количественно)",
+      "evidence": "MaterialProfile.h:173-194 vs materials.csv:3400: t_melt 273.15 vs 273; cp_solid 2090 vs 2217 (−127); cp_gas 2020 vs 2067 (−47); latent_fusion 334000 vs 350016 (−16016 J/kg, ~4.6%); latent_vap 2260000 vs 2350080 (−90080); dielectric 0.1 vs 0.258. EnvNorm {1000,4217,0.6} совпадает с CSV. Потребители: EnvironmentModifier.cpp:32 (production) + тесты; WaterSph пинит 350016.",
+      "owner_decision": "Единый авторитет свойств воды (CSV/catalog или pinned resolver); MakeWaterProfile → TEST_ONLY до согласования. Победитель НЕ выбран.",
+      "next_action": "Решение владельца; затем test-pin Cs/Lf/Tm (GATE-D §5 proposed diff)."
+    },
+    {
+      "id": "FB-02",
+      "severity": "HIGH",
+      "kind": "subsystem_blocked",
+      "title": "SPH production stepping OFF / SPH-PRESSURE-SI-1 BLOCKED",
+      "evidence": "water-gates.json:2 blocked; :9 SPH-PRESSURE-SI-1 (75/79 run-20261215-173338); REST known-red trio. EXP-06/07, CT-05 заблокированы.",
+      "owner_decision": "SPH model/CFL/REST decision (GATE-D §5 шаг 0).",
+      "next_action": "Не запускать водные эксперименты до решения; SPH stepping OFF сохранён."
+    },
+    {
+      "id": "FB-03",
+      "severity": "HIGH",
+      "kind": "subsystem_scope",
+      "title": "WMS scoped: один медный TT5; multibody/crash/menu-load не верифицированы",
+      "evidence": "CENTRAL-CHAOS-STATE-SYNC-1/manifest.json:3186 WMS_MOVING_LIFECYCLE_VERIFIED_SCOPED; cvar ST.Wms.CopperRuntime=0 (WmsCopperRuntime.cpp:54-55); вода/SPH/REST/лёд вне v1.",
+      "owner_decision": "Отдельный гейт multibody (CENTRAL-WMS-MULTIBODY-PREFLIGHT-1) до WMS-зависимых машин.",
+      "next_action": "Не расширять scoped-статус на группы; не утверждать replay; WMS experimental OFF."
+    },
+    {
+      "id": "FB-04",
+      "severity": "MEDIUM",
+      "kind": "island",
+      "title": "EM: сеть/Джоуль gate-verified, полевые каналы — island",
+      "evidence": "em-gates.json EM1/EM2/EM3=pass (EMNetworkSubsystem Кирхгоф/Джоуль P=G·dV²→ApplyHeatEnergy); CANON §13:483/884/1143 MagneticField не пишется, ElectricPotential не читается; node charge не унифицирован с StoredCharge (EMNetworkSubsystem.h:22-25).",
+      "owner_decision": "Принять EM field-интеграцию или оставить островом; унифицировать node charge.",
+      "next_action": "EXP-05/20/21, CT-10 — не запускать полный путь до решения; сеть observe-only."
+    },
+    {
+      "id": "FB-05",
+      "severity": "MEDIUM",
+      "kind": "island",
+      "title": "Stellar island не принят целиком",
+      "evidence": "CANON §13 Stellar island; H1 run-20261123-001333 частично; TriggerCosmicFromRune Star/Supernova/BlackHole.",
+      "owner_decision": "Приёмка Stellar или явный запрет в играбельной TerraLab.",
+      "next_action": "EXP-09/10/11 не запускать до решения."
+    },
+    {
+      "id": "FB-06",
+      "severity": "MEDIUM",
+      "kind": "design_gap",
+      "title": "Order-руны вырождены на уровне пакета; большой класс коллизий",
+      "evidence": "rd2 collisions.json: 7 разных цепей (Wyrd/Synthesis/Cosmos/Jera/Kairos) → 1 пустой пакет; positive-part сбрасывает отрицательную энтропию; LightFlux/Void не каналы пакета (RuneEffectSolver.cpp:169-177).",
+      "owner_decision": "Должны ли Order-руны иметь прямой пакетный исход или остаться средовыми/парными.",
+      "next_action": "Дизайн-решение; не менять код без спеки."
+    },
+    {
+      "id": "FB-07",
+      "severity": "MEDIUM",
+      "kind": "unsupported_feature",
+      "title": "Replay эха памяти не реализован; Balance не термостат; нет регулятора T",
+      "evidence": "ApplyMemory записывает EchoTemperatureK/MemoryEchoLevel (RunePhysicsComponent.cpp:364-372), replay только тест; Balance регулирует LF/DF/Ent к 0.5, НЕ T (reference-модель feedback_reference.json подтверждает).",
+      "owner_decision": "Реализовать replay и/или регулятор T (вариант C компонента) без новых рун.",
+      "next_action": "EXP-19 запись есть; replay/термостат — отдельные спеки после решения."
+    },
+    {
+      "id": "FB-08",
+      "severity": "MEDIUM",
+      "kind": "model_limit",
+      "title": "Нет персистентного/пространственного поля; суперпозиция не доказана",
+      "evidence": "CANON §4: поле — мгновенный расчёт при касте, пространственная симуляция отложена (PH2); Initial в BuildEffectPackage = дефолт; граф контактов — единственный носитель пространственного переноса.",
+      "owner_decision": "Вариант B (расширенный контракт полей) требует правки ядер и канон-решения о суперпозиции.",
+      "next_action": "Начать с варианта A/C; B только после OWNER RATIFICATION."
+    },
+    {
+      "id": "FB-09",
+      "severity": "MEDIUM",
+      "kind": "contract_only",
+      "title": "FEnergyLedger contract-only: джоулевый баланс gameplay не включён",
+      "evidence": "RunePhysicsTypes.h:497+ FEnergyLedger «gameplay does not consume it yet»; whole-lake Cast residual +4194304 J (~1.4e-7) — float-предел (GATE-D §3.3); MagicInjectionJBySource есть, но полный баланс UNKNOWN.",
+      "owner_decision": "Включить джоулевый баланс / маппинг каналов или оставить диагностическим.",
+      "next_action": "Не заявлять замкнутость; UNKNOWN вклады маркировать."
+    },
+    {
+      "id": "FB-10",
+      "severity": "LOW",
+      "kind": "unsupported_feature",
+      "title": "Левитация через гравитационный канал невозможна",
+      "evidence": "RuneEffects.cpp ApplyGebo Gravity.Z −= 5·M; все руны дают только нисходящую дельту; магнитуды положительные.",
+      "owner_decision": "Если нужна левитация — отдельный канал (расширение алфавита запрещено этой задачей).",
+      "next_action": "Не выдумывать левитацию; Gebo — прижим/колодец."
+    },
+    {
+      "id": "FB-11",
+      "severity": "LOW",
+      "kind": "nondeterminism",
+      "title": "Perthro стохастичен; Chaos VRand; reference-модель гипотетическая",
+      "evidence": "RuneEffects.cpp DrawPerthroRandom FRand per cast; ApplyChaos VRand; feedback_reference.json HYPOTHETICAL_REFERENCE_MODEL_NOT_UE.",
+      "owner_decision": "Статистические критерии для стохастических экспериментов.",
+      "next_action": "Не выдавать Python-модель за UE-верификацию; побитовые оракулы для Perthro/Chaos невозможны."
+    },
+    {
+      "id": "FB-12",
+      "severity": "LOW",
+      "kind": "doc_code_delta",
+      "title": "Устаревшие документы vs код (наследие RD-1 RB-09)",
+      "evidence": "CANON.md §11 бюджет 200 vs SIM-LOAD §4 / WorldRulesData.h:43 = 350; PHYSICS_RUNTIME.md «1–5 рун» vs Resonance_MaxChainLength=15; комментарии резонанса '(1+Practice)^0.7'/'resonance to zero' устарели (код non-depleting).",
+      "owner_decision": "Обновить документы (docs-only), код не менять.",
+      "next_action": "Docs-only правка после решения."
+    },
+    {
+      "id": "FB-13",
+      "severity": "LOW",
+      "kind": "research_finding",
+      "title": "Гипотеза C1 опровергнута (сохранено)",
+      "evidence": "rd2 collisions.json C1_Fehu_vs_FehuWunjo = distinct_packages: парный бонус FehuWunjo (T+25/LF+0.20) делает пакеты различными; предполюзия коллизии не учла пару.",
+      "owner_decision": "Не требуется; закономерность: парные бонусы предотвращают коллизии аддитивного поля.",
+      "next_action": "Учесть при проектировании полевой композиции (вариант B)."
+    }
+  ],
+  "not_available": [
+    "Свежие UE/RHI FPS-замеры (LEASE_BLOCKED; только historical NullRHI).",
+    "Per-test runtime статус School-тестов в текущих gate-файлах (покрытие S5 batch C2 есть).",
+    "WMS water provider / ARS mutable contract / SAR schema match (NOT_AVAILABLE/false, GATE-D).",
+    "docs/archive/matrix.txt, RESONANCE_MVP_TESTPLAN.md, RUNE-DESIGN* (NOT AVAILABLE в worktree; заместители GAME-DESIGN-CANON.md/CANON.md/R-specs)."
+  ],
+  "subsystem_statuses_not_raised": {
+    "SPH": "stepping OFF сохранён",
+    "SAR": "observe-only сохранён",
+    "ARS": "default OFF сохранён",
+    "WMS": "experimental OFF, scoped один TT5 сохранён",
+    "EM": "island (полевые каналы) сохранён",
+    "Stellar": "island сохранён"
+  }
+}

@@ -1,0 +1,328 @@
+{
+  "telemetry": {
+    "contract_version": "sar-am-telemetry-budget.v1",
+    "provider": "AM_WATER",
+    "authority": {
+      "physical_authority": "AM_SPF",
+      "budget_authority": "SAR",
+      "automatic_actuator": false,
+      "actuator_grant": "NONE_IN_THIS_GATE"
+    },
+    "epoch": {
+      "epoch": 1,
+      "generation": 1,
+      "state_revision": 1,
+      "material_revision": "water.catalog_v1:7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+      "solver_revision": "am_sph_candidate.v1"
+    },
+    "telemetry": {
+      "cfl_state": {
+        "safety_factor": 0.8,
+        "acoustic_coeff": 0.4,
+        "advective_coeff": 0.4,
+        "viscous_coeff": 0.125,
+        "accel_coeff": 0.25,
+        "max_substeps": 4096,
+        "max_pair_visits": 0,
+        "read_only": true
+      },
+      "caps": {
+        "active_cap_local": 512,
+        "active_cap_global": 4096,
+        "hard_particle_limit": 4096,
+        "read_only_physical_cap": true
+      },
+      "governor": {
+        "frame_budget_ms": 33.3,
+        "calm_p95_ms": 28.0,
+        "levels": 4,
+        "cap_scales": [
+          1.0,
+          0.5,
+          0.25
+        ],
+        "eval_interval_s": 0.25
+      },
+      "counters": {
+        "grains": 27,
+        "substeps": 1,
+        "pair_visits": 1755,
+        "cfl_refusals": 0,
+        "work_exhausted": 0
+      },
+      "resource_vector": [
+        {
+          "kind": "MEMORY",
+          "unit": "MB",
+          "status": "MEASURED_STANDALONE",
+          "environment": "STANDALONE",
+          "value": 12.5,
+          "confidence": 1.0,
+          "sample_age_s": 0.0
+        },
+        {
+          "kind": "CPU_TIME",
+          "unit": "ms",
+          "status": "MEASURED_STANDALONE",
+          "environment": "STANDALONE",
+          "value": 0.2,
+          "confidence": 0.9,
+          "sample_age_s": 0.0
+        },
+        {
+          "kind": "GPU_TIME",
+          "unit": "ms",
+          "status": "NOT_MEASURED",
+          "environment": "UE_RUNTIME",
+          "value": null,
+          "confidence": null,
+          "sample_age_s": null
+        },
+        {
+          "kind": "IO",
+          "unit": "MB",
+          "status": "NOT_APPLICABLE",
+          "environment": "UNKNOWN",
+          "value": null,
+          "confidence": null,
+          "sample_age_s": null
+        },
+        {
+          "kind": "WORK_UNITS",
+          "unit": "pair_visits",
+          "status": "MEASURED_STANDALONE",
+          "environment": "STANDALONE",
+          "value": 1755,
+          "confidence": 1.0,
+          "sample_age_s": 0.0
+        }
+      ]
+    }
+  },
+  "proposals": {
+    "valid_level1": {
+      "proposal_id": "prop-1",
+      "epoch": {
+        "epoch": 1,
+        "generation": 1,
+        "state_revision": 1,
+        "material_revision": "water.catalog_v1:7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "solver_revision": "am_sph_candidate.v1"
+      },
+      "locality": {
+        "world_id": "TerraLab",
+        "zone_id": "lake_01",
+        "body_id": "lake_01_water"
+      },
+      "requested_level": 1,
+      "soft_target": {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "value_mb": 8.0,
+        "is_hard_limit": false
+      },
+      "cfl_override": false,
+      "physical_caps_modified": false,
+      "protected_support_released": false,
+      "automatic_actuator": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "decision": "REQUESTED"
+    },
+    "stale_epoch": {
+      "proposal_id": "prop-stale",
+      "epoch": {
+        "epoch": 0,
+        "generation": 1,
+        "state_revision": 1,
+        "material_revision": "water.catalog_v1:7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "solver_revision": "am_sph_candidate.v1"
+      },
+      "locality": {
+        "world_id": "TerraLab",
+        "zone_id": "lake_01",
+        "body_id": "lake_01_water"
+      },
+      "requested_level": 1,
+      "soft_target": {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "value_mb": 8.0,
+        "is_hard_limit": false
+      },
+      "cfl_override": false,
+      "physical_caps_modified": false,
+      "protected_support_released": false,
+      "automatic_actuator": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "decision": "REQUESTED"
+    },
+    "cfl_override_true": {
+      "proposal_id": "prop-cfl",
+      "epoch": {
+        "epoch": 1,
+        "generation": 1,
+        "state_revision": 1,
+        "material_revision": "water.catalog_v1:7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "solver_revision": "am_sph_candidate.v1"
+      },
+      "locality": {
+        "world_id": "TerraLab",
+        "zone_id": "lake_01",
+        "body_id": "lake_01_water"
+      },
+      "requested_level": 1,
+      "soft_target": {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "value_mb": 8.0,
+        "is_hard_limit": false
+      },
+      "cfl_override": true,
+      "physical_caps_modified": false,
+      "protected_support_released": false,
+      "automatic_actuator": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "decision": "REQUESTED"
+    },
+    "actuator_true": {
+      "proposal_id": "prop-act",
+      "epoch": {
+        "epoch": 1,
+        "generation": 1,
+        "state_revision": 1,
+        "material_revision": "water.catalog_v1:7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "solver_revision": "am_sph_candidate.v1"
+      },
+      "locality": {
+        "world_id": "TerraLab",
+        "zone_id": "lake_01",
+        "body_id": "lake_01_water"
+      },
+      "requested_level": 1,
+      "soft_target": {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "value_mb": 8.0,
+        "is_hard_limit": false
+      },
+      "cfl_override": false,
+      "physical_caps_modified": false,
+      "protected_support_released": false,
+      "automatic_actuator": true,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "decision": "REQUESTED"
+    },
+    "caps_modified_true": {
+      "proposal_id": "prop-caps",
+      "epoch": {
+        "epoch": 1,
+        "generation": 1,
+        "state_revision": 1,
+        "material_revision": "water.catalog_v1:7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "solver_revision": "am_sph_candidate.v1"
+      },
+      "locality": {
+        "world_id": "TerraLab",
+        "zone_id": "lake_01",
+        "body_id": "lake_01_water"
+      },
+      "requested_level": 1,
+      "soft_target": {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "value_mb": 8.0,
+        "is_hard_limit": false
+      },
+      "cfl_override": false,
+      "physical_caps_modified": true,
+      "protected_support_released": false,
+      "automatic_actuator": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "decision": "REQUESTED"
+    },
+    "level_4": {
+      "proposal_id": "prop-l4",
+      "epoch": {
+        "epoch": 1,
+        "generation": 1,
+        "state_revision": 1,
+        "material_revision": "water.catalog_v1:7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "solver_revision": "am_sph_candidate.v1"
+      },
+      "locality": {
+        "world_id": "TerraLab",
+        "zone_id": "lake_01",
+        "body_id": "lake_01_water"
+      },
+      "requested_level": 4,
+      "soft_target": {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "value_mb": 8.0,
+        "is_hard_limit": false
+      },
+      "cfl_override": false,
+      "physical_caps_modified": false,
+      "protected_support_released": false,
+      "automatic_actuator": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "decision": "REQUESTED"
+    },
+    "hard_limit_true": {
+      "proposal_id": "prop-hard",
+      "epoch": {
+        "epoch": 1,
+        "generation": 1,
+        "state_revision": 1,
+        "material_revision": "water.catalog_v1:7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "solver_revision": "am_sph_candidate.v1"
+      },
+      "locality": {
+        "world_id": "TerraLab",
+        "zone_id": "lake_01",
+        "body_id": "lake_01_water"
+      },
+      "requested_level": 1,
+      "soft_target": {
+        "kind": "MEMORY",
+        "unit": "MB",
+        "value_mb": 8.0,
+        "is_hard_limit": true
+      },
+      "cfl_override": false,
+      "physical_caps_modified": false,
+      "protected_support_released": false,
+      "automatic_actuator": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "decision": "REQUESTED"
+    },
+    "cpu_dimension": {
+      "proposal_id": "prop-cpu",
+      "epoch": {
+        "epoch": 1,
+        "generation": 1,
+        "state_revision": 1,
+        "material_revision": "water.catalog_v1:7fafe21522f0290a7088177a547a04e612b2ffce5cae31b6fba5e6bfcf82eec9",
+        "solver_revision": "am_sph_candidate.v1"
+      },
+      "locality": {
+        "world_id": "TerraLab",
+        "zone_id": "lake_01",
+        "body_id": "lake_01_water"
+      },
+      "requested_level": 1,
+      "soft_target": {
+        "kind": "CPU_TIME",
+        "unit": "ms",
+        "value_mb": 8.0,
+        "is_hard_limit": false
+      },
+      "cfl_override": false,
+      "physical_caps_modified": false,
+      "protected_support_released": false,
+      "automatic_actuator": false,
+      "actuator_grant": "NONE_IN_THIS_GATE",
+      "decision": "REQUESTED"
+    }
+  }
+}

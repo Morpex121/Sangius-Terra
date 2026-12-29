@@ -1,0 +1,69 @@
+{
+  "package": "AM-ARITHMETIC-THROUGHPUT-RD-1",
+  "revision": 2,
+  "schema_version": "aatrd.spec.v2",
+  "status": "SPEC_FROZEN_PRE_IMPLEMENTATION",
+  "baseline_commit": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+  "worktree": "C:/Users/Hasee/Desktop/projekt/Game-ArithmeticThroughput",
+  "branch": "terralab/am-arithmetic-throughput-rd-1",
+  "production_code_changed": false,
+  "ue_ubt_gpu_monolith_run": false,
+  "gpu_status": "NOT_RUN",
+  "ue_status": "NOT_RUN",
+  "pins": {
+    "game_baseline": "edf378e7f6949f5e3a51b5ea863ffaf34461367d",
+    "spf_am_unified_handoff": "b9582e2bd83840fd21ba852cd843882cf9cf3415",
+    "spf_am_unified_content": "5ae0b88e77c14468bfbbf8ecee3739a15553cd5c",
+    "sph_adaptive_world_water": "1d30178d4d621edb0cf54ff137e4eed317d905ba",
+    "sph_adaptive_content": "1c703a00",
+    "am_adaptive_precision": "9fcdf7ca79c18d6fd2c2a53ea40949c949285d05",
+    "ancestry_baseline_to_unified": true,
+    "ancestry_baseline_to_sph_water": true
+  },
+  "water_approved": {
+    "density_kg_m3": 1000.0, "cp_solid": 2217.0, "cp_liquid": 4217.0, "cp_gas": 2067.0,
+    "t_melt_K": 273.0, "t_boil_K": 373.0, "latent_fusion_J_per_kg": 350016.0,
+    "latent_vaporization_J_per_kg": 2350080.0, "kth_W_per_m_K": 0.6
+  },
+  "representations": ["FP64_REF", "FP32", "FP16_emulated", "BF16_emulated", "INT16", "INT32", "INT64", "FIXED10", "FIXED100", "FIXED1000", "FIXED2K", "FIXED_INT64_SCALE", "MIXED_FP32_FP64RES", "LOCAL_FRAME"],
+  "budgets": {
+    "integer_chain_exact": true,
+    "fp32_chain_rel": 2e-6,
+    "fp16_chain_rel": 5e-3,
+    "temperature_abs_K": 1e-3,
+    "phase_fraction_abs": 1e-4,
+    "phase_transition_step_exact": true,
+    "enthalpy_cycle_abs_J_per_kg": 1e-2,
+    "latent_abs_J": 1e-3,
+    "mass_abs_kg": 1e-6,
+    "mass_rel": 1e-12,
+    "rune_cast_T_abs_K": 1e-4,
+    "rune_cost_rel": 1e-6,
+    "sph_mass_rel": 1e-12,
+    "structural_rel": 1e-6,
+    "gravity_accel_rel": 1e-5,
+    "gravity_local_position_abs_m": 1e-4,
+    "gravity_fall_time_abs_s": 1e-4,
+    "gravity_orbit_phase_abs_rad": 1e-3,
+    "gravity_pericenter_rel": 1e-4,
+    "gravity_tidal_rel": 1e-4,
+    "gravity_energy_drift_rel": 1e-5,
+    "gravity_momentum_abs": 1e-9,
+    "gravity_angular_abs": 1e-9,
+    "gravity_com_abs_m": 1e-6,
+    "speedup_min": 1.10
+  },
+  "gravity_scope": {
+    "kernels": ["uniform_field", "central_mu_over_r2", "runefield_softened_radial", "superposition_1_16_256_sources", "mutual_nbody_direct", "tidal_gradient", "stellar_capture_horizon"],
+    "oracles": ["free_fall", "ballistic", "circular_orbit", "elliptic_orbit", "two_body", "superposition_cancellation", "tidal_extended_body"],
+    "valid_representations": ["FP64_REF", "FP32", "FP16_emulated", "INT32_fixed", "INT64_fixed", "MIXED_FP32_FP64RES", "LOCAL_FRAME"],
+    "barnes_hut": "NOT_IMPLEMENTED_SEPARATE_FROM_ARITHMETIC",
+    "relativistic": "OUT_OF_SCOPE_BLOCKED"
+  },
+  "mutations": ["overflow_silent_wrap", "dropped_rescale", "lost_remainder", "optimized_away_benchmark", "wrong_unit_cm_m", "wrong_fma_rounding", "gravity_wrong_sign", "gravity_missing_distance_power", "gravity_lost_small_contribution", "gravity_r2_overflow", "gravity_broken_pair_symmetry"],
+  "verdicts": ["PASS_SCOPED", "PASS_SPEED", "FAIL_SPEED", "FAIL_ACCURACY", "MEMORY_ONLY", "BLOCKED", "NOT_RUN", "REVIEW_PENDING"],
+  "change_log": [
+    {"v": 1, "note": "initial predeclaration (not committed)"},
+    {"v": 2, "note": "revision 2 adds mandatory gravity gate before any experiment run"}
+  ]
+}

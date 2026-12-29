@@ -1,0 +1,230 @@
+{
+  "package": "TERRALAB-GAMEPLAY-REFERENCES-RD-3",
+  "role": "systems game-design research + source-only audit + autonomous offline reference models; NOT production implementation",
+  "baseline_commit": "0d35d8039d01b7827ea79bfa296550372795e687",
+  "baseline_tree": "d9e58488a5dff44fc753b18edd1e0fccdbbeb833",
+  "rd2_head": "0d35d8039d01b7827ea79bfa296550372795e687",
+  "rd1_head": "2c3a6fe7e667dfa88deefd43e71a166599a671a8",
+  "branch": "terralab/gameplay-references-rd-3",
+  "worktree": "Game-Gameplay-References-RD3",
+  "generated_utc": "2026-12-19",
+  "verdict": "RD_COMPLETE_SCOPED",
+  "runtime": "NOT RUN",
+  "llm_inference": "NOT RUN (deterministic mock only)",
+  "scope": {
+    "owner_references_covered": [
+      "Sekiro",
+      "Bloodborne",
+      "Magicka",
+      "Zelda",
+      "Red Faction",
+      "NPC concept (LLM+RAG+chronicle+memory)"
+    ],
+    "supplementary_used_where_relevant": [
+      "Noita",
+      "Outer Wilds",
+      "Generative Agents (Park 2023)",
+      "Prey/Stationeers/Vintage Story/DF/Eco (INFERRED only)"
+    ],
+    "mechanic_records": 19,
+    "cross_system_scenarios": 6,
+    "playable_slices": 3,
+    "codex_handoff_gates": 5,
+    "owner_decisions": 12,
+    "reference_models": 3,
+    "research_tasks_rune": 5,
+    "npc_scenarios": 2,
+    "destruction_fidelity_levels": 3
+  },
+  "commands": {
+    "models_all": "python reference_models/run_all.py",
+    "combat": "python reference_models/combat_model.py --verbose",
+    "npc": "python reference_models/npc_memory_model.py --verbose",
+    "structure": "python reference_models/structure_model.py --verbose",
+    "rd2_selftest_recheck": "python ../TERRALAB-FIELD-MATTER-COUPLING-RD-2/analyzer/rune_model.py --selftest",
+    "manifest": "python gen_manifest.py",
+    "python_verified": "3.14.7 (Windows), stdlib only"
+  },
+  "results": {
+    "models_all_pass": true,
+    "model_oracles": {
+      "combat_model": {
+        "clean_all_pass": true,
+        "all_mutations_detected": true,
+        "post_restore_all_pass": true,
+        "reproducible_match": true,
+        "sha256": "37843abe2256328a9667cadaf7e322235a6bdaa9c5f72604468b4f5476dee4e9"
+      },
+      "npc_memory_model": {
+        "clean_all_pass": true,
+        "all_mutations_detected": true,
+        "post_restore_all_pass": true,
+        "reproducible_match": true,
+        "sha256": "f1b5b9380905f6bf986a1b0702570e153e915f4df9b20703195842b2851e6e00"
+      },
+      "structure_model": {
+        "clean_all_pass": true,
+        "all_mutations_detected": true,
+        "post_restore_all_pass": true,
+        "reproducible_match": true,
+        "sha256": "9b803cb62df0e4e747982b90d77d449fb9e2699ee3ce506db6a147e9c27fb21c"
+      }
+    },
+    "rd2_parity_selftest_recheck": "37/37 PASS on RD-3 base (applicable excerpt re-verified)",
+    "production_diff": "NONE (docs/test-only)",
+    "json_valid": true
+  },
+  "constraints": [
+    "no production/Source/Content/Config/canonical docs/build files/test gates edits",
+    "no UE/UBT/editor/GPU/cook/Monolith runs; no lease; no FPS/latency claim",
+    "no model loading/inference/network/GPU; LLM = deterministic mock",
+    "SPH stepping OFF, SAR observe-only, ARS default OFF, WMS experimental OFF (copper TT5 scoped) preserved",
+    "EM/Stellar island, WGS test-only preserved; subsystem statuses not raised",
+    "no foreign worktree interference; central integration (WMS.Runtime2.MovingClose blocker) not disturbed",
+    "no merge/push; single atomic docs/test-only commit; clean worktree",
+    "models are HYPOTHETICAL_REFERENCE_MODELS_NOT_UE; numbers PROPOSED except CANON-ANCHORED",
+    "no copying of reference UI/animations/characters/attacks/levels/numeric tables",
+    "new canon (NPC authority/persistence/structural destruction/spatial fields/numbers) = OWNER_RATIFICATION_REQUIRED",
+    "self-review is NOT independent review"
+  ],
+  "external_access": {
+    "available": true,
+    "method": "web_search + web_fetch (DashScope bridge); official/GDC/academic/secondary sources",
+    "limitations": "GDC videos not watched; tvtropes/fandom 403; Noita gdcvault direct not found; Sekiro traversal/Bloodborne numbers secondary/INFERRED",
+    "evidence_file": "REFERENCE-EVIDENCE.json",
+    "access_date": "2026-12-19"
+  },
+  "central_integration_status_readonly": {
+    "verdict": "CENTRAL_RUNTIME_PARTIAL_VERIFIED",
+    "blocker": "WMS.Runtime2.MovingClose (Chaos sync)",
+    "production": "OFF",
+    "note": "newer than task description; not disturbed by RD-3"
+  },
+  "independent_review": {
+    "status": "REVIEW_PENDING",
+    "note": "independent read-only review of exact candidate to be run by separate agent; self-review is NOT independent"
+  },
+  "files": [
+    {
+      "path": "CODEX-HANDOFF.md",
+      "sha256": "4d7453b4c49b70c8bda4c63be2e43eb45fdb9b871191c069358d3cf9af91427c",
+      "bytes": 18496
+    },
+    {
+      "path": "CROSS-SYSTEM-MATRIX.json",
+      "sha256": "69b179531bb2204a11ae3469d48bd6bd1c157967b2c27ecd73ba414551c24f71",
+      "bytes": 17543
+    },
+    {
+      "path": "DESTRUCTION-RD.md",
+      "sha256": "284a17d49ffd5998043293ecb036ecb2bd6e9384bcf1798c29d696082f4484e4",
+      "bytes": 19494
+    },
+    {
+      "path": "MECHANIC-CATALOG.json",
+      "sha256": "cb9f73a9df1957bf7b13b4038a3d3ae621decbd2fdd09dc80997c37dce115865",
+      "bytes": 76008
+    },
+    {
+      "path": "MOVEMENT-COMBAT-RD.md",
+      "sha256": "5e0b1edbad94977cce7b16745e2afd3c7729dfa7a28f4d0c9a16fc7545ad7a52",
+      "bytes": 27464
+    },
+    {
+      "path": "NPC-MEMORY-RD.md",
+      "sha256": "16bd29ca195ac0f446b60c1bcf63795690ccfed163c93bea30cf5dc414914114",
+      "bytes": 22442
+    },
+    {
+      "path": "OPEN-BLOCKERS.json",
+      "sha256": "d7eee2d70ec1df6ee53a727717c436638879d262613ddaae2d43ddd7e59a1985",
+      "bytes": 11272
+    },
+    {
+      "path": "OWNER-DECISIONS.md",
+      "sha256": "2688371a44ad51ce066e2bfa750dcb7342ff25da9383f612aa2018243b0d6bdb",
+      "bytes": 13631
+    },
+    {
+      "path": "PLAYABLE-SLICES.md",
+      "sha256": "46d1f5cafe5730d92d8910cb0ed41b4254fa9024e4cb625a514daf82b16a24c3",
+      "bytes": 17670
+    },
+    {
+      "path": "REFERENCE-EVIDENCE.json",
+      "sha256": "2b23cd290a61e5c52df659d891e605bb3c7369fd83411585143974431e3dec92",
+      "bytes": 32154
+    },
+    {
+      "path": "REPORT.md",
+      "sha256": "5e35bec9934341b7d6d43533a2211d5a18eb6e3d00795b60872e2ffa8a52b4b7",
+      "bytes": 14280
+    },
+    {
+      "path": "RUNE-SYSTEMIC-PLAY-RD.md",
+      "sha256": "4e354315d366c87bc9be045c7f4d806dc09679dc7c21cac7c18d2075d869f6fb",
+      "bytes": 20752
+    },
+    {
+      "path": "gen_manifest.py",
+      "sha256": "9499ed933717d5201fdb2e62e3e11e2b478d132400787938901f5c10bfddc81c",
+      "bytes": 7484
+    },
+    {
+      "path": "index.html",
+      "sha256": "9604c4721484e24034283efc3568d44c36f3fa8f74a90d17f981e5d89055c2d2",
+      "bytes": 28117
+    },
+    {
+      "path": "reference_models/README.md",
+      "sha256": "3ce5be3647d73a92063ad31fa10ff1cd6736a3b79bc725542f6bfab2cd80a24a",
+      "bytes": 3438
+    },
+    {
+      "path": "reference_models/SPEC.md",
+      "sha256": "37fffcba8dc5464dc0b386854634ebe42d23279faa4a7991c8ba582e4fa39318",
+      "bytes": 22621
+    },
+    {
+      "path": "reference_models/combat_model.py",
+      "sha256": "86c6c2cf86cd3a3b97b11fcf5b4d5b673116768d4ebceab7cd03a2c463ef5928",
+      "bytes": 23810
+    },
+    {
+      "path": "reference_models/npc_memory_model.py",
+      "sha256": "794da3fac075e947ba167e7761b61e1e0484df28e24f7b707d70e566607226ef",
+      "bytes": 20998
+    },
+    {
+      "path": "reference_models/results/aggregate.json",
+      "sha256": "7b7cf162b03423c9ef1254f233a5a096d29f151274bcb55e857027756931f104",
+      "bytes": 733
+    },
+    {
+      "path": "reference_models/results/combat_model.json",
+      "sha256": "5df980cfad6ddfb9175496a54af5bda3119c4cee1d2214496f1c025ad8dbcae3",
+      "bytes": 3088
+    },
+    {
+      "path": "reference_models/results/npc_memory_model.json",
+      "sha256": "1cacb348bcc7a32037faf0c7a48174814b990765a5fa90e40e959c4fd3fd13ed",
+      "bytes": 1485
+    },
+    {
+      "path": "reference_models/results/structure_model.json",
+      "sha256": "c54db4a4c59fe1d00e2e69b6bbfcb4be8677a5df61d0145cc4a3b9425b119e5c",
+      "bytes": 1836
+    },
+    {
+      "path": "reference_models/run_all.py",
+      "sha256": "18dd846038cc87770a5cb6f9360e2835ce1abc7ae18a24806bbea3ecd6ebed26",
+      "bytes": 2196
+    },
+    {
+      "path": "reference_models/structure_model.py",
+      "sha256": "263c75b733a9a2082758bb5c05c0e8eacdf9e1553db4dddeb00543fc7a45b087",
+      "bytes": 17622
+    }
+  ],
+  "file_count": 24
+}

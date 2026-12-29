@@ -1,0 +1,63 @@
+vec repro: {
+ "FP64": {
+  "rd1_target_ns": 6.03,
+  "rd2_ns_per_chain": 5.035125,
+  "ratio_rd2_over_rd1": 0.8350124378109453
+ },
+ "FP32": {
+  "rd1_target_ns": 6.03,
+  "rd2_ns_per_chain": 5.034675,
+  "ratio_rd2_over_rd1": 0.8349378109452736
+ },
+ "FIXED_Q1000": {
+  "rd1_target_ns": 13.0,
+  "rd2_ns_per_chain": 36.9377,
+  "ratio_rd2_over_rd1": 2.8413615384615385
+ },
+ "FP16_emulated": {
+  "rd1_target_ns": 25.3,
+  "rd2_ns_per_chain": 21.23025,
+  "ratio_rd2_over_rd1": 0.8391403162055336
+ },
+ "one_vs_16_decimal_ratio": 1.0000297576241512,
+ "int128_corrected_ns_per_chain": 5.280675,
+ "int128_rd1_suspicious_ns": 1.47,
+ "int128_anomaly_resolved": true,
+ "fast_math_max_chain_speedup": 6.64227052343415,
+ "fast_math_chain_speedups": [
+  [
+   "chain5_latency",
+   "FP32",
+   6.64
+  ],
+  [
+   "chain5_latency_1decimal",
+   "FP64",
+   6.37
+  ],
+  [
+   "chain5_latency",
+   "FP64",
+   6.35
+  ],
+  [
+   "chain5_latency_16decimal",
+   "FP64",
+   6.34
+  ],
+  [
+   "chain5_latency",
+   "BF16_emulated",
+   1.0
+  ]
+ ],
+ "uint64_modular_ns": 1.510175
+}
+loads thermal strict/cand fails: {'checks': 116, 'strict_fail': 14, 'candidate_fail': 12, 'strict_verdict': 'FAIL_ACCURACY', 'candidate_verdict': 'FAIL_ACCURACY'}
+loads rune: {'checks': 173, 'strict_fail': 2, 'candidate_fail': 1, 'strict_verdict': 'FAIL_ACCURACY', 'candidate_verdict': 'FAIL_ACCURACY'} sph known: True
+gravity verdicts: {'FP64': 'PASS_SCOPED', 'FP32': 'FAIL_ACCURACY', 'FP16_emulated': 'FAIL_ACCURACY', 'FIXED_Q32_MIXED': 'FAIL_ACCURACY', 'MIXED_FP32FORCE_FP64STATE': 'FAIL_ACCURACY'}
+gravity local: {'local_err_3d_m': 0.002732555755611852, 'local_x_err_m': 0.000476837158203125, 'local_y_err_m': 0.0001653035481794518, 'local_z_err_m': 0.0026855468752273737, 'world_fp32_err_m': 50.0, 'world_fp64_err_m': 4.6566128730773926e-08, 'rd1_local_frame_x_0.00048': 0.000476837158203125, 'strict_budget_m': 0.0001, 'local_passes_strict': False, 'local_passes_candidate': False, 'local_x_matches_rd1_0.48mm_within_5pct': True, 'rebase_roundtrip_err_m': 2.8028630350069576e-05, 'rebase_false_impulse': 0, 'moving_origin_err_m': 0.010445990923152557}
+gravity rsqrt: {'rd1_grid_max_rel': [0.034289000828258545, 0.0017493669545706686, 4.614673608056901e-06], 'extreme_grid_max_rel': [0.03385214666966526, 0.0017383583857447232, 4.536532036219387e-06], 'special_bad': [5, 4, 4], 'rd1_461e-6_reproduced_within_2pct': True, 'guard_required_for_specials': True}
+e2e identical: True avx pairs: 18 threads: [{'build': 'base', 'bench': 'e2e_thermal_grid', 'rep': 'FP64', 'isa': 'threads=4', 'note': 'N=65536 controlled multithread', 'scalar_p50_ns': 5669600, 'threaded_p50_ns': 5092750, 'speedup': 1.1132688625987923}, {'build': 'base', 'bench': 'e2e_thermal_grid', 'rep': 'FP32', 'isa': 'threads=4', 'note': 'N=65536 controlled multithread', 'scalar_p50_ns': 6371250, 'threaded_p50_ns': 5066300, 'speedup': 1.2575745613169373}, {'build': 'o3', 'bench': 'e2e_thermal_grid', 'rep': 'FP64', 'isa': 'threads=4', 'note': 'N=65536 controlled multithread', 'scalar_p50_ns': 5700950, 'threaded_p50_ns': 5090300, 'speedup': 1.119963459913954}, {'build': 'o3', 'bench': 'e2e_thermal_grid', 'rep': 'FP32', 'isa': 'threads=4', 'note': 'N=65536 controlled multithread', 'scalar_p50_ns': 6336650, 'threaded_p50_ns': 4998200, 'speedup': 1.2677864031051178}]
+mutations: True 12
+accuracy rows: 988
