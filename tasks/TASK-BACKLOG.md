@@ -1,3 +1,7 @@
+Production 1ef838b7f3d6ef8d5c07f0bad166cf97290baa70 · codex/terralab-central-convergence-1 · GameEditor + Game Win64 Development PASS · UE 129/130 · WholeWorld 4/4
+
+Current evidence in manifests/CONTROL.json. Start with NEXT.md. Earlier counts, task assumptions and SHA references below are historical.
+
 # Очередь SYNTX · центральная интеграция
 
 Источник 09ca678c35b84e1f1f0a0b8527e88d4dbf0bf3a6. Начинать сверху. P0 защищает целостность состояния перед расширением допуска. P1 проверяет физику. P2 ограничивает вычисления. P3 расширяет функции. P4 исследует границы применимости. Референсные случаи синтетические. Для фактических отказов см. [контроль](../STATUS.md).

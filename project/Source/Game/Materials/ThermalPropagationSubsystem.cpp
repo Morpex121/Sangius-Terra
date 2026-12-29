@@ -1,4 +1,5 @@
 #include "ThermalPropagationSubsystem.h"
+#include "Runes/RunePhysicsRoomSI.h"
 #include "Engine/World.h"
 #include "World/TerraWorldFrame.h"
 #include "WMS/WmsCopperBridge.h"
@@ -565,7 +566,7 @@ void UThermalPropagationSubsystem::ApplyPair(UMaterialStateComponent* A, UMateri
 	// must never leave the sender debited (or the reverse).
 	FWmsWriteScope AdmitA(A->GetOwner()), AdmitB(B->GetOwner());
 	if (!AdmitA.Allowed() || !AdmitB.Allowed()) return;
-	const float Difference = A->Profile.Temperature_K - B->Profile.Temperature_K;
+	// Phase-aware contacts use the material enthalpy curve below.
 	const float Conductance = ThermalConductionScale
 		* FMath::Min(A->Profile.ThermalConductivity_WmK, B->Profile.ThermalConductivity_WmK);
 	if (Conductance <= 0.f)
@@ -586,9 +587,11 @@ void UThermalPropagationSubsystem::ApplyPair(UMaterialStateComponent* A, UMateri
     {
         const float CapacityA=FMath::Max(MassA*A->Profile.GetSpecificHeatForPhase(A->Profile.Phase),1.f);
         const float CapacityB=FMath::Max(MassB*B->Profile.GetSpecificHeatForPhase(B->Profile.Phase),1.f);
-        Energy=Difference*Conductance*AreaM2*DeltaSeconds;
-        const float EqualizationEnergy=Difference/(1.f/CapacityA+1.f/CapacityB);
-        if(FMath::Abs(Energy)>FMath::Abs(EqualizationEnergy)) Energy=EqualizationEnergy;
+        // Conductance already includes the inverse contact length.
+        const double Transfer=RuneRoomSI::PairHeat(A->Profile.Temperature_K,B->Profile.Temperature_K,
+            CapacityA,CapacityB,Conductance,AreaM2,1.,DeltaSeconds);
+        if(!FMath::IsFinite(Transfer) || FMath::Abs(Transfer)>MAX_flt) return;
+        Energy=static_cast<float>(Transfer);
     }
 
 	// Перенос идёт через энтальпийный API: энергия, ушедшая из A, побайтово

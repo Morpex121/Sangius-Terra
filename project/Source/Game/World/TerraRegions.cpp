@@ -1,4 +1,5 @@
 #include "World/TerraSystemLinks.h"
+#include "Materials/MaterialStateComponent.h"
 #include "GameFramework/Pawn.h"
 #include "Terrain/StTerrainWorld.h"
 #include "WorldSimNative/WorldSimNativeEvents.h"
@@ -88,9 +89,33 @@ void FTerraSystemLinks::TrackRegions(AStTerrainWorld* Terrain,const FVector& Pla
     }
 }
 
+bool FTerraSystemLinks::RecordSoilChange(const FTerraSoilChange& Change)
+{
+    if(!Change.Valid()) return false;
+    if(!SoilChanges.IsEmpty())
+    {
+        const auto& Last=SoilChanges.Last();
+        if(Last.CenterCm==Change.CenterCm && Last.RadiusCm==Change.RadiusCm &&
+            Last.From==Change.From && Last.To==Change.To) return true;
+    }
+    SoilChanges.Add(Change);
+    return true;
+}
+
+void FTerraSystemLinks::RestoreSoil(UMaterialStateComponent* Material) const
+{
+    if(SoilChanges.IsEmpty() || !IsValid(Material) || !IsValid(Material->GetOwner())) return;
+    const auto Position=Material->GetOwner()->GetActorLocation();
+    for(const auto& P:SoilChanges)
+        if(Material->Profile.MaterialName==P.From &&
+            FVector::DistSquared(Position,P.CenterCm)<=FMath::Square(double(P.RadiusCm)))
+            Material->Profile.MaterialName=P.To;
+}
+
 void FTerraSystemLinks::SaveRegions(UTerraSystemsSave& S) const
 {
     S.TerrainSeed=TerrainSeed;
+    S.SoilChanges=SoilChanges;
     S.Regions=Regions;
     S.Regions.Sort([](const FTerraRegionMemory& A,const FTerraRegionMemory& B)
     {
@@ -115,7 +140,9 @@ bool FTerraSystemLinks::RestoreRegions(const UTerraSystemsSave& S,const AStTerra
 {
     if(!Terrain || S.Regions.Num()>Terrain->GetChunkRings().Num() ||
         (S.ActiveRegion!=INDEX_NONE && !S.Regions.IsValidIndex(S.ActiveRegion))) return false;
-    if((!S.Regions.IsEmpty() || !S.WorkshopRegion.IsEmpty()) && S.TerrainSeed!=Terrain->Seed) return false;
+    if((!S.Regions.IsEmpty() || !S.WorkshopRegion.IsEmpty() || !S.SoilChanges.IsEmpty()) &&
+        S.TerrainSeed!=Terrain->Seed) return false;
+    for(const auto& Patch:S.SoilChanges) if(!Patch.Valid()) return false;
     if(S.RegionVersion<0 || S.RegionVersion>1 || S.Workshop.Cursor<0 || S.Workshop.Cursor>S.Cuts.Num()) return false;
     auto Lots=S.PackedAt;
     if(S.RegionVersion==1)
@@ -283,6 +310,7 @@ bool FTerraSystemLinks::RestoreRegions(const UTerraSystemsSave& S,const AStTerra
     RegionWorld=Terrain;
     BindDepots(Terrain);
     Regions=S.Regions; Visited=MoveTemp(Index); ActiveRegion=S.ActiveRegion;
+    SoilChanges=S.SoilChanges;
     WorkshopRegion=S.WorkshopRegion;
     WorkshopCoord=S.WorkshopCell;
     PackedAt=MoveTemp(Lots);

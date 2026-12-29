@@ -39,6 +39,12 @@ bool FReplayProtection::RegisterCast(const FGuid& CastId)
 			return false;
 		}
 	}
+	// Casting in the live world is continuous. Age out expired IDs under the same lock.
+	if (Registry.Num() >= 256 && Registry.Num() % 256 == 0)
+	{
+		for (auto It = Registry.CreateIterator(); It; ++It)
+			if ((Now - It.Value()).GetTicks() >= WindowTicks) It.RemoveCurrent();
+	}
 	Registry.Add(CastId, Now);
 	LastRejection.Reset();
 	return true;

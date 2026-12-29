@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
+#include "Physics/StellarPhysics.h"
 #include "ZoneSaveGame.generated.h"
 
 // WD3 (planet blocker, CANON §11): zones remember destruction/creation/
@@ -84,6 +85,15 @@ struct FBodyStateContainer
 
     // Kept distinct: a stellar field can affect interactions before the actor
     // itself is dilated. Old saves have the ordinary clock on both channels.
+    // Optional on older frames. The solver's mass is an aggregate, never a new ledger entry.
+    UPROPERTY() int32 StellarVersion = 0;
+    UPROPERTY() FStellarState Stellar;
+    UPROPERTY() float StellarBaseGravityZ = 0.f;
+    UPROPERTY() float StellarK = 0.f;
+    UPROPERTY() float StellarEntropy = 0.f;
+    UPROPERTY() float StellarVoid = 0.f;
+    UPROPERTY() float StellarLight = 0.f;
+    UPROPERTY() FVector StellarMagnetic = FVector::ZeroVector;
     UPROPERTY() uint8 SimulationTier = 0;
     UPROPERTY() float MediumElapsedS = 0.f;
     UPROPERTY() float ImportanceRemainingS = 0.f;

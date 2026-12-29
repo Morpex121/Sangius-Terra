@@ -15,6 +15,7 @@ class GAME_API UHealthComponent : public UActorComponent
 	GENERATED_BODY()
 public:
 	UHealthComponent();
+	bool RestoreVitals(float SavedHealth,float StaggerSeconds);
 	UFUNCTION(BlueprintCallable, Category = "Health") void ApplyDamage(float Amount);
 	UFUNCTION(BlueprintCallable, Category = "Health") void ApplyHeal(float Amount);
 	UFUNCTION(BlueprintPure, Category = "Health") float GetHealth() const { return Health; }

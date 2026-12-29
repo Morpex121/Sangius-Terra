@@ -1,4 +1,5 @@
 #include "World/TerraSystemLinks.h"
+#include "AM/Convergence/SteamDrive.h"
 #include "World/ZoneStateSubsystem.h"
 #include "Terrain/StTerrainWorld.h"
 #include "Levels/ZoneBodyPersistence.h"
@@ -37,6 +38,7 @@ bool FTerraSystemLinks::SwitchLabHeat(const FVector& Hit,bool Enabled)
     FVector Center;
     if(!TerraRoute::Station(LabRoute,RegionWorld.Get(),Center) ||
        !TerraRoute::Inside(Hit,Center,LabRoute.RadiusCm)) return false;
+    if(Enabled && FParse::Param(FCommandLine::Get(),TEXT("TerraSteamDrive"))) LabDrive.Enabled=true;
     bLabHeating=Enabled;
     return true;
 }
@@ -44,8 +46,13 @@ bool FTerraSystemLinks::SwitchLabHeat(const FVector& Hit,bool Enabled)
 void FTerraSystemLinks::AdvanceLabHeat(UWorld* W,double Dt)
 {
     FVector Center;
-    if(!W || !bLabHeating || W->GetNetMode()==NM_Client || !(Dt>0.) || !FMath::IsFinite(Dt) ||
-       !TerraRoute::Station(LabRoute,RegionWorld.Get(),Center)) return;
+    if(!W || W->GetNetMode()==NM_Client || !(Dt>0.) || !FMath::IsFinite(Dt)) return;
+    if(LabDrive.Enabled && !bDriveFault)
+    {
+        bDriveFault=!TerraDrive::Advance(LabDrive,Dt,bLabHeating);
+        if(bDriveFault) UE_LOG(LogTemp,Warning,TEXT("Station circuit opened, rejected dt=%.9g"),Dt);
+    }
+    if(!bLabHeating || !TerraRoute::Station(LabRoute,RegionWorld.Get(),Center)) return;
     const auto* Registry=W->GetSubsystem<UMaterialContactReactions>();
     const auto* Zones=W->GetSubsystem<UZoneStateSubsystem>();
     if(!Registry || !Zones) return;
@@ -75,7 +82,8 @@ void FTerraSystemLinks::AdvanceLabHeat(UWorld* W,double Dt)
     }
     if(Loads.IsEmpty()) return;
     Loads.Sort([](const FLoad& A,const FLoad& B){return A.Id.LexicalLess(B.Id);});
-    const double ShareJ=100000.*Dt/Loads.Num();
+    const double AvailableW=100000.-(LabDrive.Enabled && !bDriveFault ? TerraDrive::PowerW : 0.);
+    const double ShareJ=AvailableW*Dt/Loads.Num();
     double BudgetJ=ShareJ*Loads.Num();
     for(const auto& Load:Loads)
     {
@@ -202,6 +210,11 @@ FString FTerraSystemLinks::LabGuide() const
     const auto Delta=(Path[Next]-Here)*.01;
     FString Guide=FString::Printf(TEXT("\nWGS • станция %.0f K • %s • %.2f кДж"),
         LabRoute.LimitK,bLabHeating?TEXT("нагрев"):TEXT("выкл."),LabHeatJ*.001);
+    if(LabDrive.Enabled)
+        Guide+=FString::Printf(TEXT("\n%s • %.1f K • пар %.3f г • %.1f кПа • ход %.1f см • работа %.1f Дж"),
+            bDriveFault?TEXT("Цепь разомкнута"):bLabHeating?TEXT("200 В / 10 А"):TEXT("Без питания"),
+            LabDrive.Kelvin,LabDrive.Vapor*1000.,TerraDrive::Pressure(LabDrive)*.001,
+            (LabDrive.X-.01)*100.,LabDrive.Work);
     if(auto* Pool=LabWaterBody.Get())
         if(const auto* Water=Pool->FindComponentByClass<UMaterialStateComponent>())
         {

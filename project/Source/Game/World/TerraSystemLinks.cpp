@@ -1,4 +1,5 @@
 #include "World/TerraSystemLinks.h"
+#include "AM/Convergence/SteamDrive.h"
 #include "World/TerraSteam.h"
 #include "Terrain/StTerrainForestSave.h"
 #include "Playable/PlayableYardSave.h"
@@ -486,6 +487,8 @@ bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
     if(!Z || !Z->TryGetBodyRecords(Z->ResolveZoneId(),Rows)) return false;
     Save.WgsResourceVersion=1;
     if(!FMath::IsFinite(F->Links->LabHeatJ) || F->Links->LabHeatJ<0.) return false;
+    if(!TerraDrive::Valid(F->Links->LabDrive)) return false;
+    Save.LabDrive=F->Links->LabDrive;
     Save.bLabHeating=F->Links->bLabHeating;
     Save.LabHeatJ=F->Links->LabHeatJ;
     
@@ -567,6 +570,7 @@ bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyR
     if(S->MaterialLedgerVersion>=3 && !ValidateCutFamilies(Rows,S->Cuts)) return false;
     if(!TerraLinks::CheckCuts(S->Cuts,Rows,Head) || !FMath::IsFinite(S->GripWorkJ) ||
         ((!S->Cuts.IsEmpty() || !S->CraftHead.IsEmpty()) && Head!=S->CraftHead)) return false;
+    if(!TerraDrive::Valid(S->LabDrive)) return false;
     if(!TerraWorkshop::Valid(S->Workshop,S->Cuts) || !FMath::IsFinite(S->LabHeatJ) || S->LabHeatJ<0.) return false;
     if(!FMath::IsFinite(S->GripCarrierWorkJ) || !FMath::IsFinite(S->LaunchWorkJ) || S->LaunchImpulseNs.ContainsNaN()) return false;
     if((!S->Blends.IsEmpty() || S->Workshop.CastIndex!=INDEX_NONE) && S->ProductionHead.IsEmpty()) return false;
@@ -593,6 +597,7 @@ bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyR
     Frame.Links->IndexVaporFields();
     Frame.Links->BasinElapsedS=S->BasinElapsedS;
     Frame.Links->Workshop=S->Workshop;
+    Frame.Links->LabDrive=S->LabDrive;
     Frame.Links->bLabHeating=S->bLabHeating;
     Frame.Links->LabHeatJ=S->LabHeatJ;
     Frame.Links->LaunchWorkJ=S->LaunchWorkJ;
@@ -890,7 +895,7 @@ void FTerraSystemLinks::Tick(UWorld* W,double Dt,bool Assembled,bool Remote)
 {
     if(!W || Dt<=0 || !FMath::IsFinite(Dt)) return;
     RetireMeshes(false);
-    if(bLabHeating) AdvanceLabHeat(W,Dt);
+    if(W->GetNetMode()!=NM_Client && (LabDrive.Enabled || bLabHeating)) AdvanceLabHeat(W,Dt);
     const double Total=Carry+Dt;
     // Material clocks are accumulated by the world physics step.
     // A field or worker may change between observer samples. Credit only

@@ -1,4 +1,4 @@
-param([switch]$Smoke,[switch]$WorldSave,[switch]$LiveWater,[switch]$MixedLab)
+param([switch]$Smoke,[switch]$WorldSave,[switch]$LiveWater,[switch]$MixedLab,[switch]$SteamDrive)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
 $exe='C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe'
@@ -10,6 +10,10 @@ try {
  $profile="$env:LOCALAPPDATA/TerraLab-R3A/Forest"
  if($WorldSave){$profile="$env:LOCALAPPDATA/TerraLab-R3A/World-v2"}
  if($WorldSave -and $MixedLab){$profile="$env:LOCALAPPDATA/TerraLab-R3A/World-Mixed-v2"}
+ if($SteamDrive){
+  if(!$WorldSave -or $Smoke){throw 'SteamDrive needs WorldSave'}
+  $profile="$env:LOCALAPPDATA/TerraLab-R3A/World-Drive-v2"
+ }
  if($Smoke){
   $exe=$exe.Replace('Editor.exe','Editor-Cmd.exe')
   $profile="C:/Temp/TLR3A/Live-"+[guid]::NewGuid().ToString('N')
@@ -30,6 +34,7 @@ try {
   if((Get-Item "$dest/LiveCopper.png").Length -lt 1000){throw 'no capture'}
   Write-Output 'Live copper and water profile passed'
  }else{
+  if($SteamDrive){$arg+=' -TerraSteamDrive'}
   if($WorldSave){$arg+=' -TerraWorldSave'}
   if($WorldSave -and $MixedLab){$arg+=' -TerraMixedLab'}
   if($WorldSave -and $LiveWater){$arg+=' -TerraLiveWater -TerraViscousBed'}

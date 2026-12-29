@@ -1,5 +1,6 @@
 #include "RuneEffectSolver.h"
 #include "RuneMatrix.h"
+#include "Casting/CastDispatcher.h"
 #include "RuneEffects.h"
 #include "UObject/UObjectGlobals.h"
 
@@ -73,7 +74,18 @@ void URuneEffectSolver::ComputeCastBasis(FVector CastDirection, FVector& OutForw
 FRuneEffectPackage URuneEffectSolver::BuildEffectPackage(
 	const TArray<FRune>& Chain, const FEnvironmentState& Env, FVector CastDirection, float ResistanceSnapshot)
 {
+	return ResolvePackage(Chain, Env, CastDirection, ResistanceSnapshot, nullptr);
+}
+
+FRuneEffectPackage URuneEffectSolver::ResolvePackage(const TArray<FRune>& Chain, const FEnvironmentState& Env,
+	FVector CastDirection, float ResistanceSnapshot, const FCastRequest* Request)
+{
 	FRuneEffectPackage Package;
+	if (Request && &Request->GetRuneChain().Runes != &Chain)
+	{
+		Package.RejectionReason = TEXT("request does not own this chain");
+		return Package;
+	}
 
 	if (!ValidateChain(Chain))
 	{
@@ -103,11 +115,24 @@ FRuneEffectPackage URuneEffectSolver::BuildEffectPackage(
 	FVector Forward, Right, Up;
 	ComputeCastBasis(CastDirection, Forward, Right, Up);
 
-	FRuneChain RuneChain;
-	RuneChain.Runes = Chain;
-
-	FFieldState Initial; // canonical default field state, never accumulated component state
-	FFieldState Result = URuneMatrix::ApplyChain(RuneChain, Initial, Env);
+	FFieldState Initial;
+	FFieldState Result;
+	if (Request)
+	{
+		const auto Dispatched = DispatchCast(*Request, Initial, Env);
+		if (!Dispatched.bSuccess)
+		{
+			Package.RejectionReason = TEXT("invalid or duplicate cast");
+			return Package;
+		}
+		Result = Dispatched.AppliedState;
+	}
+	else
+	{
+		FRuneChain RuneChain;
+		RuneChain.Runes = Chain;
+		Result = URuneMatrix::ApplyChain(RuneChain, Initial, Env);
+	}
 
 	if (!FMath::IsFinite(Result.ThermalShock) || !FMath::IsFinite(Result.LifeForce) ||
 		Result.Velocity.ContainsNaN() || Result.Gravity.ContainsNaN() ||

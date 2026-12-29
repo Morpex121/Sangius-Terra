@@ -1,4 +1,5 @@
 #include "Levels/ZoneBodyPersistence.h"
+#include "AM/Convergence/ConservativeTransfer.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "World/TerraWorldFrame.h"
 #include "World/TerraSystemLinks.h"
@@ -425,7 +426,9 @@ bool CommitCut(AActor* Parent, const TArray<AActor*>& Pieces, const MaterialLabS
             Remaining-=(Packet[I].State.*Field);
         }
         Packet[Biggest].State.*Field=static_cast<float>(Remaining);
-        return FMath::IsFinite(Packet[Biggest].State.*Field);
+        double Distributed=Dust.State.*Field;
+        for(int32 I=1;I<Packet.Num();++I) Distributed+=Packet[I].State.*Field;
+        return TerraTransfer::AuditCharge(M,State->Profile.Temperature_K,Charge,Distributed);
     };
     double JouleTail=State->JouleCarryJ;
     for(int32 I=1;I<Packet.Num();++I) JouleTail-=Packet[I].State.JouleCarryJ;

@@ -1,4 +1,5 @@
 #include "Physics/EMNetworkSubsystem.h"
+#include "AM/Convergence/ConservativeTransfer.h"
 #include "World/TerraWorldFrame.h"
 #include "World/TerraSystemLinks.h"
 #include "WMS/WmsCopperBridge.h"
@@ -724,7 +725,7 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 		{
 			continue;
 		}
-		const float EnergyJ = float(Conductance*VoltageSquaredSeconds[EdgeIndex]);
+		const float EnergyJ = float(TerraTransfer::JouleHeat(Conductance,VoltageSquaredSeconds[EdgeIndex],DeltaSeconds));
 		if (EnergyJ <= 0.f)
 		{
 			continue;

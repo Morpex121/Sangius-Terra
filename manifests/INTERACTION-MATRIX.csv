@@ -1,0 +1,20 @@
+source,target,transfer,units,contract,evidence
+CAST,HEAT,Fehu → энтальпия гранита,"Дж, K","ApplyCast, источник Cast",WholeWorld 1 PASS
+HEAT,FRACTURE,Нагретое тело → осколки и пыль,"Дж, кг",Сумма масс и энергии до публикации,WholeWorld 2 PASS
+EM,UCT,Заряд узла и заряд руны учитываются раздельно,Кл,Аудит остатка и отказ при ошибке,WholeWorld 2 PASS
+UCT,ZONE,Остаток распределения получает самая массивная часть,Кл,CommitCut включая пыль,WholeWorld 2 PASS
+EM,JOULE,Интеграл квадрата напряжения,В²·с,Проводимость ребра,native
+JOULE,HEAT,По половине тепла на две стороны,Дж,Обе стороны допускают обмен,native
+LAB,DRIVE,Отвод 2 кВт от 100 кВт,Вт,"200 В, 20 Ом, шаг до 5 мс",WholeWorld 1 PASS
+DRIVE,FRAME,"Вода, пар, работа и координата поршня","кг, Дж, м","Единая ревизия, отключение питания",WholeWorld 2 PASS
+GAS,FIELD,Прогноз пара → давление,Па,"Ячейка 8 м³, без второго запаса воды",native
+FRACTURE,CRAFT,Мелкая фракция → сырьё,кг,Маршрут доставки,WholeWorld 2 PASS
+CRAFT,WORK,"Переработка, упаковка, форма","кг, Дж",Остывание и запрет повтора,WholeWorld 3 PASS
+NPC,STORY,Дистанция → авторская реплика,см,Предел 200 см,WholeWorld 1 PASS
+CREATURE,FRAME,Экологическое событие → тип почвы,ID,При регистрации и загрузке,WholeWorld 2 PASS
+COMBAT,FRAME,Здоровье и остаток эффекта,"HP, с",Вместе с миром,WholeWorld 2 PASS
+TIME,FRAME,Темп процесса и актора,×,"Восстановление 0,5 и 0,75",WholeWorld 2 PASS
+STELLAR,FRAME,Счётчик Gebo,события,Без повторного применения,WholeWorld 2 PASS
+WGS,ZONE,Регион и идентичность ресурсов,ID,Загрузка того же материала,WholeWorld 3 PASS
+ARS,SAR,Показания нагрузки → решение наблюдателя,мс,Без управления законом физики,observer
+SPH,FRAME,Жидкость → REST,кг,Не выполнен критерий 600 кадров,blocked

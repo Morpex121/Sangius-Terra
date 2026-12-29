@@ -1,6 +1,8 @@
 #include "EcologicalEffectSubsystem.h"
 
 #include "CreatureData.h"
+#include "World/TerraWorldFrame.h"
+#include "World/TerraSystemLinks.h"
 #include "Materials/MaterialStateComponent.h"
 #include "Runes/HealthComponent.h"
 #include "Engine/World.h"
@@ -24,7 +26,17 @@ int32 UEcologicalEffectSubsystem::ApplyDeathEcologicalEffect(const AActor* Creat
     }
 
     const FVector Origin = Creature->GetActorLocation();
-    const float RadiusSq = FMath::Square(EffectRadiusUU);
+    if(auto* Frame=FTerraWorldFrame::Get(World))
+    {
+        if(!Frame->CanSimulate() || Creature->GetWorld()!=World || !Creature->HasAuthority()) return 0;
+        FTerraSoilChange Change;
+        Change.CenterCm=Origin;
+        Change.RadiusCm=EffectRadiusUU;
+        Change.From=SoilMaterialName;
+        Change.To=Definition->EcologicalEffectOnDeath;
+        if(!Frame->Links->RecordSoilChange(Change)) return 0;
+    }
+    const double RadiusSq = FMath::Square(double(EffectRadiusUU));
     int32 TransformedCount = 0;
     for (TActorIterator<AActor> It(World); It; ++It)
     {

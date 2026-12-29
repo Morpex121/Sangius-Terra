@@ -4,6 +4,7 @@
 #include "World/TerraWorldFrame.h"
 #include "World/ZoneSaveGame.h"
 #include "RuneEffectSolver.h"
+#include "Casting/CastRequest.h"
 #include "RuneVoxelBlock.h"
 #include "../Materials/FractureGC.h"
 #include "RuneFieldChaos.h"
@@ -141,8 +142,22 @@ FRuneCastOutcome URunePhysicsComponent::ApplyCast(const TArray<FRune>& Chain, co
 	// LOG-47: a cast target is importance-woken to FULL sim immediately,
 	// regardless of distance (decays after SimLodImportanceWindowSeconds).
 	MarkCastTarget();
-	FRuneEffectPackage Package = URuneEffectSolver::BuildEffectPackage(
-		Chain, Profile.ToEnvironmentState(), Context.CastDirection, ActiveResistance);
+	FRuneEffectPackage Package;
+	if (SharedFrame)
+	{
+		// One request per hit. Payment stays with the caster, including piercing casts.
+		FRuneChain Runes;
+		Runes.Runes = Chain;
+		const FCastRequest Request(Context.CasterActor.Get(), ETargetMode::ACTOR, Runes,
+			0.f, Context.HitPosition, GetOwner());
+		Package = URuneEffectSolver::ResolvePackage(Request.GetRuneChain().Runes,
+			Profile.ToEnvironmentState(), Context.CastDirection, ActiveResistance, &Request);
+	}
+	else
+	{
+		Package = URuneEffectSolver::BuildEffectPackage(
+			Chain, Profile.ToEnvironmentState(), Context.CastDirection, ActiveResistance);
+	}
 	if (!Package.bValid)
 	{
 		Outcome.bRejected = true;
@@ -1416,6 +1431,22 @@ bool URunePhysicsComponent::ApplyFractureStress(float StressLoad, const FVector&
 
 bool URunePhysicsComponent::ValidTierClock(const FBodyStateContainer& State)
 {
+    if(State.StellarVersion!=0)
+    {
+        const auto& Star=State.Stellar;
+        if(State.StellarVersion!=1 || uint8(Star.CosmicPhase)>uint8(ECosmicState::BlackHole) ||
+            Star.PhaseTickCount<0 || Star.PhaseTickCount==MAX_int32 ||
+            Star.GeboCastCount<0 || Star.GeboCastCount>MAX_int32-1024 ||
+            !FMath::IsFinite(Star.AggregatedMassKg) || Star.AggregatedMassKg<0.f ||
+            !FMath::IsFinite(Star.GravityAmplification) || Star.GravityAmplification<0.f ||
+            !FMath::IsFinite(Star.SchwarzschildRadiusM) || Star.SchwarzschildRadiusM<0.f ||
+            !(Star.StellarPressure>=0.f && Star.StellarPressure<=1.f) ||
+            !FMath::IsFinite(State.StellarBaseGravityZ) || State.StellarMagnetic.ContainsNaN() ||
+            !FMath::IsFinite(State.StellarK) || State.StellarK<0.f ||
+            !FMath::IsFinite(State.StellarLight) || State.StellarLight<0.f ||
+            !(State.StellarVoid>=0.f && State.StellarVoid<=1000.f) ||
+            !(State.StellarEntropy>=0.f && State.StellarEntropy<=1.f)) return false;
+    }
     return State.SimulationTier<=uint8(ESimLodTier::Far) &&
         State.MediumElapsedS>=0.f && State.MediumElapsedS<WorldRules::SimLodMediumTickSeconds &&
         (State.SimulationTier==uint8(ESimLodTier::Medium) || State.MediumElapsedS==0.f) &&
@@ -1425,6 +1456,14 @@ bool URunePhysicsComponent::ValidTierClock(const FBodyStateContainer& State)
 
 void URunePhysicsComponent::CaptureTierClock(FBodyStateContainer& State) const
 {
+    State.StellarVersion=1;
+    State.Stellar=StellarState;
+    State.StellarBaseGravityZ=StellarGravityZ;
+    State.StellarK=StellarField.Temperature;
+    State.StellarEntropy=StellarField.Entropy;
+    State.StellarVoid=StellarField.Void;
+    State.StellarLight=StellarField.LightFlux;
+    State.StellarMagnetic=StellarField.MagneticField;
     State.SimulationTier=uint8(SimLodTier);
     State.MediumElapsedS=MediumThermalAccum;
     State.ImportanceRemainingS=SimLodImportanceRemaining;
@@ -1434,6 +1473,16 @@ void URunePhysicsComponent::CaptureTierClock(FBodyStateContainer& State) const
 bool URunePhysicsComponent::RestoreTierClock(const FBodyStateContainer& State)
 {
     if(!ValidTierClock(State)) return false;
+    if(State.StellarVersion==1)
+    {
+        StellarState=State.Stellar;
+        StellarGravityZ=State.StellarBaseGravityZ;
+        StellarField.Temperature=State.StellarK;
+        StellarField.Entropy=State.StellarEntropy;
+        StellarField.Void=State.StellarVoid;
+        StellarField.LightFlux=State.StellarLight;
+        StellarField.MagneticField=State.StellarMagnetic;
+    }
     SimLodTier=ESimLodTier(State.SimulationTier);
     MediumThermalAccum=State.MediumElapsedS;
     SimLodImportanceRemaining=State.ImportanceRemainingS;

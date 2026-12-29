@@ -1,5 +1,6 @@
 #include "MaterialContactReactions.h"
 #include "World/TerraWorldFrame.h"
+#include "World/TerraSystemLinks.h"
 #include "Runes/RuneWindSubsystem.h"
 #include "WMS/WmsCopperBridge.h"
 
@@ -51,6 +52,8 @@ void UMaterialContactReactions::RegisterMaterial(UMaterialStateComponent* Compon
     if (Component)
     {
         RegisteredMaterials.AddUnique(Component);
+        if(const auto* Frame=FTerraWorldFrame::Get(GetWorld()))
+            if(Frame->CanSimulate()) Frame->Links->RestoreSoil(Component);
     }
 }
 

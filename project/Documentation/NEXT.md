@@ -2,6 +2,7 @@
 История LOG-44, playtest-фиксов и ранних фаз: Game/docs/archive/NEXT-2026-12-07.md.
 Приёмка - только владелец, агент не self-accept. Одна сессия - один гейт.
 ТЕКУЩЕЕ
+Central Convergence · codex/terralab-central-convergence-1. Следующий допуск — SPH 512/512 за 600 кадров без принудительного сна, затем длительный D3D12 и клиент. Контроль tools/central/world_probe.ps1, автономный tools/central/convergence.cpp.
 - R3A. WORLD-V2.md — расширить охват реальных объектов и полей, проверить SPH с частицами. См. CENTRAL-FINAL-RD-INTEGRATION-1/REPORT.md. R3A-SYSTEMS-2/REPORT.md 94/94, cold 4/4, live 2/2. Проверить свет и материалы. R3A-WIN64-1/REPORT.md Cook OK, пакет выдан. CSV exit 777003 открыт. Профиль в RUNTIME.md, проверить AsyncLoading. CSR только в тестах, SPH OFF.
 - Central. База R3 Play C2 (6a68fddd). См. TERRALAB-R3-PLAY/ALPHA-ROADMAP.md, ALPHA-DELIVERY.md и ALPHA-STATE.json в той же папке. Не повторять сбой autoExitAfterCsvProfiling 777003.
 - AM-02 / WORLD-SAVE-1 принят владельцем только для медной линии TerraLab. Регрессия границы представлений SetMolten → SLICE сохранена в CopperSliceRoundTrip. См. World/world-gates.json.

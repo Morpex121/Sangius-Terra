@@ -1,4 +1,5 @@
 #include "FractureGC.h"
+#include "AM/Convergence/ConservativeTransfer.h"
 
 #include "Runes/RunePhysicsTypes.h"
 #include "GeometryCollection/GeometryCollectionComponent.h"
@@ -508,6 +509,9 @@ int32 FractureGC::FractureGCPlanarCut(AActor* Target, UGeometryCollection* RestC
 		HalfCentroids[Side] = SideWeighted / SideVolume;
 	}
 
+	float Shares[2];
+	if (!TerraTransfer::SplitCharge(BodyCharge, HalfVolumes[0], HalfVolumes[1], Shares[0], Shares[1])) return 0;
+	UGeometryCollectionComponent* Created[2] = {};
 	int32 Spawned = 0;
 	for (int32 Side = 0; Side < 2; ++Side)
 	{
@@ -524,7 +528,9 @@ int32 FractureGC::FractureGCPlanarCut(AActor* Target, UGeometryCollection* RestC
 		Thresholds.Init(FractureGCFragmentDamageThreshold, 1);
 		Half->SetDamageThreshold(Thresholds);
 		Half->SetupAttachment(Target->GetRootComponent());
+		Created[Side] = Half;
 		Half->RegisterComponent();
+		if (!Half->IsRegistered()) break;
 		++Spawned;
 		if (OutResult)
 		{
@@ -532,11 +538,17 @@ int32 FractureGC::FractureGCPlanarCut(AActor* Target, UGeometryCollection* RestC
 			HalfState.Component = Half;
 			HalfState.TemperatureK = BodyTemperatureK;
 			HalfState.Phase = BodyPhase;
-			HalfState.Charge = BodyCharge;
+			HalfState.Charge = Shares[Side];
 			HalfState.VolumeCm3 = HalfVolumes[Side];
 			HalfState.Centroid = HalfCentroids[Side];
 			OutResult->Halves.Add(HalfState);
 		}
+	}
+	if (Spawned != 2)
+	{
+		for (auto* Part : Created) if (Part) Part->DestroyComponent();
+		if (OutResult) OutResult->Halves.Reset();
+		return 0;
 	}
 	if (OutResult)
 	{

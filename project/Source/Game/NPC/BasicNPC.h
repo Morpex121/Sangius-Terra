@@ -18,6 +18,10 @@ class GAME_API ABasicNPC : public AActor
 { GENERATED_BODY()
 public:
  ABasicNPC();
+ // The same distance rule also applies to agents represented by the regional simulation.
+ static bool InReach(const FVector& From,const FVector& To,double RangeCm);
+ static FString WorkshopDialogue(const FVector& From,const FVector& To,const struct FTerraWorkshop& Shift);
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Interaction") FName DialogueId;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="Interaction") float InteractionDistance=200.0f;
  UFUNCTION(BlueprintCallable,Category="Interaction") void Interact(APlayerController* PC);
  UFUNCTION(BlueprintPure,Category="Interaction") FText GetLastInteractionText() const{return LastInteractionText;}

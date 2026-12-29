@@ -27,6 +27,7 @@ FCastResult DispatchCast(const FCastRequest& Request, const FFieldState& Current
     Result.ResultingFieldDelta.Resistance = AppliedState.Resistance - CurrentState.Resistance;
     Result.ResultingFieldDelta.Memory = AppliedState.Memory - CurrentState.Memory;
     Result.ResultingFieldDelta.SpaceDistortion = AppliedState.SpaceDistortion - CurrentState.SpaceDistortion;
+    Result.AppliedState = AppliedState;
     Result.bSuccess = true;
     return Result;
 }

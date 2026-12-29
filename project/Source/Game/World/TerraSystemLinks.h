@@ -44,6 +44,8 @@ public:
     void TrackRegions(class AStTerrainWorld* Terrain,const FVector& PlayerCm,const FVector& DeckCm,double Dt);
     bool RestoreRegions(const UTerraSystemsSave& S,const class AStTerrainWorld* Terrain);
     void SaveRegions(UTerraSystemsSave& S) const;
+    bool RecordSoilChange(const FTerraSoilChange& Change);
+    void RestoreSoil(class UMaterialStateComponent* Material) const;
     FString RegionText() const;
     FString StockText() const;
     FString NearbyResource(const AActor* Viewer) const;
@@ -84,6 +86,7 @@ private:
     FString DepotText() const;
     int32 TerrainSeed=0;
     TArray<FTerraRegionMemory> Regions;
+    TArray<FTerraSoilChange> SoilChanges;
     TMap<FIntPoint,int32> Visited;
     TMap<FName,FIntPoint> PackedAt;
     TArray<double> PackedSeconds;
@@ -167,6 +170,8 @@ public:
     TArray<WmsDry::FResource> Resources;
     WmsDry::FLabRoute LabRoute;
     TWeakObjectPtr<AActor> LabWaterBody;
+    FTerraDriveState LabDrive;
+    bool bDriveFault=false;
     bool bLabHeating=false;
     double LabHeatJ=0.;
     bool SwitchLabHeat(const FVector& Hit,bool Enabled);

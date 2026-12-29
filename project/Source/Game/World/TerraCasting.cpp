@@ -1,5 +1,6 @@
 #include "World/TerraSystemLinks.h"
 #include "R3Contracts/CrossSystemLedger.h"
+#include "Runes/RuneRoomAtomicTransaction.h"
 #include "Creature/CreatureDropComponent.h"
 #include "GameFramework/Actor.h"
 #include "Levels/MaterialLabFixture.h"
@@ -98,6 +99,42 @@ double FTerraSystemLinks::MoldSeconds(double M3,double HeatJ)
     return M3/.0005+2.*HeatJ/100000.;
 }
 
+// Use the room's value transaction for the two external heat flows. Only the
+// validated work clock is published, so replay cannot heat the lot twice.
+static bool TerraMoldTransfer(const FTerraCutReceipt& C,const FMaterialProfile& Profile,
+    double Volume,double Q,double T,double& ExcessJ,float& TemperatureK,EMaterialPhase& Phase)
+{
+    const double HeatS=Q/100000.;
+    const double CoolStart=HeatS+Volume/.0005;
+    const double Duration=FTerraSystemLinks::MoldSeconds(Volume,Q);
+    if(!(T>=0. && T<=Duration) || !FMath::IsFinite(T)) return false;
+    RuneRoomAtomicTransaction::FState Stock;
+    RuneRoomAtomicTransaction::FTransaction Transfer;
+    EMaterialPhase Candidate=EMaterialPhase::Solid;
+    if(!Transfer.Begin(Stock) || !Transfer.Stage([&](auto& S)
+    {
+        auto& Ledger=S.Ledger;
+        Ledger.InitialJ=C.DustJ;
+        Ledger.ExternalJ=FMath::Min(Q,T*100000.);
+        Ledger.LossJ=FMath::Clamp((T-CoolStart)*100000.,0.,Q);
+        S.Thermal.PendingHeatJ=FMath::Clamp(FMath::Min(T,Duration-T)*100000.,0.,Q);
+        Ledger.ThermalJ=C.DustJ+S.Thermal.PendingHeatJ;
+        float K=0.f;
+        Profile.GetStateFromEnthalpy(float(Ledger.ThermalJ/C.DustKg),K,Candidate);
+        S.Thermal.TemperatureK=K;
+        Ledger.Reconcile();
+    }) || !Transfer.Commit([&](const auto& S)
+    {
+        return S.Ledger.bValid && RuneRoomSI::IncrementalEnergyValid(S.Ledger.ResidualJ,Q) &&
+            FMath::IsFinite(S.Thermal.TemperatureK) && S.Thermal.TemperatureK>=0. &&
+            Candidate!=EMaterialPhase::Gas && Candidate!=EMaterialPhase::Plasma;
+    })) return false;
+    ExcessJ=Stock.Thermal.PendingHeatJ;
+    TemperatureK=float(Stock.Thermal.TemperatureK);
+    Phase=Candidate;
+    return true;
+}
+
 // The saved work clock is the only progress variable. Heating and cooling
 // are signed exchanges with an ideal external furnace and cooler.
 bool FTerraSystemLinks::MoldState(double& ExcessJ,float& TemperatureK,const TCHAR*& Stage) const
@@ -112,9 +149,8 @@ bool FTerraSystemLinks::MoldState(double& ExcessJ,float& TemperatureK,const TCHA
         Workshop.CastDurationS!=MoldSeconds(M3,Q)) return false;
     const double HeatS=Q/100000.;
     const double CoolStart=HeatS+M3/.0005;
-    ExcessJ=FMath::Clamp(FMath::Min(T,Workshop.CastDurationS-T)*100000.,0.,Q);
     EMaterialPhase Phase=EMaterialPhase::Solid;
-    Profile.GetStateFromEnthalpy(static_cast<float>((C.DustJ+ExcessJ)/C.DustKg),TemperatureK,Phase);
+    if(!TerraMoldTransfer(C,Profile,M3,Q,T,ExcessJ,TemperatureK,Phase)) return false;
     Stage=T<HeatS ? TEXT("нагрев") : T<CoolStart ? TEXT("заливка") : TEXT("охлаждение");
     if(TemperatureK==Profile.MeltingPoint_K && Phase==EMaterialPhase::Solid)
         Stage=T<HeatS ? TEXT("плавление") : TEXT("кристаллизация");
@@ -185,6 +221,14 @@ FString FTerraSystemLinks::WorkMold(double Dt,const FVector& PlayerCm,const AAct
     const double Rate=WorkshopRate(ByWorker?nullptr:OperatorActor);
     if(!(Rate>0.)) return TEXT("Литьё приостановлено • время остановлено");
     const double Next=Workshop.CastWorkedS+Dt*Rate;
+    FMaterialProfile Profile;
+    double Volume=0.,RequiredJ=0.,ExcessJ=0.;
+    float K=0.f;
+    EMaterialPhase Phase=EMaterialPhase::Solid;
+    if(!FMath::IsFinite(Next) || !TerraMoldPlan(C,Volume,RequiredJ,Profile) ||
+        Workshop.CastDurationS!=MoldSeconds(Volume,RequiredJ) ||
+        !TerraMoldTransfer(C,Profile,Volume,RequiredJ,FMath::Min(Next,Workshop.CastDurationS),ExcessJ,K,Phase))
+        return TEXT("Литьё остановлено • проверьте тепловой баланс");
     // Re-evaluate world constraints at one-second boundaries and at commit.
     if(Next<Workshop.CastDurationS && FMath::FloorToDouble(Next)!=FMath::FloorToDouble(Workshop.CastWorkedS))
     {

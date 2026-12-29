@@ -1,5 +1,6 @@
 # STATUS - Sangius Terra, 2026-12-07 (lean index; orchestrator reads NEXT+STATUS each turn)
 Full history (all run-ids, evidence) before 2026-12-07: Game/docs/archive/STATUS-2026-12-07.md
+Central Convergence · 29.12.2026 · PARTIAL. Ветка codex/terralab-central-convergence-1. Общий кадр хранит состояние игрока, почву и счётчик Gebo. Разрез распределяет заряд по объёму. Play-World-Drive.cmd открывает отдельный экспериментальный профиль. Проверять по Game.Central.WholeWorld, журналам UE и манифесту cloud-lab. Предыдущие сборки относятся к старым ревизиям.
 Central R3A. WORLD-V2.md (Play-World.cmd, 94/94 run-20261226-223026). CENTRAL-FINAL-RD-INTEGRATION-1/REPORT.md, base ac4d09c6, 13/16 incl. 3 unchanged REST failures, CSR test-only OFF. R3A-SYSTEMS-2 94/94, cold 4/4, live 2/2. R3A-WIN64-1 Cook OK, packaged 4/4, WMS cold 2/2, CSV exit 777003, Alpha13 smoke 4/4. R2 packaged D3D12 automated Keys, Journal, Water, Support pass in scope. CSV exit failed (TERRALAB-NY-WIN64-2/REPORT.md). Evidence: run-id in gate files. Modes switched by agent (LOG-39/sec15.9). Runes conditionally open (LOG-40).
 
 ## Closed (one line = one gate; full text in archive; do not redo)

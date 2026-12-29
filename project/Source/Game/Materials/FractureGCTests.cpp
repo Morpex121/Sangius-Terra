@@ -25,6 +25,7 @@
 #include "Engine/Engine.h"
 #include "UObject/StrongObjectPtr.h"
 #include "Materials/FractureGC.h"
+#include "AM/Convergence/ConservativeTransfer.h"
 #include "Materials/MaterialStateComponent.h"
 #include "Runes/RunePhysicsComponent.h"
 #include "Runes/RuneCasterComponent.h"
@@ -834,8 +835,16 @@ bool FFractureGCPlanarCutTwoHalvesTest::RunTest(const FString& Parameters)
 	{
 		TestEqual(TEXT("inherited T"), Half.TemperatureK, SourceT);
 		TestTrue(TEXT("inherited Phase"), Half.Phase == SourcePhase);
-		TestEqual(TEXT("inherited Charge"), Half.Charge, SourceCharge);
+		TestTrue(TEXT("homogeneous density"), FMath::Abs(Half.Charge - SourceCharge *
+			(Half.VolumeCm3 / Result.HalvesVolumeCm3)) < 1.e-5f);
 	}
+	if (Result.Halves.Num() != 2) return false;
+	TestTrue(TEXT("total charge"), FMath::Abs(Result.Halves[0].Charge + Result.Halves[1].Charge - SourceCharge) < 1.e-5f);
+	float A=0, B=0, C=0, D=0;
+	TestTrue(TEXT("asymmetric signed split"), TerraTransfer::SplitCharge(-12,1,3,A,B) && A==-3 && B==-9);
+	TestTrue(TEXT("repeat and recombine"), TerraTransfer::SplitCharge(B,1,2,C,D) && A+C+D==-12 && C==-3 && D==-6);
+	TestFalse(TEXT("degenerate refused"), TerraTransfer::SplitCharge(1,0,1,A,B));
+	TestTrue(TEXT("refusal atomic"), A==-3 && B==-9);
 	// Исходный ассет не изменён: разрез работает на копии.
 	TestTrue(TEXT("source asset intact"), FMath::Abs(FractureGCMeasureVolume(GC) - SourceVolume) < 1.0);
 	return true;

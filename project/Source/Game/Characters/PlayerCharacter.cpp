@@ -1,4 +1,5 @@
 #include "PlayerCharacter.h"
+#include "Combat/StatusEffectComponent.h"
 #include "Characters/TerraCharacterMovement.h"
 #include "Playable/PlayableLabMapGate.h"
 #include "Engine/World.h"
@@ -45,6 +46,7 @@ APlayerCharacter::APlayerCharacter(const FObjectInitializer& ObjectInitializer)
     Loadout = CreateDefaultSubobject<URuneLoadoutComponent>(TEXT("Loadout"));
     Caster = CreateDefaultSubobject<URuneCasterComponent>(TEXT("Caster"));
     Health = CreateDefaultSubobject<UHealthComponent>(TEXT("Health"));
+    CreateDefaultSubobject<UStatusEffectComponent>(TEXT("WorldStatusEffects"));
     Parkour = CreateDefaultSubobject<URuneParkour>(TEXT("Parkour"));
 
     // First-person: zero-length boom at eye height, camera follows control rotation.

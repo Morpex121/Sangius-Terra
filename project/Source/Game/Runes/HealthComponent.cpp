@@ -2,6 +2,17 @@
 
 UHealthComponent::UHealthComponent() { PrimaryComponentTick.bCanEverTick = false; }
 void UHealthComponent::BeginPlay() { Super::BeginPlay(); Health = MaxHealth; }
+bool UHealthComponent::RestoreVitals(float SavedHealth,float StaggerSeconds)
+{
+	if(!FMath::IsFinite(SavedHealth) || SavedHealth<0.f || SavedHealth>MaxHealth ||
+		!FMath::IsFinite(StaggerSeconds) || StaggerSeconds<0.f) return false;
+	// Restore without dispatching damage/death and firing drops a second time.
+	Health=SavedHealth;
+	StaggerTime=StaggerSeconds;
+	if(IsDead() && GetOwner()) GetOwner()->SetActorHiddenInGame(true);
+	return true;
+}
+
 void UHealthComponent::ApplyDamage(float Amount)
 {
 	if (Amount <= 0.0f || IsDead()) return;

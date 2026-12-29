@@ -19,6 +19,8 @@ public:
 	static void ComputeCastBasis(FVector CastDirection, FVector& OutForward, FVector& OutRight, FVector& OutUp);
 	UFUNCTION(BlueprintCallable, Category = "Runes|Physics")
 	static FRuneEffectPackage BuildEffectPackage(const TArray<FRune>& Chain, const FEnvironmentState& Env, FVector CastDirection, float ResistanceSnapshot);
+	static FRuneEffectPackage ResolvePackage(const TArray<FRune>& Chain, const FEnvironmentState& Env,
+		FVector CastDirection, float ResistanceSnapshot, const class FCastRequest* Request);
 	UFUNCTION(BlueprintPure, Category = "Runes|Physics")
 	static float ComputeHeatExchange(float TemperatureA, float TemperatureB, float HeatCapacityA, float HeatCapacityB, float ConductivityA, float ConductivityB, float DeltaSeconds);
 	UFUNCTION(BlueprintPure, Category = "Runes|Physics")

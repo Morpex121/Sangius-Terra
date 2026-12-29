@@ -3,6 +3,17 @@
 #include "World/ZoneStateSubsystem.h"
 #include "World/TerraSystemLinks.h"
 #include "World/TerraSteam.h"
+#include "AM/Convergence/SteamDrive.h"
+#include "RenderTimer.h"
+#include "DynamicRHI.h"
+#include "Runes/HealthComponent.h"
+#include "Combat/StatusEffectComponent.h"
+#include "Creature/CreatureGameplayTags.h"
+#include "Creature/CreatureData.h"
+#include "Creature/EcologicalEffectSubsystem.h"
+#include "NPC/BasicNPC.h"
+#include "Casting/CastRequest.h"
+#include "Runes/RuneEffectSolver.h"
 #include "World/GameTimeSubsystem.h"
 #include "SMS/SmsYardResponse.h"
 #include "SMS/SmsSection3D.h"
@@ -134,6 +145,108 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
                 M->Profile.Temperature_K>295.f;
         if(!TestTrue(TEXT("basalt mass and heat restored"),Seen)) return false;
     }
+    const double ProbeStart=FPlatformTime::Seconds();
+    auto& Drive=F->Links->LabDrive;
+    if(Stage==1)
+    {
+        Drive.Enabled=true;
+        F->Links->bLabHeating=true;
+        for(int32 I=0;I<50;++I) F->Links->AdvanceLabHeat(W,.1);
+        F->Links->bLabHeating=false;
+        if(!TestTrue(TEXT("A current to vapor to external work"),!F->Links->bDriveFault &&
+            Drive.Heat==10000. && Drive.Work>0. && Drive.Vapor>0. && TerraDrive::Valid(Drive))) return false;
+    }
+    else
+    {
+        auto* Prior=Cast<UTerraSystemsSave>(F->Read(FTerraWorldFrame::Systems));
+        if(!TestTrue(TEXT("E sealed load restored"),Prior && Prior->LabDrive.Enabled &&
+            Prior->LabDrive.Heat==10000. && Drive.Enabled && !F->Links->bLabHeating)) return false;
+        const double BeforeS=Drive.Elapsed;
+        F->Links->AdvanceLabHeat(W,.01);
+        if(!TestTrue(TEXT("C/E power interruption and restart without replay"),
+            !F->Links->bDriveFault && Drive.Elapsed>BeforeS && Drive.Heat==10000. && TerraDrive::Valid(Drive))) return false;
+    }
+    AddInfo(FString::Printf(TEXT("DRIVE stage=%d cost_ms=%.4f heat=%.8g vapor=%.9g work=%.9g K=%.6f Pa=%.6f"),
+        Stage,(FPlatformTime::Seconds()-ProbeStart)*1000.,Drive.Heat,Drive.Vapor,Drive.Work,Drive.Kelvin,TerraDrive::Pressure(Drive)));
+    const double MaterialStart=FPlatformTime::Seconds();
+    auto* Copper=Find(TEXT("TT5_Copper"))->FindComponentByClass<UMaterialStateComponent>();
+    if(!Copper) return false;
+    auto Response=[](const FMaterialProfile& P)
+    {
+        EMaterialPhase Phase{};
+        float K=0.f;
+        P.GetStateFromEnthalpy(P.EnthalpyJPerKgAtTemperature(300.f)+10000.f,K,Phase);
+        return K;
+    };
+    const float CuK=Response(Copper->Profile), BasaltK=Response(M->Profile);
+    if(!TestTrue(TEXT("F identical specific heat input, distinct live profiles"),
+        Copper->Profile.MaterialName==TEXT("Copper") && M->Profile.MaterialName==TEXT("Basalt") &&
+        FMath::Abs(CuK-BasaltK)>.01f &&
+        FMath::Abs(CuK-300.f-10000.f/Copper->Profile.GetSpecificHeatForPhase(EMaterialPhase::Solid))<.001f &&
+        FMath::Abs(BasaltK-300.f-10000.f/M->Profile.GetSpecificHeatForPhase(EMaterialPhase::Solid))<.001f)) return false;
+    AddInfo(FString::Printf(TEXT("MATERIAL CuK=%.5f basaltK=%.5f cost_us=%.2f"),CuK,BasaltK,
+        (FPlatformTime::Seconds()-MaterialStart)*1.e6));
+    // Independent processes must resume player and body state without replaying casts or death.
+    APawn* WorldPawn=W->GetFirstPlayerController()->GetPawn();
+    auto* Vitals=WorldPawn?WorldPawn->FindComponentByClass<UHealthComponent>():nullptr;
+    auto* Effects=WorldPawn?WorldPawn->FindComponentByClass<UStatusEffectComponent>():nullptr;
+    auto* StellarBody=Basalt->FindComponentByClass<URunePhysicsComponent>();
+    auto* Ecology=W->GetSubsystem<UEcologicalEffectSubsystem>();
+    if(!TestTrue(TEXT("player and creature bridges"),Vitals && Effects && StellarBody && Ecology)) return false;
+    const auto Curse=CreatureGameplayTags::WhisperingBones();
+    if(Stage==1)
+    {
+        Vitals->ApplyDamage(3.f);
+        Effects->ApplyStatus(Curse,600.f);
+        StellarBody->NotifyGeboCast();
+        auto* HeatTarget=Rock->FindComponentByClass<URunePhysicsComponent>();
+        if(!HeatTarget) return false;
+        FRune Fire;
+        Fire.Id=ERuneId::Fehu;
+        FRuneCastContext Context;
+        Context.CasterActor=WorldPawn;
+        Context.HitPosition=Rock->GetActorLocation();
+        const float OldK=HeatTarget->GetTemperature();
+        const double StartG=FPlatformTime::Seconds();
+        const auto CastResult=HeatTarget->ApplyCast({Fire},Context);
+        if(!TestTrue(TEXT("C/G Fehu wakes and heats the same physical body"),
+            !CastResult.bRejected && HeatTarget->IsSimLodImportant() && HeatTarget->GetTemperature()>OldK &&
+            HeatTarget->GetMagicInjectionJBySource().FindRef(TEXT("Cast"))>0.f)) return false;
+        AddInfo(FString::Printf(TEXT("RUNE K=%.5f after=%.5f cost_us=%.3f"),OldK,HeatTarget->GetTemperature(),
+            (FPlatformTime::Seconds()-StartG)*1.e6));
+        auto* Definition=NewObject<UCreatureDefinition>();
+        Definition->bEcologicalKeystone=true;
+        Definition->EcologicalEffectOnDeath=TEXT("SaltPanSoil");
+        Ecology->ApplyDeathEcologicalEffect(WorldPawn,Definition);
+        FRuneChain RequestRunes;
+        RequestRunes.Runes.AddDefaulted();
+        FCastRequest Request(WorldPawn,ETargetMode::ACTOR,RequestRunes,0.f,FVector::ZeroVector,Basalt);
+        const auto Resolve=[&]()
+        {
+            return URuneEffectSolver::ResolvePackage(Request.GetRuneChain().Runes,FEnvironmentState(),
+                FVector::ForwardVector,0.f,&Request).bValid;
+        };
+        if(!TestTrue(TEXT("one dispatch per request"),Resolve() && !Resolve())) return false;
+    }
+    else
+    {
+        auto* Saved=Cast<UTerraSystemsSave>(F->Read(FTerraWorldFrame::Systems));
+        if(!TestTrue(TEXT("world restores health, timed curse and stellar counter"),
+            Saved && Saved->PlayerStateVersion==1 && Vitals->GetHealth()==Vitals->MaxHealth-3.f &&
+            Effects->GetRemainingDuration(Curse)>0.f && Effects->GetRemainingDuration(Curse)<=600.f &&
+            StellarBody->GetStellarState().GeboCastCount==1)) return false;
+        if(!TestTrue(TEXT("ecology patch persisted"),Saved->SoilChanges.Num()==1)) return false;
+        auto* Soil=NewObject<UMaterialStateComponent>(WorldPawn);
+        Soil->Profile.MaterialName=Ecology->SoilMaterialName;
+        F->Links->RestoreSoil(Soil);
+        if(!TestTrue(TEXT("new soil receives saved ecological effect"),Soil->Profile.MaterialName==TEXT("SaltPanSoil"))) return false;
+    }
+    FTerraWorkshop DialogueShift;
+    DialogueShift.Enabled=true;
+    DialogueShift.HaulStage=2;
+    if(!TestTrue(TEXT("regional worker uses authored dialogue only within reach"),
+        !ABasicNPC::WorkshopDialogue(FVector::ZeroVector,FVector(100,0,0),DialogueShift).IsEmpty() &&
+        ABasicNPC::WorkshopDialogue(FVector::ZeroVector,FVector(201,0,0),DialogueShift).IsEmpty())) return false;
     const FVector WellOrigin(0.,0.,50000.);
     if(Stage==1 && !TestNotNull(TEXT("create field"),AGravityWellActor::SpawnWell(W,WellOrigin,100.f,20.f,300.f))) return false;
     if(Expected)
@@ -158,6 +271,11 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         Grid->RestoreNodeCharge(Rock,.125f);
         auto* SourceState=Rock->FindComponentByClass<UMaterialStateComponent>();
         if(!SourceState) return false;
+        const double StartB=FPlatformTime::Seconds();
+        auto* SpinRoot=Cast<UPrimitiveComponent>(Rock->GetRootComponent());
+        if(!SpinRoot) return false;
+        if(!SpinRoot->IsSimulatingPhysics()) SpinRoot->SetSimulatePhysics(true);
+        SpinRoot->SetPhysicsAngularVelocityInRadians(FVector(0,0,.2));
         SourceState->ExchangeHeatJ(1.e-6);
         FZoneBodyRecord SourceMotion;
         if(!ZoneBodyPersistence::SnapshotBody(Rock,TEXT("TT3_Granite"),SourceMotion)) return false;
@@ -166,6 +284,9 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         if(!TestTrue(TEXT("runes and fracture see the live granite material"),
             &GraniteRune->GetMaterialProfile()==&SourceState->Profile &&
             GraniteRune->GetTemperature()==SourceState->Profile.Temperature_K)) return false;
+        if(!TestTrue(TEXT("B/G restored heat receipt, nonzero spin"),
+            GraniteRune->GetMagicInjectionJBySource().FindRef(TEXT("Cast"))>0.f &&
+            SourceMotion.AngularVelocityRadS.Size()>.1)) return false;
         GraniteRune->MarkInteracted();
         GraniteRune->ApplyContactChargeDelta(-1.1e-8f-GraniteRune->GetStoredCharge());
         if(!TestTrue(TEXT("negative charge fixture"),GraniteRune->GetStoredCharge()==-1.1e-8f)) return false;
@@ -212,6 +333,9 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         if(!TestTrue(TEXT("cut rows conserve motion and unrounded heat including fines"),
             Received==Parts.Num()+1 && MomentumError.Size()<1.e-4 &&
             MomentError.Size()<1.e-3 && FMath::Abs(TailError)<1.e-10)) return false;
+        AddInfo(FString::Printf(TEXT("FRACTURE cost_ms=%.4f spin=%.5f dP=%.6g dL=%.6g"),
+            (FPlatformTime::Seconds()-StartB)*1000.,SourceMotion.AngularVelocityRadS.Size(),
+            MomentumError.Size(),MomentError.Size()));
         double Q=0.;
         for(auto* Piece:Parts) Q+=Grid->GetNodeCharge(Piece);
         for(const auto& R:Z->GetBodyRecords(Id))
@@ -265,7 +389,10 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
     }
     if(Stage<3)
     {
+        const double StartSave=FPlatformTime::Seconds();
         if(!TestTrue(TEXT("single save"),Director->SaveJournalForPlayer() && F->Revision()==Expected+1)) return false;
+        AddInfo(FString::Printf(TEXT("FRAME_SAVE ms=%.4f"),(FPlatformTime::Seconds()-StartSave)*1000.));
+        const double StartD=FPlatformTime::Seconds();
         const auto Lineage=Z->GetBodyLineage(Id);
         if(!TestTrue(TEXT("saved mineral families"),Lineage.Num()>=3)) return false;
         for(const auto& Header:Lineage)
@@ -275,6 +402,7 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
                 Full->MaterialId==Header.MaterialId && Full->Role==Header.Role &&
                 !Full->Parts.IsEmpty() && Full->Fields.Num()==Full->Parts.Num())) return false;
         }
+        AddInfo(FString::Printf(TEXT("HYDRATE rows=%d cost_us=%.2f"),Lineage.Num(),(FPlatformTime::Seconds()-StartD)*1.e6));
         if(!F->Begin()) return false;
         TestFalse(TEXT("incomplete save rejected"),F->Commit());
         F->Cancel();
@@ -616,6 +744,11 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         TestTrue(TEXT("no regeneration"),Z->IsBodyDestroyed(Id,TEXT("TT3_Granite")) &&
             Find(TEXT("TT3_Granite.c1.s0")) && Find(TEXT("TT3_Granite.c1.s1")));
     }
+    int32 LiveActors=0;
+    for(TActorIterator<AActor> It(W);It;++It) ++LiveActors;
+    AddInfo(FString::Printf(TEXT("FRAME_SAMPLE stage=%d actors=%d GT=%.4f RT=%.4f GPU=%.4f MiB=%.2f"),
+        Stage,LiveActors,FPlatformTime::ToMilliseconds(GGameThreadTime),FPlatformTime::ToMilliseconds(GRenderThreadTime),
+        FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()),double(FPlatformMemory::GetStats().UsedPhysical)/1048576.));
     AddInfo(FString::Printf(TEXT("WORLD_TEST stage=%d revision=%lld K=%.6f mass=%.6f E=%.9g"),Stage,F->Revision(),M->Profile.Temperature_K,M->GetMassKg(),M->Profile.InternalEnergy_J));
     return true;
 }

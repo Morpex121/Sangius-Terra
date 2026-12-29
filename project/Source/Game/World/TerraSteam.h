@@ -1,5 +1,6 @@
 #pragma once
 #include "Materials/Matter/MatterGasCore.h"
+#include "AM/Convergence/ConservativeTransfer.h"
 #include "World/TerraSystemsSave.h"
 
 // Derived local forecast. No second water inventory and no feedback into phase state.
@@ -243,6 +244,6 @@ inline double PressurePa(const FTerraBasinVapor& S,const FVector& PointCm)
     if(Tile==INDEX_NONE) return 0.;
     const int32 I=Tile*FLocalCloud::Count+CellAt(Offset-FVector(T)*1000.);
     if(!S.Moles.IsValidIndex(I)) return 0.;
-    return S.Moles[I]*MatterNative::MatterNativeGasConstant*S.TemperatureK/8.;
+    return TerraTransfer::SteamPressure(S.Moles[I],S.TemperatureK,8.,MatterNative::MatterNativeGasConstant);
 }
 }

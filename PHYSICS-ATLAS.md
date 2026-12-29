@@ -1,3 +1,7 @@
+Production 1ef838b7f3d6ef8d5c07f0bad166cf97290baa70 · codex/terralab-central-convergence-1 · GameEditor + Game Win64 Development PASS · UE 129/130 · WholeWorld 4/4
+
+Current evidence in manifests/CONTROL.json. Start with NEXT.md. Earlier counts, task assumptions and SHA references below are historical.
+
 # Физические контракты
 
 [Исходный атлас](project/Documentation/R&D/AM-PHYSICS-ATLAS-1/REPORT.md) зафиксирован до текущего контроля. Используйте [уравнения и пределы](project/Documentation/R&D/AM-PHYSICS-ATLAS-1/SYSTEMS.csv), [балансы](project/Documentation/R&D/AM-PHYSICS-ATLAS-1/BALANCES.csv) и [обмен](project/Documentation/R&D/AM-PHYSICS-ATLAS-1/COUPLINGS.csv) вместе с текущим реестром.

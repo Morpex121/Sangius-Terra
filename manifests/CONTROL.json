@@ -1,12 +1,12 @@
 {
- "production_commit": "09ca678c35b84e1f1f0a0b8527e88d4dbf0bf3a6",
+ "production_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
  "previous": {
-  "run": "run-20261227-064901",
-  "passed": 96,
-  "total": 99
+  "run": "run-20261229-200932",
+  "passed": 106,
+  "total": 107
  },
- "build": "GameEditor Development Win64 UE 5.8 PASS",
- "automation_run": "run-20261229-144847",
+ "build": "GameEditor + Game Win64 Development PASS",
+ "automation_run": "run-20261229-203359",
  "automation": {
   "Game.AM.Numerics.AdaptiveScalarPolicy": {
    "status": "PASS",
@@ -192,6 +192,111 @@
    "status": "PASS",
    "errors": 0,
    "warnings": 4
+  },
+  "Game.Materials.PlanarCutFollowsAim": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 1
+  },
+  "Game.Materials.PlanarCutTwoHalves": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 1
+  },
+  "Game.Physics.Chem.ContactCombustion": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.Chem.Oxidation": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.ChargeRelaxation": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.ContactGraphCurrent": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 5
+  },
+  "Game.Physics.EM.FieldClamp": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.HumidityConductivity": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.JouleHeating": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 5
+  },
+  "Game.Physics.EM.JouleImpulseEnergy": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 5
+  },
+  "Game.Physics.EM.JouleTriggersOxidation": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 5
+  },
+  "Game.Physics.EM.LightningDischarge": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.LightningGrounds": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 6
+  },
+  "Game.Physics.EM.LightningInjects": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 6
+  },
+  "Game.Physics.EM.LorentzForce": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.NodeConservation": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.ParallelCircuit": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.PhaseConductivity": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.PhasePlateau": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 5
+  },
+  "Game.Physics.EM.SeriesCircuit": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Physics.EM.ThermalSeamConservation": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 5
   },
   "Game.Playable.CombinedThermalCycle": {
    "status": "PASS",
@@ -416,14 +521,17 @@
   "Game.Water.SphSleepFullPath": {
    "status": "FAIL",
    "errors": 4,
-   "warnings": 1,
-   "details": [
-    "WATER-2-STAB probe: frames=600 N_sub(max)=7 first-sleep-frame=78 rho_max before=1009.78 during=1210.19 kg/m3 P_max before=140.9 during=5603.6 Pa vmax=150.004 cm/s (MicroSpeedCmS=1.0) remaining=40",
-    "Expected 'all grains reached REST in the full path' to be 0, but it was 40.",
-    "Expected 'volume mass grew by the patch mass (double bound 1e-6)' to be true.",
-    "Expected 'one SleepToVolume ledger entry per grain' to be 512, but it was 472.",
-    "Expected 'ledger sleep mass == patch mass (double ledger, 1e-9)' to be 4.096000, but it was 3.776000 and outside tolerance 0.000000."
-   ]
+   "warnings": 1
+  },
+  "Game.Water.SphWakeOnField": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
+  },
+  "Game.Water.SphWakeOnImpact": {
+   "status": "PASS",
+   "errors": 0,
+   "warnings": 0
   },
   "Game.Water.TerraBedExchange": {
    "status": "PASS",
@@ -551,178 +659,65 @@
    "warnings": 109
   }
  },
- "automation_scope": "Before yard catalog and chip family fixes. No blanket rerun. World test resumed on revision 1. Stage 1 before both fixes.",
  "world": {
   "1": {
    "status": "PASS",
-   "test": "Game.Central.WholeWorld",
    "errors": 0,
    "warnings": 1,
+   "test": "Game.Central.WholeWorld",
    "observations": [
+    "DRIVE stage=1 cost_ms=0.4764 heat=10000 vapor=0.00114221352 work=183.100809 K=379.572221 Pa=104917.526024",
+    "MATERIAL CuK=311.24860 basaltK=311.73709 cost_us=21.20",
+    "RUNE K=293.00000 after=359.66666 cost_us=58.800",
+    "FRAME_SAVE ms=90.7988",
+    "HYDRATE rows=8 cost_us=1132.40",
+    "FRAME_SAMPLE stage=1 actors=71 GT=49.0666 RT=7.0088 GPU=3.7092 MiB=3149.55",
     "WORLD_TEST stage=1 revision=1 K=315.000000 mass=664.599609 E=178365248"
    ]
   },
   "2": {
    "status": "PASS",
-   "test": "Game.Central.WholeWorld",
    "errors": 0,
-   "warnings": 6,
+   "warnings": 7,
+   "test": "Game.Central.WholeWorld",
    "observations": [
+    "DRIVE stage=2 cost_ms=1.6253 heat=10000 vapor=0.000953773674 work=139.547865 K=381.983189 Pa=113818.554765",
+    "MATERIAL CuK=311.24860 basaltK=311.73709 cost_us=76.60",
+    "FRACTURE cost_ms=19.0491 spin=0.20000 dP=1.67269e-07 dL=1.47493e-06",
     "WORLD_TEST network=0.125000001C packed=1.000000 screened=1.000000",
+    "FRAME_SAVE ms=90.6906",
+    "HYDRATE rows=11 cost_us=1820.90",
+    "FRAME_SAMPLE stage=2 actors=75 GT=48.1545 RT=7.3002 GPU=3.7493 MiB=3143.74",
     "WORLD_TEST stage=2 revision=2 K=315.000000 mass=664.599609 E=178365248"
    ]
   },
   "3": {
    "status": "PASS",
-   "test": "Game.Central.WholeWorld",
    "errors": 0,
    "warnings": 1,
+   "test": "Game.Central.WholeWorld",
    "observations": [
-    "WORLD_TEST region Участок -1,0 • визит 2 • изучено 2 • степь • центр 0.0 м • индекс влаги 0.22\nИндексы участка • плодородие 0.88 • руда 0.91 • древесина 0.74\nСклад • Лесные стражи",
+    "DRIVE stage=3 cost_ms=0.9763 heat=10000 vapor=0.00109818548 work=246.93306 K=369.501466 Pa=73813.582647",
+    "MATERIAL CuK=311.24860 basaltK=311.73709 cost_us=44.20",
+    "WORLD_TEST region Участок -1,0 • визит 2 • изучено 2 • степь • центр 0.0 м • индекс влаги 0.22\nИндексы участка • плодородие 0.88 • руда 0.91 • древесина 0.74\nСклад • Лесные стражи [-1,0] • основан в 13 г. • H — груз • Granite 19.853 кг",
+    "FRAME_SAMPLE stage=3 actors=77 GT=47.6570 RT=6.3273 GPU=3.7823 MiB=3153.48",
     "WORLD_TEST stage=3 revision=2 K=315.000000 mass=664.599609 E=178365248"
    ]
   },
   "4": {
    "status": "PASS",
-   "test": "Game.Central.WholeWorld",
    "errors": 0,
-   "warnings": 0,
+   "warnings": 1,
+   "test": "Game.Central.WholeWorld",
    "observations": [
+    "DRIVE stage=4 cost_ms=1.4508 heat=10000 vapor=0.000953210831 work=139.385737 K=381.999137 Pa=113879.486404",
+    "MATERIAL CuK=311.24860 basaltK=311.73709 cost_us=89.50",
+    "FRAME_SAMPLE stage=4 actors=71 GT=61.5131 RT=8.2745 GPU=3.7464 MiB=3135.91",
     "WORLD_TEST stage=4 revision=1 K=315.000000 mass=664.599609 E=178365248"
    ]
   }
  },
- "world_prior_failures": [
-  "Stage 2 Yard rejected wood after registry reorder",
-  "Stage 2 WMS invalid field for cut chips"
- ],
- "standalone": [
-  {
-   "test": "research/AdaptiveTime/ADAPTIVE-TIME-CROSS-SYSTEM-RD-1/tests/test_package.py",
-   "exit": 1,
-   "status": "FAIL"
-  },
-  {
-   "test": "research/MatterInteraction/ELECTROMAGNETIC-MATTER-INTERACTION-RD-1/tests/test_em_core.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/MatterInteraction/MATTER-INTERACTION-RD-1/tests/test_matter_rd.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/MatterInteraction/MATTER-SEPARATION-AND-BIOMECHANICS-RD-1/tests/test_oracles.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/MatterInteraction/SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1/tests/test_core.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/MatterInteraction/SPF-AM-UNIFIED-MATTER-CORE-1/tests/test_core_unit.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/Optimization/AM-ADAPTIVE-NUMERICAL-PRECISION-RD-1/tests/test_precision_core.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/Optimization/AM-ARITHMETIC-THROUGHPUT-RD-1/tests/test_package.py",
-   "exit": 1,
-   "status": "FAIL"
-  },
-  {
-   "test": "research/Optimization/AM-VECTORIZED-PHYSICS-KERNELS-RD-2/tests/test_package.py",
-   "exit": 1,
-   "status": "FAIL"
-  },
-  {
-   "test": "research/Optimization/SIMULATION-OPTIMIZATION-RD-2/tests/test_package.py",
-   "exit": 1,
-   "status": "FAIL"
-  },
-  {
-   "test": "research/SparseFields/SPARSE-FIELD-FINAL-RD-1/tests/test_package.py",
-   "exit": 1,
-   "status": "FAIL"
-  },
-  {
-   "test": "research/StructuralMatter/STRUCTURAL-MATTER-RD-1/tests/test_oracles.py",
-   "exit": 1,
-   "status": "FAIL"
-  },
-  {
-   "test": "research/StructuralMatter/STRUCTURAL-MATTER-RD-2/tests/test_rd2.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/StructuralMatter/STRUCTURAL-MATTER-RD-3/tests/test_rd3.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/StructuralMatter/STRUCTURAL-REFERENCE-RD-1/tests/test_oracles.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/CHARACTER-PHYSICS-RD-1/tests/test_invariants.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1/tests/test_experiments.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/WORLD-SIMULATION-RD-1/tests/test_agents.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/WORLD-SIMULATION-RD-1/tests/test_economy.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/WORLD-SIMULATION-RD-1/tests/test_events.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/WORLD-SIMULATION-RD-1/tests/test_mutations.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/WORLD-SIMULATION-RD-1/tests/test_region.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/WORLD-SIMULATION-RD-1/tests/test_society.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/WORLD-SIMULATION-RD-1/tests/test_store.py",
-   "exit": 0,
-   "status": "PASS"
-  },
-  {
-   "test": "research/WorldSimulation/WORLD-SIMULATION-RD-1/tests/test_worldgen.py",
-   "exit": 0,
-   "status": "PASS"
-  }
- ],
- "standalone_command": "python -B tests/standalone/run_standalone.py --only research/ --timeout 150 (local log destination redirected)",
- "limitations": "Asset warnings, offscreen game. No packaged release, GPU timing or complete conservation proof."
+ "standalone": "clang++ C++20 PASS X1 x3, tiny/large strict split-merge-split, drive + resume",
+ "limitations": "D3D12 offscreen, no packaged acceptance. Warnings included. Control performed locally.",
+ "automation_scope": "129/130"
 }

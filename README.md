@@ -1,24 +1,22 @@
-# Sangius Terra · TerraLab
+# Central Convergence · 2026-12-29
 
-Инженерное зеркало cloud-lab от 29 декабря 2026 года. Состояние **PARTIAL**. Production 09ca678c35b84e1f1f0a0b8527e88d4dbf0bf3a6. Локальная ветка codex/r3-alpha1-integration. В зеркале собраны инженерные исходники, контракты, каталог, физические модели и автономные примеры. Для запуска игры требуется локальный проект UE 5.8.
+Production 1ef838b7f3d6ef8d5c07f0bad166cf97290baa70 · codex/terralab-central-convergence-1 · GameEditor + Game Win64 Development PASS · UE 129/130 · WholeWorld 4/4
 
-| Контроль | Результат |
-|---|---|
-| GameEditor Win64 | Собран |
-| Автоматизация | 106 из 107, отказ полного сна SPH |
-| Общий мир | 4 этапа, с исправлениями и продолжением из ревизии 1 |
-| CPU-пакеты research | 19 из 25, шесть отказов |
-| Следующая задача | [CL-001](tasks/pending/CL-001/TASK.md) |
+Состояние частичное. В подсчёт входят узкие операции. Активность конкретной подсистемы не подтверждает полноту её пакета. В текущем срезе 120 записей вместе с пересекающимися ветками. Права на запись состояния остаются у мира. Изолированный профиль станции включается через TerraSteamDrive. Игровые ассеты остаются в локальном проекте.
 
-## Начало работы
+Фактические отказы автоматизации — Game.Water.SphSleepFullPath. Отдельная приёмка альфы открыта. См. [результаты](manifests/CONTROL.json), [передачи](manifests/INTERACTION-MATRIX.csv), [карта](SYSTEM-MAP.md), [очередь](NEXT.md), [происхождение](manifests/PROVENANCE.csv).
 
-    git clone --depth 1 --single-branch --branch cloud-lab https://github.com/Morpex121/Sangius-Terra.git
-    cd Sangius-Terra
-    python -B tools/validation/verify_snapshot.py
+[Opus](https://github.com/Morpex121/Sangius-Terra/tree/1a13a6e515325abc29729c7071c2236c7b9e011e) и [Qwen](https://github.com/Morpex121/Sangius-Terra/tree/40b21ac0fad6216854e2d5ae95d6eb19e34b19f9). В принятом пакете Opus 697 из 698 контрольных сумм совпали. Различие в CODEX-START-HERE.md. Производственные адаптации находятся в project/Source/Game/AM/Convergence. Синтетический планировщик и сериализация сырых структур исключены.
 
-Прочитайте [правила](AGENTS.md), [быстрый старт](CLOUD-AGENT-QUICKSTART.md) и [очередь](tasks/TASK-BACKLOG.md). Передача результата описана в [CODEX-HANDOFF.md](CODEX-HANDOFF.md).
+Из корня зеркала можно запустить проверку переносов командой
+
+    clang++ -std=c++20 -Iproject/Source/Game tests/standalone/central-harness/convergence.cpp project/Source/Game/AM/Convergence/ConservativeTransfer.cpp -o check
+    ./check
+
+Запускать сборку вне отслеживаемой поставки. Старые фикстуры CL сохраняют исходные SHA. Начинать с актуального SOURCE-BASELINE и проверять, какой дефект воспроизводится сегодня.
 
 ## Навигация
+
 
 - [Состояние и отказы](STATUS.md) · [следующие действия](NEXT.md) · [контроль по тестам](manifests/CONTROL.json)
 - [Карта](SYSTEM-MAP.md) · [граф связей](SYSTEM-DEPENDENCIES.md) · [реестр](manifests/INTEGRATION-STATUS.json)

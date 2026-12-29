@@ -19,6 +19,8 @@ class GAME_API UStatusEffectComponent : public UActorComponent
 
 public:
     UStatusEffectComponent();
+    bool FramePlayer(class UTerraSystemsSave& Save,bool Loading);
+    void AdvanceEffects(float Seconds);
 
     /** Apply a status effect with a duration in seconds. 0 = instant. */
     UFUNCTION(BlueprintCallable, Category = "Status")

@@ -1,3 +1,7 @@
+Production 1ef838b7f3d6ef8d5c07f0bad166cf97290baa70 · codex/terralab-central-convergence-1 · GameEditor + Game Win64 Development PASS · UE 129/130 · WholeWorld 4/4
+
+Current evidence in manifests/CONTROL.json. Start with NEXT.md. Earlier counts, task assumptions and SHA references below are historical.
+
 # Возврат в локальный проект
 
 1. Сверить production 09ca678c35b84e1f1f0a0b8527e88d4dbf0bf3a6 и текущие изменения. Сверять путь project/Source/Game с Game/Source/Game. Нельзя копировать целиком каталог research в модуль.

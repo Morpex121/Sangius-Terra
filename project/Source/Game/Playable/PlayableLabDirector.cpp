@@ -1,4 +1,8 @@
 #include "Playable/PlayableLabDirector.h"
+#include "Combat/StatusEffectComponent.h"
+#include "NPC/BasicNPC.h"
+#include "Materials/MaterialContactReactions.h"
+#include "Runes/HealthComponent.h"
 #include "Physics/EMNetworkSubsystem.h"
 #include "Central/TerraR3.h"
 #include "Data/MaterialVisualResolver.h"
@@ -717,6 +721,8 @@ bool APlayableLabDirector::FrameScene(UTerraSystemsSave& S,bool Loading)
     auto* Player=W->GetFirstPlayerController();
     APawn* Pawn=Player?Player->GetPawn():nullptr;
     if(!Lake || !Pawn || !HeatPad || FieldProps.Num()!=3 || HeldWood.IsValid()) return false;
+    auto* Effects=Pawn->FindComponentByClass<UStatusEffectComponent>();
+    if(!Effects || (!Loading && !Effects->FramePlayer(S,false))) return false;
     auto* Calendar=W->GetSubsystem<UGameTimeSubsystem>();
     if(!Calendar || !(Loading?UGameTimeSubsystem::ValidCalendar(S):Calendar->CaptureCalendar(S))) return false;
     auto* Frame=FTerraWorldFrame::Get(W);
@@ -888,7 +894,13 @@ bool APlayableLabDirector::FrameScene(UTerraSystemsSave& S,bool Loading)
     if(!Pawn->TeleportTo(S.PlayerCm,FRotator(0,S.View.Yaw,0),false,false))
         { UE_LOG(LogTemp,Warning,TEXT("WORLD player spawn obstructed, kept safe spawn")); }
     else Player->SetControlRotation(S.View);
-    if(!Calendar->RestoreCalendar(S)) return false;
+    if(!Calendar->RestoreCalendar(S) || !Effects->FramePlayer(S,true)) return false;
+    if(!S.SoilChanges.IsEmpty())
+    {
+        const auto* Registry=W->GetSubsystem<UMaterialContactReactions>();
+        if(!Registry) return false;
+        for(const auto& Material:Registry->Materials()) Frame->Links->RestoreSoil(Material.Get());
+    }
     return true;
 }
 
@@ -1955,6 +1967,13 @@ void APlayableLabDirector::InspectRegion()
     if(F && F->bReadyForSave && F->Links)
     {
         FString Report=F->Links->BrowseWarehouse(BoundPawn.Get());
+        if(BoundPawn.IsValid() && YardDeck.IsValid() && F->Links->HasWorkshopSite())
+        {
+            const auto& Shift=F->Links->Workshop;
+            const FVector At=(Shift.HaulStage==1 || Shift.HaulStage==2)?Shift.WorkerCm:YardDeck->GetActorLocation();
+            const FString Line=ABasicNPC::WorkshopDialogue(BoundPawn->GetActorLocation(),At,Shift);
+            if(!Line.IsEmpty()) Report+=TEXT("\nМастерская • ")+Line;
+        }
         if(const auto* Clock=GetWorld()->GetSubsystem<UGameTimeSubsystem>())
             Report+=FString::Printf(TEXT(" • сутки %d • %s"),Clock->DayIndex+1,Clock->IsDay()?TEXT("день"):TEXT("ночь"));
         if(F->Links->bAssembled)
@@ -2100,6 +2119,15 @@ void APlayableLabDirector::AdvanceWorldBatch(float DeltaSeconds)
     const bool Built=WorkshopConnected();
     const auto* Observer=GetWorld()->GetFirstPlayerController();
     APawn* Viewer=Observer?Observer->GetPawn():nullptr;
+    if(Viewer)
+    {
+        const float LocalS=DeltaSeconds*Viewer->CustomTimeDilation;
+        if(FMath::IsFinite(LocalS) && LocalS>0.f)
+        {
+            if(auto* Health=Viewer->FindComponentByClass<UHealthComponent>()) Health->TickStagger(LocalS);
+            if(auto* Effects=Viewer->FindComponentByClass<UStatusEffectComponent>()) Effects->AdvanceEffects(LocalS);
+        }
+    }
     Frame->Links->SyncCarrier(Viewer);
     const bool Far=Built && Viewer && FVector::DistSquared(Viewer->GetActorLocation(),YardDeck->GetActorLocation())>FMath::Square(5000.);
     if(!RegionTerrain.IsValid())

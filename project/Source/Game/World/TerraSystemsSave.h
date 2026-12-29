@@ -3,6 +3,22 @@
 #include "World/ZoneSaveGame.h"
 #include "TerraSystemsSave.generated.h"
 
+USTRUCT()
+struct FTerraDriveState
+{
+    GENERATED_BODY()
+    UPROPERTY() bool Enabled=false;
+    UPROPERTY() double X=.01;
+    UPROPERTY() double Vapor=0.;
+    UPROPERTY() double Speed=0.;
+    UPROPERTY() double Kelvin=293.15;
+    UPROPERTY() double Energy=0.;
+    UPROPERTY() double Heat=0.;
+    UPROPERTY() double Work=0.;
+    UPROPERTY() double Stop=0.;
+    UPROPERTY() double Elapsed=0.;
+};
+
 // Distribution of the basin's vapor fraction. The basin remains the sole
 // mass and enthalpy owner. Empty in pre-plume worlds.
 USTRUCT()
@@ -107,6 +123,22 @@ struct FTerraWorkshop
     UPROPERTY() FVector WorkerCm=FVector::ZeroVector;
 };
 
+// Ordered spatial changes to substrate identity, not additional mass reservoirs.
+USTRUCT()
+struct FTerraSoilChange
+{
+    GENERATED_BODY()
+    UPROPERTY() FVector CenterCm=FVector::ZeroVector;
+    UPROPERTY() float RadiusCm=0.f;
+    UPROPERTY() FName From;
+    UPROPERTY() FName To;
+    bool Valid() const
+    {
+        return !CenterCm.ContainsNaN() && CenterCm.GetAbsMax()<=1.e10 &&
+            RadiusCm>0.f && FMath::IsFinite(RadiusCm) && !From.IsNone() && !To.IsNone() && From!=To;
+    }
+};
+
 USTRUCT()
 struct FTerraRegionMemory
 {
@@ -157,6 +189,7 @@ public:
     UPROPERTY() FString Binding;
     UPROPERTY() int32 WgsResourceVersion=0;
     UPROPERTY() FString WmsResourceDigest;
+    UPROPERTY() FTerraDriveState LabDrive;
     UPROPERTY() bool bLabHeating=false;
     UPROPERTY() double LabHeatJ=0.;
     UPROPERTY() FString MaterialLedger;
@@ -168,6 +201,7 @@ public:
     UPROPERTY() FTerraWorkshop Workshop;
     UPROPERTY() int32 TerrainSeed=0;
     UPROPERTY() TArray<FTerraRegionMemory> Regions;
+    UPROPERTY() TArray<FTerraSoilChange> SoilChanges;
     UPROPERTY() int32 ActiveRegion=INDEX_NONE;
     UPROPERTY() FString WorkshopRegion;
     UPROPERTY() FIntPoint WorkshopCell=FIntPoint::ZeroValue;
@@ -191,6 +225,10 @@ public:
     UPROPERTY() TArray<FZoneBodyRecord> LogPieces;
     UPROPERTY() TArray<FZoneBodyRecord> WoodFines;
     UPROPERTY() float HeatJPerSec=0;
+    UPROPERTY() int32 PlayerStateVersion=0;
+    UPROPERTY() float PlayerHealth=0.f;
+    UPROPERTY() float PlayerStaggerS=0.f;
+    UPROPERTY() TMap<FName,float> PlayerEffects;
     UPROPERTY() FVector PlayerCm=FVector::ZeroVector;
     UPROPERTY() FRotator View=FRotator::ZeroRotator;
     UPROPERTY() TArray<FTerraIceState> Ice;
