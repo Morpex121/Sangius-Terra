@@ -1,0 +1,130 @@
+[
+ {
+  "name": "empty_ops",
+  "case": {
+   "kg": 5,
+   "op_kg": []
+  },
+  "expect": 5,
+  "expect_error": false
+ },
+ {
+  "name": "overdraw_clamped",
+  "case": {
+   "kg": 5,
+   "op_kg": [
+    [
+     1,
+     10
+    ]
+   ]
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "duplicate_op_applied_once",
+  "case": {
+   "kg": 5,
+   "op_kg": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  "expect": 1,
+  "expect_error": false
+ },
+ {
+  "name": "zero_mass",
+  "case": {
+   "kg": 0,
+   "op_kg": [
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "string_op_ids",
+  "case": {
+   "kg": 5,
+   "op_kg": [
+    [
+     "a",
+     2
+    ],
+    [
+     "a",
+     2
+    ],
+    [
+     "b",
+     3
+    ]
+   ]
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "bad_negative_kg",
+  "case": {
+   "kg": -1,
+   "op_kg": []
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_string_kg",
+  "case": {
+   "kg": "5",
+   "op_kg": []
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_negative_amount",
+  "case": {
+   "kg": 1,
+   "op_kg": [
+    [
+     1,
+     -2
+    ]
+   ]
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_op_shape",
+  "case": {
+   "kg": 1,
+   "op_kg": [
+    [
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

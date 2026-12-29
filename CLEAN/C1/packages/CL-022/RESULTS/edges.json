@@ -1,0 +1,138 @@
+[
+ {
+  "name": "touching_ok",
+  "case": {
+   "work": [
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     7
+    ]
+   ]
+  },
+  "got": true,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "overlap_by_epsilon",
+  "case": {
+   "work": [
+    [
+     0,
+     5
+    ],
+    [
+     4.999,
+     7
+    ]
+   ]
+  },
+  "got": false,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "empty_list",
+  "case": {
+   "work": []
+  },
+  "got": true,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "zero_length_ok",
+  "case": {
+   "work": [
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  "got": true,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "unsorted_input",
+  "case": {
+   "work": [
+    [
+     6,
+     8
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     5,
+     6
+    ]
+   ]
+  },
+  "got": true,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "sample_overlap",
+  "case": {
+   "work": [
+    [
+     5,
+     7
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     6,
+     8
+    ]
+   ]
+  },
+  "got": false,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_end_below_start",
+  "case": {
+   "work": [
+    [
+     5,
+     4
+    ]
+   ]
+  },
+  "error": "interval end must be >= start",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_entry_shape",
+  "case": {
+   "work": [
+    [
+     5,
+     6,
+     7
+    ]
+   ]
+  },
+  "error": "work entry must be [start, end]",
+  "expect_error": true,
+  "match": true
+ }
+]

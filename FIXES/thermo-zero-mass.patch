@@ -1,0 +1,10 @@
+--- a/SOURCE/thermo_cycle.hpp
++++ b/SOURCE/thermo_cycle.hpp
+@@ -214,6 +214,7 @@
+     };
+ 
+     const double mt = total_mass(s);
++    if (!(mt > 0.0)) return refuse("zero_mass");   // THERMO-X1: a massless "fluid" is not a state
+     const double V = volume(p, s);
+     Window w = window_of(p, s);
+ 

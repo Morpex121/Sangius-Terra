@@ -1,0 +1,66 @@
+[
+ {
+  "name": "partial_quantum",
+  "case": {
+   "us": 5000,
+   "step": 10000,
+   "cap": 2
+  },
+  "got": [
+   0,
+   5000
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "cap_zero_all_debt",
+  "case": {
+   "us": 35000,
+   "step": 10000,
+   "cap": 0
+  },
+  "got": [
+   0,
+   35000
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "exact_step",
+  "case": {
+   "us": 10000,
+   "step": 10000,
+   "cap": 2
+  },
+  "got": [
+   1,
+   0
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_zero_step",
+  "case": {
+   "us": 1,
+   "step": 0,
+   "cap": 1
+  },
+  "error": "us >= 0, step > 0, cap >= 0 required",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_negative_us",
+  "case": {
+   "us": -1,
+   "step": 1,
+   "cap": 1
+  },
+  "error": "us >= 0, step > 0, cap >= 0 required",
+  "expect_error": true,
+  "match": true
+ }
+]

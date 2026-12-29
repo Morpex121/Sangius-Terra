@@ -1,0 +1,90 @@
+[
+ {
+  "name": "kdt_zero_no_change",
+  "case": {
+   "mol": [
+    3,
+    1
+   ],
+   "kdt": 0
+  },
+  "got": [
+   3.0,
+   1.0
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "kdt_half_equilibrates",
+  "case": {
+   "mol": [
+    3,
+    1
+   ],
+   "kdt": 0.5
+  },
+  "got": [
+   2.0,
+   2.0
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "negative_mol",
+  "case": {
+   "mol": [
+    -3,
+    -1
+   ],
+   "kdt": 0.25
+  },
+  "got": [
+   -2.5,
+   -1.5
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_kdt_above_half",
+  "case": {
+   "mol": [
+    3,
+    1
+   ],
+   "kdt": 0.6
+  },
+  "error": "kdt must satisfy 0 <= kdt <= 0.5",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_kdt_negative",
+  "case": {
+   "mol": [
+    3,
+    1
+   ],
+   "kdt": -0.1
+  },
+  "error": "kdt must satisfy 0 <= kdt <= 0.5",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_mol_len",
+  "case": {
+   "mol": [
+    3,
+    1,
+    2
+   ],
+   "kdt": 0.25
+  },
+  "error": "mol must be [n1, n2]",
+  "expect_error": true,
+  "match": true
+ }
+]

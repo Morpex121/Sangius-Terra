@@ -1,0 +1,103 @@
+[
+ {
+  "name": "three_afford_three",
+  "case": {
+   "budget": 10,
+   "costs": [
+    3,
+    3,
+    3,
+    3
+   ],
+   "ready": true
+  },
+  "expect": 3,
+  "expect_error": false
+ },
+ {
+  "name": "not_ready_zero",
+  "case": {
+   "budget": 10,
+   "costs": [
+    1,
+    1
+   ],
+   "ready": false
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "empty_costs",
+  "case": {
+   "budget": 10,
+   "costs": [],
+   "ready": true
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "zero_cost_steps",
+  "case": {
+   "budget": 0,
+   "costs": [
+    0,
+    0,
+    1
+   ],
+   "ready": true
+  },
+  "expect": 2,
+  "expect_error": false
+ },
+ {
+  "name": "first_too_expensive",
+  "case": {
+   "budget": 1,
+   "costs": [
+    2,
+    1
+   ],
+   "ready": true
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "bad_negative_budget",
+  "case": {
+   "budget": -1,
+   "costs": [
+    1
+   ],
+   "ready": true
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_cost_negative",
+  "case": {
+   "budget": 1,
+   "costs": [
+    -1
+   ],
+   "ready": true
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_ready_string",
+  "case": {
+   "budget": 1,
+   "costs": [
+    1
+   ],
+   "ready": "yes"
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

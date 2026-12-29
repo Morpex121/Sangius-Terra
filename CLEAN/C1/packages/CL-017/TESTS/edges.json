@@ -1,0 +1,63 @@
+[
+ {
+  "name": "all_positive",
+  "case": {
+   "cp": {
+    "a": 1,
+    "b": 2,
+    "c": 0.5
+   }
+  },
+  "expect": [],
+  "expect_error": false
+ },
+ {
+  "name": "null_and_zero",
+  "case": {
+   "cp": {
+    "a": 1,
+    "b": null,
+    "c": 0
+   }
+  },
+  "expect": [
+   "b",
+   "c"
+  ],
+  "expect_error": false
+ },
+ {
+  "name": "zero_but_present_is_gap",
+  "case": {
+   "cp": {
+    "x": 0.0
+   }
+  },
+  "expect": [
+   "x"
+  ],
+  "expect_error": false
+ },
+ {
+  "name": "bad_cp_list",
+  "case": {
+   "cp": [
+    1,
+    2,
+    3
+   ]
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_text_value",
+  "case": {
+   "cp": {
+    "a": "1"
+   }
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

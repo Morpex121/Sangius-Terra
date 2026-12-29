@@ -1,0 +1,72 @@
+[
+ {
+  "name": "empty_leaves",
+  "case": {
+   "q_C": -3,
+   "leaves_C": {},
+   "fines_C": -3
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "exact_balance",
+  "case": {
+   "q_C": 5,
+   "leaves_C": {
+    "a": 2,
+    "b": 2
+   },
+   "fines_C": 1
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "residual_positive",
+  "case": {
+   "q_C": 5,
+   "leaves_C": {
+    "a": 2
+   },
+   "fines_C": 1
+  },
+  "expect": 2,
+  "expect_error": false
+ },
+ {
+  "name": "residual_negative",
+  "case": {
+   "q_C": -5,
+   "leaves_C": {
+    "a": -2
+   },
+   "fines_C": -1
+  },
+  "expect": -2,
+  "expect_error": false
+ },
+ {
+  "name": "bad_missing_q",
+  "case": {
+   "leaves_C": {
+    "a": 1
+   },
+   "fines_C": 0
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_leaves_list",
+  "case": {
+   "q_C": 1,
+   "leaves_C": [
+    1
+   ],
+   "fines_C": 0
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

@@ -1,0 +1,66 @@
+[
+ {
+  "name": "all_pass",
+  "case": {
+   "checks": [
+    "verified",
+    "pass"
+   ]
+  },
+  "expect": [
+   "PASS",
+   "PASS"
+  ],
+  "expect_error": false
+ },
+ {
+  "name": "hash_mismatch_fail",
+  "case": {
+   "checks": [
+    "hash_mismatch"
+   ]
+  },
+  "expect": [
+   "FAIL"
+  ],
+  "expect_error": false
+ },
+ {
+  "name": "unknown_blocked",
+  "case": {
+   "checks": [
+    "weird_check"
+   ]
+  },
+  "expect": [
+   "BLOCKED"
+  ],
+  "expect_error": false
+ },
+ {
+  "name": "empty",
+  "case": {
+   "checks": []
+  },
+  "expect": [],
+  "expect_error": false
+ },
+ {
+  "name": "bad_not_list",
+  "case": {
+   "checks": "verified"
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_empty_name",
+  "case": {
+   "checks": [
+    ""
+   ]
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

@@ -1,0 +1,25 @@
+{
+ "pass": 18, "fail": 0,
+ "tests": [
+  {"name":"comp/thermo_kernel_ledger","ok":true,"detail":"-2.38651e-09"},
+  {"name":"comp/thermo_kernel_active","ok":true,"detail":"33.4371"},
+  {"name":"comp/circuit_kernel_ledger","ok":true,"detail":"1.16415e-10"},
+  {"name":"scenA/electric_heat_phase_pressure_work_cooling","ok":true,"detail":"E=299998 maxT=321.813 maxX=0.0862519 Wext=-91.1925"},
+  {"name":"scenA/closure","ok":true,"detail":"-9.95351e-09"},
+  {"name":"scenB/body_has_single_composition","ok":true,"detail":"1"},
+  {"name":"scenB/uct_split_available","ok":true,"detail":"ok"},
+  {"name":"scenB/comp_destruction_api_absent_NOT_IMPLEMENTED","ok":true,"detail":"no split/merge in composition.hpp"},
+  {"name":"scenC/substepping_present","ok":true,"detail":"84"},
+  {"name":"scenC/no_budget_or_event_layer_NOT_IMPLEMENTED","ok":true,"detail":"84"},
+  {"name":"scenD/adapter_available_outside_composition","ok":true,"detail":"ok"},
+  {"name":"scenD/roundtrip_body","ok":true,"detail":""},
+  {"name":"scenD/comp_representation_switch_NOT_IMPLEMENTED","ok":true,"detail":"no adapter call in composition.hpp"},
+  {"name":"scenE/memcpy_restore_is_bitwise_identical","ok":true,"detail":"0"},
+  {"name":"scenE/no_versioned_save_API_NOT_IMPLEMENTED","ok":true,"detail":"POD copy only; no serialization"},
+  {"name":"perf/frame_cost_measured","ok":true,"detail":"427.213"},
+  {"name":"perf/scaling_64_worlds","ok":true,"detail":"1.04936"},
+  {"name":"perf/circuit_share_small","ok":true,"detail":"15.1143 of 427.213"}
+ ],
+ "perf": {"frames_per_s_1world":2.34075e+06, "frames_per_s_64worlds":2.4563e+06, "ns_per_frame":427.213,
+  "frame_definition":"one call of comp::world_frame(World&, 1/60 s): 1 RL-circuit step (implicit trapezoid) + 1 analytic film advance + N adaptive thermo sub-steps + 1 analytic sink cooling + body re-sync; the 1.8e6 frames/s figure is N=1, single thread, -O2, no world-level parallelism"}
+}

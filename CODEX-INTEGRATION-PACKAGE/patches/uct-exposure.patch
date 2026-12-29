@@ -1,0 +1,23 @@
+--- a/SOURCE/uct.hpp
++++ b/SOURCE/uct.hpp
+@@ -857,10 +857,16 @@
+     }
+     std::sort(t.composition.begin(), t.composition.end(),
+               [](const SpeciesAmount& a, const SpeciesAmount& b) { return a.species < b.species; });
+-    // composition mass must track total mass: the exchange must carry its species
+-    double csum = 0.0;
+-    for (const auto& sp : t.composition) csum += sp.mass_kg;
+-    if (std::abs(csum - t.mass_kg) > tol * std::max(1.0, t.mass_kg)) { code = "exchange_composition_mismatch"; return false; }
++    // composition mass must track total mass WHEN composition is tracked.
++    // validate() treats an empty composition as "not tracked" (single species implied), so an
++    // exchange on such a body must not be rejected (defect UCT-X1: adapters AM/SMS/WMS/SPH
++    // produce states without composition).  If the exchange itself carries species, the
++    // composition becomes tracked and the mass must then match.
++    if (!t.composition.empty()) {
++        double csum = 0.0;
++        for (const auto& sp : t.composition) csum += sp.mass_kg;
++        if (std::abs(csum - t.mass_kg) > tol * std::max(1.0, t.mass_kg)) { code = "exchange_composition_mismatch"; return false; }
++    }
+     const std::string e = validate(t, tol);
+     if (!e.empty()) { code = "exchange_rejected:" + e; return false; }
+     s = std::move(t);

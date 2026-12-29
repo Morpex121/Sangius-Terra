@@ -1,0 +1,185 @@
+[
+ {
+  "name": "simple_chain",
+  "case": {
+   "roots": {
+    "a": 4
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 3
+     },
+     1
+    ],
+    [
+     "b",
+     {
+      "c": 1
+     },
+     2
+    ]
+   ]
+  },
+  "expect": true,
+  "expect_error": false
+ },
+ {
+  "name": "single_cut_full_pass",
+  "case": {
+   "roots": {
+    "a": 4
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 4
+     },
+     0
+    ]
+   ]
+  },
+  "expect": true,
+  "expect_error": false
+ },
+ {
+  "name": "mass_mismatch",
+  "case": {
+   "roots": {
+    "a": 4
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     },
+     2
+    ]
+   ]
+  },
+  "expect": false,
+  "expect_error": false
+ },
+ {
+  "name": "cycle_rejected",
+  "case": {
+   "roots": {
+    "a": 1
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     },
+     0
+    ],
+    [
+     "b",
+     {
+      "a": 1
+     },
+     0
+    ]
+   ]
+  },
+  "expect": false,
+  "expect_error": false
+ },
+ {
+  "name": "double_cut_rejected",
+  "case": {
+   "roots": {
+    "a": 2
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     },
+     1
+    ],
+    [
+     "a",
+     {
+      "c": 1
+     },
+     1
+    ]
+   ]
+  },
+  "expect": false,
+  "expect_error": false
+ },
+ {
+  "name": "duplicate_child_id",
+  "case": {
+   "roots": {
+    "a": 2
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     },
+     1
+    ],
+    [
+     "b",
+     {
+      "b": 1
+     },
+     0
+    ]
+   ]
+  },
+  "expect": false,
+  "expect_error": false
+ },
+ {
+  "name": "unused_root_is_fine",
+  "case": {
+   "roots": {
+    "a": 1,
+    "z": 5
+   },
+   "cuts": []
+  },
+  "expect": true,
+  "expect_error": false
+ },
+ {
+  "name": "bad_roots_list",
+  "case": {
+   "roots": [
+    1
+   ],
+   "cuts": []
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_cut_shape",
+  "case": {
+   "roots": {
+    "a": 1
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     }
+    ]
+   ]
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

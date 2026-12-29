@@ -1,0 +1,22 @@
+--- a/project/Source/Game/Runes/WaterSphCore.cpp
++++ b/project/Source/Game/Runes/WaterSphCore.cpp
+@@ -234,9 +234,17 @@
+         for(int32 J=0;J<Row.Count;++J) H+=Row.Weight[J]*BedDepth[Row.Cell[J]];
+         if(!(H>0.) || !FMath::IsFinite(H)) continue;
+         const double Factor=std::exp(-3.*NuDt/(H*H));
++        // CL-001 candidate: the vertical basin walls are solid no-slip surfaces, like the bed.
++        // A wall-contact grain gets the same depth-averaged laminar sink on the component
++        // tangential to the wall (2x at a bed/wall corner). Energy still lands in BedLossJ.
++        double Fx=Factor,Fy=Factor;
++        const bool WallX=P.Pos.X==Boundary.Min.X+P.RadiusCm || P.Pos.X==Boundary.Max.X-P.RadiusCm;
++        const bool WallY=P.Pos.Y==Boundary.Min.Y+P.RadiusCm || P.Pos.Y==Boundary.Max.Y-P.RadiusCm;
++        if(WallY) Fx*=Factor;
++        if(WallX) Fy*=Factor;
+         const FVector Before(P.Vel.X,P.Vel.Y,0.);
+-        P.Vel.X*=Factor;
+-        P.Vel.Y*=Factor;
++        P.Vel.X*=Fx;
++        P.Vel.Y*=Fy;
+         const FVector After(P.Vel.X,P.Vel.Y,0.);
+         const FVector Reaction=(Before-After)*(.01*P.MassKg);
+         BedImpulse+=Reaction;

@@ -1,0 +1,72 @@
+[
+ {
+  "name": "all_pass",
+  "case": {
+   "checks": [
+    "verified",
+    "pass"
+   ]
+  },
+  "got": [
+   "PASS",
+   "PASS"
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "hash_mismatch_fail",
+  "case": {
+   "checks": [
+    "hash_mismatch"
+   ]
+  },
+  "got": [
+   "FAIL"
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "unknown_blocked",
+  "case": {
+   "checks": [
+    "weird_check"
+   ]
+  },
+  "got": [
+   "BLOCKED"
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "empty",
+  "case": {
+   "checks": []
+  },
+  "got": [],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_not_list",
+  "case": {
+   "checks": "verified"
+  },
+  "error": "checks must be a list",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_empty_name",
+  "case": {
+   "checks": [
+    ""
+   ]
+  },
+  "error": "check name must be a non-empty string",
+  "expect_error": true,
+  "match": true
+ }
+]

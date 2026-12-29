@@ -1,0 +1,78 @@
+[
+ {
+  "name": "empty_leaves",
+  "case": {
+   "q_C": -3,
+   "leaves_C": {},
+   "fines_C": -3
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "exact_balance",
+  "case": {
+   "q_C": 5,
+   "leaves_C": {
+    "a": 2,
+    "b": 2
+   },
+   "fines_C": 1
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "residual_positive",
+  "case": {
+   "q_C": 5,
+   "leaves_C": {
+    "a": 2
+   },
+   "fines_C": 1
+  },
+  "got": 2.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "residual_negative",
+  "case": {
+   "q_C": -5,
+   "leaves_C": {
+    "a": -2
+   },
+   "fines_C": -1
+  },
+  "got": -2.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_missing_q",
+  "case": {
+   "leaves_C": {
+    "a": 1
+   },
+   "fines_C": 0
+  },
+  "error": "q_C: expected a finite number",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_leaves_list",
+  "case": {
+   "q_C": 1,
+   "leaves_C": [
+    1
+   ],
+   "fines_C": 0
+  },
+  "error": "leaves_C must be an object",
+  "expect_error": true,
+  "match": true
+ }
+]

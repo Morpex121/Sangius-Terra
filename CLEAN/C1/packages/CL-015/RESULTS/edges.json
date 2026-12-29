@@ -1,0 +1,57 @@
+[
+ {
+  "name": "no_protection",
+  "case": {
+   "sim": 64,
+   "sar": 32,
+   "protected": 0
+  },
+  "got": 32,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "protection_exceeds_cap",
+  "case": {
+   "sim": 4,
+   "sar": 4,
+   "protected": 10
+  },
+  "got": 0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "sim_limits",
+  "case": {
+   "sim": 8,
+   "sar": 32,
+   "protected": 2
+  },
+  "got": 6,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_negative",
+  "case": {
+   "sim": -1,
+   "sar": 2,
+   "protected": 0
+  },
+  "error": "sim, sar, protected must be >= 0",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_float",
+  "case": {
+   "sim": 1.5,
+   "sar": 2,
+   "protected": 0
+  },
+  "error": "sim: expected an integer",
+  "expect_error": true,
+  "match": true
+ }
+]

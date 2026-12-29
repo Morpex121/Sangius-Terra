@@ -1,0 +1,68 @@
+[
+ {
+  "name": "all_positive",
+  "case": {
+   "cp": {
+    "a": 1,
+    "b": 2,
+    "c": 0.5
+   }
+  },
+  "got": [],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "null_and_zero",
+  "case": {
+   "cp": {
+    "a": 1,
+    "b": null,
+    "c": 0
+   }
+  },
+  "got": [
+   "b",
+   "c"
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "zero_but_present_is_gap",
+  "case": {
+   "cp": {
+    "x": 0.0
+   }
+  },
+  "got": [
+   "x"
+  ],
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_cp_list",
+  "case": {
+   "cp": [
+    1,
+    2,
+    3
+   ]
+  },
+  "error": "cp must be an object",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_text_value",
+  "case": {
+   "cp": {
+    "a": "1"
+   }
+  },
+  "error": "cp: expected a finite number",
+  "expect_error": true,
+  "match": true
+ }
+]

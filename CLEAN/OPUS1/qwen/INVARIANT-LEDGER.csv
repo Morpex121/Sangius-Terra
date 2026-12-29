@@ -1,0 +1,11 @@
+experiment,invariant,expected,tolerance,observed,status
+E01,mass,2*half==parent,1e-6 kg,conserved,PASS
+E01,heat_capacity_extensive,C=sum halves,1e-3 J/K,conserved,PASS
+E02,moles,Sum==kg/M_H2O,1e-6 mol,conserved,PASS
+E03,energy,sum(Q_ends)==G*dV^2*dt,1e-4 rel,conserved,PASS
+E06,mass+energy,consumed==m0; Q==m*Exo,1e-6 kg / 1 J,conserved,PASS
+E07,energy+charge,ledger closes; sum(children charge)==parent,1e-6 J / 1e-6 C,conserved,PASS
+E07,charge (FractureGC path),sum(halves)==parent,float ULP,2x parent (HalfState.Charge=BodyCharge each half),FAIL_REAL
+E08,time accounting,steps+dropped+remainder==input,1e-6 s,preserved tail includes capped time (documented CENTRAL-FINAL),PARTIAL
+E09,energy round-trip,expected energy preserved,1e-9 J,conserved (ledger); UE archive path NOT_RUN,PASS
+E11,energy+charge transfer,sink+source==opening; charge sum preserved,1e-9 J / 1e-12 C,conserved,PASS

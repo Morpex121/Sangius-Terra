@@ -1,0 +1,19 @@
+package,subsystem,classification,evidence,notes
+UCT-CORE,transfer core,ACCEPT_FOR_INTEGRATION,PASS_STANDALONE;PASS_INDEPENDENT_REPRODUCTION,60/60 + 17/17 + 42/42 adversarial; apply FIX-1 first
+UCT-CORE,adapters AM/SMS/WMS/SPH,NEEDS_SMALL_FIX,PASS_STANDALONE,UCT-X1: exchange blocked without composition
+THERMO,heat/phase/piston,ACCEPT_FOR_INTEGRATION,PASS_STANDALONE;PASS_COMPOSITION,45/45; apply FIX-2 (zero mass)
+ELECTROMAGNETIC-CORE,L0 circuit,ACCEPT_FOR_INTEGRATION,PASS_STANDALONE;PASS_COMPOSITION,41/41; exact ledger
+ELECTROMAGNETIC-CORE,L1 fields/materials,ACCEPT_EXPERIMENTAL,PASS_STANDALONE,statics/dipoles/sphere only
+ELECTROMAGNETIC-CORE,L2 induction loop,NEEDS_SMALL_FIX,PASS_STANDALONE,EM-X1 stiff loop -> NaN; FIX-3
+ANALYTIC-ADVANCE,7 operators,ACCEPT_FOR_INTEGRATION,PASS_STANDALONE,30/30; error_bound = 0 (GAP-8)
+SCHEDULER,adaptive model,ACCEPT_EXPERIMENTAL,CODE_REVIEW;PASS_STANDALONE,synthetic model; no production speedup claimed
+SPH-VERIFICATION,boundary scheme,ACCEPT_EXPERIMENTAL,PASS_STANDALONE,one scheme (CL-001 port); slowmode defect closed
+COMPOSITION-RD-1,world composition,ACCEPT_EXPERIMENTAL,PASS_STANDALONE;PASS_COMPOSITION,35/35; scenarios A/C partial; B/D/E absent
+COMPOSITION-RD-2 (scene_ops),destruction/representation/save,ACCEPT_EXPERIMENTAL,PASS_STANDALONE,27/27 prototype; not in production
+FIXES/uct.hpp,UCT-X1 patch,ACCEPT_FOR_INTEGRATION,PASS_STANDALONE,8/8 + regression 60/60 + 17/17
+FIXES/thermo_cycle.hpp,THERMO-X1 patch,ACCEPT_FOR_INTEGRATION,PASS_STANDALONE,audit 27/27 + regression 45/45
+FIXES/em_core.hpp,EM-X1 patch,ACCEPT_FOR_INTEGRATION,PASS_STANDALONE,audit 27/27 + regression 41/41
+PROTOTYPES/time_audit.py,error budget (I-1),ACCEPT_EXPERIMENTAL,PASS_STANDALONE,13/13; synthetic world
+UE integration,all,BLOCKED_EXTERNAL,UE_NOT_RUN,no UE run in this sandbox
+GPU,none,BLOCKED_EXTERNAL,GPU_NOT_RUN,no GPU run
+PUBLICATION,git push,BLOCKED_EXTERNAL,CODE_REVIEW,no git credentials in sandbox; local commit + archive + instructions

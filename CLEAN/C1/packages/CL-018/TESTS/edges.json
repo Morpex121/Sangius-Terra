@@ -1,0 +1,74 @@
+[
+ {
+  "name": "no_full_interval",
+  "case": {
+   "I": 1,
+   "R": 1,
+   "carry_ms": 70,
+   "dt_ms": 29,
+   "step_ms": 100
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "two_full_intervals",
+  "case": {
+   "I": 2,
+   "R": 3,
+   "carry_ms": 100,
+   "dt_ms": 100,
+   "step_ms": 100
+  },
+  "expect": 2.4,
+  "expect_error": false
+ },
+ {
+  "name": "carry_plus_dt_crosses(self)",
+  "case": {
+   "I": 10,
+   "R": 1,
+   "carry_ms": 20,
+   "dt_ms": 10,
+   "step_ms": 30
+  },
+  "expect": 3,
+  "expect_error": false
+ },
+ {
+  "name": "zero_current",
+  "case": {
+   "I": 0,
+   "R": 3,
+   "carry_ms": 70,
+   "dt_ms": 50,
+   "step_ms": 100
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "bad_zero_step",
+  "case": {
+   "I": 1,
+   "R": 1,
+   "carry_ms": 0,
+   "dt_ms": 0,
+   "step_ms": 0
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_negative_carry",
+  "case": {
+   "I": 1,
+   "R": 1,
+   "carry_ms": -1,
+   "dt_ms": 0,
+   "step_ms": 100
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

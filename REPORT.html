@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>OPUS-ARCHITECTURE-CONVERGENCE-RD-1 · отчёт</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#0f1115;color:#e6e6e6}
+header{padding:24px 32px;background:linear-gradient(90deg,#1a2233,#0f1115);border-bottom:1px solid #2a3140}
+h1{margin:0 0 6px;font-size:22px} h2{margin:26px 0 10px;font-size:18px;color:#9fd0ff} h3{margin:18px 0 6px;font-size:15px;color:#c8d6ea}
+main{padding:20px 32px 60px;max-width:1200px}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:13px}
+th,td{border:1px solid #2a3140;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#1a2233;color:#9fd0ff} tr.ok td:first-child{color:#7fe1a4} tr.bad td:first-child{color:#ff8f8f}
+table.small{font-size:12px} .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab{padding:8px 14px;background:#1a2233;border:1px solid #2a3140;border-radius:6px;cursor:pointer;font-size:13px}
+.tab.active{background:#2b3a55;border-color:#4a6a9a}
+.panel{display:none} .panel.active{display:block}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:6px}
+.b-ok{background:#173a25;color:#7fe1a4;border:1px solid #2a6a45}
+.b-warn{background:#3a2e17;color:#ffd479;border:1px solid #6a552a}
+.b-bad{background:#3a1b1b;color:#ff8f8f;border:1px solid #6a2a2a}
+code{background:#1a2233;padding:1px 5px;border-radius:4px}
+</style></head><body>
+<header><h1>OPUS-ARCHITECTURE-CONVERGENCE-RD-1 · центральная конвергенция TerraLab</h1>
+<div>Кампания: CLOUD-LAB-CAMPAIGN-2 → интеграция в Unreal Engine. Пакет: OPUS-ARCHITECTURE-CONVERGENCE-RD-1.</div>
+<div style="margin-top:6px"><span class="badge b-ok">228 тестов воспроизведено</span>
+<span class="badge b-bad">3 новых дефекта</span><span class="badge b-ok">3 патча</span>
+<span class="badge b-warn">UE_NOT_RUN · GPU_NOT_RUN</span><span class="badge b-bad">push BLOCKED_EXTERNAL</span></div></header>
+<main>
+<div class="tabs" id="tabs">
+<div class="tab active" data-p="p1">Готовность</div><div class="tab" data-p="p2">Дефекты и патчи</div>
+<div class="tab" data-p="p3">Независимая проверка</div><div class="tab" data-p="p4">Композиция и сценарии</div>
+<div class="tab" data-p="p5">Идеи</div><div class="tab" data-p="p6">Порядок интеграции</div>
+<div class="tab" data-p="p7">Блокеры и воспроизведение</div></div>
+
+<div class="panel active" id="p1"><h2>Готовность пакетов</h2>
+<table><tr><th>пакет</th><th>тесты</th><th>доказательство</th><th>классификация</th><th>замечание</th></tr><tr><td>UCT-CORE</td><td>60/60 + 17/17</td><td>PASS_STANDALONE; PASS_INDEPENDENT_REPRODUCTION</td><td class='c'>ACCEPT_FOR_INTEGRATION</td><td>60 ядро + 17 адаптеров, 42/42 адверсарных; мутант inertia_psd_unchecked — эквивалентный</td></tr>
+<tr><td>THERMO</td><td>45/45</td><td>PASS_STANDALONE; PASS_COMPOSITION</td><td class='c'>ACCEPT_FOR_INTEGRATION после FIX-2</td><td>сходимость по dt 1e-10; второе начало; КПД &lt; Карно; нулевая масса → FIX-2</td></tr>
+<tr><td>ELECTROMAGNETIC-CORE</td><td>41/41</td><td>PASS_STANDALONE</td><td class='c'>ACCEPT_FOR_INTEGRATION после FIX-3</td><td>порядки 2/4/2; жёсткий контур → NaN → FIX-3</td></tr>
+<tr><td>ANALYTIC-ADVANCE</td><td>30/30</td><td>PASS_STANDALONE</td><td class='c'>ACCEPT_FOR_INTEGRATION</td><td>7 операторов; error_bound = 0 (GAP)</td></tr>
+<tr><td>SCHEDULER</td><td>модель</td><td>CODE_REVIEW; PASS_STANDALONE</td><td class='c'>ACCEPT_EXPERIMENTAL</td><td>синтетика; ускорение не заявлено</td></tr>
+<tr><td>SPH-VERIFICATION</td><td>перенос CL-001</td><td>PASS_STANDALONE</td><td class='c'>ACCEPT_EXPERIMENTAL</td><td>slowmode-дефект закрыт; 1 случай residual 6 не скрыт</td></tr>
+<tr><td>COMPOSITION-RD-1</td><td>35/35</td><td>PASS_STANDALONE; PASS_COMPOSITION</td><td class='c'>ACCEPT_EXPERIMENTAL</td><td>реальные ядра; сценарии B/D/E отсутствуют</td></tr>
+<tr><td>COMPOSITION-RD-2 (прототип)</td><td>27/27</td><td>PASS_STANDALONE</td><td class='c'>ACCEPT_EXPERIMENTAL</td><td>destroy / roundtrip / save-restore</td></tr>
+<tr><td>FIXES/uct.hpp</td><td>8/8 + 60/60 + 17/17</td><td>PASS_STANDALONE</td><td class='c'>ACCEPT_FOR_INTEGRATION</td><td>UCT-X1</td></tr>
+<tr><td>FIXES/thermo_cycle.hpp</td><td>27/27 + 45/45</td><td>PASS_STANDALONE</td><td class='c'>ACCEPT_FOR_INTEGRATION</td><td>THERMO-X1</td></tr>
+<tr><td>FIXES/em_core.hpp</td><td>27/27 + 41/41</td><td>PASS_STANDALONE</td><td class='c'>ACCEPT_FOR_INTEGRATION</td><td>EM-X1</td></tr></table>
+<h3>Сводка моих пробников</h3>
+<table><tr><th>пробник</th><th>pass</th><th>fail</th><th>итог</th></tr><tr><td>uct_audit</td><td>42</td><td>0</td><td>PASS</td></tr>
+<tr><td>thermo_em_audit</td><td>24</td><td>2</td><td>FAIL(дефект)</td></tr>
+<tr><td>composition_audit</td><td>18</td><td>0</td><td>PASS</td></tr>
+<tr><td>uct_fix_tests</td><td>8</td><td>0</td><td>PASS</td></tr>
+<tr><td>scene_ops</td><td>27</td><td>0</td><td>PASS</td></tr>
+<tr><td>time_audit</td><td>13</td><td>0</td><td>PASS</td></tr></table></div>
+
+<div class="panel" id="p2"><h2>Найденные дефекты</h2>
+<table><tr><th>id</th><th>тяжесть</th><th>симптом</th><th>исправление / проверка</th></tr><tr><td>UCT-X1</td><td>БЛОКИРУЮЩИЙ</td><td>apply_exchange отвергает тела без composition (все адаптеры AM/SMS/WMS/SPH)</td><td>FIXES/uct.hpp; 8/8; регрессия 60/60, 17/17</td></tr>
+<tr><td>THERMO-X1</td><td>средний</td><td>step() принимает нулевую массу</td><td>FIXES/thermo_cycle.hpp; 45/45</td></tr>
+<tr><td>EM-X1</td><td>средний</td><td>loop_step: жёсткий контур → NaN</td><td>FIXES/em_core.hpp; 41/41</td></tr>
+<tr><td>UCT-мутант</td><td>информационно</td><td>inertia_psd_unchecked выжил — эквивалентный (треугольное неравенство)</td><td>доказано экспериментом</td></tr>
+<tr><td>FIX-4</td><td>низкий</td><td>допуски с абсолютным полом 1.0 для малых тел</td><td>не блокирует; описано</td></tr>
+<tr><td>FIX-5</td><td>низкий</td><td>SPH-представление теряет заряд</td><td>описано</td></tr></table>
+<h3>Патчи (отдельные файлы, оригиналы не тронуты)</h3>
+<ul><li><code>FIXES/uct.hpp</code> — UCT-X1: проверка состава только если он отслеживается.</li>
+<li><code>FIXES/thermo_cycle.hpp</code> — THERMO-X1: <code>mt &gt; 0</code>.</li>
+<li><code>FIXES/em_core.hpp</code> — EM-X1: внутренний подшаг <code>dt ≤ 0.5·L/R</code>.</li></ul>
+<h3>Выживший мутант UCT</h3><p><code>inertia_psd_unchecked</code> эквивалентен: <code>diag(−1,1,1)</code>
+отвергается проверкой треугольного неравенства (<code>inertia_triangle_violated</code>), а ChildSpec —
+в <code>check_child_spec</code>. Тесты не ослаблены.</p></div>
+
+<div class="panel" id="p3"><h2>Независимая проверка (собственная арифметика)</h2>
+<p>Все проверки пересчитывают величины из сырых полей, а не через <code>uct::totals()</code>.</p>
+<h3>uct_audit — 42/42</h3><table class='small'><tr><th>проверка</th><th>ok</th><th>detail</th></tr><tr class='ok'><td>uct/non_psd_inertia_rejected</td><td>✓</td><td>inertia_not_psd</td></tr><tr class='ok'><td>uct/non_psd_rejection_reason</td><td>✓</td><td>inertia_not_psd</td></tr><tr class='ok'><td>uct/non_psd_child_spec_rejected</td><td>✓</td><td>child_spec_invalid</td></tr><tr class='ok'><td>uct/tiny_negative_inertia_not_psd_flag</td><td>✓</td><td>spin_angular_momentum_without_inertia</td></tr><tr class='ok'><td>uct/random_split_merge_500_all_ok</td><td>✓</td><td>0</td></tr><tr class='ok'><td>uct/random_mass</td><td>✓</td><td>6.56053e-16</td></tr><tr class='ok'><td>uct/random_momentum</td><td>✓</td><td>7.41204e-16</td></tr><tr class='ok'><td>uct/random_angular</td><td>✓</td><td>1.03291e-15</td></tr><tr class='ok'><td>uct/random_energy</td><td>✓</td><td>9.50098e-16</td></tr><tr class='ok'><td>uct/random_charge</td><td>✓</td><td>3.38813e-21</td></tr><tr class='ok'><td>uct/rigid_split_ok</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>uct/rigid_field_momentum</td><td>✓</td><td>0</td></tr><tr class='ok'><td>uct/rigid_field_defect_zero</td><td>✓</td><td>0/0</td></tr><tr class='ok'><td>uct/rod_spin_about_zero_axis_admissible</td><td>✓</td><td></td></tr><tr class='ok'><td>uct/rod_L_along_zero_axis_rejected</td><td>✓</td><td>spin_angular_momentum_without_inertia</td></tr><tr class='ok'><td>uct/rod_spin_about_axis_accepted</td><td>✓</td><td></td></tr><tr class='ok'><td>uct/rod_split_by_points</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>uct/rod_split_energy</td><td>✓</td><td>0</td></tr><tr class='ok'><td>uct/nan_weight_rejected</td><td>✓</td><td>child_spec_invalid</td></tr><tr class='ok'><td>uct/negative_weight_rejected</td><td>✓</td><td>child_spec_invalid</td></tr><tr class='ok'><td>uct/weights_sum_rejected</td><td>✓</td><td>weights_not_normalized</td></tr><tr class='ok'><td>uct/nan_com_rejected</td><td>✓</td><td>child_spec_invalid</td></tr><tr class='ok'><td>uct/too_many_children_rejected</td><td>✓</td><td>too_many_children</td></tr><tr class='ok'><td>uct/single_child_identity_ok</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>uct/single_child_identity_values</td><td>✓</td><td></td></tr><tr class='ok'><td>uct/negative_internal_rejected</td><td>✓</td><td>internal_energy_negative</td></tr><tr class='ok'><td>uct/zero_mass_rejected</td><td>✓</td><td>mass_nonpositive</td></tr><tr class='ok'><td>uct/nan_momentum_rejected</td><td>✓</td><td>nonfinite_vector</td></tr><tr class='ok'><td>uct/zero_temperature_rejected</td><td>✓</td><td>temperature_nonpositive</td></tr><tr class='ok'><td>uct/transfer_ok</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>uct/transfer_from_empty_rejected</td><td>✓</td><td>source_empty</td></tr><tr class='ok'><td>uct/transfer_to_self_rejected</td><td>✓</td><td>target_occupied</td></tr><tr class='ok'><td>uct/transfer_to_occupied_rejected</td><td>✓</td><td>target_occupied</td></tr><tr class='ok'><td>uct/exchange_ok</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>uct/exchange_angular_at_point</td><td>✓</td><td>0</td></tr><tr class='ok'><td>uct/DEFECT_X1_untracked_composition_blocks_exchange</td><td>✓</td><td>exchange_composition_mismatch</td></tr><tr class='ok'><td>uct/exchange_negative_energy_rejected</td><td>✓</td><td>exchange_rejected:internal_energy_negative</td></tr><tr class='ok'><td>uct/exchange_composition_mismatch_rejected</td><td>✓</td><td>exchange_composition_mismatch</td></tr><tr class='ok'><td>uct/200_cycles_mass_drift</td><td>✓</td><td>0</td></tr><tr class='ok'><td>uct/200_cycles_energy_drift</td><td>✓</td><td>0</td></tr><tr class='ok'><td>uct/tiny_body_absolute_floor_passes</td><td>✓</td><td></td></tr><tr class='ok'><td>uct/determinism</td><td>✓</td><td></td></tr></table><h3>thermo_em_audit — 24/26</h3><table class='small'><tr><th>проверка</th><th>ok</th><th>detail</th></tr><tr class='ok'><td>thermo/dt_converged_1e-9</td><td>✓</td><td>3.1348658e-10</td></tr><tr class='ok'><td>thermo/dt_spread_below_1e-8</td><td>✓</td><td>3.1348658e-10</td></tr><tr class='ok'><td>thermo/adiabatic_entropy_nearly_constant</td><td>✓</td><td>-7.7700795e-08</td></tr><tr class='ok'><td>thermo/second_law_cycle_entropy_production</td><td>✓</td><td>500.4199</td></tr><tr class='ok'><td>thermo/efficiency_below_carnot</td><td>✓</td><td>-2.2901268e-05 vs 0.34522938</td></tr><tr class='ok'><td>thermo/no_work_from_nothing</td><td>✓</td><td>-2.2901268e-05</td></tr><tr class='ok'><td>thermo/nan_dt_refused</td><td>✓</td><td>bad_dt</td></tr><tr class='ok'><td>thermo/nan_heat_refused</td><td>✓</td><td>negative_heat</td></tr><tr class='ok'><td>thermo/huge_heat_clamped</td><td>✓</td><td>643.65589</td></tr><tr class='ok'><td>thermo/inf_energy_refused_or_finite</td><td>✓</td><td>state_above_window</td></tr><tr class='bad'><td>thermo/DEFECT_X1_zero_mass_must_be_refused</td><td>✗</td><td></td></tr><tr class='ok'><td>thermo/negative_dt_refused</td><td>✓</td><td>bad_dt</td></tr><tr class='ok'><td>thermo/saturation_consistency</td><td>✓</td><td>2.7312889e-15</td></tr><tr class='ok'><td>em/boris_second_order</td><td>✓</td><td>3.9999822, 3.9999956</td></tr><tr class='ok'><td>em/rk4_fourth_order</td><td>✓</td><td>22.616216, 19.536636 (expect ~16)</td></tr><tr class='ok'><td>em/l0_trapezoid_second_order</td><td>✓</td><td>5.0001161</td></tr><tr class='ok'><td>em/l0_ledger_exact</td><td>✓</td><td>1.7347235e-18</td></tr><tr class='ok'><td>em/l0_energy_exact_R0</td><td>✓</td><td>1.3053794e-16</td></tr><tr class='bad'><td>em/DEFECT_X1_stiff_loop_must_stay_finite</td><td>✗</td><td>-nan</td></tr><tr class='ok'><td>em/dipole_field_no_nan</td><td>✓</td><td>0</td></tr><tr class='ok'><td>em/dipole_energy_zero_distance_finite</td><td>✓</td><td>0</td></tr><tr class='ok'><td>em/coulomb_zero_distance_finite</td><td>✓</td><td>0</td></tr><tr class='ok'><td>em/loop_force_equals_dipole_force</td><td>✓</td><td>1.982166e-10</td></tr><tr class='ok'><td>em/loop_energy_conserved_R0</td><td>✓</td><td>5.4123372e-15</td></tr><tr class='ok'><td>em/electric_field_work</td><td>✓</td><td>-5e-07</td></tr><tr class='ok'><td>em/angular_momentum_conserved</td><td>✓</td><td>-4.0433802e-15</td></tr></table><h3>composition_audit — 18/18</h3><table class='small'><tr><th>проверка</th><th>ok</th><th>detail</th></tr><tr class='ok'><td>comp/thermo_kernel_ledger</td><td>✓</td><td>-2.38651e-09</td></tr><tr class='ok'><td>comp/thermo_kernel_active</td><td>✓</td><td>33.4371</td></tr><tr class='ok'><td>comp/circuit_kernel_ledger</td><td>✓</td><td>1.16415e-10</td></tr><tr class='ok'><td>scenA/electric_heat_phase_pressure_work_cooling</td><td>✓</td><td>E=299998 maxT=321.813 maxX=0.0862519 Wext=-91.1925</td></tr><tr class='ok'><td>scenA/closure</td><td>✓</td><td>-9.95351e-09</td></tr><tr class='ok'><td>scenB/body_has_single_composition</td><td>✓</td><td>1</td></tr><tr class='ok'><td>scenB/uct_split_available</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>scenB/comp_destruction_api_absent_NOT_IMPLEMENTED</td><td>✓</td><td>no split/merge in composition.hpp</td></tr><tr class='ok'><td>scenC/substepping_present</td><td>✓</td><td>84</td></tr><tr class='ok'><td>scenC/no_budget_or_event_layer_NOT_IMPLEMENTED</td><td>✓</td><td>84</td></tr><tr class='ok'><td>scenD/adapter_available_outside_composition</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>scenD/roundtrip_body</td><td>✓</td><td></td></tr><tr class='ok'><td>scenD/comp_representation_switch_NOT_IMPLEMENTED</td><td>✓</td><td>no adapter call in composition.hpp</td></tr><tr class='ok'><td>scenE/memcpy_restore_is_bitwise_identical</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenE/no_versioned_save_API_NOT_IMPLEMENTED</td><td>✓</td><td>POD copy only; no serialization</td></tr><tr class='ok'><td>perf/frame_cost_measured</td><td>✓</td><td>427.213</td></tr><tr class='ok'><td>perf/scaling_64_worlds</td><td>✓</td><td>1.04936</td></tr><tr class='ok'><td>perf/circuit_share_small</td><td>✓</td><td>15.1143 of 427.213</td></tr></table><h3>uct_fix_tests — 8/8</h3><table class='small'><tr><th>проверка</th><th>ok</th><th>detail</th></tr><tr class='ok'><td>fix/am_body_exchange_ok</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>fix/sph_body_exchange_ok</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>fix/tracked_composition_still_checked</td><td>✓</td><td>exchange_composition_mismatch</td></tr><tr class='ok'><td>fix/species_carrying_exchange_checked</td><td>✓</td><td>exchange_composition_mismatch</td></tr><tr class='ok'><td>fix/species_carrying_exchange_ok</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>fix/partial_species_on_untracked_rejected</td><td>✓</td><td>exchange_composition_mismatch</td></tr><tr class='ok'><td>fix/rejected_exchange_atomic</td><td>✓</td><td>exchange_rejected:mass_nonpositive</td></tr><tr class='ok'><td>fix/legacy_exchange_scenario</td><td>✓</td><td>ok</td></tr></table><h3>scene_ops — 27/27</h3><table class='small'><tr><th>проверка</th><th>ok</th><th>detail</th></tr><tr class='ok'><td>scenB/destroy_conserves</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>scenB/mass</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenB/charge</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenB/momentum</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenB/angular</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenB/energy</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenB/fluid_internal_energy</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenB/fluid_mass</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenB/fragments_are_valid_thermo_states</td><td>✓</td><td></td></tr><tr class='ok'><td>scenB/fragment_evolves</td><td>✓</td><td>1</td></tr><tr class='ok'><td>scenB/merge_restores</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>scenB/merge_energy_conserved</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenB/rotating_destroy_conserves</td><td>✓</td><td>ok L_err=0</td></tr><tr class='ok'><td>scenB/rotating_angular</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenD/am_roundtrip_conserves</td><td>✓</td><td>ok</td></tr><tr class='ok'><td>scenD/am_sph_roundtrip_mass_P_E</td><td>✓</td><td>0/0/-3.63798e-12</td></tr><tr class='ok'><td>scenD/sph_representation_loses_charge</td><td>✓</td><td>-1e-06</td></tr><tr class='ok'><td>scenE/snapshot_bytes</td><td>✓</td><td>841</td></tr><tr class='ok'><td>scenE/restore_ok</td><td>✓</td><td></td></tr><tr class='ok'><td>scenE/restore_bitwise</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scenE/continuation_identical</td><td>✓</td><td></td></tr><tr class='ok'><td>scenE/corrupted_snapshot_rejected</td><td>✓</td><td></td></tr><tr class='ok'><td>scenE/wrong_version_rejected</td><td>✓</td><td></td></tr><tr class='ok'><td>scenE/truncated_rejected</td><td>✓</td><td></td></tr><tr class='ok'><td>scenE/snapshot_idempotent</td><td>✓</td><td></td></tr><tr class='ok'><td>scenE/snapshot_compact</td><td>✓</td><td>841</td></tr><tr class='ok'><td>perf/save_restore_per_s</td><td>✓</td><td>581335 / 890062</td></tr></table><h3>time_audit — 13/13</h3><table class='small'><tr><th>проверка</th><th>ok</th><th>detail</th></tr><tr class='ok'><td>scheduler/66_systems</td><td>✓</td><td>66</td></tr><tr class='ok'><td>scheduler/fixed_frame_less_accurate</td><td>✓</td><td>2.8911779473285972</td></tr><tr class='ok'><td>scheduler/fixed_frame_violates_events</td><td>✓</td><td>20</td></tr><tr class='ok'><td>scheduler/coordinated_respects_events</td><td>✓</td><td>0</td></tr><tr class='ok'><td>scheduler/coordinated_no_drift</td><td>✓</td><td>0.0</td></tr><tr class='ok'><td>scheduler/independent_drifts</td><td>✓</td><td>644.0285714285702</td></tr><tr class='ok'><td>scheduler/error_model_is_analytic</td><td>✓</td><td>frame_error()</td></tr><tr class='ok'><td>sph/slowmode_residuals_mostly_zero</td><td>✓</td><td>[&#x27;deep|slowmode2&#x27;]</td></tr><tr class='ok'><td>analytic/contract_documented</td><td>✓</td><td>see CLEAN/C2/ANALYTIC-ADVANCE/SPEC.md</td></tr><tr class='ok'><td>budget/total_cost</td><td>✓</td><td>193510.4</td></tr><tr class='ok'><td>budget/total_error_rate</td><td>✓</td><td>0.0068000000000000005</td></tr><tr class='ok'><td>budget/analytic_representation_saves_cost_on_eligible</td><td>✓</td><td>10.4 vs 48128.0</td></tr><tr class='ok'><td>budget/analytic_representation_reduces_total_cost</td><td>✓</td><td>193510.4 vs 241628.0</td></tr></table></div>
+
+<div class="panel" id="p4"><h2>Композиция: сценарии</h2>
+<table><tr><th>сценарий</th><th>что есть</th><th>статус</th></tr>
+<tr><td>A электротермомеханический цикл</td><td>источник → джоул. тепло → нагрев → фаза → давление → работа → сток → охлаждение</td><td>PASS_COMPOSITION (частично)</td></tr>
+<tr><td>B разрушение</td><td>нет split/merge в мире</td><td>NOT_IMPLEMENTED · прототип 27/27</td></tr>
+<tr><td>C адаптивность</td><td>CFL-подшаг + halving; нет бюджета/событий</td><td>PARTIAL</td></tr>
+<tr><td>D смена представления</td><td>адаптеры вне мира</td><td>NOT_IMPLEMENTED · прототип 27/27</td></tr>
+<tr><td>E save/restore</td><td>только memcpy</td><td>PARTIAL · прототип 27/27</td></tr></table>
+<h3>Производительность (определение кадра)</h3><table><tr><td>frames_per_s_1world</td><td>2340750.0</td></tr><tr><td>frames_per_s_64worlds</td><td>2456300.0</td></tr><tr><td>ns_per_frame</td><td>427.213</td></tr></table>
+<p>Кадр = один <code>comp::world_frame(World&amp;, 1/60 с)</code>: 1 шаг RL-контура + 1 аналитический шаг плёнки +
+N адаптивных подшагов термо + 1 аналитическое охлаждение стока + пересборка тела. Один поток, -O2.
+На FPS UE не экстраполируется.</p></div>
+
+<div class="panel" id="p5"><h2>Оригинальные идеи</h2>
+<table><tr><th>идея</th><th>класс</th><th>доказательство</th></tr><tr><td>I-1 eps_dot/tau + бюджет</td><td>ACCEPT_FOR_INTEGRATION</td><td>time_audit.py 13/13; 4600× на eligible-подмножестве</td></tr>
+<tr><td>I-2 error ledger</td><td>ACCEPT_EXPERIMENTAL</td><td>невязка ≠ качество</td></tr>
+<tr><td>I-3 граф взаимодействий</td><td>ACCEPT_EXPERIMENTAL</td><td>UCT Exchange+Ledger = половина графа</td></tr>
+<tr><td>I-4 мультиполь для дальних полей</td><td>ACCEPT_EXPERIMENTAL</td><td>дальнее поле кольца = диполь (1e-4)</td></tr>
+<tr><td>I-5 событийная симуляция</td><td>ACCEPT_EXPERIMENTAL</td><td>AA wake/interrupt</td></tr>
+<tr><td>I-6 редукция размерности</td><td>ACCEPT_EXPERIMENTAL</td><td>merge/split консервативны</td></tr>
+<tr><td>I-7 snapshot+replay</td><td>ACCEPT_FOR_INTEGRATION</td><td>scene_ops 27/27</td></tr>
+<tr><td>I-8 квазистатика L0–L2</td><td>ACCEPT_FOR_INTEGRATION</td><td>41/41 + 27/27</td></tr>
+<tr><td>I-9 ошибка как валюта</td><td>ACCEPT_EXPERIMENTAL</td><td>coordinated+budget 6.71M→3.36M</td></tr></table>
+<p>Главная: <code>eps_dot = tol/dt_frame</code>, <code>tau = 1/lam</code>; шаг
+<code>dt = min(dt_frame, c·eps_dot·tau, cfl/lam)</code>; бюджет <code>Σ eps_dot·cost</code>.
+Прототип <code>PROTOTYPES/time_audit.py</code>: 13/13; аналитика снижает стоимость eligible-подмножества
+48 128 → 10.4, общая стоимость мира 241 628 → 193 510 (1.25×).</p></div>
+
+<div class="panel" id="p6"><h2>Порядок интеграции (Codex)</h2>
+<table><tr><th>волна</th><th>содержание</th></tr><tr><td>Wave 0</td><td>фундамент, сверка SHA, контрольная сборка</td></tr>
+<tr><td>Wave 1</td><td>FIX-1/2/3 + адаптеры UCT + единицы</td></tr>
+<tr><td>Wave 2</td><td>THERMO, EM L0, разрушение, наблюдатели</td></tr>
+<tr><td>Wave 3</td><td>AA, eps_dot/tau, события, error_accum, COMPOSITION-RD-2</td></tr>
+<tr><td>Wave 4</td><td>мир, материалы, руны, региональная симуляция</td></tr>
+<tr><td>Wave 5</td><td>сквозной сценарий, save/load, UE automation, профилирование, альфа</td></tr></table>
+<p>Правило: ширина, а не глубина; незрелое — наблюдателем; ни одна подсистема не блокирует волну.
+Подробно: <code>INTEGRATION-ORDER.md</code>, <code>CODEX-MASTER-TASK.md</code>.</p></div>
+
+<div class="panel" id="p7"><h2>Блокеры</h2>
+<table><tr><th>что</th><th>статус</th><th>причина</th></tr><tr><td>Публикация ветки</td><td>BLOCKED_EXTERNAL</td><td>нет git-учётных данных: git push → could not read Username; подготовлены локальный коммит, архив, инструкция</td></tr>
+<tr><td>UE</td><td>UE_NOT_RUN</td><td>UE нет в песочнице</td></tr>
+<tr><td>GPU</td><td>GPU_NOT_RUN</td><td>GPU нет в песочнице</td></tr></table>
+<h2>Воспроизведение</h2><p>Команды — в <code>SESSION-HANDOFF.md</code>. Все результаты — в <code>RESULTS/*.json</code>.
+Контрольные суммы — <code>SHA256SUMS</code>, манифест — <code>MANIFEST.json</code>.</p>
+<h2>Как Codex получает пакет</h2><p><code>CODEX-START-HERE.md</code>: URL, ветка, SHA, команда клонирования,
+порядок чтения и подключения, приоритетные исправления, откат.</p></div>
+</main>
+<script>
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); document.getElementById(t.dataset.p).classList.add('active');
+});
+</script></body></html>

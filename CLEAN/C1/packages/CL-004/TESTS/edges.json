@@ -1,0 +1,71 @@
+[
+ {
+  "name": "closed_no_constraint",
+  "case": {
+   "open": false,
+   "pa": -200,
+   "dV_m3": 0.001
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "open_positive_inactive",
+  "case": {
+   "open": true,
+   "pa": 300,
+   "dV_m3": 0.001
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "open_large_negative",
+  "case": {
+   "open": true,
+   "pa": -100000,
+   "dV_m3": 0.002
+  },
+  "expect": -200,
+  "expect_error": false
+ },
+ {
+  "name": "open_zero",
+  "case": {
+   "open": true,
+   "pa": 0,
+   "dV_m3": 0.5
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "open_compress",
+  "case": {
+   "open": true,
+   "pa": -50,
+   "dV_m3": -0.01
+  },
+  "expect": 0.5,
+  "expect_error": false
+ },
+ {
+  "name": "bad_open_string",
+  "case": {
+   "open": "yes",
+   "pa": -200,
+   "dV_m3": 0.001
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_missing_dv",
+  "case": {
+   "open": true,
+   "pa": -200
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

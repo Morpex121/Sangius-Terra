@@ -1,0 +1,110 @@
+[
+ {
+  "name": "latest_known_ok",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     3,
+     true
+    ],
+    [
+     9,
+     4,
+     false
+    ]
+   ]
+  },
+  "expect": 8,
+  "expect_error": false
+ },
+ {
+  "name": "latest_within_schema",
+  "case": {
+   "max_schema": 5,
+   "slots": [
+    [
+     8,
+     3,
+     true
+    ],
+    [
+     9,
+     5,
+     true
+    ]
+   ]
+  },
+  "expect": 9,
+  "expect_error": false
+ },
+ {
+  "name": "future_only_blocked",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     4,
+     true
+    ]
+   ]
+  },
+  "expect": "BLOCKED",
+  "expect_error": false
+ },
+ {
+  "name": "empty_slots_blocked",
+  "case": {
+   "max_schema": 3,
+   "slots": []
+  },
+  "expect": "BLOCKED",
+  "expect_error": false
+ },
+ {
+  "name": "all_invalid_blocked",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     3,
+     false
+    ]
+   ]
+  },
+  "expect": "BLOCKED",
+  "expect_error": false
+ },
+ {
+  "name": "bad_valid_string",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     3,
+     "yes"
+    ]
+   ]
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_slot_shape",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     3
+    ]
+   ]
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

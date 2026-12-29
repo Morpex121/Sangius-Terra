@@ -1,0 +1,117 @@
+[
+ {
+  "name": "latest_known_ok",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     3,
+     true
+    ],
+    [
+     9,
+     4,
+     false
+    ]
+   ]
+  },
+  "got": 8,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "latest_within_schema",
+  "case": {
+   "max_schema": 5,
+   "slots": [
+    [
+     8,
+     3,
+     true
+    ],
+    [
+     9,
+     5,
+     true
+    ]
+   ]
+  },
+  "got": 9,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "future_only_blocked",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     4,
+     true
+    ]
+   ]
+  },
+  "got": "BLOCKED",
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "empty_slots_blocked",
+  "case": {
+   "max_schema": 3,
+   "slots": []
+  },
+  "got": "BLOCKED",
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "all_invalid_blocked",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     3,
+     false
+    ]
+   ]
+  },
+  "got": "BLOCKED",
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_valid_string",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     3,
+     "yes"
+    ]
+   ]
+  },
+  "error": "valid must be a boolean",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_slot_shape",
+  "case": {
+   "max_schema": 3,
+   "slots": [
+    [
+     8,
+     3
+    ]
+   ]
+  },
+  "error": "slot must be [revision, version, valid]",
+  "expect_error": true,
+  "match": true
+ }
+]

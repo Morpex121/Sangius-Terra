@@ -1,0 +1,57 @@
+[
+ {
+  "name": "zero_load",
+  "case": {
+   "N": 0,
+   "L_m": 2,
+   "W_m3": 1e-05,
+   "allow_Pa": 10000000.0
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "negative_load_same_magnitude",
+  "case": {
+   "N": -100,
+   "L_m": 2,
+   "W_m3": 1e-05,
+   "allow_Pa": 10000000.0
+  },
+  "expect": 0.5,
+  "expect_error": false
+ },
+ {
+  "name": "stiffer_section",
+  "case": {
+   "N": 100,
+   "L_m": 2,
+   "W_m3": 0.0001,
+   "allow_Pa": 10000000.0
+  },
+  "expect": 0.05,
+  "expect_error": false
+ },
+ {
+  "name": "bad_zero_w",
+  "case": {
+   "N": 100,
+   "L_m": 2,
+   "W_m3": 0,
+   "allow_Pa": 10000000.0
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_zero_allow",
+  "case": {
+   "N": 100,
+   "L_m": 2,
+   "W_m3": 1e-05,
+   "allow_Pa": 0
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

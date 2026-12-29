@@ -1,0 +1,279 @@
+{
+ "campaign": "OPUS-INDEPENDENT-RD-1",
+ "checks_total": 23,
+ "checks_ok": 23,
+ "checks": [
+  {
+   "name": "conservation/exact_operator",
+   "ok": true,
+   "detail": "{\"mass\": 0.0, \"momentum\": 6.206335383118183e-17, \"charge\": 0.0, \"angular\": 1.0578621253216671e-16, \"energy\": 0.0}"
+  },
+  {
+   "name": "conservation/naive_loses_angular",
+   "ok": true,
+   "detail": "angular rel err 8.589e-03"
+  },
+  {
+   "name": "conservation/double_charge_detected",
+   "ok": true,
+   "detail": "charge rel err 0.500"
+  },
+  {
+   "name": "conservation/random_partitions",
+   "ok": true,
+   "detail": "worst 4.393e-16"
+  },
+  {
+   "name": "thermo/closed_cycle",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "thermo/ledger_closes",
+   "ok": true,
+   "detail": "rel 5.728e-09"
+  },
+  {
+   "name": "thermo/efficiency_below_carnot",
+   "ok": true,
+   "detail": "eta=0.0092 carnot=0.0184"
+  },
+  {
+   "name": "em/coulomb_antisymmetric",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "em/magnetic_not_antisymmetric",
+   "ok": true,
+   "detail": "imbalance 100000.0 vs force 100000.0"
+  },
+  {
+   "name": "em/field_momentum_same_order",
+   "ok": true,
+   "detail": "darwin 3.006e-04 kinetic 2.004e-04"
+  },
+  {
+   "name": "em/joule_ledger",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "em/magnetic_does_no_work",
+   "ok": true,
+   "detail": "max v.f = 3.331e-16"
+  },
+  {
+   "name": "adaptivity/loose_budget_ok",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "adaptivity/infeasible_reported",
+   "ok": true,
+   "detail": "budget below minimum cost must be reported, not hidden"
+  },
+  {
+   "name": "adaptivity/deterministic",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "adaptivity/fast_region_refined",
+   "ok": true,
+   "detail": "level 4"
+  },
+  {
+   "name": "sph/reproduce_cl001_baseline",
+   "ok": true,
+   "detail": "40/472"
+  },
+  {
+   "name": "sph/reproduce_haiku_fix",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sph/opus_wall_dx",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sph/baseline_settles_by_700",
+   "ok": true,
+   "detail": "{600: 40, 700: 0, 900: 0}"
+  },
+  {
+   "name": "sph/deep_basin_fix_regression",
+   "ok": true,
+   "detail": "baseline 4 -> fix 44"
+  },
+  {
+   "name": "sph/deep_basin_wall_dx",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "sph/slowmode_all_basins",
+   "ok": true,
+   "detail": "{\"std\": [0, 512], \"deep\": [0, 512]}"
+  }
+ ],
+ "results": {
+  "conservation": {
+   "correct": {
+    "mass": 0.0,
+    "momentum": 6.206335383118183e-17,
+    "charge": 0.0,
+    "angular": 1.0578621253216671e-16,
+    "energy": 0.0
+   },
+   "naive_weight_split": {
+    "mass": 0.0,
+    "momentum": 0.0,
+    "charge": 0.0,
+    "angular": 0.00858876111064786,
+    "energy": 0.0
+   },
+   "fracturegc_double_charge": {
+    "mass": 0.0,
+    "momentum": 0.0,
+    "charge": 0.5,
+    "angular": 0.00858876111064786,
+    "energy": 0.0
+   }
+  },
+  "conservation_random_worst_rel_err": 4.392662816062263e-16,
+  "thermo": {
+   "ledger": {
+    "dU": -1.5570549294352531e-09,
+    "net_energy_in": 4.1704879549797624e-09,
+    "residual": -5.7275428844150156e-09,
+    "rel_residual": 5.7275428844150156e-09
+   },
+   "Q_in": 20000.0,
+   "Q_out": 19815.731273076486,
+   "W_out": 2602.3620361748403,
+   "W_in": 2418.093309255497,
+   "efficiency": 0.00921343634596717,
+   "closed": true,
+   "carnot_bound": 0.0183836785760102,
+   "T_hot": 382.97082071863247,
+   "T_cold": 375.9304082465503
+  },
+  "em": {
+   "coulomb": {
+    "imbalance": 0.0,
+    "rel": 0.0
+   },
+   "magnetic": {
+    "coulomb_imbalance": 0.0,
+    "magnetic_pair_imbalance": 99999.99999999999,
+    "magnetic_force_scale": 99999.99999999999,
+    "ratio_imbalance_over_magnetic": 1.0
+   },
+   "darwin": {
+    "darwin_total_drift": 0.0003005974340428237,
+    "kinetic_only_drift": 0.00020039860081635632,
+    "ratio": 1.4999976687376615
+   },
+   "joule": {
+    "Q_J": 199.9999999999972,
+    "expected_J": 200.0,
+    "rel": 0.0
+   },
+   "magnetic_max_work": 3.3306690738754696e-16
+  },
+  "adaptivity": {
+   "dt_window": 0.016666666666666666,
+   "loose_budget": {
+    "total_cost": 5.0,
+    "budget": 100.0,
+    "within_budget": true,
+    "levels": {
+     "film_shallow": 0,
+     "film_deep": 0,
+     "rock_thermal": 0,
+     "hot_wall": 0,
+     "fast_spray": 0
+    },
+    "activity": {
+     "film_shallow": 0.004591836734693877,
+     "film_deep": 0.0005625,
+     "rock_thermal": 2.333333333333333e-07,
+     "hot_wall": 2.3333333333333336e-05,
+     "fast_spray": 0.3333333333333333
+    }
+   },
+   "tight_budget": {
+    "total_cost": 5.0,
+    "budget": 3.0,
+    "within_budget": false,
+    "levels": {
+     "film_shallow": 0,
+     "film_deep": 0,
+     "rock_thermal": 0,
+     "hot_wall": 0,
+     "fast_spray": 0
+    },
+    "activity": {
+     "film_shallow": 0.004591836734693877,
+     "film_deep": 0.0005625,
+     "rock_thermal": 2.333333333333333e-07,
+     "hot_wall": 2.3333333333333336e-05,
+     "fast_spray": 0.3333333333333333
+    }
+   },
+   "fast_needs_refinement": {
+    "total_cost": 2.0,
+    "budget": 1000.0,
+    "within_budget": true,
+    "levels": {
+     "fast_spray": 0,
+     "rock_thermal": 0
+    },
+    "activity": {
+     "fast_spray": 0.3333333333333333,
+     "rock_thermal": 2.333333333333333e-07
+    }
+   },
+   "fast_refined_level": 4
+  },
+  "sph": {
+   "cl001_reproduce": {
+    "baseline": [
+     40,
+     472
+    ],
+    "haiku_fix": [
+     0,
+     512
+    ],
+    "opus_wall_dx": [
+     0,
+     512
+    ]
+   },
+   "horizon_baseline_std": {
+    "600": 40,
+    "700": 0,
+    "900": 0
+   },
+   "deep_basin": {
+    "baseline": 4,
+    "haiku_fix": 44,
+    "opus_wall_dx": 0
+   },
+   "slowmode": {
+    "std": [
+     0,
+     512
+    ],
+    "deep": [
+     0,
+     512
+    ]
+   }
+  }
+ }
+}

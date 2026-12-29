@@ -1,0 +1,84 @@
+[
+ {
+  "name": "kdt_zero_no_change",
+  "case": {
+   "mol": [
+    3,
+    1
+   ],
+   "kdt": 0
+  },
+  "expect": [
+   3,
+   1
+  ],
+  "expect_error": false
+ },
+ {
+  "name": "kdt_half_equilibrates",
+  "case": {
+   "mol": [
+    3,
+    1
+   ],
+   "kdt": 0.5
+  },
+  "expect": [
+   2,
+   2
+  ],
+  "expect_error": false
+ },
+ {
+  "name": "negative_mol",
+  "case": {
+   "mol": [
+    -3,
+    -1
+   ],
+   "kdt": 0.25
+  },
+  "expect": [
+   -2.5,
+   -1.5
+  ],
+  "expect_error": false
+ },
+ {
+  "name": "bad_kdt_above_half",
+  "case": {
+   "mol": [
+    3,
+    1
+   ],
+   "kdt": 0.6
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_kdt_negative",
+  "case": {
+   "mol": [
+    3,
+    1
+   ],
+   "kdt": -0.1
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_mol_len",
+  "case": {
+   "mol": [
+    3,
+    1,
+    2
+   ],
+   "kdt": 0.25
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

@@ -1,0 +1,78 @@
+[
+ {
+  "name": "closed_no_constraint",
+  "case": {
+   "open": false,
+   "pa": -200,
+   "dV_m3": 0.001
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "open_positive_inactive",
+  "case": {
+   "open": true,
+   "pa": 300,
+   "dV_m3": 0.001
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "open_large_negative",
+  "case": {
+   "open": true,
+   "pa": -100000,
+   "dV_m3": 0.002
+  },
+  "got": -200.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "open_zero",
+  "case": {
+   "open": true,
+   "pa": 0,
+   "dV_m3": 0.5
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "open_compress",
+  "case": {
+   "open": true,
+   "pa": -50,
+   "dV_m3": -0.01
+  },
+  "got": 0.5,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_open_string",
+  "case": {
+   "open": "yes",
+   "pa": -200,
+   "dV_m3": 0.001
+  },
+  "error": "open must be a boolean",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_missing_dv",
+  "case": {
+   "open": true,
+   "pa": -200
+  },
+  "error": "dV_m3: expected a finite number",
+  "expect_error": true,
+  "match": true
+ }
+]

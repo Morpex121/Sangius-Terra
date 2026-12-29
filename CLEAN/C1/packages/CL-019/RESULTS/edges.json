@@ -1,0 +1,74 @@
+[
+ {
+  "name": "half_sphere",
+  "case": {
+   "R": 1,
+   "h": 1,
+   "rho": 1000,
+   "g": 9.81
+  },
+  "got": 20546.01595447725,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "h_zero",
+  "case": {
+   "R": 1,
+   "h": 0,
+   "rho": 1000,
+   "g": 9.81
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "h_clamped_to_diameter",
+  "case": {
+   "R": 1,
+   "h": 3,
+   "rho": 1000,
+   "g": 9.81
+  },
+  "got": 41092.0319089545,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "h_negative_zero",
+  "case": {
+   "R": 1,
+   "h": -1,
+   "rho": 1000,
+   "g": 9.81
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_zero_radius",
+  "case": {
+   "R": 0,
+   "h": 1,
+   "rho": 1000,
+   "g": 9.81
+  },
+  "error": "R must be > 0",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_negative_g",
+  "case": {
+   "R": 1,
+   "h": 1,
+   "rho": 1000,
+   "g": -9.81
+  },
+  "error": "rho and g must be >= 0",
+  "expect_error": true,
+  "match": true
+ }
+]

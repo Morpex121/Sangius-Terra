@@ -1,0 +1,194 @@
+[
+ {
+  "name": "simple_chain",
+  "case": {
+   "roots": {
+    "a": 4
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 3
+     },
+     1
+    ],
+    [
+     "b",
+     {
+      "c": 1
+     },
+     2
+    ]
+   ]
+  },
+  "got": true,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "single_cut_full_pass",
+  "case": {
+   "roots": {
+    "a": 4
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 4
+     },
+     0
+    ]
+   ]
+  },
+  "got": true,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "mass_mismatch",
+  "case": {
+   "roots": {
+    "a": 4
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     },
+     2
+    ]
+   ]
+  },
+  "got": false,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "cycle_rejected",
+  "case": {
+   "roots": {
+    "a": 1
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     },
+     0
+    ],
+    [
+     "b",
+     {
+      "a": 1
+     },
+     0
+    ]
+   ]
+  },
+  "got": false,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "double_cut_rejected",
+  "case": {
+   "roots": {
+    "a": 2
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     },
+     1
+    ],
+    [
+     "a",
+     {
+      "c": 1
+     },
+     1
+    ]
+   ]
+  },
+  "got": false,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "duplicate_child_id",
+  "case": {
+   "roots": {
+    "a": 2
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     },
+     1
+    ],
+    [
+     "b",
+     {
+      "b": 1
+     },
+     0
+    ]
+   ]
+  },
+  "got": false,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "unused_root_is_fine",
+  "case": {
+   "roots": {
+    "a": 1,
+    "z": 5
+   },
+   "cuts": []
+  },
+  "got": true,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_roots_list",
+  "case": {
+   "roots": [
+    1
+   ],
+   "cuts": []
+  },
+  "error": "roots must be a non-empty object",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_cut_shape",
+  "case": {
+   "roots": {
+    "a": 1
+   },
+   "cuts": [
+    [
+     "a",
+     {
+      "b": 1
+     }
+    ]
+   ]
+  },
+  "error": "cut must be [parent, {child: kg}, dust_kg]",
+  "expect_error": true,
+  "match": true
+ }
+]

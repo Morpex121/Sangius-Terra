@@ -1,0 +1,67 @@
+[
+ {
+  "name": "exact_zero_left",
+  "case": {
+   "paid_J": 2,
+   "Gc": 100,
+   "A_m2": 0.02,
+   "loss_J": 0
+  },
+  "expect": 0,
+  "expect_error": false
+ },
+ {
+  "name": "deficit_rejected",
+  "case": {
+   "paid_J": 1,
+   "Gc": 100,
+   "A_m2": 0.02,
+   "loss_J": 0
+  },
+  "expect": "REJECT",
+  "expect_error": false
+ },
+ {
+  "name": "no_loss_no_area",
+  "case": {
+   "paid_J": 8,
+   "Gc": 100,
+   "A_m2": 0,
+   "loss_J": 0
+  },
+  "expect": 8,
+  "expect_error": false
+ },
+ {
+  "name": "loss_reduces",
+  "case": {
+   "paid_J": 8,
+   "Gc": 100,
+   "A_m2": 0.02,
+   "loss_J": 1
+  },
+  "expect": 5,
+  "expect_error": false
+ },
+ {
+  "name": "bad_negative_paid",
+  "case": {
+   "paid_J": -1,
+   "Gc": 100,
+   "A_m2": 0.02,
+   "loss_J": 0
+  },
+  "expect": null,
+  "expect_error": true
+ },
+ {
+  "name": "bad_missing_gc",
+  "case": {
+   "paid_J": 8,
+   "A_m2": 0.02,
+   "loss_J": 0
+  },
+  "expect": null,
+  "expect_error": true
+ }
+]

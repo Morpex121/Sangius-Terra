@@ -1,0 +1,80 @@
+[
+ {
+  "name": "no_full_interval",
+  "case": {
+   "I": 1,
+   "R": 1,
+   "carry_ms": 70,
+   "dt_ms": 29,
+   "step_ms": 100
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "two_full_intervals",
+  "case": {
+   "I": 2,
+   "R": 3,
+   "carry_ms": 100,
+   "dt_ms": 100,
+   "step_ms": 100
+  },
+  "got": 2.4000000000000004,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "carry_plus_dt_crosses(self)",
+  "case": {
+   "I": 10,
+   "R": 1,
+   "carry_ms": 20,
+   "dt_ms": 10,
+   "step_ms": 30
+  },
+  "got": 3.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "zero_current",
+  "case": {
+   "I": 0,
+   "R": 3,
+   "carry_ms": 70,
+   "dt_ms": 50,
+   "step_ms": 100
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_zero_step",
+  "case": {
+   "I": 1,
+   "R": 1,
+   "carry_ms": 0,
+   "dt_ms": 0,
+   "step_ms": 0
+  },
+  "error": "carry_ms, dt_ms >= 0 and step_ms > 0 required",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_negative_carry",
+  "case": {
+   "I": 1,
+   "R": 1,
+   "carry_ms": -1,
+   "dt_ms": 0,
+   "step_ms": 100
+  },
+  "error": "carry_ms, dt_ms >= 0 and step_ms > 0 required",
+  "expect_error": true,
+  "match": true
+ }
+]

@@ -1,0 +1,139 @@
+[
+ {
+  "name": "empty_ops",
+  "case": {
+   "kg": 5,
+   "op_kg": []
+  },
+  "got": 5.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "overdraw_clamped",
+  "case": {
+   "kg": 5,
+   "op_kg": [
+    [
+     1,
+     10
+    ]
+   ]
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "duplicate_op_applied_once",
+  "case": {
+   "kg": 5,
+   "op_kg": [
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  "got": 1.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "zero_mass",
+  "case": {
+   "kg": 0,
+   "op_kg": [
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "string_op_ids",
+  "case": {
+   "kg": 5,
+   "op_kg": [
+    [
+     "a",
+     2
+    ],
+    [
+     "a",
+     2
+    ],
+    [
+     "b",
+     3
+    ]
+   ]
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_negative_kg",
+  "case": {
+   "kg": -1,
+   "op_kg": []
+  },
+  "error": "kg must be >= 0",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_string_kg",
+  "case": {
+   "kg": "5",
+   "op_kg": []
+  },
+  "error": "kg: expected a finite number",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_negative_amount",
+  "case": {
+   "kg": 1,
+   "op_kg": [
+    [
+     1,
+     -2
+    ]
+   ]
+  },
+  "error": "amount must be >= 0",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_op_shape",
+  "case": {
+   "kg": 1,
+   "op_kg": [
+    [
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  "error": "op_kg entry must be [op_id, amount]",
+  "expect_error": true,
+  "match": true
+ }
+]

@@ -1,0 +1,36 @@
+--- a/SOURCE/em_core.hpp
++++ b/SOURCE/em_core.hpp
+@@ -348,14 +348,25 @@
+         const double F = I * loop_dflux_dx(l, x) + Fext_of_t(t);
+         dx = v; dv = F / l.mp; dI = (emf - l.R * I) / l.L;
+     };
+-    double k1x, k1v, k1I, k2x, k2v, k2I, k3x, k3v, k3I, k4x, k4v, k4I;
+-    deriv(t0, l.x, l.v, l.I, k1x, k1v, k1I);
+-    deriv(t0 + dt / 2, l.x + dt / 2 * k1x, l.v + dt / 2 * k1v, l.I + dt / 2 * k1I, k2x, k2v, k2I);
+-    deriv(t0 + dt / 2, l.x + dt / 2 * k2x, l.v + dt / 2 * k2v, l.I + dt / 2 * k2I, k3x, k3v, k3I);
+-    deriv(t0 + dt, l.x + dt * k3x, l.v + dt * k3v, l.I + dt * k3I, k4x, k4v, k4I);
+-    l.x += dt / 6 * (k1x + 2 * k2x + 2 * k3x + k4x);
+-    l.v += dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v);
+-    l.I += dt / 6 * (k1I + 2 * k2I + 2 * k3I + k4I);
++    // EM-X1: explicit RK4 is unstable for the inductive decay when dt exceeds ~2.8 L/R
++    // (stiff R/L).  Sub-step internally so that dt_sub <= 0.5 L/R; the API is unchanged.
++    int nsub = 1;
++    if (l.R > 0.0) {
++        const double ratio = dt * l.R / l.L;
++        if (ratio > 0.5) nsub = int(std::ceil(ratio / 0.5));
++    }
++    const double h = dt / nsub;
++    for (int isub = 0; isub < nsub; ++isub) {
++        const double ts = t0 + isub * h;
++        double k1x, k1v, k1I, k2x, k2v, k2I, k3x, k3v, k3I, k4x, k4v, k4I;
++        deriv(ts, l.x, l.v, l.I, k1x, k1v, k1I);
++        deriv(ts + h / 2, l.x + h / 2 * k1x, l.v + h / 2 * k1v, l.I + h / 2 * k1I, k2x, k2v, k2I);
++        deriv(ts + h / 2, l.x + h / 2 * k2x, l.v + h / 2 * k2v, l.I + h / 2 * k2I, k3x, k3v, k3I);
++        deriv(ts + h, l.x + h * k3x, l.v + h * k3v, l.I + h * k3I, k4x, k4v, k4I);
++        l.x += h / 6 * (k1x + 2 * k2x + 2 * k3x + k4x);
++        l.v += h / 6 * (k1v + 2 * k2v + 2 * k3v + k4v);
++        l.I += h / 6 * (k1I + 2 * k2I + 2 * k3I + k4I);
++    }
+     rep.emf = loop_emf(l, l.x, l.v);
+     rep.F_em = loop_force(l, l.x, l.I);
+     rep.F_ext = Fext_of_t(t0 + dt);

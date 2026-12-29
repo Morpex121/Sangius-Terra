@@ -1,0 +1,68 @@
+[
+ {
+  "name": "heat_limits",
+  "case": {
+   "kg": 0.1,
+   "J": 22570,
+   "L": 2257000
+  },
+  "got": 0.01,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "mass_limits",
+  "case": {
+   "kg": 0.001,
+   "J": 22570,
+   "L": 2257000
+  },
+  "got": 0.001,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "zero_energy",
+  "case": {
+   "kg": 5,
+   "J": 0,
+   "L": 1
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "zero_mass",
+  "case": {
+   "kg": 0,
+   "J": 100,
+   "L": 1
+  },
+  "got": 0.0,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_zero_L",
+  "case": {
+   "kg": 1,
+   "J": 1,
+   "L": 0
+  },
+  "error": "L must be > 0",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_negative_L",
+  "case": {
+   "kg": 1,
+   "J": 1,
+   "L": -1
+  },
+  "error": "L must be > 0",
+  "expect_error": true,
+  "match": true
+ }
+]

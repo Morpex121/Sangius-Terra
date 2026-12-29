@@ -1,0 +1,139 @@
+[
+ {
+  "name": "identical_true",
+  "case": {
+   "old": [
+    [
+     1,
+     2
+    ],
+    3,
+    0
+   ],
+   "new": [
+    [
+     1,
+     2
+    ],
+    3,
+    0
+   ]
+  },
+  "got": true,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "phase_changed",
+  "case": {
+   "old": [
+    [
+     1,
+     2
+    ],
+    3,
+    0
+   ],
+   "new": [
+    [
+     1,
+     2
+    ],
+    3,
+    1
+   ]
+  },
+  "got": false,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "geometry_changed",
+  "case": {
+   "old": [
+    [
+     1,
+     2
+    ],
+    3,
+    0
+   ],
+   "new": [
+    [
+     1,
+     2
+    ],
+    4,
+    0
+   ]
+  },
+  "got": false,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "order_changed",
+  "case": {
+   "old": [
+    [
+     1,
+     2
+    ],
+    3,
+    0
+   ],
+   "new": [
+    [
+     2,
+     1
+    ],
+    3,
+    0
+   ]
+  },
+  "got": false,
+  "expect_error": false,
+  "match": true
+ },
+ {
+  "name": "bad_old_shape",
+  "case": {
+   "old": [
+    [
+     1,
+     2
+    ],
+    3
+   ],
+   "new": [
+    [
+     1,
+     2
+    ],
+    3,
+    0
+   ]
+  },
+  "error": "old must be [order, geometry_version, phase]",
+  "expect_error": true,
+  "match": true
+ },
+ {
+  "name": "bad_order_empty",
+  "case": {
+   "old": [
+    [],
+    3,
+    0
+   ],
+   "new": [
+    [],
+    3,
+    0
+   ]
+  },
+  "error": "old[0] must be a non-empty id list",
+  "expect_error": true,
+  "match": true
+ }
+]
