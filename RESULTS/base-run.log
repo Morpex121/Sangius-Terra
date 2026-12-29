@@ -1,0 +1,69 @@
+{"harness":"cross-system","production":"09ca678c","mutate":0}
+{"check":"E01_stress_finite","ok":true,"detail":"sigma=E*alpha*dT SI"}
+{"check":"E01_stress_oracle","ok":true,"detail":"sigma==E*alpha*|dT| (catches missing dT)"}
+{"check":"E01_surface_heated","ok":true,"detail":"dT>0"}
+{"check":"E01_mass_conserved","ok":true,"detail":"2*half==parent"}
+{"check":"E01_heat_capacity_extensive","ok":true,"detail":"C=sum halves"}
+{"check":"E01_metrics","ok":true,"detail":"Tsurf=799.3 stress=2.025e+08 Pa fracture=1"}
+{"experiment":"E01","status":"PASS_STANDALONE","note":"computable chain on production formulas; full peridynamics/fragment heat transfer NOT_IMPLEMENTED in production"}
+{"check":"E02_vapor_fraction","ok":true,"detail":"half latent -> 0.5"}
+{"check":"E02_mole_conservation","ok":true,"detail":"Sum==kg/M"}
+{"check":"E02_pressure_positive","ok":true,"detail":"p=nRT/V"}
+{"check":"E02_metrics","ok":true,"detail":"Q=1465508 J frac=0.500 p=10764 Pa"}
+{"check":"E02_sms_resolve","ok":true,"detail":"pure production FEM"}
+{"experiment":"E02","status":"PARTIAL","note":"vapor->pressure->wall stress computable; rupture->gas release and condensate back-flow NOT_IMPLEMENTED (TerraSteam.h: no feedback into phase state)"}
+{"check":"E03_joule_seam","ok":true,"detail":"sum(Q_ends)==G*dV^2*dt"}
+{"check":"E03_ohm","ok":true,"detail":"I=G*dV"}
+{"check":"E03_temperature_rise","ok":true,"detail":"dT>0 from Joule"}
+{"check":"E03_sigma_oxidation","ok":true,"detail":"sigma*(1-o)"}
+{"check":"E03_ice_factor","ok":true,"detail":"1e-6"}
+{"check":"E03_metrics","ok":true,"detail":"G=0.2000 S I=0.600 A E=0.1800 J T=293.000 K"}
+{"experiment":"E03","status":"PASS_STANDALONE","note":"full loop on production functions; continuous R(T) curve NOT_IMPLEMENTED (phase-step only)"}
+{"check":"E04_inverse_square","ok":true,"detail":"mu/r^2 at r=1"}
+{"check":"E04_inverse_square2","ok":true,"detail":"mu/r^2 at r=2"}
+{"check":"E04_core_clamp","ok":true,"detail":"denominator floor 0.25"}
+{"check":"E04_tait_rest","ok":true,"detail":"p(rho0)=0"}
+{"check":"E04_tait_compress","ok":true,"detail":"p>0 for rho>rho0"}
+{"check":"E04_metrics","ok":true,"detail":"a1=4.00 a2=1.00 p1010=144.3 Pa"}
+{"experiment":"E04","status":"PARTIAL","note":"field accel + Tait hydrostatics on production constants; full fluid-solid momentum exchange requires UE (WaterSphWorld/Chaos)"}
+{"check":"E05_lorentz_oracle","ok":true,"detail":"2C*(3x cross 1z)=-6y N"}
+{"check":"E05_zero_B","ok":true,"detail":"B=0 -> F=0"}
+{"check":"E05_sign_flip","ok":true,"detail":"B->-B flips force"}
+{"check":"E05_parallel","ok":true,"detail":"v||B -> 0"}
+{"experiment":"E05","status":"NOT_IMPLEMENTED","note":"Lorentz function CODE_VERIFIED but no production writer sets non-zero MagneticField (grep: only tests); chain current->B->force absent"}
+{"check":"E06_mass_budget","ok":true,"detail":"consumed==initial over full budget"}
+{"check":"E06_energy_budget","ok":true,"detail":"Q==m*Exo"}
+{"check":"E06_exothermic_rise","ok":true,"detail":"T rises"}
+{"check":"E06_no_overdraw","ok":true,"detail":"remaining>=0"}
+{"check":"E06_metrics","ok":true,"detail":"m=2.000 kg Q=30000000 J T=9116.5 K"}
+{"experiment":"E06","status":"PARTIAL","note":"budget+heat on production formula; Arrhenius rate feedback and closed O2 atmosphere NOT_IMPLEMENTED (atlas I/G gaps confirmed)"}
+{"check":"E07_ledger_closes","ok":true,"detail":"opening+work-loss+residual"}
+{"check":"E07_paired_sum_zero","ok":true,"detail":"paired transfers cancel"}
+{"check":"E07_charge_conserved","ok":true,"detail":"sum(children)==parent"}
+{"check":"E07_charge_physical","ok":true,"detail":"each child 0<=q<=parent (catches full-copy)"}
+{"check":"E07_charge_dust","ok":true,"detail":"dust+children==parent"}
+{"check":"E07_fracturegc_charge_conserved","ok":false,"detail":"DEFECT: FractureGC gives each half full charge, sum=2x parent (latent, test enshrines it)"}
+{"experiment":"E07","status":"PASS_STANDALONE","note":"ledger + SLICE charge partition conserve; FractureGC path FAIL_REAL (charge duplication, latent)"}
+{"check":"E08_pair_min","ok":true,"detail":"min of clamps"}
+{"check":"E08_zero_freeze","ok":true,"detail":"true zero freezes"}
+{"check":"E08_clamp","ok":true,"detail":"clamp to 2 then min"}
+{"check":"E08_div_guard","ok":true,"detail":"no div by zero"}
+{"check":"E08_steady_60","ok":true,"detail":"60 steps, 0 dropped"}
+{"check":"E08_backlog_cap","ok":true,"detail":"cap 0.25 + drop count"}
+{"check":"E08_tail_preserved","ok":true,"detail":"remainder preserved across frames (Frame path)"}
+{"check":"E08_standalone_steps","ok":true,"detail":"standalone same step count"}
+{"experiment":"E08","status":"PASS_STANDALONE","note":"pair clock + accumulator on production logic; known limitation: preserved tail includes capped time (CENTRAL-FINAL BLOCKED carry, documented not new)"}
+{"check":"E09_ledger_roundtrip","ok":true,"detail":"expected energy preserved"}
+{"check":"E09_paired_roundtrip","ok":true,"detail":"paired sum preserved"}
+{"experiment":"E09","status":"PARTIAL","note":"ledger round-trip conserves; UE FArchive/ZoneDisk path and live process continuation BLOCKED_DEPENDENCY (UE required)"}
+{"check":"E11_energy_conserved","ok":true,"detail":"sink+source sum==opening"}
+{"check":"E11_charge_conserved","ok":true,"detail":"opening+delta charge sum preserved"}
+{"experiment":"E11","status":"PASS_STANDALONE","note":"ledger transfer conserves; full cold streaming/ownership handoff BLOCKED_DEPENDENCY (UE zone runtime)"}
+{"check":"E12_sms_solve","ok":true,"detail":"FEM resolve ok"}
+{"check":"E12_network_stable","ok":true,"detail":"no NaN under 64-node load"}
+{"check":"E12_order_energy_commutative","ok":true,"detail":"enthalpy is state function: same energy -> same state"}
+{"check":"E12_cost","ok":true,"detail":"sms_ms=0.00 iters=64"}
+{"experiment":"E12","status":"PARTIAL","note":"stability+cost model on production solvers; runtime frame budget/SIM-LOAD degradation NOT_RUN (UE required)"}
+{"total_failures":1}
+
+--- stderr ---

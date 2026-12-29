@@ -1,0 +1,29 @@
+BASE: exit=1 checks 53/54 passed
+  E01: PASS_STANDALONE
+  E02: PARTIAL
+  E03: PASS_STANDALONE
+  E04: PARTIAL
+  E05: NOT_IMPLEMENTED
+  E06: PARTIAL
+  E07: PASS_STANDALONE
+  E08: PASS_STANDALONE
+  E09: PARTIAL
+  E11: PASS_STANDALONE
+  E12: PARTIAL
+  E10 Азурит (Stone): T=454.6 phase=0 fracture=1
+  E10 Алюминий (Metal): T=407.4 phase=0 fracture=1
+  E10 Аллювий (Soil): T=415.5 phase=0 fracture=0
+  E10 Биоуголь (Wood): T=347.7 phase=0 fracture=0
+  E10 Иней (Water): T=317.8 phase=1 fracture=1
+  E10 Волокно Алоэ (Fiber): T=352.6 phase=0 fracture=0
+  E10 Бульон (Food): T=328.4 phase=0 fracture=0
+  E10 Апатит (Crystal): T=541.8 phase=0 fracture=0
+  MUTATE 1 (Joule double-count to one body): CAUGHT new=['E03_joule_seam']
+  MUTATE 2 (PairClock min->max): CAUGHT new=['E08_pair_min', 'E08_zero_freeze', 'E08_clamp']
+  MUTATE 3 (charge full-copy to each child): CAUGHT new=['E07_charge_physical']
+  MUTATE 5 (Lorentz cross order swap (sign)): CAUGHT new=['E05_lorentz_oracle', 'E05_sign_flip']
+  MUTATE 7 (accumulator drops tail): CAUGHT new=['E08_tail_preserved']
+  MUTATE 8 (thermal stress missing dT): CAUGHT new=['E01_stress_oracle']
+
+E10: PASS_STANDALONE (3 distinct behaviors over 8 materials)
+Mutations caught: 6/6
