@@ -22,7 +22,7 @@ namespace MaterialReactions
     // на потреблённую массу, Temperature_K/Phase/InternalEnergy_J согласованы.
     // DeltaSeconds обязателен: reaction-path fixed-step (1/60 s) или тик контактов.
     GAME_API bool ApplyContactReaction(FMaterialProfile& A, FMaterialProfile& B, float Temperature, float Entropy,
-        float MassKgA, float MassKgB, float DeltaSeconds);
+        float MassKgA, float MassKgB, float DeltaSeconds, float AirA=1.f, float AirB=1.f);
     GAME_API void ApplyOxidation(FMaterialProfile& Material, float Temperature, float Entropy, float DeltaSeconds);
     GAME_API const TArray<FMaterialReaction>& GetTable();
     GAME_API bool TryReact(const FMaterialProfile& A, const FMaterialProfile& B,

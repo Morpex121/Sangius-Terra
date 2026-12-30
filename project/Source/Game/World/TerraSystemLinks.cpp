@@ -629,6 +629,9 @@ void FTerraSystemLinks::Release()
     LabMark.Reset();
     RetireMeshes(true);
     Residency.Shutdown();
+    VisualEpoch=0;
+    VisualCells.Reset(16000.);
+    VisualSlots.Reset();
     SpatialActors.Reset();
     Wanted.Reset();
 }
@@ -658,7 +661,10 @@ void FTerraSystemLinks::Project(UWorld* W,double Elapsed)
 {
     auto* Gov=W->GetSubsystem<USimLoadGovernorSubsystem>();
     const int32 Load=Gov?Gov->GetLevel():0;
+    const double QueryStart=FPlatformTime::Seconds();
     const bool Filter=SelectVisuals(W,Elapsed,Load);
+    ProfileSeconds+=FPlatformTime::Seconds()-QueryStart;
+    ++ProfileQueries;
     if(Filter) RetireMeshes(false,true);
     int32 Budget=Load==0 && VisualPressure==0?4:1;
     for(auto& Pair:Meshes)
@@ -745,6 +751,16 @@ void FTerraSystemLinks::Project(UWorld* W,double Elapsed)
 void FTerraSystemLinks::BindBasin(AActor* Owner)
 {
     BasinOwner=Owner;
+}
+
+float FTerraSystemLinks::LocalAirFraction(const FVector& AtCm) const
+{
+    // Open atmosphere. Steam displaces ambient air at constant total
+    // pressure. This scales oxygen availability, not the humidity ratio.
+    if(bVaporFault || AtCm.ContainsNaN()) return 0.f;
+    if(VaporIndex.IsEmpty() && BasinVapor.Moles.IsEmpty()) return 1.f;
+    const double Pa=VaporPressurePa(AtCm);
+    return FMath::IsFinite(Pa) ? float(FMath::Clamp(1.-Pa/101325.,0.,1.)) : 0.f;
 }
 
 float FTerraSystemLinks::LocalHumidity(const FVector& AtCm,float AmbientK,float Background) const
@@ -1115,8 +1131,8 @@ void FTerraSystemLinks::Sample(UWorld* W)
     if(!Cloud.Forecast(SteamSurvey)) Complete=false;
     if(bVaporFault) { Complete=false; SteamSurvey+=TEXT(" • ошибка обмена паром"); }
     else if(!BasinVapor.Moles.IsEmpty() || !VaporFields.IsEmpty())
-        SteamSurvey+=FString::Printf(TEXT(" • источников пара %d • здесь %.4g Па"),
-            VaporFields.Num()+int32(!BasinVapor.Moles.IsEmpty()),VaporPressurePa(ViewerCm));
+        SteamSurvey+=FString::Printf(TEXT(" • источников пара %d • здесь %.4g Па • воздух %.1f%%"),
+            VaporFields.Num()+int32(!BasinVapor.Moles.IsEmpty()),VaporPressurePa(ViewerCm),100.*LocalAirFraction(ViewerCm));
     CrossSystemCoupling::FFieldRegistry Fields(Sequence);
     double Charge=0.;
     for(const auto& P:Tiles)
@@ -1176,6 +1192,8 @@ void FTerraSystemLinks::Sample(UWorld* W)
             Core.LiquidBacklogS(),Core.FieldWorkJ(),Core.BodyWorkJ()-Core.EntryDissipationJ(),Core.BedDissipationJ(),Core.ImpactDissipationJ(),
             Exchange.NumericalResidualJ):TEXT("energy unavailable");
         Sph+=FString::Printf(TEXT(" • CSR %lld/%lld"),Core.RowReuseCount(),Core.RowFallbackCount());
+        if(Core.UsingSafeRows()) Sph+=TEXT(" • резервный скалярный расчёт");
+        else if(Core.CheckedLiveRows()) Sph+=TEXT(" • плотность сверена");
         if(Core.LiquidRejectedS()>0.)
         {
             Sph+=FString::Printf(TEXT(" • пропущено %.4g с"),Core.LiquidRejectedS());

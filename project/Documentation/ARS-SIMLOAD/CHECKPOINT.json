@@ -1,0 +1,57 @@
+{
+ "HEAD": "6ed6a8da25c65f80cdcbe9b172eddd6d5a58c017",
+ "scope": "tested code, before documentation snapshot",
+ "branch": "codex/terralab-central-convergence-1",
+ "historical": "09ca678c35b84e1f1f0a0b8527e88d4dbf0bf3a6",
+ "historicalSHA256": "f0abe69b587acb2283e38fe099e1452c460b922f7a276dc3808034bceb54fa89",
+ "prior": "eb28d86167f470b40b965d05a1b009ac694d831e",
+ "before": "2961704957345bb27a88b6bf5d8b4834fa9646c8",
+ "status": "PARTIAL",
+ "waves": [
+  "A · Частично. A0 проверен, A1 локален, A2 ограничен событием.",
+  "B · Три режима измерены. Порог автоактивации не установлен.",
+  "C · Долг воды и бюджет группы. Общий горизонт открыт.",
+  "D · H-C проверен на CPU. Новый переход заблокирован.",
+  "E · Сверка и возврат к прямому расчёту. Профиль фаз частичный.",
+  "F · 5 процессов. Длинный каскад опор, перенос представления и общий горизонт открыты."
+ ],
+ "tests": {
+  "base": [
+   "run-20261230-224545",
+   137,
+   107,
+   2901
+  ],
+  "after": [
+   "run-20261230-225912",
+   138,
+   107,
+   2901
+  ]
+ },
+ "commands": [
+  "./tools/ue/snapshot.ps1",
+  "./tools/ue/build_ue.ps1 -WithoutMonolith",
+  "./tools/central/r3a_systems.ps1 -PreflightOnly",
+  "python tools/central/r3_catalog.py",
+  "./tools/ue/build_ue.ps1 -WithoutMonolith -Tests ((Import-Csv Game/docs/ARS-SIMLOAD/AFTER-TESTS.csv).test -join \"+\")",
+  "./tools/central/world_probe.ps1",
+  "./tools/central/profile_ars.ps1 -Out <unique> -Flags \"-TerraArsCellCollect -TerraExactP95 -TerraWakeIndex -TerraSupportWake -TerraDebtBudget\"",
+  "./tools/central/profile_ars.ps1 -Out <unique>",
+  "./tools/central/profile_ars.ps1 -Out <unique> -Flags \"-TerraArsBatch\"",
+  "clang++ -std=c++20 -O2 -IGame/Source/Game tools/central/ars_oracle.cpp -o <temp>/oracle.exe"
+ ],
+ "requires": [
+  "WMS01C_EXT_WRITER",
+  "WMS01C_EXT_FIXTURE",
+  "TL_CATALOG_DLL_SHA256",
+  "matching CentralCatalog.dll"
+ ],
+ "next": [
+  "Проверить реальную цепь опор при разрезе, с зарядом до и после. Сравнить отказ и успех, затем перезапуск.",
+  "Сопоставить последовательности ID видимости в трёх режимах при одинаковых траекториях. Убрать полный обход подвижных границ только при надёжной инвалидации.",
+  "Провести общий тест горизонта привода, пара и воды при перегрузке. Сохранить очередь полей и проверить отсутствие повтора после загрузки.",
+  "До допуска H-C ввести версионированное хранение микросостояний и транзакцию WMS/UCT. Проверить отмену, дубли и восстановление внутри перехода.",
+  "Разобрать предупреждения ввода и жизненного цикла миров, затем ручная проверка в клиенте."
+ ]
+}

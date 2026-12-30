@@ -35,6 +35,8 @@ int32 FCore::FreezeMovingPatch(const FVolume& Ice)
     Volume.MassKg+=Mass;
     Search.Valid=false;
     FrozenCells=MoveTemp(Particles);
+    bWakeDirty=true;
+    Probe.bReady=false;
     bThawPending=false;
     for (auto& G:FrozenCells)
     {
@@ -59,6 +61,8 @@ int32 FCore::ThawMovingPatch(double TemperatureK)
     bThawPending=false;
     Search.Valid=false;
     Particles=MoveTemp(FrozenCells);
+    bWakeDirty=true;
+    Probe.bReady=false;
     for (auto& G:Particles)
     {
         G.TemperatureK=TemperatureK;

@@ -17,6 +17,7 @@ GAME_API void RegisterSliceable(AActor* Actor);
 GAME_API void RegisterCompound(AActor* Actor, const CompoundGeometry::FCompound& PartsInRootFrame);
 GAME_API bool IsCompound(AActor* Actor);
 GAME_API uint64 VisualRevision(AActor* Actor);
+GAME_API uint64 VisualMembershipEpoch();
 GAME_API void CollectVisualBodies(const UWorld* World, TArray<TWeakObjectPtr<AActor>>& Out);
 GAME_API bool GetRegisteredCompound(AActor* Actor, CompoundGeometry::FCompound& Out);
 

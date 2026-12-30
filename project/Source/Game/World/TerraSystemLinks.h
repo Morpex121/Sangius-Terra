@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "World/TerraSystemsSave.h"
+#include "World/TerraCellIndex.h"
 #include "ARS/ArsContracts.h"
 // Structural calculations are kept outside the world save.
 #include "ARS/ArsSpatialPolicy.h"
@@ -156,6 +157,7 @@ public:
     void BindBasin(AActor* Owner);
     void StepMaterialFields(UWorld* W,double Dt,bool Publish);
     float BackgroundHumidity=0.5f;
+    float LocalAirFraction(const FVector& AtCm) const;
     float LocalHumidity(const FVector& AtCm,float AmbientK,float Background) const;
     TArray<FTerraCutReceipt> Cuts;
     TArray<FZoneBodyRecord> WoodFines;
@@ -190,6 +192,12 @@ private:
     TSet<TWeakObjectPtr<UPrimitiveComponent>> Wanted;
     TArray<ArsSpatial::FResidencyEvent> ResidencyEvents;
     TArray<TWeakObjectPtr<AActor>> ProjectionCandidates;
+    uint64 VisualEpoch=0;
+    TerraActivity::FCellIndex VisualCells;
+    TArray<TWeakObjectPtr<AActor>> VisualSlots;
+    int64 ProfileQueries=0;
+    int32 ProfileCollected=0;
+    double ProfileSeconds=0.;
     int32 ProjectionCursor=0;
     int32 LastShadowLoad=0;
     int32 VisualPressure=0;

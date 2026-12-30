@@ -24,7 +24,7 @@ namespace MaterialReactions
     }
 
     bool ApplyContactReaction(FMaterialProfile& A, FMaterialProfile& B, float Temperature, float Entropy,
-        float MassKgA, float MassKgB, float DeltaSeconds)
+        float MassKgA, float MassKgB, float DeltaSeconds, float AirA, float AirB)
     {
         FMaterialReaction Reaction;
         if (!TryReact(A, B, Temperature, Entropy, Reaction)) return false;
@@ -37,6 +37,9 @@ namespace MaterialReactions
         if (Reaction.bIsExothermic)
         {
             FMaterialProfile& Fuel = A.bCharsWhenHeated ? A : B;
+            const float Air=A.bCharsWhenHeated ? AirA : AirB;
+            if(!(Air>0.f && Air<=1.f)) return false;
+            DeltaSeconds*=Air;
             const float Ea = Fuel.ActivationEnergy_Jmol > 0.f
                 ? Fuel.ActivationEnergy_Jmol : ChemTuning::PyrolysisActivationEnergy_Jmol;
             const float Rate = ChemTuning::ArrheniusRate(ChemTuning::CombustionPreExponential_PerSecond, Ea, Temperature);

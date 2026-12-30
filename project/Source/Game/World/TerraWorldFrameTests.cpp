@@ -1,4 +1,5 @@
 #include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "World/ZoneStateSubsystem.h"
 #include "World/TerraSystemLinks.h"
@@ -47,6 +48,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Physics/EMNetworkSubsystem.h"
+#include "Physics/ChemTuning.h"
+#include "Materials/MaterialContactReactions.h"
 #include "Materials/ThermalPropagationSubsystem.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
@@ -69,12 +72,58 @@ bool FTerraGripMaterialTest::RunTest(const FString&)
     return true;
 }
 
+#include "World/TerraWakeCascade.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraActivityTest,"Game.Central.ActivityContinuity",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraActivityTest::RunTest(const FString&)
+{
+    using FGovernor=USimLoadGovernorSubsystem;
+    if(!TestTrue(TEXT("aged work remains bounded, invalid debt refuses admission"),
+       FGovernor::LiquidStepBudget(3,.0,.01,true)==3 &&
+       FGovernor::LiquidStepBudget(3,.02,.01,true)==6 &&
+       FGovernor::LiquidStepBudget(3,.08,.01,true)==12 &&
+       FGovernor::LiquidStepBudget(3,.08,.01,false)==3 &&
+       !FGovernor::LiquidStepBudget(1,-1.,.01,true))) return false;
+    for(int32 Cap:{0,1,2,64})
+    {
+        TerraActivity::FCascade Graph(Cap,42);
+        Graph.Resize(5);
+        Graph.Connect(0,0); Graph.Connect(0,1); Graph.Connect(1,0); Graph.Connect(0,2);
+        Graph.Connect(1,3); Graph.Connect(2,3); Graph.Connect(3,3);
+        if(Graph.Request(0,1,41) || !Graph.Request(0,1,42)) return false;
+        Graph.Drain(1);
+        if(!Graph.Backlog() || !Graph.Request(0,64,42)) return false;
+        Graph.Drain(10);
+        if(!TestTrue(TEXT("cycle, self-edge and diamond with overflow"),!Graph.Backlog() &&
+            Graph.Mask(0)==65 && Graph.Mask(1)==65 && Graph.Mask(2)==65 && Graph.Mask(3)==65 && !Graph.Mask(4))) return false;
+    }
+    WaterSph::FCore Direct;
+    for(int32 I=0;I<128;++I)
+        if(!Direct.AddLatticeGrain(FVector(32.*(I-64),0.,0.),FVector(5.,0.,0.),2.f,WaterSph::ETier::LocalActive)) return false;
+    auto Indexed=Direct;
+    Indexed.ConfigureIndexedWake(true);
+    for(int32 I=0;I<64;++I)
+    {
+        const FVector P(32.*(I-32),0.,0.);
+        Direct.NotifyBoundaryChange(P);
+        Indexed.NotifyBoundaryChange(P);
+        if(!TestTrue(TEXT("indexed wake agrees with dense wake"),Direct.HashState()==Indexed.HashState() &&
+           Direct.Ledger().Last().Count==Indexed.Ledger().Last().Count)) return false;
+        if(I==16) { Direct.StepForces(.001f); Indexed.StepForces(.001f); }
+    }
+    AddInfo(FString::Printf(TEXT("INDEX_TEST direct=%lld candidates=%lld hits=%lld indexed=%lld"),
+        Direct.Work().Scanned,Indexed.Work().Scanned,Indexed.Work().Hits,Indexed.IndexedWakes()));
+    return TestTrue(TEXT("same material work with fewer distance checks"),
+        Indexed.IndexedWakes()==64 && Indexed.Work().Hits==Direct.Work().Hits &&
+        Indexed.Work().Hits>0 && Indexed.Work().Scanned<Direct.Work().Scanned);
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraWholeWorldTest,"Game.Central.WholeWorld",
     EAutomationTestFlags::ClientContext|EAutomationTestFlags::EngineFilter)
 bool FTerraWholeWorldTest::RunTest(const FString&)
 {
     int32 Stage=0;
-    if(!FParse::Value(FCommandLine::Get(),TEXT("TerraFrameProbe="),Stage) || Stage<1 || Stage>4 ||
+    if(!FParse::Value(FCommandLine::Get(),TEXT("TerraFrameProbe="),Stage) || Stage<0 || Stage>5 ||
        !FPaths::ProjectSavedDir().Contains(TEXT("WorldProbe-"))) return false;
     UWorld* W=nullptr;
     for(const auto& C:GEngine->GetWorldContexts())
@@ -85,7 +134,7 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
     const FName Id=Z->ResolveZoneId();
     TActorIterator<APlayableLabDirector> Director(W);
     if(!TestTrue(TEXT("zone ready"),Director && Z->HasStoneTargets(Id) && Z->IsSnapshotApplied(Id))) return false;
-    const int64 Expected=Stage==4 ? 1 : Stage-1;
+    const int64 Expected=Stage==0 ? 0 : Stage==5 ? 2 : Stage==4 ? 1 : Stage-1;
     if(!TestTrue(TEXT("one generation"),F->Valid() && F->Revision()==Expected)) return false;
     auto Find=[W](FName Key)->AActor*
     {
@@ -93,6 +142,7 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
             if(!It->IsHidden() && ZoneBodyPersistence::FindBodyId(*It)==Key) return *It;
         return nullptr;
     };
+#include "World/TerraProfile.inl"
     if(!F->Links || F->Links->Resources.Num()!=(FParse::Param(FCommandLine::Get(),TEXT("TerraMixedLab"))?6:5)) return false;
     for(const auto& Resource:F->Links->Resources)
     {
@@ -137,6 +187,50 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         for(const auto& P:Liquid.GetParticles()) Mass+=P.MassKg;
         return Mass;
     };
+    if(Stage==5)
+    {
+        const auto* Saved=Cast<UTerraSystemsSave>(F->Read(FTerraWorldFrame::Systems));
+        UMaterialStateComponent* Plate=nullptr;
+        for(TActorIterator<AActor> It(W);It;++It)
+            if(It->ActorHasTag(TEXT("TerraGroundElectrode"))) Plate=It->FindComponentByClass<UMaterialStateComponent>();
+        if(!TestTrue(TEXT("restored oxidized plate from repaired revision"),Saved && Plate &&
+            Saved->GroundPlate.OxidationLevel>0.f && Plate->Profile.OxidationLevel==Saved->GroundPlate.OxidationLevel &&
+            Plate->Profile.ElectricalConductivity==Saved->GroundPlate.ElectricalConductivity)) return false;
+        const double InitialMass=LakeKg();
+        const double Ice=BasinActor->GetLocalIceMassKg();
+        const auto Center=Liquid.GetVolume().Bounds.GetCenter();
+        const FVector Hit(Center.X,Center.Y,Liquid.GetVolume().SurfaceZCm);
+        if(!TestTrue(TEXT("ice belongs to repaired revision"),Ice>0. && Saved->Ice.Num()==1)) return false;
+        for(int32 I=0;I<8 && BasinActor->GetLocalIceMassKg()>0.;++I)
+            if(!BasinActor->ApplyLocalThermalRune(ERuneId::Fehu,Hit,FVector::DownVector,1.f)) return false;
+        if(!TestTrue(TEXT("thaw returns exactly one inventory"),BasinActor->GetLocalIceMassKg()==0. &&
+            FMath::Abs(LakeKg()-InitialMass)<1.e-6)) return false;
+        // Use the real thawed patch and the same FIFO that is saved by FrameLake.
+        if(Liquid.ParticleCount()==0) Fluid->WakeOnFieldDeposit(W,Hit,2.f*Liquid.Params.WakeFieldEnergyJ);
+        const double Step=Liquid.Params.FixedDtS;
+        const double Previous=Liquid.FieldWorkJ();
+        const int64 Substeps=Liquid.Work().Substeps;
+        TArray<WaterSph::FLiquidAttractor> Sources;
+        Sources.Add(WaterSph::FLiquidAttractor{Hit+FVector(300.,0.,0.),1500.,6.});
+        Liquid.ConfigureLiveRows(true);
+        Liquid.ConfigureVectorDistances(true);
+        Liquid.AdvanceLiquid(Step*2.,0,MakeArrayView(Sources));
+        const double HeldS=Liquid.LiquidBacklogS();
+        if(!TestTrue(TEXT("zero budget queues field without advancing particles"),HeldS>=Step*2. &&
+            Liquid.Work().Substeps==Substeps && Liquid.FieldWorkJ()==Previous)) return false;
+        const int32 Count=USimLoadGovernorSubsystem::LiquidStepBudget(3,HeldS,Step,true);
+        Liquid.AdvanceLiquid(0.,Count,{});
+        AddInfo(FString::Printf(TEXT("WORLD_TEST active count=%d debt=%.8g remaining=%.8g work=%.9g reuse=%lld vector=%lld checked=%d safe=%d"),
+            Liquid.ParticleCount(),HeldS,Liquid.LiquidBacklogS(),Liquid.FieldWorkJ()-Previous,
+            Liquid.RowReuseCount(),Liquid.VectorBatches(),int32(Liquid.CheckedLiveRows()),int32(Liquid.UsingSafeRows())));
+        if(!TestTrue(TEXT("thawed water consumes the queued source with matching scalar pressure"),
+           Count>=6 && Liquid.LiquidBacklogS()<HeldS && Liquid.FieldWorkJ()!=Previous &&
+           Liquid.RowReuseCount()>0 && Liquid.VectorBatches()>0 && Liquid.CheckedLiveRows() &&
+           !Liquid.UsingSafeRows() && FMath::Abs(LakeKg()-InitialMass)<1.e-6)) return false;
+        AddInfo(FString::Printf(TEXT("WORLD_TEST recovery oxidation=%.9g sigma=%.9g thawed=%.9g residual_kg=%.12g"),
+            Plate->Profile.OxidationLevel,Plate->Profile.GetEffectiveConductivity(),Ice,LakeKg()-InitialMass));
+        return true;
+    }
     if(Stage==1)
     {
         const double InitialKg=LakeKg();
@@ -1101,6 +1195,64 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
             Net->StepNetwork(.1f);
             TestTrue(TEXT("expired source cannot replay field or heat"),
                 Net->SampleMagneticTesla(Point,nullptr).IsZero() && Net->GetLastTickJouleEnergyJ()==0.f);
+            // Heat the real iron plate to just below its activation threshold.
+            // Only the electrical pulse crosses it. Both endpoints sit in
+            // the same temporary steam cell. Clear it before the world save.
+            auto* Reactions=Scene->GetSubsystem<UMaterialContactReactions>();
+            if(!TestTrue(TEXT("reactive iron plate"),Reactions && Pad->Profile.bCanOxidize &&
+               Pad->Profile.GetEffectiveConductivity()>0.f)) return true;
+            const auto SetTemperature=[](UMaterialStateComponent* M,float K)
+            {
+                M->ExchangeHeatJ(double(M->GetMassKg())*M->Profile.EnthalpyJPerKgAtTemperature(K)-
+                    M->Profile.InternalEnergy_J-M->JouleCarryJ);
+            };
+            const float StartK=Pad->Profile.Temperature_K;
+            const float StartCuK=Top->Profile.Temperature_K;
+            SetTemperature(Pad,ChemTuning::MetalOxidationTemperatureK-1.f);
+            const float PreK=Pad->Profile.Temperature_K;
+            const double OldSigma=Pad->Profile.GetEffectiveConductivity();
+            const float OldOx=Pad->Profile.OxidationLevel;
+            const double HeatNeed=Pad->GetMassKg()*Pad->Profile.GetSpecificHeatForPhase(EMaterialPhase::Solid)*4.;
+            const float Amps=float(FMath::Sqrt(2.*HeatNeed/(R*.1)));
+            if(!Net->RestoreInjection(Cu.Get(),Amps,.1f,0.f)) { AddError(TEXT("chem pulse"));return true; }
+            Net->StepNetwork(.1f);
+            const double HighK=Pad->Profile.Temperature_K;
+            if(!TestTrue(TEXT("Joule energy crosses oxidation threshold"),PreK<600. && HighK>600. &&
+                Net->GetLastTickJouleEnergyJ()>0.)) return true;
+            auto& Blank=L.VaporFields.FindChecked(PlumeId);
+            if(!TerraSteam::Advance(Blank,A,6.,400.,0.)) { AddError(TEXT("steam displacement"));return true; }
+            L.IndexVaporFields();
+            Reactions->ProcessContacts();
+            if(!TestTrue(TEXT("steam displaces air locally and prevents oxidation"),
+                L.LocalAirFraction(B)==0.f && L.LocalAirFraction(B+FVector(2000,0,0))==1.f &&
+                Pad->Profile.OxidationLevel==OldOx)) return true;
+            L.VaporFields.Remove(PlumeId);
+            L.IndexVaporFields();
+            Reactions->ProcessContacts();
+            const double NewSigma=Pad->Profile.GetEffectiveConductivity();
+            AddInfo(FString::Printf(TEXT("WORLD_TEST chemistry preK=%.6f hotK=%.6f oxidation=%.9g before=%.9g after=%.9g"),
+                PreK,HighK,Pad->Profile.OxidationLevel,OldSigma,NewSigma));
+            if(!TestTrue(TEXT("air restores reaction and modifies conductivity"),
+                Pad->Profile.OxidationLevel>OldOx && NewSigma>0. && NewSigma<OldSigma)) return true;
+            SetTemperature(Pad,StartK);
+            SetTemperature(Top,StartCuK);
+            if(!Pulse(.1f) || !TestTrue(TEXT("cool corroded contact now drops more volts"),
+                Net->GetNodePotential(Cu.Get())>DryV)) return true;
+            auto* Water=URuneShallowWaterSubsystem::Get(Scene);
+            auto* Clock=Water?Water->ReservoirClock.Get():nullptr;
+            auto* Lake=Clock?Cast<AStTerrainLakeVolume>(Clock->GetOwner()):nullptr;
+            if(!Lake) { AddError(TEXT("chem save lake"));return true; }
+            auto& Core=Water->SphCore();
+            const auto Center=Core.GetVolume().Bounds.GetCenter();
+            const FVector LocalHit(Center.X,Center.Y,Core.GetVolume().SurfaceZCm);
+            if(!TestTrue(TEXT("reserve local ice before persistence"),
+                Lake->ApplyLocalThermalRune(ERuneId::Isa,LocalHit,FVector::DownVector,1.f) &&
+                Lake->GetLocalIceMassKg()>0.)) return true;
+            TActorIterator<APlayableLabDirector> Lab(Scene);
+            if(!TestTrue(TEXT("commit chemistry and ice in recovered world"),
+                Lab && Lab->SaveJournalForPlayer() && Frame->Revision()==2)) return true;
+            AddInfo(FString::Printf(TEXT("WORLD_TEST chemistry_commit ice=%.9g sigma=%.9g"),
+                Lake->GetLocalIceMassKg(),NewSigma));
             return true;
         }));
     }

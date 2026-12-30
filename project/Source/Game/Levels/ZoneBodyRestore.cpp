@@ -92,6 +92,8 @@ static bool ZoneValidateRecord(const FZoneBodyRecord& R, bool bForest)
         !URunePhysicsComponent::ValidTierClock(R.State) ||
         !(R.PlasticDeformation>=0.f) || !FMath::IsFinite(R.PlasticDeformation) ||
         !(R.ContactReactionProgress>=0 && R.ContactReactionProgress<=1) ||
+        !(R.OxidationLevel>=0.f && R.OxidationLevel<=1.f) ||
+        !(R.ElectricalConductivity>=0.f && FMath::IsFinite(R.ElectricalConductivity)) ||
         !FMath::IsFinite(R.TransformProgressSeconds) || R.TransformProgressSeconds<0) return false;
     if (R.BodyId.IsNone() || R.MaterialId.IsNone() || !FMath::IsFinite(R.MassKg) || R.MassKg < 0 ||
         !FMath::IsFinite(R.State.JouleCarryJ) || R.AngularMomentumKgM2S.ContainsNaN() ||
