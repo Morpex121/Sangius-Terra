@@ -469,6 +469,19 @@ bool FWaterSphSleepFullPathTest::RunTest(const FString& Parameters)
     }
     AddInfo(FString::Printf(TEXT("WATER-2-STAB probe: frames=%d N_sub(max)=%d first-sleep-frame=%d rho_max before=%.2f during=%.2f kg/m3 P_max before=%.1f during=%.1f Pa vmax=%.3f cm/s (MicroSpeedCmS=%.1f) remaining=%d"),
         Frames, MaxSub, FirstSleepFrame, RhoMax0, RhoMax, PMax0, PMax, MaxSpeed, C.Params.MicroSpeedCmS, C.ParticleCount()));
+    double ActiveKg=0.,ActiveKJ=0.,FinalPeak=0.;
+    int32 Supported=0;
+    for(const auto& P:C.GetParticles())
+    {
+        ActiveKg+=P.MassKg;
+        ActiveKJ+=.00005*P.MassKg*P.Vel.SizeSquared();
+        FinalPeak=FMath::Max(FinalPeak,P.Vel.Size());
+        Supported+=P.Vel.Z==0. && P.Pos.Z==Basin.Min.Z+P.RadiusCm;
+    }
+    AddInfo(FString::Printf(TEXT("REST_BALANCE kg=%.9g active_kg=%.9g active_kinetic_J=%.9g supported=%d peak_cm_s=%.7g bed_J=%.9g wall_J=%.9g residual_J=%.9g"),
+        C.GetVolume().MassKg-Vol0,ActiveKg,ActiveKJ,Supported,FinalPeak,
+        C.BedDissipationJ(),C.ImpactDissipationJ(),C.SleepResidualJ()));
+    TestTrue(TEXT("mass retained in REST and mobile phases"),FMath::Abs(C.GetVolume().MassKg-Vol0+ActiveKg-Mass0)<=1.e-6);
     TestEqual(TEXT("all grains reached REST in the full path"), C.ParticleCount(), 0);
     // WATER-2-LEDGER: FVolume.MassKg is a double accumulator now, so the volume
     // assert is double-exact (1e-6), not the float accumulation bound 0.0625.

@@ -568,7 +568,27 @@ bool AStTerrainLakeVolume::DepositLakeEnergy(int32 Index, const FVector& Center,
     if (StTerrainLakeThermal::Spread() > 1.)
         UE_LOG(LogTemp, Display, TEXT("FORD source=%d xy=(%.2f,%.2f) support=%d cells=%d iceKg=%.3f"),
             Source, Cell.Center.X, Cell.Center.Y, bBlock, LocalLakeCells.Num(), GetLocalIceMassKg());
-    Core.NotifyFieldDeposit(static_cast<float>(FMath::Abs(AddedJ)), Cell.Center);
+    // Only the live, liquid lake may change representation. The temperature
+    // and sub-ULP heat already belong to this reservoir. No second heater,
+    // injected velocity or visual splash is produced by a sampling change.
+    const float FieldJ=static_cast<float>(FMath::Abs(AddedJ));
+    if(!bKeep && Bridge->IsWorldSimulationActive() && FieldJ>=Core.Params.WakeFieldEnergyJ)
+    {
+        const double Dx=Core.Params.GrainRadiusNearCm;
+        // Inscribe a square surface sample inside the physical footprint,
+        // never the inflated visual ford mesh. Respect the existing work cap.
+        if(Core.ParticleCount()==0 && Bridge->PendingThawKg()==0. && Core.IceCells().IsEmpty() &&
+            Dx>0. && FMath::IsFinite(Dx) && Rest.Bounds.IsValid &&
+            Rest.Bounds.IsInsideOrOn(Cell.Center))
+        {
+            const int32 Cap=FMath::Min(Core.Params.ActiveCapLocal,Core.Params.ActiveCapGlobal);
+            const int32 Side=1+FMath::FloorToInt(FMath::Min(63.,FMath::Sqrt(2.)*StTerrainLakeThermal::RadiusCm/Dx));
+            if(Cap>0) Core.WakeFromVolume(Cell.Center,StTerrainLakeThermal::RadiusCm,
+                FMath::Min(Cap,Side*Side),Cell.MassKg);
+        }
+        Bridge->WakeOnFieldDeposit(GetWorld(),Cell.Center,FieldJ);
+    }
+    else Core.NotifyFieldDeposit(FieldJ,Cell.Center);
     PulseSurface(TEXT("ThermalXYT"), Cell.Center, AddedJ < 0.);
     Physics->MarkCastTarget();
     UE_LOG(LogTemp, Display, TEXT("LAKE-THERMAL id=%d added=%.3f J T=%.3f K solid=%.4f reserved=%.6f kg"),

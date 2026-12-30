@@ -1,5 +1,6 @@
 #include "World/TerraSystemLinks.h"
 #include "AM/Convergence/SteamDrive.h"
+#include "Runes/RunePhysicsStepTime.h"
 #include "World/ZoneStateSubsystem.h"
 #include "Terrain/StTerrainWorld.h"
 #include "Levels/ZoneBodyPersistence.h"
@@ -33,11 +34,43 @@ namespace TerraRoute
     }
 }
 
+namespace TerraRoute
+{
+    // One electrical/thermal transaction per world interval. Run whole
+    // 5 ms solver steps first and solve the fractional tail at its actual
+    // duration. Never stretch a switching frame or admit a longer frame.
+    static bool AdvanceDrive(FTerraDriveState& Drive,double Dt,bool Powered)
+    {
+        constexpr double Quantum=.005;
+        if(!(Dt>0. && Dt<=.64)) return false;
+        const int32 Steps=FMath::FloorToInt(Dt/Quantum);
+        const double Boundary=Steps*Quantum;
+        if(!Steps || Boundary>=Dt) return TerraDrive::Advance(Drive,Dt,Powered);
+        RunePhysicsStepTime::FLedger Clock;
+        RunePhysicsStepTime::EFailure Why;
+        RunePhysicsStepTime::FDuration Full,Tail;
+        if(!Clock.Begin(Dt,Why) || !Clock.StageBoundary(Boundary,Full,Why) ||
+           !Clock.Remaining(Tail,Why)) return false;
+        auto Next=Drive;
+        if(!TerraDrive::Advance(Next,Full.RoundedSeconds+Full.ResidualSeconds,Powered) ||
+           !TerraDrive::Advance(Next,Tail.RoundedSeconds+Tail.ResidualSeconds,Powered)) return false;
+        Drive=Next;
+        return true;
+    }
+}
+
 bool FTerraSystemLinks::SwitchLabHeat(const FVector& Hit,bool Enabled)
 {
     FVector Center;
     if(!TerraRoute::Station(LabRoute,RegionWorld.Get(),Center) ||
        !TerraRoute::Inside(Hit,Center,LabRoute.RadiusCm)) return false;
+    // Only the station's OFF command acknowledges a breaker trip. It
+    // restores neither power nor lost wall time, and never resets the piston.
+    if(bDriveFault)
+    {
+        if(Enabled || !TerraDrive::Valid(LabDrive)) return false;
+        bDriveFault=false;
+    }
     if(Enabled && FParse::Param(FCommandLine::Get(),TEXT("TerraSteamDrive"))) LabDrive.Enabled=true;
     bLabHeating=Enabled;
     return true;
@@ -49,8 +82,13 @@ void FTerraSystemLinks::AdvanceLabHeat(UWorld* W,double Dt)
     if(!W || W->GetNetMode()==NM_Client || !(Dt>0.) || !FMath::IsFinite(Dt)) return;
     if(LabDrive.Enabled && !bDriveFault)
     {
-        bDriveFault=!TerraDrive::Advance(LabDrive,Dt,bLabHeating);
-        if(bDriveFault) UE_LOG(LogTemp,Warning,TEXT("Station circuit opened, rejected dt=%.9g"),Dt);
+        bDriveFault=!TerraRoute::AdvanceDrive(LabDrive,Dt,bLabHeating);
+        if(bDriveFault)
+        {
+            bLabHeating=false;
+            UE_LOG(LogTemp,Warning,TEXT("Station circuit opened, rejected dt=%.9g"),Dt);
+            return;
+        }
     }
     if(!bLabHeating || !TerraRoute::Station(LabRoute,RegionWorld.Get(),Center)) return;
     const auto* Registry=W->GetSubsystem<UMaterialContactReactions>();
@@ -211,10 +249,10 @@ FString FTerraSystemLinks::LabGuide() const
     FString Guide=FString::Printf(TEXT("\nWGS • станция %.0f K • %s • %.2f кДж"),
         LabRoute.LimitK,bLabHeating?TEXT("нагрев"):TEXT("выкл."),LabHeatJ*.001);
     if(LabDrive.Enabled)
-        Guide+=FString::Printf(TEXT("\n%s • %.1f K • пар %.3f г • %.1f кПа • ход %.1f см • работа %.1f Дж"),
-            bDriveFault?TEXT("Цепь разомкнута"):bLabHeating?TEXT("200 В / 10 А"):TEXT("Без питания"),
+        Guide+=FString::Printf(TEXT("\n%s • %.1f K • пар %.3f г • %.1f кПа • ход %.1f см • работа %.1f Дж • отвод %.1f Дж"),
+            bDriveFault?TEXT("Цепь разомкнута • Isa для сброса"):bLabHeating?TEXT("200 В / 10 А"):TEXT("Без питания"),
             LabDrive.Kelvin,LabDrive.Vapor*1000.,TerraDrive::Pressure(LabDrive)*.001,
-            (LabDrive.X-.01)*100.,LabDrive.Work);
+            (LabDrive.X-.01)*100.,LabDrive.Work,LabDrive.RadiatedJ);
     if(auto* Pool=LabWaterBody.Get())
         if(const auto* Water=Pool->FindComponentByClass<UMaterialStateComponent>())
         {

@@ -124,3 +124,39 @@ Production 1ef838b7f3d6ef8d5c07f0bad166cf97290baa70 · codex/terralab-central-co
 | JOULE | Тепло ребра сети | EM, HEAT | ACTIVE_VERIFIED | Game.Physics.EM.JouleHeating |
 | terralab/architecture-convergence-rd-1 | Opus · консервативный перенос, термоцикл и EM | UCT | CONNECTED_UNVERIFIED | STATIC_REVIEW |
 | terralab/cross-system-validation-rd-1 | Qwen · независимая проверка | FRACTURE | OBSERVER_ONLY | STATIC_REVIEW |
+
+
+---
+
+## Addendum: convergence refresh (30.12.2026, snapshot eb28d861)
+
+Откат/стабилизация Codex в процессе. Пик интеграции 1ef838b7f3d6 (29.12) — checkpoint-ветка
+terralab/integration-checkpoint-2026-12-30. Метрики пика (137/137 UE, SPH 512/512,
+61 направление: 39 shared / 12 standalone / 6 connected / 3 observer / 1 blocked) —
+исторические, не приписаны текущему HEAD.
+
+### Новые системы convergence (AM/Convergence/)
+
+| Система | Исходники | SHA | Статус | Вход → Выход |
+|---|---|---|---|---|
+| UCT-CORE | uct.hpp, ConservativeTransfer.cpp/.h | eb28d861 | CONNECTED_NEEDS_VALIDATION | обмены энергия/масса/заряд/импульс → консервативные трансферы |
+| THERMO | thermo_cycle.hpp | eb28d861 | CONNECTED_NEEDS_VALIDATION | энтальпия/фазы → тепловой цикл |
+| ELECTROMAGNETIC-CORE | em_core.hpp | eb28d861 | CONNECTED_NEEDS_VALIDATION | ток/потенциал → EM-обмен |
+| SteamDrive | SteamDrive.h | eb28d861 | CONNECTED_NEEDS_VALIDATION | пар → привод станции/часы/save |
+
+Связанные: SPH (WaterSphCore/World), озеро (StTerrainLake*), мир (TerraWorldFrame/
+SystemLinks/SystemsSave/VisualResidency), EM (EMNetworkSubsystem), SI (PhysicalUnits),
+ThermalRadiation. Дельта пик→текущий: 27 файлов (стабилизация воды/озера/мира/тесты).
+
+### Статусы (словарь)
+
+VERIFIED_SHARED_WORLD / VERIFIED_STANDALONE (пик, по первичным отчётам);
+CONNECTED_NEEDS_VALIDATION (convergence-системы, текущий HEAD без повторного прогона);
+EXPERIMENTAL / OBSERVER / BLOCKED / NOT_IMPLEMENTED (ANALYTIC-ADVANCE, SCHEDULER как модули);
+ROLLED_BACK (по факту Codex); NOT_RUN (UE/GPU текущего HEAD).
+
+###Campaign-3
+
+research-queue/CLOUD-LAB-CAMPAIGN-3/H01…H08; старт HAIKU-START-HERE.md;
+реестр manifests/RESEARCH-REGISTRY.json; дефекты KNOWN-DEFECTS.md; границы LIMITATIONS.md;
+замеры PERFORMANCE-BASELINE.md; откат ROLLBACK-STATUS.md.

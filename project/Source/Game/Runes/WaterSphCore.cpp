@@ -227,13 +227,26 @@ void FCore::TransferBedShear(double Dt)
             }
         });
     }
+    // Depth is cell-local. Apply the shear law on the same control volumes
+    // that received the mass, then gather the surviving tangential momentum.
+    // Averaging depths before evaluating 1/H^2 hides thin peripheral films.
+    // BedDepth is scratch, reused for the dimensionless response of each cell.
+    for(double& H:BedDepth)
+    {
+        if(!(H>0.) || !FMath::IsFinite(H)) return;
+        H=std::exp(-3.*NuDt/(H*H));
+    }
     for(const FBedRow& Row:BedRows)
     {
         auto& P=Particles[Row.Particle];
-        double H=0.;
-        for(int32 J=0;J<Row.Count;++J) H+=Row.Weight[J]*BedDepth[Row.Cell[J]];
-        if(!(H>0.) || !FMath::IsFinite(H)) continue;
-        const double Factor=std::exp(-3.*NuDt/(H*H));
+        double Retained=0.,Weight=0.;
+        for(int32 J=0;J<Row.Count;++J)
+        {
+            Retained+=Row.Weight[J]*BedDepth[Row.Cell[J]];
+            Weight+=Row.Weight[J];
+        }
+        if(!(Weight>0.)) continue;
+        const double Factor=Retained/Weight;
         const FVector Before(P.Vel.X,P.Vel.Y,0.);
         P.Vel.X*=Factor;
         P.Vel.Y*=Factor;

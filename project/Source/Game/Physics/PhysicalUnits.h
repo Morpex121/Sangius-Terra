@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Physics/ThermalRadiation.h"
 
 // Single home of SI <-> UE dimensional conversions and physical constants.
 // UE uses centimetres at the boundary; internal physics is SI (metres, kg, s).
@@ -31,7 +32,7 @@ namespace PhysicalUnits
 	constexpr double StandardGravity = 9.81;                     // m/s^2
 	constexpr double GravitationalConstant = 6.67430e-11;        // m^3 kg^-1 s^-2
 	constexpr double SpeedOfLight = 299792458.0;                 // m/s
-	constexpr double StefanBoltzmann = 5.670374419e-8;           // W m^-2 K^-4
+	// StefanBoltzmann and BlackBodyFluxWm2 are shared with the standalone thermal kernels.
 	constexpr double VacuumPermittivity = 8.854e-12;             // F/m (game-scale value)
 	constexpr double MolarGasConstant = 8.314462618;             // J mol^-1 K^-1
 }

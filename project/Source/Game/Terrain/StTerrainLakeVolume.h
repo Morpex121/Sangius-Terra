@@ -57,6 +57,7 @@ public:
 	double GetLocalReturnedHeatJ() const { return LocalReturnedJ; }
 	double GetLocalPendingHeatJ() const { return LocalHeatCarryJ; }
     void DepositBedDissipation(double Joules);
+    void DepositContactDissipation(double Joules);
     double GetBedHeatCreditJ() const { return BedHeatCreditJ; }
     double GetContactHeatCreditJ() const { return ContactHeatCreditJ; }
 

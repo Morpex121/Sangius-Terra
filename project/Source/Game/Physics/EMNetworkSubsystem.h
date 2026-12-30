@@ -169,18 +169,18 @@ public:
 	UFUNCTION(BlueprintPure, Category = "EM")
 	float GetContactCurrent(const AActor* A, const AActor* B) const;
 
-    // Last electrical solve, SI. The observer never samples its own incident edges.
+    // Field averaged over the last EM interval, including time after pulse expiry.
+    // The observer never samples its own incident edges.
     FVector SampleMagneticTesla(const FVector& PointCm,const AActor* Observer) const;
     static FVector SegmentTesla(const FVector& A,const FVector& B,const FVector& PointM,
                                 double CurrentA,double AreaM2);
 
-	// Global ambient humidity 0..1 (default 0.5). Per-node humidity from
-	// FEnvironmentState is a debt, not this gate.
+    // World background (0..1). Local vapor is sampled separately per conductor.
 	UFUNCTION(BlueprintCallable, Category = "EM")
 	void SetAmbientHumidity(float Humidity01);
 
 	UFUNCTION(BlueprintPure, Category = "EM")
-	float GetAmbientHumidity() const { return AmbientHumidity; }
+	float GetAmbientHumidity() const;
 
 	// C3/EM2: total edge energy dissipated in the last StepNetwork, J
 	// (sum of G*dV^2*dt over the contact edges).
@@ -217,6 +217,7 @@ private:
 		TWeakObjectPtr<UMaterialStateComponent> A;
 		TWeakObjectPtr<UMaterialStateComponent> B;
 		float CurrentA = 0.f;
+        double MeanCurrentA = 0.;
         double AreaM2 = 0.;
         FVector StartM = FVector::ZeroVector;
         FVector EndM = FVector::ZeroVector;
@@ -243,6 +244,8 @@ private:
 	double PulseUntilS=-1.;
     double PulseFieldT=0.;
     float PulsePeakA=0.f;
+    float PulseHumidity=0.f;
+    uint64 MagneticEpoch=0;
     float PulseJ=0.f;
     bool bPulseFieldSampled=false;
     float AmbientHumidity = 0.5f;

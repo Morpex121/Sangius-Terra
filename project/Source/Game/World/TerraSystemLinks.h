@@ -155,6 +155,7 @@ public:
     void Release();
     void BindBasin(AActor* Owner);
     void StepMaterialFields(UWorld* W,double Dt,bool Publish);
+    float BackgroundHumidity=0.5f;
     float LocalHumidity(const FVector& AtCm,float AmbientK,float Background) const;
     TArray<FTerraCutReceipt> Cuts;
     TArray<FZoneBodyRecord> WoodFines;
@@ -197,8 +198,24 @@ private:
     int32 SlowFrames=0;
     double CalmSince=-1.,LastMetricS=-1.;
     void ObserveVisualLoad(const ArsContracts::FSarSample& S,bool Accepted);
+    // Per world, for Niagara activations only. No particle or shard ownership.
+    struct FFxWindow
+    {
+        static constexpr int32 Capacity=24;
+        double Times[Capacity]={};
+        double LastDust=-1.;
+        uint8 Head=0,Count=0;
+        int64 DustStarts=0,SplashStarts=0,Rejected=0;
+        bool Admit(double Now,int32 Pressure,bool Dust);
+    } FxWindow;
+#if WITH_DEV_AUTOMATION_TESTS
+    friend class FTerraWholeWorldTest;
+#endif
 public:
     bool ReserveDustBurst(UWorld* World);
+    enum class EFxKind : uint8 { Dust, Splash };
+    bool AdmitNiagara(const UWorld* W,EFxKind Kind);
+    void RecordNiagaraStart(EFxKind Kind);
     double DustRangeCm() const { return VisualPressure>=2?900.:VisualPressure==1?1800.:3000.; }
 private:
     void Sample(UWorld* W);

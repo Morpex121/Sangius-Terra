@@ -94,6 +94,15 @@ void TerraWetContact::Exchange(UMaterialStateComponent* Hot, UMaterialStateCompo
     Hot->EvaluateThermalShock();
 }
 
+void AStTerrainLakeVolume::DepositContactDissipation(double Joules)
+{
+    if(Joules>0. && FMath::IsFinite(ContactHeatCreditJ+Joules))
+    {
+        ContactHeatCreditJ+=Joules;
+        BookReservoirHeat(Joules);
+    }
+}
+
 void AStTerrainLakeVolume::DepositBedDissipation(double Joules)
 {
     // Stationary bed: the resolved viscous layer heats the fluid.

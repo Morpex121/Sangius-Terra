@@ -2,6 +2,8 @@
 // Presentation only - it never reads or writes the SPH ledger, the grain caps
 // or the splash budget; the facade counts Granted/Dropped before calling here.
 #include "RuneWaterSplashPresenter.h"
+#include "World/TerraSystemLinks.h"
+#include "World/TerraWorldFrame.h"
 
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
@@ -116,7 +118,7 @@ void URuneWaterSplashPresenter::Prepare(UWorld* World)
 					UE_LOG(LogTemp,Warning,TEXT("WaterVfx: missing %s"),SplashSystemPath());
 				}
 				if(PendingUnits>0 && CachedSystem && TargetWorld && !TargetWorld->bIsTearingDown &&
-					TargetWorld->GetTimeSeconds()-PendingTime<=.25)
+					TargetWorld->GetTimeSeconds()>=PendingTime && TargetWorld->GetTimeSeconds()-PendingTime<=.25)
 					Dispatch(TargetWorld,LastSplashPosition,PendingUnits);
 				else CulledCount+=PendingUnits;
 				PendingUnits=0;
@@ -146,6 +148,14 @@ void URuneWaterSplashPresenter::Dispatch(UWorld* World,const FVector& Position,i
 	}
 	if(Active.Num()<TerraSplash::MaxActive)
 	{
+        const auto* Frame=FTerraWorldFrame::Get(World);
+        const auto Links=Frame?Frame->Links:TSharedPtr<FTerraSystemLinks>();
+        constexpr auto Kind=FTerraSystemLinks::EFxKind::Splash;
+        if(Links && !Links->AdmitNiagara(World,Kind))
+        {
+            CulledCount+=Bursts;
+            return;
+        }
 		if(auto* Effect=UNiagaraFunctionLibrary::SpawnSystemAtLocation(World,CachedSystem.Get(),
 			Position,FRotator::ZeroRotator,FVector::OneVector,true,false,ENCPoolMethod::ManualRelease))
 		{
@@ -156,6 +166,7 @@ void URuneWaterSplashPresenter::Dispatch(UWorld* World,const FVector& Position,i
 			Burst.Units=Bursts;
 			Effect->Activate(true);
 			++PhysicalSpawnCount;
+            if(Links) Links->RecordNiagaraStart(Kind);
 			return;
 		}
 	}

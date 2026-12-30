@@ -8,7 +8,47 @@
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 
-// One admission budget per world, before scheduling async Niagara loads.
+// A shared rolling 125 ms window at actual dispatch time. Adjacent water
+// hits merged into an existing emitter do not spend a second slot. Keep
+// one slot for a cut under pressure so a continuous splash cannot starve it.
+bool FTerraSystemLinks::FFxWindow::Admit(double Now,int32 Pressure,bool Dust)
+{
+    if(!FMath::IsFinite(Now) || Now<0.) return false;
+    if(Count && Now<Times[(Head+Count-1)%Capacity])
+    {
+        Head=Count=0;
+        LastDust=-1.;
+    }
+    while(Count && Now-Times[Head]>=.125)
+    {
+        Head=(Head+1)%Capacity;
+        --Count;
+    }
+    const int32 Limit=Capacity>>FMath::Clamp(Pressure,0,2);
+    const bool KeepDustSlot=Pressure>0 && !Dust && Now-LastDust>=.125;
+    if(Count>=Limit-(KeepDustSlot?1:0))
+    {
+        ++Rejected;
+        return false;
+    }
+    if(Dust) LastDust=Now;
+    Times[(Head+Count)%Capacity]=Now;
+    ++Count;
+    return true;
+}
+
+bool FTerraSystemLinks::AdmitNiagara(const UWorld* W,EFxKind Kind)
+{
+    return W && !W->bIsTearingDown && FxWindow.Admit(W->GetTimeSeconds(),VisualPressure,Kind==EFxKind::Dust);
+}
+
+void FTerraSystemLinks::RecordNiagaraStart(EFxKind Kind)
+{
+    if(Kind==EFxKind::Dust) ++FxWindow.DustStarts;
+    else ++FxWindow.SplashStarts;
+}
+
+// Bound dust even before scheduling async Niagara loads.
 // A dropped effect never changes a receipt, shard count or simulation rate.
 bool FTerraSystemLinks::ReserveDustBurst(UWorld* World)
 {
