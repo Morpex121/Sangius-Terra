@@ -213,6 +213,8 @@ public:
     // A reference to the original dust lot, never another copy of matter.
     UPROPERTY() TMap<FName,FIntPoint> PackedAt;
     UPROPERTY() TMap<FName,FTerraLotLocation> Transfers;
+    // Last committed cargo operation. Absent on old saves (zero).
+    UPROPERTY() int64 LastCargoEvent=0;
     UPROPERTY() TArray<FTerraBlend> Blends;
     UPROPERTY() TMap<FName,FVector> WarehousePositions;
     UPROPERTY() int32 RegionVersion=0;

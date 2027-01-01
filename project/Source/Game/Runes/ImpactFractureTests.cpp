@@ -75,10 +75,11 @@ namespace
 		const FVector Gravity(0.f, 0.f, -981.f);
 		for (int32 i = 0; i < Steps; ++i)
 		{
+			const int32 ExchangesBefore=Coordinator?Coordinator->GetExchangeSteps():0;
 			World->Tick(ELevelTick::LEVELTICK_All, Dt);
-			// Explicit fixed-step drive: the transient world's tickable-subsystem
-			// gating must not decide whether the impact hook binds.
-			if (Coordinator) { Coordinator->Tick(Dt); }
+			// Some transient worlds tick subsystems themselves. Drive the coordinator
+			// only if the world did not already advance this interval.
+			if (Coordinator && Coordinator->GetExchangeSteps()==ExchangesBefore) { Coordinator->Tick(Dt); }
 			if (Scene)
 			{
 				Scene->SetUpForFrame(&Gravity, Dt, 0.f, 1.f, Dt, 1, false);
@@ -630,7 +631,15 @@ bool FImpactFractureProductionTest::RunTest(const FString& Parameters)
 	// through the GC damage model, so shards ARE reachable by a plain drop.
 	// The threshold-driven HandleImpactHit signal does not fire on GC components
 	// (engine hit-event routing limitation, load=0): open gate CarrierImpactSignal.
+	auto* ChargeClock=World.Get()->GetSubsystem<URunePhysicsWorldSubsystem>();
+	if(!TestNotNull(TEXT("carrier charge clock"),ChargeClock)) return false;
+	const int32 FirstStep=ChargeClock->GetExchangeSteps();
 	ImpactFractStepPhysics(World.Get(), 3.f);
+	const int32 ChargeSteps=ChargeClock->GetExchangeSteps()-FirstStep;
+	AddInfo(FString::Printf(TEXT("CARRIER_STEPS steps=%d seconds=%.6f charge=%.9g"),ChargeSteps,
+		ChargeSteps*RunePhysicsTuning::FixedStepSeconds,Cut.Physics->GetStoredCharge()));
+	TestTrue(TEXT("carrier receives exactly three seconds of charge exchange"),
+		FMath::Abs(ChargeSteps*RunePhysicsTuning::FixedStepSeconds-3.f)<1.e-5f);
 	UE_LOG(LogTemp, Display, TEXT("PRODCARRIER diag mass=%.1f sim=%d loc=%s load=%.2f v=%.2f rootBroken=%d rest=%d"),
 		Cut.Component->GetMass(), Cut.Component->IsSimulatingPhysics() ? 1 : 0,
 		*Cut.FragmentActor->GetActorLocation().ToString(),

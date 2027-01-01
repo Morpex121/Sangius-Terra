@@ -14,5 +14,7 @@ public:
     UPROPERTY() TArray<FString> Removed;
     UPROPERTY() TArray<FZoneBodyRecord> Bodies;
     UPROPERTY() TArray<FString> Origins;
+    // Absent on prior v1 saves. Serialized inside the common world commit.
+    UPROPERTY() TArray<uint8> FirebreakV1;
 };
 

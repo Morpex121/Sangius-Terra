@@ -6,6 +6,9 @@ public class Game : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		bUseUnity = true;
+        // FLedger rejects fast math. Packaged clients need the same finite
+        // checks and error-free subtraction as the editor simulation.
+        FPSemantics = FPSemanticsMode.Precise;
         if (Target.Type == TargetType.Game)
         {
             // R3 packaging passes a verified git revision and a unique invocation ID.
@@ -22,6 +25,9 @@ public class Game : ModuleRules
             // Terrain and lab use FPaths::ProjectDir() / "docs/data" at runtime.
             RuntimeDependencies.Add("$(ProjectDir)/docs/data/materials.csv", StagedFileType.UFS);
             RuntimeDependencies.Add("$(ProjectDir)/docs/data/world/*.csv", StagedFileType.UFS);
+            // WMS validates these exact plan bytes before allowing the world to tick.
+            foreach (string Recipe in new[] { "metal_lab", "mixed_lab" })
+                RuntimeDependencies.Add("$(ProjectDir)/docs/TERRALAB-CENTRAL-INTEGRATION-1/ADDITIVE/" + Recipe + ".plan.json", StagedFileType.UFS);
         }
 		PrivateIncludePaths.AddRange(new string[] { "Game" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "Chaos", "Niagara", "RenderCore", "D3D12RHI", "PhysicsCore", "GeometryCore", "DynamicMesh", "GeometryFramework", "Json", "JsonUtilities", "GameplayAbilities", "GameplayTags", "GameplayTasks", "AssetRegistry", "GeometryCollectionEngine", "FractureEngine", "DataflowCore" });

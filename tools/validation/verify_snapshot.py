@@ -76,6 +76,7 @@ def check():
             require(row["last_check"] == "PASS", key)
             test = row["evidence_level"]
             ref = (evidence["world"][test[-1]] if test.startswith("Game.Central.WholeWorld / stage ")
+                   else evidence["client"][test[7:]] if test.startswith("client/")
                    else evidence["automation"][test])
             require(ref["status"] == "PASS" and ref["errors"] == 0, key)
     for kind, counts in registry["counts"].items():

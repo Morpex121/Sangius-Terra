@@ -281,7 +281,7 @@ void APlayerCharacter::BindRuneAndLocomotionActions(UInputComponent* PlayerInput
         ETriggerEvent::Triggered, this, &APlayerCharacter::Look);
     EnhancedInput->BindAction(
         LoadObject<UInputAction>(nullptr, TEXT("/Game/Input/Actions/IA_Jump")),
-        ETriggerEvent::Started, this, &APlayerCharacter::JumpStarted);
+        ETriggerEvent::Triggered, this, &APlayerCharacter::HandleJumpAction);
 
     // TERRALAB-PLAYABLE-EXPERIENCE-1: /Game/Input (IMC_Default, IA_Move/Look/Jump)
     // is not tracked content, so an isolated checkout has no action mappings and
@@ -493,6 +493,14 @@ void APlayerCharacter::Look(const FInputActionValue& Value)
 
     AddControllerYawInput(LookAxisVector.X);
     AddControllerPitchInput(LookAxisVector.Y);
+}
+
+// IA_Jump triggers on both edges. A release followed by a press on
+// consecutive frames does not generate another Started event.
+void APlayerCharacter::HandleJumpAction(const FInputActionValue& Value)
+{
+    if (Value.IsNonZero()) JumpStarted();
+    else JumpEnded();
 }
 
 void APlayerCharacter::JumpStarted()

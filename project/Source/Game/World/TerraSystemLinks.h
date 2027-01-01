@@ -65,6 +65,7 @@ public:
     FString BlendText(int32 Index) const;
     FString LotText(int32 Index) const;
     FString TransferLot(const FVector& PlayerCm);
+    FString TransferLotOnce(const FVector& PlayerCm,int64 Event);
     double CargoKg() const;
     double CarrierYawInverseMass(const FVector& Point,const FVector& Normal) const;
     void SyncCarrier(APawn* Pawn);
@@ -95,6 +96,8 @@ private:
     TMap<FName,FVector> WarehousePositions;
     TMap<FName,FName> DustIds;
     int32 CarriedIndex=INDEX_NONE;
+    int64 LastCargoEvent=0;
+    FString ApplyTransferLot(const FVector& PlayerCm);
     int32 BlendInput=INDEX_NONE;
     static double SolidBlendTemperature(const FTerraCutReceipt& A,const FTerraCutReceipt& B);
     TArray<FTerraBlend> Blends;

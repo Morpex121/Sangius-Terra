@@ -1,11 +1,11 @@
 {
- "production_commit": "7686d82fb19262e3f4fbbc24ca475987e31cfcb2",
+ "production_commit": "affc69d9109ec48e981a814aef873252a2013695",
  "counts": {
   "runtime": {
-   "ACTIVE_VERIFIED": 42,
-   "OBSERVER_ONLY": 6,
-   "CONNECTED_UNVERIFIED": 11,
-   "BLOCKED": 2
+   "ACTIVE_VERIFIED": 55,
+   "OBSERVER_ONLY": 4,
+   "BLOCKED": 1,
+   "CONNECTED_UNVERIFIED": 1
   },
   "branch": {
    "OBSERVER_ONLY": 5,
@@ -23,8 +23,8 @@
    "id": "FRAME",
    "kind": "runtime",
    "purpose": "Общий мир, секции и резервная ревизия",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraWorldFrame.cpp",
    "production_path": "Game/Source/Game/World/TerraWorldFrame.cpp",
    "connection": "Commit",
@@ -43,19 +43,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 4",
    "last_check": "PASS",
    "blockers": [
-    "Миграция будущих схем не доказана"
+    "Ревизия, откат, статус слотов. Будущие версии схем требуют миграции."
    ],
-   "next_step": "CL-006 · Миграция World-v2 и проекций WMS",
+   "next_step": "Ревизия, откат, статус слотов. Будущие версии схем требуют миграции.",
    "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "ZONE": {
    "id": "ZONE",
    "kind": "runtime",
    "purpose": "Реестр тел и срок жизни",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/ZoneStateSubsystem.cpp",
    "production_path": "Game/Source/Game/World/ZoneStateSubsystem.cpp",
    "connection": "RestoreZone",
@@ -74,19 +78,23 @@
    "evidence_level": "Game.World.ZoneBodyStateRoundTrip",
    "last_check": "PASS",
    "blockers": [
-    "Требуется полное покрытие источников"
+    "Смена зон и снимки отдельных тел. Требуется отдельный тест многодневной игры."
    ],
-   "next_step": "CL-005 · Единственный владелец массы",
+   "next_step": "Смена зон и снимки отдельных тел. Требуется отдельный тест многодневной игры.",
    "minimum_criterion": "Отклонить цикл, лишний грамм, общий ID ребёнка и повтор операции. Инверсия строк допустима.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "CAT": {
    "id": "CAT",
    "kind": "runtime",
    "purpose": "Каталог свойств и состав",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Levels/MaterialLabFixture.cpp",
    "production_path": "Game/Source/Game/Levels/MaterialLabFixture.cpp",
    "connection": "FindDataById",
@@ -103,19 +111,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 1",
    "last_check": "PASS",
    "blockers": [
-    "Покрытие свойств зависит от строки"
+    "Пройден путь конкретных материалов. Полного прогона всего каталога в UE нет."
    ],
-   "next_step": "CL-017 · Пробелы свойств в каталоге",
+   "next_step": "Пройден путь конкретных материалов. Полного прогона всего каталога в UE нет.",
    "minimum_criterion": "Добавление строки без изменения кода, нечисло, отрицательное значение и дубликат ID. Не подставлять выдуманные свойства.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "AM": {
    "id": "AM",
    "kind": "runtime",
    "purpose": "Масса и удельная энтальпия",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Materials/MaterialStateComponent.cpp",
    "production_path": "Game/Source/Game/Materials/MaterialStateComponent.cpp",
    "connection": "ApplyVolumetricHeatEnergy",
@@ -134,19 +146,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Нет единого решателя всех фаз"
+    "Охвачены перенос и численные операции на выбранных входах."
    ],
-   "next_step": "CL-017 · Пробелы свойств в каталоге",
+   "next_step": "Охвачены перенос и численные операции на выбранных входах.",
    "minimum_criterion": "Добавление строки без изменения кода, нечисло, отрицательное значение и дубликат ID. Не подставлять выдуманные свойства.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "SPF": {
    "id": "SPF",
    "kind": "runtime",
    "purpose": "Перенос выбранных правил AM, баланс частей",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
    "production_path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
    "connection": "CommitCut",
@@ -162,22 +178,26 @@
    "cpu_prototype": "research/MatterInteraction/SPF-AM-UNIFIED-MATTER-CORE-1/tools/analytic_oracle.py",
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
    "last_check": "PASS",
    "blockers": [
-    "Внешний SPF Core не работает как общий решатель"
+    "Для других планов и начальных условий необходимы самостоятельные прогоны."
    ],
-   "next_step": "CL-005 · Единственный владелец массы",
+   "next_step": "Для других планов и начальных условий необходимы самостоятельные прогоны.",
    "minimum_criterion": "Отклонить цикл, лишний грамм, общий ID ребёнка и повтор операции. Инверсия строк допустима.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "WGS": {
    "id": "WGS",
    "kind": "runtime",
    "purpose": "План ресурсов и материализация",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "connection": "Bind",
@@ -197,19 +217,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 1",
    "last_check": "PASS",
    "blockers": [
-    "Ограниченные профили Metal и Mixed"
+    "Один seed. Не проверены переходы между произвольными биомами."
    ],
-   "next_step": "CL-005 · Единственный владелец массы",
+   "next_step": "Один seed. Не проверены переходы между произвольными биомами.",
    "minimum_criterion": "Отклонить цикл, лишний грамм, общий ID ребёнка и повтор операции. Инверсия строк допустима.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "WMS": {
    "id": "WMS",
    "kind": "runtime",
    "purpose": "Проекции TT3–TT5 и каталога",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/WMS/WmsCopperRuntime.cpp",
    "production_path": "Game/Source/Game/WMS/WmsCopperRuntime.cpp",
    "connection": "ProjectCatalogFrame",
@@ -226,22 +250,26 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.StoredCopperProjection",
+   "evidence_level": "WMS.Persistence.HundredRevisionsReadAfterEach",
    "last_check": "PASS",
    "blockers": [
-    "Нет общего вытеснения всех тел"
+    "Проверки на отдельных слотах. Миграция всех исторических сохранений не проверена."
    ],
-   "next_step": "CL-006 · Миграция World-v2 и проекций WMS",
+   "next_step": "Проверки на отдельных слотах. Миграция всех исторических сохранений не проверена.",
    "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "ARS": {
    "id": "ARS",
    "kind": "runtime",
    "purpose": "Видимость и выбор ближайших представлений",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraVisualResidency.cpp",
    "production_path": "Game/Source/Game/World/TerraVisualResidency.cpp",
    "connection": "FTerraSystemLinks",
@@ -257,23 +285,27 @@
    "evidence_level": "Game.ARS.Spatial.BoundedLocalQueryAndTeleport",
    "last_check": "PASS",
    "blockers": [
-    "Защищённые объекты при перегрузке"
+    "Индексный сбор по умолчанию выключен. Требуется смена режима в движущейся сцене с выгрузкой."
    ],
-   "next_step": "CL-015 · Активация SAR без потери защищённых тел",
+   "next_step": "Индексный сбор по умолчанию выключен. Требуется смена режима в движущейся сцене с выгрузкой.",
    "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "SAR": {
    "id": "SAR",
    "kind": "runtime",
    "purpose": "Оценка нагрузки для governor",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "connection": "AcceptedShadowOnly",
-   "mode": "shadow governor, visual cap separate",
+   "mode": "observation / no independent physics writer",
    "dependencies": [
     "SIM"
    ],
@@ -281,21 +313,26 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "OBSERVER_ONLY",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "evidence_level": "Game.ARS.Contracts.SarShadowTelemetryBounded",
+   "last_check": "PASS",
    "blockers": [
-    "Решение физического бюджета только теневое"
+    "Телеметрия и рекомендации. Ограничение касается визуальных эффектов, самостоятельного управления физикой нет."
    ],
-   "next_step": "CL-015 · Активация SAR без потери защищённых тел",
+   "next_step": "Телеметрия и рекомендации. Ограничение касается визуальных эффектов, самостоятельного управления физикой нет.",
    "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "OBSERVER",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "SIM": {
    "id": "SIM",
    "kind": "runtime",
    "purpose": "SIM-LOAD, сон и лимиты",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/SimLoadGovernor.cpp",
    "production_path": "Game/Source/Game/World/SimLoadGovernor.cpp",
    "connection": "USimLoadGovernorSubsystem",
@@ -310,19 +347,23 @@
    "evidence_level": "Game.SimLoad.GovCapsMassConserved",
    "last_check": "PASS",
    "blockers": [
-    "Нет профиля целевой нагрузки"
+    "Проверены лимиты воды и осколков. Нет полного долгого прогона для всех связанных групп."
    ],
-   "next_step": "CL-015 · Активация SAR без потери защищённых тел",
+   "next_step": "Проверены лимиты воды и осколков. Нет полного долгого прогона для всех связанных групп.",
    "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "LOD": {
    "id": "LOD",
    "kind": "runtime",
    "purpose": "Ближний, средний и дальний шаг",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
    "production_path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
    "connection": "TickFarStep",
@@ -338,22 +379,27 @@
    },
    "cpu_prototype": null,
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.ARS.StaticBackend.StaticLODSelection",
+   "last_check": "PASS",
    "blockers": [
-    "Сравнить суммарный долг"
+    "Проверен выбор детализации. Сто переходов с полной сверкой долга по владельцам остаются открыты."
    ],
-   "next_step": "CL-016 · Долг времени при переходе в FAR",
+   "next_step": "Проверен выбор детализации. Сто переходов с полной сверкой долга по владельцам остаются открыты.",
    "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "TIME": {
    "id": "TIME",
    "kind": "runtime",
    "purpose": "Фиксированный шаг и локальные часы",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
    "production_path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
    "connection": "FrameGate",
@@ -372,19 +418,23 @@
    "evidence_level": "Game.Runes.Physics.StepTime.ExactPartition",
    "last_check": "PASS",
    "blockers": [
-    "Общий адаптивный шаг не доказан"
+    "Долг и точное разбиение времени. Регион за год не проверен."
    ],
-   "next_step": "CL-016 · Долг времени при переходе в FAR",
+   "next_step": "Долг и точное разбиение времени. Регион за год не проверен.",
    "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "ADAPT": {
    "id": "ADAPT",
    "kind": "runtime",
    "purpose": "Разделение интервала и остатка",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "connection": "StageBoundary",
@@ -399,22 +449,27 @@
    },
    "cpu_prototype": "research/AdaptiveTime/ADAPTIVE-TIME-CROSS-SYSTEM-RD-1/tools/adaptive_bench.cpp",
    "production_implementation": true,
-   "status": "OBSERVER_ONLY",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
    "blockers": [
-    "Не переносить на все решатели"
+    "Проверены 15+2 мс, отказ на 650 мс и три прохода при 30 Гц. Нужен отдельный перебор разбиений одного интервала."
    ],
-   "next_step": "CL-016 · Долг времени при переходе в FAR",
+   "next_step": "Проверены 15+2 мс, отказ на 650 мс и три прохода при 30 Гц. Нужен отдельный перебор разбиений одного интервала.",
    "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "CROSS": {
    "id": "CROSS",
    "kind": "runtime",
    "purpose": "Обмен работой и источниками",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraCasting.cpp",
    "production_path": "Game/Source/Game/World/TerraCasting.cpp",
    "connection": "MoldCycle",
@@ -431,26 +486,30 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "evidence_level": "Game.Magic.CastPipeline",
    "last_check": "PASS",
    "blockers": [
-    "Не все каналы имеют взаимные записи"
+    "Проверен конвейер вызова и отказ на границе диспетчера."
    ],
-   "next_step": "CL-004 · Работа давления на свободной границе",
+   "next_step": "Проверен конвейер вызова и отказ на границе диспетчера.",
    "minimum_criterion": "Сжатие и закрытый объём дают ноль поправки. Сравнить дрейф на замкнутом цикле.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "SPARSE": {
    "id": "SPARSE",
    "kind": "runtime",
    "purpose": "Ячейки массы, энтальпии и заряда",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "connection": "Sample",
-   "mode": "observer",
+   "mode": "observation / no independent physics writer",
    "dependencies": [
     "AM",
     "ARS"
@@ -466,18 +525,23 @@
    "evidence_level": "STATIC_REVIEW",
    "last_check": "NOT_RUN",
    "blockers": [
-    "Нет консервативного переноса по уровням"
+    "Вычисляется только сводка. Не подтверждён баланс потоков между ячейками при смене детализации."
    ],
-   "next_step": "CL-008 · Разреженные ячейки на границе LOD",
+   "next_step": "Вычисляется только сводка. Не подтверждён баланс потоков между ячейками при смене детализации.",
    "minimum_criterion": "Проверить все октанты, границу, переполнение ключа и сохранение массы при цикле укрупнения.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "OBSERVER",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "PREC": {
    "id": "PREC",
    "kind": "runtime",
    "purpose": "Адаптивная точность заряда ячейки",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "connection": "AdaptiveScalarAdd",
@@ -492,22 +556,27 @@
    },
    "cpu_prototype": "research/Optimization/AM-ADAPTIVE-NUMERICAL-PRECISION-RD-1/tools/cpp_prec.cpp",
    "production_implementation": true,
-   "status": "OBSERVER_ONLY",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 4",
+   "last_check": "PASS",
    "blockers": [
-    "Только сводка"
+    "Проверена доля времени 25 из 100 мс. Другие уровни точности требуют сравнения."
    ],
-   "next_step": "CL-008 · Разреженные ячейки на границе LOD",
+   "next_step": "Проверена доля времени 25 из 100 мс. Другие уровни точности требуют сравнения.",
    "minimum_criterion": "Проверить все октанты, границу, переполнение ключа и сохранение массы при цикле укрупнения.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "NUM": {
    "id": "NUM",
    "kind": "runtime",
    "purpose": "Численное ядро гравитации и звука",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/AM/AMNumericalCore.cpp",
    "production_path": "Game/Source/Game/AM/AMNumericalCore.cpp",
    "connection": "CentralFieldAccelF64",
@@ -526,19 +595,23 @@
    "evidence_level": "Game.AM.Numerics.GravityFieldAndPair",
    "last_check": "PASS",
    "blockers": [
-    "Не все интеграторы переведены"
+    "Отдельные проверки вычислительных путей, без допуска всей физики."
    ],
-   "next_step": "CL-004 · Работа давления на свободной границе",
+   "next_step": "Отдельные проверки вычислительных путей, без допуска всей физики.",
    "minimum_criterion": "Сжатие и закрытый объём дают ноль поправки. Сравнить дрейф на замкнутом цикле.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "RIGID": {
    "id": "RIGID",
    "kind": "runtime",
    "purpose": "Механика Chaos, разрез и скорость частей",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Levels/SliceMotion.cpp",
    "production_path": "Game/Source/Game/Levels/SliceMotion.cpp",
    "connection": "BalanceMotion",
@@ -558,19 +631,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Работа создания поверхности открыта"
+    "Повторные удары под нагрузкой не проверены."
    ],
-   "next_step": "CL-012 · Стоимость новой поверхности",
+   "next_step": "Повторные удары под нагрузкой не проверены.",
    "minimum_criterion": "Точно на границе, дефицит и второй рез. Исключить повторное списание исходной работы.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "FRACTURE": {
    "id": "FRACTURE",
    "kind": "runtime",
    "purpose": "Разрушение, пыль, наследование",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
    "production_path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
    "connection": "Заряд, тепло, движение, пыль, осколки",
@@ -589,19 +666,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Повторный геометрический разрез произвольной формы открыт"
+    "Проверены резка, осколки и восстановление. Не подтверждены все типы материалов."
    ],
-   "next_step": "Повторный геометрический разрез произвольной формы открыт",
+   "next_step": "Проверены резка, осколки и восстановление. Не подтверждены все типы материалов.",
    "minimum_criterion": "Заряд, тепло, движение, пыль, осколки",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "SMS": {
    "id": "SMS",
    "kind": "runtime",
    "purpose": "Устойчивость опор и напряжения",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
    "production_path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
    "connection": "UpdateYardJoints",
@@ -617,22 +698,27 @@
    },
    "cpu_prototype": "research/_source/terralab__structural-matter-native-1/Game/SMS/SmsConnectivity.cpp",
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "last_check": "PASS",
    "blockers": [
-    "Общая пластичность и FEM не допущены"
+    "Проверены жёсткость и напряжение сечения. Разрыв связи, пластичность и общий метод конечных элементов не подтверждены."
    ],
-   "next_step": "CL-010 · Горячая опора SMS",
+   "next_step": "Проверены жёсткость и напряжение сечения. Разрыв связи, пластичность и общий метод конечных элементов не подтверждены.",
    "minimum_criterion": "Разные оси, нагрев и охлаждение, отказ при нулевом W. Не распространять формулу на кручение.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "GRAV": {
    "id": "GRAV",
    "kind": "runtime",
    "purpose": "Гравитационный источник",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/GravityWellActor.cpp",
    "production_path": "Game/Source/Game/Runes/GravityWellActor.cpp",
    "connection": "CaptureWell",
@@ -652,19 +738,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Проверено восстановление источника, не все траектории"
+    "Масса и выход из колодца. Нет охвата всех сочетаний полей."
    ],
-   "next_step": "CL-016 · Долг времени при переходе в FAR",
+   "next_step": "Масса и выход из колодца. Нет охвата всех сочетаний полей.",
    "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "SPH": {
    "id": "SPH",
    "kind": "runtime",
    "purpose": "Динамическая вода при TerraLiveWater",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
    "production_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
    "connection": "Step",
@@ -680,26 +770,31 @@
    },
    "cpu_prototype": "research/Water/AM-SPH-PHYSICAL-CANDIDATE-1/candidate/sph_candidate.cpp",
    "production_implementation": true,
-   "status": "BLOCKED",
-   "evidence_level": "Game.Water.SphSleepFullPath",
-   "last_check": "FAIL",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Water.TerraLiquidFrame",
+   "last_check": "PASS",
    "blockers": [
-    "Остаток REST после 600 кадров"
+    "Проверен небольшой активный участок. Предельный размер области не определён."
    ],
-   "next_step": "CL-001 · Остаток REST после 600 шагов",
+   "next_step": "Проверен небольшой активный участок. Предельный размер области не определён.",
    "minimum_criterion": "Сначала предъявить исходную трассу и объяснить расхождение с 40, если оно есть. Затем проверить 4.096 кг по журналу, импульс дна и возмущённую воду. Не повышать порог сна, не списывать остаток принудительно.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "SPHOBS": {
    "id": "SPHOBS",
    "kind": "runtime",
    "purpose": "Сравнение копий при TerraObserveSPH",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "connection": "ComputeDensityPressure",
-   "mode": "-TerraObserveSPH",
+   "mode": "observation / no independent physics writer",
    "dependencies": [
     "SPH"
    ],
@@ -714,18 +809,23 @@
    "evidence_level": "STATIC_REVIEW",
    "last_check": "NOT_RUN",
    "blockers": [
-    "Не пишет состояние"
+    "Сравниваются две копии. Для 32–128 частиц нужны принудительный отказ и контроль отсутствия записи в игровой мир."
    ],
-   "next_step": "CL-014 · Инвалидация CSR при смене фазы",
+   "next_step": "Сравниваются две копии. Для 32–128 частиц нужны принудительный отказ и контроль отсутствия записи в игровой мир.",
    "minimum_criterion": "Сравнить с полным перебором после заморозки, миграции и удаления в диапазоне 32–4096. Указать пиковую память.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "OBSERVER",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "CSR": {
    "id": "CSR",
    "kind": "runtime",
    "purpose": "Повторное использование соседей",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/WaterSphNeighbors.h",
    "production_path": "Game/Source/Game/Runes/WaterSphNeighbors.h",
    "connection": "WaterSph",
@@ -741,22 +841,26 @@
    "cpu_prototype": "research/Optimization/SIMULATION-OPTIMIZATION-RD-2/tools/sph_csr.hpp",
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Water.SphNeighbor.FinalRdParity",
+   "evidence_level": "Game.Central.WholeWorld / stage 5",
    "last_check": "PASS",
    "blockers": [
-    "Нужна смена фазы"
+    "Повторное использование строк при оттаивании подтверждено. Нужны длительные смены соседства."
    ],
-   "next_step": "CL-014 · Инвалидация CSR при смене фазы",
+   "next_step": "Повторное использование строк при оттаивании подтверждено. Нужны длительные смены соседства.",
    "minimum_criterion": "Сравнить с полным перебором после заморозки, миграции и удаления в диапазоне 32–4096. Указать пиковую память.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "SIMD": {
    "id": "SIMD",
    "kind": "runtime",
    "purpose": "Пакетный корень расстояний FP64",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
    "production_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
    "connection": "VectorSqrt",
@@ -771,22 +875,27 @@
    },
    "cpu_prototype": "research/Optimization/AM-VECTORIZED-PHYSICS-KERNELS-RD-2/tools/e2e_bench.cpp",
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 5",
+   "last_check": "PASS",
    "blockers": [
-    "Нет подтверждения на полной нагрузке"
+    "Подтверждена сверка со скалярным давлением. Принудительный отказ векторного пути не проверен."
    ],
-   "next_step": "CL-014 · Инвалидация CSR при смене фазы",
+   "next_step": "Подтверждена сверка со скалярным давлением. Принудительный отказ векторного пути не проверен.",
    "minimum_criterion": "Сравнить с полным перебором после заморозки, миграции и удаления в диапазоне 32–4096. Указать пиковую память.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "ICE": {
    "id": "ICE",
    "kind": "runtime",
    "purpose": "Переход лёд–вода и возврат массы",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Terrain/StTerrainLakeVolume.cpp",
    "production_path": "Game/Source/Game/Terrain/StTerrainLakeVolume.cpp",
    "connection": "PrepareWaterStep",
@@ -803,22 +912,26 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Water.SphLedgerThawLatticeStep",
+   "evidence_level": "client/Water",
    "last_check": "PASS",
    "blockers": [
-    "Полный сон отдельного куба не прошёл"
+    "Один образец прошёл заморозку и оттаивание. Нет долгого цикла с замкнутым тепловым балансом."
    ],
-   "next_step": "CL-002 · Лёд и повторное оттаивание",
+   "next_step": "Один образец прошёл заморозку и оттаивание. Нет долгого цикла с замкнутым тепловым балансом.",
    "minimum_criterion": "Смена фазы на границе сохранения, нулевая вместимость, перестановка повторов. Сумма кг неизменна.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "FLOAT": {
    "id": "FLOAT",
    "kind": "runtime",
    "purpose": "Выталкивающая сила и сопротивление",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/RuneBuoyancyComponent.cpp",
    "production_path": "Game/Source/Game/Runes/RuneBuoyancyComponent.cpp",
    "connection": "Buoyancy",
@@ -834,22 +947,27 @@
    },
    "cpu_prototype": null,
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 5",
+   "last_check": "PASS",
    "blockers": [
-    "Приближённое погружение"
+    "Проверен обмен импульсом с телом. Требуется повтор на движущейся береговой линии."
    ],
-   "next_step": "CL-019 · Плавучесть при смене представления",
+   "next_step": "Проверен обмен импульсом с телом. Требуется повтор на движущейся береговой линии.",
    "minimum_criterion": "Сухое и полное погружение, монотонность на 101 точке, ошибка работы на замкнутом ходе.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "GAS": {
    "id": "GAS",
    "kind": "runtime",
    "purpose": "Плитки пара и давление",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "connection": "AdvanceVaporFields",
@@ -866,22 +984,26 @@
    "cpu_prototype": "research/_source/terralab__matter-interaction-native-1/Game/Materials/Matter/MatterActiveCoarseCore.cpp",
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "evidence_level": "Game.CrossSystem.Native.Uct.ExchangeAndChargeGuards",
    "last_check": "PASS",
    "blockers": [
-    "Нет межисточникового переноса"
+    "Проверено давление пара на валидном и некорректном входе."
    ],
-   "next_step": "CL-011 · Пар между источниками",
+   "next_step": "Проверено давление пара на валидном и некорректном входе.",
    "minimum_criterion": "Закрытая система сохраняет моли и Дж. Разный порядок обхода, нулевой источник и отключение при недопустимом шаге.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "HUMID": {
    "id": "HUMID",
    "kind": "runtime",
    "purpose": "Влажность влияет на проводимость",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
    "production_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
    "connection": "LocalHumidity",
@@ -897,22 +1019,27 @@
    },
    "cpu_prototype": null,
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 4",
+   "last_check": "PASS",
    "blockers": [
-    "Нужен эталон проводимости"
+    "Изменение проводимости от местной влажности подтверждено. Глобальная погода не проверялась."
    ],
-   "next_step": "CL-018 · Восстановление нагрева EM",
+   "next_step": "Изменение проводимости от местной влажности подтверждено. Глобальная погода не проверялась.",
    "minimum_criterion": "Сопоставить с непрерывным расчётом за 10 периодов, два перезапуска и нулевой ток.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "HEAT": {
    "id": "HEAT",
    "kind": "runtime",
    "purpose": "Контактное тепло и фазовый переход",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Materials/ThermalPropagationSubsystem.cpp",
    "production_path": "Game/Source/Game/Materials/ThermalPropagationSubsystem.cpp",
    "connection": "Модель энтальпии Fehu, медь и базальт",
@@ -929,21 +1056,26 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Полный тепловой обмен с окружением отдельно не подтверждён"
+    "Проверены переходы и контактный обмен. Нет полного замкнутого баланса леса."
    ],
-   "next_step": "Полный тепловой обмен с окружением отдельно не подтверждён",
+   "next_step": "Проверены переходы и контактный обмен. Нет полного замкнутого баланса леса.",
    "minimum_criterion": "Модель энтальпии Fehu, медь и базальт",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "CHEM": {
    "id": "CHEM",
    "kind": "runtime",
    "purpose": "Реакции материалов",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Materials/MaterialContactReactions.cpp",
    "production_path": "Game/Source/Game/Materials/MaterialContactReactions.cpp",
    "connection": "MaterialContactReactions",
@@ -958,26 +1090,31 @@
    },
    "cpu_prototype": null,
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Physics.Chem.Oxidation",
+   "last_check": "PASS",
    "blockers": [
-    "Нет полного покрытия каталога"
+    "Проверено окисление на воздухе. Нет проверки лимитирующего реагента и замкнутого баланса кислорода, продуктов и тепла."
    ],
-   "next_step": "CL-017 · Пробелы свойств в каталоге",
+   "next_step": "Проверено окисление на воздухе. Нет проверки лимитирующего реагента и замкнутого баланса кислорода, продуктов и тепла.",
    "minimum_criterion": "Добавление строки без изменения кода, нечисло, отрицательное значение и дубликат ID. Не подставлять выдуманные свойства.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "FIRE": {
    "id": "FIRE",
    "kind": "runtime",
    "purpose": "Горение и перенос ветром",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
-   "implementation_path": "Game/Source/Game/Runes/RuneWindSubsystem.cpp",
-   "production_path": "Game/Source/Game/Runes/RuneWindSubsystem.cpp",
-   "connection": "StepFireSpreadAssist",
-   "mode": "TerraWorldSave / scoped",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "production_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "connection": "FTerraFirebreak::Tick / Advance / Store",
+   "mode": "-TerraWorldSave -TerraFirebreak",
    "dependencies": [
     "CHEM",
     "GAS"
@@ -989,22 +1126,27 @@
    },
    "cpu_prototype": null,
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "client/cut-3",
+   "last_check": "PASS",
    "blockers": [
-    "Закрытый кислородный баланс не доказан"
+    "Топливо и соседство влияют на результат. Нет замкнутого баланса кислорода, переноса искр ветром и выдачи древесины за эту рубку."
    ],
-   "next_step": "CL-026 · Обратная связь газовой фазы",
+   "next_step": "Топливо и соседство влияют на результат. Нет замкнутого баланса кислорода, переноса искр ветром и выдачи древесины за эту рубку.",
    "minimum_criterion": "При насыщении расширенная модель не испаряет воду. Закрытый сосуд сохраняет массу и энергию при обратной конденсации.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "EM": {
    "id": "EM",
    "kind": "runtime",
    "purpose": "Сеть зарядов и джоулев нагрев",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
    "production_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
    "connection": "Перенос заряда узла при разрезе",
@@ -1024,18 +1166,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Динамика всей сети и обратная связь отдельно не проверены"
+    "Испытаны электроды и прерывание тока. Сложные схемы требуют отдельного маршрута."
    ],
-   "next_step": "Динамика всей сети и обратная связь отдельно не проверены",
+   "next_step": "Испытаны электроды и прерывание тока. Сложные схемы требуют отдельного маршрута.",
    "minimum_criterion": "Перенос заряда узла при разрезе",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "B": {
    "id": "B",
    "kind": "runtime",
    "purpose": "Магнитное поле и сила Лоренца",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
    "production_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
    "connection": "SampleMagneticTesla",
@@ -1050,22 +1197,27 @@
    },
    "cpu_prototype": null,
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 4",
+   "last_check": "PASS",
    "blockers": [
-    "Нужен независимый векторный эталон"
+    "Измерено изменение поля с током. Общая двусторонняя обратная связь не доказана."
    ],
-   "next_step": "CL-009 · Обратная реакция магнитного источника",
+   "next_step": "Измерено изменение поля с током. Общая двусторонняя обратная связь не доказана.",
    "minimum_criterion": "Нулевое поле, противоположный заряд, J·v = 0. Не назначать источнику фиктивное противодействие.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "PLAYER": {
    "id": "PLAYER",
    "kind": "runtime",
    "purpose": "Перемещение и перенос груза",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Characters/TerraCharacterMovement.cpp",
    "production_path": "Game/Source/Game/Characters/TerraCharacterMovement.cpp",
    "connection": "CharacterOwner",
@@ -1081,26 +1233,30 @@
    "cpu_prototype": "research/_source/terralab__character-physics-native-1/Game/CharacterPhysics/CharacterPhysicsAI.cpp",
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Characters.WorldFirstMotion",
+   "evidence_level": "client/Keys",
    "last_check": "PASS",
    "blockers": [
-    "Нет полного аудита реакции груза"
+    "Пройдены прыжки, оба рывка и толчок. Баланс импульса с грузом при торможении и прыжке ещё не замерен."
    ],
-   "next_step": "CL-007 · Заряд мелкой фракции",
+   "next_step": "Пройдены прыжки, оба рывка и толчок. Баланс импульса с грузом при торможении и прыжке ещё не замерен.",
    "minimum_criterion": "Две генерации, инверсия знака, нулевая масса, смена владельца. Отделить сетевой заряд от рунного.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "F11": {
    "id": "F11",
    "kind": "runtime",
    "purpose": "Предложение контактного импульса",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
    "production_path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
    "connection": "ObserveCargoContact",
-   "mode": "observer",
+   "mode": "observation / no independent physics writer",
    "dependencies": [
     "PLAYER"
    ],
@@ -1115,18 +1271,23 @@
    "evidence_level": "STATIC_REVIEW",
    "last_check": "NOT_RUN",
    "blockers": [
-    "Измерение без второго импульса"
+    "Оценка контакта остаётся наблюдением. Сравнить импульсы персонажа и груза при включении и отключении."
    ],
-   "next_step": "CL-010 · Горячая опора SMS",
+   "next_step": "Оценка контакта остаётся наблюдением. Сравнить импульсы персонажа и груза при включении и отключении.",
    "minimum_criterion": "Разные оси, нагрев и охлаждение, отказ при нулевом W. Не распространять формулу на кручение.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "OBSERVER",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "F06": {
    "id": "F06",
    "kind": "runtime",
    "purpose": "Биомеханика мягкого вещества",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/CharacterPhysics/MatterSeparationSoftMaterial.cpp",
    "production_path": "Game/Source/Game/CharacterPhysics/MatterSeparationSoftMaterial.cpp",
    "connection": null,
@@ -1145,18 +1306,23 @@
    "evidence_level": "STATIC_REVIEW",
    "last_check": "NOT_RUN",
    "blockers": [
-    "Нет допуска по четырём критериям"
+    "Исполнитель выключен до выполнения всех четырёх критериев допуска разрушения мягкого материала."
    ],
-   "next_step": "CL-025 · Условия допуска F06",
+   "next_step": "Исполнитель выключен до выполнения всех четырёх критериев допуска разрушения мягкого материала.",
    "minimum_criterion": "Сравнить зависимость от сетки, скорости и знака деформации. Описать все недостающие данные допуска. Не включать F06.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "OFF",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "GRIP": {
    "id": "GRIP",
    "kind": "runtime",
    "purpose": "Захват и оплаченная работа",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Playable/PlayableWoodGrip.cpp",
    "production_path": "Game/Source/Game/Playable/PlayableWoodGrip.cpp",
    "connection": "Grip",
@@ -1175,19 +1341,23 @@
    "evidence_level": "Game.Central.GripMaterial",
    "last_check": "PASS",
    "blockers": [
-    "Материал захвата проверен на фикстуре"
+    "Подъём, отпускание и повторный захват после загрузки требуют отдельного замера работы и сверки владельца."
    ],
-   "next_step": "CL-012 · Стоимость новой поверхности",
+   "next_step": "Подъём, отпускание и повторный захват после загрузки требуют отдельного замера работы и сверки владельца.",
    "minimum_criterion": "Точно на границе, дефицит и второй рез. Исключить повторное списание исходной работы.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "RUNES": {
    "id": "RUNES",
    "kind": "runtime",
    "purpose": "Применение рун и полей",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/RuneCasterComponent.cpp",
    "production_path": "Game/Source/Game/Runes/RuneCasterComponent.cpp",
    "connection": "Fehu через ApplyCast на теле TerraLab",
@@ -1207,22 +1377,27 @@
    "evidence_level": "Game.Central.WholeWorld / stage 1",
    "last_check": "PASS",
    "blockers": [
-    "Ввод, стоимость и прочие цепочки отдельно не подтверждены"
+    "Сверка данных и ограничений. Ручное применение всех 44 рун не проводилось."
    ],
-   "next_step": "Ввод, стоимость и прочие цепочки отдельно не подтверждены",
+   "next_step": "Сверка данных и ограничений. Ручное применение всех 44 рун не проводилось.",
    "minimum_criterion": "Fehu через ApplyCast на теле TerraLab",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "FOREST": {
    "id": "FOREST",
    "kind": "runtime",
    "purpose": "Деревья TT0–TT2 и лес",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
-   "implementation_path": "Game/Source/Game/Terrain/StTerrainForestSave.cpp",
-   "production_path": "Game/Source/Game/Terrain/StTerrainForestSave.cpp",
-   "connection": "Forest",
-   "mode": "TerraWorldSave / scoped",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "production_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "connection": "FTerraFirebreak::Tick / Advance / Store",
+   "mode": "-TerraWorldSave -TerraFirebreak",
    "dependencies": [
     "WGS",
     "FRAME"
@@ -1235,22 +1410,26 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "evidence_level": "client/kept-3",
    "last_check": "PASS",
    "blockers": [
-    "Проверить старые снимки без записей"
+    "Нужна проверка на подлинном архивном слоте и в большом лесу. Проверена загрузка новой записи, сделанной с выключенной просекой."
    ],
-   "next_step": "CL-006 · Миграция World-v2 и проекций WMS",
+   "next_step": "Нужна проверка на подлинном архивном слоте и в большом лесу. Проверена загрузка новой записи, сделанной с выключенной просекой.",
    "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "WIRED",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "YARD": {
    "id": "YARD",
    "kind": "runtime",
    "purpose": "Настил, крепления и восстановление древесины",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
    "production_path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
    "connection": "LoadYard",
@@ -1267,22 +1446,26 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
    "last_check": "PASS",
    "blockers": [
-    "Смена каталога при сохранённой сборке"
+    "Остаются усталость соединения и отказ после перезапуска."
    ],
-   "next_step": "CL-006 · Миграция World-v2 и проекций WMS",
+   "next_step": "Остаются усталость соединения и отказ после перезапуска.",
    "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "CRAFT": {
    "id": "CRAFT",
    "kind": "runtime",
    "purpose": "Граф сборки и переработки",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraCraftGraph.cpp",
    "production_path": "Game/Source/Game/World/TerraCraftGraph.cpp",
    "connection": "Craft",
@@ -1302,19 +1485,23 @@
    "evidence_level": "Game.World.TerraCraftGraph",
    "last_check": "PASS",
    "blockers": [
-    "Ограниченные операции"
+    "Проверены сохранение чека и возобновление отливки. Нужны другие рецепты и прерывание повторной сборки."
    ],
-   "next_step": "CL-012 · Стоимость новой поверхности",
+   "next_step": "Проверены сохранение чека и возобновление отливки. Нужны другие рецепты и прерывание повторной сборки.",
    "minimum_criterion": "Точно на границе, дефицит и второй рез. Исключить повторное списание исходной работы.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "WORK": {
    "id": "WORK",
    "kind": "runtime",
    "purpose": "Производство, фасовка и плавка",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraWorkshop.cpp",
    "production_path": "Game/Source/Game/World/TerraWorkshop.cpp",
    "connection": "AdvanceWorkshop",
@@ -1334,19 +1521,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 3",
    "last_check": "PASS",
    "blockers": [
-    "Нет универсального планирования"
+    "Проверены очередь, ручной режим и однократное завершение. Длительная работа вне активной зоны остаётся открытой."
    ],
-   "next_step": "CL-022 · Удалённая смена и доставка",
+   "next_step": "Проверены очередь, ручной режим и однократное завершение. Длительная работа вне активной зоны остаётся открытой.",
    "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "HAUL": {
    "id": "HAUL",
    "kind": "runtime",
    "purpose": "Логистика сырья и доставка",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraCargo.cpp",
    "production_path": "Game/Source/Game/World/TerraCargo.cpp",
    "connection": "SyncCarrier",
@@ -1366,22 +1557,26 @@
    "evidence_level": "Game.Central.WholeWorld / stage 3",
    "last_check": "PASS",
    "blockers": [
-    "Конкурентные владельцы партии"
+    "Не проверена конкуренция нескольких перевозчиков за один маршрут."
    ],
-   "next_step": "CL-022 · Удалённая смена и доставка",
+   "next_step": "Не проверена конкуренция нескольких перевозчиков за один маршрут.",
    "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "REGION": {
    "id": "REGION",
    "kind": "runtime",
    "purpose": "Регионы и удалённый ход",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraRegions.cpp",
    "production_path": "Game/Source/Game/World/TerraRegions.cpp",
-   "connection": "TrackRegions",
+   "connection": "TransferLotOnce -> MovePacked -> SubmitRegionMove / ResolveRegionMoves -> LastCargoEvent",
    "mode": "TerraWorldSave / scoped",
    "dependencies": [
     "TIME",
@@ -1394,19 +1589,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 3",
    "last_check": "PASS",
    "blockers": [
-    "Нет эквивалентности всех детальных траекторий"
+    "Повтор и пропуск номера отклоняются. Очередь принимает одну группу за раз. Конкуренция нескольких регионов за одну партию не проверена."
    ],
-   "next_step": "CL-022 · Удалённая смена и доставка",
+   "next_step": "Повтор и пропуск номера отклоняются. Очередь принимает одну группу за раз. Конкуренция нескольких регионов за одну партию не проверена.",
    "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "WIRED",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "AGENT": {
    "id": "AGENT",
    "kind": "runtime",
    "purpose": "Агент и распределение смены",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraWorkshop.cpp",
    "production_path": "Game/Source/Game/World/TerraWorkshop.cpp",
    "connection": "AdvanceWorkshop",
@@ -1421,19 +1620,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Ограниченный агентный сценарий"
+    "Проверена передача состояния рабочего между ближней и дальней зоной. Нет сравнения нескольких агентов за 365 суток."
    ],
-   "next_step": "CL-022 · Удалённая смена и доставка",
+   "next_step": "Проверена передача состояния рабочего между ближней и дальней зоной. Нет сравнения нескольких агентов за 365 суток.",
    "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "ECON": {
    "id": "ECON",
    "kind": "runtime",
    "purpose": "Запасы, потребление и производство",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraRegions.cpp",
    "production_path": "Game/Source/Game/World/TerraRegions.cpp",
    "connection": "FTerraSystemLinks",
@@ -1449,19 +1652,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 3",
    "last_check": "PASS",
    "blockers": [
-    "Нет полной рыночной экономики"
+    "Нет долгосрочного расчёта дефицита, избытка и неудовлетворённого спроса."
    ],
-   "next_step": "CL-022 · Удалённая смена и доставка",
+   "next_step": "Нет долгосрочного расчёта дефицита, избытка и неудовлетворённого спроса.",
    "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "VIS": {
    "id": "VIS",
    "kind": "runtime",
    "purpose": "Niagara для пыли и брызг",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
    "connection": "SetSplashPressure",
@@ -1473,26 +1680,31 @@
    "math_contract": null,
    "cpu_prototype": null,
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "last_check": "PASS",
    "blockers": [
-    "Отрисовка и стоимость GPU не измерены"
+    "Давление на GPU задавалось искусственно. Проверен лимит показа частиц. Измерений физического решателя на GPU нет."
    ],
-   "next_step": "CL-015 · Активация SAR без потери защищённых тел",
+   "next_step": "Давление на GPU задавалось искусственно. Проверен лимит показа частиц. Измерений физического решателя на GPU нет.",
    "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
-   "environment": "GPU_REQUIRED"
+   "environment": "GPU_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "PASS",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "LAB": {
    "id": "LAB",
    "kind": "runtime",
    "purpose": "Директор и журнал",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
-   "implementation_path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
-   "production_path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
-   "connection": "Нагреватель и паровой привод станции",
-   "mode": "TerraWorldSave / scoped",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "production_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "connection": "FTerraFirebreak::Tick / Advance / Store",
+   "mode": "-TerraWorldSave -TerraFirebreak",
    "dependencies": [
     "FRAME"
    ],
@@ -1500,22 +1712,26 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "evidence_level": "client/Grove",
    "last_check": "PASS",
    "blockers": [
-    "Управление вручную и визуальная проверка не пройдены"
+    "Участок из пяти заданных деревьев. Не пройдена ручная приёмка игровых подсказок."
    ],
-   "next_step": "Управление вручную и визуальная проверка не пройдены",
+   "next_step": "Участок из пяти заданных деревьев. Не пройдена ручная приёмка игровых подсказок.",
    "minimum_criterion": "Нагреватель и паровой привод станции",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "WIRED",
+   "UE": "PASS",
+   "GPU": "PASS",
+   "CPU": "NOT_RUN"
   },
   "FIELD": {
    "id": "FIELD",
    "kind": "runtime",
    "purpose": "Поле и расчёт работы",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/FieldResolution.cpp",
    "production_path": "Game/Source/Game/Runes/FieldResolution.cpp",
    "connection": "Field",
@@ -1530,22 +1746,27 @@
    },
    "cpu_prototype": "research/MatterInteraction/TERRALAB-FIELD-MATTER-COUPLING-RD-2/analyzer/rune_model.py",
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Levels.FieldResolution.FieldLedgerExact",
+   "last_check": "PASS",
    "blockers": [
-    "Нет общего обмена всеми парами"
+    "Проверено разбиение поля. Полный двусторонний баланс нескольких шагов открыт."
    ],
-   "next_step": "CL-004 · Работа давления на свободной границе",
+   "next_step": "Проверено разбиение поля. Полный двусторонний баланс нескольких шагов открыт.",
    "minimum_criterion": "Сжатие и закрытый объём дают ноль поправки. Сравнить дрейф на замкнутом цикле.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "ALLOY": {
    "id": "ALLOY",
    "kind": "runtime",
    "purpose": "Смешение фракций",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/World/TerraBlend.cpp",
    "production_path": "Game/Source/Game/World/TerraBlend.cpp",
    "connection": "FTerraSystemLinks",
@@ -1560,22 +1781,27 @@
    },
    "cpu_prototype": null,
    "production_implementation": true,
-   "status": "CONNECTED_UNVERIFIED",
-   "evidence_level": "STATIC_REVIEW",
-   "last_check": "NOT_RUN",
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "last_check": "PASS",
    "blockers": [
-    "Проверить неоднородный состав"
+    "Проверены сортировка по плотности, восстановление и отливка меди. Для TerraBlend не закрыта матрица перестановок с балансом зарядов и энергии компонентов."
    ],
-   "next_step": "CL-007 · Заряд мелкой фракции",
+   "next_step": "Проверены сортировка по плотности, восстановление и отливка меди. Для TerraBlend не закрыта матрица перестановок с балансом зарядов и энергии компонентов.",
    "minimum_criterion": "Две генерации, инверсия знака, нулевая масса, смена владельца. Отделить сетевой заряд от рунного.",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "CAST": {
    "id": "CAST",
    "kind": "runtime",
    "purpose": "Запросы применения заклинаний",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Casting/CastDispatcher.cpp",
    "production_path": "Game/Source/Game/Casting/CastDispatcher.cpp",
    "connection": "Fehu через ResolvePackage и проверка повтора",
@@ -1587,21 +1813,26 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "evidence_level": "Game.Casting.SnapshotIdempotency",
    "last_check": "PASS",
    "blockers": [
-    "Повтор после перезапуска отдельно не блокируется"
+    "Повтор, снимок и границы диспетчера. Все сочетания не испытывались."
    ],
-   "next_step": "Повтор после перезапуска отдельно не блокируется",
+   "next_step": "Повтор, снимок и границы диспетчера. Все сочетания не испытывались.",
    "minimum_criterion": "Fehu через ResolvePackage и проверка повтора",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "CREATURE": {
    "id": "CREATURE",
    "kind": "runtime",
    "purpose": "Поведение существ и экология",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Creature/EcologicalEffectSubsystem.cpp",
    "production_path": "Game/Source/Game/Creature/EcologicalEffectSubsystem.cpp",
    "connection": "Событие ключевого вида меняет тип почвы",
@@ -1616,18 +1847,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Проверено событие, полный жизненный цикл вида открыт"
+    "Восстановление состояния не подтверждает полный цикл поведения существа."
    ],
-   "next_step": "Проверено событие, полный жизненный цикл вида открыт",
+   "next_step": "Восстановление состояния не подтверждает полный цикл поведения существа.",
    "minimum_criterion": "Событие ключевого вида меняет тип почвы",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "NPC": {
    "id": "NPC",
    "kind": "runtime",
    "purpose": "Базовый NPC",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/NPC/BasicNPC.cpp",
    "production_path": "Game/Source/Game/NPC/BasicNPC.cpp",
    "connection": "Проверка дистанции и текста рабочего",
@@ -1642,18 +1878,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 1",
    "last_check": "PASS",
    "blockers": [
-    "Навигация и живая беседа с игроком отдельно не проверены"
+    "Проверена дистанция доступности реплики. Нет полного диалога в живой встрече."
    ],
-   "next_step": "Навигация и живая беседа с игроком отдельно не проверены",
+   "next_step": "Проверена дистанция доступности реплики. Нет полного диалога в живой встрече.",
    "minimum_criterion": "Проверка дистанции и текста рабочего",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "COMBAT": {
    "id": "COMBAT",
    "kind": "runtime",
    "purpose": "Бой и эффекты состояния",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Combat/StatusEffectComponent.cpp",
    "production_path": "Game/Source/Game/Combat/StatusEffectComponent.cpp",
    "connection": "Здоровье и длительность эффекта у игрока",
@@ -1668,18 +1909,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Остальные виды эффектов требуют покрытия"
+    "Проверены здоровье и длительность проклятия. Нет полноценного боя с противником."
    ],
-   "next_step": "Остальные виды эффектов требуют покрытия",
+   "next_step": "Проверены здоровье и длительность проклятия. Нет полноценного боя с противником.",
    "minimum_criterion": "Здоровье и длительность эффекта у игрока",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "STORY": {
    "id": "STORY",
    "kind": "runtime",
    "purpose": "Сценарные взаимодействия",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Narrative/AuthoredInteractions.cpp",
    "production_path": "Game/Source/Game/Narrative/AuthoredInteractions.cpp",
    "connection": "Авторская реплика в пределах 2 м",
@@ -1690,22 +1936,27 @@
    "math_contract": null,
    "cpu_prototype": null,
    "production_implementation": true,
-   "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 1",
-   "last_check": "PASS",
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
    "blockers": [
-    "Ветвление сюжета и продолжение квеста не проверены"
+    "Нет отдельного прохождения авторского взаимодействия с повторной подпиской после загрузки."
    ],
-   "next_step": "Ветвление сюжета и продолжение квеста не проверены",
+   "next_step": "Нет отдельного прохождения авторского взаимодействия с повторной подпиской после загрузки.",
    "minimum_criterion": "Авторская реплика в пределах 2 м",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "STELLAR": {
    "id": "STELLAR",
    "kind": "runtime",
    "purpose": "Звёздная физика",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Physics/StellarPhysics.cpp",
    "production_path": "Game/Source/Game/Physics/StellarPhysics.cpp",
    "connection": "Счётчик Gebo в состоянии тела",
@@ -1720,18 +1971,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Звёздная эволюция не проверена"
+    "Восстановлен счётчик Gebo. Не проверены все сочетания рун и временных эффектов."
    ],
-   "next_step": "Звёздная эволюция не проверена",
+   "next_step": "Восстановлен счётчик Gebo. Не проверены все сочетания рун и временных эффектов.",
    "minimum_criterion": "Счётчик Gebo в состоянии тела",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "ROOM": {
    "id": "ROOM",
    "kind": "runtime",
    "purpose": "Транзакции комнаты рун",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Runes/RuneRoomAtomicTransaction.cpp",
    "production_path": "Game/Source/Game/Runes/RuneRoomAtomicTransaction.cpp",
    "connection": "Транзакция нагрева и остывания формы",
@@ -1743,14 +1999,19 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "evidence_level": "Game.Runes.Room.AtomicTransaction.Commit",
    "last_check": "PASS",
    "blockers": [
-    "Нет полного переноса физических комнат"
+    "Проверены фиксация и откат при отказе. Нет полной игровой приёмки."
    ],
-   "next_step": "Нет полного переноса физических комнат",
+   "next_step": "Проверены фиксация и откат при отказе. Нет полной игровой приёмки.",
    "minimum_criterion": "Транзакция нагрева и остывания формы",
-   "environment": "UE_REQUIRED"
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
   },
   "terralab/adaptive-time-cross-system-rd-1": {
    "id": "terralab/adaptive-time-cross-system-rd-1",
@@ -3549,8 +3810,8 @@
    "id": "UCT",
    "kind": "runtime",
    "purpose": "Проверка двух независимых резервуаров заряда",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/AM/Convergence/ConservativeTransfer.cpp",
    "production_path": "Game/Source/Game/AM/Convergence/ConservativeTransfer.cpp",
    "connection": "Проверка двух независимых резервуаров заряда",
@@ -3565,22 +3826,26 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "evidence_level": "Game.CrossSystem.Native.Uct.MergeDeterminismSplitAndPolicies",
    "last_check": "PASS",
    "blockers": [
-    "Экспериментальный режим, проверен только данный перенос"
+    "Проверены контракты ядра. Запрещённые варианты обмена остаются выключены."
    ],
-   "next_step": "Экспериментальный режим, проверен только данный перенос",
+   "next_step": "Проверены контракты ядра. Запрещённые варианты обмена остаются выключены.",
    "minimum_criterion": "Проверка двух независимых резервуаров заряда",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
   },
   "DRIVE": {
    "id": "DRIVE",
    "kind": "runtime",
    "purpose": "Замкнутый цилиндр станции",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/AM/Convergence/SteamDrive.h",
    "production_path": "Game/Source/Game/AM/Convergence/SteamDrive.h",
    "connection": "Замкнутый цилиндр станции",
@@ -3599,19 +3864,23 @@
    "evidence_level": "Game.Central.WholeWorld / stage 2",
    "last_check": "PASS",
    "blockers": [
-    "Экспериментальный режим, проверен только данный перенос"
+    "Привод совершил работу и корректно остановился при превышении интервала. Длительный энергетический баланс не проверен."
    ],
-   "next_step": "Экспериментальный режим, проверен только данный перенос",
+   "next_step": "Привод совершил работу и корректно остановился при превышении интервала. Длительный энергетический баланс не проверен.",
    "minimum_criterion": "Замкнутый цилиндр станции",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "JOULE": {
    "id": "JOULE",
    "kind": "runtime",
    "purpose": "Тепло ребра сети",
-   "source_branch": "codex/terralab-central-convergence-1",
-   "source_commit": "1ef838b7f3d6ef8d5c07f0bad166cf97290baa70",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
    "implementation_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
    "production_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
    "connection": "JouleHeat",
@@ -3626,15 +3895,19 @@
    "cpu_prototype": null,
    "production_implementation": true,
    "status": "ACTIVE_VERIFIED",
-   "evidence_level": "Game.Physics.EM.JouleHeating",
+   "evidence_level": "Game.Central.WholeWorld / stage 4",
    "last_check": "PASS",
    "blockers": [
-    "Отдельный прогон сети под нагрузкой"
+    "Пройден нагрев до окисления и изменение проводимости. Длительная работа связанного генератора открыта."
    ],
-   "next_step": "CC-02",
+   "next_step": "Пройден нагрев до окисления и изменение проводимости. Длительная работа связанного генератора открыта.",
    "minimum_criterion": "Q=G∫V²dt. На каждом конце половина.",
    "environment": "UE_REQUIRED",
-   "scope": "Only named operation / scenario, see CONTROL.json. Not a whole-package verdict."
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
   },
   "terralab/architecture-convergence-rd-1": {
    "id": "terralab/architecture-convergence-rd-1",
@@ -3691,5 +3964,5 @@
    "scope": "research"
   }
  },
- "snapshot_note": "DeepSeek Stage 01-04 update; see root INTEGRATION-STATUS.csv and TL-DS/WORK/STATE.tsv for current statuses"
+ "snapshot_note": "Current code coverage in INTEGRATION-STATUS.csv. ACTIVE_VERIFIED covers exactly one operation. Research branch entries retain historical provenance."
 }

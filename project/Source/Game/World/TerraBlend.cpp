@@ -1,4 +1,5 @@
 #include "World/TerraSystemLinks.h"
+#include "R3Contracts/Remediation2Contracts.h"
 #include "Levels/MaterialLabFixture.h"
 #include "Data/MaterialData.h"
 #include "Materials/MaterialProfile.h"
@@ -218,6 +219,31 @@ bool FTerraSystemLinks::MovePacked(int32 I,FIntPoint Site,const FVector& PlayerC
         }
         else if(!Move || !Move->InTransit) return false;
     }
+    // Resolve the complete packed lot as one ownership claim before any write.
+    // The persistent owners are Transfers and CarriedIndex. The local scheduler
+    // stages the admission only, and never holds a second copy after return.
+    if(LastCargoEvent==MAX_int64 || LastCargoEvent<0 || !Cuts.IsValidIndex(I)) return false;
+    namespace MoveContract=CrossSystemRemediation2;
+    MoveContract::FStateStore Queue;
+    Queue.Epoch=uint64(LastCargoEvent);
+    const int64 Event=LastCargoEvent+1;
+    const std::string Depot="region/"+std::to_string(Site.X)+"/"+std::to_string(Site.Y);
+    const std::string Destination=Pickup?"carrier":Depot;
+    MoveContract::FObject Lot;
+    Lot.Id="lot/"+std::to_string(I)+"/"+std::to_string(J);
+    Lot.Owner=Pickup?Depot:"carrier";
+    for(int32 K:{I,J})
+    {
+        if(K==INDEX_NONE) continue;
+        Lot.Mass+=Cuts[K].DustKg;
+        Lot.EnthalpyJ+=Cuts[K].DustJ;
+    }
+    const std::string Token="cargo/"+std::to_string(Event);
+    if(!(Lot.Mass>0.) || !Queue.TryAddObject(Lot) ||
+       Queue.SubmitRegionMove(Token,Lot.Id,Destination,Queue.Epoch,Event,uint64(Event))!=MoveContract::EStatus::Ok) return false;
+    const auto Result=Queue.ResolveRegionMoves(Event);
+    if(Result.size()!=1 || Result[0].Code!=MoveContract::EStatus::Ok || Result[0].bReplayed ||
+       Result[0].Key!=Token || Result[0].ToOwner!=Destination) return false;
     for(int32 K:{I,J})
     {
         if(K==INDEX_NONE) continue;

@@ -1,3 +1,7 @@
+# Alpha05 · affc69d9
+
+[Текущая передача](HAIKU-START-HERE.md) · [Планы](NEXT.md) · [Статус](STATUS.md). Материалы ниже относятся к предыдущим ревизиям.
+
 # Карта связей
 
 Production 1ef838b7f3d6ef8d5c07f0bad166cf97290baa70 · codex/terralab-central-convergence-1 · GameEditor + Game Win64 Development PASS · UE 129/130 · WholeWorld 4/4

@@ -46,6 +46,7 @@
 #include "Runes/SliceRouter.h"
 #include "Terrain/StTerrainLabGameMode.h"
 #include "Terrain/StTerrainWorld.h"
+#include "Terrain/TerraFirebreak.h"
 #include "Terrain/StTerrainLakeVolume.h"
 #include "Terrain/StTerrainZoneHeight.h"
 #include "UI/ChainBuilderWidget.h"
@@ -735,7 +736,8 @@ bool APlayableLabDirector::FrameScene(UTerraSystemsSave& S,bool Loading)
     }
     if(Loading)
     {
-        if(!Frame->Links->RestoreRegions(S,RegionTerrain.Get())) return false;
+        if(!Frame->Links->RestoreRegions(S,RegionTerrain.Get()))
+            { UE_LOG(LogTemp,Error,TEXT("WORLD restore rejected region snapshot")); return false; }
     }
     else Frame->Links->SaveRegions(S);
     if(Loading)
@@ -832,7 +834,8 @@ bool APlayableLabDirector::FrameScene(UTerraSystemsSave& S,bool Loading)
         if(Pad.Intersect(Cu) && Cu.Min.Z<Pad.Max.Z && Cu.GetCenter().Z>Pad.GetCenter().Z)
             CopperSample->AddActorWorldOffset(FVector(0.,0.,Pad.Max.Z-Cu.Min.Z+.1),false,nullptr,ETeleportType::TeleportPhysics);
     }
-    if(!Lake->FrameLake(S,Loading)) return false;
+    if(!Lake->FrameLake(S,Loading))
+        { UE_LOG(LogTemp,Error,TEXT("WORLD lake snapshot rejected loading=%d"),Loading); return false; }
     if(!Loading)
     {
         S.PlayerCm=Pawn->GetActorLocation();
@@ -1377,6 +1380,12 @@ void APlayableLabDirector::HandleCastFeedback(bool bAccepted, ERuneId LeadRune, 
         SetFeedback(FString::Printf(TEXT("Принято • %s ×%d → %s%s"), *RuneName, ChainLength, *TargetName, *Suffix), PlayableGood);
         AppendJournal(FString::Printf(TEXT("cast %s x%d -> %s%s"), *RuneName, ChainLength, *TargetName, *Suffix));
         CompleteObjective(3);
+        if(HasAuthority() && (LeadRune==ERuneId::Fehu || LeadRune==ERuneId::Isa))
+        {
+            if(auto* Land=Cast<AStTerrainWorld>(HitActor))
+                if(Land->Firebreak && Land->Firebreak->ApplyHit(HitPosition,LeadRune==ERuneId::Fehu))
+                    SetFeedback(TEXT("Просека • температура ствола изменена"),PlayableGood);
+        }
 
         const FVector WaterPos = IsValid(WaterSample) ? WaterSample->GetActorLocation() : WaterAnchorCm;
         const FVector CopperPos = IsValid(CopperSample) ? CopperSample->GetActorLocation() : CopperAnchorCm;
@@ -1859,6 +1868,9 @@ void APlayableLabDirector::SetGuideHudDiagnosticsVisible(bool bVisible)
 
 FString APlayableLabDirector::BuildStatusText() const
 {
+    if(RegionTerrain.IsValid() && RegionTerrain->Firebreak)
+        return RegionTerrain->Firebreak->StatusText()+FString::Printf(
+            TEXT("\n%.0f с    •    F5 сохранить мир    •    F6 журнал %d/%d"),PlaySeconds,GetCompletedObjectiveCount(),ObjectiveTitles.Num());
     return TerraR3::Identity() + FString::Printf(TEXT("\n%.0f с  •  журнал %d/%d  •  F5 запись  F6 история  R сброс"),
         PlaySeconds, GetCompletedObjectiveCount(), ObjectiveTitles.Num());
 }

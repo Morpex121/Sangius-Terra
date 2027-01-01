@@ -132,13 +132,14 @@ void FTerraSystemLinks::SaveRegions(UTerraSystemsSave& S) const
     S.RegionVersion=1;
     S.PackedAt=PackedAt;
     S.Transfers=Transfers;
+    S.LastCargoEvent=LastCargoEvent;
     S.Blends=Blends;
     S.WarehousePositions=WarehousePositions;
 }
 
 bool FTerraSystemLinks::RestoreRegions(const UTerraSystemsSave& S,const AStTerrainWorld* Terrain)
 {
-    if(!Terrain || S.Regions.Num()>Terrain->GetChunkRings().Num() ||
+    if(!Terrain || S.LastCargoEvent<0 || S.Regions.Num()>Terrain->GetChunkRings().Num() ||
         (S.ActiveRegion!=INDEX_NONE && !S.Regions.IsValidIndex(S.ActiveRegion))) return false;
     if((!S.Regions.IsEmpty() || !S.WorkshopRegion.IsEmpty() || !S.SoilChanges.IsEmpty()) &&
         S.TerrainSeed!=Terrain->Seed) return false;
@@ -304,6 +305,7 @@ bool FTerraSystemLinks::RestoreRegions(const UTerraSystemsSave& S,const AStTerra
     BlendInput=INDEX_NONE;
     WarehousePositions=S.WarehousePositions;
     Transfers=S.Transfers;
+    LastCargoEvent=S.LastCargoEvent;
     CarriedIndex=InHand;
     SelectedLot=INDEX_NONE;
     TerrainSeed=Terrain->Seed;
@@ -564,6 +566,23 @@ FString FTerraSystemLinks::BrowseWarehouse(const AActor* OperatorActor)
 }
 
 FString FTerraSystemLinks::TransferLot(const FVector& PlayerCm)
+{
+    return TransferLotOnce(PlayerCm,LastCargoEvent==MAX_int64?0:LastCargoEvent+1);
+}
+
+// The player is the sole producer of manual transfer commands. A rejected
+// transfer consumes neither the lot nor its sequence number.
+FString FTerraSystemLinks::TransferLotOnce(const FVector& PlayerCm,int64 Event)
+{
+    if(LastCargoEvent==MAX_int64 || Event!=LastCargoEvent+1)
+        return TEXT("Склад • повтор или нарушение порядка операции");
+    const int32 Before=CarriedIndex;
+    FString Reply=ApplyTransferLot(PlayerCm);
+    if(CarriedIndex!=Before) LastCargoEvent=Event;
+    return Reply;
+}
+
+FString FTerraSystemLinks::ApplyTransferLot(const FVector& PlayerCm)
 {
     if(!Regions.IsValidIndex(ActiveRegion) || PlayerCm.ContainsNaN() || PlayerCm.GetAbsMax()>1.e10 ||
         !RegionWorld.IsValid() || RegionWorld->RegionAt(PlayerCm)!=Regions[ActiveRegion].Coord)

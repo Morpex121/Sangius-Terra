@@ -1,3 +1,7 @@
+# Alpha05 · affc69d9
+
+[Текущая передача](HAIKU-START-HERE.md) · [Планы](NEXT.md) · [Статус](STATUS.md). Материалы ниже относятся к предыдущим ревизиям.
+
 # RESEARCH-BACKLOG — CLOUD-LAB-CAMPAIGN-3 (30.12.2026)
 
 База: eb28d861 (исследовательский снимок, откат в процессе). Пик 1ef838b7 — checkpoint.

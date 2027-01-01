@@ -851,7 +851,14 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
             TestFalse(TEXT("reject split mixture"),Reload.RestoreRegions(*MixSave,*Terrain));
             TestEqual(TEXT("failed load preserves payload"),Reload.CargoKg(),3.);
             Reload.TrackRegions(*Terrain,Site,Site,0.);
+            const int64 SavedCargo=Reload.LastCargoEvent;
+            Reload.TransferLotOnce(Site,SavedCargo);
+            Reload.TransferLotOnce(Site,SavedCargo+2);
+            if(!TestTrue(TEXT("restored cargo rejects duplicate and future delivery"),
+                SavedCargo==1 && Reload.LastCargoEvent==SavedCargo && Reload.CargoKg()==3.)) return false;
             Reload.TransferLot(Site);
+            if(!TestTrue(TEXT("exactly one delivery after reload"),Reload.LastCargoEvent==SavedCargo+1 &&
+                    Reload.CargoKg()==0.)) return false;
             TestEqual(TEXT("unloaded together"),Reload.CargoKg(),0.);
             Reload.bAssembled=true;
             Reload.BrowseWarehouse();
@@ -1018,7 +1025,13 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         const FIntPoint Target=Origin==FIntPoint::ZeroValue?FIntPoint(-1,0):FIntPoint::ZeroValue;
         const FVector Destination((Target.X+.5)*3200.,(Target.Y+.5)*3200.,0.);
         F->Links->TrackRegions(*Terrain,Destination,Site,0.);
+        const int64 BeforeDrop=F->Links->LastCargoEvent;
         F->Links->TransferLot(Destination);
+        F->Links->TransferLotOnce(Destination,BeforeDrop+1);
+        if(!TestTrue(TEXT("replay does not pick up a just delivered lot"),
+            F->Links->LastCargoEvent==BeforeDrop+1 && F->Links->CargoKg()==0.)) return false;
+        AddInfo(FString::Printf(TEXT("WORLD_TEST cargo seq=%lld dry_kg=%.9g loaded_kg=%.9g lot_kg=%.9g"),
+            F->Links->LastCargoEvent,EmptyMass,Move->Mass,Dust));
         F->Links->SyncCarrier(Player);
         TestTrue(TEXT("delivery releases load"),Move->Mass==EmptyMass &&
             Move->MaxAcceleration==Accel && Move->JumpZVelocity==Jump);

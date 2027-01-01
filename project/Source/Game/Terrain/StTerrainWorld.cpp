@@ -18,6 +18,8 @@
 #include "Terrain/TerraVisualContract.h"
 #include "Terrain/StTerrainInstances.h"
 #include "Terrain/StTerrainTreeAim.h"
+#include "Terrain/TerraFirebreak.h"
+#include "Terrain/StTerrainForestSave.h"
 
 // Unity discipline: file-prefixed helpers, no file-scope using namespace.
 namespace
@@ -47,6 +49,7 @@ AStTerrainWorld::AStTerrainWorld()
 void AStTerrainWorld::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+    if(Firebreak) Firebreak->Tick(DeltaSeconds);
 	UpdatePhysicalSupport();
 }
 
@@ -59,6 +62,21 @@ void AStTerrainWorld::BeginPlay()
 		UE_LOG(LogTemp, Warning, TEXT("FOREST_RESTORE failed, preserving slot"));
 	}
 	BuildWorld();
+    if(!bForestLoadFailed && FTerraFirebreak::Enabled() && HasAuthority())
+    {
+        if(auto* Frame=FTerraWorldFrame::Get(GetWorld()))
+        {
+            const auto* From=Cast<UStTerrainForestSave>(Frame->Read(FTerraWorldFrame::Forest));
+            const TArray<uint8> Empty;
+            auto Plot=MakeShared<FTerraFirebreak>();
+            if((Frame->Revision() && !From) || !Plot->Setup(*this,From?From->FirebreakV1:Empty))
+            {
+                bForestLoadFailed=true;
+                UE_LOG(LogTemp,Error,TEXT("FIREBREAK restore failed, preserving world"));
+            }
+            else Firebreak=MoveTemp(Plot);
+        }
+    }
 }
 
 void AStTerrainWorld::BuildWorld()

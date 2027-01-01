@@ -1,20 +1,30 @@
 source,target,transfer,units,contract,evidence
-CAST,HEAT,Fehu → энтальпия гранита,"Дж, K","ApplyCast, источник Cast",WholeWorld 1 PASS
-HEAT,FRACTURE,Нагретое тело → осколки и пыль,"Дж, кг",Сумма масс и энергии до публикации,WholeWorld 2 PASS
-EM,UCT,Заряд узла и заряд руны учитываются раздельно,Кл,Аудит остатка и отказ при ошибке,WholeWorld 2 PASS
-UCT,ZONE,Остаток распределения получает самая массивная часть,Кл,CommitCut включая пыль,WholeWorld 2 PASS
-EM,JOULE,Интеграл квадрата напряжения,В²·с,Проводимость ребра,native
-JOULE,HEAT,По половине тепла на две стороны,Дж,Обе стороны допускают обмен,native
-LAB,DRIVE,Отвод 2 кВт от 100 кВт,Вт,"200 В, 20 Ом, шаг до 5 мс",WholeWorld 1 PASS
-DRIVE,FRAME,"Вода, пар, работа и координата поршня","кг, Дж, м","Единая ревизия, отключение питания",WholeWorld 2 PASS
-GAS,FIELD,Прогноз пара → давление,Па,"Ячейка 8 м³, без второго запаса воды",native
-FRACTURE,CRAFT,Мелкая фракция → сырьё,кг,Маршрут доставки,WholeWorld 2 PASS
-CRAFT,WORK,"Переработка, упаковка, форма","кг, Дж",Остывание и запрет повтора,WholeWorld 3 PASS
-NPC,STORY,Дистанция → авторская реплика,см,Предел 200 см,WholeWorld 1 PASS
-CREATURE,FRAME,Экологическое событие → тип почвы,ID,При регистрации и загрузке,WholeWorld 2 PASS
-COMBAT,FRAME,Здоровье и остаток эффекта,"HP, с",Вместе с миром,WholeWorld 2 PASS
-TIME,FRAME,Темп процесса и актора,×,"Восстановление 0,5 и 0,75",WholeWorld 2 PASS
-STELLAR,FRAME,Счётчик Gebo,события,Без повторного применения,WholeWorld 2 PASS
-WGS,ZONE,Регион и идентичность ресурсов,ID,Загрузка того же материала,WholeWorld 3 PASS
-ARS,SAR,Показания нагрузки → решение наблюдателя,мс,Без управления законом физики,observer
-SPH,FRAME,Жидкость → REST,кг,Не выполнен критерий 600 кадров,blocked
+CAST,HEAT,Fehu → энтальпия гранита,"Дж, K","ApplyCast, источник Cast",historical / WholeWorld 1 PASS
+HEAT,FRACTURE,Нагретое тело → осколки и пыль,"Дж, кг",Сумма масс и энергии до публикации,historical / WholeWorld 2 PASS
+EM,UCT,Заряд узла и заряд руны учитываются раздельно,Кл,Аудит остатка и отказ при ошибке,historical / WholeWorld 2 PASS
+UCT,ZONE,Остаток распределения получает самая массивная часть,Кл,CommitCut включая пыль,historical / WholeWorld 2 PASS
+EM,JOULE,Интеграл квадрата напряжения,В²·с,Проводимость ребра,historical / native
+JOULE,HEAT,По половине тепла на две стороны,Дж,Обе стороны допускают обмен,historical / native
+LAB,DRIVE,Отвод 2 кВт от 100 кВт,Вт,"200 В, 20 Ом, шаг до 5 мс",historical / WholeWorld 1 PASS
+DRIVE,FRAME,"Вода, пар, работа и координата поршня","кг, Дж, м","Единая ревизия, отключение питания",historical / WholeWorld 2 PASS
+GAS,FIELD,Прогноз пара → давление,Па,"Ячейка 8 м³, без второго запаса воды",historical / native
+FRACTURE,CRAFT,Мелкая фракция → сырьё,кг,Маршрут доставки,historical / WholeWorld 2 PASS
+CRAFT,WORK,"Переработка, упаковка, форма","кг, Дж",Остывание и запрет повтора,historical / WholeWorld 3 PASS
+NPC,STORY,Дистанция → авторская реплика,см,Предел 200 см,historical / WholeWorld 1 PASS
+CREATURE,FRAME,Экологическое событие → тип почвы,ID,При регистрации и загрузке,historical / WholeWorld 2 PASS
+COMBAT,FRAME,Здоровье и остаток эффекта,"HP, с",Вместе с миром,historical / WholeWorld 2 PASS
+TIME,FRAME,Темп процесса и актора,×,"Восстановление 0,5 и 0,75",historical / WholeWorld 2 PASS
+STELLAR,FRAME,Счётчик Gebo,события,Без повторного применения,historical / WholeWorld 2 PASS
+WGS,ZONE,Регион и идентичность ресурсов,ID,Загрузка того же материала,historical / WholeWorld 3 PASS
+ARS,SAR,Показания нагрузки → решение наблюдателя,мс,Без управления законом физики,historical / observer
+SPH,FRAME,Жидкость → REST,кг,Не выполнен критерий 600 кадров,historical / blocked
+CAST,FOREST,Fehu и Isa на стволе,K,Принятый вызов и радиус действия,affc69d9 Win64 / Firebreak
+FOREST,FIRE,Просека разделяет цепочку,остаток топлива,После рубки огонь не перескакивает пустую позицию,affc69d9 Win64 / kept-1 / cut-1
+FIRE,FRAME,Состояние горения и остаток шага,"с, K",После рестарта совпадают обе ветви,affc69d9 Win64 / kept-3 / cut-3
+HAUL,REGION,Смена владельца партии,"кг, Дж, ID",Принимается только следующий номер,affc69d9 Win64 / WholeWorld 3
+REGION,FRAME,Идентификатор последней доставки,int64,Не дублировать после восстановления,affc69d9 Win64 / WholeWorld 3
+HAUL,PLAYER,Нагрузка персонажа,кг,Масса переносимой партии учтена единожды,affc69d9 Win64 / WholeWorld 3
+CAST,ICE,Isa и Fehu на одном образце,"кг, K","1 кг, 293 → 260,18 → 293",affc69d9 Win64 / Water
+SAR,VIS,Бюджет Niagara для пыли и брызг,запуски,"Пять брызг, одна пыль, два отказа без записи в SPH",affc69d9 Win64 / WholeWorld 1
+JOULE,CHEM,Нагрев и окисление,K,"Проводимость после восстановления 16,9736748",affc69d9 Win64 / WholeWorld 4–5
+ICE,SPH,Оттаивание и возобновление динамики,кг,Остаток массы 0 кг,affc69d9 Win64 / WholeWorld 5

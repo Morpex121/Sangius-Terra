@@ -1,21 +1,9 @@
-# LIMITATIONS — technical mirror (2027-01-01)
+# Границы Alpha05
 
-- This mirror is a source/evidence snapshot, not a runnable Unreal project. Content maps/assets
-  (`Game/Content`, textures, models, video, audio), `Binaries`, `Intermediate`, `Saved`,
-  `DerivedDataCache`, vendor plugins (`DccMcpUnreal`, `Monolith-v0.24.0-UE5.8`) are excluded.
-- `TL-DS/REF/ORIGINAL` (14 MB raw nested archive) is excluded as a duplicate archive; all other
-  TL-DS materials (tasks, rules, work logs, patches, audit/findings, lab sources/probes/evidence)
-  are included.
-- No secrets/API keys are intentionally included; `DefaultEditorPerProjectUserSettings.ini` is
-  excluded. Textual evidence may contain local Windows paths already documented in prior mirror.
-- Test evidence is UE Editor automation (`GameEditor Development Win64`):
-  Stage 01 = 7/7 new + 2/2 existing PASS; Stage 02 = 9/9; Stage 03 = 17/17; Stage 04 = 25/25.
-  `REGION`, `ALLOY`, `R04` are PARTIAL; `ADAPT`, `CHEM` have no separate new test; Stage 05–10
-  are TODO. GPU, PIE, RHI visual, packaged Win64 and full player episode were NOT_RUN.
-- Stage 05–10 require local Unreal Editor, game content, isolated slots and real execution by
-  Codex/owner; cloud agents can read/design/produce CPU-side code and tests from this mirror but
-  cannot run the UE project or GPU checks here.
-- Previous mirror commits/evidence are preserved; old `manifests/*.json` statuses are historical
-  baseline metadata. Use root `INTEGRATION-STATUS.csv` and `TL-DS/WORK/STATE.tsv` for current
-  DeepSeek status.
-- Source commit: `7686d82fb19262e3f4fbbc24ca475987e31cfcb2`. Mirror branch: `cloud-lab`. Previous mirror commit: `f132c645b7267795a6d0b3a5455479fab439d946`.
+- Доступен технический снимок. Получить из него полный UE-проект или пересобрать локальный клиент без внешних ресурсов нельзя.
+- Ручная приёмка, 10 000 и 100 000 потенциальных деревьев не выполнены. 30-минутный прогон остановлен по просьбе владельца через 18 мин 24 с. Код завершения тестового процесса не является свидетельством сбоя игры.
+- Профили используют фиксированный шаг. Интервал p95 11,14–11,45 мс, максимум при сохранении около 147 мс. Это не обещание FPS. Причину перегрузки при ограничении 30 кадров/с ещё надо отделить от ожидания кадра.
+- Просека содержит пять заданных позиций. Нет замкнутого кислородного баланса, разлёта искр, выдачи древесины за эту рубку и проверки настоящего архивного слота. Проверена загрузка новой записи с выключенной секцией. Контролируемый уход и возврат использовали тот же расчёт, но перемещение и шаг задавал тест. Ввод проверен отдельно.
+- F11, SAR, SPARSE и SPHOBS остаются наблюдателями физики. F06 и вариант H-C выключены. Прохождение выбранных проверок на RTX 3060 не означает, что физика перенесена на GPU.
+- Участки неба на отдельных кадрах чёрные, часть листвы серая, HUD смешанный. Выбранные партии в Editor и Win64 различались по массе. Детерминизм всего мира между этими режимами не установлен.
+- K5 остаётся открытым. Исторические 11 пробелов см. в [COVERAGE-61.csv](TL-DS/REF/AUDIT/COVERAGE-61.csv), их актуальные границы — в [карте](SYSTEM-MAP.md). Маркер PASS подтверждает только указанную операцию.

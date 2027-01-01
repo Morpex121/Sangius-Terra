@@ -182,6 +182,7 @@ public:
 	UInstancedStaticMeshComponent* GetIsmComponent(int32 Index) const;
 	FIntPoint GetIsmChunkCoord(int32 Index) const;
 	int32 NumIsmFreeComponents() const;
+    TSharedPtr<struct FTerraFirebreak> Firebreak;
 	bool SaveForest() const;
     bool IsForestReady() const { return HasActorBegunPlay() && !bForestLoadFailed; }
 	bool ActivateTreeOnRay(const FVector& Start, const FVector& End, FHitResult& OutHit);

@@ -1,13 +1,21 @@
-Production 1ef838b7f3d6ef8d5c07f0bad166cf97290baa70 · codex/terralab-central-convergence-1 · GameEditor + Game Win64 Development PASS · UE 129/130 · WholeWorld 4/4
+# Локальному интегратору
 
-Current evidence in manifests/CONTROL.json. Start with NEXT.md. Earlier counts, task assumptions and SHA references below are historical.
+Источник `codex/terralab-deepseek-05` @ `affc69d9109ec48e981a814aef873252a2013695`. Предыдущая игровая база `7686d82fb19262e3f4fbbc24ca475987e31cfcb2`. Применять старые патчи этапов 01–04 повторно не нужно. Сопоставить файлы по [изменениям](evidence/alpha05/changes.csv). Путь `project/Source` в зеркале соответствует `Game/Source` в полной копии, `project/Config` соответствует `Game/Config`, `tools/ue-reference/central` соответствует `tools/central`.
 
-# Возврат в локальный проект
+Локально применён UE 5.8.4 Development, MSVC 14.50.35739, SDK 10.0.22621.0. Игровой модуль требует точной арифметики. Проверять /fp:precise у игрового target. Планы metal_lab и mixed_lab загружаются как UFS. Не подменять проверку хеша. Включать в Cook ресурсы Niagara, WaterAdvanced, Input и динамически загружаемое окружение.
 
-1. Сверить production 09ca678c35b84e1f1f0a0b8527e88d4dbf0bf3a6 и текущие изменения. Сверять путь project/Source/Game с Game/Source/Game. Нельзя копировать целиком каталог research в модуль.
-2. Прочитать REPORT, HANDOFF, замечания Opus и исправления Haiku. Воспроизвести исходный отказ и проверку кандидата. Разделить расхождения в единицах, порядке обхода и фазе кадра.
-3. Переносить минимальное изменение по контракту. Для CL-001 использовать WaterSphCore и WaterSphCoreTests. Приёмка требует исходного порога, 512 однократных записей, возврата всей массы, отсутствия ложного сна в движении, сохранения реакции опоры и регрессий оттаивания.
-4. Для CL-005/006 использовать ZoneBodyPersistence, TerraSystemLinks, TerraWorldFrame и WmsCopperRuntime. Проверить повторные разрезы, повреждение, недопустимую будущую версию и порядок каталога. Не записывать неполный мир. Не мигрировать профиль игрока в тесте.
-5. Контрольные точки этой итерации использованы. Выполнять адресный прогон затронутого случая, записать версию и результат. Включение по умолчанию требует живой сцены с частицами и отдельного решения по производительности.
+Карта `/Game/SangiusTerra/L_TerraLab`. Основной режим `-TerraWorldSave -TerraFord -TerraLiveWater -TerraSteamDrive -TerraFirebreak`. В отдельных профилях с префиксом WorldProbe- проверены сценарии Game.Central.GroveKeys, WorldKeys, WaterInput, Firebreak, WholeWorld. Для пяти этапов WholeWorld также использовались `-TerraObserveSPH -TerraSupportWake -TerraExactP95 -TerraWakeIndex -TerraArsCellCollect -TerraDebtBudget`, без `-TerraSteamDrive`. Не переносить тестовые флаги в обычный запуск автоматически.
 
-Ранее пройденные этапы, первичные отказы и границы доказательств описаны в STATUS.md. При обновлении зеркала сверять remote, применять только проверенную дельту, обновлять PROVENANCE.csv, MANIFEST.json и SHA256SUMS. Старый check_mirror.py привязан к подготовительной локальной инвентаризации, для этого снимка использовать verify_snapshot.py.
+Последовательность локальных команд из полной рабочей копии после подготовки окружения WMS, каталога и подключённых ресурсов. Подставить новые пути и уникальные профили.
+
+```powershell
+& ./tools/central/r3a_systems.ps1 -PreflightOnly
+& ./tools/ue/build_ue.ps1 -WithoutMonolith -Tests ((Import-Csv $EditorCsv).test -join '+')
+& ./tools/central/firebreak_package.ps1 -Label Alpha05
+& ./tools/central/firebreak_client.ps1 -Client $GameExe -Out $FreshClientProfile
+& ./tools/central/firebreak_probe.ps1 -Client $GameExe -Out $FreshForestProfile
+```
+
+Список для $EditorCsv лежит в `evidence/alpha05/editor.csv`. Вариант пяти прогонов Win64 использовал логику `world_probe.ps1` с заменой редактора на игровой процесс и добавлением просеки. В облаке только переносимые проверки. Не запускать snapshot.ps1 из зеркала.
+
+Откат изменений нового пакета должен сохранять пользовательские профили. Новую версию снимка проверять на изолированной копии. Следующие работы перечислены в NEXT.md.

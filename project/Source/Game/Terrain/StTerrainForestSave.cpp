@@ -1,4 +1,5 @@
 #include "Terrain/StTerrainForestSave.h"
+#include "Terrain/TerraFirebreak.h"
 #include "World/TerraWorldFrame.h"
 #include "Terrain/StTerrainWorld.h"
 #include "Terrain/StTerrainTreeAim.h"
@@ -65,6 +66,17 @@ bool AStTerrainWorld::SaveForest() const
     auto* Save = NewObject<UStTerrainForestSave>();
     Save->Version = 1;
     Save->Seed = Seed;
+    if(Frame && Firebreak)
+    {
+        if(!Firebreak->Store(Save->FirebreakV1)) return false;
+    }
+    else if(Frame && Frame->Revision())
+    {
+        // Running without the opt-in must not erase the existing plot.
+        const auto* Prior=Cast<UStTerrainForestSave>(Frame->Read(FTerraWorldFrame::Forest));
+        if(!Prior) return false;
+        Save->FirebreakV1=Prior->FirebreakV1;
+    }
     Save->Removed = ActivatedTreeIds.Array();
     if(Frame) Save->Removed.Append(Frame->LabTreeOrigins.Array());
     Save->Removed.Sort();

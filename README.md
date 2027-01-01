@@ -1,54 +1,26 @@
-# Sangius Terra — TerraLab technical mirror (DeepSeek Stage 01-04 update)
+# Sangius Terra · TerraLab Alpha05
 
-Published: 2027-01-01 · branch `cloud-lab` · source worktree `Game-DeepSeek`
-DeepSeek source commit: `7686d82fb19262e3f4fbbc24ca475987e31cfcb2` (`terralab/deepseek-integration-01`)
-Previous mirror commit: `f132c645b7267795a6d0b3a5455479fab439d946` (fast-forward update, history preserved; `master` untouched)
-Previous production baseline: `1ef838b7f3d6ef8d5c07f0bad166cf97290baa70`
+**[Haiku, начни здесь](HAIKU-START-HERE.md)** · [Ближайшие работы](NEXT.md) · [Карта систем](SYSTEM-MAP.md) · [Результаты](STATUS.md)
 
-This is a compact, self-contained technical mirror for cloud research agents (Haiku, Opus, Qwen).
-It is not a runnable Unreal project: heavy Content/assets, Binaries, Intermediate, Saved,
-DerivedDataCache, vendor plugins and generated executables are deliberately excluded.
+Ветка **cloud-lab**. Техническое зеркало исходников от `affc69d9109ec48e981a814aef873252a2013695`. Это идентификатор локального игрового кода. У коммита зеркала свой SHA. Предыдущее зеркало `5eee6cd6170f382361dca848bdd4eba876964a51` содержало этапы 01–04 DeepSeek.
 
-## DeepSeek integration status (autonomous UE automation only)
+## Что доступно
 
-- Stage 01: 7/7 new + 2/2 existing PASS (`WMS.Persistence.*`, `WMS.01C.*`).
-- Stage 02: 9/9 PASS (`Game.WorldSim.*`, `Game.CrossSystem.Native.*`).
-- Stage 03: 17/17 PASS (UCT/AM/Materials/Enthalpy/Contact).
-- Stage 04: 25/25 PASS (Casting/Runes/Fields/Room/Gravity).
-- `REGION`, `ALLOY`, `R04` — PARTIAL.
-- `ADAPT`, `CHEM` — no separate new test yet.
-- Stage 05–10 — TODO (see `TL-DS/TASKS/05.txt` … `10.txt`).
-- GPU — NOT_RUN; PIE/Full episode — NOT_RUN; Codex fresh-process verification pending.
+| Задача | Где искать |
+|---|---|
+| Сопоставить новый пакет с существующим кодом | [Карта 61 направления](SYSTEM-MAP.md) и [связи](manifests/INTERACTION-MATRIX.csv) |
+| Проверить, что изменилось | [22 файла](evidence/alpha05/changes.csv) и [статусы до и после](evidence/alpha05/before-after.csv) |
+| Читать реализацию | [C++](project/Source/Game), [конфигурация](project/Config), [данные](project/Documentation/data) |
+| Воспроизвести результаты локально | [Передача интегратору](CODEX-HANDOFF.md), [проверки](manifests/CONTROL.json) |
+| Учесть оставшиеся риски | [Ограничения](LIMITATIONS.md), [61 система и 20 замечаний](INTEGRATION-STATUS.csv) |
+| Подготовить три независимых результата | [Шаблон пакета](research-queue/ALPHA05/INTAKE.md) |
 
-These successes cover the named autonomous tests only; they do not confirm the whole game
-simulation, GPU path, packaged build or the TerraLab playable episode.
+Только инженерные материалы. Для работы в облаке достаточно этой ветки. Игровые ресурсы, движок, плагины поставщиков, исполняемые файлы, сохранения и личные журналы отсутствуют. Локальная версия Win64 запускалась с полным набором ресурсов.
 
-## Layout
-
-- `TL-DS/` — Stage 01–10 task files, RULES, `WORK/HANDOFF.md`, `WORK/STATE.tsv`,
-  patches `stage01..04-final.patch`, build/test logs, reference audit/evidence (no `REF/ORIGINAL`).
-- `project/Source`, `project/Config`, `project/Contracts`, `project/Documentation`,
-  `project/BuildMetadata` — sources/configs/contracts/docs at DeepSeek commit `7686d82fb19262e3f4fbbc24ca475987e31cfcb2`.
-- `research/`, `tasks/`, `tests/`, `tools/`, `project/External/` — preserved previous mirror
-  (DeepSeek, Qwen, Haiku, Opus, Codex research packages and harnesses).
-- `INTEGRATION-STATUS.csv`, `LIMITATIONS.md`, `NEXT.md`, `PUBLICATION-REPORT.md`,
-  `MANIFEST.json`, `SHA256SUMS` — publication metadata for cloud agents.
-
-## Quick start for cloud agents
-
-```bash
-git clone --depth 1 --single-branch --branch cloud-lab https://github.com/Morpex121/Sangius-Terra.git terra-mirror
-cd terra-mirror
-sha256sum -c SHA256SUMS
-python3 -c "import csv; print(sum(1 for _ in open('INTEGRATION-STATUS.csv')))"
+```sh
+git clone --depth 1 --single-branch --branch cloud-lab https://github.com/Morpex121/Sangius-Terra.git
+cd Sangius-Terra
+python3 -B tools/validation/verify_snapshot.py
 ```
 
-Read `TL-DS/WORK/HANDOFF.md`, `TL-DS/WORK/STATE.tsv`, `TL-DS/TASKS/05.txt` and `LIMITATIONS.md`
-before starting Stage 05–10. Do not run the full Unreal Engine build from this mirror.
-
-## Navigation
-
-- [Status CSV](INTEGRATION-STATUS.csv) · [Limitations](LIMITATIONS.md) · [Next](NEXT.md)
-- [System map](SYSTEM-MAP.md) · [Canon](CANON.md) · [Publication report](PUBLICATION-REPORT.md)
-- [DeepSeek handoff](TL-DS/WORK/HANDOFF.md) · [DeepSeek state](TL-DS/WORK/STATE.tsv)
-- [Manifests](manifests/MANIFEST.json) · [Provenance](manifests/PROVENANCE.csv)
+Контрольные суммы проверяйте до создания новых файлов. Старые очереди CL и H01–H08 сохранены для сопоставления. Состояние Alpha05 определяют файлы в корне и `manifests/CONTROL.json`.
