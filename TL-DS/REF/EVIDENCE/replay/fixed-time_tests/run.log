@@ -1,0 +1,26 @@
+[PASS] T01 decay: explicit stability 2/lambda, accuracy h_acc bound, implicit A-stable but O(h) — h_stab th/meas=1/1 h_acc th/meas=0.00050000000000000001/0.0027173913043478256 e(hacc)=0.00099922087833465012 e(2hacc)=0.0019975436901143451 imp_beyond=1.0995116277760004e-28 rk4_hacc=0.33333333333333326 euler_form=true
+[PASS] T02 oscillator: Verlet stability 2/w, order ~2, bounded energy; explicit Euler unstable; RK4 2.828 — h_stab_verlet=0.31830988618379069 gamma_rk4=2.8284273236100379 gamma_euler=0.00099997525133723808 h_acc=0.035714285714285705 th=0.031105401990586534 e=0.0094284841500743011 e2=0.035432515973620071 drift=0.019481816904974636 order=1.9949356958768911
+[PASS] T03 growth: explicit accuracy-limited (no stability bound), implicit not A-stable for growth — h_acc th/meas=0.002/0.002004008016032064 e=0.00099817015988104833 e2=0.0019926945583348598 imp(h=0.5,n=20)=1048576 imp(h=1)=null
+[PASS] T04 stiff coupling: explicit/RK4 capped by 2/L (2.785/L), implicit A-stable and accuracy-limited — h_stab expl th/meas=0.02/0.020115373905073206 acc_only=0.071428571428571411 h_acc_imp=0.071428571428571411 rk4_stab=0.027929011444553526 ex2_unstable=1
+[PASS] T05 diffusion: explicit stability dx^2/(2D), accuracy h_acc<stab; implicit A-stable, inaccurate at 10x — dx=0.058823529411764705 h_stab th/meas=17.301038062283737/17.449594313752041 h_acc th/meas=1.032459765119198/2.325581395346771 e=9.9465064343440268e-05 e2=0.00019921680404266784 imp_err@10x=0.0041124136006430723 imp_residual=2.2204460492503131e-16
+[PASS] T06 collision: fixed step h=0.7 tunnels through the thin slab; event-driven exact; root find <=1e-9 — t*=0.40000000000000002 fixed_hit=0 fixed_err=0.59999999999999987 event_err=0 events=1 root_err=1.1102230246251565e-16 second_fixed_hit=1
+[PASS] T07 analytic advance: exact under linear/constant/no-event assumptions; refused otherwise; event splits horizon — decay=0.36787944117144233 refuse=event_inside_horizon/nonlinear_equation/coefficient_not_constant osc=6.123233995736766e-17 split=0.13533528323661267 whole=0.36787944117144233
+[PASS] T08 horizon: integer ticks, 60 ticks = 1 s, backward/overflow/NaN-dt refused, rate change keeps ticks — ticks=60 sec=1.5372286728091293e+17 backward=ok overflow_guard=ok rate_sec=4
+[PASS] T09 local clocks: visible <= committed; read above visible refused (future_read_refused) — visible=5 committed=5 r6=future_read_refused rn=invalid_tick
+[PASS] T10 event queue: nothing before due; order (due, priority, seq); global tie order by target-independent (due,prio,seq) — not_due=1 order=4,2,8,1 global=3,1,2
+[PASS] T11 event queue: additive-only coalescing (never into a non-additive item), capacity full counted — size=4 nonadd=5 add=5 req=7 acc=4 coal=1 full=1 invalid=1
+[PASS] T12 rate change: h_max 4->1->4 keeps every queued event, exact due ticks, none lost or moved — impulse_ticks=3 7 11 13 17 23  value=6 events=8 max_step=2
+[PASS] T13 boundary: event due 6 inside frame [4,8] applied at tick 6, boundary event at 8, due 9 waits — f1=true f2=true steps=4-6:true steps=6-8:true apply_ticks=6,8 value=15
+[PASS] T14 sudden wake: sleeping owner does not run before due; wakes exactly at tick 7; far event kept — asleep=true woke=true apply_tick=7 value=3 queue_left=1 wake_count=1
+[PASS] T15 debt ledger: wall-committed exact, monotone, never wiped, cap refusal counted, p95 nearest-rank — debt=300 p95=285 refusals=97 zero_case=true empty=true
+[PASS] T16 8 owners / 4 slots: <= 4 runs per frame, balanced runs (10 each), dependency order respected — max_concurrent=4 total_runs=80 slot_violations=0 deps_ok=true runs0=10
+[PASS] T17 dependency cycles: cycle {0,1,2} detected and frame refused; DAG accepted in topological order — cycle_size=3 refused=true acyclic=true ran_order=3
+[PASS] T18 long overload: 3000 frames, 8 owners/4 slots -> committed 1500 each, debt 1500, p95>1000, no phantom clock — sum_committed=12000 debt0=1500 overload_frames=22396 p95_max_debt=1425 max_concurrent=4
+[PASS] T19 starvation: low-priority owner runs with aging (bounded wait); without aging it is starved (400 frames) — aging runs=36 max_wait=10 p95wait=10 | no-aging runs=0 max_wait=400 p95wait=380
+[PASS] T20 stop/resume: snapshot at frame 60 + restore == uninterrupted 120 frames byte-for-byte; corrupt refused — same=true bytes=3229 bad_sum=bad_checksum trailing=trailing_data truncated=no_checksum
+[PASS] T21 safe exchange: only at committed==visible==tick; idempotent replay; conflict/unsafe/NaN/sink refusal — ex1=true replay=true conflict=true unsafe=true sink=true misalign=true restore_replay=true
+[PASS] T22 phase graph: 6 phases, 8 systems in P2, slots contract; sync contracts list complete — phases=6 systems=8 contracts=14 layers_ok=true
+[PASS] T23 methods at the same T and tolerance: fixed/subcycling pass, event-driven collision exact, analytic only admissible — rows=13 rows_ok=true same_T_tol=true collision fixed_err=0.59999999999999987 implicit_diff_err=0.00086314537933185331 implicit_stable=true
+[PASS] T24 determinism: same scenario twice gives byte-identical snapshot — bytes=3229 equal=true
+[PASS] T25 boundaries: NaN/Inf event refused, huge due kept, NaN dt refused, h_max<1 clamped, negative frame refused, empty roundtrip — nan=true inf=true huge=true bad_cfg=true clamp=true hneg=true empty_rt=true
+TOTAL 25: PASS 25 FAIL 0

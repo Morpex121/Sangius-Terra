@@ -502,6 +502,8 @@ void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
                     Sources.Add(WaterSph::FLiquidAttractor{Center,It->LiquidReachCm(),It->LiquidMuM3S2()});
                 }
             }
+            static const bool Indexed=FParse::Param(FCommandLine::Get(),TEXT("TerraWakeIndex"));
+            Liquid.ConfigureIndexedWake(Indexed);
             Liquid.ConfigureLiveRows(!FParse::Param(FCommandLine::Get(),TEXT("TerraNoCsr")));
             Liquid.ConfigureVectorDistances(!FParse::Param(FCommandLine::Get(),TEXT("TerraScalarDistances")));
             const float Rate=Clock ? Clock->GetStellarField().TimeRate : 1.f;
@@ -514,7 +516,10 @@ void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
                 else
                 {
                     const double BedBefore=Liquid.BedDissipationJ();
-                    Liquid.AdvanceLiquid(LocalDt,Load==0?12:Load==1?6:3,MakeArrayView(Sources));
+                    static const bool AgeDebt=FParse::Param(FCommandLine::Get(),TEXT("TerraDebtBudget"));
+                    const int32 WorkLimit=USimLoadGovernorSubsystem::LiquidStepBudget(Load,
+                        Liquid.LiquidBacklogS(),Liquid.Params.FixedDtS,AgeDebt);
+                    Liquid.AdvanceLiquid(LocalDt,WorkLimit,MakeArrayView(Sources));
                     const double Heat=Liquid.BedDissipationJ()-BedBefore;
                     if(Heat>0.) Lake->DepositBedDissipation(Heat);
                 }

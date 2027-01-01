@@ -1,4 +1,5 @@
 #include "Physics/EMNetworkSubsystem.h"
+#include "AM/AMNumericalCore.h"
 #include "AM/Convergence/ConservativeTransfer.h"
 #include "World/TerraWorldFrame.h"
 #include "World/TerraSystemLinks.h"
@@ -309,13 +310,13 @@ FVector UEMNetworkSubsystem::SampleMagneticTesla(const FVector& PointCm,const AA
     FVector Total=FVector::ZeroVector;
     for(const auto& Edge:LastEdgeResults)
     {
-        if(Edge.CurrentA==0.f) continue;
+        if(Edge.MeanCurrentA==0.) continue;
         const auto* A=Edge.A.Get();
         const auto* B=Edge.B.Get();
         if(!A || !B || !IsValid(A->GetOwner()) || !IsValid(B->GetOwner()) ||
            A->GetOwner()==Observer || B->GetOwner()==Observer ||
            A->GetOwner()->IsHidden() || B->GetOwner()->IsHidden()) continue;
-        Total+=SegmentTesla(Edge.StartM,Edge.EndM,PointM,Edge.CurrentA,Edge.AreaM2);
+        Total+=SegmentTesla(Edge.StartM,Edge.EndM,PointM,Edge.MeanCurrentA,Edge.AreaM2);
     }
     return Total.GetClampedToMaxSize(EMTuning::MagneticFieldClamp);
 }
@@ -324,6 +325,7 @@ FString UEMNetworkSubsystem::RecentPulseText() const
 {
     if(!GetWorld() || GetWorld()->GetTimeSeconds()>PulseUntilS) return {};
     FString Line=FString::Printf(TEXT("Молния • макс. ток %.4g А • тепло сети %.4g Дж"),PulsePeakA,PulseJ);
+    Line+=FString::Printf(TEXT(" • влажность у источника %.1f%%"),100.f*PulseHumidity);
     if(bPulseFieldSampled)
         Line+=FString::Printf(TEXT(" • поле у игрока %.4g мкТл"),PulseFieldT*1.e6);
     if(PulsePeakA==0.f) Line+=TEXT(" • нет тока через контакты");
@@ -342,7 +344,21 @@ UMaterialStateComponent* UEMNetworkSubsystem::FindMaterialComponent(const AActor
 
 void UEMNetworkSubsystem::SetAmbientHumidity(float Humidity01)
 {
-	AmbientHumidity = FMath::Clamp(Humidity01, 0.f, 1.f);
+    if(!FMath::IsFinite(Humidity01)) return;
+    const float Value=FMath::Clamp(Humidity01,0.f,1.f);
+    auto* Frame=FTerraWorldFrame::Get(GetWorld());
+    if(Frame && Frame->Links)
+    {
+        if(!Frame->Writing()) Frame->Links->BackgroundHumidity=Value;
+        return;
+    }
+    AmbientHumidity=Value;
+}
+
+float UEMNetworkSubsystem::GetAmbientHumidity() const
+{
+    const auto* Frame=FTerraWorldFrame::Get(GetWorld());
+    return Frame && Frame->Links ? Frame->Links->BackgroundHumidity : AmbientHumidity;
 }
 
 bool UEMNetworkSubsystem::AcceptsCurrent(const AActor* Actor) const
@@ -578,6 +594,8 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
     TArray<float> Rates;
     Rates.Init(1.f,NodeCount);
     const auto* Links=Frame ? Frame->Links.Get() : nullptr;
+    const float Background=Links ? Links->BackgroundHumidity : AmbientHumidity;
+    if(ActivePulse) PulseHumidity=Background;
 	for (int32 Index = 0; Index < NodeCount; ++Index)
 	{
 		const FMaterialProfile& Profile = NodeComponents[Index]->Profile;
@@ -588,7 +606,9 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
             if(const auto* Clock=Body->FindComponentByClass<URunePhysicsComponent>())
                 Rates[Index]=RunePhysicsTuning::TimeRateClamp(Clock->GetStellarField().TimeRate);
         const float Humidity=Links && Body ? Links->LocalHumidity(Body->GetActorLocation(),
-            NodeComponents[Index]->AmbientTemperatureK,AmbientHumidity) : AmbientHumidity;
+            NodeComponents[Index]->AmbientTemperatureK,Background) : Background;
+        if(const auto* Pulse=Injections.Find(NodeComponents[Index]); Pulse && !Pulse->AwaitStep)
+            PulseHumidity=FMath::Max(PulseHumidity,Humidity);
         Node.SigmaEffSm = EMNetwork::EffectiveSigma(Profile, Humidity);
 		Node.EpsilonR = EMNetwork::RelativePermittivity(Type, Profile.Phase);
 		Node.bConductor = EMNetwork::IsConductorClass(Type);
@@ -665,21 +685,10 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
 		NodePotential.Add(NodeComponents[Index], Solution.PotentialV[Index]);
 	}
 	LastEdgeResults.Reset();
-	for (int32 EdgeIndex = 0; EdgeIndex < Edges.Num(); ++EdgeIndex)
-	{
-		FEMNetworkEdgeResult Result;
-		Result.A = KeptViews[EdgeIndex].A;
-		Result.B = KeptViews[EdgeIndex].B;
-		Result.CurrentA = Solution.EdgeCurrentA[EdgeIndex];
-        // Missing edges already report zero. Keep field sampling sparse.
-        if(Result.CurrentA==0.f || !FMath::IsFinite(Result.CurrentA)) continue;
-        {
-            Result.AreaM2=KeptViews[EdgeIndex].AreaM2;
-            Result.StartM=KeptViews[EdgeIndex].A->GetOwner()->GetActorLocation()*.01;
-            Result.EndM=KeptViews[EdgeIndex].B->GetOwner()->GetActorLocation()*.01;
-        }
-		LastEdgeResults.Add(Result);
-	}
+    // Signed ampere-seconds drive the magnetic response. Only this derived
+    // quantity uses adaptive precision. The charge store and heat are separate.
+    TArray<AmNumerical::FAdaptiveScalar> Exposure;
+    float PeakA=0.f;
 
     // Split at pulse expirations. Averaging the current over an entire
     // tick would lose the quadratic term and interference between sources.
@@ -688,6 +697,12 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
     if(!Edges.IsEmpty() && !Ends.IsEmpty())
     {
         Ends.Sort();
+        Exposure.SetNum(Edges.Num());
+        ++MagneticEpoch;
+        AmNumerical::FAdaptivePolicy Policy;
+        Policy.Budget=FMath::Min(1.e-12,1.e-11*double(DeltaSeconds)); // C per edge
+        for(int32 I=0;I<Exposure.Num();++I)
+            AmNumerical::AdaptiveScalarInit(Exposure[I],0.,uint64(I)+1,MagneticEpoch);
         float Start=0.f;
         EMNetwork::FEMNetworkSolution Later;
         for(const float End:Ends)
@@ -699,16 +714,51 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
                     if(Rates[I]<=0.f || OnLocalS[I]/Rates[I]<=Start) InjectionA[I]=0.f;
                 Later=EMNetwork::SolveNetwork(Nodes,Edges,InjectionA,EMNetwork::SolverIterations);
             }
-            const auto& Voltages=Start==0.f?Solution.PotentialV:Later.PotentialV;
+            const auto& Segment=Start==0.f?Solution:Later;
+            const auto& Voltages=Segment.PotentialV;
+            const double Duration=double(End)-Start;
             for(int32 I=0;I<Edges.Num();++I)
             {
                 const auto& Edge=Edges[I];
                 const double DV=double(Voltages[Edge.A])-Voltages[Edge.B];
-                VoltageSquaredSeconds[I]+=DV*DV*(double(End)-Start);
+                VoltageSquaredSeconds[I]+=DV*DV*Duration;
+                const float Amps=Segment.EdgeCurrentA[I];
+                if(Amps!=0.f && FMath::IsFinite(Amps))
+                {
+                    PeakA=FMath::Max(PeakA,FMath::Abs(Amps));
+                    auto& Flux=Exposure[I];
+                    const double DQ=double(Amps)*Duration;
+                    const double Prior=Flux.Value();
+                    if(AmNumerical::AdaptiveScalarAdd(Flux,DQ,Policy,uint64(I)+1,MagneticEpoch)!=AmNumerical::EStatus::Ok ||
+                       Flux.ErrBound>Policy.Budget)
+                    {
+                        Flux.Stored=Prior+DQ;
+                        Flux.Residual=0.;
+                        Flux.Level=AmNumerical::EAdaptiveLevel::FP64;
+                    }
+                }
             }
             Start=End;
         }
     }
+
+	for (int32 EdgeIndex = 0; EdgeIndex < Edges.Num(); ++EdgeIndex)
+	{
+		FEMNetworkEdgeResult Result;
+		Result.A = KeptViews[EdgeIndex].A;
+		Result.B = KeptViews[EdgeIndex].B;
+		Result.CurrentA = Solution.EdgeCurrentA[EdgeIndex];
+        // Missing edges already report zero. Keep field sampling sparse.
+        Result.MeanCurrentA=Exposure.IsEmpty()?0.:Exposure[EdgeIndex].Value()/DeltaSeconds;
+        if(!FMath::IsFinite(Result.MeanCurrentA) || !FMath::IsFinite(Result.CurrentA) ||
+           (Result.MeanCurrentA==0. && Result.CurrentA==0.f)) continue;
+        {
+            Result.AreaM2=KeptViews[EdgeIndex].AreaM2;
+            Result.StartM=KeptViews[EdgeIndex].A->GetOwner()->GetActorLocation()*.01;
+            Result.EndM=KeptViews[EdgeIndex].B->GetOwner()->GetActorLocation()*.01;
+        }
+		LastEdgeResults.Add(Result);
+	}
 
 	// C3/EM2 Joule heating: per edge P = G*dV^2 (W), E = P*dt (J). The edge
 	// energy is split equally between the endpoint bodies via ApplyHeatEnergy
@@ -768,9 +818,7 @@ void UEMNetworkSubsystem::StepNetwork(float DeltaSeconds)
     // from this solve together, including zero for an open circuit.
     if(ActivePulse)
     {
-        PulsePeakA=0.f;
-        for(const auto& Edge:LastEdgeResults)
-            PulsePeakA=FMath::Max(PulsePeakA,FMath::Abs(Edge.CurrentA));
+        PulsePeakA=PeakA;
         PulseJ=LastTickJouleEnergyJ;
         PulseUntilS=World->GetTimeSeconds()+5.;
         const auto* Player=World->GetFirstPlayerController();

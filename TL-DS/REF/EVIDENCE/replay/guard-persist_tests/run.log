@@ -1,0 +1,78 @@
+[PASS] P01 snapshot is immutable: world mutation after capture does not change captured bytes — rev1=1 rev2=2 old_mass_preserved=1
+[PASS] P02 capture refused during open transaction; owner-revision mismatch refused; consistent after commit — mid_status=1 owners_ok=1 broken_status=2
+[PASS] P03 roundtrip: owners, clocks/debt, generation, replay watermark, destroying, active<->remote — rev=2 gen=2 wm=101 eq=1 why= fields=1
+[PASS] P04 exact hex-float roundtrip: -0.0, subnormal, 1e300, zero mass/temp/solid, extreme fields — eq=1 bits=1 why= payload_bytes=617
+[PASS] P05 NaN/Inf/negative fuel/over-unity composition refused; state stays valid; parser rejects nan — nan=1 fuel=1 comp=1 parser_reject=1
+[PASS] P06 corrupt/truncated target or CURRENT or wrong CURRENT file sha: degrade to CURRENT.prev rev1; without backup fail closed — normal=1 target_corrupt=DEGRADED_PREVIOUS target_trunc=DEGRADED_PREVIOUS current_corrupt=DEGRADED_PREVIOUS no_backup=CORRUPT_FAIL_CLOSED trunc_current=CORRUPT_FAIL_CLOSED current_sha_mismatch=DEGRADED_PREVIOUS sha_binding_reject=1
+[PASS] P07 crash matrix: before/after gen write, rename, prev backup, current write/rename/fsync; old or new never partial — first=12/12 second=12/12 committed_on_crash first=2 second=2
+[PASS] P08 stale revision and stale epoch rejected; new epoch resets revision sequence — stale=STALE_REVISION equal=STALE_REVISION epoch=COMMITTED old_epoch=STALE_EPOCH loaded_epoch=2 rev=1
+[PASS] P09 delta chain full+delta+delta reconciles in reload; stale base, checksum mismatch, missing base refused — delta_smaller=1 eq2=1 eq3=1 base_conflict=BASE_CONFLICT checksum=BASE_CHECKSUM_MISMATCH missing=MISSING_BASE why=
+[PASS] P10 v1 snapshot migrates with defaults; future schema (99) and file version (3) refused unsupported — v1_status=OK migrated=1 eq=1 future_schema=UNSUPPORTED future_file=UNSUPPORTED why=
+[PASS] P11 replay watermark persists; duplicate seq/id refused after reload; new seq accepted — wm1=101 dup_seq=1 dup_oldseq=1 dup_id=1 new_accepted=0 wm2=103
+[PASS] P12 destruction: destroying flag roundtrips, tombstone after finish, anti-resurrection, stale save refused — mid=1 gone=1 resurrect_refused=1 stale=STALE_REVISION
+[PASS] P13 burning: save mid-burn (fuel/temp/energy exact), reload and continue equals continuous exactly — mid=1 exact=1 why= fuel=0x1.4p+2
+[PASS] P14 active<->remote transition: capture refused mid-transaction, coherent after commit, old snapshot stale — mid_refused=1 remote=1 owners2=1 active=1 stale=STALE_REVISION
+[PASS] P15 async pipeline reload equals reference synchronous snapshot (state + payload sha) — published=1 eq=1 sha_eq=1 why= serialize_ms=0.209931
+[PASS] P16 bounded queue (cap 2) returns backpressure; coalesce-latest reports drops and publishes newest — bp=22 accepted=2 high_water=2 high_water_total=2 coalesced_drops=22 final_rev=25 latest=25 bp_coalesce=0
+[PASS] P17 out-of-order completion: rev2 commits first, late rev1 rejected stale, final state rev2 — published=1 stale=1 eq=1 order=1 first=2 second=1 why=
+[PASS] P18 async FIFO delta chain (full, delta, delta) publishes 3/3 and reloads to rev3 state — published=3 conflict=0 stale=0 eq=1 why=
+[PASS] P19 reload in a new OS process (fork/exec child) yields identical state digest, revision, payload sha — child_status=OK rev=2 bodies=150 digest_eq=1 payload_sha_eq=1
+[PASS] P20 empty world roundtrip; oversized payload refused; parser rejects unknown/duplicate key and missing END — empty_eq=1 too_big=1 strict=1 why=
+[PASS] P21 oracle cases written (independent Python parser verifies files) — cases/index.json
+TOTAL 21: PASS 21 FAIL 0 NOT_RUN 0
+[PASS] GLOBAL index_has_cases — cases=9
+[PASS] normal status — OK vs OK
+[PASS] normal migrated_flag — got=False expected=False
+[PASS] normal summary_integers — diffs={}
+[PASS] normal summary_doubles — diffs={}
+[PASS] normal owners_consistent — rev=2
+[PASS] normal no_resurrection — tombstones=0 bodies=40
+[PASS] normal composition_closed — 
+[PASS] delta_chain status — OK vs OK
+[PASS] delta_chain migrated_flag — got=False expected=False
+[PASS] delta_chain summary_integers — diffs={}
+[PASS] delta_chain summary_doubles — diffs={}
+[PASS] delta_chain owners_consistent — rev=3
+[PASS] delta_chain no_resurrection — tombstones=1 bodies=25
+[PASS] delta_chain composition_closed — 
+[PASS] crash_old_current status — OK vs OK
+[PASS] crash_old_current migrated_flag — got=False expected=False
+[PASS] crash_old_current summary_integers — diffs={}
+[PASS] crash_old_current summary_doubles — diffs={}
+[PASS] crash_old_current owners_consistent — rev=1
+[PASS] crash_old_current no_resurrection — tombstones=0 bodies=15
+[PASS] crash_old_current composition_closed — 
+[PASS] crash_old_current orphan_generation_ignored — gens=['gen_1_1_1.pst', 'gen_1_2_2.pst'] used_rev=1
+[PASS] crash_new_current status — OK vs OK
+[PASS] crash_new_current migrated_flag — got=False expected=False
+[PASS] crash_new_current summary_integers — diffs={}
+[PASS] crash_new_current summary_doubles — diffs={}
+[PASS] crash_new_current owners_consistent — rev=2
+[PASS] crash_new_current no_resurrection — tombstones=0 bodies=15
+[PASS] crash_new_current composition_closed — 
+[PASS] degraded_previous status — DEGRADED_PREVIOUS vs DEGRADED_PREVIOUS
+[PASS] degraded_previous migrated_flag — got=False expected=False
+[PASS] degraded_previous summary_integers — diffs={}
+[PASS] degraded_previous summary_doubles — diffs={}
+[PASS] degraded_previous owners_consistent — rev=1
+[PASS] degraded_previous no_resurrection — tombstones=0 bodies=12
+[PASS] degraded_previous composition_closed — 
+[PASS] fail_closed status — CORRUPT_FAIL_CLOSED vs CORRUPT_FAIL_CLOSED
+[PASS] fail_closed migrated_flag — got=False expected=False
+[PASS] unsupported_schema status — UNSUPPORTED vs UNSUPPORTED
+[PASS] unsupported_schema migrated_flag — got=False expected=False
+[PASS] migrated_v1 status — OK vs OK
+[PASS] migrated_v1 migrated_flag — got=True expected=True
+[PASS] migrated_v1 summary_integers — diffs={}
+[PASS] migrated_v1 summary_doubles — diffs={}
+[PASS] migrated_v1 owners_consistent — rev=1
+[PASS] migrated_v1 no_resurrection — tombstones=0 bodies=7
+[PASS] migrated_v1 composition_closed — 
+[PASS] empty status — OK vs OK
+[PASS] empty migrated_flag — got=False expected=False
+[PASS] empty summary_integers — diffs={}
+[PASS] empty summary_doubles — diffs={}
+[PASS] empty owners_consistent — rev=1
+[PASS] empty no_resurrection — tombstones=0 bodies=0
+[PASS] empty composition_closed — 
+oracle: PASS 55 FAIL 0

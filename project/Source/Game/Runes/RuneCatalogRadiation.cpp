@@ -100,7 +100,7 @@ void URunePhysicsWorldSubsystem::StepCatalogRadiation(float DeltaSeconds)
         const double AreaFactor = A.AreaM2*B.AreaM2 / FMath::Max(PI*D2, FMath::Max(A.AreaM2,B.AreaM2));
         const double Clock = RunePhysicsTuning::TimeRatePairClock(A.Physics->GetStellarField().TimeRate,
             B.Physics->GetStellarField().TimeRate);
-        const double Flux = PhysicalUnits::StefanBoltzmann * (Hot-Cold)*(Hot+Cold)*(Hot*Hot+Cold*Cold);
+        const double Flux = PhysicalUnits::BlackBodyFluxWm2(Hot,Cold);
         const double Request = Flux * AreaFactor * A.Material->Profile.Emissivity *
             B.Material->Profile.Emissivity * DeltaSeconds * Clock;
         if (!FMath::IsFinite(Request) || Request <= 0.) continue;

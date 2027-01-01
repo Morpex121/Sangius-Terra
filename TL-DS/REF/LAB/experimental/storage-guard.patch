@@ -1,0 +1,97 @@
+--- a/SOURCE/persist_model.hpp
++++ b/SOURCE/persist_model.hpp
+@@ -394,6 +394,8 @@
+                   [](const auto& a, const auto& c) { return a.first < c.first; });
+         if (b.id.empty() || !safe_token(b.id)) { if (err) *err = "invalid body id"; return false; }
+         if (staged_.tombstones.count(b.id)) { if (err) *err = "body id is tombstoned"; return false; }
++        if (b.owner < 0 || b.owner >= kOwnerCount) { if (err) *err = "invalid owner"; return false; }
++        if (b.residency != 0 && b.residency != 1) { if (err) *err = "invalid residency"; return false; }
+         if (b.generation == 0) {
+             if (staged_.next_body_generation == std::numeric_limits<uint64_t>::max()) {
+                 if (err) *err = "generation_exhausted";
+@@ -407,8 +409,6 @@
+             }
+             staged_.next_body_generation = b.generation + 1;
+         }
+-        if (b.owner < 0 || b.owner >= kOwnerCount) { if (err) *err = "invalid owner"; return false; }
+-        if (b.residency != 0 && b.residency != 1) { if (err) *err = "invalid residency"; return false; }
+         staged_.bodies[b.id] = b;
+         changed_bodies_.insert(b.id);
+         return true;
+--- a/SOURCE/persist_store.hpp
++++ b/SOURCE/persist_store.hpp
+@@ -402,6 +402,11 @@
+         }
+         if (!store_detail::quick_check_payload_meta(payload, d, err)) {
+             r.status = CommitStatus::InvalidSnapshot; r.code = "PAYLOAD_META_MISMATCH"; r.detail = err; return r;
++        }
++        // AUDIT scratch: correctness reference, deliberately repeats serialization.
++        const auto canonical = serialize_snapshot(snap);
++        if (!canonical.ok || canonical.payload != payload) {
++            r.status = CommitStatus::InvalidSnapshot; r.code = "PAYLOAD_CONTENT_MISMATCH"; return r;
+         }
+         const std::string payload_sha = sha256_hex(payload);
+         // --- inspect CURRENT (fail closed if it exists but is invalid) ---
+@@ -459,7 +464,39 @@
+         } else if (d.is_delta) {
+             r.status = CommitStatus::MissingBase; r.code = "DELTA_WITHOUT_CURRENT"; return r;
+         }
+-        if (d.is_delta && d.base_checksum != payload_sha && false) { /* unreachable; base check above */ }
++        // Bind a directory to one world and zone. An epoch reset requires a full.
++        // Validate the entire ancestry BEFORE touching files. Reserve one depth for
++        // the delta being proposed. An explicit full may be retried on NEED_FULL.
++        if (has_cur) {
++            if (d.is_delta && d.epoch != cur.epoch) {
++                r.status = CommitStatus::BaseConflict; r.code = "EPOCH_NEEDS_FULL"; return r;
++            }
++            const auto prior = store_detail::load_generation_file(
++                dir_, store_detail::join(dir_, cur.file), d.is_delta ? 1 : 0);
++            if (!prior.ok) {
++                if (d.is_delta && prior.error.find("delta_chain_too_deep") != std::string::npos) {
++                    r.status = CommitStatus::BaseConflict; r.code = "NEED_FULL";
++                } else {
++                    r.status = CommitStatus::CurrentCorrupt; r.code = "ANCESTOR_INVALID";
++                }
++                r.detail = prior.error; return r;
++            }
++            const auto& b = prior.state;
++            if (prior.payload_sha256 != cur.payload_sha256 || prior.file_sha256 != cur.file_sha256 ||
++                b.epoch != cur.epoch || b.revision != cur.revision || b.generation != cur.generation ||
++                cur.file != store_detail::gen_file_name(cur.epoch, cur.revision, cur.generation)) {
++                r.status = CommitStatus::CurrentCorrupt; r.code = "CURRENT_ID_MISMATCH"; return r;
++            }
++            if (b.world_id != d.world_id || b.zone_id != d.zone_id) {
++                r.status = CommitStatus::InvalidSnapshot; r.code = "WRONG_SLOT"; return r;
++            }
++            if (d.is_delta) {
++                WorldState proposed;
++                if (!apply_delta(b, d, proposed, err)) {
++                    r.status = CommitStatus::InvalidSnapshot; r.code = "DELTA_INVALID"; r.detail = err; return r;
++                }
++            }
++        }
+         // --- generation file ---
+         const std::string fname = store_detail::gen_file_name(d.epoch, d.revision, d.generation);
+         const std::string final_path = store_detail::join(dir_, fname);
+--- a/SOURCE/persist_queue.hpp
++++ b/SOURCE/persist_queue.hpp
+@@ -80,7 +80,18 @@
+         counters_.submitted++;
+         if (stopping_) { sr.status = SubmitResult::Status::Rejected; return sr; }
+         if (queue_.size() >= capacity_) {
+-            if (!opts.coalesce_latest) {
++            // Only independent full jobs for this exact slot and epoch can replace
++            // each other. Do not lose a pending base to a dependent delta.
++            const auto& incoming = snap->data();
++            bool can_replace = opts.coalesce_latest && !incoming.is_delta;
++            for (const auto& pending : queue_) {
++                const auto& prev = pending.snapshot->data();
++                if (prev.is_delta || prev.world_id != incoming.world_id ||
++                    prev.zone_id != incoming.zone_id || prev.epoch != incoming.epoch) {
++                    can_replace = false; break;
++                }
++            }
++            if (!can_replace) {
+                 counters_.backpressure++;
+                 sr.status = SubmitResult::Status::Backpressure;
+                 return sr;

@@ -1,0 +1,72 @@
+--- old/forest.cpp
++++ new/forest_final.cpp
+@@ -12,6 +12,23 @@
+ using namespace h6;
+ namespace fs = std::filesystem;
+ static void require(bool b, const std::string& msg) { if (!b) throw std::runtime_error(msg); }
++// Adapter only. Final 06 takes the canonical payload separately and no longer
++// returns a delta flag. Check the actual record type on disk after each load.
++static CommitResult commit_final(FileStore& st,const Snapshot& snap) {
++    auto sr=serialize_snapshot(snap);
++    require(sr.ok,"serialize failed: "+sr.error);
++    return st.commit(snap,sr.payload);
++}
++static bool is_delta(const FileStore& st,const LoadResult& r) {
++    std::ifstream in(fs::path(st.dir())/r.file,std::ios::binary);
++    require(bool(in),"cannot read generation");
++    std::string bytes((std::istreambuf_iterator<char>(in)),{});
++    auto uw=unwrap_file(bytes);
++    require(uw.ok && uw.payload_sha256==r.payload_sha256,"generation mismatch");
++    auto pr=parse_snapshot_payload(uw.payload);
++    require(pr.ok,"parse generation");
++    return pr.data.is_delta;
++}
+ constexpr int W=100, H=100, FUEL=8, LEAVE=3, SAVE=9, BACK=64;
+ constexpr int FIRE=50*W+43, TREE=50*W+49, TARGET=50*W+64;
+ constexpr int OWNER=1;
+@@ -178,20 +195,20 @@
+     FileStore st(dir.string()); MutableWorld w("terra","road",1);
+     Grid ref;ref.ignite();Front f(ref);
+     checkpoint(w,f.g,false);
+-    require(st.commit(*w.Capture().snapshot).ok(),"initial full");
++    require(commit_final(st,*w.Capture().snapshot).ok(),"initial full");
+     while(f.g.tick<LEAVE) exact_step(ref,f);
+     if(cut){ref.fell();f.g.fell();}
+     checkpoint(w,f.g,true);
+-    auto base=w.CommittedCopy(); auto r=st.commit(*w.Capture().snapshot);
++    auto base=w.CommittedCopy(); auto r=commit_final(st,*w.Capture().snapshot);
+     require(r.ok(),"exit save");
+     while(f.g.tick<SAVE) exact_step(ref,f);
+     checkpoint(w,f.g,true);
+     auto change=w.CaptureDelta(base,base.revision,base.generation,r.payload_sha256);
+     require(change.ok(),"capture delta");
+-    auto d=st.commit(*change.snapshot);
++    auto d=commit_final(st,*change.snapshot);
+     require(d.ok(),"save delta");
+     auto lr=st.load();
+-    require(lr.status==LoadStatus::Ok && lr.delta && !f.active.empty(),"reload delta");
++    require(lr.status==LoadStatus::Ok && is_delta(st,lr) && !f.active.empty(),"reload delta");
+     expect_exact(lr.state,w.CommittedCopy()); require(read_grid(lr.state,true)==ref,"saved forest");
+     std::cout<<"SAVE cut="<<cut<<" remote="<<base.bodies.size()<<" delta_bodies="<<change.snapshot->data().bodies.size()
+              <<" full_bytes="<<fs::file_size(dir/r.file)<<" delta_bytes="<<fs::file_size(dir/d.file)<<"\n";
+@@ -199,7 +216,7 @@
+ static void finish(const fs::path& dir,bool cut){
+     // No original world object, no in-memory fire queue. Only the test oracle knows the script.
+     FileStore st(dir.string()); auto lr=st.load();
+-    require(lr.status==LoadStatus::Ok && lr.delta && lr.state.clocks.tick==SAVE,"restart");
++    require(lr.status==LoadStatus::Ok && is_delta(st,lr) && lr.state.clocks.tick==SAVE,"restart");
+     MutableWorld w(lr.state); no_replay(w,cut);
+     Front f(read_grid(lr.state,true));
+     Grid ref;ref.ignite(); MutableWorld uninterrupted("terra","road",1);
+@@ -222,9 +239,9 @@
+         peak=std::max(peak,n);
+     }
+     checkpoint(w,f.g,false); checkpoint(uninterrupted,ref,false);
+-    auto out=w.Capture();require(out.ok() && st.commit(*out.snapshot).ok(),"return save");
++    auto out=w.Capture();require(out.ok() && commit_final(st,*out.snapshot).ok(),"return save");
+     auto end=FileStore(dir.string()).load();
+-    require(end.status==LoadStatus::Ok && !end.delta && read_grid(end.state,false)==ref,"return readback");
++    require(end.status==LoadStatus::Ok && !is_delta(st,end) && read_grid(end.state,false)==ref,"return readback");
+     expect_exact(end.state,uninterrupted.CommittedCopy());
+     no_replay(w,cut);
+     int east=0,all=0;

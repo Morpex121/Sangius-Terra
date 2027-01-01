@@ -1,0 +1,257 @@
+{
+ "harness": "GRAND-CONVERGENCE-HAIKU-1/10_COMPOSITION/SCENARIOS/composition10.cpp",
+ "evidence_level": "PASS_STANDALONE",
+ "scenarios": [
+  {
+   "id": "K1",
+   "name": "electricity->heat->phase->pressure->work->cooling",
+   "status": "PASS",
+   "note": "whole-chain balance with explicit open channels",
+   "metric1": 5.3078110795468092e-09,
+   "metric2": 6.0254023992456496e-12,
+   "tolerance": 1.0000000000000001e-09,
+   "checks": ["chain balance = 5.30781107955e-09 J (rel 1.22865997212e-13)", "energy scale = 43200 J", "thermo::closure max = 6.02540239925e-12", "em::circuit residual max = 0", "E_source = 43200 J; Q_rej = 0 J", "W_ext = 98.0271990092 J, E_stop = 34833.2020899 J, Q_out = 0 J", "T start/end = 293.15 / 376.149787864 K", "p start/end = 93297.0555196 Pa", "vapour mass start/end = 0 / 0.000573699232047 kg", "piston x = 0.106745323473 m, v = -2.1664813276 m/s", "no refusal"]
+  },
+  {
+   "id": "K1b",
+   "name": "cooling with explicit sink channel",
+   "status": "PASS",
+   "note": "dE + Q_out + W_ext + E_stop + E_drag must be 0",
+   "metric1": -2.6830093702301383e-11,
+   "metric2": 2.4726887204451486e-12,
+   "tolerance": 1.0000000000000001e-09,
+   "checks": ["balance = -2.68300937023e-11", "closure = 2.47268872045e-12", "T end = 363.397853679, Q_out = 4000", "W_ext = -91.1925, E_stop = 1075.90519119"]
+  },
+  {
+   "id": "K2",
+   "name": "heated body -> split -> fragments fall (partial: no liquid/SPH leg)",
+   "status": "PASS",
+   "note": "gravity + split ledger",
+   "metric1": -6.8212102632969618e-13,
+   "metric2": 0,
+   "tolerance": 1.0000000000000001e-09,
+   "checks": ["dE over free fall = -6.8212102633e-13", "mass defect vs parent = 0", "charge total = 2", "mass total = 6"]
+  },
+  {
+   "id": "K2L",
+   "name": "liquid drop -> split -> fall -> contact -> rebound (MODEL_ONLY contact model)",
+   "status": "PASS_MODEL_ONLY",
+   "note": "MODEL_ONLY: no production contact API in the mirror; split and fall use the real uct.hpp",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["split: mass defect = 0, dE_split = 0", "drop 0: h = 1.65 m, v = 5.68875601516 m/s, v' = 2.84437799905 m/s, h'/h measured = 0.999999994, loss = 12.1357293629 J", "drop 1: h = 1.85 m, v = 6.02367039271 m/s, v' = 3.01183518732 m/s, h'/h measured = 0.999999994, loss = 13.6067268614 J", "ledger: E_after - E_before = 0 J (scale 1039.2266)", "two-body oracle max rel err = 6.24515039842e-16, fall speeds = 11.7124264079 m/s"]
+  },
+  {
+   "id": "K3",
+   "name": "split -> snapshot -> new process -> restore (+ corrupt sidecar refused)",
+   "status": "PASS",
+   "note": "restore: ok entities=2 mass=6 charge=2 u=500 digest=91929adb00b18680",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["writer exit = 0", "reader: restore: ok entities=2 mass=6 charge=2 u=500 digest=91929adb00b18680", "corrupted restore exit = 1024 (must be non-zero)"]
+  },
+  {
+   "id": "K4",
+   "name": "shared horizon: different steps, refusal, debt accounting",
+   "status": "PASS",
+   "note": "owners advance independently; a refusing owner reports its safe horizon",
+   "metric1": 0.024706355173736653,
+   "metric2": 0.050000000000000003,
+   "tolerance": 0.050000000000000003,
+   "checks": ["slow advanced = 0.05", "stiff advanced = 0.05", "stiff rel_err vs exp(-lx) = 0.0247063551737", "over-limit owner advanced = 0 (refused), debt = 0.05", "retry without the stiff term advanced = 0.05"]
+  },
+  {
+   "id": "K5",
+   "name": "bounded wake queue: overflow deferred, drain loses nothing",
+   "status": "PASS",
+   "note": "single-thread standalone model only; NOT a proof for the UE queue",
+   "metric1": 0,
+   "metric2": 1024,
+   "tolerance": 0,
+   "checks": ["requests = 200000", "drained = 126491", "lost = 73509", "distinct entities woken = 126491"]
+  },
+  {
+   "id": "K6",
+   "name": "toy reaction -> heat -> temperature (MODEL_ONLY)",
+   "status": "PASS_MODEL_ONLY",
+   "note": "MODEL_ONLY: synthetic stoichiometry and dH, not material data; heat goes through the real thermo header",
+   "metric1": 0,
+   "metric2": 1.8189894035458565e-12,
+   "tolerance": 1.0000000000000001e-09,
+   "checks": ["extent_mol = 1", "released_J = 500000", "T 293.15 -> 647 K", "chain balance = 0", "thermo closure max = 1.81898940355e-12"]
+  },
+  {
+   "id": "K7",
+   "name": "rune operator -> material change -> save (MODEL_ONLY)",
+   "status": "PASS_MODEL_ONLY",
+   "note": "MODEL_ONLY interface: no rune canon / F06 data used; production character path is BLOCKED_INPUT",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["transfer code = ok", "U a/b = 750 / 1250", "journal restored = 1", "ledger residual = 0"]
+  },
+  {
+   "id": "K8",
+   "name": "remote world <-> active: ownership ledger, replay guard (MODEL_ONLY)",
+   "status": "PASS_MODEL_ONLY",
+   "note": "MODEL_ONLY: WGS materialization is UE-only; this checks the ledger protocol, not the UE owner",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["mass_total = 5", "ledger events = 2", "double_ownership_refused = 1", "replay_refused = 1"]
+  },
+  {
+   "id": "X1",
+   "name": "mid-chain refusal: transfer_exceeds_mass leaves no partial state",
+   "status": "PASS",
+   "note": "code1=transfer_exceeds_mass code2=ok",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["refusal code = transfer_exceeds_mass", "state unchanged after refusal = 1", "good op code = ok"]
+  },
+  {
+   "id": "X2",
+   "name": "stale generation: prepare -> destroy/recreate -> commit refused",
+   "status": "PASS",
+   "note": "begin=ok commit=stale_epoch",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["begin code = ok", "commit code = stale_epoch", "generation changed = 1"]
+  },
+  {
+   "id": "X3",
+   "name": "overload: bounded queue overflow deferred, deterministic drain, nothing lost",
+   "status": "PASS",
+   "note": "cap=8 pushed=8 deferred=92 total=100",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["capacity = 8", "accepted = 8", "deferred = 92", "lost = 0"]
+  },
+  {
+   "id": "X4",
+   "name": "destruction: mass, charge and energy leave only through explicit channels",
+   "status": "PASS",
+   "note": "destroy code = ok",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["destroy code = ok", "destroyed mass = 4", "destroyed charge = 2", "destroyed energy = 800", "ledger residual = 0"]
+  },
+  {
+   "id": "C1",
+   "name": "electricity->heat->chemistry->conductivity (real headers, one chain)",
+   "status": "PASS",
+   "note": "energy from circuit + exothermic reaction booked once; conductivity from oxidation",
+   "metric1": -4.6711647883057594e-09,
+   "metric2": 7.2759576141834259e-12,
+   "tolerance": 1.0000000000000001e-09,
+   "checks": ["reaction = copper oxidation 2Cu + O2 -> 2CuO", "extent_mol = 0.5", "released_J = 157300", "element balance residual = 0", "mass before/after = 0.15909 / 0.15909", "sigma 0 -> 0.5 = 100 -> 95", "sigma(1.1) is NaN = 1", "chain balance = -4.67116478831e-09 J (rel -6.24284278621e-14)", "thermo closure max = 7.27595761418e-12", "T 293.15 -> 647 K"]
+  },
+  {
+   "id": "C2",
+   "name": "impact->destruction->liquid->wake (contact MODEL_ONLY + cl001 cascade)",
+   "status": "PASS_MODEL_ONLY",
+   "note": "MODEL_ONLY: contact_model.hpp is ours (no production contact API); wake cascade is the cl001 model",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["contact ok = 1", "impact loss total = 49.0822832009 J", "dU total = 49.0822832009 J (must equal loss)", "split mass = 2", "wake cascade woken = 493, lost = 0, deterministic = 1, hash = 7772713217239139153", "liquid cell round trip mass = 1"]
+  },
+  {
+   "id": "C3",
+   "name": "rune->phase->save (phase model + FileStore round trip)",
+   "status": "PASS_MODEL_ONLY",
+   "note": "MODEL_ONLY: the rune is a declared enthalpy operator; no rune canon/F06 data used",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["T solid = 260 K, T at half-melt = 273 K, T at half-boil = 373 K", "latent at half-melt = 175008 J/kg (L_fusion = 350016)", "tx = 1, saved = 1, reloaded = 1, digest equal = 1", "digest = b0b80c1696bd881380e9918c7f78275e7a4db1366487a9704bc3dcedd0f5ed28"]
+  },
+  {
+   "id": "C4",
+   "name": "active<->remote under overload: queue pressure, transfers, conflicts",
+   "status": "PASS",
+   "note": "300 regions x 5 objects, queue cap 16, deactivate/activate, idempotent transfer, conflict",
+   "metric1": 95,
+   "metric2": 16,
+   "tolerance": 16,
+   "checks": ["digest before = 17040515944199197095, after = 17040515944199197095", "objects before = 1500, live after deactivate = 0", "remote after deactivate = 1500", "queue submitted = 300, rejected (backpressure) = 95", "activated = 300, backpressure = 95, high water = 16", "transfer = OK, dup = OK, conflict = CONFLICT"]
+  },
+  {
+   "id": "H1",
+   "name": "fault at prepare/commit: crash before commit, abort, ticket reuse, replay",
+   "status": "PASS",
+   "note": "gc2 transaction layer, 100 sequences with injected crash before commit",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["prepared = 100", "aborted = 50", "committed = 100", "double commit refused = 50", "no partial state before commit = 1", "replay idempotent = 1", "pending left = 0"]
+  },
+  {
+   "id": "H2",
+   "name": "fault at save: 12 crash points, no torn state, retry succeeds",
+   "status": "PASS",
+   "note": "every crash point leaves a valid revision (old or new) and retry commits",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["crash points = 12", "clean = 12", "torn/retry-failed = 0", "first_bad = none"]
+  },
+  {
+   "id": "H3",
+   "name": "fault at wake: duplicate keys, overflow, re-submission, no lost region",
+   "status": "PASS",
+   "note": "120 regions, queue cap 8, injected duplicates",
+   "metric1": 18,
+   "metric2": 8,
+   "tolerance": 8,
+   "checks": ["digest before/after = 5745420512592524712 / 5745420512592524712", "activated = 120, failed = 0", "duplicates = 18 (injected 17)", "backpressure = 56, high water = 8", "re-submit after drain accepted as duplicate = 1", "live objects after re-submit = 120"]
+  },
+  {
+   "id": "H4",
+   "name": "ledger chaos: duplicate/future/unknown rejected, migration idempotent, replay exact",
+   "status": "PASS",
+   "note": "world_snapshot.hpp",
+   "metric1": 0,
+   "metric2": 0,
+   "tolerance": 0,
+   "checks": ["spawn applied = 1, harvest applied = 1", "duplicate rejected = 1", "future cause rejected = 1", "unknown cause rejected = 1", "state unchanged after rejections = 1", "migration idempotent = 1", "replay digest matches live = 1"]
+  },
+  {
+   "id": "M1",
+   "name": "metamorphic: chunk fold and replay digest invariant to input order (100 seeds)",
+   "status": "PASS",
+   "note": "seeds 1..100, 16 chunks, 20 events each",
+   "metric1": 0,
+   "metric2": 100,
+   "tolerance": 0,
+   "checks": ["seeds = 100", "violations = 0"]
+  },
+  {
+   "id": "M2",
+   "name": "property: gc2 mass/charge/energy conservation + no partial refusal (100 seeds)",
+   "status": "PASS",
+   "note": "100 seeds x 200 random transactions on 3 entities",
+   "metric1": 0,
+   "metric2": 100,
+   "tolerance": 0,
+   "checks": ["seeds = 100", "applied = 20000", "refused = 2000", "violations = 0"]
+  },
+  {
+   "id": "M3",
+   "name": "property: economy conservation + event-driven==fixed on 100 seeds x 365 days",
+   "status": "PASS",
+   "note": "100 seeds x 2 empires x 365 days + 100 random event schedules",
+   "metric1": 0,
+   "metric2": 100,
+   "tolerance": 0,
+   "checks": ["seeds = 100", "violations = 0", "total_pop = 981", "total_deficit_units = 84199"]
+  }
+ ],
+ "fail_count": 0
+}

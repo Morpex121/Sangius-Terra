@@ -92,7 +92,38 @@ public:
     std::vector<FJournalEntry> Journal;
     uint64_t SideEffects = 0;
 
+    struct FRegionMoveRequest
+    {
+        std::string Key;
+        std::string Object;
+        std::string ToOwner;
+        std::string Signature;
+        uint64_t ExpectedEpoch = 0;
+        int64_t Tick = 0;
+        uint64_t EventId = 0;
+    };
+    struct FRegionMoveOutcome
+    {
+        std::string Key;
+        std::string Object;
+        std::string ToOwner;
+        uint64_t ExpectedEpoch = 0;
+        int64_t Tick = 0;
+        uint64_t EventId = 0;
+        EStatus Code = EStatus::InvalidInput;
+        bool bReplayed = false;
+    };
+    std::vector<FRegionMoveRequest> PendingMoves;
+    std::map<std::string, FRegionMoveOutcome> MoveReceipts;
+    std::map<std::string, uint64_t> MoveClaims;
+
     void AddObject(const FObject& InObject);
+    bool TryAddObject(const FObject& InObject);
+    EStatus SubmitRegionMove(const std::string& Key, const std::string& Object,
+        const std::string& ToOwner, uint64_t ExpectedEpoch, int64_t Tick, uint64_t EventId,
+        bool* bOutReplayed = nullptr);
+    std::vector<FRegionMoveOutcome> ResolveRegionMoves(int64_t ConfirmedTick);
+    bool GetRegionMoveOutcome(const std::string& Key, FRegionMoveOutcome& Out) const;
     std::string CanonicalState() const;
     uint64_t StateDigest() const;
     FResult Execute(const FProposal& InProposal, bool bInjectFailAfterReserve = false);

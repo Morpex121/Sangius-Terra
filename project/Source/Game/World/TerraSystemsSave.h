@@ -16,6 +16,7 @@ struct FTerraDriveState
     UPROPERTY() double Heat=0.;
     UPROPERTY() double Work=0.;
     UPROPERTY() double Stop=0.;
+    UPROPERTY() double RadiatedJ=0.; // zero for pre-radiator frames
     UPROPERTY() double Elapsed=0.;
 };
 
@@ -189,7 +190,11 @@ public:
     UPROPERTY() FString Binding;
     UPROPERTY() int32 WgsResourceVersion=0;
     UPROPERTY() FString WmsResourceDigest;
+    // Background relative humidity. Older tagged records used 50 percent.
+    UPROPERTY() float BackgroundHumidity=0.5f;
     UPROPERTY() FTerraDriveState LabDrive;
+    // Absent in older tagged records. Never resume a tripped circuit on load.
+    UPROPERTY() bool bDriveFault=false;
     UPROPERTY() bool bLabHeating=false;
     UPROPERTY() double LabHeatJ=0.;
     UPROPERTY() FString MaterialLedger;

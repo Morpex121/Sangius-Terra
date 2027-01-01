@@ -1,0 +1,16 @@
+[PASS] J01 too_old: evicted seq refused (both payloads), state/revision untouched, window bound — old=too_old other=too_old entries=8
+[PASS] J02 out-of-order with gaps: four distinct seqs applied once, replays no-op — mass_a=96 entries=4
+[PASS] J03 source deletion: old identity owner_dead (journal tombstoned); new generation has own seq space — old=owner_dead new=owner_dead dead_sources=1
+[PASS] J04 restart: snapshot/restore keeps state, epoch, watermark; old too_old, replay ok, new seq ok — restored=1 same_snap=1 old=too_old replay=ok conflict=payload_mismatch next=ok err=
+[PASS] J05 crash window: pending record after restart -> pending (refused), old ticket invalid, new seq ok — replay=pending commit=ticket_invalid new=ok
+[PASS] J06 journal bound by sources: max_sources=4 tombstones LRU (watermark kept); old seq too_old, new ok — sources=4 tombstones=6 old=too_old new=ok m0=97
+[PASS] J07 tombstone/floor survives serialize->deserialize (V2): old seq too_old, seq above hwm fresh — parsed=1 lookup=3 new=0 err=
+[PASS] J08 dead-source tombstones are reclaimed for room; destroyed id still owner_dead (no re-apply) — dead_before=2 sources_now=4 replay=owner_dead
+[PASS] J09 V1 (00_RECOVERY) journal text still accepted; window/entries parsed — parsed=1 err= lookup=1
+[PASS] J10 corrupt journal rejected (checksum, truncation, magic, below-floor, above-hwm, too many sources) — bad1..6 rejected=111111
+[PASS] J11 old operation is never re-applied: seq 50 stays too_old across 5000 newer ops — c50=too_old mass_a=4900 entries=8
+[PASS] J12 floor cap: bounded (floors<=cap, sources<=max, records<=max*window); new source refused fail-closed; windowed works — floors=3 sources=2 last_code=too_old s5_untouched=1 old=too_old new=too_old live=ok
+[PASS] J13 restored saturated journal fails closed: lookup too_old, can_record=false, put stores nothing — parsed=1 saturated=1 lookup=3 can_record=0 put=0 err=
+[PASS] J14 exchange journal bound: saturated floor map refuses a new entity too_old, U untouched — c4=ok c5=too_old U4=1010 floors=3
+
+TOTAL 14: PASS 14 FAIL 0

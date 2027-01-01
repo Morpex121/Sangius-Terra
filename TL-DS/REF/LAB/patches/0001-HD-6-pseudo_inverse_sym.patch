@@ -1,0 +1,20 @@
+--- a/project/Source/Game/AM/Convergence/uct.hpp
++++ b/project/Source/Game/AM/Convergence/uct.hpp
+@@ -213,6 +213,17 @@
+     for (int k = 0; k < 3; ++k) {
+         if (e.val[k] < -rel_tol * lmax) return false;      // indefinite
+     }
++    out = Mat3::zero();
++    residual = Vec3{};                                     // no right-hand side argument: zero
++    rank = 0;
++    for (int k = 0; k < 3; ++k) {
++        if (e.val[k] <= rel_tol * lmax) continue;          // null direction: skipped
++        const Vec3 vk(e.vec[0][k], e.vec[1][k], e.vec[2][k]);
++        const double c[3] = {vk.x, vk.y, vk.z};
++        for (int i = 0; i < 3; ++i)
++            for (int j = 0; j < 3; ++j) out.m[i][j] += c[i] * c[j] / e.val[k];
++        ++rank;
++    }
+     return true;
+ }
+ 

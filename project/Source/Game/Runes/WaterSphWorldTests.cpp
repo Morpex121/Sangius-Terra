@@ -122,7 +122,83 @@ bool FTerraRestReaction::RunTest(const FString&)
         TestTrue(TEXT("reaction closes linear and angular budgets"),
             C.BedMomentumKgMS().Equals(Impulse,1.e-12) && C.BedAngularMomentumKgM2S().Equals(Moment,1.e-12));
         TestTrue(TEXT("one heat credit"),FMath::Abs(C.BedDissipationJ()-K)<1.e-12 && C.SleepResidualJ()==0.);
+        TArray<uint8> Bytes;
+        double SavedKg=0.;
+        FMemoryWriter Writer(Bytes,true);
+        if(!TestTrue(TEXT("archive settled parcel"),C.SerializeLiquid(Writer,SavedKg))) return false;
+        auto Restore=[&](WaterSph::FCore& Dest)
+        {
+            FMemoryReader Reader(Bytes,true);
+            double ReadKg=0.;
+            return Dest.SerializeLiquid(Reader,ReadKg) && ReadKg==SavedKg && Reader.AtEnd();
+        };
+        auto Next=C;
+        if(!TestTrue(TEXT("resume receipts without replay"),Restore(Next) && Next.SleepReceiptCount()==1 &&
+            Next.HashState()==C.HashState() && Next.BedDissipationJ()==C.BedDissipationJ())) return false;
+        Next.NotifyCamera(Position);
+        TestTrue(TEXT("camera leaves saved water alone"),Next.SleepReceiptCount()==1 && Next.ParticleCount()==0);
+        if(!TestEqual(TEXT("withdraw one parcel from restored reservoir"),
+            Next.WakeFromVolume(Position,8.f,1),1)) return false;
+        Next.StepSleep(Next.Params.FixedDtS);
+        Next.NotifyFieldDeposit(Next.Params.WakeFieldEnergyJ*2.f,Position);
+        double Total=Next.GetVolume().MassKg;
+        for(const auto& P:Next.GetParticles()) Total+=P.MassKg;
+        TestTrue(TEXT("field refreshes the withdrawn parcel without mass loss"),Next.ParticleCount()==1 && Next.GetParticles()[0].CooldownFrames==Next.Params.SleepCooldownFrames &&
+            Next.SleepReceiptCount()==1 && FMath::Abs(Total-SavedKg)<1.e-9 &&
+            Next.BedDissipationJ()==C.BedDissipationJ());
+        const int32 At=Bytes.Num()-sizeof(uint64)-sizeof(int32);
+        Bytes[At]^=2;
+        auto Rejected=C;
+        TestFalse(TEXT("receipt corruption rejected"),Restore(Rejected));
+        // Recreate the exact v5 layout (same mechanics, no counter).
+        Bytes.SetNum(At);
+        const uint32 LegacyTag=0x53504835;
+        FMemory::Memcpy(Bytes.GetData(),&LegacyTag,sizeof(LegacyTag));
+        const uint64 Previous=C.HashState();
+        Bytes.Append(reinterpret_cast<const uint8*>(&Previous),sizeof(Previous));
+        auto Legacy=C;
+        TestTrue(TEXT("old reservoir loads with historical counter absent"),
+            Restore(Legacy) && Legacy.SleepReceiptCount()==0 && Legacy.HashState()==Previous);
     }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraFilmExchange,"Game.Water.TerraFilmExchange",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraFilmExchange::RunTest(const FString&)
+{
+    WaterSph::FCore C;
+    WaterSph::FVolume V;
+    V.Bounds=FBox(FVector(-100.,-100.,0.),FVector(100.));
+    V.MassKg=20.;
+    V.DensityKgM3=1000.f;
+    C.SetVolume(V);
+    C.SetBoundary(V.Bounds);
+    C.Params.bViscousBed=true;
+    C.Params.GravityCmS2=0.f;
+    constexpr float Dt=.001f;
+    // At the end of one substep the parcel is at (-97,-96) cm.
+    // Four tiles receive 3/8, 1/8, 3/8, 1/8 of its momentum.
+    if(!C.AddLatticeGrain(FVector(-97.-double(Dt)*20.,-96.,2.),FVector(20.,0.,0.),
+        2.f,WaterSph::ETier::LocalActive)) return false;
+    const auto Before=C.GetParticles()[0];
+    auto Slip=C;
+    Slip.Params.bViscousBed=false;
+    C.Step(Dt,11u);
+    Slip.Step(Dt,11u);
+    if(!TestTrue(TEXT("one physical substep"),C.LastSubstepCount()==1 && C.ParticleCount()==1 &&
+        Slip.ParticleCount()==1)) return false;
+    const auto& After=C.GetParticles()[0];
+    const double Depth=Before.MassKg/(1000.*.04*.04);
+    const double K=3.*double(C.Params.Viscosity)*Dt/1000.;
+    const double Wide=.375*Depth,Narrow=.125*Depth;
+    const double Expected=.75*std::exp(-K/(Wide*Wide))+.25*std::exp(-K/(Narrow*Narrow));
+    TestTrue(TEXT("momentum of four different film columns"),FMath::Abs(After.Vel.X-20.*Expected)<1.e-7);
+    TestTrue(TEXT("free slip has no shear"),Slip.GetParticles()[0].Vel.X==20. && Slip.BedDissipationJ()==0.);
+    TestTrue(TEXT("momentum closes"),FMath::Abs(C.BedMomentumKgMS().X-
+        .01*Before.MassKg*(20.-After.Vel.X))<1.e-12);
+    TestTrue(TEXT("dissipation closes"),FMath::Abs(C.BedDissipationJ()-
+        .00005*Before.MassKg*(400.-After.Vel.SizeSquared()))<1.e-12);
     return true;
 }
 

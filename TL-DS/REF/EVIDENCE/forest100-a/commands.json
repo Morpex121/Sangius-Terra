@@ -1,0 +1,79 @@
+{
+  "variant": "a",
+  "build": [
+    "g++",
+    "-std=c++20",
+    "-O2",
+    "-fno-fast-math",
+    "-ffp-contract=off",
+    "-pthread",
+    "-ISOURCE",
+    "crash.cpp",
+    "-o",
+    "run"
+  ],
+  "source_sha256": "d054a9b64861dd0e8ede52c603c34b3eca4501250365bfa4d63a331b44688c94",
+  "steps": [
+    {
+      "cmd": [
+        "./run",
+        "save",
+        "store"
+      ],
+      "expected": 0,
+      "actual": 0,
+      "wall_s": 4.043945403000066
+    },
+    {
+      "cmd": [
+        "./run",
+        "interrupt",
+        "store/open"
+      ],
+      "expected": 86,
+      "actual": 86,
+      "wall_s": 0.7812153749999879
+    },
+    {
+      "cmd": [
+        "./run",
+        "recover",
+        "store/open"
+      ],
+      "expected": 0,
+      "actual": 0,
+      "wall_s": 0.28396710800006986
+    },
+    {
+      "cmd": [
+        "./run",
+        "interrupt",
+        "store/cut"
+      ],
+      "expected": 86,
+      "actual": 86,
+      "wall_s": 0.7444088510000029
+    },
+    {
+      "cmd": [
+        "./run",
+        "recover",
+        "store/cut"
+      ],
+      "expected": 0,
+      "actual": 0,
+      "wall_s": 0.3815548210000088
+    },
+    {
+      "cmd": [
+        "./run",
+        "resume",
+        "store"
+      ],
+      "expected": 0,
+      "actual": 0,
+      "wall_s": 5.322601458999998
+    }
+  ],
+  "max_child_rss_KiB_including_compiler": 319696
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "cmd": [
+      "g++",
+      "-std=c++20",
+      "-O2",
+      "-ffp-contract=off",
+      "-fno-fast-math",
+      "-pthread",
+      "-I<tmp>/a/SOURCE",
+      "-I<tmp>/a/project/Source/Game/AM/Convergence",
+      "-I<LAB>/stage09/SOURCE/include",
+      "-I<LAB>/stage08/SOURCE/cpp",
+      "<tmp>/a/TESTS/multiphysics_tests.cpp",
+      "-o",
+      "<tmp>/build-a-multiphysics_tests/run"
+    ],
+    "cwd": "<tmp>/build-a-multiphysics_tests",
+    "exit": 0
+  },
+  {
+    "cmd": [
+      "<tmp>/build-a-multiphysics_tests/run",
+      "<out>/a-multiphysics_tests/data.json",
+      "<out>/a-multiphysics_tests/inputs.json"
+    ],
+    "cwd": "<tmp>/build-a-multiphysics_tests",
+    "exit": 0
+  },
+  {
+    "cmd": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-I",
+      "<tmp>/a/TESTS/multiphysics_oracle.py",
+      "<out>/a-multiphysics_tests/inputs.json",
+      "<out>/a-multiphysics_tests/oracle.json"
+    ],
+    "cwd": "<tmp>/build-a-multiphysics_tests",
+    "exit": 0
+  }
+]

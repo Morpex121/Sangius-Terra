@@ -1,0 +1,70 @@
+{
+  "model_tag": "MODEL_ONLY:base_absent:reconstruction_v1",
+  "base_status": "ABSENT (MODEL_ONLY)",
+  "units": {"stock":"units","spilled":"units","unmet":"units","time":"game_days"},
+  "tie_rule": "event grant at T applied BEFORE flow of tick/segment starting at T",
+  "scenarios": {
+    "S1_event_183": {
+      "stock0": 6000, "cap": 12000, "inflow0": 100, "inflow1": 220, "consume": 160, "grant": 2500, "event_time": "183", "tick": "1"
+    },
+    "S2_event_182_5_early_exhaust": {
+      "stock0": 6000, "cap": 12000, "inflow0": 100, "inflow1": 220, "consume": 160, "grant": 2500, "event_time": "182.5", "tick": "0.5"
+    },
+    "S3_event_182_5_late_exhaust": {
+      "stock0": 8000, "cap": 12000, "inflow0": 180, "inflow1": 80, "consume": 160, "grant": 2500, "event_time": "182.5", "tick": "0.5"
+    }
+  },
+  "results": [
+    {"scenario":"S1_event_183","horizon":"1","mode":"stepped","stock":5940,"spilled":0,"unmet":0,"steps":1,"depleted":false,"dep_time":""},
+    {"scenario":"S1_event_183","horizon":"1","mode":"event","stock":5940,"spilled":0,"unmet":0,"steps":1,"depleted":false,"dep_time":""},
+    {"scenario":"S1_event_183","horizon":"30","mode":"stepped","stock":4200,"spilled":0,"unmet":0,"steps":30,"depleted":false,"dep_time":""},
+    {"scenario":"S1_event_183","horizon":"30","mode":"event","stock":4200,"spilled":0,"unmet":0,"steps":1,"depleted":false,"dep_time":""},
+    {"scenario":"S1_event_183","horizon":"365","mode":"stepped","stock":12000,"spilled":1420,"unmet":4980,"steps":365,"depleted":true,"dep_time":"100"},
+    {"scenario":"S1_event_183","horizon":"365","mode":"event","stock":12000,"spilled":1420,"unmet":4980,"steps":5,"depleted":true,"dep_time":"100"},
+    {"scenario":"S1_event_183","horizon":"183","mode":"stepped","stock":2500,"spilled":0,"unmet":4980,"steps":183,"depleted":true,"dep_time":"100"},
+    {"scenario":"S1_event_183","horizon":"183","mode":"event","stock":2500,"spilled":0,"unmet":4980,"steps":3,"depleted":true,"dep_time":"100"},
+    {"scenario":"S1_event_183","horizon":"100","mode":"stepped","stock":0,"spilled":0,"unmet":0,"steps":100,"depleted":true,"dep_time":"100"},
+    {"scenario":"S1_event_183","horizon":"100","mode":"event","stock":0,"spilled":0,"unmet":0,"steps":1,"depleted":true,"dep_time":"100"},
+    {"scenario":"S1_event_183","horizon":"101","mode":"stepped","stock":0,"spilled":0,"unmet":60,"steps":101,"depleted":true,"dep_time":"100"},
+    {"scenario":"S1_event_183","horizon":"101","mode":"event","stock":0,"spilled":0,"unmet":60,"steps":2,"depleted":true,"dep_time":"100"},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"1","mode":"stepped","stock":5940,"spilled":0,"unmet":0,"steps":2,"depleted":false,"dep_time":""},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"1","mode":"event","stock":5940,"spilled":0,"unmet":0,"steps":1,"depleted":false,"dep_time":""},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"30","mode":"stepped","stock":4200,"spilled":0,"unmet":0,"steps":60,"depleted":false,"dep_time":""},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"30","mode":"event","stock":4200,"spilled":0,"unmet":0,"steps":1,"depleted":false,"dep_time":""},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"365","mode":"stepped","stock":12000,"spilled":1450,"unmet":4950,"steps":730,"depleted":true,"dep_time":"100"},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"365","mode":"event","stock":12000,"spilled":1450,"unmet":4950,"steps":5,"depleted":true,"dep_time":"100"},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"182.5","mode":"stepped","stock":2500,"spilled":0,"unmet":4950,"steps":365,"depleted":true,"dep_time":"100"},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"182.5","mode":"event","stock":2500,"spilled":0,"unmet":4950,"steps":3,"depleted":true,"dep_time":"100"},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"100","mode":"stepped","stock":0,"spilled":0,"unmet":0,"steps":200,"depleted":true,"dep_time":"100"},
+    {"scenario":"S2_event_182_5_early_exhaust","horizon":"100","mode":"event","stock":0,"spilled":0,"unmet":0,"steps":1,"depleted":true,"dep_time":"100"},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"1","mode":"stepped","stock":8020,"spilled":0,"unmet":0,"steps":2,"depleted":false,"dep_time":""},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"1","mode":"event","stock":8020,"spilled":0,"unmet":0,"steps":1,"depleted":false,"dep_time":""},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"30","mode":"stepped","stock":8600,"spilled":0,"unmet":0,"steps":60,"depleted":false,"dep_time":""},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"30","mode":"event","stock":8600,"spilled":0,"unmet":0,"steps":1,"depleted":false,"dep_time":""},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"365","mode":"stepped","stock":0,"spilled":2150,"unmet":2600,"steps":730,"depleted":true,"dep_time":"332.5"},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"365","mode":"event","stock":0,"spilled":2150,"unmet":2600,"steps":4,"depleted":true,"dep_time":"332.5"},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"182.5","mode":"stepped","stock":12000,"spilled":2150,"unmet":0,"steps":365,"depleted":false,"dep_time":""},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"182.5","mode":"event","stock":12000,"spilled":2150,"unmet":0,"steps":2,"depleted":false,"dep_time":""},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"332.5","mode":"stepped","stock":0,"spilled":2150,"unmet":0,"steps":665,"depleted":true,"dep_time":"332.5"},
+    {"scenario":"S3_event_182_5_late_exhaust","horizon":"332.5","mode":"event","stock":0,"spilled":2150,"unmet":0,"steps":3,"depleted":true,"dep_time":"332.5"}
+  ],
+  "reference_check": {"mismatches": 0, "messages": []},
+  "first_divergence_sweep_update<365": {
+    "S1_event_183": {"differ":false,"field":"","stepped":"","event":"","horizon":""},
+    "S2_event_182_5_early_exhaust": {"differ":false,"field":"","stepped":"","event":"","horizon":""},
+    "S3_event_182_5_late_exhaust": {"differ":false,"field":"","stepped":"","event":"","horizon":""}
+  },
+  "first_any_divergence_including_steps": {
+    "S1_event_183": {"differ":true,"field":"steps","stepped":"2","event":"1","horizon":"2"},
+    "S2_event_182_5_early_exhaust": {"differ":true,"field":"steps","stepped":"2","event":"1","horizon":"1"},
+    "S3_event_182_5_late_exhaust": {"differ":true,"field":"steps","stepped":"2","event":"1","horizon":"1"}
+  },
+  "benchmark_ms": {
+    "S1_event_183|event": {"median":0.000271,"min":0.000263,"max":0.000691},
+    "S1_event_183|stepped": {"median":0.009847,"min":0.009763,"max":0.045349},
+    "S2_event_182_5_early_exhaust|event": {"median":0.000277,"min":0.000269,"max":0.000468},
+    "S2_event_182_5_early_exhaust|stepped": {"median":0.020522,"min":0.020425,"max":0.057295},
+    "S3_event_182_5_late_exhaust|event": {"median":0.000219,"min":0.000214,"max":0.000352},
+    "S3_event_182_5_late_exhaust|stepped": {"median":0.020476,"min":0.020357,"max":0.048526}
+  }
+}

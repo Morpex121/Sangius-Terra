@@ -1,0 +1,950 @@
+{
+ "stage": "10_COMPOSITION",
+ "source_csv": "/home/user/haiku-campaign/base-repro/project/Documentation/ARS-SIMLOAD/INTEGRATION-STATUS.csv",
+ "source_csv_sha256": "723e005ac8b07b2e0c78849773dd611fc07b7f0da2655f3a767b4ace22eb22d0",
+ "rows_total": 127,
+ "runtime_directions": 61,
+ "confirmed_shared_world_ue": 50,
+ "gaps": 11,
+ "gap_ids": [
+  "PLAYER",
+  "GRIP",
+  "LOD",
+  "SMS",
+  "FIRE",
+  "FIELD",
+  "ALLOY",
+  "SPARSE",
+  "SPHOBS",
+  "F11",
+  "F06"
+ ],
+ "gap_detail": [
+  {
+   "id": "PLAYER",
+   "after": "Отдельный тест",
+   "gate": "UE_PASS",
+   "remaining": "Нет полного аудита реакции груза",
+   "next": "CL-007 · Заряд мелкой фракции",
+   "path": "Game/Source/Game/Characters/TerraCharacterMovement.cpp"
+  },
+  {
+   "id": "GRIP",
+   "after": "Отдельный тест",
+   "gate": "UE_PASS",
+   "remaining": "Материал захвата проверен на фикстуре",
+   "next": "CL-012 · Стоимость новой поверхности",
+   "path": "Game/Source/Game/Playable/PlayableWoodGrip.cpp"
+  },
+  {
+   "id": "LOD",
+   "after": "В коде",
+   "gate": "CODE_REVIEW",
+   "remaining": "Сравнить суммарный долг",
+   "next": "CL-016 · Долг времени при переходе в FAR",
+   "path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp"
+  },
+  {
+   "id": "SMS",
+   "after": "В коде",
+   "gate": "CODE_REVIEW",
+   "remaining": "Общая пластичность и FEM не допущены",
+   "next": "CL-010 · Горячая опора SMS",
+   "path": "Game/Source/Game/Playable/PlayableYardJoint.cpp"
+  },
+  {
+   "id": "FIRE",
+   "after": "В коде",
+   "gate": "CODE_REVIEW",
+   "remaining": "Закрытый кислородный баланс не доказан",
+   "next": "CL-026 · Обратная связь газовой фазы",
+   "path": "Game/Source/Game/Runes/RuneWindSubsystem.cpp"
+  },
+  {
+   "id": "FIELD",
+   "after": "В коде",
+   "gate": "CODE_REVIEW",
+   "remaining": "Нет общего обмена всеми парами",
+   "next": "CL-004 · Работа давления на свободной границе",
+   "path": "Game/Source/Game/Runes/FieldResolution.cpp"
+  },
+  {
+   "id": "ALLOY",
+   "after": "В коде",
+   "gate": "CODE_REVIEW",
+   "remaining": "Проверить неоднородный состав",
+   "next": "CL-007 · Заряд мелкой фракции",
+   "path": "Game/Source/Game/World/TerraBlend.cpp"
+  },
+  {
+   "id": "SPARSE",
+   "after": "Наблюдение",
+   "gate": "CODE_REVIEW",
+   "remaining": "Нет консервативного переноса по уровням",
+   "next": "CL-008 · Разреженные ячейки на границе LOD",
+   "path": "Game/Source/Game/World/TerraSystemLinks.cpp"
+  },
+  {
+   "id": "SPHOBS",
+   "after": "Локальная защита",
+   "gate": "UE_PASS",
+   "remaining": "Первая подходящая выборка 32–128. Принудительный отказ на финальном коде не проверен.",
+   "next": "Первая подходящая выборка 32–128. Принудительный отказ на финальном коде не проверен.",
+   "path": "Game/Source/Game/Runes/WaterSphWorld.cpp"
+  },
+  {
+   "id": "F11",
+   "after": "Наблюдение",
+   "gate": "CODE_REVIEW",
+   "remaining": "Измерение без второго импульса",
+   "next": "CL-010 · Горячая опора SMS",
+   "path": "Game/Source/Game/Playable/PlayableLabDirector.cpp"
+  },
+  {
+   "id": "F06",
+   "after": "Блокер",
+   "gate": "BLOCKED",
+   "remaining": "Нет допуска по четырём критериям",
+   "next": "CL-025 · Условия допуска F06",
+   "path": "Game/Source/Game/CharacterPhysics/MatterSeparationSoftMaterial.cpp"
+  }
+ ],
+ "offline_levels": {
+  "PASS_STANDALONE": 28,
+  "NOT_COVERED_OFFLINE": 31,
+  "BLOCKED_INPUT": 1,
+  "BENCH_ONLY": 1
+ },
+ "rule": "UE columns are verbatim from the project CSV and are NOT modified by this stage. offline_evidence_level_10 only names stage-10 executable MODEL_ONLY scenarios that exercise the corresponding portable header; it never upgrades a UE gate.",
+ "directions": [
+  {
+   "id": "FRAME",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraWorldFrame.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 4 · WholeWorld 1–5 / профиль",
+   "remaining": "Миграция будущих схем не доказана",
+   "next": "CL-006 · Миграция World-v2 и проекций WMS",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K3",
+    "C09"
+   ]
+  },
+  {
+   "id": "ZONE",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/ZoneStateSubsystem.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 3",
+   "remaining": "Не проверены все источники объектов.",
+   "next": "Не проверены все источники объектов.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K8",
+    "C4",
+    "C08"
+   ]
+  },
+  {
+   "id": "CAT",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Levels/MaterialLabFixture.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 1",
+   "remaining": "Покрытие свойств зависит от строки",
+   "next": "CL-017 · Пробелы свойств в каталоге",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "AM",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Materials/MaterialStateComponent.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Нет единого решателя всех фаз",
+   "next": "CL-017 · Пробелы свойств в каталоге",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "C1",
+    "K1"
+   ]
+  },
+  {
+   "id": "SPF",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Внешний SPF Core не работает как общий решатель",
+   "next": "CL-005 · Единственный владелец массы",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K3",
+    "H2",
+    "C06"
+   ]
+  },
+  {
+   "id": "WGS",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 1 · WholeWorld 1–5 / профиль",
+   "remaining": "Ограниченные профили Metal и Mixed",
+   "next": "CL-005 · Единственный владелец массы",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K3",
+    "K5",
+    "C06"
+   ]
+  },
+  {
+   "id": "WMS",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/WMS/WmsCopperRuntime.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 3",
+   "remaining": "Нет универсального вытеснения и переноса микросостояний.",
+   "next": "Нет универсального вытеснения и переноса микросостояний.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "ARS",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraVisualResidency.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / профиль",
+   "remaining": "На малой сцене сканирование границ остаётся. Равенство каждого ID и автоматическое переключение не доказаны в UE.",
+   "next": "На малой сцене сканирование границ остаётся. Равенство каждого ID и автоматическое переключение не доказаны в UE.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "C4",
+    "C08"
+   ]
+  },
+  {
+   "id": "SIM",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/SimLoadGovernor.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 5 + профиль",
+   "remaining": "Проверка уровня 3 через прямой вызов. Нет контроля голодания всех групп.",
+   "next": "Проверка уровня 3 через прямой вызов. Нет контроля голодания всех групп.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K4",
+    "X3",
+    "M3"
+   ]
+  },
+  {
+   "id": "TIME",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 2, 3, 5",
+   "remaining": "Общий горизонт всех подсистем не доказан.",
+   "next": "Общий горизонт всех подсистем не доказан.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K4",
+    "K8",
+    "C03"
+   ]
+  },
+  {
+   "id": "CROSS",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraCasting.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 3",
+   "remaining": "Не все каналы имеют взаимные записи",
+   "next": "CL-004 · Работа давления на свободной границе",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "C1",
+    "C4",
+    "H4"
+   ]
+  },
+  {
+   "id": "NUM",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/AM/AMNumericalCore.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 5",
+   "remaining": "Нет эквивалентного доказательства для каждого интегратора.",
+   "next": "Нет эквивалентного доказательства для каждого интегратора.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K1",
+    "M2"
+   ]
+  },
+  {
+   "id": "RIGID",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Levels/SliceMotion.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Работа создания поверхности открыта",
+   "next": "CL-012 · Стоимость новой поверхности",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K2",
+    "K2L",
+    "C2"
+   ]
+  },
+  {
+   "id": "FRACTURE",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2 · WholeWorld 1–5 / профиль",
+   "remaining": "Повторный геометрический разрез произвольной формы открыт",
+   "next": "Повторный геометрический разрез произвольной формы открыт",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K2",
+    "K2L",
+    "C2"
+   ]
+  },
+  {
+   "id": "GRAV",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/GravityWellActor.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Проверено восстановление источника, не все траектории",
+   "next": "CL-016 · Долг времени при переходе в FAR",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "CSR",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/WaterSphNeighbors.h",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 5",
+   "remaining": "Не покрыты все движения границы и режимы кожи соседства.",
+   "next": "Не покрыты все движения границы и режимы кожи соседства.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "ICE",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Terrain/StTerrainLakeVolume.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 4–5",
+   "remaining": "Нет длинного ряда циклов с нагрузкой.",
+   "next": "Нет длинного ряда циклов с нагрузкой.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K1",
+    "K1b"
+   ]
+  },
+  {
+   "id": "GAS",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 3 · WholeWorld 1–5 / профиль",
+   "remaining": "Нет межисточникового переноса",
+   "next": "CL-011 · Пар между источниками",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K1",
+    "K1b"
+   ]
+  },
+  {
+   "id": "PLAYER",
+   "after_ue": "Отдельный тест",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Characters/TerraCharacterMovement.cpp",
+   "evidence_ue_csv": "Game.Characters.WorldFirstMotion",
+   "remaining": "Нет полного аудита реакции груза",
+   "next": "CL-007 · Заряд мелкой фракции",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "GRIP",
+   "after_ue": "Отдельный тест",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Playable/PlayableWoodGrip.cpp",
+   "evidence_ue_csv": "Game.Central.GripMaterial",
+   "remaining": "Материал захвата проверен на фикстуре",
+   "next": "CL-012 · Стоимость новой поверхности",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "FOREST",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Terrain/StTerrainForestSave.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Проверить старые снимки без записей",
+   "next": "CL-006 · Миграция World-v2 и проекций WMS",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "M3",
+    "C02"
+   ]
+  },
+  {
+   "id": "YARD",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Смена каталога при сохранённой сборке",
+   "next": "CL-006 · Миграция World-v2 и проекций WMS",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K3",
+    "C4"
+   ]
+  },
+  {
+   "id": "CRAFT",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraCraftGraph.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 2–3",
+   "remaining": "Один производственный маршрут. Нет подтверждения всех рецептов.",
+   "next": "Один производственный маршрут. Нет подтверждения всех рецептов.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "C3",
+    "C1"
+   ]
+  },
+  {
+   "id": "WORK",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraWorkshop.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 3",
+   "remaining": "Нет универсального планирования",
+   "next": "CL-022 · Удалённая смена и доставка",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "C3",
+    "C1"
+   ]
+  },
+  {
+   "id": "HAUL",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraCargo.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 3",
+   "remaining": "Конкурентные владельцы партии",
+   "next": "CL-022 · Удалённая смена и доставка",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "C4",
+    "C08"
+   ]
+  },
+  {
+   "id": "REGION",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraRegions.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 3",
+   "remaining": "Нет эквивалентности всех детальных траекторий",
+   "next": "CL-022 · Удалённая смена и доставка",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K8",
+    "C4",
+    "C08"
+   ]
+  },
+  {
+   "id": "AGENT",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraWorkshop.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Ограниченный агентный сценарий",
+   "next": "CL-022 · Удалённая смена и доставка",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "M3",
+    "C02"
+   ]
+  },
+  {
+   "id": "ECON",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraRegions.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 3",
+   "remaining": "Нет полной рыночной экономики",
+   "next": "CL-022 · Удалённая смена и доставка",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "M3",
+    "C02"
+   ]
+  },
+  {
+   "id": "LAB",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 1",
+   "remaining": "Управление вручную и визуальная проверка не пройдены",
+   "next": "Управление вручную и визуальная проверка не пройдены",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "C3",
+    "K6"
+   ]
+  },
+  {
+   "id": "LOD",
+   "after_ue": "В коде",
+   "gate_ue": "CODE_REVIEW",
+   "path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
+   "evidence_ue_csv": "Ранее, eb28d861 · STATIC_REVIEW",
+   "remaining": "Сравнить суммарный долг",
+   "next": "CL-016 · Долг времени при переходе в FAR",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "SMS",
+   "after_ue": "В коде",
+   "gate_ue": "CODE_REVIEW",
+   "path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
+   "evidence_ue_csv": "Ранее, eb28d861 · STATIC_REVIEW",
+   "remaining": "Общая пластичность и FEM не допущены",
+   "next": "CL-010 · Горячая опора SMS",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "SIMD",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 5",
+   "remaining": "Изолированный выигрыш SIMD не измерен.",
+   "next": "Изолированный выигрыш SIMD не измерен.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "FLOAT",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/RuneBuoyancyComponent.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld 1–4 · Game.Levels.BuoyancyDensity · Game.Levels.FieldMatrix.Buoyancy · WholeWorld 1–5 / профиль",
+   "remaining": "Приближённое погружение по габаритам. Проверены одно тело и один участок озера.",
+   "next": "Приближённое погружение по габаритам. Проверены одно тело и один участок озера.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "HUMID",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld 4 · Восстановление 25% и 62,5% · сопротивление при 25% и 100% · WholeWorld 1–5 / профиль",
+   "remaining": "Влажность пара задана через контролируемое распределение. Проверен один контакт меди с железом.",
+   "next": "Влажность пара задана через контролируемое распределение. Проверен один контакт меди с железом.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "HEAT",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Materials/ThermalPropagationSubsystem.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 1 · WholeWorld 1–5 / профиль",
+   "remaining": "Полный тепловой обмен с окружением отдельно не подтверждён",
+   "next": "Полный тепловой обмен с окружением отдельно не подтверждён",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K1",
+    "C1"
+   ]
+  },
+  {
+   "id": "CHEM",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Materials/MaterialContactReactions.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 4–5",
+   "remaining": "Открытая атмосфера. Нет конечного запаса O₂ и полной проверки каталога.",
+   "next": "Открытая атмосфера. Нет конечного запаса O₂ и полной проверки каталога.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "C1",
+    "C3",
+    "K6"
+   ]
+  },
+  {
+   "id": "FIRE",
+   "after_ue": "В коде",
+   "gate_ue": "CODE_REVIEW",
+   "path": "Game/Source/Game/Runes/RuneWindSubsystem.cpp",
+   "evidence_ue_csv": "STATIC_REVIEW",
+   "remaining": "Закрытый кислородный баланс не доказан",
+   "next": "CL-026 · Обратная связь газовой фазы",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "EM",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2 · Game.Central.WholeWorld 4 · WholeWorld 1–5 / профиль",
+   "remaining": "Динамика всей сети и обратная связь отдельно не проверены",
+   "next": "Динамика всей сети и обратная связь отдельно не проверены",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K1",
+    "C1"
+   ]
+  },
+  {
+   "id": "B",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld 4 · Game.Physics.EM.LorentzForce · отношение полей 1 к 4 · WholeWorld 1–5 / профиль",
+   "remaining": "Проверены поле поперёк проводника и исключение собственного поля. Обратная реакция на источник и движение заряда в мире не проверены.",
+   "next": "Проверены поле поперёк проводника и исключение собственного поля. Обратная реакция на источник и движение заряда в мире не проверены.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "RUNES",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/RuneCasterComponent.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 1",
+   "remaining": "Ввод, стоимость и прочие цепочки отдельно не подтверждены",
+   "next": "Ввод, стоимость и прочие цепочки отдельно не подтверждены",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "BLOCKED_INPUT",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "VIS",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/RuneWaterSplashPresenter.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld 1 · D3D12 · WORLD_TEST Niagara injectedGPU_ms=45 pressure=2 spray=5 dust=1 rejected=2 instances=5",
+   "remaining": "Проверен запуск компонентов на D3D12. Изображение и выигрыш в миллисекундах не оценивались.",
+   "next": "Проверен запуск компонентов на D3D12. Изображение и выигрыш в миллисекундах не оценивались.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "FIELD",
+   "after_ue": "В коде",
+   "gate_ue": "CODE_REVIEW",
+   "path": "Game/Source/Game/Runes/FieldResolution.cpp",
+   "evidence_ue_csv": "Ранее, eb28d861 · STATIC_REVIEW",
+   "remaining": "Нет общего обмена всеми парами",
+   "next": "CL-004 · Работа давления на свободной границе",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "ALLOY",
+   "after_ue": "В коде",
+   "gate_ue": "CODE_REVIEW",
+   "path": "Game/Source/Game/World/TerraBlend.cpp",
+   "evidence_ue_csv": "Ранее, eb28d861 · STATIC_REVIEW",
+   "remaining": "Проверить неоднородный состав",
+   "next": "CL-007 · Заряд мелкой фракции",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "SAR",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraVisualResidency.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld 1 · D3D12 · WORLD_TEST Niagara injectedGPU_ms=45 pressure=2 spray=5 dust=1 rejected=2 instances=5 · WholeWorld 1–5 / профиль",
+   "remaining": "Подтверждена только визуальная реакция на заданные замеры. Предложения об изменении физических лимитов остаются в режиме наблюдения. Ограничитель Niagara управляет только эфемерными эффектами.",
+   "next": "Подтверждена только визуальная реакция на заданные замеры. Предложения об изменении физических лимитов остаются в режиме наблюдения.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "ADAPT",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/World/TerraLabRoute.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld 2–4 · Game.Runes.Physics.StepTime.ExactPartition",
+   "remaining": "Только привод. Предел 0,64 с сохранён. Другие решатели не переведены.",
+   "next": "Только привод. Предел 0,64 с сохранён. Другие решатели не переведены.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "SPARSE",
+   "after_ue": "Наблюдение",
+   "gate_ue": "CODE_REVIEW",
+   "path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "evidence_ue_csv": "Ранее, eb28d861 · STATIC_REVIEW",
+   "remaining": "Нет консервативного переноса по уровням",
+   "next": "CL-008 · Разреженные ячейки на границе LOD",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "PREC",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld 4 · Game.AM.Numerics.AdaptiveScalarPolicy · 25 мс из 100",
+   "remaining": "Проверен вклад в средний ток на одном интервале. Заряд тел и тепло не переводились на эту схему. Все режимы округления в мире не проверены.",
+   "next": "Проверен вклад в средний ток на одном интервале. Заряд тел и тепло не переводились на эту схему. Все режимы округления в мире не проверены.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "SPHOBS",
+   "after_ue": "Локальная защита",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/WaterSphWorld.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / 5",
+   "remaining": "Первая подходящая выборка 32–128. Принудительный отказ на финальном коде не проверен.",
+   "next": "Первая подходящая выборка 32–128. Принудительный отказ на финальном коде не проверен.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "F11",
+   "after_ue": "Наблюдение",
+   "gate_ue": "CODE_REVIEW",
+   "path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+   "evidence_ue_csv": "Ранее, eb28d861 · STATIC_REVIEW",
+   "remaining": "Измерение без второго импульса",
+   "next": "CL-010 · Горячая опора SMS",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "SPH",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+   "evidence_ue_csv": "Game.Water.SphSleepFullPath · Game.Water.TerraFilmExchange · Game.Central.WholeWorld 1–4 · WholeWorld 1–5 / профиль",
+   "remaining": "36 частиц в озере и 512 в отдельной проверке. Стоимость под нагрузкой не измерена.",
+   "next": "Проверить ручной ввод, длительную нагрузку и эффекты Niagara.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "BENCH_ONLY",
+   "offline_scenarios_10": [
+    "composition-bench"
+   ]
+  },
+  {
+   "id": "F06",
+   "after_ue": "Блокер",
+   "gate_ue": "BLOCKED",
+   "path": "Game/Source/Game/CharacterPhysics/MatterSeparationSoftMaterial.cpp",
+   "evidence_ue_csv": "Ранее, eb28d861 · STATIC_REVIEW",
+   "remaining": "Нет допуска по четырём критериям",
+   "next": "CL-025 · Условия допуска F06",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "CAST",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Casting/CastDispatcher.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 1",
+   "remaining": "Повтор после перезапуска отдельно не блокируется",
+   "next": "Повтор после перезапуска отдельно не блокируется",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "CREATURE",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Creature/EcologicalEffectSubsystem.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Проверено событие, полный жизненный цикл вида открыт",
+   "next": "Проверено событие, полный жизненный цикл вида открыт",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "NPC",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/NPC/BasicNPC.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 1",
+   "remaining": "Навигация и живая беседа с игроком отдельно не проверены",
+   "next": "Навигация и живая беседа с игроком отдельно не проверены",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "COMBAT",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Combat/StatusEffectComponent.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Остальные виды эффектов требуют покрытия",
+   "next": "Остальные виды эффектов требуют покрытия",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "STORY",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Narrative/AuthoredInteractions.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 1",
+   "remaining": "Ветвление сюжета и продолжение квеста не проверены",
+   "next": "Ветвление сюжета и продолжение квеста не проверены",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "STELLAR",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Physics/StellarPhysics.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Звёздная эволюция не проверена",
+   "next": "Звёздная эволюция не проверена",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "ROOM",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Runes/RuneRoomAtomicTransaction.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 3",
+   "remaining": "Нет полного переноса физических комнат",
+   "next": "Нет полного переноса физических комнат",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "UCT",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/AM/Convergence/ConservativeTransfer.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld / stage 2",
+   "remaining": "Экспериментальный режим, проверен только данный перенос",
+   "next": "Экспериментальный режим, проверен только данный перенос",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K2",
+    "K2L",
+    "M2"
+   ]
+  },
+  {
+   "id": "DRIVE",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/AM/Convergence/SteamDrive.h",
+   "evidence_ue_csv": "Game.Central.WholeWorld 1–4 · breaker + radiator · WholeWorld 1–5 / профиль",
+   "remaining": "Размыкание и сброс проверены на длинном кадре. Проверены перегрев и повторный пуск. Охладитель идеальный. Внешнее давление постоянно. Длительная нагрузка и ручной ввод остаются открытыми.",
+   "next": "Проверить переменную нагрузку и несколько циклов с ручным вводом.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "NOT_COVERED_OFFLINE",
+   "offline_scenarios_10": []
+  },
+  {
+   "id": "JOULE",
+   "after_ue": "Общий мир",
+   "gate_ue": "UE_PASS",
+   "path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "evidence_ue_csv": "Game.Central.WholeWorld 4 · Game.Physics.EM.JouleHeating · половина энергии каждому телу · WholeWorld 1–5 / профиль",
+   "remaining": "Проверено тепло двух концов контакта. Длительная нагрузка на большую сеть остаётся открытой.",
+   "next": "Проверено тепло двух концов контакта. Длительная нагрузка на большую сеть остаётся открытой.",
+   "ue_status_this_stage": "NOT_RUN (not changed; historical UE_PASS is not re-claimed)",
+   "offline_evidence_level_10": "PASS_STANDALONE",
+   "offline_scenarios_10": [
+    "K1",
+    "C1"
+   ]
+  }
+ ]
+}

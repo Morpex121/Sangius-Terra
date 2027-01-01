@@ -1,0 +1,28 @@
+restore: fail corrupt_checksum
+composition10: scenarios=25 fail=0 -> data.json
+  K1   PASS           electricity->heat->phase->pressure->work->cooling
+  K1b  PASS           cooling with explicit sink channel
+  K2   PASS           heated body -> split -> fragments fall (partial: no liquid/SPH leg)
+  K2L  PASS_MODEL_ONLY liquid drop -> split -> fall -> contact -> rebound (MODEL_ONLY contact model)
+  K3   PASS           split -> snapshot -> new process -> restore (+ corrupt sidecar refused)
+  K4   PASS           shared horizon: different steps, refusal, debt accounting
+  K5   PASS           bounded wake queue: overflow deferred, drain loses nothing
+  K6   PASS_MODEL_ONLY toy reaction -> heat -> temperature (MODEL_ONLY)
+  K7   PASS_MODEL_ONLY rune operator -> material change -> save (MODEL_ONLY)
+  K8   PASS_MODEL_ONLY remote world <-> active: ownership ledger, replay guard (MODEL_ONLY)
+  X1   PASS           mid-chain refusal: transfer_exceeds_mass leaves no partial state
+  X2   PASS           stale generation: prepare -> destroy/recreate -> commit refused
+  X3   PASS           overload: bounded queue overflow deferred, deterministic drain, nothing lost
+  X4   PASS           destruction: mass, charge and energy leave only through explicit channels
+  C1   PASS           electricity->heat->chemistry->conductivity (real headers, one chain)
+  C2   PASS_MODEL_ONLY impact->destruction->liquid->wake (contact MODEL_ONLY + cl001 cascade)
+  C3   PASS_MODEL_ONLY rune->phase->save (phase model + FileStore round trip)
+  C4   PASS           active<->remote under overload: queue pressure, transfers, conflicts
+  H1   PASS           fault at prepare/commit: crash before commit, abort, ticket reuse, replay
+  H2   PASS           fault at save: 12 crash points, no torn state, retry succeeds
+  H3   PASS           fault at wake: duplicate keys, overflow, re-submission, no lost region
+  H4   PASS           ledger chaos: duplicate/future/unknown rejected, migration idempotent, replay exact
+  M1   PASS           metamorphic: chunk fold and replay digest invariant to input order (100 seeds)
+  M2   PASS           property: gc2 mass/charge/energy conservation + no partial refusal (100 seeds)
+  M3   PASS           property: economy conservation + event-driven==fixed on 100 seeds x 365 days
+composition oracle: PASS 14 FAIL 0

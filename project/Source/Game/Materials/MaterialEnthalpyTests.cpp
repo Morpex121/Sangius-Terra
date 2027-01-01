@@ -1,5 +1,6 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Materials/MaterialProfile.h"
+#include "Materials/TerraWaterCatalog.h"
 #include "Materials/MaterialStateComponent.h"
 #include "Materials/ThermalPropagationSubsystem.h"
 #include "Data/MaterialData.h"
@@ -24,26 +25,27 @@ bool FMaterialEnthalpyWaterBoilingTest::RunTest(const FString&)
     UMaterialStateComponent* Component = NewObject<UMaterialStateComponent>();
     Component->MassKg = 1.f;
     Component->Profile = MakeWaterProfile();
-    Component->Profile.Temperature_K = 373.15f; // ровно точка кипения, жидкость
+    Component->Profile.Temperature_K = TerraWaterCatalog::t_boil; // ровно точка кипения, жидкость
     Component->ApplyHeatEnergy(0.f); // ленивая инициализация энергии из температуры
 
     const float LatentV = Component->Profile.LatentHeatVaporization_JPerKg;
-    TestTrue(TEXT("water profile carries physical latent heat of vaporization"),
-        FMath::IsNearlyEqual(LatentV, 2260000.f, 1.f));
+    TestTrue(TEXT("water profile carries canonical latent heat of vaporization"),
+        FMath::IsNearlyEqual(LatentV, TerraWaterCatalog::latent_vaporization, 1.f));
 
     // Половина скрытой теплоты: температура обязана держаться на плато кипения.
     Component->ApplyHeatEnergy(0.5f * LatentV);
     TestTrue(TEXT("temperature stays at boiling point while latent heat is only half supplied"),
-        Component->Profile.Temperature_K <= 373.15f);
+        Component->Profile.Temperature_K <= TerraWaterCatalog::t_boil);
     TestTrue(TEXT("temperature is pinned exactly at boiling on the plateau"),
-        FMath::IsNearlyEqual(Component->Profile.Temperature_K, 373.15f, 0.01f));
+        FMath::IsNearlyEqual(Component->Profile.Temperature_K, TerraWaterCatalog::t_boil, 0.01f));
     TestEqual(TEXT("phase stays liquid during boiling plateau"), Component->Profile.Phase, EMaterialPhase::Liquid);
 
-    // Досдаём плато плюс запас, эквивалентный 5 K пара (cp_gas = 2020 Дж/(кг·К)).
-    Component->ApplyHeatEnergy(0.5f * LatentV + 2020.f * 5.f);
+    // Досдаём плато плюс запас, эквивалентный 5 K пара (canonical cp_gas).
+    Component->ApplyHeatEnergy(0.5f * LatentV + TerraWaterCatalog::specific_heat_gas * 5.f);
     TestEqual(TEXT("phase is gas once full latent heat is supplied"), Component->Profile.Phase, EMaterialPhase::Gas);
     TestTrue(TEXT("steam keeps heating past the boiling point"),
-        FMath::IsNearlyEqual(Component->Profile.Temperature_K, 378.15f, 0.05f));
+        FMath::IsNearlyEqual(Component->Profile.Temperature_K,
+            TerraWaterCatalog::t_boil + 5.f, 0.05f));
     return true;
 }
 
@@ -63,10 +65,12 @@ bool FMaterialEnthalpyReversibilityTest::RunTest(const FString&)
     };
 
     // Замерзание: остудить жидкость до Tmelt, забрать полное Lf и уйти на 10 K ниже.
-    const float FreezeOut = 4217.f * (300.f - 273.15f) + 334000.f + 2090.f * 10.f; // B2: cp 4217 SI CSV
+    const float FreezeOut = TerraWaterCatalog::specific_heat_liquid * (300.f - TerraWaterCatalog::t_melt) +
+        TerraWaterCatalog::latent_fusion + TerraWaterCatalog::specific_heat_solid * 10.f;
     Component->ApplyHeatEnergy(-FreezeOut);
     TestTrue(TEXT("water is solid 10 K below melting after full freezing energy"),
-        FMath::IsNearlyEqual(Component->Profile.Temperature_K, 263.15f, 0.05f));
+        FMath::IsNearlyEqual(Component->Profile.Temperature_K,
+            TerraWaterCatalog::t_melt - 10.f, 0.05f));
     TestEqual(TEXT("phase is solid below melting point"), Component->Profile.Phase, EMaterialPhase::Solid);
 
     // Возврат той же энергии возвращает точно исходное состояние — без потерь.
@@ -77,12 +81,14 @@ bool FMaterialEnthalpyReversibilityTest::RunTest(const FString&)
     TestTrue(TEXT("freezing/melting roundtrip conserves internal energy"),
         EnergyClose(Component->Profile.InternalEnergy_J, Energy0));
 
-    // Конденсация: 300 K -> 378.15 K пар -> обратно. Энергия снова симметрична.
-    const float VaporizeOut = 4217.f * (373.15f - 300.f) + 2260000.f + 2020.f * 5.f; // B2: cp 4217 SI CSV
+    // Конденсация: 300 K -> t_boil+5 K пар -> обратно. Энергия снова симметрична.
+    const float VaporizeOut = TerraWaterCatalog::specific_heat_liquid * (TerraWaterCatalog::t_boil - 300.f) +
+        TerraWaterCatalog::latent_vaporization + TerraWaterCatalog::specific_heat_gas * 5.f;
     Component->ApplyHeatEnergy(VaporizeOut);
     TestEqual(TEXT("phase is gas after full vaporization energy"), Component->Profile.Phase, EMaterialPhase::Gas);
     TestTrue(TEXT("steam reaches 5 K above boiling"),
-        FMath::IsNearlyEqual(Component->Profile.Temperature_K, 378.15f, 0.05f));
+        FMath::IsNearlyEqual(Component->Profile.Temperature_K,
+            TerraWaterCatalog::t_boil + 5.f, 0.05f));
 
     Component->ApplyHeatEnergy(-VaporizeOut);
     TestTrue(TEXT("condensation returns the water to its exact initial temperature"),

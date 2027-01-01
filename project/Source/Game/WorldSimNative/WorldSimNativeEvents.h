@@ -56,9 +56,9 @@ namespace WorldSimNative
     class FWsEventLog
     {
     public:
-        explicit FWsEventLog(const std::string& InStream = "world");
+        explicit FWsEventLog(const std::string& InStream = "world", int64_t InFirstSeq = 1);
 
-        int64_t NextSeq() const { return static_cast<int64_t>(Events.size()) + 1; }
+        int64_t NextSeq() const;
         const std::string& GetStream() const { return Stream; }
         const std::string& GetHeadHash() const { return HeadHash; }
         const std::vector<FWsJson>& GetEvents() const { return Events; }
@@ -71,6 +71,7 @@ namespace WorldSimNative
     private:
         std::string Stream;
         std::string HeadHash;
+        int64_t FirstSeq = 1;
         std::vector<FWsJson> Events;
         std::map<std::string, std::pair<std::string, int64_t>> Seen;      // event_id -> (digest, seq)
         std::map<std::string, std::pair<std::string, std::string>> KeyIndex; // key -> (event_id, digest)

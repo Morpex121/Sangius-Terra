@@ -18,11 +18,59 @@ namespace RuneMatrixConstants
 	constexpr float HealPerLifeForce = 100.0f;
 }
 
+namespace
+{
+bool RuneMatrixVecFinite(const FVector& V)
+{
+	return FMath::IsFinite(V.X) && FMath::IsFinite(V.Y) && FMath::IsFinite(V.Z);
+}
+
+bool RuneMatrixStateFinite(const FFieldState& S)
+{
+	return FMath::IsFinite(S.Temperature) && FMath::IsFinite(S.ThermalShock) &&
+		FMath::IsFinite(S.ThermalShockMultiplier) && FMath::IsFinite(S.Charge) &&
+		RuneMatrixVecFinite(S.Velocity) && RuneMatrixVecFinite(S.Wind) &&
+		RuneMatrixVecFinite(S.MagneticField) && FMath::IsFinite(S.ElectricPotential) &&
+		RuneMatrixVecFinite(S.Gravity) && FMath::IsFinite(S.LightFlux) &&
+		FMath::IsFinite(S.Entropy) && FMath::IsFinite(S.LifeForce) &&
+		FMath::IsFinite(S.DeathForce) && FMath::IsFinite(S.Void) &&
+		FMath::IsFinite(S.TimeRate) && FMath::IsFinite(S.Resistance) &&
+		FMath::IsFinite(S.Memory) && FMath::IsFinite(S.SpaceDistortion);
+}
+
+bool RuneMatrixEnvFinite(const FEnvironmentState& E)
+{
+	return FMath::IsFinite(E.Humidity) && FMath::IsFinite(E.HeatCapacityOverride) &&
+		FMath::IsFinite(E.ConductivityOverride) && FMath::IsFinite(E.DensityKgPerM3) &&
+		FMath::IsFinite(E.SpecificHeatJPerKgK) && FMath::IsFinite(E.ConductivityWPerMK) &&
+		FMath::IsFinite(E.MaterialBrittleness) && FMath::IsFinite(E.FractureThreshold) &&
+		FMath::IsFinite(E.MagicBackground);
+}
+} // namespace
+
+bool URuneMatrix::TryApplyChain(
+	const FRuneChain& Chain, const FFieldState& Initial, const FEnvironmentState& Env,
+	FFieldState& OutState)
+{
+	OutState = Initial;
+	if (!Chain.IsValid() || !RuneMatrixStateFinite(Initial) || !RuneMatrixEnvFinite(Env))
+		return false;
+	for (const FRune& R : Chain.Runes)
+		if (!FMath::IsFinite(R.Magnitude) || R.Magnitude <= 0.0f)
+			return false;
+	FFieldState State = Initial;
+	ApplyChainInternal(Chain, State, Env);
+	if (!RuneMatrixStateFinite(State))
+		return false;
+	OutState = State;
+	return true;
+}
+
 FFieldState URuneMatrix::ApplyChain(
 	const FRuneChain& Chain, const FFieldState& Initial, const FEnvironmentState& Env)
 {
 	FFieldState State = Initial;
-	ApplyChainInternal(Chain, State, Env);
+	TryApplyChain(Chain, Initial, Env, State);
 	return State;
 }
 

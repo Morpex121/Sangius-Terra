@@ -616,6 +616,15 @@ private:
     bool Busy = false;
 };
 
+#if WITH_DEV_AUTOMATION_TESTS
+bool WmsTestBuildEnvelopeRaw(const TArray<FWmsCopperBody>& Bodies, const FString& WorldId, const FString& ZoneId,
+                             int64 Epoch, const FString& TxId, const FString& Kind, int64 BaseRev, int64 Rev, int64 Fence,
+                             std::string& OutRaw, std::string& OutError)
+{
+    return BuildEnvelopeRaw(Bodies, WorldId, ZoneId, Epoch, TxId, Kind, BaseRev, Rev, Fence, OutRaw, OutError);
+}
+#endif
+
 // ---------------- subsystem ----------------
 void UWmsCopperRuntimeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {

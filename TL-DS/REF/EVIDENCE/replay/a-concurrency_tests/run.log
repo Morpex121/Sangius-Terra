@@ -1,0 +1,12 @@
+[PASS] P01 deadlock: 8 threads x 2000 conflicting transfers finished inside a 60 s watchdog — finished=1 timed_out=0 ops=14031
+[PASS] P04 atomicity: mass and closed+outflow invariant hold after the 8-thread storm — ok=1890 refused=14110 mass=8000 dE=0
+[PASS] P06 deterministic replay: MutexWorld ordered log replays to the identical snapshot hash — replayed=1 hash_match=1 err=
+[PASS] P02 starvation: owner-local queues complete every submitted op; all 4 shards served — finished=1 timed_out=0 served=[1008,3000,2000,2000]
+[PASS] P09 owner-local queues: 4 shards, every shard served (round-robin fairness, max/min ratio) — min=1008 max=3000
+[PASS] P07 deterministic replay: OwnerQueueWorld ordered log replays to the identical snapshot hash — replayed=1 hash_match=1 err=
+[PASS] P03 revision conflict: 50 rounds, exactly one of two same-revision transfers commits, other stale_revision — rounds=50 ok=1 stale=1 each
+[PASS] P05 exception/refusal path: owner catches failures, keeps serving, log stays consistent — c1=transfer_exceeds_mass c2=ok c3=nonfinite c4=ok mass=8 logged=6
+[PASS] P08 single-threaded reference equivalence: independent pairs, same mass (exact) and energy (tol 1e-9 rel) — mass_ok=1 dE=0 kinetic_ref=0 kinetic_par=0
+[PASS] P10 replay determinism: same log twice -> same hash; a second interleaving replays to its own hash — hash1=135051913686 hash2=310111969061 different=1 err=
+
+TOTAL 10: PASS 10 FAIL 0

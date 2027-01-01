@@ -72,6 +72,11 @@ void UMaterialContactReactions::ProcessContacts()
 
     const auto* FrameGate=FTerraWorldFrame::Get(World);
     if(FrameGate && !FrameGate->CanSimulate()) return;
+    const auto AirAt=[FrameGate](const UMaterialStateComponent* Material)
+    {
+        const auto* Owner=Material->GetOwner();
+        return FrameGate && Owner ? FrameGate->Links->LocalAirFraction(Owner->GetActorLocation()) : 1.f;
+    };
     // Burning state machine runs for every registered material, contact or not.
     for (int32 i = RegisteredMaterials.Num() - 1; i >= 0; --i)
     {
@@ -90,6 +95,20 @@ void UMaterialContactReactions::ProcessContacts()
             Component->Profile.Temperature_K<ChemTuning::WoodIgnitionTemperatureK)) continue;
         const float LocalRate=TimeRateGBodyRate(Component);
         if (LocalRate<=0.f) continue;
+        const float Air=AirAt(Component);
+        if(Air<=0.f)
+        {
+            if(Component->bIsBurning)
+            {
+                FWmsWriteScope Writer(Component->GetOwner());
+                if(Writer.Allowed())
+                {
+                    Component->bIsBurning=false;
+                    WmsCopperNotifyActor(Component->GetOwner());
+                }
+            }
+            continue;
+        }
         if (Component->Profile.bIsFlammable && !Component->bIsBurning
             && Component->RemainingFuelSeconds > 0.f
             && Component->Profile.Temperature_K >= ChemTuning::WoodIgnitionTemperatureK)
@@ -102,7 +121,7 @@ void UMaterialContactReactions::ProcessContacts()
                 Component->GetOwner() ? *Component->GetOwner()->GetName() : TEXT("?"),
                 Component->Profile.Temperature_K);
         }
-        Component->UpdateBurning(MaterialContactReactionsTickSeconds*LocalRate);
+        Component->UpdateBurning(MaterialContactReactionsTickSeconds*LocalRate*Air);
     }
 
     // LOG-44 polygon: fire spreads by radius to nearby flammable bodies. The grove
@@ -152,7 +171,8 @@ void UMaterialContactReactions::ProcessContacts()
         UMaterialStateComponent* Src = RegisteredMaterials[i].Get();
         if (!Src || !Src->bIsBurning) { continue; }
         const float SourceRate=TimeRateGBodyRate(Src);
-        if (SourceRate<=0.f) continue;
+        const float Air=AirAt(Src);
+        if (SourceRate<=0.f || Air<=0.f) continue;
         if (SpreadSourcesProcessed==MaxSpreadSourcesPerTick)
         {
             NextSpreadSource=i;
@@ -204,7 +224,7 @@ void UMaterialContactReactions::ProcessContacts()
             float Directed=0.f;
             if(Wind && !WindAxis.IsZero() && DstOwner->FindComponentByClass<URunePhysicsComponent>())
                 Directed=Wind->DownwindHeatK(WindAxis,Separation);
-            Pulse.DeltaK+=(double(FireSpreadHeatK)+Directed)*SpreadClock;
+            Pulse.DeltaK+=(double(FireSpreadHeatK)+Directed)*SpreadClock*Air;
             const double D2=FVector::DistSquared(SrcLoc,DstOwner->GetActorLocation());
             if(D2<Pulse.DistanceSq)
             {
@@ -289,11 +309,14 @@ void UMaterialContactReactions::ProcessContacts()
         const float ProcessDt = MaterialContactReactionsTickSeconds * PairClock;
 
         const float Temperature = FMath::Max(A->Profile.Temperature_K, B->Profile.Temperature_K);
-        if (Temperature >= ChemTuning::WoodIgnitionTemperatureK)
+        const bool Hot=Temperature>=ChemTuning::WoodIgnitionTemperatureK;
+        const float AirA=Hot ? AirAt(A) : 1.f;
+        const float AirB=Hot ? AirAt(B) : 1.f;
+        if (Hot)
         {
-            if (A->Profile.bIsFlammable && !A->bIsBurning && A->RemainingFuelSeconds > 0.f)
+            if (AirA>0.f && A->Profile.bIsFlammable && !A->bIsBurning && A->RemainingFuelSeconds > 0.f)
                 A->bIsBurning = true;
-            if (B->Profile.bIsFlammable && !B->bIsBurning && B->RemainingFuelSeconds > 0.f)
+            if (AirB>0.f && B->Profile.bIsFlammable && !B->bIsBurning && B->RemainingFuelSeconds > 0.f)
                 B->bIsBurning = true;
         }
         // LOG-17/F2b: тепло горения владеет UpdateBurning (ровно один раз на
@@ -302,10 +325,10 @@ void UMaterialContactReactions::ProcessContacts()
         if (!A->bIsBurning && !B->bIsBurning)
         {
             MaterialReactions::ApplyContactReaction(A->Profile, B->Profile, Temperature, 1.0f,
-                A->GetMassKg(), B->GetMassKg(), ProcessDt);
+                A->GetMassKg(), B->GetMassKg(), ProcessDt,AirA,AirB);
         }
-        MaterialReactions::ApplyOxidation(A->Profile, Temperature, 1.0f, ProcessDt);
-        MaterialReactions::ApplyOxidation(B->Profile, Temperature, 1.0f, ProcessDt);
+        MaterialReactions::ApplyOxidation(A->Profile, Temperature, 1.0f, ProcessDt*AirA);
+        MaterialReactions::ApplyOxidation(B->Profile, Temperature, 1.0f, ProcessDt*AirB);
         if (OldEA!=A->Profile.InternalEnergy_J || OldOA!=A->Profile.OxidationLevel || OldFireA!=A->bIsBurning ||
             OldProgressA!=A->Profile.ContactReactionProgress)
             WmsCopperNotifyActor(A->GetOwner());

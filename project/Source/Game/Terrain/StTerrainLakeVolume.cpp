@@ -461,12 +461,7 @@ void AStTerrainLakeVolume::AdvanceLakeContacts(float WorldDt)
     // body-fluid exchange, never the reversible work or a previous frame.
     if(Fluid)
     {
-        const double Lost=Fluid->SphCore().EntryDissipationJ()-ContactBefore;
-        if(Lost>0. && FMath::IsFinite(ContactHeatCreditJ+Lost))
-        {
-            ContactHeatCreditJ+=Lost;
-            BookReservoirHeat(Lost);
-        }
+        DepositContactDissipation(Fluid->SphCore().EntryDissipationJ()-ContactBefore);
     }
     PendingImmersion.Reset();
     PendingLakeContacts.Reset(); // do not replay a contact after an intervening dry frame

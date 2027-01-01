@@ -1,0 +1,14 @@
+./run save store
+SAVE cut=0 remote=100000 delta_bodies=25 full_bytes=8378307 delta_bytes=2744
+SAVE cut=1 remote=99999 delta_bodies=25 full_bytes=8378267 delta_bytes=2788
+./run interrupt store/open
+INTERRUPT revision=4 point=after_current_fsync before CURRENT rename
+./run recover store/open
+RECOVERED revision=3 tick=9 bodies=100000
+./run interrupt store/cut
+INTERRUPT revision=4 point=after_current_fsync before CURRENT rename
+./run recover store/cut
+RECOVERED revision=3 tick=9 bodies=99999
+./run resume store
+RETURN cut=0 east=307 touched=794 target_t=61 visits=8279 full_state_equal=1 replay_blocked=1
+RETURN cut=1 east=0 touched=486 target_t=-1 visits=5382 full_state_equal=1 replay_blocked=1

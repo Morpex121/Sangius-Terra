@@ -1,0 +1,52 @@
+== 08_RUNES standalone suite ==
+base_sha=2a91c99cdcac42816d200b64bc389c4cb889eeca registry_sha=0df93a8913cf258e022458224c2d7cb91828c64a99eb7bd50be13332f1f2ccff
+PASS T01 canon table 44 runes x 15 channels, unique names, CSV parity
+PASS T02a empty chain rejected
+PASS T02b 15-rune chain accepted (absolute ceiling)
+PASS T02c 16-rune chain rejected
+PASS T02d negative rune id rejected
+PASS T02e rune id 44 rejected
+PASS T02f magnitude 0.1 accepted (lower bound)
+PASS T02g magnitude 0.0999 rejected
+PASS T02h magnitude 10 accepted (upper bound)
+PASS T02i magnitude 10.0001 rejected
+PASS T02j NaN magnitude rejected
+PASS T02k +Inf magnitude rejected
+PASS T02l -Inf magnitude rejected
+PASS T02m zero magnitude rejected
+PASS T03a limits table matches CANON section 7 thresholds 100/200/400
+PASS T03b ResolveSpeed boundary lengths per tier
+PASS T04 Void price per speed (0.01/0.02/0.05) and resonance +1 per rune, never decreases
+PASS T05 clamps: T>=0, entropy<=1, charge +-1000, void<=1000, v<=30 m/s, g cap 30 m/s^2, TimeRate 0..2
+PASS T06 pair clock = min(TimeRate); zero freezes; division guard 1e-4
+INFO T07 model_equal=1936 model_diff=0 clampEach_equal=1936 clampEach_diff=0 unclamped_equal=1936
+PASS T07a canon additive model: all 1936 ordered pairs commute (exact to 1e-9)
+INFO T07b pair-level clamp-each differences=0 (only same-sign saturation is reachable at magnitude 1)
+PASS T07b pair level, magnitude 1: every bound hit is same-sign, so order still commutes (0 differences)
+INFO T07c entropy Balance2->Synthesis4=0.6 Synthesis4->Balance2=1
+PASS T07c lossy saturation (clamp discards overshoot) makes order observable
+INFO T08 clampEach IsaIsaIsa->Fehu=100 Fehu->IsaIsaIsa=0 afterIsa=0
+PASS T08 saturating order differs; interior Fehu+Isa cancels exactly
+INFO T09 triples_total=79464 additive_matches=79464 clampEach_order_diff=72
+PASS T09a all 79,464 ordered distinct triples match additive+clamp prediction, finite
+PASS T09b triples: clamp-per-rune order sensitivity detected
+INFO T10 repeat_neutral_T=493.15 atten0.5_T=443.15 expected=443.15
+PASS T10 repeat: default canon-neutral doubling; attenuation hook (PROPOSED-BALANCE) applies
+INFO T11 void_eq=1.90167 analytic=1.90167
+PASS T11 void price equilibrium ~1.902 at 1 cast/s (tau=10 s), non-negative
+INFO T12 Q(Fehu mag1, 1 m3 granite, +100 K)=2.0763e+08 J ; mag2=4.1526e+08 J
+PASS T12 sensible-heat ledger: 207.63 MJ for +100 K on 1 m3 granite; linear in magnitude
+INFO T13 dg=5 m/s^2 freefall_3s_disp=21.645 m
+PASS T13 gravity delta +5 m/s^2 within cap; 3 s status window displacement finite
+INFO T14 time_rate(Kairos1)=0.75 time_rate(Kairos4)=0
+PASS T14 Kairos -0.25 -> 0.75; magnitude 4 reachable true zero freezes process
+PASS T15 rejections: empty, over-tier length, NaN magnitude, 16 runes; resonance untouched
+INFO T16 seed=0x08A5EED hash=6801546683653129487 accepted=1000 finite=1
+PASS T16 1000 random chains, fixed seed 0x08A5EED: identical hash, all accepted, all finite
+INFO T17 exact_vs_clamp=1936 of 1936; saturated_pairs=64 (vel=27 entropy=13 life=22 death=8)
+PASS T17 all 1936 pairs equal clamp(base+delta) with caps; 64 pairs hit a bound at magnitude 1
+PASS T18 negative magnitude rejected; Fehu then Isa restores interior temperature exactly
+PASS T19 15-rune magnitude-10 ritual at R=400: accepted, finite, all clamps hold
+PASS T20 5 alias pairs map to one rune id; all 44 canon and registry names resolve
+PASS T21 canon constants equal literals (resonance/thresholds/void/magnitude/caps/gravity window)
+== SUMMARY pass=37 fail=0 ==

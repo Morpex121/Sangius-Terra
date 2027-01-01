@@ -1,0 +1,14 @@
+[PASS] T01 alias/self-transfer refused by apply and begin; state, revision, ledger untouched — apply=self_transfer begin=self_transfer mass=10
+[PASS] T02 ABA: ticket and expect_gen_src bound to the generation (stale_generation) — commit=stale_generation expect_old=stale_generation expect_new=ok
+[PASS] T03 forged ticket: zero/random/foreign-world/foreign-world-pending/used all refused — zero=ticket_invalid rand=ticket_invalid world=ticket_wrong_world other=ticket_wrong_world used=ticket_used
+[PASS] T04 stale revision: commit after a concurrent bump and expect_rev_src both refused — commit=stale_revision apply=stale_revision mass=9
+[PASS] T05 destroy/recreate: new id+generation; old request owner_dead, old gen stale_generation — old=owner_dead old_gen=stale_generation new=ok
+[PASS] T06 revision UINT64_MAX: apply refused (src and dst), commit refused, no wrap — src=revision_exhausted dst=revision_exhausted commit=stale_revision rev_kept=1
+[PASS] T07 epoch saturation: structural change sets epoch_exhausted; begin/apply/exchange fail closed — stale=stale_epoch exhausted=1 begin=epoch_exhausted apply=epoch_exhausted exchange=epoch_exhausted
+[PASS] T08 replay is a no-op, payload conflict refused (bit-exact key), seq 0 refused — seq0=invalid_seq ok=ok replay=ok conflict=payload_mismatch
+[PASS] T09 partial commit: stale commit and channel-overflow commit leave state/revision/channels intact — stale=stale_revision no_residue=1 prepared=1 overflow=overflow ovf_no_residue=1
+[PASS] T10 noexcept commit, no public Prepared, refused begin leaves no pending (refusal journaled) — refused=1 replay=transfer_exceeds_mass pending=0
+[PASS] T11 lifecycle: abort->invalid, double commit used, cross-world, destroy->stale_epoch, retire mass — abort=ticket_invalid used=ticket_used cross=ticket_wrong_world dead=stale_epoch retire=retired_nonzero_mass
+[PASS] T12 out-of-order: used seqs applied once; unused gaps inside the window are fresh — mass_a=94 seq7_replay=ok
+
+TOTAL 12: PASS 12 FAIL 0

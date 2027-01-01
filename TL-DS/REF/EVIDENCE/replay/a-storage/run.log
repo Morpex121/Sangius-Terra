@@ -1,0 +1,10 @@
+PASS S01 full+delta OK rev=2
+PASS S02 STALE_REVISION
+PASS S03 truncated current DEGRADED_PREVIOUS rev=1
+FAIL S04 accepted_deltas=34 first_bad_delta=33 DEGRADED_PREVIOUS rev=33 final=CORRUPT_FAIL_CLOSED rev=0
+FAIL S05 snapshot=11kg payload=18kg COMMITTED reload_kg=18.000000
+FAIL S06 single-world slot, same epoch, COMMITTED loaded_world=other
+FAIL S07 capacity=1 workers=1 dropped=1 1=COMMITTED 3=DELTA_BASE_CONFLICT OK rev=1
+FAIL S08 after rejected body, first_auto_generation=81
+FAIL S09 damaged ancestor, new_delta=COMMITTED CORRUPT_FAIL_CLOSED rev=0
+NEW total=9 fail=6

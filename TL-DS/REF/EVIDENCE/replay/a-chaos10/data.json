@@ -1,0 +1,18 @@
+{
+ "stage": "10_COMPOSITION",
+ "harness": "chaos10",
+ "evidence_level": "PASS_STANDALONE",
+ "maxrss_kb": 16384,
+ "checks": [
+  {"id": "C01", "name": "100 seeds world pipeline: harvest conservation, deficit accounting, order-stable replay", "status": "PASS", "note": "chunks 16 + 30 events per seed, overdraw forced on every 4th seed", "checks": ["seeds = 100", "violations = 0", "seeds with deficit > 0 = 100", "worst relative conservation error = 0"]},
+  {"id": "C02", "name": "100 seeds x 3650 days x 2 empires: resource conservation, no negatives, exhaustion bounded", "status": "PASS", "note": "integer fixed point economy; deficit is recorded, never silently created", "checks": ["seeds = 100", "empires = 200", "conservation violations = 0", "negative states = 0", "total biomass produced = 288350", "total biomass consumed = 528950", "total deficit units = 753724", "final population sum = 981"]},
+  {"id": "C03", "name": "100 seeds: event-driven equals fixed-step on a shared 365-day horizon", "status": "PASS", "note": "identical seeds, rates and events; state compared field by field", "checks": ["seeds = 100", "mismatches = 0", "days = 365"]},
+  {"id": "C04", "name": "100 seeds x 300 gc2 transactions: conservation, refusal leaves no partial state, NaN/Inf refused", "status": "PASS", "note": "random valid transfers plus every 10th adversarial probe (overdraw, NaN, +Inf)", "checks": ["seeds = 100", "applied = 27000", "refused = 3000", "nonfinite/refusal probes = 2000", "duplicate-seq replays = 1200", "violations = 0"]},
+  {"id": "C05", "name": "100 seeds x 40 fault injections at prepare/commit: crash before commit, abort, ticket reuse", "status": "PASS", "note": "gc2 transaction layer: dropped ticket leaves state unchanged, seq reusable, double commit refused", "checks": ["seeds = 100", "prepared = 4000", "aborted (crash) = 1939", "committed = 4000", "reused seq after abort = 1939", "double commit refused = 2061", "violations = 0"]},
+  {"id": "C06", "name": "100 seeds, fault injection at save: 12 crash points, old-or-new revision only, retry works", "status": "PASS", "note": "no torn state; retry commits on the old revision, stale on the new", "checks": ["seeds = 100", "crash points exercised = 100", "torn = 0", "retry violations = 0", "setup failures = 0"]},
+  {"id": "C07", "name": "20 seeds x 200 regions, fault injection at wake: overflow, duplicate keys, no lost region", "status": "PASS", "note": "bounded activation queue (capacity 8) under sustained pressure", "checks": ["seeds = 20", "regions per seed = 200", "duplicate wake keys = 820", "backpressure events = 1920", "lost regions = 0", "violations = 0"]},
+  {"id": "C08", "name": "50 seeds active<->remote under overload: transfers, conflicts, idempotent repeats, no lost object", "status": "PASS", "note": "transfers and wake-ups interleaved over 900 steps per seed with a bounded queue", "checks": ["seeds = 50", "transfers = 11637", "idempotent repeats recognised = 90000", "same-tick conflicts = 11637", "violations = 0"]},
+  {"id": "C09", "name": "100 seeds metamorphic: canonical state and digest invariant to insertion order; migration fixed point", "status": "PASS", "note": "map insertion order and repeated migration must not change the digest", "checks": ["seeds = 100", "violations = 0"]}
+ ],
+ "fail_count": 0
+}

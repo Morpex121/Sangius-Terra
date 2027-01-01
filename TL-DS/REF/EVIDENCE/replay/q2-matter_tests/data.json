@@ -1,0 +1,24 @@
+{
+ "suite": "GRAND-CONVERGENCE-HAIKU-1/matter_tests (02_MATTER)",
+ "seed": 20261231,
+ "tolerances": {"mass_kg": 1e-12, "species_kg": 1e-12, "charge_C": 1e-12, "momentum_kgms": 1e-9, "angular_kgm2s": 1e-9, "com_m": 1e-12, "energy_rel": 1e-10, "ledger_rel": 1e-9},
+ "pass": 15,
+ "fail": 0,
+ "tests": [
+  {"id": "M01", "name": "merge/split conservation; strict refuses KE defect; channel books it explicitly", "verdict": "PASS", "detail": "strict=ke_unrealizable channel=ok diss_J=1.5645476527675157"},
+  {"id": "M02", "name": "species conservation incl. trace species (5e-9 kg) and inhomogeneous composition", "verdict": "PASS", "detail": "species=5"},
+  {"id": "M03", "name": "signed charge conservation (net zero and fully negative; split by weight)", "verdict": "PASS", "detail": "net_before=0"},
+  {"id": "M04", "name": "rotation: angular momentum about origin, COM and spin KE conserved/booked", "verdict": "PASS", "detail": "L_before=3.647683231861012"},
+  {"id": "M05", "name": "inertia realizability: triangle violation/PSD/symmetry refused, boundary accepted", "verdict": "PASS", "detail": "tri=triangle_violated boundary=ok"},
+  {"id": "M06", "name": "KE impossibility proved: 49 J gap vs U=10 J refused; U=100 J channel closes ledger", "verdict": "PASS", "detail": "gap_J=49 strict=angular_incompatible noU=insufficient_internal_energy"},
+  {"id": "M07", "name": "half-open cell boundaries: [lo,hi), exact hi -> next cell, outside refused atomically", "verdict": "PASS", "detail": "cells=2 counts=1/2"},
+  {"id": "M08", "name": "2x2x2 partition: every particle in exactly one cell; totals + ledger preserved", "verdict": "PASS", "detail": "parts=40 count=40"},
+  {"id": "M09", "name": "aggregate round-trip conserves moments; microstate is NOT recoverable (refused code)", "verdict": "PASS", "detail": "microstate=microstate_unavailable"},
+  {"id": "M10", "name": "remote token/hash/ownership: exact round-trip, tamper & wrong token refused, claim once", "verdict": "PASS", "detail": "digest=16518528447614779443"},
+  {"id": "M11", "name": "analytic sphere/box exact moments; grid sampling conserves mass/P/COM; rotating strict refused, channel closes", "verdict": "PASS", "detail": "sphere_m=523.59877559829886 box_m=500 rot_strict=angular_incompatible rot_chan=ok"},
+  {"id": "M12", "name": "1000 transition cycles (seed 20261231): totals, ledger closure, refusals atomic", "verdict": "PASS", "detail": "cycles=1000 ops=11460 merges=5460 splits=1000 cells_out=1000 remotes=1000 refusals=1604 max_mass_kg=7.1054273576010019e-15 max_charge_C=1.3552527156068805e-20 max_P=2.161031364628563e-14 max_L=6.0291550413456957e-14 max_com_m=1.0175362097255202e-15 max_E_rel=1.4972337093730465e-15"},
+  {"id": "M13", "name": "refusal is atomic (bitwise state unchanged); RepeatLog fresh/replay/conflict/too_old/saturation", "verdict": "PASS", "detail": "entries=2"},
+  {"id": "M14", "name": "NaN/Inf/zero/negative/overflow/null-inertia refused; tiny mass valid; -0.0 canonical; seq limits", "verdict": "PASS", "detail": "all invalid inputs refused without producing a state"},
+  {"id": "M15", "name": "empty/degenerate inputs and capacity refused; invalid volume/temperature rejected", "verdict": "PASS", "detail": "empty=empty cap=capacity"}
+ ]
+}

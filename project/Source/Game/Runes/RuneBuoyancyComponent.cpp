@@ -1,6 +1,8 @@
 #include "RuneBuoyancyComponent.h"
 #include "Terrain/StTerrainLakeVolume.h"
 #include "Runes/WaterSphCore.h"
+#include "Runes/RuneShallowWaterSubsystem.h"
+#include "World/TerraWorldFrame.h"
 #include "Runes/RunePhysicsComponent.h"
 
 #include "Components/PrimitiveComponent.h"
@@ -50,14 +52,10 @@ namespace
     }
 }
 
-void URuneBuoyancyComponent::ApplyLakeForces(UPrimitiveComponent* Root,const AActor* Lake,float Fraction,float DeltaSeconds,WaterSph::FCore* Fluid,WaterSph::FNeighborGrid* Grid)
+static void BuoyancyExchange(UPrimitiveComponent* Root,const AActor* Lake,float Fraction,
+    float Lift,float DragRate,float DeltaSeconds,WaterSph::FCore* Fluid,WaterSph::FNeighborGrid* Grid)
 {
-    if(!IsValid(Root) || !Root->IsSimulatingPhysics() || !(Fraction>0.f)) return;
-    AActor* Owner=Root->GetOwner();
-    if(!Owner || Owner->FindComponentByClass<URuneBuoyancyComponent>()) return;
-    const auto* Defaults=GetDefault<URuneBuoyancyComponent>();
-    const float Lift=ComputeBuoyancyAccelZ(BuoyancyBodyDensity(Owner),
-        BuoyancyWaterDensity(Lake,Defaults->WaterDensity_kgm3),Fraction,BuoyancyGravityCmS2);
+    const auto* Owner=Root->GetOwner();
     const FVector Velocity=Root->GetPhysicsLinearVelocity();
     // Static lift balances world gravity. Only dissipative exchange uses
     // pair time, identically for the resolved impulse and coarse drag.
@@ -66,13 +64,24 @@ void URuneBuoyancyComponent::ApplyLakeForces(UPrimitiveComponent* Root,const AAc
     const float ClockScale=RunePhysicsTuning::TimeRatePairClock(
         WaterClock?WaterClock->GetStellarField().TimeRate:1.f,
         BodyClock?BodyClock->GetStellarField().TimeRate:1.f);
-    const double Rate=Defaults->DragRatePerSecond*Fraction*ClockScale;
+    const double Rate=FMath::Max(0.f,DragRate)*Fraction*ClockScale;
     FVector Reaction;
     const bool Resolved=Rate>0. && Fluid && Fluid->CoupleDrag(Root->Bounds.GetBox(),Root->GetCenterOfMass(),
         Velocity,Root->GetMass(),Rate*DeltaSeconds,Reaction,Grid);
     if(Resolved && !Reaction.IsZero()) Root->AddImpulse(Reaction,NAME_None,false);
     const FVector Drag=Resolved ? FVector::ZeroVector : Velocity*Rate;
     Root->AddForce(FVector(0.,0.,Lift)-Drag,NAME_None,true);
+}
+
+void URuneBuoyancyComponent::ApplyLakeForces(UPrimitiveComponent* Root,const AActor* Lake,float Fraction,float DeltaSeconds,WaterSph::FCore* Fluid,WaterSph::FNeighborGrid* Grid)
+{
+    if(!IsValid(Root) || !Root->IsSimulatingPhysics() || !(Fraction>0.f)) return;
+    AActor* Owner=Root->GetOwner();
+    if(!Owner || Owner->FindComponentByClass<URuneBuoyancyComponent>()) return;
+    const auto* Defaults=GetDefault<URuneBuoyancyComponent>();
+    const float Lift=ComputeBuoyancyAccelZ(BuoyancyBodyDensity(Owner),
+        BuoyancyWaterDensity(Lake,Defaults->WaterDensity_kgm3),Fraction,BuoyancyGravityCmS2);
+    BuoyancyExchange(Root,Lake,Fraction,Lift,Defaults->DragRatePerSecond,DeltaSeconds,Fluid,Grid);
 }
 
 URuneBuoyancyComponent::URuneBuoyancyComponent()
@@ -206,6 +215,7 @@ void URuneBuoyancyComponent::StepBuoyancy(float DeltaSeconds)
 
     const FBox BodyBounds = Body->Bounds.GetBox();
     const float BodyDensity = ResolveBodyDensity();
+    AStTerrainLakeVolume* SelectedLake=nullptr;
     float BestFraction = 0.f;
     float WaterDensity = WaterDensity_kgm3;
     for (const TWeakObjectPtr<AActor>& VolumePtr : WaterVolumes)
@@ -228,6 +238,7 @@ void URuneBuoyancyComponent::StepBuoyancy(float DeltaSeconds)
         }
         if (Fraction > BestFraction)
         {
+            SelectedLake=Cast<AStTerrainLakeVolume>(Volume);
             BestFraction = Fraction;
             WaterDensity = BuoyancyWaterDensity(Volume, WaterDensity_kgm3);
         }
@@ -244,6 +255,32 @@ void URuneBuoyancyComponent::StepBuoyancy(float DeltaSeconds)
     // the net direction follows density: wood rises, stone sinks slower than g).
     const float BuoyAccelZ = ComputeBuoyancyAccelZ(BodyDensity, WaterDensity, BestFraction, BuoyancyGravityCmS2);
     LastBuoyancyAccelZ = BuoyAccelZ;
+    // The overlap batch skips explicit components. Only the winning volume
+    // may exchange momentum, and only its own reservoir may receive heat.
+    if(SelectedLake)
+    {
+        const auto* Frame=FTerraWorldFrame::Get(GetWorld());
+        const auto* State=SelectedLake->FindComponentByClass<UMaterialStateComponent>();
+        if((Frame && !Frame->CanSimulate()) || (State && State->GetPhase()!=EMaterialPhase::Liquid))
+        {
+            LastBuoyancyAccelZ=LastSubmergedFraction=0.f;
+            bInWater=false;
+            return;
+        }
+        auto* Bridge=URuneShallowWaterSubsystem::Get(GetWorld());
+        const auto* Clock=Bridge?Bridge->ReservoirClock.Get():nullptr;
+        if(Clock && Clock->GetOwner()==SelectedLake && SelectedLake->HasAuthority() &&
+           Bridge->IsWorldSimulationActive())
+        {
+            if(!(DeltaSeconds>0.f) || !FMath::IsFinite(DeltaSeconds)) return;
+            auto& Core=Bridge->SphCore();
+            const double Before=Core.EntryDissipationJ();
+            BuoyancyExchange(Body,SelectedLake,BestFraction,BuoyAccelZ,DragRatePerSecond,
+                DeltaSeconds,&Core,nullptr);
+            SelectedLake->DepositContactDissipation(Core.EntryDissipationJ()-Before);
+            return;
+        }
+    }
     Body->AddForce(FVector(0.f, 0.f, BuoyAccelZ), NAME_None, /*bAccelChange*/ true);
 
     // Water drag: settles floating bodies and gives sinking bodies a terminal speed.

@@ -1,0 +1,14 @@
+[PASS] R10a linear impulse 10 N*s on 1 kg at rest: KE=50 J in kinetic_in_J, heat channels stay 0, U unchanged — KE=50.000000 kinetic_in=50.000000 energy_in=0.000000 U=0.000000
+[PASS] R10b braking impulse -10 N*s on 1 kg at 10 m/s: KE 50->0 booked in kinetic_out_J, not as heat — KE=0.000000 kinetic_out=50.000000 energy_out=0.000000
+[PASS] R10c angular impulse L=5 on I=1: spin KE=12.5 J in kinetic_in_J, no heat — KE=12.500000 kinetic_in=12.500000
+[PASS] R10d angular braking L 5->0 on I=1: 12.5 J in kinetic_out_J, no heat — KE=0.000000 kinetic_out=12.500000
+[PASS] R10e mass inflow 1 kg at rest: KE stays 0, no mechanical channel touched — KE=0.000000 kin_in=0.000000 kin_out=0.000000
+[PASS] R10f mass inflow 1 kg onto 1 kg at 10 m/s: KE 50->25, dKE=-25 J in kinetic_out_J (not heat) — KE=25.000000 kinetic_out=25.000000 energy_out=0.000000 U=0.000000
+[PASS] R10g mass outflow 1 kg with momentum 5 from m=2,P=10: KE 25->12.5, dKE=-12.5 in kinetic_out_J — KE=12.500000 kinetic_out=12.500000
+[PASS] R10h mixed exchange: d(U+KE) == (energy_in-energy_out)+(kinetic_in-kinetic_out); heat channel exact 120 J — dE=136.300000 ledger_net=136.300000 heat_in=120.000000 kin_in=16.300000
+[PASS] R10i inadmissible U (negative) refused atomically: state hash and ledger untouched — code=exchange_rejected:internal_energy_negative hash_same=1
+[PASS] R10j NaN impulse refused atomically: state hash and ledger untouched — code=exchange_rejected:nonfinite_vector hash_same=1
+[PASS] R10k impulse on U=0 body is accepted (not paid from U) and no heat is written — ok=1 code=ok U=0.000000 heat_in=0.000000 kin_in=50.000000
+[PASS] R10l hash_state depends only on State fields (ledger is not serialized into the digest) — hash_after=413477982768142983 hash_rebuilt=413477982768142983
+[PASS] R10m accelerate then brake: kinetic_in=50, kinetic_out=50, events=2, KE back to 0 — kin_in=50.000000 kin_out=50.000000 events=2
+TOTAL 13: PASS 13 FAIL 0

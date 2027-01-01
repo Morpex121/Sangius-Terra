@@ -1,0 +1,10 @@
+[PASS] R01 cube -> two halves: analytic inertia matches (I1+I2+J = I), Strict split ok — code=ok channel=0 raw_defect=0 Izz=5.333333333333333 expect=5.333333333333333
+[PASS] R02 inertia change: L kept, KE = L^2/(2A) != KE_parent, defect booked to U — L=10.666666666666666 KE=106.66666666666666 oracle=106.66666666666666 KE_parent=10.666666666666666 channel=95.999999999999986 code=ok
+[PASS] R03 defect larger than internal energy -> insufficient_internal_energy (Strict -> incompatible) — channel_policy=insufficient_internal_energy strict=angular_momentum_incompatible
+[PASS] R04 singular spin inertia refused; negative / triangle-violating inertia rejected by validate — split=inertia_singular neg=inertia_not_psd tri=inertia_triangle_violated
+[PASS] R05 1000 split/merge cycles (inertia changed each cycle): mass, P, L, charge, E conserved — bad=0 worst_mass=0 worst_L=0 worst_E=1.1368683772161603e-13 channel_total=19.809523809523817
+[PASS] R06 sidecar persistence: exact round trip, validate() accepts restored state — magic=uct-state-v1 validate=ok
+[PASS] R07 ownership transfer: single owner, emptied source, occupied target refused — t1=1 t2=source_empty t4=target_occupied
+[PASS] R08 AM<->SPH<->SMS adapters: API absent in mirror (NOT_AVAILABLE, no fake adapter) — status=NOT_AVAILABLE; uct.hpp exposes only State/split/merge/Exchange; no SPH/SMS entry point found
+
+TOTAL 8: PASS 8 FAIL 0

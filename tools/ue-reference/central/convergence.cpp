@@ -5,7 +5,7 @@
 #include <cassert>
 #include <cstdio>
 struct Chamber {
-    double X=.01, Vapor=0, Speed=0, Kelvin=293.15, Energy=0, Heat=0, Work=0, Stop=0, Elapsed=0;
+    double X=.01, Vapor=0, Speed=0, Kelvin=293.15, Energy=0, Heat=0, Work=0, Stop=0, Elapsed=0, RadiatedJ=0;
 };
 int main(){
     uct::State s; s.mass_kg=1.e-9;

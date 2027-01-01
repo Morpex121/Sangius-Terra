@@ -1,0 +1,17 @@
+{
+ "suite": "GRAND-CONVERGENCE-HAIKU-1/systems_tests",
+ "pass": 10,
+ "fail": 0,
+ "tests": [
+  {"id": "T01", "name": "stoichiometry: element, charge, mass balance validated (bad stoichiometry refused)", "verdict": "PASS", "detail": "ok=ok bad=element_balance badcharge=element_balance ion=ok"},
+  {"id": "T02", "name": "oxygen-limited extent: 2 A + 0.4 O2 -> 0.4 AO2, mass conserved, energy to channels", "verdict": "PASS", "detail": "xmax=0.40000000000000002 extent=0.40000000000000002 energy=200000 mass 0.092800000000000007 -> 0.092799999999999994"},
+  {"id": "T03", "name": "stiff step: implicit Euler positive at k*dt=100, explicit goes negative", "verdict": "PASS", "detail": "implicit=9.7059014792764445e-07 explicit=-970299 analytic=5.1482002224120135e-131 (implicit is stable, not accurate at k*dt=100: 9.7059014792764445e-07)"},
+  {"id": "S01", "name": "harmonic oscillator (Verlet): convergence order ~2, bounded energy drift", "verdict": "PASS", "detail": "order>=2.003218740978181 err(dt=0.025)=0.0019033891161261418 drift=0.0012499874888260987"},
+  {"id": "S02", "name": "two owners, different steps, one horizon: both stay on the analytic trajectory", "verdict": "PASS", "detail": "max_err=0.00036293405287013414 dt1=0.01 dt2=0.014285714285714285"},
+  {"id": "S03", "name": "debt: physical time tracks the horizon; nothing written off without a step", "verdict": "PASS", "detail": "phys=99.990000000003022 wall=99.999999999998593 debt=0.010000000000009251 steps=3333"},
+  {"id": "S04", "name": "overload: debt beyond the limit is a refusal, never a silent physics slowdown", "verdict": "PASS", "detail": "saturated_debt=0 refusal_ticks=99"},
+  {"id": "P01", "name": "snapshot: atomic publish (tmp+rename), restore in a NEW process, revision barrier", "verdict": "PASS", "detail": "child1=RESTORE ok n=2 mass=15 u=1500 rev=42 epoch=9 child2=RESTORE ok n=3 mass=17 u=1700 rev=43 epoch=10"},
+  {"id": "P02", "name": "crash injection: partial tmp ignored, truncated/trailing snapshot refused", "verdict": "PASS", "detail": "ok=RESTORE ok n=1 mass= bad=RESTORE fail no_checks trail=RESTORE fail trailing_"},
+  {"id": "P03", "name": "malformed snapshots refused: NaN, count mismatch, non-positive mass", "verdict": "PASS", "detail": "nan=1 count=1 neg=1 err=nonpositive_mass"}
+ ]
+}

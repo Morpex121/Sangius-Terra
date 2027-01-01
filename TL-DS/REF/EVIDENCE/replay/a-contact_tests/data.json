@@ -1,0 +1,27 @@
+{
+ "suite": "GRAND-CONVERGENCE-HAIKU-1/contact_tests",
+ "pass": 20,
+ "fail": 0,
+ "tests": [
+  {"id": "C01", "name": "e=0, equal masses: v' = 0.5 both, j = 0.5, loss = 0.25 J (textbook oracle)", "verdict": "PASS", "detail": "vA'=0.5 vB'=0.5 j=0.5 loss=0.25"},
+  {"id": "C02", "name": "e=1, equal masses: velocities exchange, no heat, U unchanged", "verdict": "PASS", "detail": "vA'=0 vB'=1 loss=0"},
+  {"id": "C03", "name": "e=0.5, equal masses: v' = 0.25 / 0.75, loss = 0.1875 J", "verdict": "PASS", "detail": "vA'=0.25 vB'=0.75 loss=0.1875"},
+  {"id": "C04", "name": "m=2/3, v=4/-1, e=0.3: textbook 1-D oracle", "verdict": "PASS", "detail": "vA'=0.099999999999999645 vB'=1.6000000000000003 loss=13.65 oracle=13.650000000000002"},
+  {"id": "C05", "name": "drop on a 1e6 kg ground (h=2 m, e=0.5): rebound v = e v, h' = e^2 h = 0.5 m, loss = (1-e^2) mu v^2/2", "verdict": "PASS", "detail": "v=6.2631142413339385 vz'=3.131547726005004 h'=0.49999700000750058 e2h=0.5 loss=14.70996029003971"},
+  {"id": "C06", "name": "off-centre contact: closing_after = -e*closing_before; P, L, KE+U conserved; body gains spin", "verdict": "PASS", "detail": "c0=3 c1=-1.1999999999999988 ratio=-0.39999999999999963 dE=0 |L|=3.3599932800134389"},
+  {"id": "C07", "name": "separating bodies (closing <= 0): no impulse, states untouched, code = separating", "verdict": "PASS", "detail": "code=separating closing=-1 j=0"},
+  {"id": "C08", "name": "restitution outside [0,1] or NaN refused, states untouched", "verdict": "PASS", "detail": "e=-0.1: bad_restitution; e=1.1: bad_restitution; e=NaN: nonfinite"},
+  {"id": "C09", "name": "non-unit / zero normal refused (|n| = 0, 2, sqrt(2))", "verdict": "PASS", "detail": "zero=bad_normal |n|=2=bad_normal |n|=sqrt2=bad_normal"},
+  {"id": "C10", "name": "NaN point / Inf normal / Inf restitution refused as nonfinite", "verdict": "PASS", "detail": "NaN point=nonfinite Inf normal=nonfinite Inf e=nonfinite"},
+  {"id": "C11", "name": "invalid holder state (mass 0, U < 0) refused; valid partner untouched", "verdict": "PASS", "detail": "mass0=invalid_state U<0=invalid_state"},
+  {"id": "C12", "name": "lever arm x normal along a zero-inertia axis -> singular_inertia, state untouched", "verdict": "PASS", "detail": "code=singular_inertia closing=1"},
+  {"id": "C13", "name": "heat ledger: dU = -dKE = energy_loss_J, heat_A + heat_B = loss, both > 0, KE+U unchanged", "verdict": "PASS", "detail": "dU=1.5360000000000014 -dKE=1.5359999999999987 loss=1.5360000000000003 heatA=0.92160000000000031 heatB=0.61440000000000017"},
+  {"id": "C14", "name": "off-centre oblique contact: P, L about the origin and KE+U conserved to round-off", "verdict": "PASS", "detail": "dP=0 dL=0 dE=0 residual_E=0"},
+  {"id": "C15", "name": "contact moves only momentum, angular momentum and U: mass, charge, com, inertia unchanged", "verdict": "PASS", "detail": "mass 2/5 charge -0.25/0.75 dcom=0"},
+  {"id": "C16", "name": "after a sticking contact the same contact is separating: no second impulse, no double heat", "verdict": "PASS", "detail": "first=ok second=separating j2=0"},
+  {"id": "C17", "name": "determinism: same inputs -> bit-identical states (hash_state) and identical j / loss", "verdict": "PASS", "detail": "j1=3.1698113207547167 j2=3.1698113207547167 hashA=9519007688708122271 hashA2=9519007688708122271"},
+  {"id": "C18", "name": "2000 random 1-D contacts vs long-double textbook oracle: v1', v2', loss, residual", "verdict": "PASS", "detail": "n=2000 bad=0 max_rel_v=1.8596235662471372e-15 max_rel_loss=1.4689781874535783e-15 max_rel_E=9.1623894578175333e-16"},
+  {"id": "C19", "name": "random 3-D contacts (n>=900): P, L, KE+U conserved and closing_after = -e*closing_before", "verdict": "PASS", "detail": "n=2970 bad=0 refused=0 max_dp=7.3250500056946464e-16 max_dl=4.1049516135911213e-16 max_de=6.0871961756741953e-16 max_restit=1.2129186544029835e-14"},
+  {"id": "C20", "name": "Newton restitution law holds for e = 0, 0.25, 0.5, 0.75, 1 on the same oblique geometry", "verdict": "PASS", "detail": "e=0 c1/c0=-1.1102230246251565e-16 e=0.25 c1/c0=-0.25000000000000033 e=0.5 c1/c0=-0.50000000000000033 e=0.75 c1/c0=-0.75000000000000011 e=1 c1/c0=-1 "}
+ ]
+}

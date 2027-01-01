@@ -1,0 +1,51 @@
+--- a/project/Source/Game/AM/Convergence/uct.hpp
++++ b/project/Source/Game/AM/Convergence/uct.hpp
+@@ -1017,10 +1017,19 @@
+ struct Ledger {
+     double mass_in_kg = 0.0, mass_out_kg = 0.0;
+     double charge_in_C = 0.0, charge_out_C = 0.0;
+-    double energy_in_J = 0.0, energy_out_J = 0.0;
++    double energy_in_J = 0.0, energy_out_J = 0.0;   // explicit internal-energy (heat) flow only
+     Vec3 momentum_in, momentum_out;
+     Vec3 angular_in, angular_out;
+     int events = 0;
++    // R04 candidate A: mechanical (kinetic) channels, kept SEPARATE from heat / internal energy.
++    // Booked from dKE = KE(after) - KE(before) of the holder, where KE is derived from
++    // (P, L, I, m).  No State field is added, no digest changes, and the change is never
++    // converted into U/temperature automatically (no hidden source of work or dissipation).
++    // Balance identity: (U + KE)_after - (U + KE)_before == (energy_in - energy_out)
++    //                                                       + (kinetic_in - kinetic_out).
++    double kinetic_in_J = 0.0;
++    double kinetic_out_J = 0.0;
++    double kinetic_net_in_J() const { return kinetic_in_J - kinetic_out_J; }
+ };
+ 
+ // Apply an explicit exchange to a holder.  Atomic: the state is modified only if the result
+@@ -1054,7 +1063,17 @@
+     }
+     const std::string e = validate(t, tol);
+     if (!e.empty()) { code = "exchange_rejected:" + e; return false; }
++    // R04 candidate A: kinetic-energy change of the holder implied by this exchange.
++    // KE is derived from (P, L, I, m); dKE is booked to named mechanical channels only.
++    Derived d_before, d_after;
++    std::string derr;
++    if (!derive(s, d_before, derr, tol) || !derive(t, d_after, derr, tol)) {
++        code = "exchange_derive_failed:" + derr; return false;
++    }
++    const double dKE = d_after.kinetic_J - d_before.kinetic_J;
++    if (!std::isfinite(dKE)) { code = "exchange_nonfinite_kinetic_change"; return false; }
+     Ledger candidate = ledger;
++    if (dKE >= 0.0) candidate.kinetic_in_J += dKE; else candidate.kinetic_out_J += -dKE;
+     if (ex.mass_kg >= 0.0) candidate.mass_in_kg += ex.mass_kg; else candidate.mass_out_kg += -ex.mass_kg;
+     if (ex.charge_C >= 0.0) candidate.charge_in_C += ex.charge_C; else candidate.charge_out_C += -ex.charge_C;
+     if (ex.internal_energy_J >= 0.0) candidate.energy_in_J += ex.internal_energy_J;
+@@ -1072,7 +1091,8 @@
+         !candidate.momentum_in.finite() || !candidate.momentum_out.finite() ||
+         !std::isfinite(candidate.charge_in_C) || !std::isfinite(candidate.charge_out_C) ||
+         !std::isfinite(candidate.energy_in_J) || !std::isfinite(candidate.energy_out_J) ||
+-        !std::isfinite(candidate.mass_in_kg) || !std::isfinite(candidate.mass_out_kg)) {
++        !std::isfinite(candidate.mass_in_kg) || !std::isfinite(candidate.mass_out_kg) ||
++        !std::isfinite(candidate.kinetic_in_J) || !std::isfinite(candidate.kinetic_out_J)) {
+         code = "ledger_overflow"; return false;
+     }
+     s = std::move(t);

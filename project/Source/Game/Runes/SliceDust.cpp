@@ -41,8 +41,12 @@ void SliceDust::Burst(UWorld* World, FVector Position, FVector Normal, double Du
         auto* Asset = Cast<UNiagaraSystem>(Fx.ResolveObject());
         if (!Asset) return;
         const double Scale = FMath::Clamp(.32 * FMath::Pow(DustKg, 1./3.), .12, .85);
-        UNiagaraFunctionLibrary::SpawnSystemAtLocation(W, Asset, Position, Normal.Rotation(),
-            FVector(Scale), true, true, ENCPoolMethod::AutoRelease, true);
+        const auto Links=CurrentFrame?CurrentFrame->Links:TSharedPtr<FTerraSystemLinks>();
+        constexpr auto Kind=FTerraSystemLinks::EFxKind::Dust;
+        if(Links && !Links->AdmitNiagara(W,Kind)) return;
+        if(UNiagaraFunctionLibrary::SpawnSystemAtLocation(W, Asset, Position, Normal.Rotation(),
+            FVector(Scale), true, true, ENCPoolMethod::AutoRelease, true) && Links)
+            Links->RecordNiagaraStart(Kind);
     };
     if (Fx.ResolveObject()) Emit();
     else UAssetManager::GetStreamableManager().RequestAsyncLoad(Fx, FStreamableDelegate::CreateLambda(Emit));

@@ -1,7 +1,5 @@
 # SANGIUS TERRA — КАНОН
 
-> Редакционная пометка cloud-lab. Состояние исполнения и открытые ограничения приведены в [STATUS.md](STATUS.md). Канон определяет замысел. Сценарии CPU служат проверяемыми гипотезами.
-
 **Это единственный авторитетный документ.** Если что-то противоречит ему — прав он.
 Остальные документы в `docs/` — приложения с деталями. Их можно читать, но не
 цитировать против этого файла.
@@ -33,7 +31,7 @@ Unreal Engine 5.8, C++ first, Blueprints для UI и прототипов.
 | Параметр | Значение |
 |---|---|
 | Движок | `C:/Program Files/Epic Games/UE_5.8` |
-| Проект | `<USER_HOME>/Desktop/projekt/Game/Game/Game.uproject` |
+| Проект | `C:/Users/Hasee/Desktop/projekt/Game/Game/Game.uproject` |
 | Целевая сборка для тестов | `GameEditor` (не `Game`) |
 | Целевое железо | RTX 3060 (Laptop 6 ГБ факт), 32 ГБ ОЗУ, 30 FPS (LOG-47) |
 | Модули C++ | 14: Runes, Casting, Materials, Magic, Physics, Data, Levels, Combat, Characters, Narrative, Creature, NPC, UI, корень |

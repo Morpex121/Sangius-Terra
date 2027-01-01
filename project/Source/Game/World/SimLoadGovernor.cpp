@@ -1,6 +1,7 @@
 // SIM-LOAD-C (C2): budget governor implementation. See SimLoadGovernor.h for the
 // rules. Only public APIs of the water facade are used; Runes/* is not edited.
 #include "World/SimLoadGovernor.h"
+#include "World/TerraExactWindow.h"
 
 #include "Runes/RuneShallowWaterSubsystem.h"
 #include "Runes/RuneActiveBodyBudget.h"
@@ -63,7 +64,7 @@ void USimLoadGovernorSubsystem::PushSample(float FrameMs)
 
 void USimLoadGovernorSubsystem::FeedFrameMs(float FrameMs)
 {
-	if (!(FrameMs >= 0.f)) { return; }
+	if (!(FrameMs >= 0.f) || !FMath::IsFinite(FrameMs) || !FMath::IsFinite(ElapsedSec+FrameMs*.001f)) { return; }
 	ElapsedSec += FrameMs * 0.001f;
 	PushSample(FrameMs);
 
@@ -94,8 +95,11 @@ float USimLoadGovernorSubsystem::ComputeWindowP95Ms(int32& OutSampleCount, float
 	// than MinWindowFrames frames (e.g. 3 fps), the newest MinWindowFrames samples
 	// are used regardless of age - a 2 s window cannot hold 8 frames at 3 fps.
 	const float MinTimeSec = ElapsedSec - WindowSeconds;
-	TArray<float> Values;
-	Values.Reserve(N);
+    static const bool UseBins=FParse::Param(FCommandLine::Get(),TEXT("TerraExactP95"));
+    TOptional<TerraActivity::FWindow<MaxWindowSamples>> Binned;
+    TArray<float> Values;
+    if(UseBins) Binned.Emplace();
+    else Values.Reserve(N);
 	float OldestSec = 0.f;
 	float NewestSec = 0.f;
 	bool bFirst = true;
@@ -106,7 +110,8 @@ float USimLoadGovernorSubsystem::ComputeWindowP95Ms(int32& OutSampleCount, float
 		const bool bInsideWindow = StampSec >= MinTimeSec;
 		const bool bAmongNewest = (N - i) <= MinWindowFrames;
 		if (!bInsideWindow && !bAmongNewest) { continue; }
-		Values.Add(SampleMs[Index]);
+        if(UseBins) Binned->Add(SampleMs[Index]);
+        else Values.Add(SampleMs[Index]);
 		if (bFirst) { OldestSec = StampSec; NewestSec = StampSec; bFirst = false; }
 		else
 		{
@@ -114,12 +119,25 @@ float USimLoadGovernorSubsystem::ComputeWindowP95Ms(int32& OutSampleCount, float
 			NewestSec = FMath::Max(NewestSec, StampSec);
 		}
 	}
-	OutSampleCount = Values.Num();
+	OutSampleCount = UseBins ? Binned->Count : Values.Num();
 	if (OutSampleCount <= 0) { return 0.f; }
 	OutWindowMs = (NewestSec - OldestSec) * 1000.f;
-	Values.Sort();
 	const int32 Idx = FMath::Clamp(FMath::CeilToInt(0.95f * static_cast<float>(OutSampleCount)) - 1, 0, OutSampleCount - 1);
-	return Values[Idx];
+    if(UseBins) return Binned->Select(Idx);
+    Values.Sort();
+    return Values[Idx];
+}
+
+int32 USimLoadGovernorSubsystem::LiquidStepBudget(int32 Load,double DebtS,double FrameS,bool AgeDebt)
+{
+    if(!(DebtS>=0. && FrameS>0.) || !FMath::IsFinite(DebtS+FrameS) || Load<0 || Load>MaxLevel) return 0;
+    // The existing FIFO owns debt in seconds and persists source epochs.
+    // Promote the entire density/force/resolve group, never one kernel.
+    // No conversion of arbitrary durations to integers or CFL override.
+    int32 Tier=FMath::Min(Load,2);
+    if(AgeDebt && DebtS>=2.*FrameS) Tier=FMath::Max(0,Tier-1);
+    if(AgeDebt && DebtS>=8.*FrameS) Tier=0;
+    return Tier==0?12:Tier==1?6:3;
 }
 
 int32 USimLoadGovernorSubsystem::AvailableCutChips() const

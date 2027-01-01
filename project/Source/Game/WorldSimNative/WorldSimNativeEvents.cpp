@@ -3,6 +3,8 @@
 #include "WorldSimNative/WorldSimNativeCrypto.h"
 #include "WorldSimNative/WorldSimNativeFaults.h"
 
+#include <cmath>
+#include <limits>
 #include <set>
 
 namespace WorldSimNative
@@ -102,9 +104,18 @@ namespace WorldSimNative
         return Ev;
     }
 
-    FWsEventLog::FWsEventLog(const std::string& InStream)
-        : Stream(InStream), HeadHash(WsEventDetail::GWsGenesisHash)
+    FWsEventLog::FWsEventLog(const std::string& InStream, int64_t InFirstSeq)
+        : Stream(InStream), HeadHash(WsEventDetail::GWsGenesisHash),
+          FirstSeq(InFirstSeq > 0 ? InFirstSeq : 1)
     {
+    }
+
+    int64_t FWsEventLog::NextSeq() const
+    {
+        if (FirstSeq <= 0 || FirstSeq == std::numeric_limits<int64_t>::max()) return 0;
+        if (Events.size() > static_cast<size_t>(std::numeric_limits<int64_t>::max() - FirstSeq))
+            return 0;
+        return FirstSeq + static_cast<int64_t>(Events.size());
     }
 
     bool FWsEventLog::Append(const FWsJson& Event, FWsAppendResult& Out, bool bHasExpectedSeq, int64_t ExpectedSeq)
@@ -128,10 +139,12 @@ namespace WorldSimNative
         const FWsJson* TypeField = Event.Find("type");
         const FWsJson* PayloadField = Event.Find("payload");
         if (!TypeField || !TypeField->IsString() || !PayloadField || !PayloadField->IsObject()
-            || !Event.Find("time_s") || !Event.Find("time_s")->IsNumber())
+            || !Event.Find("time_s") || !Event.Find("time_s")->IsNumber()
+            || !std::isfinite(Event.Find("time_s")->AsDouble()))
         {
-            Out.Error = EWsEventError::EventError; Out.Message = "event fields missing"; return false;
+            Out.Error = EWsEventError::EventError; Out.Message = "event fields missing or non-finite"; return false;
         }
+        const int64_t NextSequence = NextSeq();
         const std::string Type = TypeField->StringValue;
         const std::string Key = PayloadKeyStringOrEmpty(Event).empty()
             ? ("body:" + WsEventDigest(Type, *PayloadField)) : PayloadKeyStringOrEmpty(Event);
@@ -177,14 +190,14 @@ namespace WorldSimNative
                 Out.EventId = OldEid;
                 return true;
             }
-            if (bHasExpectedSeq && ExpectedSeq != NextSeq())
+            if (bHasExpectedSeq && ExpectedSeq != NextSequence)
             {
                 Out.Error = EWsEventError::OutOfOrder;
                 Out.Message = "expected seq mismatch";
                 return false;
             }
             const FWsJson* SeqField = Event.Find("seq");
-            if (SeqField && !SeqField->IsNull() && (!SeqField->IsInt() || SeqField->IntValue != NextSeq()))
+            if (SeqField && !SeqField->IsNull() && (!SeqField->IsInt() || SeqField->IntValue != NextSequence))
             {
                 Out.Error = EWsEventError::OutOfOrder;
                 Out.Message = "event seq mismatch";
@@ -192,7 +205,13 @@ namespace WorldSimNative
             }
         }
 
-        const int64_t Seq = NextSeq();
+        if (NextSequence < FirstSeq || NextSequence >= std::numeric_limits<int64_t>::max())
+        {
+            Out.Error = EWsEventError::OutOfOrder;
+            Out.Message = "event sequence exhausted";
+            return false;
+        }
+        const int64_t Seq = NextSequence;
         FWsJson Stored = FWsJson::MakeObject();
         Stored.Set("schema", FWsJson::MakeInt(1));
         Stored.Set("stream", FWsJson::MakeString(Stream));
@@ -358,7 +377,8 @@ namespace WorldSimNative
             const FWsJson* Id = Payload->Find("id");
             const FWsJson* X = Payload->Find("x_m");
             const FWsJson* Region = Payload->Find("region");
-            if (!Id || !Id->IsString() || !X || !X->IsNumber() || !Region || !Region->IsString())
+            if (!Id || !Id->IsString() || !X || !X->IsNumber() || !std::isfinite(X->AsDouble())
+                || !Region || !Region->IsString())
             {
                 OutError = EWsEventError::EventError; OutMessage = "entity.created payload invalid"; return false;
             }
@@ -372,7 +392,8 @@ namespace WorldSimNative
             const FWsJson* Id = Payload->Find("id");
             const FWsJson* X = Payload->Find("x_m");
             const FWsJson* Region = Payload->Find("region");
-            if (!Id || !Id->IsString() || !X || !X->IsNumber() || !Region || !Region->IsString())
+            if (!Id || !Id->IsString() || !X || !X->IsNumber() || !std::isfinite(X->AsDouble())
+                || !Region || !Region->IsString())
             {
                 OutError = EWsEventError::EventError; OutMessage = "entity.moved payload invalid"; return false;
             }
@@ -393,23 +414,34 @@ namespace WorldSimNative
                 OutError = EWsEventError::EventError; OutMessage = "stock.transferred payload invalid"; return false;
             }
             const double Amount = Amt->AsDouble();
-            if (Amount < 0.0)
+            if (!std::isfinite(Amount) || Amount < 0.0)
             {
-                OutError = EWsEventError::EventError; OutMessage = "negative transfer"; return false;
+                OutError = EWsEventError::EventError; OutMessage = "invalid transfer amount"; return false;
             }
             const FWsJson* Old = Stocks.Find(Mat->StringValue);
             const double Base = Old ? Old->AsDouble() : 0.0;
-            Stocks.Set(Mat->StringValue, FWsJson::MakeDouble(Base + Amount));
+            const double NewAmount = Base + Amount;
+            if (!std::isfinite(Base) || !std::isfinite(NewAmount))
+            {
+                OutError = EWsEventError::EventError; OutMessage = "transfer overflow"; return false;
+            }
+            Stocks.Set(Mat->StringValue, FWsJson::MakeDouble(NewAmount));
         }
         else if (Type == "clock.advanced")
         {
             const FWsJson* Sec = Payload->Find("seconds");
-            if (!Sec || !Sec->IsNumber())
+            if (!Sec || !Sec->IsNumber() || !std::isfinite(Sec->AsDouble()))
             {
                 OutError = EWsEventError::EventError; OutMessage = "clock.advanced payload invalid"; return false;
             }
             const FWsJson* Time = State.Find("time_s");
-            State.Set("time_s", FWsJson::MakeDouble((Time ? Time->AsDouble() : 0.0) + Sec->AsDouble()));
+            const double BaseTime = Time ? Time->AsDouble() : 0.0;
+            const double NewTime = BaseTime + Sec->AsDouble();
+            if (!std::isfinite(BaseTime) || !std::isfinite(NewTime))
+            {
+                OutError = EWsEventError::EventError; OutMessage = "clock overflow"; return false;
+            }
+            State.Set("time_s", FWsJson::MakeDouble(NewTime));
         }
         else
         {

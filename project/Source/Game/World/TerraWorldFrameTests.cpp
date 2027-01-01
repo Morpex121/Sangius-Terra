@@ -1,4 +1,5 @@
 #include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "World/ZoneStateSubsystem.h"
 #include "World/TerraSystemLinks.h"
@@ -23,6 +24,16 @@
 #include "Playable/PlayableYardSave.h"
 #include "Terrain/StTerrainForestSave.h"
 #include "Terrain/StTerrainWorld.h"
+#include "Terrain/StTerrainLakeVolume.h"
+#include "Runes/RuneBuoyancyComponent.h"
+#include "Runes/RuneWaterSplashPresenter.h"
+#include "Runes/SliceDust.h"
+#include "World/SimLoadGovernor.h"
+#include "NiagaraSystem.h"
+#include "Components/BoxComponent.h"
+#include "PhysicsEngine/BodyInstance.h"
+#include "PhysicsProxy/SingleParticlePhysicsProxy.h"
+#include "Misc/ScopeExit.h"
 #include "Kismet/GameplayStatics.h"
 #include "Levels/ZoneBodyPersistence.h"
 #include "Levels/MaterialLabSliceBody.h"
@@ -37,6 +48,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Physics/EMNetworkSubsystem.h"
+#include "Physics/ChemTuning.h"
+#include "Materials/MaterialContactReactions.h"
+#include "Materials/ThermalPropagationSubsystem.h"
 #include "EngineUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -58,12 +72,58 @@ bool FTerraGripMaterialTest::RunTest(const FString&)
     return true;
 }
 
+#include "World/TerraWakeCascade.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraActivityTest,"Game.Central.ActivityContinuity",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraActivityTest::RunTest(const FString&)
+{
+    using FGovernor=USimLoadGovernorSubsystem;
+    if(!TestTrue(TEXT("aged work remains bounded, invalid debt refuses admission"),
+       FGovernor::LiquidStepBudget(3,.0,.01,true)==3 &&
+       FGovernor::LiquidStepBudget(3,.02,.01,true)==6 &&
+       FGovernor::LiquidStepBudget(3,.08,.01,true)==12 &&
+       FGovernor::LiquidStepBudget(3,.08,.01,false)==3 &&
+       !FGovernor::LiquidStepBudget(1,-1.,.01,true))) return false;
+    for(int32 Cap:{0,1,2,64})
+    {
+        TerraActivity::FCascade Graph(Cap,42);
+        Graph.Resize(5);
+        Graph.Connect(0,0); Graph.Connect(0,1); Graph.Connect(1,0); Graph.Connect(0,2);
+        Graph.Connect(1,3); Graph.Connect(2,3); Graph.Connect(3,3);
+        if(Graph.Request(0,1,41) || !Graph.Request(0,1,42)) return false;
+        Graph.Drain(1);
+        if(!Graph.Backlog() || !Graph.Request(0,64,42)) return false;
+        Graph.Drain(10);
+        if(!TestTrue(TEXT("cycle, self-edge and diamond with overflow"),!Graph.Backlog() &&
+            Graph.Mask(0)==65 && Graph.Mask(1)==65 && Graph.Mask(2)==65 && Graph.Mask(3)==65 && !Graph.Mask(4))) return false;
+    }
+    WaterSph::FCore Direct;
+    for(int32 I=0;I<128;++I)
+        if(!Direct.AddLatticeGrain(FVector(32.*(I-64),0.,0.),FVector(5.,0.,0.),2.f,WaterSph::ETier::LocalActive)) return false;
+    auto Indexed=Direct;
+    Indexed.ConfigureIndexedWake(true);
+    for(int32 I=0;I<64;++I)
+    {
+        const FVector P(32.*(I-32),0.,0.);
+        Direct.NotifyBoundaryChange(P);
+        Indexed.NotifyBoundaryChange(P);
+        if(!TestTrue(TEXT("indexed wake agrees with dense wake"),Direct.HashState()==Indexed.HashState() &&
+           Direct.Ledger().Last().Count==Indexed.Ledger().Last().Count)) return false;
+        if(I==16) { Direct.StepForces(.001f); Indexed.StepForces(.001f); }
+    }
+    AddInfo(FString::Printf(TEXT("INDEX_TEST direct=%lld candidates=%lld hits=%lld indexed=%lld"),
+        Direct.Work().Scanned,Indexed.Work().Scanned,Indexed.Work().Hits,Indexed.IndexedWakes()));
+    return TestTrue(TEXT("same material work with fewer distance checks"),
+        Indexed.IndexedWakes()==64 && Indexed.Work().Hits==Direct.Work().Hits &&
+        Indexed.Work().Hits>0 && Indexed.Work().Scanned<Direct.Work().Scanned);
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraWholeWorldTest,"Game.Central.WholeWorld",
     EAutomationTestFlags::ClientContext|EAutomationTestFlags::EngineFilter)
 bool FTerraWholeWorldTest::RunTest(const FString&)
 {
     int32 Stage=0;
-    if(!FParse::Value(FCommandLine::Get(),TEXT("TerraFrameProbe="),Stage) || Stage<1 || Stage>4 ||
+    if(!FParse::Value(FCommandLine::Get(),TEXT("TerraFrameProbe="),Stage) || Stage<0 || Stage>5 ||
        !FPaths::ProjectSavedDir().Contains(TEXT("WorldProbe-"))) return false;
     UWorld* W=nullptr;
     for(const auto& C:GEngine->GetWorldContexts())
@@ -74,7 +134,7 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
     const FName Id=Z->ResolveZoneId();
     TActorIterator<APlayableLabDirector> Director(W);
     if(!TestTrue(TEXT("zone ready"),Director && Z->HasStoneTargets(Id) && Z->IsSnapshotApplied(Id))) return false;
-    const int64 Expected=Stage==4 ? 1 : Stage-1;
+    const int64 Expected=Stage==0 ? 0 : Stage==5 ? 2 : Stage==4 ? 1 : Stage-1;
     if(!TestTrue(TEXT("one generation"),F->Valid() && F->Revision()==Expected)) return false;
     auto Find=[W](FName Key)->AActor*
     {
@@ -82,6 +142,7 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
             if(!It->IsHidden() && ZoneBodyPersistence::FindBodyId(*It)==Key) return *It;
         return nullptr;
     };
+#include "World/TerraProfile.inl"
     if(!F->Links || F->Links->Resources.Num()!=(FParse::Param(FCommandLine::Get(),TEXT("TerraMixedLab"))?6:5)) return false;
     for(const auto& Resource:F->Links->Resources)
     {
@@ -117,6 +178,133 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         TestEqual(TEXT("reservoir process rate restored"),LakeClock->GetStellarField().TimeRate,.5f);
         TestEqual(TEXT("reservoir actor rate restored independently"),LakeClock->GetOwner()->CustomTimeDilation,.75f);
     }
+    auto* BasinActor=Cast<AStTerrainLakeVolume>(LakeClock->GetOwner());
+    if(!TestNotNull(TEXT("thermal and mechanical lake have one owner"),BasinActor)) return false;
+    auto& Liquid=Fluid->SphCore();
+    auto LakeKg=[&]()
+    {
+        double Mass=Liquid.GetVolume().MassKg+BasinActor->GetLocalThermalMassKg();
+        for(const auto& P:Liquid.GetParticles()) Mass+=P.MassKg;
+        return Mass;
+    };
+    if(Stage==5)
+    {
+        const auto* Saved=Cast<UTerraSystemsSave>(F->Read(FTerraWorldFrame::Systems));
+        UMaterialStateComponent* Plate=nullptr;
+        for(TActorIterator<AActor> It(W);It;++It)
+            if(It->ActorHasTag(TEXT("TerraGroundElectrode"))) Plate=It->FindComponentByClass<UMaterialStateComponent>();
+        if(!TestTrue(TEXT("restored oxidized plate from repaired revision"),Saved && Plate &&
+            Saved->GroundPlate.OxidationLevel>0.f && Plate->Profile.OxidationLevel==Saved->GroundPlate.OxidationLevel &&
+            Plate->Profile.ElectricalConductivity==Saved->GroundPlate.ElectricalConductivity)) return false;
+        const double InitialMass=LakeKg();
+        const double Ice=BasinActor->GetLocalIceMassKg();
+        const auto Center=Liquid.GetVolume().Bounds.GetCenter();
+        const FVector Hit(Center.X,Center.Y,Liquid.GetVolume().SurfaceZCm);
+        if(!TestTrue(TEXT("ice belongs to repaired revision"),Ice>0. && Saved->Ice.Num()==1)) return false;
+        for(int32 I=0;I<8 && BasinActor->GetLocalIceMassKg()>0.;++I)
+            if(!BasinActor->ApplyLocalThermalRune(ERuneId::Fehu,Hit,FVector::DownVector,1.f)) return false;
+        if(!TestTrue(TEXT("thaw returns exactly one inventory"),BasinActor->GetLocalIceMassKg()==0. &&
+            FMath::Abs(LakeKg()-InitialMass)<1.e-6)) return false;
+        // Use the real thawed patch and the same FIFO that is saved by FrameLake.
+        if(Liquid.ParticleCount()==0) Fluid->WakeOnFieldDeposit(W,Hit,2.f*Liquid.Params.WakeFieldEnergyJ);
+        const double Step=Liquid.Params.FixedDtS;
+        const double Previous=Liquid.FieldWorkJ();
+        const int64 Substeps=Liquid.Work().Substeps;
+        TArray<WaterSph::FLiquidAttractor> Sources;
+        Sources.Add(WaterSph::FLiquidAttractor{Hit+FVector(300.,0.,0.),1500.,6.});
+        Liquid.ConfigureLiveRows(true);
+        Liquid.ConfigureVectorDistances(true);
+        Liquid.AdvanceLiquid(Step*2.,0,MakeArrayView(Sources));
+        const double HeldS=Liquid.LiquidBacklogS();
+        if(!TestTrue(TEXT("zero budget queues field without advancing particles"),HeldS>=Step*2. &&
+            Liquid.Work().Substeps==Substeps && Liquid.FieldWorkJ()==Previous)) return false;
+        const int32 Count=USimLoadGovernorSubsystem::LiquidStepBudget(3,HeldS,Step,true);
+        Liquid.AdvanceLiquid(0.,Count,{});
+        AddInfo(FString::Printf(TEXT("WORLD_TEST active count=%d debt=%.8g remaining=%.8g work=%.9g reuse=%lld vector=%lld checked=%d safe=%d"),
+            Liquid.ParticleCount(),HeldS,Liquid.LiquidBacklogS(),Liquid.FieldWorkJ()-Previous,
+            Liquid.RowReuseCount(),Liquid.VectorBatches(),int32(Liquid.CheckedLiveRows()),int32(Liquid.UsingSafeRows())));
+        if(!TestTrue(TEXT("thawed water consumes the queued source with matching scalar pressure"),
+           Count>=6 && Liquid.LiquidBacklogS()<HeldS && Liquid.FieldWorkJ()!=Previous &&
+           Liquid.RowReuseCount()>0 && Liquid.VectorBatches()>0 && Liquid.CheckedLiveRows() &&
+           !Liquid.UsingSafeRows() && FMath::Abs(LakeKg()-InitialMass)<1.e-6)) return false;
+        AddInfo(FString::Printf(TEXT("WORLD_TEST recovery oxidation=%.9g sigma=%.9g thawed=%.9g residual_kg=%.12g"),
+            Plate->Profile.OxidationLevel,Plate->Profile.GetEffectiveConductivity(),Ice,LakeKg()-InitialMass));
+        return true;
+    }
+    if(Stage==1)
+    {
+        const double InitialKg=LakeKg();
+        const double InitialHeat=BasinActor->GetLocalThermalEnergyJ();
+        const float ChargeBefore=LakeClock->GetStoredCharge();
+        const auto Point=Liquid.GetVolume().Bounds.GetCenter();
+        const FVector Hit(Point.X,Point.Y,Liquid.GetVolume().SurfaceZCm);
+        if(!TestTrue(TEXT("Fehu wakes a real liquid sample from REST"),Liquid.ParticleCount()==0 &&
+            BasinActor->ApplyLocalThermalRune(ERuneId::Fehu,Hit,FVector::DownVector,.2f) &&
+            Liquid.ParticleCount()>0 && Liquid.ParticleCount()<=Liquid.Params.ActiveCapLocal &&
+            BasinActor->GetLocalThermalEnergyJ()-InitialHeat>=Liquid.Params.WakeFieldEnergyJ)) return false;
+        const int32 Active=Liquid.ParticleCount();
+        const double Heat=BasinActor->GetLocalThermalEnergyJ();
+        Fluid->WakeOnFieldDeposit(W,Hit,2.f*Liquid.Params.WakeFieldEnergyJ);
+        if(!TestTrue(TEXT("repeated wake cannot create mass, charge or heat"),
+            Liquid.ParticleCount()==Active && LakeClock->GetStoredCharge()==ChargeBefore &&
+            FMath::Abs(LakeKg()-InitialKg)<1.e-6 && BasinActor->GetLocalThermalEnergyJ()==Heat)) return false;
+        // An explicit component owns drag instead of the catalogue overlap path.
+        // Place a moving probe in this same patch before committing revision 1.
+        auto* Probe=W->SpawnActor<AActor>();
+        if(!Probe) return false;
+        ON_SCOPE_EXIT { Probe->Destroy(); };
+        auto* Box=NewObject<UBoxComponent>(Probe);
+        Probe->SetRootComponent(Box);
+        Box->InitBoxExtent(FVector(10.));
+        Box->SetMobility(EComponentMobility::Movable);
+        Box->SetCollisionProfileName(TEXT("PhysicsActor"));
+        Box->SetCollisionResponseToAllChannels(ECR_Ignore);
+        Box->RegisterComponent();
+        // Ford mode snaps the thermal tile to a hexagon. The original cast
+        // point may be wet but outside the footprint of its active grains.
+        FVector PatchMean=FVector::ZeroVector;
+        for(const auto& Grain:Liquid.GetParticles()) PatchMean+=Grain.Pos;
+        PatchMean/=double(Active);
+        Box->SetWorldLocation(PatchMean-FVector(0,0,1));
+        Box->SetSimulatePhysics(true);
+        Box->SetPhysicsLinearVelocity(FVector(18.,0.,0.));
+        auto* Float=URuneBuoyancyComponent::AddToActor(Probe);
+        if(!TestTrue(TEXT("movable lake probe"),Float && Box->IsSimulatingPhysics())) return false;
+        const double Lost0=Liquid.EntryDissipationJ(),Credit0=BasinActor->GetContactHeatCreditJ();
+        const FVector P0=Liquid.EntryMomentumKgMS();
+        const FVector V0=Box->GetPhysicsLinearVelocity();
+        const double BodyKg=Box->GetMass();
+        // Chaos queues AddImpulse until the next solve. Read that actual
+        // game-thread accumulator, not only the pre-solve body velocity.
+        const auto Handle=Box->GetBodyInstance()->GetPhysicsActorHandle();
+        if(!Handle) return false;
+        const FVector Pending0=Handle->GetGameThreadAPI().LinearImpulse();
+        AddInfo(FString::Printf(TEXT("WORLD_TEST probe active=%d tile_delta_cm=%.4f vx=%.6f body_kg=%.6f"),
+            int32(Fluid->IsWorldSimulationActive()),FVector::Dist2D(PatchMean,Hit),V0.X,BodyKg));
+        Float->StepBuoyancy(1.f/60.f);
+        const double Lost=Liquid.EntryDissipationJ()-Lost0;
+        const FVector Received=Liquid.EntryMomentumKgMS()-P0;
+        const FVector BodyDelta=((Box->GetPhysicsLinearVelocity()-V0)*BodyKg+
+            Handle->GetGameThreadAPI().LinearImpulse()-Pending0)*.01;
+        AddInfo(FString::Printf(TEXT("WORLD_TEST float wet=%.6f lift=%.6f impulse=%.9g lost_J=%.9g residual=%.9g"),
+            Float->GetLastSubmergedFraction(),Float->GetLastBuoyancyAccelZ(),Received.X,Lost,(BodyDelta+Received).Size()));
+        if(!TestTrue(TEXT("wet body and patch exchange momentum and book loss once"),
+            Float->IsInWater() && Float->GetLastBuoyancyAccelZ()>0.f && Received.X>0. && Lost>0. &&
+            (BodyDelta+Received).Size()<1.e-6 && FMath::Abs(LakeKg()-InitialKg)<1.e-6 &&
+            FMath::Abs(BasinActor->GetContactHeatCreditJ()-Credit0-Lost)<1.e-10)) return false;
+    }
+    else
+    {
+        const auto* PriorLake=Cast<UTerraSystemsSave>(F->Read(FTerraWorldFrame::Systems));
+        if(!TestTrue(TEXT("hot lake resumes in the shared revision"),PriorLake &&
+            !PriorLake->LiquidPatch.IsEmpty() && PriorLake->InjectedJ>=Liquid.Params.WakeFieldEnergyJ &&
+            PriorLake->LakeContactHeatJ>0. && BasinActor->GetContactHeatCreditJ()>=PriorLake->LakeContactHeatJ &&
+            BasinActor->GetLocalThermalEnergyJ()==PriorLake->InjectedJ &&
+            Liquid.ParticleCount()+Liquid.SleepReceiptCount()>0)) return false;
+    }
+    AddInfo(FString::Printf(TEXT("WORLD_TEST lake stage=%d live=%d rested=%d kg=%.9f field_J=%.9f bed_J=%.9f"),
+        Stage,Liquid.ParticleCount(),Liquid.SleepReceiptCount(),LakeKg(),
+        BasinActor->GetLocalThermalEnergyJ(),Liquid.BedDissipationJ()));
     AActor* Rock=Find(TEXT("TT3_Granite"));
     auto* Basalt=Find(TEXT("TT4_Basalt"));
     if(!TestTrue(TEXT("all source identities"),Basalt && Find(TEXT("TT5_Copper")) && (!!Rock==(Expected<2)))) return false;
@@ -146,6 +334,13 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         if(!TestTrue(TEXT("basalt mass and heat restored"),Seen)) return false;
     }
     const double ProbeStart=FPlatformTime::Seconds();
+    auto* Climate=W->GetSubsystem<UEMNetworkSubsystem>();
+    if(!Climate) return false;
+    if(Stage==1) Climate->SetAmbientHumidity(.25f);
+    if(!TestEqual(TEXT("background humidity follows the selected revision"),
+        Climate->GetAmbientHumidity(),Stage==3?.625f:.25f)) return false;
+    if(Stage==2) Climate->SetAmbientHumidity(.625f);
+    AddInfo(FString::Printf(TEXT("WORLD_TEST climate stage=%d RH=%.3f"),Stage,Climate->GetAmbientHumidity()));
     auto& Drive=F->Links->LabDrive;
     if(Stage==1)
     {
@@ -161,6 +356,37 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
         auto* Prior=Cast<UTerraSystemsSave>(F->Read(FTerraWorldFrame::Systems));
         if(!TestTrue(TEXT("E sealed load restored"),Prior && Prior->LabDrive.Enabled &&
             Prior->LabDrive.Heat==10000. && Drive.Enabled && !F->Links->bLabHeating)) return false;
+        if(!TestTrue(TEXT("breaker belongs to this revision"),
+            Prior->bDriveFault==(Stage==3) && F->Links->bDriveFault==Prior->bDriveFault)) return false;
+        if(Stage==3)
+        {
+            TActorIterator<AStTerrainWorld> StationTerrain(W);
+            const auto XY=F->Links->LabRoute.StationCm;
+            double GroundM=0.;
+            if(!StationTerrain || !StationTerrain->SampleRegionHeightM(XY.X*.01,XY.Y*.01,GroundM)) return false;
+            const FVector Switch(XY,GroundM*100.);
+            if(!TestTrue(TEXT("latched revision preserves heat exported before cutoff"),
+               Drive.RadiatedJ>0. && Drive.RadiatedJ==Prior->LabDrive.RadiatedJ)) return false;
+            AddInfo(FString::Printf(TEXT("WORLD_TEST restored radiator_J=%.9g"),Drive.RadiatedJ));
+            const double Held=Drive.Elapsed;
+            F->Links->AdvanceLabHeat(W,.02);
+            if(!TestTrue(TEXT("Fehu cannot reclose, remote Isa ignored, local Isa acknowledges with no power"),
+               Held==Prior->LabDrive.Elapsed && Drive.Elapsed==Held &&
+               !F->Links->SwitchLabHeat(Switch,true) &&
+               !F->Links->SwitchLabHeat(Switch+FVector(0,0,1.e6),false) && F->Links->bDriveFault &&
+               F->Links->SwitchLabHeat(Switch,false) && !F->Links->bDriveFault &&
+               !F->Links->bLabHeating && Drive.Heat==10000. && Drive.Elapsed==Held)) return false;
+            AddInfo(TEXT("WORLD_TEST breaker restored latched, local off acknowledged, no power replay"));
+        }
+        auto Reference=Drive;
+        if(!TerraDrive::Advance(Reference,.015,false) ||
+           !TerraDrive::Advance(Reference,.017-.015,false)) return false;
+        F->Links->AdvanceLabHeat(W,.017);
+        if(!TestTrue(TEXT("restored drive runs a real 15ms segment and 2ms tail"),
+           !F->Links->bDriveFault && Drive.Elapsed==Reference.Elapsed && Drive.Heat==Reference.Heat &&
+           Drive.X==Reference.X && Drive.Speed==Reference.Speed && Drive.Energy==Reference.Energy &&
+           Drive.Vapor==Reference.Vapor && Drive.Work==Reference.Work)) return false;
+        AddInfo(TEXT("WORLD_TEST adaptive drive 15ms + 2ms restored, unpowered"));
         const double BeforeS=Drive.Elapsed;
         F->Links->AdvanceLabHeat(W,.01);
         if(!TestTrue(TEXT("C/E power interruption and restart without replay"),
@@ -168,6 +394,72 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
     }
     AddInfo(FString::Printf(TEXT("DRIVE stage=%d cost_ms=%.4f heat=%.8g vapor=%.9g work=%.9g K=%.6f Pa=%.6f"),
         Stage,(FPlatformTime::Seconds()-ProbeStart)*1000.,Drive.Heat,Drive.Vapor,Drive.Work,Drive.Kelvin,TerraDrive::Pressure(Drive)));
+    if(Stage==2)
+    {
+        const auto PriorDrive=Drive;
+        const double Delivered=F->Links->LabHeatJ;
+        F->Links->bLabHeating=true;
+        F->Links->AdvanceLabHeat(W,.65);
+        if(!TestTrue(TEXT("overrun trips before either heater consumes the interval"),
+           F->Links->bDriveFault && !F->Links->bLabHeating &&
+           Drive.Elapsed==PriorDrive.Elapsed && Drive.Heat==PriorDrive.Heat &&
+           Drive.Work==PriorDrive.Work && Drive.Energy==PriorDrive.Energy &&
+           Drive.X==PriorDrive.X && F->Links->LabHeatJ==Delivered)) return false;
+        AddInfo(TEXT("WORLD_TEST breaker 650ms rejected atomically"));
+    }
+    if(Stage==3)
+    {
+        auto& Station=*F->Links;
+        TActorIterator<AStTerrainWorld> TerrainAtStation(W);
+        const auto XY=Station.LabRoute.StationCm;
+        double GroundM=0.;
+        if(!TerrainAtStation || !TerrainAtStation->SampleRegionHeightM(XY.X*.01,XY.Y*.01,GroundM)) return false;
+        const FVector Hit(XY,GroundM*100.);
+        if(!Station.SwitchLabHeat(Hit,true)) return false;
+        const thermo::Params Spec;
+        int32 Accepted=0;
+        for(;Accepted<500;++Accepted)
+        {
+            const auto Before=Drive;
+            const double OreJ=Station.LabHeatJ;
+            Station.AdvanceLabHeat(W,.1);
+            if(!Station.bDriveFault) continue;
+            if(!TestTrue(TEXT("thermal limit leaves both heaters and piston unchanged"),
+               !Station.bLabHeating && Drive.Elapsed==Before.Elapsed && Drive.Heat==Before.Heat &&
+               Drive.Work==Before.Work && Drive.Stop==Before.Stop && Drive.Speed==Before.Speed &&
+               Drive.Kelvin==Before.Kelvin && Drive.Energy==Before.Energy && Drive.X==Before.X &&
+               Drive.RadiatedJ==Before.RadiatedJ && Drive.Vapor==Before.Vapor && Station.LabHeatJ==OreJ)) return false;
+            break;
+        }
+        const auto Hot=Drive;
+        const double MarginJ=TerraDrive::MassKg*Spec.c_l*(Spec.T_max-Hot.Kelvin);
+        if(!TestTrue(TEXT("piston against atmosphere reaches its stop before thermal cutoff"),
+           Accepted>0 && Accepted<500 && Station.bDriveFault && Hot.X==Spec.x_max && Hot.Speed==0. &&
+           Hot.Stop>0. && FMath::Abs(Hot.Vapor-TerraDrive::MassKg)<1.e-12 &&
+           FMath::Abs(Hot.Work-Spec.p_ext*Spec.piston_area*(Spec.x_max-Spec.x_min))<1.e-5 &&
+           MarginJ>=0. && MarginJ<TerraDrive::PowerW*.1 && TerraDrive::Valid(Hot) &&
+           !Station.SwitchLabHeat(Hit,true) && Station.SwitchLabHeat(Hit,false))) return false;
+        for(int32 I=0;I<30;++I) Station.AdvanceLabHeat(W,.1);
+        const double OutJ=Drive.RadiatedJ-Hot.RadiatedJ;
+        const double ColdK=Drive.Kelvin;
+        const auto LimitJ=[&](double K)
+        {
+            return 3.*Spec.piston_area*PhysicalUnits::StefanBoltzmann*
+                (std::pow(K,4.)-std::pow(Spec.T0,4.));
+        };
+        if(!TestTrue(TEXT("cooling closes the reservoir balance and allows the same interval"),
+           !Station.bDriveFault && !Station.bLabHeating && Drive.Heat==Hot.Heat && ColdK<Hot.Kelvin &&
+           OutJ>=LimitJ(ColdK) && OutJ<=LimitJ(Hot.Kelvin) && OutJ>TerraDrive::PowerW*.1 &&
+           FMath::Abs(Hot.Energy-Drive.Energy-OutJ)<1.e-5 && TerraDrive::Valid(Drive) &&
+           Station.SwitchLabHeat(Hit,true))) return false;
+        Station.AdvanceLabHeat(W,.1);
+        if(!TestTrue(TEXT("restart does not replay rejected interval"),
+           !Station.bDriveFault && Station.bLabHeating && Drive.Heat==Hot.Heat+TerraDrive::PowerW*.1 &&
+           FMath::Abs(Drive.Elapsed-Hot.Elapsed-3.1)<1.e-8 && TerraDrive::Valid(Drive) &&
+           Station.SwitchLabHeat(Hit,false))) return false;
+        AddInfo(FString::Printf(TEXT("WORLD_TEST radiator high_K=%.8f low_K=%.8f out_J=%.8f stop_J=%.8f work_J=%.8f restart_J=%.8f"),
+            Hot.Kelvin,ColdK,OutJ,Hot.Stop,Hot.Work,Drive.Heat-Hot.Heat));
+    }
     const double MaterialStart=FPlatformTime::Seconds();
     auto* Copper=Find(TEXT("TT5_Copper"))->FindComponentByClass<UMaterialStateComponent>();
     if(!Copper) return false;
@@ -749,6 +1041,221 @@ bool FTerraWholeWorldTest::RunTest(const FString&)
     AddInfo(FString::Printf(TEXT("FRAME_SAMPLE stage=%d actors=%d GT=%.4f RT=%.4f GPU=%.4f MiB=%.2f"),
         Stage,LiveActors,FPlatformTime::ToMilliseconds(GGameThreadTime),FPlatformTime::ToMilliseconds(GRenderThreadTime),
         FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()),double(FPlatformMemory::GetStats().UsedPhysical)/1048576.));
+    if(Stage==1)
+    {
+        // Exercise the real world and Niagara components with a deterministic
+        // overload trace. Restore telemetry state after the presentation probe.
+        auto& Links=*F->Links;
+        using FWindow=FTerraSystemLinks::FFxWindow;
+        TGuardValue<FWindow> Window(Links.FxWindow,FWindow{});
+        TGuardValue<int32> Level(Links.VisualPressure,0),Slow(Links.SlowFrames,0);
+        TGuardValue<double> Last(Links.LastMetricS,-1.),Calm(Links.CalmSince,-1.),
+            Credit(Links.DustCredit,4.),At(Links.DustClockS,-1.);
+        const auto* Governor=W->GetSubsystem<USimLoadGovernorSubsystem>();
+        if(!Governor) return false;
+        const int32 PhysicalLevel=Governor->GetLevel();
+        auto* Spray=NewObject<URuneWaterSplashPresenter>(Fluid);
+        auto* DustSystem=LoadObject<UNiagaraSystem>(nullptr,
+            TEXT("/Niagara/DefaultAssets/Templates/Systems/DirectionalBurstLightweight.DirectionalBurstLightweight"));
+        if(!TestTrue(TEXT("real D3D12 dust and splash systems"),FApp::CanEverRender() &&
+           DustSystem && Spray && Spray->LoadSplashSystem())) return false;
+        ArsContracts::FArsSarShadowAdapter Fixture;
+        FString Why;
+        if(!Fixture.Initialize(ArsContracts::FSarCaps(),Links.Binding,Why)) return false;
+        ArsContracts::FSarSample Signal;
+        Signal.bGpuAvailable=Signal.bMemoryAvailable=Signal.bCpuAvailable=Signal.bValid=true;
+        Signal.GpuMs=45.; Signal.MemoryMb=1024.; Signal.CpuMs=3.; Signal.Epoch=Links.Binding;
+        for(int32 I=0;I<4;++I)
+        {
+            Signal.SampleId=FString::Printf(TEXT("vfx-%d"),I);
+            Signal.TimestampS=10.+.5*I;
+            const auto Result=Fixture.SubmitSample(Signal,Signal.TimestampS,Why);
+            Links.ObserveVisualLoad(Signal,Result==ArsContracts::ESarSampleResult::Accepted);
+        }
+        if(!TestTrue(TEXT("accepted SAR metrics throttle presentation only"),
+            Links.VisualPressure==2 && !Fixture.IsDefaultActivationEnabled())) return false;
+        FVector Eye;
+        FRotator Facing;
+        W->GetFirstPlayerController()->GetPlayerViewPoint(Eye,Facing);
+        const FVector Site=Eye+Facing.Vector()*350.;
+        const uint64 BeforeFx=Liquid.HashState();
+        const double Kg=LakeKg();
+        for(int32 I=0;I<7;++I)
+            Spray->SpawnSplash(W,Site+FVector(0,0,(I-3)*55.),4.f);
+        SliceDust::Burst(W,Site,-Facing.Vector(),.01);
+        const auto& WindowStats=Links.FxWindow;
+        AddInfo(FString::Printf(TEXT("WORLD_TEST Niagara injectedGPU_ms=45 pressure=%d spray=%lld dust=%lld rejected=%lld instances=%d"),
+            Links.VisualPressure,WindowStats.SplashStarts,WindowStats.DustStarts,
+            WindowStats.Rejected,Spray->GetPhysicalSpawnCount()));
+        if(!TestTrue(TEXT("five real splash starts, reserved cut and no simulation writes"),
+            WindowStats.SplashStarts==5 && WindowStats.DustStarts==1 && WindowStats.Rejected==2 &&
+            Spray->GetPhysicalSpawnCount()==5 && Kg==LakeKg() && BeforeFx==Liquid.HashState() &&
+            Governor->GetLevel()==PhysicalLevel)) return false;
+        Spray->AdvanceSplashes(.25f);
+        if(!TestEqual(TEXT("splash pool returned"),Spray->GetActiveEmitterCount(),0)) return false;
+        FWindow Bounds;
+        if(!Bounds.Admit(1.,2,true)) return false;
+        for(int32 I=0;I<5;++I) if(!Bounds.Admit(1.,2,false)) return false;
+        if(!TestTrue(TEXT("shared 125ms window expires, handles time reset and stale measurements"),
+           !Bounds.Admit(1.124,2,false) && Bounds.Admit(1.125,2,false) && Bounds.Admit(.1,2,true))) return false;
+        TGuardValue<double> TestClock(Links.Seconds,15.);
+        Links.ObserveVisualLoad(Signal,false);
+        if(!TestEqual(TEXT("stale telemetry cannot hold VFX down"),Links.VisualPressure,0)) return false;
+    }
+    if(Stage==4)
+    {
+        // The recovered revision is isolated. Wake the real sample and wait
+        // for its Chaos contact, rather than inventing a network edge.
+        AActor* Slab=nullptr;
+        AActor* Electrode=nullptr;
+        for(TActorIterator<AActor> It(W);It;++It)
+        {
+            if(It->ActorHasTag(TEXT("PlayableCopper"))) Slab=*It;
+            if(It->ActorHasTag(TEXT("TerraGroundElectrode"))) Electrode=*It;
+        }
+        auto* Root=Slab?Cast<UPrimitiveComponent>(Slab->GetRootComponent()):nullptr;
+        if(!TestTrue(TEXT("station conductors available"),Root && Electrode)) return false;
+        Root->WakeAllRigidBodies();
+        ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand(
+            [this,Cu=TWeakObjectPtr<AActor>(Slab),Fe=TWeakObjectPtr<AActor>(Electrode),
+             Until=FPlatformTime::Seconds()+5.]()
+        {
+            if(!Cu.IsValid() || !Fe.IsValid()) { AddError(TEXT("lost station contact")); return true; }
+            UWorld* Scene=Cu->GetWorld();
+            auto* Frame=FTerraWorldFrame::Get(Scene);
+            auto* Contacts=Scene->GetSubsystem<UThermalPropagationSubsystem>();
+            auto* Net=Scene->GetSubsystem<UEMNetworkSubsystem>();
+            auto* Top=Cu->FindComponentByClass<UMaterialStateComponent>();
+            auto* Pad=Fe->FindComponentByClass<UMaterialStateComponent>();
+            if(!Frame || !Frame->CanSimulate() || !Net || !Contacts || !Top || !Pad)
+            { AddError(TEXT("lost station owners")); return true; }
+            Contacts->RefreshElectricalContacts();
+            double Area=0.;
+            for(const auto& View:Contacts->GetContactEdges())
+                if((View.A==Top && View.B==Pad) || (View.B==Top && View.A==Pad)) Area=View.AreaM2;
+            if(!(Area>0.))
+            {
+                if(FPlatformTime::Seconds()<Until) return false;
+                AddError(FString::Printf(TEXT("station pair not registered: bodies=%d gap_cm=%.5f"),
+                    Contacts->GetRegisteredBodyCount(),FVector::Dist(Cu->GetActorLocation(),Fe->GetActorLocation())));
+                return true;
+            }
+            auto& L=*Frame->Links;
+            const FVector A=Cu->GetActorLocation(),B=Fe->GetActorLocation();
+            const FVector Point=(A+B)*.5+FVector(100,0,0);
+            const double Gap=FVector::Dist(A,B)*.01;
+            const double R=Gap*(1./Top->Profile.GetEffectiveConductivity()+
+                1./Pad->Profile.GetEffectiveConductivity())/(2.*Area);
+            const float RH=Net->GetAmbientHumidity();
+            const float SourceA=10.f;
+            const double DryOhm=R/(.1+.9*RH);
+            auto Pulse=[&](float Seconds)
+            {
+                if(!Net->RestoreInjection(Cu.Get(),SourceA,Seconds,0.f)) return false;
+                Net->StepNetwork(.1f);
+                return true;
+            };
+            const float Heat0=Net->GetBodyJouleEnergyJ(Cu.Get());
+            const float Sink0=Net->GetBodyJouleEnergyJ(Fe.Get());
+            if(!Pulse(.1f)) { AddError(TEXT("pulse rejected")); return true; }
+            const double DryV=Net->GetNodePotential(Cu.Get()),DryJ=Net->GetLastTickJouleEnergyJ();
+            const double ExpectedJ=DryOhm*SourceA*SourceA*.1;
+            const FVector Full=Net->SampleMagneticTesla(Point,nullptr);
+            const FVector ExpectedB=UEMNetworkSubsystem::SegmentTesla(A*.01,B*.01,Point*.01,SourceA,Area);
+            AddInfo(FString::Printf(TEXT("WORLD_TEST dry RH=%.6g area=%.9g R=%.9g V=%.9g J=%.9g predicted_J=%.9g B_T=%.9g"),
+                RH,Area,R,DryV,DryJ,ExpectedJ,Full.Size()));
+            if(!TestTrue(TEXT("two half resistances, heat to both bodies, no self-field"),
+                R>0. && FMath::IsFinite(R) && RH==.25f && DryJ>0. &&
+                FMath::Abs(DryV/(SourceA*DryOhm)-1.)<2.e-5 && FMath::Abs(DryJ/ExpectedJ-1.)<2.e-5 &&
+                FMath::Abs((Net->GetBodyJouleEnergyJ(Cu.Get())-Heat0)/ExpectedJ-.5)<2.e-5 &&
+                FMath::Abs((Net->GetBodyJouleEnergyJ(Fe.Get())-Sink0)/ExpectedJ-.5)<2.e-5 &&
+                Full.Size()>0. && (Full-ExpectedB).Size()<Full.Size()*2.e-5 &&
+                Net->SampleMagneticTesla(Point,Cu.Get()).IsZero())) return true;
+
+            // Add a controlled vapor distribution only within this measurement.
+            // There is no new water owner and no write to a live save slot.
+            const FName PlumeId(TEXT("ProbeStationVapor"));
+            if(L.VaporFields.Contains(PlumeId)) { AddError(TEXT("unexpected probe owner")); return true; }
+            FTerraBasinVapor Steam;
+            if(!TerraSteam::Advance(Steam,A,1.,400.,0.)) { AddError(TEXT("vapor setup")); return true; }
+            L.VaporFields.Add(PlumeId,MoveTemp(Steam));
+            L.IndexVaporFields();
+            ON_SCOPE_EXIT { L.VaporFields.Remove(PlumeId); L.IndexVaporFields(); };
+            const float Wet=L.LocalHumidity(A,Top->AmbientTemperatureK,RH);
+            if(!Pulse(.025f)) { AddError(TEXT("short pulse rejected")); return true; }
+            const double WetV=Net->GetNodePotential(Cu.Get()),WetJ=Net->GetLastTickJouleEnergyJ();
+            const FVector Short=Net->SampleMagneticTesla(Point,nullptr);
+            AddInfo(FString::Printf(TEXT("WORLD_TEST humid RH=%.6g V=%.9g J=%.9g B_T=%.9g B_ratio=%.9g"),
+                Wet,WetV,WetJ,Short.Size(),Short.Size()/Full.Size()));
+            TestTrue(TEXT("local vapor lowers contact resistance, field and heat integrate pulse duration separately"),
+                Wet==1.f && L.LocalHumidity(A+FVector(2000,0,0),Top->AmbientTemperatureK,RH)==RH &&
+                WetV<DryV && FMath::Abs(WetV/(SourceA*R)-1.)<2.e-5 &&
+                FMath::Abs(WetJ/(R*SourceA*SourceA*.025)-1.)<2.e-5 &&
+                (Short-.25*Full).Size()<Full.Size()*2.e-5);
+            Net->StepNetwork(.1f);
+            TestTrue(TEXT("expired source cannot replay field or heat"),
+                Net->SampleMagneticTesla(Point,nullptr).IsZero() && Net->GetLastTickJouleEnergyJ()==0.f);
+            // Heat the real iron plate to just below its activation threshold.
+            // Only the electrical pulse crosses it. Both endpoints sit in
+            // the same temporary steam cell. Clear it before the world save.
+            auto* Reactions=Scene->GetSubsystem<UMaterialContactReactions>();
+            if(!TestTrue(TEXT("reactive iron plate"),Reactions && Pad->Profile.bCanOxidize &&
+               Pad->Profile.GetEffectiveConductivity()>0.f)) return true;
+            const auto SetTemperature=[](UMaterialStateComponent* M,float K)
+            {
+                M->ExchangeHeatJ(double(M->GetMassKg())*M->Profile.EnthalpyJPerKgAtTemperature(K)-
+                    M->Profile.InternalEnergy_J-M->JouleCarryJ);
+            };
+            const float StartK=Pad->Profile.Temperature_K;
+            const float StartCuK=Top->Profile.Temperature_K;
+            SetTemperature(Pad,ChemTuning::MetalOxidationTemperatureK-1.f);
+            const float PreK=Pad->Profile.Temperature_K;
+            const double OldSigma=Pad->Profile.GetEffectiveConductivity();
+            const float OldOx=Pad->Profile.OxidationLevel;
+            const double HeatNeed=Pad->GetMassKg()*Pad->Profile.GetSpecificHeatForPhase(EMaterialPhase::Solid)*4.;
+            const float Amps=float(FMath::Sqrt(2.*HeatNeed/(R*.1)));
+            if(!Net->RestoreInjection(Cu.Get(),Amps,.1f,0.f)) { AddError(TEXT("chem pulse"));return true; }
+            Net->StepNetwork(.1f);
+            const double HighK=Pad->Profile.Temperature_K;
+            if(!TestTrue(TEXT("Joule energy crosses oxidation threshold"),PreK<600. && HighK>600. &&
+                Net->GetLastTickJouleEnergyJ()>0.)) return true;
+            auto& Blank=L.VaporFields.FindChecked(PlumeId);
+            if(!TerraSteam::Advance(Blank,A,6.,400.,0.)) { AddError(TEXT("steam displacement"));return true; }
+            L.IndexVaporFields();
+            Reactions->ProcessContacts();
+            if(!TestTrue(TEXT("steam displaces air locally and prevents oxidation"),
+                L.LocalAirFraction(B)==0.f && L.LocalAirFraction(B+FVector(2000,0,0))==1.f &&
+                Pad->Profile.OxidationLevel==OldOx)) return true;
+            L.VaporFields.Remove(PlumeId);
+            L.IndexVaporFields();
+            Reactions->ProcessContacts();
+            const double NewSigma=Pad->Profile.GetEffectiveConductivity();
+            AddInfo(FString::Printf(TEXT("WORLD_TEST chemistry preK=%.6f hotK=%.6f oxidation=%.9g before=%.9g after=%.9g"),
+                PreK,HighK,Pad->Profile.OxidationLevel,OldSigma,NewSigma));
+            if(!TestTrue(TEXT("air restores reaction and modifies conductivity"),
+                Pad->Profile.OxidationLevel>OldOx && NewSigma>0. && NewSigma<OldSigma)) return true;
+            SetTemperature(Pad,StartK);
+            SetTemperature(Top,StartCuK);
+            if(!Pulse(.1f) || !TestTrue(TEXT("cool corroded contact now drops more volts"),
+                Net->GetNodePotential(Cu.Get())>DryV)) return true;
+            auto* Water=URuneShallowWaterSubsystem::Get(Scene);
+            auto* Clock=Water?Water->ReservoirClock.Get():nullptr;
+            auto* Lake=Clock?Cast<AStTerrainLakeVolume>(Clock->GetOwner()):nullptr;
+            if(!Lake) { AddError(TEXT("chem save lake"));return true; }
+            auto& Core=Water->SphCore();
+            const auto Center=Core.GetVolume().Bounds.GetCenter();
+            const FVector LocalHit(Center.X,Center.Y,Core.GetVolume().SurfaceZCm);
+            if(!TestTrue(TEXT("reserve local ice before persistence"),
+                Lake->ApplyLocalThermalRune(ERuneId::Isa,LocalHit,FVector::DownVector,1.f) &&
+                Lake->GetLocalIceMassKg()>0.)) return true;
+            TActorIterator<APlayableLabDirector> Lab(Scene);
+            if(!TestTrue(TEXT("commit chemistry and ice in recovered world"),
+                Lab && Lab->SaveJournalForPlayer() && Frame->Revision()==2)) return true;
+            AddInfo(FString::Printf(TEXT("WORLD_TEST chemistry_commit ice=%.9g sigma=%.9g"),
+                Lake->GetLocalIceMassKg(),NewSigma));
+            return true;
+        }));
+    }
     AddInfo(FString::Printf(TEXT("WORLD_TEST stage=%d revision=%lld K=%.6f mass=%.6f E=%.9g"),Stage,F->Revision(),M->Profile.Temperature_K,M->GetMassKg(),M->Profile.InternalEnergy_J));
     return true;
 }

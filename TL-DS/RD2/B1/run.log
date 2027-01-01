@@ -1,0 +1,35 @@
+TerraLab RD-2 B1 — session run log (MODEL_ONLY)
+Started: base check
+- find / -xdev for TL-RD-BASE.zip, BASE.txt, SHA256SUMS: NONE FOUND
+- /home/user/uploads empty; /home/user no base
+=> MODEL_ONLY: surrogate 44-rune profile built by explicit formula.
+
+Resources:
+- 2 vCPU, MemTotal ~2030416 kB, MemAvailable ~1501524 kB, disk free ~21G
+- g++ 14.2.0, python 3.13.18
+
+Commands executed (cwd /home/user/B1/src):
+1. g++ -std=c++20 -O2 -Wall -Wextra -o model_cpp model.cpp   -> COMPILE_RC=0
+2. ./model_cpp > ../artifacts/minimal_cpp.json               -> RC=0 (minimal run, slice saved)
+3. python3 model.py --json > ../artifacts/minimal_py.json    -> RC=0
+   cross-check: CPP_VS_PY_MATCH=True
+4. bad variant on COPY (cp -r src artifacts/badcopy):
+   python3 model.py --bad-clamp --json > ../artifacts/bad_py.json
+   ./model_cpp --bad-clamp > ../artifacts/bad_cpp.json
+   => detected: bad variant yields different checksums and order_sensitive_count=0
+5. ./model_cpp --timing --repeats 200 --warmup 20 > ../artifacts/final_cpp.json
+   TIMING cpp repeats=200 warmup=20 best_ns=158440 median_ns=305417 p95_ns=359277
+6. python3 model.py --timing --json > ../artifacts/final_py.json
+   TIMING python best_ns=14718252 median_ns=14902980 p95_ns=16480087
+7. python3 tests.py -> 25/25 PASS
+
+Key results:
+- overlap cells: 25 (footprints radius 4 centered (4,4) and (8,8), 16x16 grid)
+- Temperature (mK): order-sensitive cells = 6, sim-differs = 8, sim_vs_any_seq=18
+- Velocity (mm/s): order-sensitive cells = 16, sim-differs = 17, sim_vs_any_seq=49
+- units: mK, mm/s; state tolerance = 0 (exact integer arithmetic)
+- bad variant (clamp-once-per-chain) -> T order_sensitive 0, V 0 (detected)
+
+Notes:
+- No git, no network, no MCP, no external agents, no project changes, no prebuilt binaries shipped.
+- Ritual does not consume/reset resonance; F06 and H-C disabled. No UE/GPU/FPS conclusions.

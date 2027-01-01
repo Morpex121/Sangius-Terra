@@ -1,0 +1,21 @@
+{
+ "suite": "GRAND-CONVERGENCE-HAIKU-1/journal_tests (01_TRANSACTIONS)",
+ "pass": 14,
+ "fail": 0,
+ "tests": [
+  {"id": "J01", "name": "too_old: evicted seq refused (both payloads), state/revision untouched, window bound", "verdict": "PASS", "detail": "old=too_old other=too_old entries=8"},
+  {"id": "J02", "name": "out-of-order with gaps: four distinct seqs applied once, replays no-op", "verdict": "PASS", "detail": "mass_a=96 entries=4"},
+  {"id": "J03", "name": "source deletion: old identity owner_dead (journal tombstoned); new generation has own seq space", "verdict": "PASS", "detail": "old=owner_dead new=owner_dead dead_sources=1"},
+  {"id": "J04", "name": "restart: snapshot/restore keeps state, epoch, watermark; old too_old, replay ok, new seq ok", "verdict": "PASS", "detail": "restored=1 same_snap=1 old=too_old replay=ok conflict=payload_mismatch next=ok err="},
+  {"id": "J05", "name": "crash window: pending record after restart -> pending (refused), old ticket invalid, new seq ok", "verdict": "PASS", "detail": "replay=pending commit=ticket_invalid new=ok"},
+  {"id": "J06", "name": "journal bound by sources: max_sources=4 tombstones LRU (watermark kept); old seq too_old, new ok", "verdict": "PASS", "detail": "sources=4 tombstones=6 old=too_old new=ok m0=97"},
+  {"id": "J07", "name": "tombstone/floor survives serialize->deserialize (V2): old seq too_old, seq above hwm fresh", "verdict": "PASS", "detail": "parsed=1 lookup=3 new=0 err="},
+  {"id": "J08", "name": "dead-source tombstones are reclaimed for room; destroyed id still owner_dead (no re-apply)", "verdict": "PASS", "detail": "dead_before=2 sources_now=4 replay=owner_dead"},
+  {"id": "J09", "name": "V1 (00_RECOVERY) journal text still accepted; window/entries parsed", "verdict": "PASS", "detail": "parsed=1 err= lookup=1"},
+  {"id": "J10", "name": "corrupt journal rejected (checksum, truncation, magic, below-floor, above-hwm, too many sources)", "verdict": "PASS", "detail": "bad1..6 rejected=111111"},
+  {"id": "J11", "name": "old operation is never re-applied: seq 50 stays too_old across 5000 newer ops", "verdict": "PASS", "detail": "c50=too_old mass_a=4900 entries=8"},
+  {"id": "J12", "name": "floor cap: bounded (floors<=cap, sources<=max, records<=max*window); new source refused fail-closed; windowed works", "verdict": "PASS", "detail": "floors=3 sources=2 last_code=too_old s5_untouched=1 old=too_old new=too_old live=ok"},
+  {"id": "J13", "name": "restored saturated journal fails closed: lookup too_old, can_record=false, put stores nothing", "verdict": "PASS", "detail": "parsed=1 saturated=1 lookup=3 can_record=0 put=0 err="},
+  {"id": "J14", "name": "exchange journal bound: saturated floor map refuses a new entity too_old, U untouched", "verdict": "PASS", "detail": "c4=ok c5=too_old U4=1010 floors=3"}
+ ]
+}

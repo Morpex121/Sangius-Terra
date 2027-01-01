@@ -35,9 +35,19 @@ def check():
         require(hashlib.sha256(raw).hexdigest() == digest, rel)
         sizes[rel] = len(raw)
         hashes[rel] = digest
-    require(set(hashes) == files - {"manifests/SHA256SUMS"}, "checksum coverage")
-    for rel in ("manifests/SHA256SUMS", "manifests/MANIFEST.json"):
+    self_files = {"manifests/SHA256SUMS", "manifests/MANIFEST.json", "SHA256SUMS", "MANIFEST.json"}
+    require(set(hashes) == files - {"manifests/SHA256SUMS", "SHA256SUMS"}, "checksum coverage")
+    for rel in self_files:
         files.remove(rel)
+    # Root publication manifest/sums must cover the tree independently too.
+    root_sums = (ROOT / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
+    root_files = set()
+    for line in root_sums:
+        digest, rel = line.split("  ", 1)
+        f = ROOT / rel
+        require(f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() == digest, "root sum " + rel)
+        root_files.add(rel)
+    require(root_files == set(hashes) | {"manifests/SHA256SUMS"}, "root checksum coverage")
     require(manifest["files"] == len(files), "file count")
     require(manifest["bytes"] == sum(sizes[x] for x in files), "size")
     counts = collections.Counter()

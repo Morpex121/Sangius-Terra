@@ -1,0 +1,28 @@
+{
+ "stage": "05_PERFORMANCE",
+ "tests": [
+  {"id": "P01", "name": "direct_scan == brute_force", "verdict": "PASS", "detail": "n=256 active=128 queries=25 results=6"},
+  {"id": "P02_uniform", "name": "all four strategies return identical ids", "verdict": "PASS", "detail": "persistent moves=160 swaps=160 batch rebuilds=5 adaptive switches=0"},
+  {"id": "P02_cluster", "name": "all four strategies return identical ids", "verdict": "PASS", "detail": "persistent moves=143 swaps=143 batch rebuilds=5 adaptive switches=0"},
+  {"id": "P02_corridor", "name": "all four strategies return identical ids", "verdict": "PASS", "detail": "persistent moves=157 swaps=157 batch rebuilds=5 adaptive switches=0"},
+  {"id": "P05", "name": "stale upsert refused, NaN/Inf/bad id refused, equal gen accepted", "verdict": "PASS", "detail": "stale=1 refused=3 gen=6"},
+  {"id": "P06", "name": "swap-remove: invariants, double remove refused, query == brute", "verdict": "PASS", "detail": "direct_scan:removed=85,swaps=0,abs=75,inv=true persistent_index:removed=85,swaps=141,abs=75,inv=true batch_rebuild:removed=85,swaps=0,abs=75,inv=true adaptive_hysteresis:removed=85,swaps=141,abs=75,inv=true "},
+  {"id": "P07", "name": "adaptive hysteresis reacts and does not thrash", "verdict": "PASS", "detail": "switches=4 naive_crossings=4 final_batch=false rebuilds=18"},
+  {"id": "P08", "name": "active fractions 1/5/25/100% equivalent", "verdict": "PASS", "detail": "1%:res=0,bytes=43292 5%:res=3,bytes=43368 25%:res=1,bytes=43784 100%:res=7,bytes=45360 "},
+  {"id": "P09", "name": "churn 0/1/5/10/100% x uniform/cluster/corridor equivalent", "verdict": "PASS", "detail": "churn=0:pers_moves=0,batch_rebuilds=1 churn=0.01:pers_moves=3,batch_rebuilds=3 churn=0.050000000000000003:pers_moves=15,batch_rebuilds=3 churn=0.10000000000000001:pers_moves=30,batch_rebuilds=3 churn=1:pers_moves=299,batch_rebuilds=3 "},
+  {"id": "P10", "name": "memory accounting positive and grows with N", "verdict": "PASS", "detail": "direct256=36352 persistent256=37384 batch256=37312 adaptive256=37384 persistent1024=77588"},
+  {"id": "P11", "name": "ARS owns visual residency, SAR observes, SIM-LOAD budgets (no global owner)", "verdict": "PASS", "detail": "simload_level=3 transitions=3 after_sar=3 sar_acc=900 ars_near=20 contracts=6"},
+  {"id": "P12", "name": "SIM-LOAD: LiquidStepBudget, caps ladder, VFX scale, cut chips", "verdict": "PASS", "detail": "budget=12/6/3 age2=6 age8=12 caps=512/256/128 chips=2"},
+  {"id": "P13", "name": "SIM-LOAD hysteresis up/down and p95 nearest-rank", "verdict": "PASS", "detail": "up=3 down=0 p95=17 transitions=6"},
+  {"id": "P14", "name": "ARS dwell, tier assignment, Near budget, visual-only", "verdict": "PASS", "detail": "tick0=0 tick1=4 near=256 budget=256"},
+  {"id": "P15", "name": "SAR bounded queue 64, invalid/stale/duplicate rejected, no policy effect", "verdict": "PASS", "detail": "size=64 acc=100 rej=2 stale=1 latest_gpu=10"},
+  {"id": "P16", "name": "edge: n=0, active=0, radius 0, huge coordinates", "verdict": "PASS", "detail": "empty=true inactive=true r0=true huge=true"},
+  {"id": "P17", "name": "determinism: same seed -> same ids and stats for every strategy", "verdict": "PASS", "detail": "direct_scan=true persistent_index=true batch_rebuild=true adaptive_hysteresis=true "},
+  {"id": "P18", "name": "SIM-LOAD p95 window bounded, calm stays 0, grain pressure trigger works", "verdict": "PASS", "detail": "samples=199 level=0 grain_level=3"},
+  {"id": "P19", "name": "read-only query (thread-safe path) equals normal query", "verdict": "PASS", "detail": "queries=10"},
+  {"id": "P20", "name": "adaptive: 8 queries/frame at 100% churn switches once, calm returns once", "verdict": "PASS", "detail": "switches_after_high=1 stayed_batch=true total_switches=2 final_batch=false batch_queries=72"}
+ ],
+ "pass": 20,
+ "fail": 0,
+ "roles": ["ARS: owns visual residency only (tiers, hysteresis, dwell, visual budgets); owns_physics=false","SAR: observes only; bounded queue 64, max age 2 s; no setter for level/residency; affects_policy=false","SIM-LOAD: owns the simulation budget level (p95 window, hysteresis ladder 0..3, caps, LiquidStepBudget)","active_set.hpp: MODEL_ONLY cost comparison; introduces no global owner","sph_perf.hpp: MODEL_ONLY SPH kernel layouts; no owner of residency or budget","no component may set another component's state except SIM-LOAD caps through its public ladder"]
+}

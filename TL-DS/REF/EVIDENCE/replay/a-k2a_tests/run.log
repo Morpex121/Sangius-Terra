@@ -1,0 +1,7 @@
+[PASS] K2A-01 free-fall impact state: KE = m g h, v = sqrt(2 g h) (kinematics, not a library formula) — v=4.4286905513932666 KE=78.453199999999981 mgh=78.453199999999995
+[PASS] K2A-02 ONE exact split of a falling body: fragments still carry 100% of impact KE -> not an impact — code=ok KE kids=78.453199999999981 parent=78.453199999999981 Pz=-35.429524411146133 channel=0
+[PASS] K2A-03 ONE split can book KE->U only with a 200% inconsistent child inertia; P still falling -> not an impact — code=ok inertia_defect=2.0000000000000004 dKE=-16 KE 102.45319999999998 -> 86.453199999999981 Pz=-35.429524411146133 U_child=508
+[PASS] K2A-04 impact->destruction: merge(ground,body) books kinetic_to_internal; split yields debris (2 ops, no new formula) — dissipated=77.830555555555534 channel=kinetic_to_internal U_merged=1077.8305555555555 split=ok KE_after_split=0.62264444444444444 (ground share 0.61770282186948855)
+[PASS] K2A-05 impact via apply_exchange(-P,+KE) + exact split: 2 ops, works; ledger records KE as energy_in (no conversion channel) — exchange=ok KE_after=0 U=1078.4531999999999 ledger: mom_in=35.429524411146133 energy_in=78.453199999999981
+
+TOTAL 5: PASS 5 FAIL 0

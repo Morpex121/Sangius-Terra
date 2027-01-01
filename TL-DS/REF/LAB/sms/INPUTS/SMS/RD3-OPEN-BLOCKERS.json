@@ -1,0 +1,90 @@
+{
+  "schema": "structural-matter-rd-3.open-blockers.v1",
+  "base": {
+    "rd2_manifest_commit": "cd4ef79000e6faf0c218873d0d374866a318cf06",
+    "rd2_content_sha": "87a038b01454a0c0fd018088235ed67cfcc5816f"
+  },
+  "blockers": [
+    {
+      "id": "SM3-B1",
+      "gate": "B",
+      "status": "FAIL",
+      "title": "Objective fracture target not achieved (PF-FEM-AT2 and SB-PD-AT2)",
+      "gap": "PF-FEM-AT2 primary h=.03/.02/.015: G_f=300.6/278.2/243.8 kJ/m2 (spread 20.7%, mean dev 8.6%), peak 57.0/57.3/52.8 MPa vs independent LEFM nominal 109.45 MPa (dev 48-52%), converged_all=False. SB-PD-AT2 dx=.04/.03/.025: G_f=690.2/933.8/865.4 (spread 29.4%, diffuse damage), peak 153.9/137.9/128.7, converged True/False/False, uncalibrated. Simultaneous peak+G_f calibration not achieved.",
+      "evidence": "results/B4_pf_criterion.json; results/B6_sbpd_criterion.json; results/B1_pf_calibration.json; CONVERGENCE.md",
+      "next_step": "Resolve process zone: smaller ell with h<ell/2 (or cohesive FEM), calibrate Gc_used and ell jointly on training, validate holdouts without retuning; fix staggered snap convergence."
+    },
+    {
+      "id": "SM3-B2",
+      "gate": "B",
+      "status": "BLOCKED",
+      "title": "Phase-field/SB-PD bending with notch not implemented",
+      "gap": "Three-point/roller bending and bending holdout were not implemented in RD-3; only tension/mixed/cavity/no-hole were run. No bending numbers claimed.",
+      "evidence": "results/B7_bending_task.json",
+      "next_step": "Add generic support/load BC to phasefield/sbpd solvers; run holdout without retuning."
+    },
+    {
+      "id": "SM3-B3",
+      "gate": "B",
+      "status": "PARTIAL",
+      "title": "SB-PD-AT2 calibration/resolution/holdout incomplete and converged_all=False at dx=.03/.025",
+      "gap": "dx=.02 not run (CPU budget); no holdout geometries for SB-PD; Gc/ell not calibrated; diffuse damage prevents localization at ell=0.04. Actual branched surface area estimate only extent-based.",
+      "evidence": "results/B5_sbpd_primary.json; CONVERGENCE.md",
+      "next_step": "Smaller ell with finer particles or state-based damage law calibrated on peak/G_f; run 3 resolutions, 2 load steps, holdouts; skeletonize A_actual."
+    },
+    {
+      "id": "SM3-B4",
+      "gate": "B",
+      "status": "FAIL",
+      "title": "PF-FEM-AT2 staggered non-convergence on snap/snap-back steps and energy drift up to 5.6%",
+      "gap": "Primary/mixed runs report converged_all=False (max_iter 50) and drift_rel -3.8%..+1.4% (mixed -5.6%); irreversibility clips 36-71; numerical drift is reported, not hidden.",
+      "evidence": "results/B2_pf_primary.json; results/B3_pf_holdouts.json; ENERGY-LEDGER.md",
+      "next_step": "Monolithic/Newton with active-set irreversibility or smaller load steps + line search; reduce drift to <1e-3."
+    },
+    {
+      "id": "SM3-C1",
+      "gate": "C",
+      "status": "BLOCKED",
+      "title": "2D FEM<->PD hybrid with crack crossing both directions not implemented",
+      "gap": "No 2D conforming damage-capable FEM/PD interface; 2D patch/rigid, waves at 0/30/45/90 deg, reflection/transmission, crack crossing both directions, and fine oracle were not implemented. 1D RD-2 hybrid explicitly not substituted.",
+      "evidence": "results/C_2d_hybrid.json",
+      "next_step": "Separate gate with 2D conforming interface/mortar coupling and damage on both representations."
+    },
+    {
+      "id": "SM3-D1",
+      "gate": "D",
+      "status": "BLOCKED",
+      "title": "Adaptation during 2D crack growth not implemented",
+      "gap": "No coarse/fine refinement during a growing 2D crack field; only ADAPT-G 1D chain lineage/50 cycles/no-healing/microstate error/storage estimate. Fine trajectory comparison absent.",
+      "evidence": "results/D2_adaptation_during_crack_growth.json",
+      "next_step": "Error-estimator-driven adaptive phase-field/PD refinement with ledger and fine oracle."
+    },
+    {
+      "id": "SM3-D2",
+      "gate": "D",
+      "status": "PARTIAL",
+      "title": "Collapse contact energy partition depends on dt",
+      "gap": "Negative control stable (max_drop 2.5e-5, 0 contacts, 0 breaks) and collapse trajectory max_drop 1.4361 m matches across dt=1e-4/5e-5; but final K differs 58%, contacts 677 vs 373, drift -0.87%/-0.28% (contact clamp/chatter). Reactions oscillate; average reaction vs weight +6.5% fine dt. Collapse uses frictionless impulse floor, not full continuum contact.",
+      "evidence": "results/D3_support_loss_collapse.json; CONVERGENCE.md",
+      "next_step": "Event-driven exact TOI contact with smaller dt or implicit contact; friction; verify reaction/weight balance and energy convergence."
+    },
+    {
+      "id": "SM3-E1",
+      "gate": "E",
+      "status": "BLOCKED",
+      "title": "AM/SPH phase bridge, PROPERTY_SOURCE_SPLIT, WMS structural provider, ARS/SAR integration remain blocked",
+      "gap": "Canonical water/phase contract not approved; PROPERTY_SOURCE_SPLIT open; WMS scope TT5 Copper; ARS representation only (not in master); SAR observe-only actuator NONE; SPH stepping OFF. sms_core.hpp not compiled (C++ interface/pseudocode only); GPU only ESTIMATE_NOT_MEASURED.",
+      "evidence": "results/E1_portable_core.json; CONTRACT-DELTA.md",
+      "next_step": "Owner contract approvals before any bridge; compile a minimal C++ kernel separately without UE if desired."
+    },
+    {
+      "id": "SM3-R1",
+      "gate": "all",
+      "status": "REVIEW_PENDING",
+      "title": "Independent read-only review not performed; RD-1/RD-2 also pending",
+      "gap": "RD-3 is self-review; independent review of exact final SHA (content and manifest) required; RD-1/RD-2 acceptance not performed.",
+      "evidence": "REPORT.md; CODEX-HANDOFF.md",
+      "next_step": "Assign independent reviewer for exact SHA recorded in final handoff."
+    }
+  ]
+}

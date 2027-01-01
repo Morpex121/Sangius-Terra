@@ -26,12 +26,14 @@ int32 WaterSph::FCore::SleepReceiptCount() const
 bool WaterSph::FCore::SerializeLiquid(FArchive& Ar,double& TotalKg)
 {
     if(!bHasBoundary || (Volume.bFrozen ? !Particles.IsEmpty() : !FrozenCells.IsEmpty())) return false;
-    uint32 Tag=Volume.bFrozen ? 0x53504836 : 0x53504835;
+    // v7/v8 preserve the public receipt counter without serializing an unbounded
+    // history. v1-v6 predate this field and restart the count on load.
+    uint32 Tag=Volume.bFrozen ? 0x53504838 : 0x53504837;
     int32 Count=Volume.bFrozen ? FrozenCells.Num() : Particles.Num();
     FVector Min=Boundary.Min,Max=Boundary.Max;
     float Rho=Volume.DensityKgM3,Surface=Volume.SurfaceZCm;
     Ar<<Tag<<Count<<Min<<Max<<Rho<<Surface;
-    if(Ar.IsError() || (Tag<0x53504831 || Tag>0x53504836) || Count<0 || Count>HardParticleLimit ||
+    if(Ar.IsError() || (Tag<0x53504831 || Tag>0x53504838) || Count<0 || Count>HardParticleLimit ||
         Min!=Boundary.Min || Max!=Boundary.Max || Rho!=Volume.DensityKgM3 ||
         Surface!=Volume.SurfaceZCm || !(Rho>0)) return false;
     Ar<<Volume.MassKg<<Volume.TemperatureK<<Volume.bWellMixed<<NextId<<ActiveCenter<<ActiveRadiusCm;
@@ -50,10 +52,15 @@ bool WaterSph::FCore::SerializeLiquid(FArchive& Ar,double& TotalKg)
         !FMath::IsFinite(Volume.MassKg+Volume.TemperatureK+ActiveRadiusCm+SleepLossJ+SleepLossP+SleepLossL+BedLossJ)) return false;
     if(Ar.IsLoading())
     {
-        Volume.bFrozen=Tag==0x53504832 || Tag==0x53504834 || Tag==0x53504836;
+        Volume.bFrozen=Tag==0x53504832 || Tag==0x53504834 || Tag==0x53504836 || Tag==0x53504838;
         Particles.SetNum(Volume.bFrozen ? 0 : Count);
         FrozenCells.SetNum(Volume.bFrozen ? Count : 0);
         Search=FSearchState{};
+        Probe.bReady=false;
+        bComparedRows=false;
+        WakeCells.Reset(32.);
+        IndexedSlots=0;
+        bWakeDirty=true;
         LedgerEntries.Reset();
         ArchivedSleepReceipts=0;
     }
@@ -95,9 +102,46 @@ bool WaterSph::FCore::SerializeLiquid(FArchive& Ar,double& TotalKg)
         WallLossJ=WallCorrectionJ=0.;
     }
     uint64 State=MechanicsHash(Extended);
+    if(Tag>=0x53504837)
+    {
+        int32 Receipts=Ar.IsLoading()?0:SleepReceiptCount();
+        Ar<<Receipts;
+        if(Ar.IsError() || Receipts<0) return false;
+        if(Ar.IsLoading()) ArchivedSleepReceipts=Receipts;
+        HashMix(State,uint64(Receipts));
+    }
     const uint64 Expected=State;
     Ar<<State;
     return !Ar.IsError() && State==Expected && FMath::IsFinite(TotalKg);
+}
+
+// Before forces consume the first bounded accelerated patch, compare the
+// actual density result to independently gathered scalar rows. No history,
+// impulses or ledger entries are copied. Any difference latches the scalar
+// path on this core and recomputes the current step before it can move.
+void WaterSph::FCore::CheckLiveRows()
+{
+    if(bComparedRows || bScalarOnly || !Probe.bReady || !bVectorDistances ||
+       Particles.Num()<32 || Particles.Num()>128) return;
+    FCore Reference;
+    Reference.Params=Params;
+    Reference.Volume=Volume;
+    Reference.bHasBoundary=bHasBoundary;
+    Reference.Boundary=Boundary;
+    Reference.Particles=Particles;
+    Reference.ComputeDensityPressure();
+    bComparedRows=true;
+    for(int32 I=0;I<Particles.Num();++I)
+    {
+        const auto& A=Particles[I];
+        const auto& B=Reference.Particles[I];
+        if(A.DensityKgM3==B.DensityKgM3 && A.PressurePa==B.PressurePa) continue;
+        bScalarOnly=true;
+        ConfigureLiveRows(false);
+        ConfigureVectorDistances(false);
+        ComputeDensityPressure();
+        break;
+    }
 }
 
 // One clock owns all live grains. No step is stretched to satisfy the CPU budget.
@@ -129,7 +173,10 @@ void WaterSph::FCore::AdvanceLiquid(double ElapsedS,int32 Budget,TConstArrayView
         if(HistoryHead>=FieldHistory.Num()) break;
         auto& Span=FieldHistory[HistoryHead];
         const TConstArrayView<FLiquidAttractor> Fields(Span.Sources.GetData(),Span.Sources.Num());
+        const double DensityStart=FPlatformTime::Seconds();
         ComputeDensityPressure();
+        CheckLiveRows();
+        WorkTotals.DensitySec+=FPlatformTime::Seconds()-DensityStart;
         double H=0.;
         FBox Patch(ForceInit);
         double Limit=LiquidStepLimit(true,Fields.IsEmpty()?nullptr:&Patch,&H);
@@ -150,8 +197,12 @@ void WaterSph::FCore::AdvanceLiquid(double ElapsedS,int32 Budget,TConstArrayView
         if(double(Dt)>Target) Dt=std::nextafter(Dt,0.f);
         if(!(Dt>0.f) || LiquidFrameRemainingS-double(Dt)==LiquidFrameRemainingS) return;
         if(!Fields.IsEmpty()) ApplyWaterFields(Particles,Fields,Dt,Tiles);
+        const double ForceStart=FPlatformTime::Seconds();
         StepForces(Dt);
+        const double BoundaryStart=FPlatformTime::Seconds();
+        WorkTotals.ForceSec+=BoundaryStart-ForceStart;
         ResolveCells(Particles,Dt);
+        WorkTotals.BoundarySec+=FPlatformTime::Seconds()-BoundaryStart;
         if(Params.bViscousBed) TransferBedShear(Dt);
         ++WorkTotals.Substeps;
         Span.Seconds-=double(Dt);

@@ -1,0 +1,21 @@
+[PASS] P01 direct_scan == brute_force — n=256 active=128 queries=25 results=6
+[PASS] P02_uniform all four strategies return identical ids — persistent moves=160 swaps=160 batch rebuilds=5 adaptive switches=0
+[PASS] P02_cluster all four strategies return identical ids — persistent moves=143 swaps=143 batch rebuilds=5 adaptive switches=0
+[PASS] P02_corridor all four strategies return identical ids — persistent moves=157 swaps=157 batch rebuilds=5 adaptive switches=0
+[PASS] P05 stale upsert refused, NaN/Inf/bad id refused, equal gen accepted — stale=1 refused=3 gen=6
+[PASS] P06 swap-remove: invariants, double remove refused, query == brute — direct_scan:removed=85,swaps=0,abs=75,inv=true persistent_index:removed=85,swaps=141,abs=75,inv=true batch_rebuild:removed=85,swaps=0,abs=75,inv=true adaptive_hysteresis:removed=85,swaps=141,abs=75,inv=true 
+[PASS] P07 adaptive hysteresis reacts and does not thrash — switches=4 naive_crossings=4 final_batch=false rebuilds=18
+[PASS] P08 active fractions 1/5/25/100% equivalent — 1%:res=0,bytes=43292 5%:res=3,bytes=43368 25%:res=1,bytes=43784 100%:res=7,bytes=45360 
+[PASS] P09 churn 0/1/5/10/100% x uniform/cluster/corridor equivalent — churn=0:pers_moves=0,batch_rebuilds=1 churn=0.01:pers_moves=3,batch_rebuilds=3 churn=0.050000000000000003:pers_moves=15,batch_rebuilds=3 churn=0.10000000000000001:pers_moves=30,batch_rebuilds=3 churn=1:pers_moves=299,batch_rebuilds=3 
+[PASS] P10 memory accounting positive and grows with N — direct256=36352 persistent256=37384 batch256=37312 adaptive256=37384 persistent1024=77588
+[PASS] P11 ARS owns visual residency, SAR observes, SIM-LOAD budgets (no global owner) — simload_level=3 transitions=3 after_sar=3 sar_acc=900 ars_near=20 contracts=6
+[PASS] P12 SIM-LOAD: LiquidStepBudget, caps ladder, VFX scale, cut chips — budget=12/6/3 age2=6 age8=12 caps=512/256/128 chips=2
+[PASS] P13 SIM-LOAD hysteresis up/down and p95 nearest-rank — up=3 down=0 p95=17 transitions=6
+[PASS] P14 ARS dwell, tier assignment, Near budget, visual-only — tick0=0 tick1=4 near=256 budget=256
+[PASS] P15 SAR bounded queue 64, invalid/stale/duplicate rejected, no policy effect — size=64 acc=100 rej=2 stale=1 latest_gpu=10
+[PASS] P16 edge: n=0, active=0, radius 0, huge coordinates — empty=true inactive=true r0=true huge=true
+[PASS] P17 determinism: same seed -> same ids and stats for every strategy — direct_scan=true persistent_index=true batch_rebuild=true adaptive_hysteresis=true 
+[PASS] P18 SIM-LOAD p95 window bounded, calm stays 0, grain pressure trigger works — samples=199 level=0 grain_level=3
+[PASS] P19 read-only query (thread-safe path) equals normal query — queries=10
+[PASS] P20 adaptive: 8 queries/frame at 100% churn switches once, calm returns once — switches_after_high=1 stayed_batch=true total_switches=2 final_batch=false batch_queries=72
+TOTAL 20: PASS 20 FAIL 0

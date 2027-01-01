@@ -206,12 +206,32 @@ inline SymEig eigen_sym(const Mat3& m) {
 // Zero eigenvalues are skipped (pseudo-inverse); `residual` reports the part of the
 // right-hand side that lies in the null space, `rank` the number of non-null directions.
 inline bool pseudo_inverse_sym(const Mat3& A, double rel_tol, Mat3& out, Vec3& residual, int& rank) {
+    out = Mat3::zero();
+    residual = Vec3{};                                     // no right-hand side argument: zero
+    rank = 0;
+    if (!A.finite() || !std::isfinite(rel_tol) || !(rel_tol >= 0.0) || rel_tol >= 1.0) return false;
     const SymEig e = eigen_sym(A);
     double lmax = 0.0;
-    for (int k = 0; k < 3; ++k) lmax = std::max(lmax, std::abs(e.val[k]));
-    if (lmax <= 1e-300) { out = Mat3::zero(); residual = Vec3{}; rank = 0; return true; }
+    for (int k = 0; k < 3; ++k) {
+        if (!std::isfinite(e.val[k])) return false;
+        lmax = std::max(lmax, std::abs(e.val[k]));
+    }
+    if (!std::isfinite(lmax)) return false;
+    if (lmax <= 1e-300) return true;
     for (int k = 0; k < 3; ++k) {
         if (e.val[k] < -rel_tol * lmax) return false;      // indefinite
+    }
+    for (int k = 0; k < 3; ++k) {
+        if (e.val[k] <= rel_tol * lmax) continue;          // null direction: skipped
+        const Vec3 vk(e.vec[0][k], e.vec[1][k], e.vec[2][k]);
+        const double c[3] = {vk.x, vk.y, vk.z};
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                out.m[i][j] += c[i] * c[j] / e.val[k];
+                if (!std::isfinite(out.m[i][j])) return false;
+            }
+        }
+        ++rank;
     }
     return true;
 }
@@ -695,19 +715,53 @@ struct MergeResult {
 inline MergeResult merge(const std::vector<State>& parts, Policy policy, double tol = 1e-9) {
     MergeResult res;
     if (parts.empty()) { res.code = "no_parts"; return res; }
+    if (!std::isfinite(tol) || !(tol >= 0.0) || tol >= 1.0) { res.code = "invalid_tolerance"; return res; }
     for (const auto& p : parts) {
         const std::string e = validate(p, tol);
         if (!e.empty()) { res.code = "part_invalid:" + e; return res; }
     }
+    // Order-independent merge: accumulate in a canonical part order. This separates
+    // floating summation determinism from the thermal model (temperature is carried
+    // by the merged material state, never recomputed from a global c=const here).
+    std::vector<State> ordered = parts;
+    std::sort(ordered.begin(), ordered.end(), [](const State& a, const State& b) {
+        if (a.owner_id != b.owner_id) return a.owner_id < b.owner_id;
+        if (a.state_id != b.state_id) return a.state_id < b.state_id;
+        if (a.mass_kg != b.mass_kg) return a.mass_kg < b.mass_kg;
+        if (a.internal_energy_J != b.internal_energy_J) return a.internal_energy_J < b.internal_energy_J;
+        if (a.charge_C != b.charge_C) return a.charge_C < b.charge_C;
+        if (a.temperature_K != b.temperature_K) return a.temperature_K < b.temperature_K;
+        if (a.volume_m3 != b.volume_m3) return a.volume_m3 < b.volume_m3;
+        if (a.com_m.x != b.com_m.x) return a.com_m.x < b.com_m.x;
+        if (a.com_m.y != b.com_m.y) return a.com_m.y < b.com_m.y;
+        if (a.com_m.z != b.com_m.z) return a.com_m.z < b.com_m.z;
+        if (a.momentum_kgms.x != b.momentum_kgms.x) return a.momentum_kgms.x < b.momentum_kgms.x;
+        if (a.momentum_kgms.y != b.momentum_kgms.y) return a.momentum_kgms.y < b.momentum_kgms.y;
+        if (a.momentum_kgms.z != b.momentum_kgms.z) return a.momentum_kgms.z < b.momentum_kgms.z;
+        if (a.angular_momentum_kgm2s.x != b.angular_momentum_kgm2s.x) return a.angular_momentum_kgm2s.x < b.angular_momentum_kgm2s.x;
+        if (a.angular_momentum_kgm2s.y != b.angular_momentum_kgm2s.y) return a.angular_momentum_kgm2s.y < b.angular_momentum_kgm2s.y;
+        if (a.angular_momentum_kgm2s.z != b.angular_momentum_kgm2s.z) return a.angular_momentum_kgm2s.z < b.angular_momentum_kgm2s.z;
+        for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j)
+            if (a.inertia_kgm2.m[i][j] != b.inertia_kgm2.m[i][j])
+                return a.inertia_kgm2.m[i][j] < b.inertia_kgm2.m[i][j];
+        if (a.composition.size() != b.composition.size()) return a.composition.size() < b.composition.size();
+        for (size_t i = 0; i < a.composition.size(); ++i) {
+            if (a.composition[i].species != b.composition[i].species)
+                return a.composition[i].species < b.composition[i].species;
+            if (a.composition[i].mass_kg != b.composition[i].mass_kg)
+                return a.composition[i].mass_kg < b.composition[i].mass_kg;
+        }
+        return false;
+    });
     State m;
-    m.mode = parts.front().tracking();
-    for (const auto& part : parts) if (part.tracking() != m.mode) {
+    m.mode = ordered.front().tracking();
+    for (const auto& part : ordered) if (part.tracking() != m.mode) {
         res.code = "mixed_tracking"; return res;
     }
-    m.owner_id = parts.front().owner_id;
-    m.state_id = parts.front().state_id;
-    m.temperature_K = parts.front().temperature_K;
-    for (const auto& p : parts) {
+    m.owner_id = ordered.front().owner_id;
+    m.state_id = ordered.front().state_id;
+    m.temperature_K = ordered.front().temperature_K;
+    for (const auto& p : ordered) {
         m.mass_kg += p.mass_kg;
         m.momentum_kgms += p.momentum_kgms;
         m.angular_momentum_kgm2s += p.angular_momentum_kgm2s;
@@ -720,7 +774,7 @@ inline MergeResult merge(const std::vector<State>& parts, Policy policy, double 
     m.com_m = m.com_m / m.mass_kg;
 
     // inertia about the merged centre of mass (parallel axis theorem)
-    for (const auto& p : parts) {
+    for (const auto& p : ordered) {
         const Vec3 d = p.com_m - m.com_m;
         m.inertia_kgm2 += p.inertia_kgm2 + parallel_axis(p.mass_kg, d);
     }
@@ -729,7 +783,7 @@ inline MergeResult merge(const std::vector<State>& parts, Policy policy, double 
     std::string derr;
     if (!derive(m, md, derr, tol)) { res.code = "merged:" + derr; return res; }
     double ke_parts = 0.0;
-    for (const auto& p : parts) { Derived d2; std::string e2; derive(p, d2, e2, tol); ke_parts += d2.kinetic_J; }
+    for (const auto& p : ordered) { Derived d2; std::string e2; derive(p, d2, e2, tol); ke_parts += d2.kinetic_J; }
     const double dissipated = ke_parts - md.kinetic_J;
     res.energy_dissipated_J = dissipated;
     const double escale = std::max(1e-12, ke_parts);
@@ -742,7 +796,7 @@ inline MergeResult merge(const std::vector<State>& parts, Policy policy, double 
     }
     const std::string e = validate(m, tol);
     if (!e.empty()) { res.code = "merged:" + e; return res; }
-    res.raw_defects = audit(m, parts);
+    res.raw_defects = audit(m, ordered);
     res.merged = std::move(m);
     res.ok = true;
     res.code = "ok";
@@ -861,6 +915,19 @@ struct Ledger {
 // is admissible.  Charge is signed; mass must be positive; internal energy may not go negative.
 inline bool apply_exchange(State& s, const Exchange& ex, Ledger& ledger, std::string& code,
                            double tol = 1e-9) {
+    if (!std::isfinite(tol) || !(tol >= 0.0) || tol >= 1.0) {
+        code = "invalid_tolerance"; return false;
+    }
+    if (!std::isfinite(ex.mass_kg) || !std::isfinite(ex.charge_C) ||
+        !std::isfinite(ex.internal_energy_J) || !ex.momentum_kgms.finite() ||
+        !ex.angular_momentum_kgm2s.finite() || (ex.has_point && !ex.point_m.finite())) {
+        code = "nonfinite_exchange"; return false;
+    }
+    for (const auto& sp : ex.composition) {
+        if (!std::isfinite(sp.mass_kg) || sp.mass_kg < 0.0) {
+            code = "nonfinite_exchange"; return false;
+        }
+    }
     if (!validate(s,tol).empty() || ledger.events < 0 || ledger.events == INT32_MAX ||
         (s.tracking() != CompositionMode::Known && !ex.composition.empty()) ||
         (s.tracking() == CompositionMode::Unknown && ex.mass_kg != 0.0) ||

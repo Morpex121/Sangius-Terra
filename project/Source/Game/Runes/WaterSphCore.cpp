@@ -227,13 +227,26 @@ void FCore::TransferBedShear(double Dt)
             }
         });
     }
+    // Depth is cell-local. Apply the shear law on the same control volumes
+    // that received the mass, then gather the surviving tangential momentum.
+    // Averaging depths before evaluating 1/H^2 hides thin peripheral films.
+    // BedDepth is scratch, reused for the dimensionless response of each cell.
+    for(double& H:BedDepth)
+    {
+        if(!(H>0.) || !FMath::IsFinite(H)) return;
+        H=std::exp(-3.*NuDt/(H*H));
+    }
     for(const FBedRow& Row:BedRows)
     {
         auto& P=Particles[Row.Particle];
-        double H=0.;
-        for(int32 J=0;J<Row.Count;++J) H+=Row.Weight[J]*BedDepth[Row.Cell[J]];
-        if(!(H>0.) || !FMath::IsFinite(H)) continue;
-        const double Factor=std::exp(-3.*NuDt/(H*H));
+        double Retained=0.,Weight=0.;
+        for(int32 J=0;J<Row.Count;++J)
+        {
+            Retained+=Row.Weight[J]*BedDepth[Row.Cell[J]];
+            Weight+=Row.Weight[J];
+        }
+        if(!(Weight>0.)) continue;
+        const double Factor=Retained/Weight;
         const FVector Before(P.Vel.X,P.Vel.Y,0.);
         P.Vel.X*=Factor;
         P.Vel.Y*=Factor;
@@ -255,6 +268,7 @@ int32 FCore::ResolveBoundary()
 int32 FCore::ResolveCells(TArray<FParticle>& Cells,double IntegratedS,bool Solid)
 {
     if (!bHasBoundary) { return 0; }
+    bWakeDirty=true;
     int32 Hits = 0;
     const float Rest = Params.BoundaryRestitution;
     // WATER-2-STAB: a supported / persistent low-speed contact does NOT bounce
@@ -331,6 +345,7 @@ uint64 FCore::AddParticle(const FVector& Pos, const FVector& Vel, float MassKg, 
     P.Id = NextId++;
     GuardMassRadius(MassKg, P.RadiusCm, TEXT("AddParticle"));
     Particles.Add(P);
+    bWakeDirty=true;
     return P.Id;
 }
 
@@ -439,6 +454,7 @@ void FCore::ComputeDensityPressure()
         // Keep scalar accumulation order, including mixed support radii.
         if(bVectorDistances)
         {
+            DistanceBatches+=Row.Num()/4;
             for(;K+4<=Row.Num();K+=4)
             {
                 double D[4];
@@ -456,6 +472,7 @@ void FCore::ComputeDensityPressure()
 
 void FCore::StepForces(float DtS)
 {
+    bWakeDirty=true;
 #if WITH_DEV_AUTOMATION_TESTS
     if (Probe.Brute) { ReferenceForces(DtS); return; }
     #endif
@@ -608,6 +625,7 @@ int32 FCore::MergePair(int32 A, int32 B)
     Pa.CooldownFrames = FMath::Max(Pa.CooldownFrames, Pb.CooldownFrames);
     GuardMassRadius(Pa.MassKg, Pa.RadiusCm, TEXT("MergePair")); // merged (m, r) must stay consistent with rho0
     Particles.RemoveAt(B);
+    bWakeDirty=true;
     return B<A?A-1:A;
 }
 
@@ -660,6 +678,7 @@ int32 FCore::SplitGrain(int32 A, uint32 Seed)
     Pa.EnergyJ=static_cast<float>(MechanicalJ(Pa));
     Pb.EnergyJ=static_cast<float>(MechanicalJ(Pb));
     Particles.Add(Pb);
+    bWakeDirty=true;
     return Particles.Num() - 1;
 }
 
@@ -779,21 +798,52 @@ int32 FCore::WakeFromVolume(const FVector& Center, float RadiusCm, int32 MaxGrai
     return Spawned;
 }
 
+// A1. Refresh at most once per mutation interval. Motion updates only
+// crossing slots. Stable compaction rebinds survivors and retires the tail.
+bool FCore::RefreshWakeCells()
+{
+    if(!bWakeDirty) return true;
+    const double Start=FPlatformTime::Seconds();
+    ON_SCOPE_EXIT { WorkTotals.IndexSec+=FPlatformTime::Seconds()-Start; };
+    if(IndexedSlots==0) WakeCells.Reset(32.);
+    for(int32 I=Particles.Num();I<IndexedSlots;++I) WakeCells.Remove(I);
+    IndexedSlots=Particles.Num();
+    MaxIndexedRadius=0.;
+    for(int32 I=0;I<IndexedSlots;++I)
+    {
+        const auto& P=Particles[I];
+        if(!(P.RadiusCm>0.f && FMath::IsFinite(P.RadiusCm)) ||
+           !WakeCells.Upsert(I,P.Pos.X,P.Pos.Y,P.Pos.Z)) return false;
+        MaxIndexedRadius=FMath::Max(MaxIndexedRadius,double(P.RadiusCm));
+    }
+    bWakeDirty=false;
+    return true;
+}
+
 void FCore::WakeNear(const FVector& Pos, float RadiusCm, const FName& Reason)
 {
     ++WokenCount;
+    const double Start=FPlatformTime::Seconds();
     FLedgerEntry E;
     E.Event = Reason;
     E.Count = 0;
-    for (FParticle& P : Particles)
+    auto Visit=[&](int32 I)
     {
+        ++WorkTotals.Scanned;
+        auto& P=Particles[I];
         if (FVector::Dist(P.Pos, Pos) <= FMath::Max(RadiusCm, P.RadiusCm))
         {
             P.CooldownFrames = Params.SleepCooldownFrames;
             P.LowEnergyFrames = 0;
             ++E.Count;
         }
-    }
+    };
+    if(bUseWakeIndex && !bExternalPositions && Particles.Num()>=32 && FMath::IsFinite(RadiusCm) &&
+       RefreshWakeCells() && WakeCells.Query(Pos.X,Pos.Y,Pos.Z,FMath::Max(MaxIndexedRadius,double(RadiusCm)),Visit))
+        ++IndexedQueries;
+    else for(int32 I=0;I<Particles.Num();++I) Visit(I);
+    WorkTotals.WakeSec+=FPlatformTime::Seconds()-Start;
+    WorkTotals.Hits+=E.Count;
     LedgerEntries.Add(E);
 }
 
@@ -955,6 +1005,7 @@ void FCore::StepSleep(float DtS)
             Particles[Write++]=MoveTemp(Particles[Read]);
         }
         Particles.SetNum(Write,EAllowShrinking::No);
+        bWakeDirty=true;
     }
     (void)DtS;
 }

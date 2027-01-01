@@ -1,0 +1,31 @@
+{
+ "stage": "06_PERSISTENCE",
+ "suite": "persist_tests",
+ "level": "MODEL_ONLY CPU standalone",
+ "tests": [
+  {"id": "P01", "name": "snapshot is immutable: world mutation after capture does not change captured bytes", "verdict": "PASS", "detail": "rev1=1 rev2=2 old_mass_preserved=1"},
+  {"id": "P02", "name": "capture refused during open transaction; owner-revision mismatch refused; consistent after commit", "verdict": "PASS", "detail": "mid_status=1 owners_ok=1 broken_status=2"},
+  {"id": "P03", "name": "roundtrip: owners, clocks/debt, generation, replay watermark, destroying, active<->remote", "verdict": "PASS", "detail": "rev=2 gen=2 wm=101 eq=1 why= fields=1"},
+  {"id": "P04", "name": "exact hex-float roundtrip: -0.0, subnormal, 1e300, zero mass/temp/solid, extreme fields", "verdict": "PASS", "detail": "eq=1 bits=1 why= payload_bytes=617"},
+  {"id": "P05", "name": "NaN/Inf/negative fuel/over-unity composition refused; state stays valid; parser rejects nan", "verdict": "PASS", "detail": "nan=1 fuel=1 comp=1 parser_reject=1"},
+  {"id": "P06", "name": "corrupt/truncated target or CURRENT or wrong CURRENT file sha: degrade to CURRENT.prev rev1; without backup fail closed", "verdict": "PASS", "detail": "normal=1 target_corrupt=DEGRADED_PREVIOUS target_trunc=DEGRADED_PREVIOUS current_corrupt=DEGRADED_PREVIOUS no_backup=CORRUPT_FAIL_CLOSED trunc_current=CORRUPT_FAIL_CLOSED current_sha_mismatch=DEGRADED_PREVIOUS sha_binding_reject=1"},
+  {"id": "P07", "name": "crash matrix: before/after gen write, rename, prev backup, current write/rename/fsync; old or new never partial", "verdict": "PASS", "detail": "first=12/12 second=12/12 committed_on_crash first=2 second=2"},
+  {"id": "P08", "name": "stale revision and stale epoch rejected; new epoch resets revision sequence", "verdict": "PASS", "detail": "stale=STALE_REVISION equal=STALE_REVISION epoch=COMMITTED old_epoch=STALE_EPOCH loaded_epoch=2 rev=1"},
+  {"id": "P09", "name": "delta chain full+delta+delta reconciles in reload; stale base, checksum mismatch, missing base refused", "verdict": "PASS", "detail": "delta_smaller=1 eq2=1 eq3=1 base_conflict=BASE_CONFLICT checksum=BASE_CHECKSUM_MISMATCH missing=MISSING_BASE why="},
+  {"id": "P10", "name": "v1 snapshot migrates with defaults; future schema (99) and file version (3) refused unsupported", "verdict": "PASS", "detail": "v1_status=OK migrated=1 eq=1 future_schema=UNSUPPORTED future_file=UNSUPPORTED why="},
+  {"id": "P11", "name": "replay watermark persists; duplicate seq/id refused after reload; new seq accepted", "verdict": "PASS", "detail": "wm1=101 dup_seq=1 dup_oldseq=1 dup_id=1 new_accepted=0 wm2=103"},
+  {"id": "P12", "name": "destruction: destroying flag roundtrips, tombstone after finish, anti-resurrection, stale save refused", "verdict": "PASS", "detail": "mid=1 gone=1 resurrect_refused=1 stale=STALE_REVISION"},
+  {"id": "P13", "name": "burning: save mid-burn (fuel/temp/energy exact), reload and continue equals continuous exactly", "verdict": "PASS", "detail": "mid=1 exact=1 why= fuel=0x1.4p+2"},
+  {"id": "P14", "name": "active<->remote transition: capture refused mid-transaction, coherent after commit, old snapshot stale", "verdict": "PASS", "detail": "mid_refused=1 remote=1 owners2=1 active=1 stale=STALE_REVISION"},
+  {"id": "P15", "name": "async pipeline reload equals reference synchronous snapshot (state + payload sha)", "verdict": "PASS", "detail": "published=1 eq=1 sha_eq=1 why= serialize_ms=0.209931"},
+  {"id": "P16", "name": "bounded queue (cap 2) returns backpressure; coalesce-latest reports drops and publishes newest", "verdict": "PASS", "detail": "bp=22 accepted=2 high_water=2 high_water_total=2 coalesced_drops=22 final_rev=25 latest=25 bp_coalesce=0"},
+  {"id": "P17", "name": "out-of-order completion: rev2 commits first, late rev1 rejected stale, final state rev2", "verdict": "PASS", "detail": "published=1 stale=1 eq=1 order=1 first=2 second=1 why="},
+  {"id": "P18", "name": "async FIFO delta chain (full, delta, delta) publishes 3/3 and reloads to rev3 state", "verdict": "PASS", "detail": "published=3 conflict=0 stale=0 eq=1 why="},
+  {"id": "P19", "name": "reload in a new OS process (fork/exec child) yields identical state digest, revision, payload sha", "verdict": "PASS", "detail": "child_status=OK rev=2 bodies=150 digest_eq=1 payload_sha_eq=1"},
+  {"id": "P20", "name": "empty world roundtrip; oversized payload refused; parser rejects unknown/duplicate key and missing END", "verdict": "PASS", "detail": "empty_eq=1 too_big=1 strict=1 why="},
+  {"id": "P21", "name": "oracle cases written (independent Python parser verifies files)", "verdict": "PASS", "detail": "cases/index.json"}
+ ],
+ "pass": 21, "fail": 0, "not_run": 0, "total": 21,
+ "oracle_dir": "cases",
+ "oracle_index": "cases/index.json"
+}

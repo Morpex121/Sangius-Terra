@@ -1,0 +1,17 @@
+{
+ "suite": "GRAND-CONVERGENCE-HAIKU-1/concurrency_tests (01_TRANSACTIONS)",
+ "pass": 10,
+ "fail": 0,
+ "tests": [
+  {"id": "P01", "name": "deadlock: 8 threads x 2000 conflicting transfers finished inside a 60 s watchdog", "verdict": "PASS", "detail": "finished=1 timed_out=0 ops=14031"},
+  {"id": "P04", "name": "atomicity: mass and closed+outflow invariant hold after the 8-thread storm", "verdict": "PASS", "detail": "ok=1890 refused=14110 mass=8000 dE=0"},
+  {"id": "P06", "name": "deterministic replay: MutexWorld ordered log replays to the identical snapshot hash", "verdict": "PASS", "detail": "replayed=1 hash_match=1 err="},
+  {"id": "P02", "name": "starvation: owner-local queues complete every submitted op; all 4 shards served", "verdict": "PASS", "detail": "finished=1 timed_out=0 served=[1008,3000,2000,2000]"},
+  {"id": "P09", "name": "owner-local queues: 4 shards, every shard served (round-robin fairness, max/min ratio)", "verdict": "PASS", "detail": "min=1008 max=3000"},
+  {"id": "P07", "name": "deterministic replay: OwnerQueueWorld ordered log replays to the identical snapshot hash", "verdict": "PASS", "detail": "replayed=1 hash_match=1 err="},
+  {"id": "P03", "name": "revision conflict: 50 rounds, exactly one of two same-revision transfers commits, other stale_revision", "verdict": "PASS", "detail": "rounds=50 ok=1 stale=1 each"},
+  {"id": "P05", "name": "exception/refusal path: owner catches failures, keeps serving, log stays consistent", "verdict": "PASS", "detail": "c1=transfer_exceeds_mass c2=ok c3=nonfinite c4=ok mass=8 logged=6"},
+  {"id": "P08", "name": "single-threaded reference equivalence: independent pairs, same mass (exact) and energy (tol 1e-9 rel)", "verdict": "PASS", "detail": "mass_ok=1 dE=0 kinetic_ref=0 kinetic_par=0"},
+  {"id": "P10", "name": "replay determinism: same log twice -> same hash; a second interleaving replays to its own hash", "verdict": "PASS", "detail": "hash1=135051913686 hash2=310111969061 different=1 err="}
+ ]
+}

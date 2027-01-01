@@ -1,0 +1,19 @@
+{
+ "suite": "GRAND-CONVERGENCE-HAIKU-1/tx_tests (01_TRANSACTIONS)",
+ "pass": 12,
+ "fail": 0,
+ "tests": [
+  {"id": "T01", "name": "alias/self-transfer refused by apply and begin; state, revision, ledger untouched", "verdict": "PASS", "detail": "apply=self_transfer begin=self_transfer mass=10"},
+  {"id": "T02", "name": "ABA: ticket and expect_gen_src bound to the generation (stale_generation)", "verdict": "PASS", "detail": "commit=stale_generation expect_old=stale_generation expect_new=ok"},
+  {"id": "T03", "name": "forged ticket: zero/random/foreign-world/foreign-world-pending/used all refused", "verdict": "PASS", "detail": "zero=ticket_invalid rand=ticket_invalid world=ticket_wrong_world other=ticket_wrong_world used=ticket_used"},
+  {"id": "T04", "name": "stale revision: commit after a concurrent bump and expect_rev_src both refused", "verdict": "PASS", "detail": "commit=stale_revision apply=stale_revision mass=9"},
+  {"id": "T05", "name": "destroy/recreate: new id+generation; old request owner_dead, old gen stale_generation", "verdict": "PASS", "detail": "old=owner_dead old_gen=stale_generation new=ok"},
+  {"id": "T06", "name": "revision UINT64_MAX: apply refused (src and dst), commit refused, no wrap", "verdict": "PASS", "detail": "src=revision_exhausted dst=revision_exhausted commit=stale_revision rev_kept=1"},
+  {"id": "T07", "name": "epoch saturation: structural change sets epoch_exhausted; begin/apply/exchange fail closed", "verdict": "PASS", "detail": "stale=stale_epoch exhausted=1 begin=epoch_exhausted apply=epoch_exhausted exchange=epoch_exhausted"},
+  {"id": "T08", "name": "replay is a no-op, payload conflict refused (bit-exact key), seq 0 refused", "verdict": "PASS", "detail": "seq0=invalid_seq ok=ok replay=ok conflict=payload_mismatch"},
+  {"id": "T09", "name": "partial commit: stale commit and channel-overflow commit leave state/revision/channels intact", "verdict": "PASS", "detail": "stale=stale_revision no_residue=1 prepared=1 overflow=overflow ovf_no_residue=1"},
+  {"id": "T10", "name": "noexcept commit, no public Prepared, refused begin leaves no pending (refusal journaled)", "verdict": "PASS", "detail": "refused=1 replay=transfer_exceeds_mass pending=0"},
+  {"id": "T11", "name": "lifecycle: abort->invalid, double commit used, cross-world, destroy->stale_epoch, retire mass", "verdict": "PASS", "detail": "abort=ticket_invalid used=ticket_used cross=ticket_wrong_world dead=stale_epoch retire=retired_nonzero_mass"},
+  {"id": "T12", "name": "out-of-order: used seqs applied once; unused gaps inside the window are fresh", "verdict": "PASS", "detail": "mass_a=94 seq7_replay=ok"}
+ ]
+}

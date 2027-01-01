@@ -1,0 +1,27 @@
+{
+ "stage": "05_PERFORMANCE",
+ "tests": [
+  {"id": "S01", "name": "lattice: 512 grains, mass 4.096 kg, rho within 25% of rho0, finite pressure", "verdict": "PASS", "detail": "n=512 mass=4.0960000000000027 rho_max=1009.775166894685 rho_min=520.18720718817099 p_max=140.93162657707126 why="},
+  {"id": "S02", "name": "density and force are separate phases; wrong order refused", "verdict": "PASS", "detail": "early_refused=true d=true f=true double_density_refused=true"},
+  {"id": "S03", "name": "CSR from grid equals brute-force neighbour lists", "verdict": "PASS", "detail": "pairs=3880 / 3880"},
+  {"id": "S04", "name": "SoA density equals AoS density (relative)", "verdict": "PASS", "detail": "max_rel=0 aos_bytes=13824 soa_bytes=13824"},
+  {"id": "S05", "name": "cell-sorted density equals unsorted after unsort", "verdict": "PASS", "detail": "max_rel=2.5208775099587947e-14 n=216"},
+  {"id": "S06", "name": "AVX2 density equals scalar density", "verdict": "PASS", "detail": "max_rel=3.4722873858885273e-16 n=512"},
+  {"id": "S07", "name": "pair force antisymmetric: formula F_i+F_j=0 and force_pass net momentum=0", "verdict": "PASS", "detail": "max_pair_sym=0 net_pair_force=0 momentum_after=2.9397677573654451e-17 why="},
+  {"id": "S08", "name": "Tait pressure (no-tension at free surface), mass constant", "verdict": "PASS", "detail": "p(1000)=0 p(1100)=1897.4342000000024 p(900,clamped)=0 p(900,unbounded)=-1043.4061999999997 mass=0.51200000000000034"},
+  {"id": "S09", "name": "stability + basin boundary: finite, no leak, rho_max < 1.25*rho0", "verdict": "PASS", "detail": "finite=true leaked=false rho_max=1169.5024675193263 rho_min=195.83518388260561 why="},
+  {"id": "S10", "name": "CL-001: REST remainder after 600 steps = [0, 512], mass conserved", "verdict": "PASS", "detail": "remaining=0 sleep=512 first=64 sub=9 peak=160.10598913673056 returned=4.0960000000000027 residual=-9.6861185738816857e-11"},
+  {"id": "S11", "name": "wall fix: old always-bounce never sleeps (2.72 cm/s), sticky e=0 sleeps", "verdict": "PASS", "detail": "old_sleep=0 old_steady=2.7222222222222223 fixed_point=2.7222222222222223 fix_sleep=1 fix_first=29"},
+  {"id": "S12", "name": "false sleep under force: no force sleeps, external force keeps awake; thresholds unchanged", "verdict": "PASS", "detail": "thresholds_unchanged=true off_sleep=1 on_sleep=0 on_remaining=1"},
+  {"id": "S13", "name": "deep basin (300 cm): all 512 grains sleep, no leak, mass conserved", "verdict": "PASS", "detail": "remaining=0 sleep=512 first=84 sub=25 peak=708.4097103414889 residual=-9.6406438387930393e-11"},
+  {"id": "S14", "name": "wake cascade: deterministic, no lost events, each grain wakes once", "verdict": "PASS", "detail": "woken=493 enq=524 proc=524 lost=0 hash=7772713217239139153 same=true"},
+  {"id": "S15", "name": "edges: empty state ok, NaN density refused, zero-density force refused, Inf boundary flagged", "verdict": "PASS", "detail": "empty=true nan_refused=true zero_rho_refused=true inf_flagged=true"},
+  {"id": "S16", "name": "CSR reuse: reused while positions identical, rebuilt after movement, equals fresh", "verdict": "PASS", "detail": "builds=2 reused=true rebuilt_after_move=true"},
+  {"id": "S17", "name": "layout memory: SoA/AoS/sorted accounted (bytes)", "verdict": "PASS", "detail": "soa=32768 aos=32768 sorted_extra=34816 csr_pairs=10136"},
+  {"id": "S18", "name": "oracle inputs written (CL-001, wall, basin, force, cascade, SPH)", "verdict": "PASS", "detail": "oracle-inputs.json"}
+ ],
+ "pass": 18,
+ "fail": 0,
+ "not_run": 0,
+ "simd_compiled": true
+}

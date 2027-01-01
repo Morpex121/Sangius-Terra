@@ -1,0 +1,33 @@
+[PASS] A01 self-transfer: Opus-1 gc_core creates mass (RED) — gc_core commit=ok mass 10 -> 12
+[PASS] A01 self-transfer: gc2 refuses, mass unchanged — apply=self_transfer mass=10 residual=0
+[PASS] A02 moving bodies: Opus-1 gc_core leaves KE defect unbooked (RED) — dKE=-8.625 J, channels.net_in=0 J
+[PASS] A02 moving bodies: gc2 conserves P,L, books KE to channel, parallel-axis inertia — P=3 L=3 dKE->channel=14.200934579439252 oracle_dKE=14.200934579439252 ledger_residual=0 Iyy=1.671875 expect=1.671875
+[PASS] A03 revision UINT64_MAX: Opus-1 gc_core wraps to 0 (RED) — apply=ok revision_after=0
+[PASS] A03 revision UINT64_MAX: gc2 fails closed — apply=revision_exhausted
+[PASS] A04 prepare -> structural change -> commit: stale_epoch, no state change — commit=stale_epoch
+[PASS] A04 prepare -> destroy/recreate dst -> commit refused — commit=stale_epoch
+[PASS] A04 generation changed, epoch unchanged -> stale_generation — commit=stale_generation
+[PASS] A04 expect_gen_dst mismatch -> stale_generation — apply=stale_generation
+[PASS] A05 apply replay / payload conflict / begin+commit recorded in the same journal — replay=ok conflict=payload_mismatch mass_a=7 rev_a=3
+[PASS] A06 forged Prepared: Opus-1 gc_core accepts arbitrary state (RED) — commit=ok mass created=1999999980 kg
+[PASS] A06 forged / foreign ticket refused — forged=ticket_invalid foreign=ticket_wrong_world
+[PASS] A07 abort->commit invalid, double commit used, cross-world refused — abort_then_commit=ticket_invalid double=ticket_used cross=ticket_wrong_world pending=0
+[PASS] A08 PE=0 without gravity, NaN/Inf gravity refused, gravity channel booked — PE(on)=588.399 gravity_J(transfer)=0 residual=0 gravity_J(destroy)=196.13300000000001 expect=196.13300000000001
+[PASS] A08 channel overflow refused, state untouched — apply=overflow
+[PASS] A09 finite operands with overflowing sum -> overflow, no change — apply=overflow
+[PASS] A10 invalid create / retire(mass>0) / full transfer refused; destroy books channels — retire=retired_nonzero_mass full=transfer_exceeds_mass destroy=ok destroyed_mass=10 residual=0
+[PASS] A11 signed charge, signed U, negative-U refusal, -0.0 normalisation, NaN, exact payload bits — charge=ok signedU=ok negU=validation_failed -0=ok nan=nonfinite bit=payload_mismatch
+[PASS] A12 commit noexcept; refused prepare/commit leave no pending record — bad_prepare=transfer_exceeds_mass commit=stale_epoch
+[PASS] A13 outflow channel accounting: every channel has the documented sign, ledger residual == outflow — zero=1 signs=111111111 sum=34 expect=28 residual=34
+[PASS] B01 window: evicted seq -> too_old (never re-applied); replay; conflict; next — old=too_old replay=ok conflict=payload_mismatch next=ok entries=8 mass_a=979
+[PASS] B02 out-of-order with gaps: fresh gap applied once, replays no-op — mass_a=96
+[PASS] B03 journal serialize/deserialize, corrupt refused, window semantics survive restart — parsed=1 corrupt_refused=1 old=3
+[PASS] B04 new generation restarts the seq space; old identity -> owner_dead — c1=ok c2=ok c3=owner_dead
+[PASS] B05 replay after eviction -> too_old, state and revision untouched — apply=too_old
+[PASS] C01 100k random exchanges: independent long-double oracle, refusal leaves no trace — ok=95513 refused=4487 bad=0 max_rel_energy=4.3024582842077561e-16
+[PASS] C02 1000-species composition: extensive per species, canonical order, O(n+m) merge — apply=ok species=1000 us=83 sumdiff=0
+[PASS] C02b extreme scales (1e-300 .. 1e308): refused or valid, never corrupt — 1e299=ok 1e308=transfer_exceeds_mass
+[PASS] C02c incompatible tracking modes -> composition_mismatch — apply=composition_mismatch
+[PASS] C03 1e6 stress ops through bounded journal (2 sources, window 1024) — sec=0.85206925700000002 ops/s=1173613.5200099116 ok=1000000 too_old=0 entries=2048 rel_residual=0
+
+TOTAL 31: PASS 31 FAIL 0

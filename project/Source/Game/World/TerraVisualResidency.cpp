@@ -8,7 +8,47 @@
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 
-// One admission budget per world, before scheduling async Niagara loads.
+// A shared rolling 125 ms window at actual dispatch time. Adjacent water
+// hits merged into an existing emitter do not spend a second slot. Keep
+// one slot for a cut under pressure so a continuous splash cannot starve it.
+bool FTerraSystemLinks::FFxWindow::Admit(double Now,int32 Pressure,bool Dust)
+{
+    if(!FMath::IsFinite(Now) || Now<0.) return false;
+    if(Count && Now<Times[(Head+Count-1)%Capacity])
+    {
+        Head=Count=0;
+        LastDust=-1.;
+    }
+    while(Count && Now-Times[Head]>=.125)
+    {
+        Head=(Head+1)%Capacity;
+        --Count;
+    }
+    const int32 Limit=Capacity>>FMath::Clamp(Pressure,0,2);
+    const bool KeepDustSlot=Pressure>0 && !Dust && Now-LastDust>=.125;
+    if(Count>=Limit-(KeepDustSlot?1:0))
+    {
+        ++Rejected;
+        return false;
+    }
+    if(Dust) LastDust=Now;
+    Times[(Head+Count)%Capacity]=Now;
+    ++Count;
+    return true;
+}
+
+bool FTerraSystemLinks::AdmitNiagara(const UWorld* W,EFxKind Kind)
+{
+    return W && !W->bIsTearingDown && FxWindow.Admit(W->GetTimeSeconds(),VisualPressure,Kind==EFxKind::Dust);
+}
+
+void FTerraSystemLinks::RecordNiagaraStart(EFxKind Kind)
+{
+    if(Kind==EFxKind::Dust) ++FxWindow.DustStarts;
+    else ++FxWindow.SplashStarts;
+}
+
+// Bound dust even before scheduling async Niagara loads.
 // A dropped effect never changes a receipt, shard count or simulation rate.
 bool FTerraSystemLinks::ReserveDustBurst(UWorld* World)
 {
@@ -107,7 +147,55 @@ bool FTerraSystemLinks::SelectVisuals(UWorld* W,double Elapsed,int32 Load)
         Caps.FarBudget=64;
         if(!Residency.Initialize(Caps,Error)) return false;
     }
-    SliceRouter::CollectVisualBodies(W,ProjectionCandidates);
+    // W1: opt-in. Revalidate moving bounds at the usual projection cadence,
+    // never on the physics tick. Membership changes invalidate slot identities.
+    static const bool Batch=FParse::Param(FCommandLine::Get(),TEXT("TerraArsBatch"));
+    static const bool Indexed=FParse::Param(FCommandLine::Get(),TEXT("TerraArsCellCollect"));
+    bool Local=Batch || Indexed;
+    if(Local)
+    {
+        const auto Epoch=SliceRouter::VisualMembershipEpoch();
+        if(Batch || VisualEpoch!=Epoch)
+        {
+            SliceRouter::CollectVisualBodies(W,VisualSlots);
+            VisualEpoch=Epoch;
+            VisualCells.Reset(16000.);
+        }
+        double MaxRadius=0.;
+        for(int32 I=0;I<VisualSlots.Num();++I)
+        {
+            auto* A=VisualSlots[I].Get();
+            auto* Root=A && A->GetWorld()==W ? Cast<UPrimitiveComponent>(A->GetRootComponent()):nullptr;
+            if(!Root || A->IsHidden()) { VisualCells.Remove(I);continue; }
+            const auto& P=Root->Bounds.Origin;
+            const double R=Root->Bounds.SphereRadius;
+            if(!(R>=0. && FMath::IsFinite(R)) || !VisualCells.Upsert(I,P.X,P.Y,P.Z))
+            { Local=false;break; }
+            MaxRadius=FMath::Max(MaxRadius,R);
+        }
+        ProjectionCandidates.Reset();
+        TSet<TWeakObjectPtr<AActor>> Picked;
+        const FCaps Limits;
+        const double Reach=double(Limits.FarCm)*Limits.HysteresisRatio+MaxRadius;
+        if(Local) Local=VisualCells.Query(Eye.X,Eye.Y,Eye.Z,Reach,[&](int32 I)
+        {
+            Picked.Add(VisualSlots[I]);
+        });
+        // Preserve dwell and hysteresis on egress, including teleports.
+        if(Local)
+        {
+            for(const auto& Pair:SpatialActors)
+            {
+                auto* A=Pair.Value.Get();
+                const auto* E=Residency.FindEntity(Pair.Key);
+                if(A && E && (E->CurrentTier!=ETier::None || E->PendingTier!=ETier::None) &&
+                    SliceRouter::VisualRevision(A)) Picked.Add(Pair.Value);
+            }
+            ProjectionCandidates=Picked.Array();
+        }
+    }
+    if(!Local) SliceRouter::CollectVisualBodies(W,ProjectionCandidates);
+    ProfileCollected=ProjectionCandidates.Num();
     const auto* VisualZones=W->GetSubsystem<UZoneStateSubsystem>();
     const FName VisualZone=VisualZones?VisualZones->ResolveZoneId():NAME_None;
     struct FNearby

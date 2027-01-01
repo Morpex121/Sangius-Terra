@@ -1,0 +1,243 @@
+--- a/project/Source/Game/AM/Convergence/uct.hpp
++++ b/project/Source/Game/AM/Convergence/uct.hpp
+@@ -694,6 +694,117 @@
+ 
+ // --------------------------------------------------------------------------- merge
+ 
++// Q2 determinism: merge() is a symmetric operator, so its result must not depend on
++// the order in which the caller lists the parts.  The previous code took
++// parts.front() for owner_id/state_id/temperature_K and accumulated extensive
++// quantities with plain += (non-associative), so 6 permutations of 3 parts produced
++// 6 different digests and 2 different ULP values.  merge() now sorts a copy of the
++// parts by a total canonical key and accumulates with a compensated (Neumaier) sum.
++namespace detail {
++
++inline bool canonical_part_less(const State& a, const State& b) {
++    if (a.state_id != b.state_id) return a.state_id < b.state_id;
++    if (a.owner_id != b.owner_id) return a.owner_id < b.owner_id;
++    if (a.mass_kg != b.mass_kg) return a.mass_kg < b.mass_kg;
++    if (a.internal_energy_J != b.internal_energy_J) return a.internal_energy_J < b.internal_energy_J;
++    if (a.temperature_K != b.temperature_K) return a.temperature_K < b.temperature_K;
++    if (a.charge_C != b.charge_C) return a.charge_C < b.charge_C;
++    if (a.volume_m3 != b.volume_m3) return a.volume_m3 < b.volume_m3;
++    if (a.com_m.x != b.com_m.x) return a.com_m.x < b.com_m.x;
++    if (a.com_m.y != b.com_m.y) return a.com_m.y < b.com_m.y;
++    if (a.com_m.z != b.com_m.z) return a.com_m.z < b.com_m.z;
++    if (a.momentum_kgms.x != b.momentum_kgms.x) return a.momentum_kgms.x < b.momentum_kgms.x;
++    if (a.momentum_kgms.y != b.momentum_kgms.y) return a.momentum_kgms.y < b.momentum_kgms.y;
++    if (a.momentum_kgms.z != b.momentum_kgms.z) return a.momentum_kgms.z < b.momentum_kgms.z;
++    if (a.angular_momentum_kgm2s.x != b.angular_momentum_kgm2s.x) return a.angular_momentum_kgm2s.x < b.angular_momentum_kgm2s.x;
++    if (a.angular_momentum_kgm2s.y != b.angular_momentum_kgm2s.y) return a.angular_momentum_kgm2s.y < b.angular_momentum_kgm2s.y;
++    if (a.angular_momentum_kgm2s.z != b.angular_momentum_kgm2s.z) return a.angular_momentum_kgm2s.z < b.angular_momentum_kgm2s.z;
++    for (int i = 0; i < 3; ++i)
++        for (int j = 0; j < 3; ++j)
++            if (a.inertia_kgm2.m[i][j] != b.inertia_kgm2.m[i][j])
++                return a.inertia_kgm2.m[i][j] < b.inertia_kgm2.m[i][j];
++    if (a.composition.size() != b.composition.size()) return a.composition.size() < b.composition.size();
++    for (size_t k = 0; k < a.composition.size(); ++k) {
++        if (a.composition[k].species != b.composition[k].species)
++            return a.composition[k].species < b.composition[k].species;
++        if (a.composition[k].mass_kg != b.composition[k].mass_kg)
++            return a.composition[k].mass_kg < b.composition[k].mass_kg;
++    }
++    return false;
++}
++
++// Neumaier compensated summation (deterministic for a canonically ordered input).
++struct CompensatedSum {
++    double sum = 0.0, comp = 0.0;
++    void add(double x) {
++        const double t = sum + x;
++        if (std::abs(sum) >= std::abs(x)) comp += (sum - t) + x;
++        else comp += (x - t) + sum;
++        sum = t;
++    }
++    double value() const { return sum + comp; }
++};
++
++}  // namespace detail
++
++// Q2 bounded thermal model.  CONSERVATION-CONTRACT.md §2 defines NO law T(U), and
++// uct::State carries no material, no heat capacity and no phase, so temperature_K is
++// a carried LABEL by default and is NOT authoritative.  A caller that has material
++// data can opt into this explicit, bounded caloric model (single phase, constant c):
++//     U = m * c * (T - T_ref)        T = T_ref + U / (m * c)
++// No material constant is invented here: c and T_ref come from the caller.  Phase
++// change and c(T) are NOT modelled (data absent -> BLOCKED_DESIGN, ADR-Q2).
++#define UCT_THERMAL_MODEL 1
++struct ThermalModel {
++    double specific_heat_JkgK = 0.0;   // > 0 required: caller's material data
++    double reference_T_K = 0.0;        // T at U = 0
++    bool valid() const {
++        return std::isfinite(specific_heat_JkgK) && specific_heat_JkgK > 0.0 &&
++               std::isfinite(reference_T_K) && reference_T_K >= 0.0;
++    }
++};
++
++inline bool temperature_from_energy(const ThermalModel& tm, double mass_kg, double internal_energy_J,
++                                    double& out_T, std::string* err = nullptr) {
++    if (!tm.valid()) { if (err) *err = "invalid_thermal_model"; return false; }
++    if (!(mass_kg > 0.0) || !std::isfinite(mass_kg)) { if (err) *err = "mass_nonpositive"; return false; }
++    if (!std::isfinite(internal_energy_J) || internal_energy_J < 0.0) {
++        if (err) *err = "internal_energy_negative"; return false;
++    }
++    const double T = tm.reference_T_K + internal_energy_J / (mass_kg * tm.specific_heat_JkgK);
++    if (!std::isfinite(T) || T <= 0.0) { if (err) *err = "temperature_nonpositive"; return false; }
++    out_T = T;
++    return true;
++}
++
++inline bool energy_from_temperature(const ThermalModel& tm, double mass_kg, double temperature_K,
++                                    double& out_U, std::string* err = nullptr) {
++    if (!tm.valid()) { if (err) *err = "invalid_thermal_model"; return false; }
++    if (!(mass_kg > 0.0) || !std::isfinite(mass_kg)) { if (err) *err = "mass_nonpositive"; return false; }
++    if (!std::isfinite(temperature_K) || temperature_K <= tm.reference_T_K) {
++        if (err) *err = "temperature_below_reference"; return false;
++    }
++    const double U = mass_kg * tm.specific_heat_JkgK * (temperature_K - tm.reference_T_K);
++    if (!std::isfinite(U) || U < 0.0) { if (err) *err = "internal_energy_negative"; return false; }
++    out_U = U;
++    return true;
++}
++
++// Explicitly opt-in refresh of temperature_K from internal_energy_J.  Atomic: the
++// state is unchanged if the model or the result is inadmissible.
++inline bool apply_temperature_from_energy(State& s, const ThermalModel& tm, std::string* err = nullptr) {
++    double T = 0.0;
++    if (!temperature_from_energy(tm, s.mass_kg, s.internal_energy_J, T, err)) return false;
++    s.temperature_K = T;
++    return true;
++}
++
++inline bool thermal_consistent(const State& s, const ThermalModel& tm, double tol = 1e-9) {
++    double T = 0.0;
++    if (!temperature_from_energy(tm, s.mass_kg, s.internal_energy_J, T)) return false;
++    return std::abs(s.temperature_K - T) <= tol * std::max(1.0, std::abs(T));
++}
++
+ struct MergeResult {
+     bool ok = false;
+     std::string code;
+@@ -701,46 +812,82 @@
+     std::vector<Channel> channels;
+     double energy_dissipated_J = 0.0;
+     Defects raw_defects;
++    bool temperature_derived = false;   // true when a ThermalModel supplied T from U
+ };
+ 
+-inline MergeResult merge(const std::vector<State>& parts, Policy policy, double tol = 1e-9) {
++inline MergeResult merge(const std::vector<State>& parts, Policy policy, double tol = 1e-9,
++                         const ThermalModel* thermal = nullptr) {
+     MergeResult res;
+     if (parts.empty()) { res.code = "no_parts"; return res; }
+     for (const auto& p : parts) {
+         const std::string e = validate(p, tol);
+         if (!e.empty()) { res.code = "part_invalid:" + e; return res; }
+     }
++    if (thermal != nullptr && !thermal->valid()) { res.code = "invalid_thermal_model"; return res; }
++    // canonical order: symmetric operator -> order-independent result
++    std::vector<State> ordered = parts;
++    std::sort(ordered.begin(), ordered.end(), detail::canonical_part_less);
++    const State& front = ordered.front();
+     State m;
+-    m.mode = parts.front().tracking();
+-    for (const auto& part : parts) if (part.tracking() != m.mode) {
++    m.mode = front.tracking();
++    for (const auto& part : ordered) if (part.tracking() != m.mode) {
+         res.code = "mixed_tracking"; return res;
+     }
+-    m.owner_id = parts.front().owner_id;
+-    m.state_id = parts.front().state_id;
+-    m.temperature_K = parts.front().temperature_K;
+-    for (const auto& p : parts) {
+-        m.mass_kg += p.mass_kg;
+-        m.momentum_kgms += p.momentum_kgms;
+-        m.angular_momentum_kgm2s += p.angular_momentum_kgm2s;
+-        m.charge_C += p.charge_C;
+-        m.internal_energy_J += p.internal_energy_J;
+-        m.volume_m3 += p.volume_m3;
+-        m.com_m += p.com_m * p.mass_kg;
+-        add_species(m.composition, p.composition);
++    m.owner_id = front.owner_id;
++    m.state_id = front.state_id;
++    m.temperature_K = front.temperature_K;   // carried label; derived only if thermal != nullptr
++
++    detail::CompensatedSum s_mass, s_charge, s_u, s_vol;
++    detail::CompensatedSum sx, sy, sz, px, py, pz, lx, ly, lz;
++    detail::CompensatedSum inert[3][3];
++    for (const auto& p : ordered) {
++        s_mass.add(p.mass_kg);
++        s_charge.add(p.charge_C);
++        s_u.add(p.internal_energy_J);
++        s_vol.add(p.volume_m3);
++        sx.add(p.com_m.x * p.mass_kg); sy.add(p.com_m.y * p.mass_kg); sz.add(p.com_m.z * p.mass_kg);
++        px.add(p.momentum_kgms.x); py.add(p.momentum_kgms.y); pz.add(p.momentum_kgms.z);
++        lx.add(p.angular_momentum_kgm2s.x); ly.add(p.angular_momentum_kgm2s.y); lz.add(p.angular_momentum_kgm2s.z);
+     }
+-    m.com_m = m.com_m / m.mass_kg;
++    m.mass_kg = s_mass.value();
++    m.charge_C = s_charge.value();
++    m.internal_energy_J = s_u.value();
++    m.volume_m3 = s_vol.value();
++    m.com_m = Vec3(sx.value(), sy.value(), sz.value()) / m.mass_kg;
++    m.momentum_kgms = Vec3(px.value(), py.value(), pz.value());
++    m.angular_momentum_kgm2s = Vec3(lx.value(), ly.value(), lz.value());
+ 
+-    // inertia about the merged centre of mass (parallel axis theorem)
+-    for (const auto& p : parts) {
++    // composition: per-species compensated sum in canonical part order (sorted by species)
++    {
++        std::vector<uint32_t> species;
++        for (const auto& p : ordered) for (const auto& sp : p.composition) species.push_back(sp.species);
++        std::sort(species.begin(), species.end());
++        species.erase(std::unique(species.begin(), species.end()), species.end());
++        for (uint32_t sid : species) {
++            detail::CompensatedSum acc;
++            for (const auto& p : ordered)
++                for (const auto& sp : p.composition) if (sp.species == sid) acc.add(sp.mass_kg);
++            m.composition.push_back(SpeciesAmount{sid, acc.value()});
++        }
++    }
++
++    // inertia about the merged centre of mass (parallel axis theorem), compensated
++    for (const auto& p : ordered) {
+         const Vec3 d = p.com_m - m.com_m;
+-        m.inertia_kgm2 += p.inertia_kgm2 + parallel_axis(p.mass_kg, d);
++        const Mat3 pa = parallel_axis(p.mass_kg, d);
++        for (int i = 0; i < 3; ++i)
++            for (int j = 0; j < 3; ++j) inert[i][j].add(p.inertia_kgm2.m[i][j] + pa.m[i][j]);
+     }
++    for (int i = 0; i < 3; ++i)
++        for (int j = 0; j < 3; ++j) m.inertia_kgm2.m[i][j] = inert[i][j].value();
++
+     // merged kinetic energy from the combined momentum and angular momentum
+     Derived md;
+     std::string derr;
+     if (!derive(m, md, derr, tol)) { res.code = "merged:" + derr; return res; }
+-    double ke_parts = 0.0;
+-    for (const auto& p : parts) { Derived d2; std::string e2; derive(p, d2, e2, tol); ke_parts += d2.kinetic_J; }
++    detail::CompensatedSum ke_sum;
++    for (const auto& p : ordered) { Derived d2; std::string e2; derive(p, d2, e2, tol); ke_sum.add(d2.kinetic_J); }
++    const double ke_parts = ke_sum.value();
+     const double dissipated = ke_parts - md.kinetic_J;
+     res.energy_dissipated_J = dissipated;
+     const double escale = std::max(1e-12, ke_parts);
+@@ -751,9 +898,17 @@
+         res.channels.push_back({"kinetic_to_internal", dissipated, 0.0,
+                                 "inelastic merge: relative spin/orbital kinetic energy dissipated"});
+     }
++    // opt-in bounded caloric model: derive T from the merged U (caller's data only)
++    if (thermal != nullptr) {
++        std::string terr;
++        if (!temperature_from_energy(*thermal, m.mass_kg, m.internal_energy_J, m.temperature_K, &terr)) {
++            res.code = "merged_temperature:" + terr; return res;
++        }
++        res.temperature_derived = true;
++    }
+     const std::string e = validate(m, tol);
+     if (!e.empty()) { res.code = "merged:" + e; return res; }
+-    res.raw_defects = audit(m, parts);
++    res.raw_defects = audit(m, ordered);   // canonical order: defects are order-independent too
+     res.merged = std::move(m);
+     res.ok = true;
+     res.code = "ok";

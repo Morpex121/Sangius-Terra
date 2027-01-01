@@ -86,6 +86,45 @@ public:
         return 0.0;
     }
 
+    FClockSnapshot Capture() const
+    {
+        FClockSnapshot S;
+        S.Rates = Rates;
+        S.LocalTimeS = LocalTimeS;
+        S.Stopped = Stopped;
+        S.Seq = Seq;
+        S.Events = Events;
+        return S;
+    }
+
+    EStatus Restore(const FClockSnapshot& In)
+    {
+        if (In.Rates.size() != In.LocalTimeS.size() || In.Rates.size() != In.Stopped.size())
+            return EStatus::InvalidInput;
+        for (const auto& Kv : In.Rates)
+        {
+            if (!IsValidId(Kv.first) || !IsFinite(Kv.second) || Kv.second < 0.0)
+                return EStatus::InvalidInput;
+            const auto Time = In.LocalTimeS.find(Kv.first);
+            const auto Stop = In.Stopped.find(Kv.first);
+            if (Time == In.LocalTimeS.end() || Stop == In.Stopped.end() ||
+                !IsFinite(Time->second) || Time->second < 0.0 ||
+                Stop->second != (Kv.second == 0.0))
+                return EStatus::InvalidInput;
+        }
+        for (const FClockEvent& E : In.Events)
+        {
+            if (!IsFinite(E.LocalTimeS) || !IsFinite(E.EnergyJ))
+                return EStatus::InvalidInput;
+        }
+        Rates = In.Rates;
+        LocalTimeS = In.LocalTimeS;
+        Stopped = In.Stopped;
+        Seq = In.Seq;
+        Events = In.Events;
+        return EStatus::Ok;
+    }
+
     std::map<ObjectId, double> Rates;
     std::map<ObjectId, double> LocalTimeS;
     std::map<ObjectId, bool> Stopped;

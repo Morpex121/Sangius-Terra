@@ -79,6 +79,7 @@ public:
 
     // Only optional chips consume this allowance. The two sides are mandatory.
     int32 AvailableCutChips() const;
+    static int32 LiquidStepBudget(int32 Load,double DebtS,double FrameS,bool AgeDebt);
 
 	UFUNCTION(BlueprintCallable, Category = "SimLoad")
 	int32 GetCensusTruncations() const { return CensusTruncations; }

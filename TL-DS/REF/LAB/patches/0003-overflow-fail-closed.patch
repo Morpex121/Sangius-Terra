@@ -1,0 +1,45 @@
+--- a/SOURCE/persist_model.hpp
++++ b/SOURCE/persist_model.hpp
+@@ -395,8 +395,16 @@
+         if (b.id.empty() || !safe_token(b.id)) { if (err) *err = "invalid body id"; return false; }
+         if (staged_.tombstones.count(b.id)) { if (err) *err = "body id is tombstoned"; return false; }
+         if (b.generation == 0) {
++            if (staged_.next_body_generation == std::numeric_limits<uint64_t>::max()) {
++                if (err) *err = "generation_exhausted";
++                return false;
++            }
+             b.generation = staged_.next_body_generation++;
+         } else if (b.generation >= staged_.next_body_generation) {
++            if (b.generation == std::numeric_limits<uint64_t>::max()) {
++                if (err) *err = "generation_exhausted";
++                return false;
++            }
+             staged_.next_body_generation = b.generation + 1;
+         }
+         if (b.owner < 0 || b.owner >= kOwnerCount) { if (err) *err = "invalid owner"; return false; }
+@@ -476,6 +484,11 @@
+     bool CommitTransaction(std::string* err = nullptr) {
+         std::lock_guard<std::mutex> lk(mu_);
+         if (!in_tx_) { if (err) *err = "no transaction"; return false; }
++        if (live_.revision == std::numeric_limits<uint64_t>::max() ||
++            live_.generation == std::numeric_limits<uint64_t>::max()) {
++            if (err) *err = "revision_exhausted";
++            return false;
++        }
+         const uint64_t new_rev = live_.revision + 1;
+         staged_.revision = new_rev;
+         staged_.generation = live_.generation + 1;
+--- a/SOURCE/time_causality.hpp
++++ b/SOURCE/time_causality.hpp
+@@ -459,7 +459,10 @@
+             }
+         }
+         if (items.size() >= capacity) { ++refused_full; return false; }
+-        if (e.seq == 0) e.seq = next_seq++;
++        if (e.seq == 0) {
++            if (next_seq == std::numeric_limits<uint64_t>::max()) { ++refused_invalid; return false; }
++            e.seq = next_seq++;
++        }
+         items.push_back(e);
+         ++accepted;
+         return true;

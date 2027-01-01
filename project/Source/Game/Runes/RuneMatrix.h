@@ -22,6 +22,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Runes")
 	static FFieldState ApplyChain(const FRuneChain& Chain, const FFieldState& Initial, const FEnvironmentState& Env);
 
+	/** Strict variant: rejects non-finite inputs/results before publishing Output. */
+	static bool TryApplyChain(const FRuneChain& Chain, const FFieldState& Initial,
+		const FEnvironmentState& Env, FFieldState& OutState);
+
 	/** Sums strength raised to 1.2 for all runes; invalid chains return zero. */
 	UFUNCTION(BlueprintPure, Category = "Runes")
 	static float CalculateCost(const FRuneChain& Chain);

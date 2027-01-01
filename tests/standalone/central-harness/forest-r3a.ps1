@@ -13,6 +13,7 @@ try {
  if($SteamDrive){
   if(!$WorldSave -or $Smoke){throw 'SteamDrive needs WorldSave'}
   $profile="$env:LOCALAPPDATA/TerraLab-R3A/World-Drive-v2"
+  if($LiveWater){$profile="$env:LOCALAPPDATA/TerraLab-R3A/World-Drive-Water-v2"}
  }
  if($Smoke){
   $exe=$exe.Replace('Editor.exe','Editor-Cmd.exe')

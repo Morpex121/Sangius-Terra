@@ -1,0 +1,1171 @@
+{
+ "experiment": "TerraLab RD-2 / B1 \u2014 overlay of two independent casts in a 16x16 grid",
+ "status": "MODEL_ONLY",
+ "base_status": "BASE_ABSENT: TL-RD-BASE.zip, BASE.txt and SHA256SUMS were not present in the sandbox (checked /home, /tmp, uploads, whole filesystem).",
+ "mode_note": "Base 44-rune deltas in stage08 and ApplyChain were NOT available. A deterministic formula-driven 44-rune surrogate profile was used and is labelled as surrogate everywhere; no base data was invented as if extracted.",
+ "grid": 16,
+ "runes": 44,
+ "radius": 4,
+ "weight_rule": "w = max(1, RADIUS - Chebyshev_distance_to_center)",
+ "cast_centers": {
+  "A": [
+   4,
+   4
+  ],
+  "B": [
+   8,
+   8
+  ]
+ },
+ "overlap_cells": 25,
+ "rune_deltas_surrogate": {
+  "T_formula": "(((r*131+7)%101)-50)*250 mK",
+  "V_formula": "(((r*71+3)%89)-44)*40 mm/s",
+  "sum_T_mK": 6500,
+  "sum_V_mm_s": 1440,
+  "min_T": -12250,
+  "max_T": 12250,
+  "min_V": -1760,
+  "max_V": 1760
+ },
+ "units": {
+  "temperature": "millikelvin (mK)",
+  "velocity": "mm/s",
+  "weight": "dimensionless",
+  "state_tolerance": 0,
+  "comparison": "exact int64 equality"
+ },
+ "expectations": {
+  "order_sensitive_T_cells": {
+   "expected": "> 0",
+   "actual": 6,
+   "tolerance": 0
+  },
+  "order_sensitive_V_cells": {
+   "expected": "> 0",
+   "actual": 16,
+   "tolerance": 0
+  },
+  "sim_differs_T_cells": {
+   "expected": "> 0",
+   "actual": 8,
+   "tolerance": 0
+  },
+  "sim_differs_V_cells": {
+   "expected": "> 0",
+   "actual": 17,
+   "tolerance": 0
+  },
+  "cpp_py_checksum_match": {
+   "expected": true,
+   "actual": true,
+   "tolerance": 0
+  },
+  "bad_variant_detected": {
+   "expected": true,
+   "actual": true,
+   "tolerance": 0
+  },
+  "tolerance_reason": "All state values are exact integers (mK, mm/s) with no floating-point arithmetic, so tolerance 0 is justified."
+ },
+ "cpp_result": {
+  "temperature": {
+   "base": 300000,
+   "min": 250000,
+   "max": 350000,
+   "rune_delta_sum": 6500,
+   "clamped_updates": {
+    "A": 12,
+    "B": 12,
+    "AB": 13,
+    "BA": 13
+   },
+   "checksum": {
+    "A": "951f26b8bbe85a78",
+    "B": "c150c70d0f0e2438",
+    "AB": "8186d79cded240e3",
+    "BA": "bc849a29b0ce26ef",
+    "SIM": "342481aed97c1b6f"
+   },
+   "overlap_cell_count": 25,
+   "order_sensitive_count": 6,
+   "sim_differs_count": 8,
+   "sim_vs_any_sequential_count": 18,
+   "order_sensitive_cells": [
+    {
+     "x": 4,
+     "y": 5,
+     "AB": 333000,
+     "BA": 326500
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "AB": 333000,
+     "BA": 326500
+    },
+    {
+     "x": 5,
+     "y": 5,
+     "AB": 333000,
+     "BA": 326500
+    },
+    {
+     "x": 7,
+     "y": 7,
+     "AB": 326500,
+     "BA": 333000
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "AB": 326500,
+     "BA": 333000
+    },
+    {
+     "x": 8,
+     "y": 7,
+     "AB": 326500,
+     "BA": 333000
+    }
+   ]
+  },
+  "velocity": {
+   "base": 10000,
+   "min": 0,
+   "max": 30000,
+   "rune_delta_sum": 1440,
+   "clamped_updates": {
+    "A": 37,
+    "B": 37,
+    "AB": 35,
+    "BA": 35
+   },
+   "checksum": {
+    "A": "4e9a77aace9eb29c",
+    "B": "be1a55449767df5c",
+    "AB": "868d374ec0d407ef",
+    "BA": "19d4543d6adc268f",
+    "SIM": "7a109a4b742e3247"
+   },
+   "overlap_cell_count": 25,
+   "order_sensitive_count": 16,
+   "sim_differs_count": 17,
+   "sim_vs_any_sequential_count": 49,
+   "order_sensitive_cells": [
+    {
+     "x": 4,
+     "y": 4,
+     "AB": 29200,
+     "BA": 27760
+    },
+    {
+     "x": 4,
+     "y": 5,
+     "AB": 23280,
+     "BA": 21840
+    },
+    {
+     "x": 4,
+     "y": 6,
+     "AB": 16000,
+     "BA": 14560
+    },
+    {
+     "x": 5,
+     "y": 4,
+     "AB": 23280,
+     "BA": 21840
+    },
+    {
+     "x": 5,
+     "y": 5,
+     "AB": 23280,
+     "BA": 21840
+    },
+    {
+     "x": 5,
+     "y": 6,
+     "AB": 16000,
+     "BA": 14560
+    },
+    {
+     "x": 6,
+     "y": 4,
+     "AB": 16000,
+     "BA": 14560
+    },
+    {
+     "x": 6,
+     "y": 5,
+     "AB": 16000,
+     "BA": 14560
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "AB": 14560,
+     "BA": 16000
+    },
+    {
+     "x": 6,
+     "y": 8,
+     "AB": 14560,
+     "BA": 16000
+    },
+    {
+     "x": 7,
+     "y": 6,
+     "AB": 14560,
+     "BA": 16000
+    },
+    {
+     "x": 7,
+     "y": 7,
+     "AB": 21840,
+     "BA": 23280
+    },
+    {
+     "x": 7,
+     "y": 8,
+     "AB": 21840,
+     "BA": 23280
+    },
+    {
+     "x": 8,
+     "y": 6,
+     "AB": 14560,
+     "BA": 16000
+    },
+    {
+     "x": 8,
+     "y": 7,
+     "AB": 21840,
+     "BA": 23280
+    },
+    {
+     "x": 8,
+     "y": 8,
+     "AB": 27760,
+     "BA": 29200
+    }
+   ]
+  }
+ },
+ "python_result": {
+  "temperature": {
+   "base": 300000,
+   "channel": "temperature",
+   "checksum": {
+    "A": "951f26b8bbe85a78",
+    "AB": "8186d79cded240e3",
+    "B": "c150c70d0f0e2438",
+    "BA": "bc849a29b0ce26ef",
+    "SIM": "342481aed97c1b6f"
+   },
+   "clamped_updates": {
+    "A": 12,
+    "AB": 13,
+    "B": 12,
+    "BA": 13
+   },
+   "max": 350000,
+   "min": 250000,
+   "order_sensitive_cells": [
+    {
+     "AB": 333000,
+     "BA": 326500,
+     "x": 4,
+     "y": 5
+    },
+    {
+     "AB": 333000,
+     "BA": 326500,
+     "x": 5,
+     "y": 4
+    },
+    {
+     "AB": 333000,
+     "BA": 326500,
+     "x": 5,
+     "y": 5
+    },
+    {
+     "AB": 326500,
+     "BA": 333000,
+     "x": 7,
+     "y": 7
+    },
+    {
+     "AB": 326500,
+     "BA": 333000,
+     "x": 7,
+     "y": 8
+    },
+    {
+     "AB": 326500,
+     "BA": 333000,
+     "x": 8,
+     "y": 7
+    }
+   ],
+   "order_sensitive_count": 6,
+   "overlap_cell_count": 25,
+   "overlap_cells": [
+    {
+     "AB": 350000,
+     "BA": 350000,
+     "SIM": 332500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": true,
+     "x": 4,
+     "y": 4
+    },
+    {
+     "AB": 333000,
+     "BA": 326500,
+     "SIM": 326000,
+     "delta_AB_minus_BA": 6500,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 4,
+     "y": 5
+    },
+    {
+     "AB": 319500,
+     "BA": 319500,
+     "SIM": 319500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 4,
+     "y": 6
+    },
+    {
+     "AB": 313000,
+     "BA": 313000,
+     "SIM": 313000,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 4,
+     "y": 7
+    },
+    {
+     "AB": 313000,
+     "BA": 313000,
+     "SIM": 313000,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 4,
+     "y": 8
+    },
+    {
+     "AB": 333000,
+     "BA": 326500,
+     "SIM": 326000,
+     "delta_AB_minus_BA": 6500,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 5,
+     "y": 4
+    },
+    {
+     "AB": 333000,
+     "BA": 326500,
+     "SIM": 326000,
+     "delta_AB_minus_BA": 6500,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 5,
+     "y": 5
+    },
+    {
+     "AB": 319500,
+     "BA": 319500,
+     "SIM": 319500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 5,
+     "y": 6
+    },
+    {
+     "AB": 313000,
+     "BA": 313000,
+     "SIM": 313000,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 5,
+     "y": 7
+    },
+    {
+     "AB": 313000,
+     "BA": 313000,
+     "SIM": 313000,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 5,
+     "y": 8
+    },
+    {
+     "AB": 319500,
+     "BA": 319500,
+     "SIM": 319500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 6,
+     "y": 4
+    },
+    {
+     "AB": 319500,
+     "BA": 319500,
+     "SIM": 319500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 6,
+     "y": 5
+    },
+    {
+     "AB": 326000,
+     "BA": 326000,
+     "SIM": 326000,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 6,
+     "y": 6
+    },
+    {
+     "AB": 319500,
+     "BA": 319500,
+     "SIM": 319500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 6,
+     "y": 7
+    },
+    {
+     "AB": 319500,
+     "BA": 319500,
+     "SIM": 319500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 6,
+     "y": 8
+    },
+    {
+     "AB": 313000,
+     "BA": 313000,
+     "SIM": 313000,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 7,
+     "y": 4
+    },
+    {
+     "AB": 313000,
+     "BA": 313000,
+     "SIM": 313000,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 7,
+     "y": 5
+    },
+    {
+     "AB": 319500,
+     "BA": 319500,
+     "SIM": 319500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 7,
+     "y": 6
+    },
+    {
+     "AB": 326500,
+     "BA": 333000,
+     "SIM": 326000,
+     "delta_AB_minus_BA": -6500,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 7,
+     "y": 7
+    },
+    {
+     "AB": 326500,
+     "BA": 333000,
+     "SIM": 326000,
+     "delta_AB_minus_BA": -6500,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 7,
+     "y": 8
+    },
+    {
+     "AB": 313000,
+     "BA": 313000,
+     "SIM": 313000,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 8,
+     "y": 4
+    },
+    {
+     "AB": 313000,
+     "BA": 313000,
+     "SIM": 313000,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 8,
+     "y": 5
+    },
+    {
+     "AB": 319500,
+     "BA": 319500,
+     "SIM": 319500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 8,
+     "y": 6
+    },
+    {
+     "AB": 326500,
+     "BA": 333000,
+     "SIM": 326000,
+     "delta_AB_minus_BA": -6500,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 8,
+     "y": 7
+    },
+    {
+     "AB": 350000,
+     "BA": 350000,
+     "SIM": 332500,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": true,
+     "x": 8,
+     "y": 8
+    }
+   ],
+   "range": {
+    "AB": [
+     300000,
+     350000
+    ],
+    "BA": [
+     300000,
+     350000
+    ],
+    "SIM": [
+     300000,
+     332500
+    ]
+   },
+   "rune_delta_max": 12250,
+   "rune_delta_min": -12250,
+   "rune_delta_sum": 6500,
+   "sim_differs_count": 8,
+   "sim_vs_any_sequential_count": 18
+  },
+  "velocity": {
+   "base": 10000,
+   "channel": "velocity",
+   "checksum": {
+    "A": "4e9a77aace9eb29c",
+    "AB": "868d374ec0d407ef",
+    "B": "be1a55449767df5c",
+    "BA": "19d4543d6adc268f",
+    "SIM": "7a109a4b742e3247"
+   },
+   "clamped_updates": {
+    "A": 37,
+    "AB": 35,
+    "B": 37,
+    "BA": 35
+   },
+   "max": 30000,
+   "min": 0,
+   "order_sensitive_cells": [
+    {
+     "AB": 29200,
+     "BA": 27760,
+     "x": 4,
+     "y": 4
+    },
+    {
+     "AB": 23280,
+     "BA": 21840,
+     "x": 4,
+     "y": 5
+    },
+    {
+     "AB": 16000,
+     "BA": 14560,
+     "x": 4,
+     "y": 6
+    },
+    {
+     "AB": 23280,
+     "BA": 21840,
+     "x": 5,
+     "y": 4
+    },
+    {
+     "AB": 23280,
+     "BA": 21840,
+     "x": 5,
+     "y": 5
+    },
+    {
+     "AB": 16000,
+     "BA": 14560,
+     "x": 5,
+     "y": 6
+    },
+    {
+     "AB": 16000,
+     "BA": 14560,
+     "x": 6,
+     "y": 4
+    },
+    {
+     "AB": 16000,
+     "BA": 14560,
+     "x": 6,
+     "y": 5
+    },
+    {
+     "AB": 14560,
+     "BA": 16000,
+     "x": 6,
+     "y": 7
+    },
+    {
+     "AB": 14560,
+     "BA": 16000,
+     "x": 6,
+     "y": 8
+    },
+    {
+     "AB": 14560,
+     "BA": 16000,
+     "x": 7,
+     "y": 6
+    },
+    {
+     "AB": 21840,
+     "BA": 23280,
+     "x": 7,
+     "y": 7
+    },
+    {
+     "AB": 21840,
+     "BA": 23280,
+     "x": 7,
+     "y": 8
+    },
+    {
+     "AB": 14560,
+     "BA": 16000,
+     "x": 8,
+     "y": 6
+    },
+    {
+     "AB": 21840,
+     "BA": 23280,
+     "x": 8,
+     "y": 7
+    },
+    {
+     "AB": 27760,
+     "BA": 29200,
+     "x": 8,
+     "y": 8
+    }
+   ],
+   "order_sensitive_count": 16,
+   "overlap_cell_count": 25,
+   "overlap_cells": [
+    {
+     "AB": 29200,
+     "BA": 27760,
+     "SIM": 17200,
+     "delta_AB_minus_BA": 1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 4,
+     "y": 4
+    },
+    {
+     "AB": 23280,
+     "BA": 21840,
+     "SIM": 15760,
+     "delta_AB_minus_BA": 1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 4,
+     "y": 5
+    },
+    {
+     "AB": 16000,
+     "BA": 14560,
+     "SIM": 14320,
+     "delta_AB_minus_BA": 1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 4,
+     "y": 6
+    },
+    {
+     "AB": 12880,
+     "BA": 12880,
+     "SIM": 12880,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 4,
+     "y": 7
+    },
+    {
+     "AB": 12880,
+     "BA": 12880,
+     "SIM": 12880,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 4,
+     "y": 8
+    },
+    {
+     "AB": 23280,
+     "BA": 21840,
+     "SIM": 15760,
+     "delta_AB_minus_BA": 1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 5,
+     "y": 4
+    },
+    {
+     "AB": 23280,
+     "BA": 21840,
+     "SIM": 15760,
+     "delta_AB_minus_BA": 1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 5,
+     "y": 5
+    },
+    {
+     "AB": 16000,
+     "BA": 14560,
+     "SIM": 14320,
+     "delta_AB_minus_BA": 1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 5,
+     "y": 6
+    },
+    {
+     "AB": 12880,
+     "BA": 12880,
+     "SIM": 12880,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 5,
+     "y": 7
+    },
+    {
+     "AB": 12880,
+     "BA": 12880,
+     "SIM": 12880,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 5,
+     "y": 8
+    },
+    {
+     "AB": 16000,
+     "BA": 14560,
+     "SIM": 14320,
+     "delta_AB_minus_BA": 1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 6,
+     "y": 4
+    },
+    {
+     "AB": 16000,
+     "BA": 14560,
+     "SIM": 14320,
+     "delta_AB_minus_BA": 1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 6,
+     "y": 5
+    },
+    {
+     "AB": 17440,
+     "BA": 17440,
+     "SIM": 15760,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": true,
+     "x": 6,
+     "y": 6
+    },
+    {
+     "AB": 14560,
+     "BA": 16000,
+     "SIM": 14320,
+     "delta_AB_minus_BA": -1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 6,
+     "y": 7
+    },
+    {
+     "AB": 14560,
+     "BA": 16000,
+     "SIM": 14320,
+     "delta_AB_minus_BA": -1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 6,
+     "y": 8
+    },
+    {
+     "AB": 12880,
+     "BA": 12880,
+     "SIM": 12880,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 7,
+     "y": 4
+    },
+    {
+     "AB": 12880,
+     "BA": 12880,
+     "SIM": 12880,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 7,
+     "y": 5
+    },
+    {
+     "AB": 14560,
+     "BA": 16000,
+     "SIM": 14320,
+     "delta_AB_minus_BA": -1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 7,
+     "y": 6
+    },
+    {
+     "AB": 21840,
+     "BA": 23280,
+     "SIM": 15760,
+     "delta_AB_minus_BA": -1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 7,
+     "y": 7
+    },
+    {
+     "AB": 21840,
+     "BA": 23280,
+     "SIM": 15760,
+     "delta_AB_minus_BA": -1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 7,
+     "y": 8
+    },
+    {
+     "AB": 12880,
+     "BA": 12880,
+     "SIM": 12880,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 8,
+     "y": 4
+    },
+    {
+     "AB": 12880,
+     "BA": 12880,
+     "SIM": 12880,
+     "delta_AB_minus_BA": 0,
+     "order_sensitive": false,
+     "sim_differs": false,
+     "x": 8,
+     "y": 5
+    },
+    {
+     "AB": 14560,
+     "BA": 16000,
+     "SIM": 14320,
+     "delta_AB_minus_BA": -1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 8,
+     "y": 6
+    },
+    {
+     "AB": 21840,
+     "BA": 23280,
+     "SIM": 15760,
+     "delta_AB_minus_BA": -1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 8,
+     "y": 7
+    },
+    {
+     "AB": 27760,
+     "BA": 29200,
+     "SIM": 17200,
+     "delta_AB_minus_BA": -1440,
+     "order_sensitive": true,
+     "sim_differs": true,
+     "x": 8,
+     "y": 8
+    }
+   ],
+   "range": {
+    "AB": [
+     10000,
+     29200
+    ],
+    "BA": [
+     10000,
+     29200
+    ],
+    "SIM": [
+     10000,
+     17200
+    ]
+   },
+   "rune_delta_max": 1760,
+   "rune_delta_min": -1760,
+   "rune_delta_sum": 1440,
+   "sim_differs_count": 17,
+   "sim_vs_any_sequential_count": 49
+  }
+ },
+ "timing_in_sandbox_only": {
+  "note": "Same inputs, warmup 20, repeats 200, separate processes in this sandbox; do NOT compare across sandboxes.",
+  "cpp": {
+   "best_ns": 158440,
+   "median_ns": 305417,
+   "p95_ns": 359277
+  },
+  "python": {
+   "best_ns": 14718252,
+   "median_ns": 14902980,
+   "p95_ns": 16480087
+  }
+ },
+ "tests": {
+  "total": 25,
+  "passed": 25,
+  "failed": 0,
+  "all_pass": true,
+  "checks": [
+   {
+    "name": "cpp_py_temperature_checksum",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_temperature_clamped_updates",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_temperature_overlap_cell_count",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_temperature_order_sensitive_count",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_temperature_sim_differs_count",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_temperature_sim_vs_any_sequential_count",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_temperature_order_sensitive_cells",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_temperature_rune_delta_sum",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_velocity_checksum",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_velocity_clamped_updates",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_velocity_overlap_cell_count",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_velocity_order_sensitive_count",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_velocity_sim_differs_count",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_velocity_sim_vs_any_sequential_count",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_velocity_order_sensitive_cells",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "cpp_py_velocity_rune_delta_sum",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "determinism_cpp",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "name": "order_sensitive_present",
+    "pass": true,
+    "detail": "T=6 V=16"
+   },
+   {
+    "name": "sim_differs_present",
+    "pass": true,
+    "detail": "T=8 V=17"
+   },
+   {
+    "name": "bounds_temperature",
+    "pass": true,
+    "detail": "[250000,350000]"
+   },
+   {
+    "name": "bounds_velocity",
+    "pass": true,
+    "detail": "[0,30000]"
+   },
+   {
+    "name": "bad_variant_clamp_differs",
+    "pass": true,
+    "detail": "bad clamp-once-per-chain produces different checksums"
+   },
+   {
+    "name": "bad_variant_loses_order_sensitivity",
+    "pass": true,
+    "detail": "bad T=0 V=0"
+   },
+   {
+    "name": "outside_footprint_untouched",
+    "pass": true,
+    "detail": "119 cells"
+   },
+   {
+    "name": "non_overlap_A_consistent_AB_vs_A",
+    "pass": true,
+    "detail": "56 cells"
+   }
+  ]
+ },
+ "bad_variant": {
+  "description": "Clamp applied once at end of chain instead of after each rune (path-dependency removed).",
+  "detected": true,
+  "good_T_checksum": {
+   "A": "951f26b8bbe85a78",
+   "B": "c150c70d0f0e2438",
+   "AB": "8186d79cded240e3",
+   "BA": "bc849a29b0ce26ef",
+   "SIM": "342481aed97c1b6f"
+  },
+  "bad_T_checksum": {
+   "A": "4eb47bf9015edeef",
+   "B": "af4a6238593fa05f",
+   "AB": "342481aed97c1b6f",
+   "BA": "342481aed97c1b6f",
+   "SIM": "342481aed97c1b6f"
+  },
+  "good_order_counts": {
+   "T": 6,
+   "V": 16
+  },
+  "bad_order_counts": {
+   "T": 0,
+   "V": 0
+  }
+ },
+ "files": {
+  "source": [
+   "src/model.py",
+   "src/model.cpp",
+   "src/tests.py"
+  ],
+  "logs": [
+   "run.log",
+   "artifacts/compile.log",
+   "artifacts/timing_cpp.log",
+   "artifacts/timing_py.log",
+   "artifacts/tests_run.log"
+  ],
+  "data": [
+   "artifacts/minimal_cpp.json",
+   "artifacts/final_cpp.json",
+   "artifacts/final_py.json",
+   "artifacts/bad_cpp.json",
+   "artifacts/bad_py.json",
+   "artifacts/tests_report.json"
+  ]
+ }
+}

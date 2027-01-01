@@ -1,0 +1,65 @@
+--- a/project/Source/Game/AM/Convergence/uct.hpp
++++ b/project/Source/Game/AM/Convergence/uct.hpp
+@@ -1012,15 +1012,25 @@
+     bool has_point = false;
+     std::vector<SpeciesAmount> composition;
+     ExchangeKind kind = ExchangeKind::SourceAndSink;
++    // R04 candidate B (variant of ADR-0003): the external agent DECLARES the mechanical
++    // work of the exchange.  An exchange that changes the holder kinetic energy is refused
++    // unless the declared value matches the derived change (strict: no silent work and no
++    // automatic conversion to heat).
++    double mechanical_energy_J = 0.0;     // signed mechanical work declared by the caller
++    bool mechanical_declared = false;
+ };
+ 
+ struct Ledger {
+     double mass_in_kg = 0.0, mass_out_kg = 0.0;
+     double charge_in_C = 0.0, charge_out_C = 0.0;
+-    double energy_in_J = 0.0, energy_out_J = 0.0;
++    double energy_in_J = 0.0, energy_out_J = 0.0;   // explicit internal-energy (heat) flow only
+     Vec3 momentum_in, momentum_out;
+     Vec3 angular_in, angular_out;
+     int events = 0;
++    // R04 candidate B: mechanical channels, separate from heat; only booked when the
++    // caller declared mechanical_energy_J that matched the derived dKE.
++    double kinetic_in_J = 0.0;
++    double kinetic_out_J = 0.0;
+ };
+ 
+ // Apply an explicit exchange to a holder.  Atomic: the state is modified only if the result
+@@ -1054,7 +1064,25 @@
+     }
+     const std::string e = validate(t, tol);
+     if (!e.empty()) { code = "exchange_rejected:" + e; return false; }
++    // R04 candidate B: kinetic energy change must be declared by the caller.
++    Derived d_before, d_after;
++    std::string derr;
++    if (!derive(s, d_before, derr, tol) || !derive(t, d_after, derr, tol)) {
++        code = "exchange_derive_failed:" + derr; return false;
++    }
++    const double dKE = d_after.kinetic_J - d_before.kinetic_J;
++    if (!std::isfinite(dKE) || !std::isfinite(ex.mechanical_energy_J)) {
++        code = "exchange_nonfinite_mechanical_energy"; return false;
++    }
++    const double kscale = std::max({1e-12, std::abs(d_before.kinetic_J), std::abs(d_after.kinetic_J)});
++    const bool changes_ke = std::abs(dKE) > tol * kscale;
++    if (changes_ke && !ex.mechanical_declared) { code = "mechanical_energy_undeclared"; return false; }
++    if (ex.mechanical_declared &&
++        std::abs(ex.mechanical_energy_J - dKE) > tol * std::max({1e-12, std::abs(dKE), std::abs(ex.mechanical_energy_J)})) {
++        code = "mechanical_energy_mismatch"; return false;
++    }
+     Ledger candidate = ledger;
++    if (dKE >= 0.0) candidate.kinetic_in_J += dKE; else candidate.kinetic_out_J += -dKE;
+     if (ex.mass_kg >= 0.0) candidate.mass_in_kg += ex.mass_kg; else candidate.mass_out_kg += -ex.mass_kg;
+     if (ex.charge_C >= 0.0) candidate.charge_in_C += ex.charge_C; else candidate.charge_out_C += -ex.charge_C;
+     if (ex.internal_energy_J >= 0.0) candidate.energy_in_J += ex.internal_energy_J;
+@@ -1072,7 +1100,8 @@
+         !candidate.momentum_in.finite() || !candidate.momentum_out.finite() ||
+         !std::isfinite(candidate.charge_in_C) || !std::isfinite(candidate.charge_out_C) ||
+         !std::isfinite(candidate.energy_in_J) || !std::isfinite(candidate.energy_out_J) ||
+-        !std::isfinite(candidate.mass_in_kg) || !std::isfinite(candidate.mass_out_kg)) {
++        !std::isfinite(candidate.mass_in_kg) || !std::isfinite(candidate.mass_out_kg) ||
++        !std::isfinite(candidate.kinetic_in_J) || !std::isfinite(candidate.kinetic_out_J)) {
+         code = "ledger_overflow"; return false;
+     }
+     s = std::move(t);

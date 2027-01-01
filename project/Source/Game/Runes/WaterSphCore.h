@@ -9,6 +9,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "World/TerraCellIndex.h"
 
 namespace WaterSph
 {
@@ -151,6 +152,8 @@ struct FCoarsenStats
 // Cumulative, one core per world. Snapshot deltas include repeated calls in a frame.
 struct FWaterWork
 {
+    int64 Scanned=0,Hits=0;
+    double IndexSec=0.;
     int64 Steps=0, Substeps=0, Wakes=0, Enforces=0, Singles=0, Sleeps=0;
     double StepSec=0, DensitySec=0, ForceSec=0, BoundarySec=0, SleepSec=0;
     double WakeSec=0, CoarsenSec=0;
@@ -200,10 +203,13 @@ private:
     FNeighborProbe Probe;
 public:
 #endif
-    void ConfigureVectorDistances(bool Enable) { bVectorDistances=Enable; }
+    void ConfigureVectorDistances(bool Enable) { bVectorDistances=Enable && !bScalarOnly; }
+    bool CheckedLiveRows() const { return bComparedRows; }
+    bool UsingSafeRows() const { return bScalarOnly; }
+    int64 VectorBatches() const { return DistanceBatches; }
     void ConfigureLiveRows(bool Enable)
     {
-        Probe.bFinalRdCsr=Enable && Particles.Num()>=32 && Particles.Num()<=4096;
+        Probe.bFinalRdCsr=Enable && !bScalarOnly && Particles.Num()>=32 && Particles.Num()<=4096;
         if(!Probe.bFinalRdCsr) Probe.bReady=false;
     }
     int64 RowReuseCount() const { return Probe.Reused; }
@@ -242,7 +248,10 @@ public:
     int32 LastSubstepCount() const { return LastSubsteps; }
     int32 ParticleCount() const { return Particles.Num(); }
     const TArray<FParticle>& GetParticles() const { return Particles; }
-    TArray<FParticle>& GetParticlesMutable() { return Particles; }
+    // A caller can retain this reference. Do not trust a cached position after it escapes.
+    TArray<FParticle>& GetParticlesMutable() { bExternalPositions=true; return Particles; }
+    void ConfigureIndexedWake(bool Enabled) { bUseWakeIndex=Enabled; }
+    int64 IndexedWakes() const { return IndexedQueries; }
 
     // Merge two grains conserving mass, reference cell volume and impulse; the rest
     // (dissipated KE, thermal) goes to the ledger. Returns merged index or -1.
@@ -328,6 +337,15 @@ public:
 
 private:
     bool bVectorDistances=false;
+    TerraActivity::FCellIndex WakeCells;
+    bool bUseWakeIndex=false,bWakeDirty=true,bExternalPositions=false;
+    int32 IndexedSlots=0;
+    int64 IndexedQueries=0;
+    double MaxIndexedRadius=0.;
+    bool RefreshWakeCells();
+    bool bComparedRows=false, bScalarOnly=false;
+    int64 DistanceBatches=0;
+    void CheckLiveRows();
     TArray<FVector> ForceScratch;
     FVector ActiveCenter = FVector::ZeroVector;
     float ActiveRadiusCm = 0.f;

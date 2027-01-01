@@ -1,0 +1,50 @@
+# C1 run.log -- actual commands and observed outputs (MODEL_ONLY: TL-RD-BASE.zip was not delivered)
+[env] pwd=/home/user  uploads empty  BASE.txt absent  SHA256SUMS absent  -> MODEL_ONLY forced
+[env] g++ 14.2.0, python3 3.13.18, 2 vCPU, ~1.9 GiB RAM, 21G free disk
+
+[01] compile main
+$ g++ -std=c++20 -O2 -Wall -Wextra -Iinclude src/main.cpp -o out/c1_sim
+exit=0, no warnings
+[02] compile negative control
+$ g++ -std=c++20 -O2 -Wall -Wextra -Iinclude -Itests tests/test_negative.cpp -o out/test_negative
+exit=0, no warnings
+[03] run main (writes compact JSON, also prints to stdout)
+$ ./out/c1_sim --json RESULTS/minimal.json
+exit=0 (reference_check mismatches=0)
+[04] independent python reference (exact Fraction arithmetic)
+$ python3 ref/reference.py > RESULTS/python_reference.json
+exit=0
+[05] cross-check C++ vs python reference
+$ python3 scripts/crosscheck.py
+vectors compared: 26  mismatches: 0
+[06] negative control on a COPY of the params (tests/world_step_buggy.hpp, 3 injected defects:
+     A spill not accounted; B boundary grant dropped at H==T in stepped; C nearest-event split ignored)
+$ ./out/test_negative | tee RESULTS/negative_control.log
+negative_control: 6/7 cases show injected bug (expected: >0)
+  BUG_DETECTED S1 H=183 event   (C: wrong rate from t=0 -> stock 12000 vs 2500)
+  BUG_DETECTED S1 H=183 stepped (B: boundary grant dropped -> stock 0 vs 2500)
+  BUG_DETECTED S1 H=365 event   (A+C: spill 0 vs 1420, unmet 0 vs 4980)
+  BUG_DETECTED S1 H=365 stepped (A: spill 0 vs 1420)
+  NOT_DETECTED S1 H=1 event     (no event before H=1, defect not observable - expected)
+  BUG_DETECTED S3 H=200 event   (C: stock 1100 vs 10600)
+  BUG_DETECTED S3 H=182.5 event (C: stock 2500 vs 12000)
+[07] benchmark (same inputs, warmup=50, reps=300, single process)
+$ ./out/c1_sim --bench --json RESULTS/bench.json
+  S1_event_183|event                   med=0.00027 ms  min=0.00026  max=0.00069
+  S1_event_183|stepped                 med=0.00985 ms  min=0.00976  max=0.04535
+  S2_event_182_5_early_exhaust|event   med=0.00028 ms  min=0.00027  max=0.00047
+  S2_event_182_5_early_exhaust|stepped med=0.02052 ms  min=0.02042  max=0.05729
+  S3_event_182_5_late_exhaust|event    med=0.00022 ms  min=0.00021  max=0.00035
+  S3_event_182_5_late_exhaust|stepped  med=0.02048 ms  min=0.02036  max=0.04853
+  maxrss_kb = 8588 (8.4 MiB)
+[08] physical first divergence (stock/spilled/unmet/depleted/dep_time) over tick grid to 365 d:
+     NONE in all 3 scenarios (differ=false)
+     first ANY divergence incl. steps: S1 at H=2 (2 vs 1); S2,S3 at H=1 (2 vs 1)
+[09] boundary returns H == event instant (tie rule: grant before flow starting at T)
+  S1 H=183   both: stock 2500,  spilled 0,    unmet 4980, depleted true,  dep_time 100
+  S2 H=182.5 both: stock 2500,  spilled 0,    unmet 4950, depleted true,  dep_time 100
+  S3 H=182.5 both: stock 12000, spilled 2150, unmet 0,    depleted false
+[10] exhaustion instants (exact): S1/S2 = 100, S3 = 332.5 (=665/2), identical in both semantics
+[11] full one-command reproduction
+$ bash scripts/run_all.sh
+-> OK (exit 0)

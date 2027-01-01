@@ -1,0 +1,8 @@
+S1 H=183 boundary    event    expected(stock=2500,spill=0,unmet=4980,steps=3,dep=1,dep_t=100) got(stock=12000,spill=0,unmet=0,steps=3,dep=0,dep_t=) -> BUG_DETECTED
+S1 H=183 boundary    stepped  expected(stock=2500,spill=0,unmet=4980,steps=183,dep=1,dep_t=100) got(stock=0,spill=0,unmet=4980,steps=183,dep=1,dep_t=100) -> BUG_DETECTED
+S1 H=365             event    expected(stock=12000,spill=1420,unmet=4980,steps=5,dep=1,dep_t=100) got(stock=12000,spill=0,unmet=0,steps=4,dep=0,dep_t=) -> BUG_DETECTED
+S1 H=365             stepped  expected(stock=12000,spill=1420,unmet=4980,steps=365,dep=1,dep_t=100) got(stock=12000,spill=0,unmet=4980,steps=365,dep=1,dep_t=100) -> BUG_DETECTED
+S1 H=1               event    expected(stock=5940,spill=0,unmet=0,steps=1,dep=0,dep_t=) got(stock=5940,spill=0,unmet=0,steps=1,dep=0,dep_t=) -> NOT_DETECTED
+S3 H=200             event    expected(stock=10600,spill=0,unmet=0,steps=3,dep=0,dep_t=) got(stock=1100,spill=0,unmet=6600,steps=4,dep=1,dep_t=100) -> BUG_DETECTED
+S3 H=182.5           event    expected(stock=12000,spill=2150,unmet=0,steps=2,dep=0,dep_t=) got(stock=2500,spill=0,unmet=6600,steps=3,dep=1,dep_t=100) -> BUG_DETECTED
+negative_control: 6/7 cases show injected bug (expected: >0)

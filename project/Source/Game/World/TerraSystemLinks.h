@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "World/TerraSystemsSave.h"
+#include "World/TerraCellIndex.h"
 #include "ARS/ArsContracts.h"
 // Structural calculations are kept outside the world save.
 #include "ARS/ArsSpatialPolicy.h"
@@ -155,6 +156,8 @@ public:
     void Release();
     void BindBasin(AActor* Owner);
     void StepMaterialFields(UWorld* W,double Dt,bool Publish);
+    float BackgroundHumidity=0.5f;
+    float LocalAirFraction(const FVector& AtCm) const;
     float LocalHumidity(const FVector& AtCm,float AmbientK,float Background) const;
     TArray<FTerraCutReceipt> Cuts;
     TArray<FZoneBodyRecord> WoodFines;
@@ -189,6 +192,12 @@ private:
     TSet<TWeakObjectPtr<UPrimitiveComponent>> Wanted;
     TArray<ArsSpatial::FResidencyEvent> ResidencyEvents;
     TArray<TWeakObjectPtr<AActor>> ProjectionCandidates;
+    uint64 VisualEpoch=0;
+    TerraActivity::FCellIndex VisualCells;
+    TArray<TWeakObjectPtr<AActor>> VisualSlots;
+    int64 ProfileQueries=0;
+    int32 ProfileCollected=0;
+    double ProfileSeconds=0.;
     int32 ProjectionCursor=0;
     int32 LastShadowLoad=0;
     int32 VisualPressure=0;
@@ -197,8 +206,24 @@ private:
     int32 SlowFrames=0;
     double CalmSince=-1.,LastMetricS=-1.;
     void ObserveVisualLoad(const ArsContracts::FSarSample& S,bool Accepted);
+    // Per world, for Niagara activations only. No particle or shard ownership.
+    struct FFxWindow
+    {
+        static constexpr int32 Capacity=24;
+        double Times[Capacity]={};
+        double LastDust=-1.;
+        uint8 Head=0,Count=0;
+        int64 DustStarts=0,SplashStarts=0,Rejected=0;
+        bool Admit(double Now,int32 Pressure,bool Dust);
+    } FxWindow;
+#if WITH_DEV_AUTOMATION_TESTS
+    friend class FTerraWholeWorldTest;
+#endif
 public:
     bool ReserveDustBurst(UWorld* World);
+    enum class EFxKind : uint8 { Dust, Splash };
+    bool AdmitNiagara(const UWorld* W,EFxKind Kind);
+    void RecordNiagaraStart(EFxKind Kind);
     double DustRangeCm() const { return VisualPressure>=2?900.:VisualPressure==1?1800.:3000.; }
 private:
     void Sample(UWorld* W);

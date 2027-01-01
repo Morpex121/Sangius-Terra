@@ -1,0 +1,12 @@
+[PASS] T01 stoichiometry: element, charge, mass balance validated (bad stoichiometry refused) — ok=ok bad=element_balance badcharge=element_balance ion=ok
+[PASS] T02 oxygen-limited extent: 2 A + 0.4 O2 -> 0.4 AO2, mass conserved, energy to channels — xmax=0.40000000000000002 extent=0.40000000000000002 energy=200000 mass 0.092800000000000007 -> 0.092799999999999994
+[PASS] T03 stiff step: implicit Euler positive at k*dt=100, explicit goes negative — implicit=9.7059014792764445e-07 explicit=-970299 analytic=5.1482002224120135e-131 (implicit is stable, not accurate at k*dt=100: 9.7059014792764445e-07)
+[PASS] S01 harmonic oscillator (Verlet): convergence order ~2, bounded energy drift — order>=2.003218740978181 err(dt=0.025)=0.0019033891161261418 drift=0.0012499874888260987
+[PASS] S02 two owners, different steps, one horizon: both stay on the analytic trajectory — max_err=0.00036293405287013414 dt1=0.01 dt2=0.014285714285714285
+[PASS] S03 debt: physical time tracks the horizon; nothing written off without a step — phys=99.990000000003022 wall=99.999999999998593 debt=0.010000000000009251 steps=3333
+[PASS] S04 overload: debt beyond the limit is a refusal, never a silent physics slowdown — saturated_debt=0 refusal_ticks=99
+[PASS] P01 snapshot: atomic publish (tmp+rename), restore in a NEW process, revision barrier — child1=RESTORE ok n=2 mass=15 u=1500 rev=42 epoch=9 child2=RESTORE ok n=3 mass=17 u=1700 rev=43 epoch=10
+[PASS] P02 crash injection: partial tmp ignored, truncated/trailing snapshot refused — ok=RESTORE ok n=1 mass= bad=RESTORE fail no_checks trail=RESTORE fail trailing_
+[PASS] P03 malformed snapshots refused: NaN, count mismatch, non-positive mass — nan=1 count=1 neg=1 err=nonpositive_mass
+
+TOTAL 10: PASS 10 FAIL 0

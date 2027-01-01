@@ -1,0 +1,12 @@
+[PASS] M01 all 12 Channels fields are written by real paths (6 exchange + transfer + destroy) — work_ext=11 heat_in=40 heat_out=10 radiation=5 chemical=7 field=-3 destruction=300 gravity=117.6798 kinetic=8.3815193756309583 destroyed_energy=417.6798 destroyed_mass=4 destroyed_charge=0.5
+[PASS] M02 outflow() == sign table (-work_ext + heat_out - heat_in - radiation - chemical - field + destruction + gravity + kinetic) — outflow=58 expect=58
+[PASS] M03 U/KE/PE distinct: transfer keeps U and PE, books dKE to kinetic_J; closed+outflow constant — dU=0 dKE=-235.5 kinetic_J=235.5 dPE=0 gravity_J=0 residual=0
+[PASS] M04 six boundary channels: signed exchange moves U by e and books the label; closed+outflow constant — U=1188 outflow=-188 residual=0
+[PASS] M05 no fictitious heat: 200 transfers + destroys write only internal channels; boundary channels stay 0 — ok=149 kinetic=1.1603480450083303 gravity=221.16467262972895 destruction=2466.9654262759927 residual=0
+[PASS] M06 destroy: mass/charge to destroyed_*; U+KE to destruction_J; PE to gravity_J; destroyed_energy = U+KE+PE — destruction=318.5 gravity=117.6798 destroyed_energy=436.1798 residual=0
+[PASS] M07 electrical: charge transfer is conserved and carries no energy; no electrostatic state in uct/gc2 — q_a=2 q_b=1 dE=0 field_J=0
+[PASS] M08 boundaries: NaN/Inf refused, negative mass refused, mass==holder refused, zero-mass ok, nextafter leaves >0 — nan=nonfinite inf=nonfinite neg=negative_mass full=transfer_exceeds_mass zero=ok tiny=ok m_left=1.7763568394002505e-15 ex0=refused_atomic
+[PASS] M09 seeded 2000 mixed ops: d(closed) and d(outflow) match a long-double oracle, sum 0 — ok=2000 d_closed=135.57691165834581 oracle=135.57691165834331 kinetic=0.5224995856794763 residual=2.7284841053187847e-12
+[PASS] M10 create() is world construction: adds U without a channel (residual +500); re-baseline restores 0 — r_before=0 r_after_create=500 r_after_rebaseline=0
+
+TOTAL 10: PASS 10 FAIL 0

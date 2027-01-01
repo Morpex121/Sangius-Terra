@@ -1,0 +1,32 @@
+--- a/TESTS/reach10_tests.cpp
++++ b/TESTS/reach10_tests.cpp
+@@ -192,20 +192,19 @@
+     const int n2 = wr.object_count();
+     const std::string d2 = wr.canonical();
+     const bool objects_unchanged = n1 == 1 && n2 == 1 && wr.region_of(42) == 10;
+-    const bool ok = first && !second && why == "DUPLICATE_OBJECT" && objects_unchanged && wr.regions().size() == 2;
+-    // FINDING F-10-01 (recorded, not hidden): add_object() creates the target
+-    // region BEFORE the duplicate-id check, so a refused duplicate leaves an
+-    // empty region in the map and changes canonical()/digest(). The object set,
+-    // ownership and homes are unchanged (no second ownership), so the refusal
+-    // invariant for objects holds; the empty-region side effect is a real
+-    // (minor) refusal side effect, documented in REPORT.md and LIMITATIONS.md.
+-    emit(out, "T05", "duplicate object id refused, no second ownership (kills M13)", ok,
+-         "F-10-01: refused duplicate still creates an empty target region (canonical changes); "
++    // F-10-01 fix candidate: add_object() must validate (region active, id unique)
++    // BEFORE creating the target region, so a refused duplicate leaves the map,
++    // canonical() and digest() untouched.
++    const bool ok = first && !second && why == "DUPLICATE_OBJECT" && objects_unchanged &&
++                    wr.regions().size() == 1 && d1 == d2;
++    emit(out, "T05", "duplicate object id refused, no second ownership, no side effect (kills M13)",
++         ok,
++         "F-10-01 fixed: refused duplicate creates no empty region; canonical()/digest() unchanged; "
+          "object set, ownership and home region are unchanged",
+          {"first accepted = " + std::to_string(first), "second accepted = " + std::to_string(second),
+           "why = " + why, "objects = " + std::to_string(n1) + "/" + std::to_string(n2),
+           "home region = " + std::to_string(wr.region_of(42)),
+-          "regions in map = " + std::to_string(wr.regions().size()) + " (2 = source + empty target)",
++          "regions in map = " + std::to_string(wr.regions().size()) + " (must be 1: source only)",
+           "canonical changed by refusal = " + std::to_string(d1 != d2)});
+ }
+ 

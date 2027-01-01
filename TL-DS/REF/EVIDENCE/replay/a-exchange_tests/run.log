@@ -1,0 +1,20 @@
+[PASS] F01 heat_in: U 1000 -> 1100, heat_in_J = 100, ledger closed, revision 1 -> 2 — apply=ok U=1100 heat_in_J=100 residual=0 rev=2
+[PASS] F02 heat_out (e=-250): U 1000 -> 750, heat_out_J = 250, outflow = +250 — apply=ok U=750 heat_out_J=250 outflow=250
+[PASS] F03 radiation/chemical/field are signed: net +23 -> U 1023, outflow -23, closed+outflow 1000 — U=1023 rad=25 chem=5 field=-7 outflow=-23 residual=0
+[PASS] F04 work_ext per CONSERVATION-CONTRACT §3 (work ON the world, + in): +300 -> U 1300, outflow -300 — U=1200 work_ext_J=200 outflow=-200 residual=0
+[PASS] F05 U floor: -60 from U=50 refused (state untouched); -50 -> U=0 ok; then -1 refused — bad=insufficient_internal_energy U=0 good=ok bad2=insufficient_internal_energy residual=0
+[PASS] F06 invalid exchange refused and not booked: zero/NaN/Inf/unknown/dead — zero=refused_atomic nan=nonfinite inf=nonfinite unknown=unknown_owner dead=owner_dead U=1000
+[PASS] F07 exchange journal: replay ok (no double add), payload conflict, seq=0, refused seq stored, too_old — replay=ok conflict=payload_mismatch seq0=invalid_seq refused replay=insufficient_internal_energy evicted=too_old U=1104
+[PASS] F08 expect_revision / expect_generation / expect_epoch; every committed exchange bumps revision — c1=ok stale_rev=stale_revision c3=ok stale_gen=stale_generation stale_epoch=stale_epoch rev=3 U=1020
+[PASS] F09 dead holder -> owner_dead; a new generation has its own seq space and generation check — dead=owner_dead old_gen=stale_generation fresh_seq=ok seq1_other_payload=payload_mismatch U_b=1005
+[PASS] F10 channel overflow refused, state and channel untouched — apply=overflow U=1000
+[PASS] F11 U overflow (1.7e308 + 1.7e308) refused, state untouched — apply=overflow U=1.6999999999999999e+308
+[PASS] F12 mixed sequence over 6 channels: dClosed = sum(e) = 45, outflow = -45, ledger closed — dE=60 outflow=-60 residual=0 heat_in=100 heat_out=80 rad=-30 chem=25 field=5 work=40
+[PASS] F13 50k random exchanges (6 channels, both signs): U and outflow match a long-double oracle; ledger closed — ok=50000 refused=0 bad=0 residual=2.0954757928848267e-09 scale=1000000.0000000021
+[PASS] F14 all six boundary channels written by exchange (HD-4 closed): heat_in/heat_out/radiation/chemical/field/work_ext — heat_in=1 heat_out=-2 rad=3 chem=4 field=5 work=6 U=1021 outflow=-21
+[PASS] F15 exchange then transfer: channels are not disturbed by a transfer; ledger closed — apply=ok Ua=1000 Ub=1100 heat_in_J=100 residual=0
+[PASS] F16 exchange then destroy: U=1050 booked to destruction_J, PE to gravity_J, mass 10 to destroyed_mass_kg — destroy=ok destroyed_energy_J=1246.133 gravity_J=196.13299999999998 residual=0
+[PASS] F17 a refusal on a fresh seq is stored: replay returns the same refusal even after the state changed — first=insufficient_internal_energy topup=ok replay=insufficient_internal_energy U=1010
+[PASS] F18 exchange journal: serialize -> deserialize restores the seq window (replay, not re-applied); corrupt blob refused — parsed=1 replay=ok U=1000 corrupt_refused=1 err=trailing_data
+
+TOTAL 18: PASS 18 FAIL 0

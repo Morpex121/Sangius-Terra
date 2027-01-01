@@ -1,6 +1,7 @@
 #pragma once
 #pragma push_macro("PI")
 #undef PI
+#include "../../Physics/ThermalRadiation.h"
 #include "em_core.hpp"
 #include "thermo_cycle.hpp"
 #pragma pop_macro("PI")
@@ -16,13 +17,14 @@ bool Valid(const Record& D)
 {
     if (!(D.X >= .01 && D.X <= 1. && D.Vapor >= 0. && D.Vapor <= MassKg &&
           D.Kelvin >= 273.15 && D.Kelvin <= 647. && D.Heat >= 0. && D.Stop >= 0. &&
+          D.RadiatedJ >= 0. && std::isfinite(D.RadiatedJ) &&
           D.Elapsed >= 0. && D.Heat <= D.Elapsed * PowerW + .00001 &&
           std::isfinite(D.Elapsed) && std::isfinite(D.Heat))) return false;
     const thermo::Params P;
     const double U = thermo::fluid_energy(P,MassKg,D.Vapor,D.Kelvin);
     return std::abs(D.Energy-U) <= .00001 &&
         std::abs(D.Work-P.p_ext*P.piston_area*(D.X-P.x_min)) <= .00001 &&
-        std::abs(D.Energy + .5*P.piston_mass*D.Speed*D.Speed + D.Stop + D.Work-D.Heat) <= .0001;
+        std::abs(D.Energy + .5*P.piston_mass*D.Speed*D.Speed + D.Stop + D.Work + D.RadiatedJ-D.Heat) <= .0001;
 }
 template<typename Record>
 double Pressure(const Record& D)
@@ -49,7 +51,14 @@ bool Advance(Record& D, double Seconds, bool Powered)
         const auto Current=em::circuit_step(Circuit,Dt,Powered ? 200. : 0.);
         if (!Current.ok || std::abs(Current.residual)>1.e-10) return false;
         const auto Before=S;
-        const auto Step=thermo::step(P,S,Dt,Current.dE_joule,0.);
+        // The OFF switch exposes one ideal radiator face to the external
+        // reservoir at T0. The chamber stays sealed. Do not book this as
+        // heat delivered to an ore body, the basin, or the electrical load.
+        const double Excess=std::max(0.,S.T-P.T0);
+        const double Out=Powered || Excess==0. ? 0. : std::min(
+            P.piston_area*PhysicalUnits::BlackBodyFluxWm2(S.T,P.T0)*Dt,
+            MassKg*P.c_l*Excess);
+        const auto Step=thermo::step(P,S,Dt,Current.dE_joule,Out);
         if (!Step.ok || Step.Q_rejected_hi>1.e-9 ||
             std::abs(thermo::closure(P,Before,S))>1.e-8 ||
             std::abs(thermo::total_mass(S)-MassKg)>1.e-14) return false;
@@ -57,7 +66,7 @@ bool Advance(Record& D, double Seconds, bool Powered)
     auto Next=D;
     Next.Elapsed+=Seconds; Next.Vapor=S.m_v; Next.X=S.x; Next.Speed=S.v;
     Next.Energy=S.U; Next.Kelvin=S.T; Next.Heat+=Circuit.E_source;
-    Next.Work+=S.W_ext; Next.Stop+=S.E_stop;
+    Next.Work+=S.W_ext; Next.Stop+=S.E_stop; Next.RadiatedJ+=S.Q_out;
     if (!Valid(Next)) return false;
     D=Next;
     return true;

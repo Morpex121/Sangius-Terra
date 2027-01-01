@@ -1,0 +1,56 @@
+  C01  PASS     100 seeds world pipeline: harvest conservation, deficit accounting, order-stable replay
+        seeds = 100
+        violations = 0
+        seeds with deficit > 0 = 100
+        worst relative conservation error = 0
+  C02  PASS     100 seeds x 3650 days x 2 empires: resource conservation, no negatives, exhaustion bounded
+        seeds = 100
+        empires = 200
+        conservation violations = 0
+        negative states = 0
+        total biomass produced = 288350
+        total biomass consumed = 528950
+        total deficit units = 753724
+        final population sum = 981
+  C03  PASS     100 seeds: event-driven equals fixed-step on a shared 365-day horizon
+        seeds = 100
+        mismatches = 0
+        days = 365
+  C04  PASS     100 seeds x 300 gc2 transactions: conservation, refusal leaves no partial state, NaN/Inf refused
+        seeds = 100
+        applied = 27000
+        refused = 3000
+        nonfinite/refusal probes = 2000
+        duplicate-seq replays = 1200
+        violations = 0
+  C05  PASS     100 seeds x 40 fault injections at prepare/commit: crash before commit, abort, ticket reuse
+        seeds = 100
+        prepared = 4000
+        aborted (crash) = 1939
+        committed = 4000
+        reused seq after abort = 1939
+        double commit refused = 2061
+        violations = 0
+  C06  PASS     100 seeds, fault injection at save: 12 crash points, old-or-new revision only, retry works
+        seeds = 100
+        crash points exercised = 100
+        torn = 0
+        retry violations = 0
+        setup failures = 0
+  C07  PASS     20 seeds x 200 regions, fault injection at wake: overflow, duplicate keys, no lost region
+        seeds = 20
+        regions per seed = 200
+        duplicate wake keys = 820
+        backpressure events = 1920
+        lost regions = 0
+        violations = 0
+  C08  PASS     50 seeds active<->remote under overload: transfers, conflicts, idempotent repeats, no lost object
+        seeds = 50
+        transfers = 11637
+        idempotent repeats recognised = 90000
+        same-tick conflicts = 11637
+        violations = 0
+  C09  PASS     100 seeds metamorphic: canonical state and digest invariant to insertion order; migration fixed point
+        seeds = 100
+        violations = 0
+chaos10: checks=9 fail=0 maxrss_kb=15616 -> /workspace/scratch/41fe3466778b/kit/EVIDENCE/replay/base-chaos10/data.json

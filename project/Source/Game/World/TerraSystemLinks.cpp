@@ -369,7 +369,7 @@ namespace TerraLinks
             else if(!R.Fields.IsEmpty() && R.Fields[0].Entries.Num()==1 && R.Fields[0].Entries[0].Rho>0)
                 Item.VolumeM3=R.MassKg/R.Fields[0].Entries[0].Rho;
             if(Store.Objects.count(Item.Id)) return false;
-            Store.AddObject(Item);
+            if(!Store.TryAddObject(Item)) return false;
         }
         std::string Data;
         if(!Lots.IsEmpty() || !Store.Serialize(Data)) return false;
@@ -474,6 +474,8 @@ bool FTerraSystemLinks::Bind(UWorld* W)
     Zones->PlannedMinerals.Reset();
     for(const auto& Resource:L->Resources)
         Zones->PlannedMinerals.Add(FName(*Resource.Id),FName(*Resource.Material));
+    if(const auto* Grid=W->GetSubsystem<UEMNetworkSubsystem>())
+        L->BackgroundHumidity=Grid->GetAmbientHumidity();
     Frame->Links=L;
     return true;
 }
@@ -488,7 +490,12 @@ bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
     Save.WgsResourceVersion=1;
     if(!FMath::IsFinite(F->Links->LabHeatJ) || F->Links->LabHeatJ<0.) return false;
     if(!TerraDrive::Valid(F->Links->LabDrive)) return false;
+    if(F->Links->bDriveFault && (!F->Links->LabDrive.Enabled || F->Links->bLabHeating)) return false;
+    const float RH=F->Links->BackgroundHumidity;
+    if(!(RH>=0.f && RH<=1.f)) return false;
+    Save.BackgroundHumidity=RH;
     Save.LabDrive=F->Links->LabDrive;
+    Save.bDriveFault=F->Links->bDriveFault;
     Save.bLabHeating=F->Links->bLabHeating;
     Save.LabHeatJ=F->Links->LabHeatJ;
     
@@ -570,7 +577,9 @@ bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyR
     if(S->MaterialLedgerVersion>=3 && !ValidateCutFamilies(Rows,S->Cuts)) return false;
     if(!TerraLinks::CheckCuts(S->Cuts,Rows,Head) || !FMath::IsFinite(S->GripWorkJ) ||
         ((!S->Cuts.IsEmpty() || !S->CraftHead.IsEmpty()) && Head!=S->CraftHead)) return false;
-    if(!TerraDrive::Valid(S->LabDrive)) return false;
+    if(!(S->BackgroundHumidity>=0.f && S->BackgroundHumidity<=1.f)) return false;
+    if(!TerraDrive::Valid(S->LabDrive) ||
+       (S->bDriveFault && (!S->LabDrive.Enabled || S->bLabHeating))) return false;
     if(!TerraWorkshop::Valid(S->Workshop,S->Cuts) || !FMath::IsFinite(S->LabHeatJ) || S->LabHeatJ<0.) return false;
     if(!FMath::IsFinite(S->GripCarrierWorkJ) || !FMath::IsFinite(S->LaunchWorkJ) || S->LaunchImpulseNs.ContainsNaN()) return false;
     if((!S->Blends.IsEmpty() || S->Workshop.CastIndex!=INDEX_NONE) && S->ProductionHead.IsEmpty()) return false;
@@ -597,7 +606,9 @@ bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyR
     Frame.Links->IndexVaporFields();
     Frame.Links->BasinElapsedS=S->BasinElapsedS;
     Frame.Links->Workshop=S->Workshop;
+    Frame.Links->BackgroundHumidity=S->BackgroundHumidity;
     Frame.Links->LabDrive=S->LabDrive;
+    Frame.Links->bDriveFault=S->bDriveFault;
     Frame.Links->bLabHeating=S->bLabHeating;
     Frame.Links->LabHeatJ=S->LabHeatJ;
     Frame.Links->LaunchWorkJ=S->LaunchWorkJ;
@@ -618,6 +629,9 @@ void FTerraSystemLinks::Release()
     LabMark.Reset();
     RetireMeshes(true);
     Residency.Shutdown();
+    VisualEpoch=0;
+    VisualCells.Reset(16000.);
+    VisualSlots.Reset();
     SpatialActors.Reset();
     Wanted.Reset();
 }
@@ -647,7 +661,10 @@ void FTerraSystemLinks::Project(UWorld* W,double Elapsed)
 {
     auto* Gov=W->GetSubsystem<USimLoadGovernorSubsystem>();
     const int32 Load=Gov?Gov->GetLevel():0;
+    const double QueryStart=FPlatformTime::Seconds();
     const bool Filter=SelectVisuals(W,Elapsed,Load);
+    ProfileSeconds+=FPlatformTime::Seconds()-QueryStart;
+    ++ProfileQueries;
     if(Filter) RetireMeshes(false,true);
     int32 Budget=Load==0 && VisualPressure==0?4:1;
     for(auto& Pair:Meshes)
@@ -734,6 +751,16 @@ void FTerraSystemLinks::Project(UWorld* W,double Elapsed)
 void FTerraSystemLinks::BindBasin(AActor* Owner)
 {
     BasinOwner=Owner;
+}
+
+float FTerraSystemLinks::LocalAirFraction(const FVector& AtCm) const
+{
+    // Open atmosphere. Steam displaces ambient air at constant total
+    // pressure. This scales oxygen availability, not the humidity ratio.
+    if(bVaporFault || AtCm.ContainsNaN()) return 0.f;
+    if(VaporIndex.IsEmpty() && BasinVapor.Moles.IsEmpty()) return 1.f;
+    const double Pa=VaporPressurePa(AtCm);
+    return FMath::IsFinite(Pa) ? float(FMath::Clamp(1.-Pa/101325.,0.,1.)) : 0.f;
 }
 
 float FTerraSystemLinks::LocalHumidity(const FVector& AtCm,float AmbientK,float Background) const
@@ -1104,8 +1131,8 @@ void FTerraSystemLinks::Sample(UWorld* W)
     if(!Cloud.Forecast(SteamSurvey)) Complete=false;
     if(bVaporFault) { Complete=false; SteamSurvey+=TEXT(" • ошибка обмена паром"); }
     else if(!BasinVapor.Moles.IsEmpty() || !VaporFields.IsEmpty())
-        SteamSurvey+=FString::Printf(TEXT(" • источников пара %d • здесь %.4g Па"),
-            VaporFields.Num()+int32(!BasinVapor.Moles.IsEmpty()),VaporPressurePa(ViewerCm));
+        SteamSurvey+=FString::Printf(TEXT(" • источников пара %d • здесь %.4g Па • воздух %.1f%%"),
+            VaporFields.Num()+int32(!BasinVapor.Moles.IsEmpty()),VaporPressurePa(ViewerCm),100.*LocalAirFraction(ViewerCm));
     CrossSystemCoupling::FFieldRegistry Fields(Sequence);
     double Charge=0.;
     for(const auto& P:Tiles)
@@ -1165,6 +1192,8 @@ void FTerraSystemLinks::Sample(UWorld* W)
             Core.LiquidBacklogS(),Core.FieldWorkJ(),Core.BodyWorkJ()-Core.EntryDissipationJ(),Core.BedDissipationJ(),Core.ImpactDissipationJ(),
             Exchange.NumericalResidualJ):TEXT("energy unavailable");
         Sph+=FString::Printf(TEXT(" • CSR %lld/%lld"),Core.RowReuseCount(),Core.RowFallbackCount());
+        if(Core.UsingSafeRows()) Sph+=TEXT(" • резервный скалярный расчёт");
+        else if(Core.CheckedLiveRows()) Sph+=TEXT(" • плотность сверена");
         if(Core.LiquidRejectedS()>0.)
         {
             Sph+=FString::Printf(TEXT(" • пропущено %.4g с"),Core.LiquidRejectedS());
@@ -1212,6 +1241,9 @@ void FTerraSystemLinks::Sample(UWorld* W)
     if(const auto* Spray=Water?Water->GetSplashPresenter():nullptr)
         Status+=FString::Printf(TEXT(" | Niagara %d active / %d spawned / %d units"),
             Spray->GetActiveEmitterCount(),Spray->GetPhysicalSpawnCount(),Spray->GetSpawnCount());
+    if(FxWindow.DustStarts || FxWindow.SplashStarts || FxWindow.Rejected)
+        Status+=FString::Printf(TEXT(" | FX dust %lld / spray %lld / denied %lld"),
+            FxWindow.DustStarts,FxWindow.SplashStarts,FxWindow.Rejected);
     if(RuneAbs>0. || Charge!=0.)
         Status+=FString::Printf(TEXT(" | grid %.5g C | rune %.5g (abs %.5g)"),Charge,RuneNet,RuneAbs);
     if(SteamKg>0.) Status+=FString::Printf(TEXT(" | steam %.3g kg (%.3g m3 @1atm)"),SteamKg,SteamM3);

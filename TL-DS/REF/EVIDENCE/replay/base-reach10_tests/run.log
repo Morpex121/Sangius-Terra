@@ -1,0 +1,76 @@
+  T01  PASS     chunk generation depends on chunk coordinates (kills M01)
+        seeds = 50
+        collisions = 0
+  T02  PASS     duplicate event id refused, state byte-identical, replay ignores duplicate (kills M05)
+        spawn = 1
+        harvest = 1
+        duplicate spawn accepted = 0
+        duplicate harvest accepted = 0
+        state unchanged = 1
+        replay biomass = 4
+        replay events = 2
+  T03  PASS     birth/death rates are directionally correct (kills M08)
+        birth-only pop = 1623
+        death-only pop = 603
+        birth-only births/deaths = 623/0
+        death-only births/deaths = 0/397
+  T04  PASS     deactivate drops live objects, activate restores them exactly (kills M12)
+        live before = 5
+        live after deactivate = 0
+        remote after deactivate = 5
+        live after activate = 5
+        canonical unchanged = 1
+  T05  PASS     duplicate object id refused, no second ownership (kills M13)
+        first accepted = 1
+        second accepted = 0
+        why = DUPLICATE_OBJECT
+        objects = 1/1
+        home region = 10
+        regions in map = 2 (2 = source + empty target)
+        canonical changed by refusal = 1
+  T06  PASS     NaN/Inf mass, charge, internal energy refused, state finite and unchanged (kills M23)
+        refused = 9, with Code::nonfinite = 9
+        accepted = 0
+        state unchanged = 1
+        all finite = 1
+  T07  PASS     reaction heat channel equals released energy, chemical is the negative (kills M20)
+        extent = 0.5
+        released = 250000
+        heat_in_J = 250000
+        chemical_J = -250000
+        expected = 250000
+  T08  PASS     stale generation upsert refused, position/gen unchanged, stale counter rises (kills M18)
+        first accepted = 1
+        gen after first = 6
+        stale accepted = 0
+        gen after stale = 6
+        position x = 99
+        stats.stale = 0 -> 1
+        (p0.x = 19.8440042324)
+  T09  PASS     event queue refuses beyond capacity, keeps size <= capacity (kills M19)
+        accepted = 4
+        refused = 6
+        items.size = 4
+        refused_full = 6
+  T10  PASS     delta payload with wrong base_checksum refused (kills M15)
+        corrupted = 1
+        meta accepted = 0
+        err = payload_base_checksum_mismatch
+        full commit ok = 1
+        delta commit ok = 0
+        code = PAYLOAD_META_MISMATCH detail = payload_base_checksum_mismatch
+  T11  PASS     owner_rev mismatch rejected by validation and commit (kills M16)
+        validate accepted = 0
+        validate error = owner revision mismatch
+        commit accepted = 0
+        code = INVALID_SNAPSHOT detail = owner revision mismatch
+  T12  PASS     body revision above snapshot revision rejected (kills M17)
+        validate_snapshot_data accepted = 0
+        error = body revision greater than snapshot revision
+        validate_body accepted = 0
+        body error = body revision greater than snapshot revision
+  T13  PASS     matter_transfer mass/charge equivalence lines: reachability analysis (M24/M25)
+        plain split code = 0
+        plain split ok = 1
+        note = reachability of M24/M25 is masked by uct::split; survivor kept as survivor, equivalence argued (not asserted) from the shared Totals origin
+reach10: checks=13 fail=0 maxrss_kb=15616 -> /workspace/scratch/41fe3466778b/kit/EVIDENCE/replay/base-reach10_tests/data.json

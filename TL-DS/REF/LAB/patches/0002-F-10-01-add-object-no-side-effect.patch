@@ -1,0 +1,14 @@
+--- a/SOURCE/world_remote.hpp
++++ b/SOURCE/world_remote.hpp
+@@ -60,9 +60,9 @@
+     // Objects have exactly one home region; duplicate ids are rejected.
+     bool add_object(const WorldObject& o, std::string* why = nullptr) {
+         auto it = regions_.find(o.region);
+-        if (it == regions_.end()) it = regions_.emplace(o.region, RemoteRegion{o.region, true, {}, "", 0, 0}).first;
+-        if (!it->second.active) { if (why) *why = "REGION_REMOTE"; return false; }
++        if (it != regions_.end() && !it->second.active) { if (why) *why = "REGION_REMOTE"; return false; }
+         if (obj_region_.count(o.id)) { if (why) *why = "DUPLICATE_OBJECT"; return false; }
++        if (it == regions_.end()) it = regions_.emplace(o.region, RemoteRegion{o.region, true, {}, "", 0, 0}).first;
+         it->second.objects[o.id] = o;
+         obj_region_[o.id] = o.region;
+         return true;

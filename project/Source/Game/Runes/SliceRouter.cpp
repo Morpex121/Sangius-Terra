@@ -1,5 +1,7 @@
 ﻿#include "SliceRouter.h"
 #include "SliceDust.h"
+#include "World/TerraWakeCascade.h"
+#include "Materials/ThermalPropagationSubsystem.h"
 #include "World/TerraWorldFrame.h"
 #include "World/SimLoadGovernor.h"
 #include "WMS/WmsCopperBridge.h"
@@ -67,6 +69,68 @@ static void RetireSource(AActor* Target)
 	}
 }
 
+// Capture the pre-fracture manifold while the source still exists. Do
+// not wake anything until the cut has committed. Discard on rollback.
+struct FSupportEvent
+{
+    TArray<TWeakObjectPtr<AActor>> Receivers;
+    explicit FSupportEvent(AActor* Source)
+    {
+        static const bool Enabled=FParse::Param(FCommandLine::Get(),TEXT("TerraSupportWake"));
+        if(!Enabled || !Source->HasAuthority() || !FTerraWorldFrame::Get(Source->GetWorld())) return;
+        auto* Contacts=Source->GetWorld()->GetSubsystem<UThermalPropagationSubsystem>();
+        if(!Contacts) return;
+        const auto Epoch=uint64(GFrameCounter);
+        TerraActivity::FCascade Graph(64,Epoch);
+        TMap<AActor*,int32> Slots;
+        TArray<AActor*> Actors;
+        auto Slot=[&](AActor* A)
+        {
+            if(const auto* Id=Slots.Find(A)) return *Id;
+            const int32 Id=Actors.Add(A);
+            Slots.Add(A,Id);
+            return Id;
+        };
+        Slot(Source);
+        TArray<FIntPoint> Arcs;
+        for(const auto& Edge:Contacts->GetContactEdges())
+        {
+            auto* A=Edge.A?Edge.A->GetOwner():nullptr;
+            auto* B=Edge.B?Edge.B->GetOwner():nullptr;
+            if(!IsValid(A) || !IsValid(B) || A==B || A->IsHidden() || B->IsHidden() ||
+               FMath::Abs(Edge.Normal.Z)<.5 || !(Edge.AreaM2>0.f)) continue;
+            const auto Add=[&](AActor* Below,AActor* Above)
+            {
+                auto* Body=Cast<UPrimitiveComponent>(Above->GetRootComponent());
+                if(Body && Body->IsSimulatingPhysics() && Above->GetActorLocation().Z>=Below->GetActorLocation().Z)
+                    Arcs.Add(FIntPoint(Slot(Below),Slot(Above)));
+            };
+            Add(A,B);
+            Add(B,A);
+        }
+        Graph.Resize(Actors.Num());
+        for(const auto& Arc:Arcs) Graph.Connect(Arc.X,Arc.Y);
+        Graph.Request(0,TerraActivity::Mechanical|TerraActivity::Structural,Epoch);
+        // All requests share one event and one mask. Drain all batches at
+        // this synchronous commit boundary, before save or another tick.
+        while(Graph.Backlog()) Graph.Drain(64);
+        for(int32 I=1;I<Actors.Num();++I)
+            if(Graph.Mask(I)&TerraActivity::Mechanical) Receivers.Add(Actors[I]);
+    }
+    void Publish() const
+    {
+        for(const auto& Weak:Receivers)
+        {
+            auto* A=Weak.Get();
+            if(!A || A->IsHidden()) continue;
+            auto* Body=Cast<UPrimitiveComponent>(A->GetRootComponent());
+            if(!Body || !Body->IsSimulatingPhysics()) continue;
+            if(auto* Clock=A->FindComponentByClass<URunePhysicsComponent>()) Clock->MarkInteracted();
+            Body->WakeAllRigidBodies();
+        }
+    }
+};
+
 static bool FinishCut(FVector P, FVector N, AActor* Target, UPrimitiveComponent* Root, const TSet<AActor*>& Before,
     TArray<AActor*>* OutNewPieces, MaterialLabSliceBody::FSliceCutLedger& Ledger,SliceRouter::FCutWork* Work)
 {
@@ -79,6 +143,7 @@ static bool FinishCut(FVector P, FVector N, AActor* Target, UPrimitiveComponent*
             Children.Add(*It);
         }
     }
+    const FSupportEvent Event(Target);
     Ledger.CutLimitJ=Work?Work->LimitJ:-1.;
     if (!SliceContinuation::BalanceMotion(Target,Children,Ledger.MDustKg,&Ledger.KineticBeforeJ,&Ledger.KineticAfterJ,Ledger.CutLimitJ) ||
         !ZoneBodyPersistence::CommitCut(Target, Children, Ledger))
@@ -88,6 +153,7 @@ static bool FinishCut(FVector P, FVector N, AActor* Target, UPrimitiveComponent*
         return false;
     }
     RetireSource(Target);
+    Event.Publish();
     if (Ledger.MDustKg > 0.)
         SliceDust::Burst(Target->GetWorld(), FVector::PointPlaneProject(Ledger.CSrc, P, N), N, Ledger.MDustKg);
     Root->SetSimulatePhysics(false);
@@ -246,6 +312,8 @@ static void SliceRouterField(const UMaterialStateComponent* State, const UMateri
 namespace SliceRouter
 {
 static TMap<TWeakObjectPtr<AActor>, CompoundGeometry::FCompound> SliceRouterCompounds;
+static uint64 CompoundEpoch=1;
+uint64 VisualMembershipEpoch() { return CompoundEpoch; }
 static TMap<TWeakObjectPtr<AActor>,uint64> SliceVisualVersions;
 
 static bool SliceRouterCutCompound(AActor* Target, UMaterialStateComponent* State,
@@ -338,6 +406,7 @@ static bool SliceRouterCutCompound(AActor* Target, UMaterialStateComponent* Stat
 	}
 	if (!SliceRouterLocal::FinishCut(P, N, Target, Root, Before, OutNewPieces, Ledger,Work)) { return false; }
 	SliceRouterCompounds.Remove(Target);
+    ++CompoundEpoch;
 	SliceRouterLocal::SliceRouterLastLedger = Ledger;
 	SliceRouterLocal::bSliceRouterHasLedger = true;
 	if (OutLedger)
@@ -374,6 +443,7 @@ void RegisterCompound(AActor* Actor, const CompoundGeometry::FCompound& PartsInR
 				if (!It->IsValid()) { It.RemoveCurrent(); }
 		}
 		SliceRouterCompounds.Add(Actor, PartsInRootFrame);
+        ++CompoundEpoch;
 		++SliceVisualVersions.FindOrAdd(Actor);
 		RegisterSliceable(Actor);
 	}
@@ -424,13 +494,16 @@ bool TryImpact(AActor* Target, FVector Normal)
 	if (!Material || Material->GetPhase() != EMaterialPhase::Solid || Material->Profile.SolidFraction <= 0.f) return false;
 	TSet<AActor*> Before;
 	if (!SliceRouterLocal::ReservePieces(Target->GetWorld(), 2, Before)) { return false; }
+    const SliceRouterLocal::FSupportEvent Event(Target);
 	if (!SliceContinuation::BreakAtImpact(Target, SliceRouterCompounds.FindChecked(Target), Normal)) { return false; }
 	SliceRouterLocal::RetireSource(Target);
+    Event.Publish();
 	auto* Root = CastChecked<UProceduralMeshComponent>(Target->GetRootComponent());
 	Root->SetSimulatePhysics(false);
 	Root->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SliceRouterLocal::SliceRouterRegistry.Remove(Target);
 	SliceRouterCompounds.Remove(Target);
+    ++CompoundEpoch;
 	return true;
 }
 

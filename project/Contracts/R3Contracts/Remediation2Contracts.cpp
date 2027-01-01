@@ -103,14 +103,154 @@ double SumSpecies(const FObject& Object)
 
 void FStateStore::AddObject(const FObject& InObject)
 {
+    TryAddObject(InObject);
+}
+
+bool FStateStore::TryAddObject(const FObject& InObject)
+{
+    if (InObject.Id.empty() || Objects.find(InObject.Id) != Objects.end() || !FiniteObject(InObject))
+        return false;
     FObject O = InObject;
     O.Id = InObject.Id;
     Objects[O.Id] = O;
+    return true;
 }
 
 bool FStateStore::HasObject(const std::string& Id) const
 {
     return Objects.find(Id) != Objects.end();
+}
+
+EStatus FStateStore::SubmitRegionMove(const std::string& Key, const std::string& Object,
+    const std::string& ToOwner, uint64_t ExpectedEpoch, int64_t Tick, uint64_t EventId,
+    bool* bOutReplayed)
+{
+    if (bOutReplayed) *bOutReplayed = false;
+    const auto ValidId = [](const std::string& Id) {
+        return !Id.empty() && Id.find_first_of("\t\r\n|;,") == std::string::npos;
+    };
+    if (!ValidId(Key) || !ValidId(Object) || !ValidId(ToOwner) || Tick < 0 || EventId == 0)
+        return EStatus::InvalidInput;
+    auto Receipt = MoveReceipts.find(Key);
+    if (Receipt != MoveReceipts.end())
+    {
+        const FRegionMoveOutcome& Old = Receipt->second;
+        if (Old.Object != Object || Old.ToOwner != ToOwner || Old.ExpectedEpoch != ExpectedEpoch ||
+            Old.Tick != Tick || Old.EventId != EventId)
+            return EStatus::IdemConflict;
+        if (bOutReplayed) *bOutReplayed = true;
+        return EStatus::Duplicate;
+    }
+    for (const FRegionMoveRequest& PendingMove : PendingMoves)
+    {
+        if (PendingMove.Key != Key) continue;
+        if (PendingMove.Object != Object || PendingMove.ToOwner != ToOwner ||
+            PendingMove.ExpectedEpoch != ExpectedEpoch || PendingMove.Tick != Tick || PendingMove.EventId != EventId)
+            return EStatus::IdemConflict;
+        if (bOutReplayed) *bOutReplayed = true;
+        return EStatus::Duplicate;
+    }
+    FRegionMoveRequest Request;
+    Request.Key = Key;
+    Request.Object = Object;
+    Request.ToOwner = ToOwner;
+    Request.ExpectedEpoch = ExpectedEpoch;
+    Request.Tick = Tick;
+    Request.EventId = EventId;
+    const auto Obj = Objects.find(Object);
+    const uint64_t Generation = Obj != Objects.end() ? Obj->second.Version : 0;
+    Request.Signature = std::to_string(ExpectedEpoch) + "#" + Object + "@" +
+        std::to_string(Generation) + "->" + ToOwner + "|" + std::to_string(Tick) + "|" +
+        std::to_string(EventId);
+    PendingMoves.push_back(Request);
+    return EStatus::Ok;
+}
+
+bool FStateStore::GetRegionMoveOutcome(const std::string& Key, FRegionMoveOutcome& Out) const
+{
+    auto It = MoveReceipts.find(Key);
+    if (It == MoveReceipts.end()) return false;
+    Out = It->second;
+    return true;
+}
+
+std::vector<FStateStore::FRegionMoveOutcome> FStateStore::ResolveRegionMoves(int64_t ConfirmedTick)
+{
+    std::vector<FRegionMoveOutcome> Outcomes;
+    if (ConfirmedTick < 0) return Outcomes;
+    std::vector<FRegionMoveRequest> Due;
+    std::vector<FRegionMoveRequest> Later;
+    for (const FRegionMoveRequest& Request : PendingMoves)
+        (Request.Tick <= ConfirmedTick ? Due : Later).push_back(Request);
+    PendingMoves.swap(Later);
+    std::stable_sort(Due.begin(), Due.end(), [](const FRegionMoveRequest& A, const FRegionMoveRequest& B) {
+        if (A.Tick != B.Tick) return A.Tick < B.Tick;
+        if (A.EventId != B.EventId) return A.EventId < B.EventId;
+        return A.Key < B.Key;
+    });
+    for (const FRegionMoveRequest& Request : Due)
+    {
+        FRegionMoveOutcome Outcome;
+        Outcome.Key = Request.Key;
+        Outcome.Object = Request.Object;
+        Outcome.ToOwner = Request.ToOwner;
+        Outcome.ExpectedEpoch = Request.ExpectedEpoch;
+        Outcome.Tick = Request.Tick;
+        Outcome.EventId = Request.EventId;
+        auto It = Objects.find(Request.Object);
+        if (It == Objects.end())
+        {
+            Outcome.Code = EStatus::NotFound;
+            Outcomes.push_back(Outcome);
+            continue;
+        }
+        FObject& Object = It->second;
+        const std::string ClaimKey = Request.Object + "|" + std::to_string(Request.Tick);
+        const auto Claim = MoveClaims.find(ClaimKey);
+        if (Claim != MoveClaims.end())
+        {
+            Outcome.Code = EStatus::IdemConflict;
+            Outcomes.push_back(Outcome);
+            continue;
+        }
+        if (Request.ExpectedEpoch != Epoch)
+        {
+            Outcome.Code = EStatus::StaleEpoch;
+            Outcomes.push_back(Outcome);
+            continue;
+        }
+        if (Object.Owner == Request.ToOwner)
+        {
+            Outcome.Code = EStatus::InvalidInput;
+            Outcomes.push_back(Outcome);
+            continue;
+        }
+        if (Epoch == UINT64_MAX || Seq == UINT64_MAX || Object.Version == UINT64_MAX ||
+            !FiniteObject(Object))
+        {
+            Outcome.Code = EStatus::InvalidInput;
+            Outcomes.push_back(Outcome);
+            continue;
+        }
+        std::map<std::string, FObject> Staged = Objects;
+        FObject& Moved = Staged.at(Request.Object);
+        Moved.Owner = Request.ToOwner;
+        Moved.Version += 1;
+        if (!FiniteObject(Moved))
+        {
+            Outcome.Code = EStatus::InvalidInput;
+            Outcomes.push_back(Outcome);
+            continue;
+        }
+        Objects = std::move(Staged);
+        Epoch += 1;
+        Seq += 1;
+        MoveClaims[ClaimKey] = Request.EventId;
+        Outcome.Code = EStatus::Ok;
+        MoveReceipts[Request.Key] = Outcome;
+        Outcomes.push_back(Outcome);
+    }
+    return Outcomes;
 }
 
 std::string FStateStore::CanonicalState() const
@@ -135,6 +275,13 @@ std::string FStateStore::CanonicalState() const
     {
         S << J.Seq << '/' << J.Epoch << '/' << J.OpId << '/' << J.IdemKey << '/'
           << J.CanonicalTransfers << ';';
+    }
+    S << "M=" << MoveReceipts.size() << ";";
+    for (const auto& Kv : MoveReceipts)
+    {
+        const FRegionMoveOutcome& M = Kv.second;
+        S << M.Key << '/' << M.Object << '/' << M.ToOwner << '/' << M.ExpectedEpoch << '/'
+          << M.Tick << '/' << M.EventId << '/' << static_cast<int>(M.Code) << ';';
     }
     S << "P=";
     for (const auto& Kv : Pending)
@@ -341,6 +488,13 @@ bool FStateStore::Serialize(std::string& OutText) const
         S << "JOUR\t" << J.Seq << '\t' << J.Epoch << '\t' << J.OpId << '\t'
           << J.IdemKey << '\t' << J.CanonicalTransfers << '\n';
     }
+    for (const auto& Kv : MoveReceipts)
+    {
+        const FRegionMoveOutcome& M = Kv.second;
+        S << "MOVE\t" << M.Key << '\t' << M.Object << '\t' << M.ToOwner << '\t'
+          << M.ExpectedEpoch << '\t' << M.Tick << '\t' << M.EventId << '\t'
+          << static_cast<int>(M.Code) << '\n';
+    }
     OutText = S.str();
     return true;
 }
@@ -360,6 +514,7 @@ bool FStateStore::Restore(const std::string& InText)
     std::map<std::string, FObject> NewObjects;
     std::map<std::string, std::vector<std::string>> NewPending;
     std::vector<FJournalEntry> NewJournal;
+    std::map<std::string, FRegionMoveOutcome> NewMoveReceipts;
     uint64_t NewEpoch = 0, NewSeq = 0, NewSide = 0;
     bool bMeta = false;
     while (std::getline(In, Line))
@@ -436,18 +591,48 @@ bool FStateStore::Restore(const std::string& InText)
             J.CanonicalTransfers = F[4];
             NewJournal.push_back(J);
         }
+        else if (Tag == "MOVE")
+        {
+            std::vector<std::string> F;
+            std::string Item;
+            while (std::getline(L, Item, '\t')) F.push_back(Item);
+            if (F.size() != 7) return false;
+            FRegionMoveOutcome M;
+            M.Key = F[0];
+            M.Object = F[1];
+            M.ToOwner = F[2];
+            if (!ReadNumber(F[3], M.ExpectedEpoch) || !ReadNumber(F[4], M.Tick) ||
+                !ReadNumber(F[5], M.EventId)) return false;
+            int Code = -1;
+            if (!ReadNumber(F[6], Code) || Code < static_cast<int>(EStatus::Ok) ||
+                Code > static_cast<int>(EStatus::RejectedTopology)) return false;
+            M.Code = static_cast<EStatus>(Code);
+            if (!NewMoveReceipts.emplace(M.Key, M).second) return false;
+        }
     }
-    if (!bMeta || NewSeq != NewJournal.size() || NewEpoch < NewSeq) return false;
+    size_t AppliedMoves = 0;
+    for (const auto& Kv : NewMoveReceipts)
+        if (Kv.second.Code == EStatus::Ok) ++AppliedMoves;
+    if (!bMeta || NewSeq != NewJournal.size() + AppliedMoves || NewEpoch < NewSeq) return false;
     FStateStore Staged;
+    uint64_t LastJournalSeq = 0;
     for (const auto& J : NewJournal)
     {
-        if (J.Seq != Staged.IdemResult.size() + 1 || J.Epoch != NewEpoch - NewSeq + J.Seq ||
+        if (J.Seq <= LastJournalSeq || J.Seq > NewSeq ||
+            J.Epoch != NewEpoch - NewSeq + J.Seq ||
             !Staged.IdemResult.emplace(J.IdemKey, FResult{EStatus::Ok, false}).second) return false;
+        LastJournalSeq = J.Seq;
         Staged.IdemSig[J.IdemKey] = std::to_string(J.Epoch - 1) + "#" + J.CanonicalTransfers;
     }
     Staged.Objects = std::move(NewObjects);
     Staged.Pending = std::move(NewPending);
     Staged.Journal = std::move(NewJournal);
+    Staged.MoveReceipts = std::move(NewMoveReceipts);
+    for (const auto& Kv : Staged.MoveReceipts)
+    {
+        if (Kv.second.Code == EStatus::Ok)
+            Staged.MoveClaims[Kv.second.Object + "|" + std::to_string(Kv.second.Tick)] = Kv.second.EventId;
+    }
     Staged.Epoch = NewEpoch;
     Staged.Seq = NewSeq;
     Staged.SideEffects = NewSide;

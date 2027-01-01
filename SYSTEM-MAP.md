@@ -1,3 +1,22 @@
+# SYSTEM-MAP — DeepSeek update 2027-01-01
+
+Source commit: `7686d82fb19262e3f4fbbc24ca475987e31cfcb2` (`terralab/deepseek-integration-01`, based on `679de37b` / peak `1ef838b7f3d6ef8d5c07f0bad166cf97290baa70`).
+Current truthful status: see `INTEGRATION-STATUS.csv`; limitations in `LIMITATIONS.md`.
+
+## DeepSeek Stage 01-04 additions
+
+- Stage 01 persistence: `project/Source/Game/WMS/WmsCoherenceTests.cpp`? -> `WmsPersistenceTests.cpp`
+  (`WMS.Persistence.*`), test seam in `WmsCopperRuntime.h/.cpp`.
+- Stage 02 causality: `World/TerraWorldCausalityTests.cpp` (`Game.WorldSim.*`, `Game.Casting.DispatcherBoundary`),
+  `WorldSimNativeEvents.*`, `R3Contracts/Remediation2Contracts.*`, `R3Contracts/CrossSystemClock.h`,
+  `World/TerraSystemLinks.cpp::Ledger`.
+- Stage 03 matter/energy: `AM/Convergence/uct.hpp`, `AM/Convergence/UctContractsTests.cpp`,
+  `Materials/MaterialEnthalpyTests.cpp` canonical `TerraWaterCatalog` expectations.
+- Stage 04 runes/casts: `Casting/CastDispatcher.cpp`, `Runes/RuneMatrix.*` (`TryApplyChain`).
+- Integration materials: `TL-DS/WORK/HANDOFF.md`, `STATE.tsv`, `logs/`, patches, `TASKS/`.
+
+## Historical system map (prior snapshot; preserve context)
+
 # Карта связей
 
 Production 1ef838b7f3d6ef8d5c07f0bad166cf97290baa70 · codex/terralab-central-convergence-1 · GameEditor + Game Win64 Development PASS · UE 129/130 · WholeWorld 4/4
@@ -124,3 +143,4 @@ Production 1ef838b7f3d6ef8d5c07f0bad166cf97290baa70 · codex/terralab-central-co
 | JOULE | Тепло ребра сети | EM, HEAT | ACTIVE_VERIFIED | Game.Physics.EM.JouleHeating |
 | terralab/architecture-convergence-rd-1 | Opus · консервативный перенос, термоцикл и EM | UCT | CONNECTED_UNVERIFIED | STATIC_REVIEW |
 | terralab/cross-system-validation-rd-1 | Qwen · независимая проверка | FRACTURE | OBSERVER_ONLY | STATIC_REVIEW |
+

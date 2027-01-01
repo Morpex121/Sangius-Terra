@@ -290,3 +290,10 @@ private:
     void ReleaseLeaseAsync(std::shared_ptr<wms::HandoffLease> Lease);
     EWmsDoctrineState LiveStateAfterFailedHandoff(bool bDirty) const;
 };
+
+#if WITH_DEV_AUTOMATION_TESTS
+// Test-only bridge to the production envelope builder (no production caller).
+GAME_API bool WmsTestBuildEnvelopeRaw(const TArray<FWmsCopperBody>& Bodies, const FString& WorldId, const FString& ZoneId,
+                                      int64 Epoch, const FString& TxId, const FString& Kind, int64 BaseRev, int64 Rev, int64 Fence,
+                                      std::string& OutRaw, std::string& OutError);
+#endif

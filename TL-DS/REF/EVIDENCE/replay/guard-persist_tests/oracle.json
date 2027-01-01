@@ -1,0 +1,342 @@
+{
+ "stage": "06_PERSISTENCE",
+ "oracle": "persist_oracle.py",
+ "level": "MODEL_ONLY independent Python parser",
+ "checks": [
+  {
+   "case": "GLOBAL",
+   "name": "index_has_cases",
+   "ok": true,
+   "detail": "cases=9"
+  },
+  {
+   "case": "normal",
+   "name": "status",
+   "ok": true,
+   "detail": "OK vs OK"
+  },
+  {
+   "case": "normal",
+   "name": "migrated_flag",
+   "ok": true,
+   "detail": "got=False expected=False"
+  },
+  {
+   "case": "normal",
+   "name": "summary_integers",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "normal",
+   "name": "summary_doubles",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "normal",
+   "name": "owners_consistent",
+   "ok": true,
+   "detail": "rev=2"
+  },
+  {
+   "case": "normal",
+   "name": "no_resurrection",
+   "ok": true,
+   "detail": "tombstones=0 bodies=40"
+  },
+  {
+   "case": "normal",
+   "name": "composition_closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "delta_chain",
+   "name": "status",
+   "ok": true,
+   "detail": "OK vs OK"
+  },
+  {
+   "case": "delta_chain",
+   "name": "migrated_flag",
+   "ok": true,
+   "detail": "got=False expected=False"
+  },
+  {
+   "case": "delta_chain",
+   "name": "summary_integers",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "delta_chain",
+   "name": "summary_doubles",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "delta_chain",
+   "name": "owners_consistent",
+   "ok": true,
+   "detail": "rev=3"
+  },
+  {
+   "case": "delta_chain",
+   "name": "no_resurrection",
+   "ok": true,
+   "detail": "tombstones=1 bodies=25"
+  },
+  {
+   "case": "delta_chain",
+   "name": "composition_closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "crash_old_current",
+   "name": "status",
+   "ok": true,
+   "detail": "OK vs OK"
+  },
+  {
+   "case": "crash_old_current",
+   "name": "migrated_flag",
+   "ok": true,
+   "detail": "got=False expected=False"
+  },
+  {
+   "case": "crash_old_current",
+   "name": "summary_integers",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "crash_old_current",
+   "name": "summary_doubles",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "crash_old_current",
+   "name": "owners_consistent",
+   "ok": true,
+   "detail": "rev=1"
+  },
+  {
+   "case": "crash_old_current",
+   "name": "no_resurrection",
+   "ok": true,
+   "detail": "tombstones=0 bodies=15"
+  },
+  {
+   "case": "crash_old_current",
+   "name": "composition_closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "crash_old_current",
+   "name": "orphan_generation_ignored",
+   "ok": true,
+   "detail": "gens=['gen_1_1_1.pst', 'gen_1_2_2.pst'] used_rev=1"
+  },
+  {
+   "case": "crash_new_current",
+   "name": "status",
+   "ok": true,
+   "detail": "OK vs OK"
+  },
+  {
+   "case": "crash_new_current",
+   "name": "migrated_flag",
+   "ok": true,
+   "detail": "got=False expected=False"
+  },
+  {
+   "case": "crash_new_current",
+   "name": "summary_integers",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "crash_new_current",
+   "name": "summary_doubles",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "crash_new_current",
+   "name": "owners_consistent",
+   "ok": true,
+   "detail": "rev=2"
+  },
+  {
+   "case": "crash_new_current",
+   "name": "no_resurrection",
+   "ok": true,
+   "detail": "tombstones=0 bodies=15"
+  },
+  {
+   "case": "crash_new_current",
+   "name": "composition_closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "degraded_previous",
+   "name": "status",
+   "ok": true,
+   "detail": "DEGRADED_PREVIOUS vs DEGRADED_PREVIOUS"
+  },
+  {
+   "case": "degraded_previous",
+   "name": "migrated_flag",
+   "ok": true,
+   "detail": "got=False expected=False"
+  },
+  {
+   "case": "degraded_previous",
+   "name": "summary_integers",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "degraded_previous",
+   "name": "summary_doubles",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "degraded_previous",
+   "name": "owners_consistent",
+   "ok": true,
+   "detail": "rev=1"
+  },
+  {
+   "case": "degraded_previous",
+   "name": "no_resurrection",
+   "ok": true,
+   "detail": "tombstones=0 bodies=12"
+  },
+  {
+   "case": "degraded_previous",
+   "name": "composition_closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "fail_closed",
+   "name": "status",
+   "ok": true,
+   "detail": "CORRUPT_FAIL_CLOSED vs CORRUPT_FAIL_CLOSED"
+  },
+  {
+   "case": "fail_closed",
+   "name": "migrated_flag",
+   "ok": true,
+   "detail": "got=False expected=False"
+  },
+  {
+   "case": "unsupported_schema",
+   "name": "status",
+   "ok": true,
+   "detail": "UNSUPPORTED vs UNSUPPORTED"
+  },
+  {
+   "case": "unsupported_schema",
+   "name": "migrated_flag",
+   "ok": true,
+   "detail": "got=False expected=False"
+  },
+  {
+   "case": "migrated_v1",
+   "name": "status",
+   "ok": true,
+   "detail": "OK vs OK"
+  },
+  {
+   "case": "migrated_v1",
+   "name": "migrated_flag",
+   "ok": true,
+   "detail": "got=True expected=True"
+  },
+  {
+   "case": "migrated_v1",
+   "name": "summary_integers",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "migrated_v1",
+   "name": "summary_doubles",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "migrated_v1",
+   "name": "owners_consistent",
+   "ok": true,
+   "detail": "rev=1"
+  },
+  {
+   "case": "migrated_v1",
+   "name": "no_resurrection",
+   "ok": true,
+   "detail": "tombstones=0 bodies=7"
+  },
+  {
+   "case": "migrated_v1",
+   "name": "composition_closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "case": "empty",
+   "name": "status",
+   "ok": true,
+   "detail": "OK vs OK"
+  },
+  {
+   "case": "empty",
+   "name": "migrated_flag",
+   "ok": true,
+   "detail": "got=False expected=False"
+  },
+  {
+   "case": "empty",
+   "name": "summary_integers",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "empty",
+   "name": "summary_doubles",
+   "ok": true,
+   "detail": "diffs={}"
+  },
+  {
+   "case": "empty",
+   "name": "owners_consistent",
+   "ok": true,
+   "detail": "rev=1"
+  },
+  {
+   "case": "empty",
+   "name": "no_resurrection",
+   "ok": true,
+   "detail": "tombstones=0 bodies=0"
+  },
+  {
+   "case": "empty",
+   "name": "composition_closed",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "checks_pass": 55,
+ "checks_fail": 0,
+ "pass": 55,
+ "fail": 0,
+ "total": 55
+}

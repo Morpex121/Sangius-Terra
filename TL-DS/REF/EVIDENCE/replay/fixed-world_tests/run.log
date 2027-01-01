@@ -1,0 +1,31 @@
+[PASS] W01 chunk determinism: same seed/coord identical; different coords differ - daff1fd1916ecd71 vs 7629c14e2bfc6154
+[PASS] W02 different seeds produce different chunk digests - df6ff55c01dfd7a3 vs 314355ae64fedd3d
+[PASS] W03 fold is order-independent (forward/reverse/shuffled) - afcc54e0d4064836 afcc54e0d4064836 afcc54e0d4064836
+[PASS] W04 region_of maps 8x8 chunk blocks to one region (floor division, negatives) - 33558528,33566720,33550335
+[PASS] W05 canonical serialization and state digest are stable - 3c04caefd49ce233
+[PASS] W06 replay of the ledger reproduces the live state digest - c4299ab95bed30f2 vs c4299ab95bed30f2
+[PASS] W07 migration v1->v2 is deterministic and fills the replay watermark - e3268481841deba2
+[PASS] W08 migration is idempotent (second pass is byte-identical) - c8f401eac1bde5d9 == c8f401eac1bde5d9
+[PASS] W09 migration preserves objects, resources and event count - obj=6 ev=5
+[PASS] W10 active->remote->active round trip is byte exact, live map cleared, objects preserved - before=23b6ede3d4dc8abe after=23b6ede3d4dc8abe remote=4
+[PASS] W11 duplicate object id is rejected across regions - DUPLICATE_OBJECT
+[PASS] W12 object transfer moves exactly one object between regions - OK
+[PASS] W13 retried transfer with the same idempotency key is a no-op - transfers=1 dup=1
+[PASS] W14 duplicate ledger event is rejected and state is unchanged - DUPLICATE
+[PASS] W15 event caused by a later event is rejected (no causes from the future) - FUTURE_CAUSE
+[PASS] W16 event with unknown cause is rejected - UNKNOWN_CAUSE
+[PASS] W17 resource ledger conserves mass; overdraw is clamped and counted as deficit - bio=10 deficit=993
+[PASS] W18 event-driven equals fixed-step on a 3650-day horizon with rare events - day=3650 res=0 pop=50 prod=25630 cons=25730 def=138640 ev=3 | day=3650 res=0 pop=50 prod=25630 cons=25730 def=138640 ev=3
+[PASS] W19 long pause with no events equals batched advance; endpoints match fixed-step - day=3650 res=0 pop=40 prod=10960 cons=11460 def=61545 ev=2
+[PASS] W20 mass return of 200 regions: bounded queue, backpressure counted, all activated, no duplicates - activated=200 bp=27 hw=16 dup=10 pending=0
+[PASS] W21 same-tick conflicting transfers resolve deterministically (conflict counted, no duplicate) - first=OK second=CONFLICT conflicts=1 region=3001
+[PASS] W22 Life/Death economy presets evolve differently and stay non-negative - life pop=6 bio=0 | death pop=3 bio=0
+[PASS] W23 conservation holds for 32 seeds x 2 empires x 3650 days - bad=0
+[PASS] W24 causal deficit: demand beyond stock is counted, stock stays zero - deficit_days=10 units=1232 pop=99389
+[PASS] W25 parameter sensitivity: higher birth rate gives >= population - p5=100 p15=9519
+[PASS] W26 saturation/zero-rate guards: no overflow UB, zero rates are stable - sat=11 zero=1
+[PASS] W27 32 seeds x 3650 days long-run aggregate digest is reproducible - 447e628d984b8c92
+[PASS] W28 activation queue capacity is a hard bound; overflow is counted backpressure - high_water=4 rej=16
+[PASS] W29 oracle cases written for independent Python verifier - cases/index.json
+TOTAL 29: PASS 29 FAIL 0 NOT_RUN 0
+oracle: PASS 28 FAIL 0

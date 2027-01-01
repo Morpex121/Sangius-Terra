@@ -1,0 +1,32 @@
+PASS active_uniform — frames=3 bad_queries=0
+PASS active_cluster — frames=3 bad_queries=0
+PASS active_corridor — frames=3 bad_queries=0
+PASS simload_up40 — py(level=3,tr=3,p95=40.000000,n=50) cpp(level=3,tr=3,p95=40.000000,n=50)
+PASS simload_calm16 — py(level=0,tr=0,p95=16.000000,n=124) cpp(level=0,tr=0,p95=16.000000,n=124)
+PASS simload_up40_down16 — py(level=0,tr=6,p95=16.000000,n=125) cpp(level=0,tr=6,p95=16.000000,n=125)
+PASS simload_mixed — py(level=3,tr=3,p95=40.000000,n=50) cpp(level=3,tr=3,p95=40.000000,n=50)
+PASS budget_load0_debt0_age0 — py=12 cpp=12
+PASS budget_load1_debt0_age0 — py=6 cpp=6
+PASS budget_load2_debt0_age0 — py=3 cpp=3
+PASS budget_load2_debt0.04_age1 — py=6 cpp=6
+PASS budget_load2_debt0.14_age1 — py=12 cpp=12
+PASS sph_tait_p1000 — py=0 cpp=0
+PASS sph_tait_p1100 — py=1897.4342 cpp=1897.4342
+PASS sph_tait_p900_notension — py=0 cpp=0
+PASS sph_mass_total — py=1.728 cpp=1.728
+PASS sph_pair_symmetry — err=0
+PASS sph_rho_max_within_25pct — rho_max=1009.775167
+PASS cl001_result_0_512 — remaining=0 sleep=512
+PASS cl001_mass_accounting — returned=4.096 expected=4.096
+PASS cl001_residual — residual=-9.69e-11
+PASS cl001_substeps — sub=9 first=64
+PASS wall_fixed_point_formula — py=2.722222 cpp=2.722222
+PASS wall_old_never_sleeps — sleep=0 rem=1
+PASS wall_fixed_sleeps — sleep=1 rem=0 first=29
+PASS wall_python_loop_matches_cpp — py(old=0,fix=1,steady=2.7222) cpp(old=0,fix=1)
+PASS deep_basin_all_sleep — rem=0 sleep=512 leaked=False
+PASS deep_basin_mass — returned=4.096 residual=-9.64e-11
+PASS force_sleep_off_on — off={'sleep_count': 1, 'remaining': 0} on={'sleep_count': 0, 'remaining': 1}
+PASS cascade_no_lost — woken=493 enq=524 proc=524 lost=0
+PASS sleep_thresholds_unchanged — {'sleep_energy': 50, 'sleep_frames': 30, 'cooldown': 60, 'micro': 1, 'impact_min': 100, 'restitution': 0.2}
+oracle: PASS 31 FAIL 0

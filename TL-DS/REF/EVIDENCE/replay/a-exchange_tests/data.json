@@ -1,0 +1,25 @@
+{
+ "suite": "GRAND-CONVERGENCE-HAIKU-1/exchange_tests",
+ "pass": 18,
+ "fail": 0,
+ "tests": [
+  {"id": "F01", "name": "heat_in: U 1000 -> 1100, heat_in_J = 100, ledger closed, revision 1 -> 2", "verdict": "PASS", "detail": "apply=ok U=1100 heat_in_J=100 residual=0 rev=2"},
+  {"id": "F02", "name": "heat_out (e=-250): U 1000 -> 750, heat_out_J = 250, outflow = +250", "verdict": "PASS", "detail": "apply=ok U=750 heat_out_J=250 outflow=250"},
+  {"id": "F03", "name": "radiation/chemical/field are signed: net +23 -> U 1023, outflow -23, closed+outflow 1000", "verdict": "PASS", "detail": "U=1023 rad=25 chem=5 field=-7 outflow=-23 residual=0"},
+  {"id": "F04", "name": "work_ext per CONSERVATION-CONTRACT §3 (work ON the world, + in): +300 -> U 1300, outflow -300", "verdict": "PASS", "detail": "U=1200 work_ext_J=200 outflow=-200 residual=0"},
+  {"id": "F05", "name": "U floor: -60 from U=50 refused (state untouched); -50 -> U=0 ok; then -1 refused", "verdict": "PASS", "detail": "bad=insufficient_internal_energy U=0 good=ok bad2=insufficient_internal_energy residual=0"},
+  {"id": "F06", "name": "invalid exchange refused and not booked: zero/NaN/Inf/unknown/dead", "verdict": "PASS", "detail": "zero=refused_atomic nan=nonfinite inf=nonfinite unknown=unknown_owner dead=owner_dead U=1000"},
+  {"id": "F07", "name": "exchange journal: replay ok (no double add), payload conflict, seq=0, refused seq stored, too_old", "verdict": "PASS", "detail": "replay=ok conflict=payload_mismatch seq0=invalid_seq refused replay=insufficient_internal_energy evicted=too_old U=1104"},
+  {"id": "F08", "name": "expect_revision / expect_generation / expect_epoch; every committed exchange bumps revision", "verdict": "PASS", "detail": "c1=ok stale_rev=stale_revision c3=ok stale_gen=stale_generation stale_epoch=stale_epoch rev=3 U=1020"},
+  {"id": "F09", "name": "dead holder -> owner_dead; a new generation has its own seq space and generation check", "verdict": "PASS", "detail": "dead=owner_dead old_gen=stale_generation fresh_seq=ok seq1_other_payload=payload_mismatch U_b=1005"},
+  {"id": "F10", "name": "channel overflow refused, state and channel untouched", "verdict": "PASS", "detail": "apply=overflow U=1000"},
+  {"id": "F11", "name": "U overflow (1.7e308 + 1.7e308) refused, state untouched", "verdict": "PASS", "detail": "apply=overflow U=1.6999999999999999e+308"},
+  {"id": "F12", "name": "mixed sequence over 6 channels: dClosed = sum(e) = 45, outflow = -45, ledger closed", "verdict": "PASS", "detail": "dE=60 outflow=-60 residual=0 heat_in=100 heat_out=80 rad=-30 chem=25 field=5 work=40"},
+  {"id": "F13", "name": "50k random exchanges (6 channels, both signs): U and outflow match a long-double oracle; ledger closed", "verdict": "PASS", "detail": "ok=50000 refused=0 bad=0 residual=2.0954757928848267e-09 scale=1000000.0000000021"},
+  {"id": "F14", "name": "all six boundary channels written by exchange (HD-4 closed): heat_in/heat_out/radiation/chemical/field/work_ext", "verdict": "PASS", "detail": "heat_in=1 heat_out=-2 rad=3 chem=4 field=5 work=6 U=1021 outflow=-21"},
+  {"id": "F15", "name": "exchange then transfer: channels are not disturbed by a transfer; ledger closed", "verdict": "PASS", "detail": "apply=ok Ua=1000 Ub=1100 heat_in_J=100 residual=0"},
+  {"id": "F16", "name": "exchange then destroy: U=1050 booked to destruction_J, PE to gravity_J, mass 10 to destroyed_mass_kg", "verdict": "PASS", "detail": "destroy=ok destroyed_energy_J=1246.133 gravity_J=196.13299999999998 residual=0"},
+  {"id": "F17", "name": "a refusal on a fresh seq is stored: replay returns the same refusal even after the state changed", "verdict": "PASS", "detail": "first=insufficient_internal_energy topup=ok replay=insufficient_internal_energy U=1010"},
+  {"id": "F18", "name": "exchange journal: serialize -> deserialize restores the seq window (replay, not re-applied); corrupt blob refused", "verdict": "PASS", "detail": "parsed=1 replay=ok U=1000 corrupt_refused=1 err=trailing_data"}
+ ]
+}
