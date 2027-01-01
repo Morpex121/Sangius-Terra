@@ -313,7 +313,7 @@ Current truthful status: see `INTEGRATION-STATUS.csv`; limitations in `LIMITATIO
 
 ## DeepSeek Stage 01-04 additions
 
-- Stage 01 persistence: `project/Source/Game/WMS/WmsCoherenceTests.cpp`? -> `WmsPersistenceTests.cpp`
+- Stage 01 persistence: `project/Source/Game/WMS/WmsPersistenceTests.cpp`
   (`WMS.Persistence.*`), test seam in `WmsCopperRuntime.h/.cpp`.
 - Stage 02 causality: `World/TerraWorldCausalityTests.cpp` (`Game.WorldSim.*`, `Game.Casting.DispatcherBoundary`),
   `WorldSimNativeEvents.*`, `R3Contracts/Remediation2Contracts.*`, `R3Contracts/CrossSystemClock.h`,
