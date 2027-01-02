@@ -7,6 +7,10 @@
 #include "Runes/GravityWellActor.h"
 #include "EngineUtils.h"
 #include "World/SimLoadGovernor.h"
+#include "HAL/IConsoleManager.h"
+
+static TAutoConsoleVariable<int32> GTerraDebtOverride(TEXT("Terra.Water.DebtBudget"),-1,
+    TEXT("-1 startup setting, 0 standard, 1 experimental debt-aware liquid budget"));
 #include "WMS/WmsCopperBridge.h"
 #include "RuneChargeMaterial.h"
 #include "Materials/MaterialStateComponent.h"
@@ -518,7 +522,8 @@ void URunePhysicsWorldSubsystem::StepWorld(float DeltaSeconds)
                     const double BedBefore=Liquid.BedDissipationJ();
                     static const bool AgeDebt=FParse::Param(FCommandLine::Get(),TEXT("TerraDebtBudget"));
                     const int32 WorkLimit=USimLoadGovernorSubsystem::LiquidStepBudget(Load,
-                        Liquid.LiquidBacklogS(),Liquid.Params.FixedDtS,AgeDebt);
+                        Liquid.LiquidBacklogS(),Liquid.Params.FixedDtS,
+                        GTerraDebtOverride.GetValueOnGameThread()<0 ? AgeDebt : GTerraDebtOverride.GetValueOnGameThread()>0);
                     Liquid.AdvanceLiquid(LocalDt,WorkLimit,MakeArrayView(Sources));
                     const double Heat=Liquid.BedDissipationJ()-BedBefore;
                     if(Heat>0.) Lake->DepositBedDissipation(Heat);

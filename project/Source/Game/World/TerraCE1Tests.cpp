@@ -2,6 +2,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "World/ZoneSaveGame.h"
 #include "Materials/TerraHeatPair.h"
+#include "World/TerraWakeCascade.h"
 #include "WorldSimNative/WorldSimPersistWorker.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
@@ -106,6 +107,42 @@ bool FTerraCEMatter::RunTest(const FString&)
     A.MagicalConductivity=8.f;
     A.ElectricalConductivity=8.f;
     TestTrue(TEXT("separate default conductivities"),A.GetMagicalConductivity()==6.f && A.GetEffectiveConductivity()==4.f);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraCECascade,"Game.CE1.FairWake",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraCECascade::RunTest(const FString&)
+{
+    constexpr int32 N=50000;
+    for(const bool Fair:{false,true})
+    {
+        TerraActivity::FCascade Graph(16,123,Fair);
+        Graph.Resize(N);
+        for(int32 I=1;I<N;++I)
+        {
+            Graph.Connect(0,I);
+            Graph.Connect(I,I% (N-1)+1);
+        }
+        if(Graph.Request(0,1,122)) return false;
+        Graph.Request(0,1,123);
+        Graph.Drain(1);
+        if(Fair && Graph.Stats().FairEdges!=16) return false;
+        for(int I=0;I<200000;++I) Graph.Request(0,2,123);
+        int32 Steps=0;
+        while(Graph.Backlog() && Steps++<N)
+        {
+            if(Graph.Backlog()>N) return false;
+            Graph.Drain(32);
+        }
+        const auto& S=Graph.Stats();
+        if(Graph.Backlog() || S.Unique!=N || S.DuplicateMasks<199999 || S.PeakReady>16 ||
+            (Fair && (!S.Resumes || S.MaxWaitPops>=N))) return false;
+        for(int32 I=0;I<N;++I) if(Graph.Mask(I)!=3) return false;
+        UE_LOG(LogTemp,Display,TEXT("CE1_FAIR fifo=%d vertices=%d served=%llu resumes=%llu wait=%llu"),
+            Fair,N,S.Served,S.Resumes,S.MaxWaitPops);
+        Graph.Resize(3);
+        if(Graph.Backlog() || Graph.Mask(0) || Graph.Stats().Requests) return false;
+    }
     return true;
 }
 #endif
