@@ -1,0 +1,20 @@
+INFO N1 accepted=4 refused_io=6 pending=4
+PASS N1.pending_cap_refuses_explicitly | accepted=4 refused=6
+PASS N1.flush_after_cap_ok
+PASS N1.retry_after_flush_accepted | retry accepted
+INFO N2 retryable=12 flush_failures=3
+PASS N2.retry_queue_has_records | retryable>0
+INFO N2 after_one_RetryNow=false retryable_left=8 msg=retry failed: 8 records still Retryable
+FAIL N2.single_retrynow_drains_whole_retryqueue | retry_queue drained fully by one call
+INFO N2 after_second_RetryNow=false retryable_left=8
+INFO N3 wait_after_stop target_unreachable ret=1
+FAIL N3.wait_durable_false_when_not_reached | target 999999 not reached -> must be false
+INFO N4 files=2 tmp_files=0
+PASS N4.no_temp_left_after_flush | tmp count 0
+INFO N5 manifest=1 manifest_tmp=0 files=2
+PASS N5.manifest_present_no_tmp | manifest present, no tmp
+INFO N6 flush_ret=0 err=refusing to overwrite existing file /tmp/imp03c_neg_n6/seg-00000001.dedup pending_after=8 accepted=8
+PASS N6.publish_failure_preserves_pending | pending preserved
+INFO N7 rebuild_ok=1 N=200000 hwm_before_kib=30504 hwm_after_kib=79400 delta_kib=48896
+PASS N7.rebuild_ok
+SUMMARY pass=8 fail=2

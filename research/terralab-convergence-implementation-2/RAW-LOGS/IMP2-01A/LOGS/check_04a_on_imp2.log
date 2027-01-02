@@ -1,0 +1,27 @@
+PASS R01.first_flush
+PASS R01.open_fails_closed_on_orphan | orphan segments without manifest: recovery required (RebuildFromRecords or discard); refusing to treat unconfirmed events as durable
+PASS R01.orphan_key_not_accepted_as_durable | outcome=RefusedIO
+PASS R01.no_overwrite_orphan | index not open
+PASS R01.orphan_file_intact | size=5544
+PASS R01b.stale_manifest_fails_closed | manifest is stale: segment seg-00000002.dedup is not referenced by the manifest (recovery required)
+PASS R02.flush_fails_on_manifest_error | manifest publish failed (pending preserved): rename failed: Is a directory
+PASS R02.pending_preserved | pending=10
+PASS R02.segments_not_swapped | segs=0
+PASS R02.retry_succeeds
+PASS R02.pending_cleared_after_success | pending=0
+PASS R02.reopen_10_of_10_duplicates | open=1 dup=10 err=
+PASS R03.nonnumeric_next_id_fail_closed | manifest next_segment_id malformed
+PASS R03.overflow_next_id_fail_closed | manifest next_segment_id malformed
+PASS R03.bad_hex_crc_fail_closed | manifest crc malformed
+PASS R03.unknown_line_fail_closed | manifest unknown line
+PASS O.dup_same_payload
+PASS O.conflict_same_key_diff_digest
+PASS O.oversized_key_refused
+PASS O.empty_key_refused
+PASS O.flush_ok
+PASS O.caps_bounded | cache=4 pending=0 segs=2
+PASS O.reopen_ok
+PASS O.compaction_equivalence_40_of_40 | dup=40
+PASS O.corrupt_crc_fail_closed | segment seg-00000007.dedup: segment crc mismatch
+PASS O.unknown_version_fail_closed | segment seg-00000007.dedup: segment version unsupported: 2
+SUMMARY pass=26 fail=0

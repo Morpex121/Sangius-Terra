@@ -1,0 +1,70 @@
+{
+ "schema_version": 1.0,
+ "source_path": "project/External/SPF/Data/Knowledge/evidence.json",
+ "source_sha256": "49de95e7ffe221a03000b49e227c1f8e7c7d8be25d70a241204cbb8896d8950f",
+ "selected_evidence": [
+  {
+   "id": "SPF-THERMAL-BRIDGE-PARITY",
+   "kind": "CURRENT_SPF_RESULT",
+   "subsystem": "Thermal bridge parity corpus (CLI/MCP/Python API/independent oracle)",
+   "status": "PASS",
+   "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+   "spf_version": "0.1.0",
+   "configuration": "Canonical Core CLI snapshot/restore + real MCP stdio server + Python access layer + independent Python closed-form oracle; shared explicit corpus",
+   "representations": [
+    "lumped_material_state"
+   ],
+   "processes": [
+    "thermal_single_phase_heating",
+    "thermal_phase_transition_fusion",
+    "thermal_phase_transition_boiling",
+    "thermal_snapshot_restore_replay"
+   ],
+   "materials": [
+    "Water",
+    "Copper"
+   ],
+   "test_names": [
+    "Tools/build_thermal_bridge_parity.py",
+    "copper_heating_single_phase",
+    "water_heating_liquid",
+    "water_fusion_plateau_partial",
+    "copper_fusion_plateau_partial",
+    "water_full_fusion_liquid",
+    "water_boiling_plateau",
+    "water_vaporization_complete",
+    "copper_cooling_single_phase",
+    "copper_missing_boil_data",
+    "water_cooling_clamp_excess",
+    "water_roundtrip",
+    "snapshot_water_partial_restore_apply",
+    "invalid_mass_zero",
+    "invalid_mass_negative",
+    "invalid_mass_nan",
+    "invalid_mass_inf",
+    "invalid_mass_too_large",
+    "invalid_t_negative",
+    "invalid_t_nan",
+    "invalid_heat_nan",
+    "invalid_heat_inf",
+    "invalid_heat_overflow",
+    "unknown_material"
+   ],
+   "run_ids": [
+    "2026-12-18T10:58:34.478249+00:00"
+   ],
+   "evidence_paths": [
+    "Evidence/thermal-bridge-parity.json",
+    "Data/Reference/thermal_bridge_parity_cases.json",
+    "Data/Reference/thermal_bridge_parity_cases.tsv",
+    "Data/Reference/thermal_bridge_stale_revision_snapshot.json",
+    "Data/Reference/thermal_bridge_tampered_snapshot.json"
+   ],
+   "decisive": "scenarios=23 passed=23 failed=[] mcp_tool_calls=25 stale_revision_error=STALE_MATERIAL_REVISION",
+   "applicability_boundaries": "Parity corpus for lumped thermal state only; tolerances declared (T max 0.05K/1e-5 rel, solid fraction 1e-3 abs, energy 1e-4 rel); NaN/Inf MCP wire uses sentinel strings (JSON has no non-finite numbers); FNV-1a64 is canonical change detection not cryptographic integrity; not UE runtime (separate UE automation evidence).",
+   "transferable_to_spf": true,
+   "generated_at_utc": "2026-12-18T10:58:34.478249+00:00"
+  }
+ ],
+ "note": "One actual thermal contract/evidence pair imported read-only; historical entries are not current runtime proof."
+}

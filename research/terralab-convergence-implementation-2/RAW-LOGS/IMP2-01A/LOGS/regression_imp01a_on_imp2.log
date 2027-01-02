@@ -1,0 +1,27 @@
+PASS T1.repro.unbounded_growth | appended=20000 events=20000 rss_delta_kib=63128
+DETECTED NEG-T1.repro.restart_accepts_seen_key | restart accepted key-00000000 as appended (dedup state is in-memory only)
+PASS T1.repro.same_key_diff_payload_conflict | event_id evt_fd29c222958a1a327601ed4f68e268e0 reused with different payload
+PASS T2.open.fresh
+PASS T2.120k.accepted_all | accepted=120000 dupes=0 conflicts=0 pending_max=256 seg_max=4 cache=1024 evictions=118976 disk_records=120000 merges=117 rss=0
+PASS T2.120k.bounded_cache | 1024
+PASS T2.120k.bounded_segments | 4
+PASS T2.120k.bounded_pending | 256
+PASS T2.restart.open
+PASS T2.restart.exact_duplicate_from_disk | dup=500 accept=0
+DETECTED NEG-T2.conflict.same_key_diff_digest | outcome=Conflict same key reused with different digest
+PASS T2.conflict.state_unchanged
+PASS T2.new_key.accepted_no_false_positive
+DETECTED NEG-T2.input.oversized_key_refused
+DETECTED NEG-T2.input.empty_key_refused
+DETECTED NEG-T2.pending.overflow_explicit_refusal | pending buffer full: caller must Flush before recording more keys
+DETECTED NEG-T2.version.unknown_segment_version_fail_closed | segment seg-00000001.dedup: segment version unsupported: 2
+PASS T2.compact.equivalence | records_before=200 records_after=200 seg_before=2 seg_after=1
+PASS T2.compact.reopen_exact | 200
+PASS T2.rebuild.ok
+PASS T2.rebuild.count | 500
+PASS T2.rebuild.dedup_works
+DETECTED NEG-T2.rebuild.conflicting_input_refused | rebuild refused: conflicting digest for key key-00000001
+PASS T2.ram.cache_bounded | cache=512 cap=512 evictions=49488 rss_delta_kib=0
+PASS T2.durable.flush
+PASS T2.durable.survives_reopen | open=1 outcome=DuplicateSamePayload err=
+SUMMARY checks=19 failures=0 negatives=7 neg_failures=0

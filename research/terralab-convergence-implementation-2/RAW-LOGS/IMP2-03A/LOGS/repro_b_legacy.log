@@ -1,0 +1,20 @@
+MODEL heatdebit=legacy conduct=legacy magical=legacy
+PASS R05_discontinuity_reported_not_hidden | storedEC=55.1 legacySigma=27.55 canonSigma=52.345 relDelta=0.9
+PASS R05_legacy_path_dependent_canon_path_independent | legacy1=27.55 legacy500=27.5854 canon1=55.1 canon500=55.1
+PASS R05_no_baseline_no_hidden_jump | migrated=0 outEC=123
+PASS R05_migration_idempotent_and_canon_roundtrip | out1=58 out2=58 sigma=55.1 oracle=55.1
+PASS R05_default_not_switched | activeModel=legacy legacyFormula=27.55
+PASS R07_refused_heat_not_released_and_recorded | appliedA=0 appliedB=0 pairEvents=1 reqA=500 reqB=0
+PASS R07_second_side_identified_no_carry | secondSide=1 reqB=500
+PASS R07_refusal_not_lost_retry_commits_once | retryStatus=Committed newA=1100 rev=1
+PASS R07_legacy_pair_clamp_unchanged | newA=0 appliedA=-100 clamp=2
+PASS R09_magical_legacy_bit_identical | diffs=0/36
+PASS R09_magical_coefficient_and_range_preserved | Ox0=2 Ox0.5=1.5 Ox1=1
+PASS R09_magical_canon_fail_closed | nan=0 inf=0 negBase=0
+PASS R09_magical_independent_from_electrical | magical=0.75 elecLegacy=0.5 elecCanon=0.95
+PASS R09_magical_default_not_switched | sigma=0.5
+PASS CONSERVATION_energy_mass_impulse_charge | dEA=400 dEB=600 sumE=14000
+PASS CONSERVATION_coarse_fine_additive | coarse=21000 fine=21000
+PASS CONSERVATION_remote_state_preserved | remoteU=7777 before=7777
+PASS CONSERVATION_step_size_consistent_decision | bigStatus=Refused smallStatus=Committed
+SUMMARY pass=18 fail=0 model=legacy/mlegacy

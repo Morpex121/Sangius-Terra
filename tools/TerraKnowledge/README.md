@@ -71,3 +71,21 @@ python validate.py --db rebuilt.sqlite --strict --files corpus
 Схема delta v1 находится в schemas/knowledge-delta.schema.json. Один стабильный ID на предмет спора. Хеш относится к приложенному источнику. Базовая версия — 40 строчных шестнадцатеричных символов. В каждом item задайте data, systems, kind и provenance. Агентские данные имеют статус unverified даже при собственном PASS. Различия одинакового ID образуют пары conflicts и задачи resolve. Для просмотра обеих записей используйте fid из conflicts в представлении evidence. Решения по физике и геймплею принимаются владельцем через проверенный источник и новую ревизию. Присланные данные не становятся автоматически обязательными для следующего пакета.
 
 Принимаются ZIP и отдельные документы, результаты, CSV, JSON, Markdown, патчи. Для типизированного импорта нужен delta.json. Неописанные вложения доступны как артефакты и через текстовый поиск. ZIP проверяется в памяти без распаковки на диск, 512 элементов, 8 МиБ на запись, 32 МиБ на архив и сумму данных, ограничение коэффициента сжатия. Вложенные архивы не исполняются и не раскрываются. SHA256 подтверждает целостность, не личность отправителя. Не выполняйте чужие скрипты или патчи автоматически. Полный экспорт координатора содержит локальные материалы. Публичный снимок создавайте отдельно с ручным аудитом.
+
+<!-- KB2:BEGIN -->
+<!-- KB2:BEGIN -->
+## KB2 (IMP2 ingestion)
+
+Дополнительно к KB1:
+
+```sh
+python imp2_import.py --archive TERRALAB-CONVERGENCE-IMPLEMENTATION-2-FINAL.zip
+python imp2_report.py
+python build_context.py --task IMP2-04A --target SMALL --out A.zip
+python scenario_suite.py --db knowledge.sqlite --out scenarios.json
+python -m unittest discover -s tests -v
+```
+
+IMP2: 12 задач/ревью (01–04 A/B/C), 389 файлов санитизированного зеркала, 180 структурированных фактов (tasks/tests/contracts/defects/decisions/candidates/frontier/claims/measurements), 7 сохранённых конфликтов; 39 unit-тестов и 19 E2E сценариев. Статусы: RESEARCH_PROTOTYPE/STANDALONE_TESTED/PARTIAL/SUPERSEDED/REJECTED/UNKNOWN; 0 ENGINE_INTEGRATED/UE_RUNTIME_VERIFIED/GPU_VERIFIED. См. `INGESTION-REPORT.md`, `OWNER-SUMMARY-RU.md`, `CODEX-HANDOFF.md`, `RESEARCH-FRONTIER.json`, `IMPLEMENTATION-CANDIDATES.json`, `LIMITATIONS.md`.
+<!-- KB2:END -->
+<!-- KB2:END -->

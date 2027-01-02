@@ -1,0 +1,49 @@
+PASS T1.requests_200k (200000)
+PASS T1.distinct==oracle (82878)
+PASS T1.repeats=requests-accepted (62909)
+PASS T1.requests=accepted+repeats_no_stale_invalid (200000)
+PASS T1.backlog==distinct (82878)
+PASS T1.missing_equals_pending_debt (82878)
+PASS T1.missing_zero_after_drain (0)
+PASS T1.every_target_seen
+PASS T1.identity (200000)
+INFO T1 distinct=82878 repeats=62909
+PASS T1b.missing_is_pending_debt_not_lost_count (63)
+PASS T1b.negative_one_target_absent_from_distinct (1)
+PASS T1b.after_drain_missing_zero (0)
+PASS T1b.lost_id_never_seen (0)
+PASS T2.all_2000_eventually_accepted_via_repost (2000)
+PASS T2.no_repost_left (0)
+PASS T2.no_loss_after_retry_loop (0)
+PASS T2.cap_was_actually_hit
+PASS T2.identity_with_refusals (2112240)
+INFO T2 refusals=1936 accepted_calls=2000 requests=2112240
+PASS T3.root_accepted
+PASS T3.bypass_counted_visible (5)
+PASS T3.all_hops_queued_not_dropped (7)
+PASS T3.whole_chain_served (8)
+PASS T3.tail_reached_no_hidden_drop
+PASS T3.identity (8)
+PASS T4.new_serves_oldest_under_inflow
+PASS T4.legacy_negative_starves_oldest (0)
+PASS T4.logical_age_observed_positive
+INFO T4 new_max_oldest_pending_age=200 new_backlog=200 legacy_backlog=200
+PASS T4.drain_order_equals_acceptance_order
+PASS T4.age_zero_when_queue_empty (0)
+PASS T5.model_protected_first
+PASS T5.model_near_before_far
+PASS T5.model_optional_deferred_count (3)
+PASS T5.model_protected_unsatisfied_count (2)
+INFO T5 MODEL_ONLY: rule read from ARS/ArsSpatialPolicy.cpp:401-412 (sort), :419-444 (defer/protected); not compiled UE
+PASS T6.index_refuses_huge_radius_explicitly
+PASS T6.no_partial_visitors_on_refusal (0)
+PASS T6.dense_fallback_preserves_all_targets
+PASS T6.index_subset_of_dense_no_false_negative
+INFO T6 index_returned=0 partial=0 dense=200 indexed=160
+INFO T7 MODEL_ONLY ue_clamp(NaN)=2.000000 (UE FMath::Clamp (X<Min)?Min:(X<Max)?X:Max; 13B/14A observed 2.0; not re-measured in engine)
+INFO T7 MODEL_ONLY pairclock(1.0,NaN)=1.000000 pairclock(NaN,NaN)=2.0 (fast-forward risk only when both ends unguarded)
+PASS T7.guarded_caller_returns_zero_on_NaN
+PASS T7.pairclock_1_and_NaN_is_min_1_0 (100)
+PASS T7.pairclock_both_NaN_fastforwards_to_2_0 (200)
+PASS T7.clamp_Nan_gives_max_2_0_ue_semantics (200)
+TOTAL pass=41 fail=0

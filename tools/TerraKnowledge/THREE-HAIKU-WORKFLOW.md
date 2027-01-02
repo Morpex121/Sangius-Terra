@@ -64,3 +64,18 @@
   (SPH, ARS, WMS, WGS, тепло/фазы, EM, SMS, адаптивное время, лесной пожар, руны, визуализация,
   кросс-системная транзакция и три задачи R3/WorldFirst).
 - `python benchmark.py --db <db> --out metrics.json` — время и пиковая память свежих процессов.
+
+<!-- KB2:BEGIN -->
+<!-- KB2:BEGIN -->
+## KB2 · IMP2: три независимых Haiku-агента
+
+- Профили без изменений: MICRO 32 КиБ, SMALL 128 КиБ, STANDARD 512 КиБ, EXTENDED 1 МиБ, CUSTOM `--budget-kib`. Обязательные файлы IMP2-задач (REPORT/CONTRACTS/TESTS/LIMITATIONS/OWNER-SUMMARY) не усекаются; при нехватке бюджета пакет делится на linked-части, большие источники — на chunks.
+- Готовые задачи: `--task IMP2-04A` (persistence), `--task IMP2-04B` (physics), `--task IMP2-04C` (runtime), а также 03A/03B/03C (reviews) и 01/02 задачи. Три агента могут получить три разные задачи/папки; координатор — единственный писатель SQLite.
+- В контекстном пакете: `knowledge.jsonl` — обязательные записи/задача/контракты KB1; `research.jsonl` — IMP2/SPF candidates, frontier, defects, decisions, tests, contracts, measurements (в пределах профиля); `forbidden.jsonl` — rejected подходы; `criteria.json` — критерии задачи; исходные файлы задачи лежат в корне/`research/...` пакета по MANIFEST.
+- Статусы разделены: `status` (DESIGN_ONLY/RESEARCH_PROTOTYPE/STANDALONE_TESTED/PARTIAL/BLOCKED/SUPERSEDED/REJECTED/UNKNOWN), `implementation_present`, `integration_present`, `evidence_type`, `check_result`, `freshness`, `activation_state`, `source_baseline`/`current_kb_baseline`. Автономный PASS не повышает до ENGINE_INTEGRATED/UE_RUNTIME_VERIFIED/GPU_VERIFIED; pinned 0c4a83f4 не равно 877a84ad.
+- Что уже реализовано/проверено/открыто: `OWNER-SUMMARY-RU.md`, `RESEARCH-FRONTIER.json`, `SYSTEM-DEPENDENCIES.json`, `IMPLEMENTATION-CANDIDATES.json`, `CONTRACT-DELTA.json`, `RESEARCH-COVERAGE.json`, `REJECTED-APPROACHES.md`, `LIMITATIONS.md`. Для запросов: `python query.py --task IMP2-04A`/`--kind candidates`/`--kind frontier`/`--conflicts --json`.
+- Возврат результата: как раньше — `notes.md`, `items.json` (стабильный ID, provenance с путём и SHA256, статус честный), `tests/`, `results/`, `changes.patch` только как данные; `python return_delta.py worker-X`; координатор импортирует `knowledge-delta.zip` последовательно. Конфликты сохраняются парами и задачами resolve.
+- Демонстрация: `python examples/three_agents.py <db>` и `five_agents.py <db>` — независимые возвраты и последовательный импорт; `python scenario_suite.py --db <db>` — 19 сценариев, включая IMP2-04A/B/C и 03A.
+<!-- KB2:END -->
+<!-- KB2:END -->
+<!-- KB2:END -->

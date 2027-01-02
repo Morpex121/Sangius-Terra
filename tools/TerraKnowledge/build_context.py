@@ -42,7 +42,7 @@ def _choose(c,scope,prof,q):
  order="CASE validity WHEN 'approved' THEN 0 WHEN 'verified' THEN 1 WHEN 'declared' THEN 2 ELSE 4 END"
  for r in query(q+" AND kind='systems' AND origin='mirror' AND "+tags+" ORDER BY id",tuple(scope)):add(_row(r),'target_system')
  # current contracts, plus historical rune contracts and local rune contracts when RUNES is in scope
- for r in query(q+" AND kind='contracts' AND origin='mirror' AND "+tags+" ORDER BY "+order+",id",tuple(scope)):
+ for r in query(q+" AND kind='contracts' AND origin='mirror' AND COALESCE(json_extract(data,'$.campaign'),'')<>'IMP2' AND "+tags+" ORDER BY "+order+",id",tuple(scope)):
   x=_row(r)
   if x['validity'] in ('candidate','proposal','rejected','obsolete'):continue
   if x['validity']=='historical' and 'RUNES' not in scope:continue
@@ -54,15 +54,16 @@ def _choose(c,scope,prof,q):
  for r in query(q+" AND kind='tests' AND origin='mirror' AND validity='verified' AND "+tags+" ORDER BY id",tuple(scope)):
   if nt>=prof['tests']:exclusions[(r['kind'],r['id'])]='profile test limit';continue
   if add(_row(r),'required_tests'):nt+=1
- for r in query(q+" AND kind IN ('performance','measurements') AND origin='mirror' AND validity NOT IN ('candidate','proposal') AND "+tags+" ORDER BY kind,id",tuple(scope)):add(_row(r),'performance_measurements')
- for r in query(q+" AND kind='defects' AND "+tags+" ORDER BY CASE validity WHEN 'verified' THEN 0 WHEN 'historical' THEN 1 ELSE 2 END,id",tuple(scope)):add(_row(r),'defects')
+ for r in query(q+" AND kind IN ('performance','measurements') AND origin='mirror' AND COALESCE(json_extract(data,'$.campaign'),'') NOT IN ('IMP2','SPF-THERMAL') AND validity NOT IN ('candidate','proposal') AND "+tags+" ORDER BY kind,id",tuple(scope)):add(_row(r),'performance_measurements')
+ for r in query(q+" AND kind='defects' AND COALESCE(json_extract(data,'$.campaign'),'') NOT IN ('IMP2','SPF-THERMAL') AND "+tags+" ORDER BY CASE validity WHEN 'verified' THEN 0 WHEN 'historical' THEN 1 ELSE 2 END,id",tuple(scope)):add(_row(r),'defects')
  nf=0
  for r in query(q+" AND kind='decisions' AND json_extract(data,'$.state') IN ('rejected','obsolete') AND ("+tags+" OR fid IN (SELECT fid FROM tags WHERE system='GLOBAL')) ORDER BY CASE json_extract(data,'$.state') WHEN 'rejected' THEN 0 ELSE 1 END,id",tuple(scope)):
   if nf>=prof['forbidden']:exclusions[(r['kind'],r['id'])]='profile forbidden limit';continue
   if add(_row(r),'forbidden_rejected'):nf+=1
  nr=0;seen=set()
  rq=[(q+" AND origin='local' AND kind IN ('defects','tests','decisions','contracts','history','research') AND validity NOT IN ('superseded','stale-source','stale-revision') AND proof IN ('research','historical-audit','standalone-model','raw-log','proposal','extracted') AND "+tags+" ORDER BY CASE kind WHEN 'defects' THEN 0 WHEN 'tests' THEN 1 WHEN 'decisions' THEN 2 WHEN 'contracts' THEN 3 ELSE 4 END,id",tuple(scope)),
-     (q+" AND kind='branches' AND id LIKE 'rd:%' AND "+tags+" ORDER BY id",tuple(scope))]
+     (q+" AND kind='branches' AND id LIKE 'rd:%' AND "+tags+" ORDER BY id",tuple(scope)),
+     (q+" AND origin='mirror' AND COALESCE(json_extract(data,'$.campaign'),'') IN ('IMP2','SPF-THERMAL') AND kind IN ('candidates','frontier','contracts','tests','defects','decisions') AND "+tags+" ORDER BY CASE kind WHEN 'frontier' THEN 0 WHEN 'candidates' THEN 1 WHEN 'contracts' THEN 2 WHEN 'tests' THEN 3 WHEN 'defects' THEN 4 WHEN 'decisions' THEN 5 ELSE 6 END,id",tuple(scope))]
  for sql,args in rq:
   for r in query(sql,args):
    if nr>=prof['research']:exclusions[(r['kind'],r['id'])]='profile research limit';continue
@@ -143,10 +144,10 @@ def context(c,out,system=None,task=None,defect=None,target='STANDARD',budget_kib
    opt+=1
   seen_sha.add(row['sha'])
   units.append(dict(type='source',path=p,bytes=payload(c,row['sid']),required=is_req))
- prior={x['id'] for x in selected if x['kind']=='research' or x['id'].startswith('rd:')}
+ prior={x['id'] for x in selected if x['kind'] in ('research','candidates','frontier') or x['id'].startswith('rd:') or (x['kind'] not in ('tasks','systems') and isinstance(x.get('data'),dict) and x['data'].get('campaign') in ('IMP2','SPF-THERMAL'))}
  forbid={x['id'] for x in selected if isinstance(x.get('data'),dict) and x['data'].get('state') in ('rejected','obsolete')}
  for x in selected:
-  typ='research' if x['id'] in prior or x['kind'] in ('research',) else ('forbidden' if x['id'] in forbid else 'record')
+  typ='forbidden' if x['id'] in forbid else ('research' if x['id'] in prior or x['kind'] in ('research',) else 'record')
   units.append(dict(type=typ,line=dump(x),id=x['id']))
  edges_text='\n'.join(dump(dict(r)) for s in scope for r in c.execute("SELECT src,rel,dst,confidence,path,line FROM dependencies WHERE src=? AND confidence IN ('declared','confirmed') ORDER BY dst,rel",(s,)))+'\n'
  criteria_bytes=(json.dumps(dict(baseline=rev,task=task,defect=defect,systems=sorted(systems),dependencies=deps,items=data['criteria']),ensure_ascii=False,indent=2,sort_keys=True)+'\n').encode()

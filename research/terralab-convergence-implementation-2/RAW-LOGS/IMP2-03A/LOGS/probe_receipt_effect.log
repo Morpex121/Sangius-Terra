@@ -1,0 +1,4 @@
+PASS receipt_committed_effect_lost_retry_is_Duplicate | crash=Committed applied1=0 retry=Duplicate applied2=0 U=100.000000 entries=1
+PASS duplicate_does_not_reset_reaction_progress | progress=1.000000 (stays 1.0; next tick would fire again and hit Duplicate)
+PASS restart_replay_double_applies_physical_effect | U_after_first=500.000000 U_after_restart_replay=900.000000 (no durable receipt; A owns durability, but 02B claims idempotency)
+SUMMARY pass=3 fail=0

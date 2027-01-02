@@ -1,0 +1,19 @@
+PASS open_fresh
+PASS accepted_all | N=20000 accepted=20000
+PASS flush_ok
+PASS caps | segs=3 cache=20000
+PASS peak_delta_bounded_32mib | rss_delta_kib=6468 baseline_imp01a=403572
+PASS peak_during_delta_bounded | peak_during_delta_kib=0
+MEASURE N=20000 write_ms=97 rss_start_kib=3476 rss_end_kib=9944 rss_delta_kib=6468 segs=3 disk_bytes=1060319 merges=0 passes=0 emitted=0 dup_removed=0
+PASS reopen_ok
+PASS dup_2000_after_reopen | dup=2000
+PASS neg_setup_segment | /tmp/imp2_20k_neg/seg-00000004.dedup
+PASS neg_truncated_fail_closed | segment seg-00000004.dedup: segment end magic mismatch
+PASS neg_corrupt_crc_fail_closed | segment seg-00000004.dedup: segment crc mismatch
+PASS restored_record_ok
+PASS neg_orphan_fail_closed | orphan segments without manifest: recovery required (RebuildFromRecords or discard); refusing to treat unconfirmed events as durable
+PASS old_gen_listed_in_manifest
+PASS old_gen_files_kept | segments_on_disk=5
+PASS reopen_ack_removes_superseded | open=1 segs=1 err=
+PASS compaction_equivalence_60_of_60 | dup=60
+SUMMARY pass=17 fail=0

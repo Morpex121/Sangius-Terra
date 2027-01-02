@@ -2,7 +2,7 @@
 from register import *
 import argparse,time,collections
 EXT=set('md txt tsv csv json jsonl cpp h hpp inl py patch sql yaml yml rst html log ini toml diff ps1 sh cs usf ush'.split())
-SPECIAL=['manifests/INTEGRATION-STATUS.json','manifests/SYSTEMS.json','manifests/CONTROL.json','knowledge/curated.json']
+SPECIAL=['manifests/INTEGRATION-STATUS.json','manifests/SYSTEMS.json','manifests/CONTROL.json','knowledge/curated.json','knowledge/imp2-import.json']
 def paths(root,prefix,stats,skip):
  for top,dirs,files in os.walk(root,onerror=lambda e: (_ for _ in ()).throw(e)):
   dirs[:]=sorted(d for d in dirs if not d.startswith('.') and d not in ('__pycache__','TerraKnowledge','node_modules','Binaries','Intermediate','DerivedDataCache','Saved') and not (Path(top)/d).is_symlink())

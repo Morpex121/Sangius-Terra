@@ -77,3 +77,16 @@ Codex-сессии, точная привязка packaged exe R2/R3 к SHA, п�
 SMS RD1–RD3 review, общий WMS lifecycle (кроме scoped TT5 Copper), SPH runtime stepping
 OFF, runes packaged runtime и др. Эти пробелы не заполняются предположениями и остаются
 `NOT_RUN`/`UNKNOWN`/`BLOCKED` до появления доказательств.
+
+<!-- KB2:BEGIN -->
+<!-- KB2:BEGIN -->
+## KB2 · IMP2: охват нового архива
+
+- Проверено 414 внешних членов, 14 вложенных ZIP (CRC 14/14), 63 группы дубликатов, 2 UNVERIFIED quarantine.
+- Зеркало: 387 файлов архива + 2 SPF-проекции = 389 файлов (1678652 Б); исключено 27 (приватные prompt/координатор, дубли ZIP/bundle, UNVERIFIED).
+- Структурированные факты: 180; по типам: branches=3, candidates=16, claims=14, contracts=16, decisions=25, defects=36, frontier=14, measurements=31, tasks=12, tests=13.
+- Итоговая БД: active_sources=14670, documents=14670, symbols=14195, tasks=44, contracts=1473, defects=146, measurements=32, edges=57829, conflicts=7, stale=0.
+- SPF выбранная пара: thermal_enthalpy + thermal_bridge, evidence SPF-THERMAL-BRIDGE-PARITY, gate SPF-THERMAL-BRIDGE-1 23/23 PASS (isolated corpus, не UE runtime).
+- Статусы и ограничения: см. INGESTION-REPORT.md, LIMITATIONS.md, KNOWLEDGE-CONFLICTS.md; ни один кандидат не помечен ENGINE_INTEGRATED/UE_RUNTIME_VERIFIED/GPU_VERIFIED.
+<!-- KB2:END -->
+<!-- KB2:END -->

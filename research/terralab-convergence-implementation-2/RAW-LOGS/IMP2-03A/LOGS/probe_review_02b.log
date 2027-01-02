@@ -1,0 +1,25 @@
+PASS P-A_restart_replay_reapplies_same_key | first=Committed second=Committed secondNew=1200 (expected Duplicate/1100 by contract)
+PASS P-B_same_key_different_payload_reported_as_Duplicate | second=Duplicate storedNew=1100 requestedHeat=999 -> different payload silently folded into Duplicate
+PASS P-C_step_size_changes_outcome_for_equal_total_request | oneShot(-1000)=Refused newU=100 | 100x(-10): commits=10 appliedTotal=-100 finalU=0
+PASS P-D_02B_test_compares_different_requests_not_step_sizes | bigRequest=1000J->Refused smallRequest=10J->Committed (two different magnitudes, not one request at two step sizes)
+PASS P-E_scope_overflow_aliases_last_scope | scope63 rev 1->2 after commit to scope64; CurrentRevision(64)=0 ScopeTableFullEvents=1 R.Revision=2
+PASS P-F_entry_table_full_fails_closed | committed=256 refused=44 LedgerFullEvents=44
+PASS P-G_untagged_path_no_duplicate_guard_no_ledger_entry | call1=Committed call2=Committed entries=0 (two identical requests both apply: 200 J total)
+PASS P-H_duplicate_returns_recorded_energy_but_caller_writes_nothing | duplicateNewEnergy=1100 appliedDelta=0 -> a body restored at 1000 stays 1000 while the ledger says 1100
+PASS P-I_canon_fail_closed_nonfinite_and_overflow | NaNBase=Refused NaNHeat=Refused InfHeat=Refused overflow=Refused -Inf=Refused
+PASS P-I_legacy_nan_propagates_as_documented | status=Committed new=nan
+PASS P-I_canon_pair_one_bad_side_refuses_both | status=Refused appliedA=0 newA=1000
+PASS P-J_both_sides_fail_second_side_not_recorded | pairEvents=1 secondSide=0 reqA=1000 reqB=0 (both sides asked -1000, reqB not recorded)
+PASS P-K_pair_refusal_counted_in_both_counters | RefusedEvents=1 RefusedPairEvents=1 -> summing the two counters double counts one refusal
+PASS P-L_migration_accepts_negative_baseline_and_inconsistent_stored | negBaseline accepted=1 out=-5 | stored9999 accepted=1 out=58 | oxNaN accepted=0
+PASS P-M_roundtrip_stable_is_tautology_always_true | NaN=1 Inf=1 neg=1 (same pure call compared with itself)
+PASS P-N_legacy_arithmetic_matches_alpha05 | diffs=0/30
+PASS P-O_tagged_concurrent_commits_ledger_inconsistent | sumCommitted=256 expected=1600 EntryCount=256 LedgerFullEvents=1341 (unsynchronised global ledger; ThreadSanitizer would flag the races)
+PASS P-P_refused_key_is_reusable_and_commits_once | r1=Refused r2=Committed new=150 rev=1
+PASS P-Q_stale_revision_refused_no_mutation | r1=Committed rev=1 r2=StaleRevision applied=0
+PASS P-R_refusal_does_not_consume_revision | revAfterRefusal=0 r2=Committed rev=1
+PASS P-S_R05_numbers_reproduce | stored=55.0999985 legacy=27.5499992 canon=52.3449974 rel=0.899999958
+PASS P-T_sigma_at_Ox1_legacy_zero_canon_nonzero | legacy=0 canon=52.1999969 (expected 58*0.9=52.2)
+PASS P-U_magical_legacy_nan_gives_half_canon_zero | legacyNaNox=1 canonNaNox=0
+PASS P-V_legacy_lost_joules_accounted | lost=900 oracle=900 events=1
+SUMMARY pass=24 fail=0

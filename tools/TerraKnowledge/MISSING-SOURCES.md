@@ -33,3 +33,20 @@
 - Строгая проверка: `python validate.py --strict`.
 - Список исследовательских пакетов: `manifests/RESEARCH-INVENTORY.csv`.
 - Противоречия: `KNOWLEDGE-CONFLICTS.md`; отчёт о покрытии: `COVERAGE-REPORT.md`.
+
+<!-- KB2:BEGIN -->
+<!-- KB2:BEGIN -->
+## KB2 · IMP2 (недостающие/исключённые первичные источники)
+
+- **UNVERIFIED outer-mismatch ZIP**: `EXPERIMENTS/UNVERIFIED/IMP2-01A-SHA-MISMATCH.zip`, `IMP2-02A-SHA-MISMATCH.zip` — не канон, сохранены только в исходном архиве и в ARCHIVE-INVENTORY с SHA256; канонические exact recovered envelopes проверены.
+- **03B LIMITATIONS.md**: отсутствует в исходном архиве; ограничения только в `EXPERIMENTS/IMP2-03B/REPORT.md`.
+- **Оригинальные приватные/служебные материалы**: `CAMPAIGN.md`, `INPUT/`, `PROGRESS.json`, исходные `MANIFEST.json`/`SHA256SUMS`, 14 вложенных ZIP, 3 `.bundle` не входят в санитизированное зеркало (доступны только во внешнем архиве с SHA256 `f24420e0ca1cb3d1b27c4b34a6a93b760f5fa843bac589a49c9ad3f91f460397`).
+- **UE/GPU/Windows runtime/Chaos evidence**: MSVC/UE/UHT, Windows NTFS/locks, D3D12/RTX3060, packaged/manual/soak — NOT_RUN, первичных логов нет.
+- **Scale evidence**: полный 1M durable worker (только 28161 admitted/28161 durable из 1M submissions, 971839 refused), C 1M, 10M — отсутствуют/не выполнялись.
+- **Owner decisions**: D-2, D-6, R-07, R-09, F4, P1-4, P2-2, REQ-3/4/7 и др. — решения владельца отсутствуют, записаны как OPEN/BLOCKED.
+- **SPF**: импортирована только выбранная пара `thermal_enthalpy`/`thermal_bridge` + `SPF-THERMAL-BRIDGE-PARITY` + gate; полный corpus 82 evidence/текущий local SPF runtime/исторические 2169cdc/21fe586 не заявляются как проверенные.
+- **Current baseline reconciliation**: кандидаты IMP2 относятся к pinned 0c4a83f4; сверка с текущим 877a84ad (WMS save path, K5/ARS/SimLoad/SPH wakes, локальный 82 ms save/79/79) не выполнена и не выдаётся за доказательство.
+- Ранее перечисленные в KB1 пробелы (RD4, CONVERGENCE-IMPLEMENTATION-1/2, raw Codex sessions, packaged R2/R3, SPH runtime stepping OFF и др.) сохраняются.
+<!-- KB2:END -->
+<!-- KB2:END -->
+<!-- KB2:END -->

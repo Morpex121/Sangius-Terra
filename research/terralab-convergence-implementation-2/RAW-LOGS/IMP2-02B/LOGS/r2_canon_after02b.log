@@ -1,0 +1,35 @@
+MODEL conductivity=canon heatdebit=canon
+CANDIDATE_MACROS conductivity=1 heatdebit=1
+PASS A01_exchange_carry_refuses_no_loss | applied=0 U=100 carry=0
+PASS A02_field_delta_guard_vs_legacy_clip | canon_can_exchange=0 legacy_applied=-100 lost=150
+PASS A03_contact_reaction_atomic_vs_legacy | canon_reacted=0 legacyA=-10 legacyB=-514866
+PASS A04_lazy_base_energy | base=2.13823e+06
+PASS B01_pair_exchange_antisymmetric_conserves | total=8000 U0=8000 asym=0 Ta=382.408 Tb=335.184
+PASS B02_saturation_overshoot_closed | E=45 Sat=45 Teq=305
+PASS B03_ledger_closure_residual_zero | residual=0
+PASS C01_mixing_naive_T_does_not_close | Uexact=1.66554e+06 naiveT=280 err=304016 hEq=832768
+PASS C02_enthalpy_on_plateau_is_not_invertible | hEq=832768 interval=(605241,955257)
+PASS C03_coarsening_mass_U_exact_T_local_error | Tlump=284.477 Tmean=302.5 dT=18.0232 errU=304016
+PASS D01_euler_oxidation_first_order | exact=0.889301 dt1/60=0.898313 dt1/600=0.890195 ratio=10.0749
+PASS D02_step_bounded_no_overshoot | inc=1 ox=1 ec=52.2
+PASS D03_zero_clock_freezes | inc=0
+PASS D04_pair_clock_single_multiplier | e1=1 eHalf=0.5 eDouble=0.25
+PASS E01_end_clamp_vs_per_rune | endAB=0 endBA=0 perAB=100 perBA=0
+PASS E02_no_binding_policies_agree | end=325 per=325
+PASS E03_chain_rate_min_and_freeze | r=0.5 r2=0.5 r0=0
+PASS E04_chain_repeat_deterministic | a=330
+PASS F01_oxidation_kills_EM_edge_legacy_only | sigmaLeg=0 sigmaCan=52.2 Gcan=0.0522 Ecan=0.522
+PASS F02_joule_split_closes | closed=0.521973
+PASS F03_full_oxidation_sigma_gap | legacy=0 canon=52.2
+PASS G01_legacy_save_migration_is_not_exact | ec=52.4542 ox=1 impliedBaseline=58.2824 relErr=0.00486909
+PASS G02_canon_restore_exact | sigma=52.2 ec=58
+PASS G03_receipt_idempotent_conflict_stale | U=20 seq=2 entries=2
+PASS H01_mutant_double_multiplier_caught | mutant=0 canon=52.2
+PASS H02_mutant_refusal_removed_caught | applied=-100
+PASS H03_mutant_joule_double_counted_caught | closed=1.044
+PASS H04_receipt_conflict_does_not_mutate | U=10 seq=1
+PASS H05_mutant_per_rune_clamp_caught | end=0 per=100
+PASS H06b_direct_apply_refusal | U=100 applied=0 rejected=1
+PASS H06_active_model_matches_build | active=canon
+RSS_MAX_KB 2060
+SUMMARY pass=31 fail=0 digest=5db7ce34e07ee0f7

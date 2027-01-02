@@ -1,0 +1,36 @@
+INFO F1 enqueued=2 durable=2 dup=1 retryable=0 flush_failures=0
+PASS F1.duplicate_only_not_retryable | retryable=0 flush_failures=0
+PASS F1.duplicate_counted | dup=1
+PASS F1.shutdown_ok_after_duplicate_only
+PASS F1b.setup_pending
+INFO F1b pending_after=0 durable=1 dup=1
+PASS F1b.pending_still_flushed | pending must be 0 after worker pass
+PASS F1b.shutdown_ok
+INFO F2 wait_after_stop_target_unreachable ret=0
+PASS F2.wait_durable_false_when_target_unreached
+PASS F2.wait_durable_true_when_target_reached
+INFO F3 retryable=12 fails=3
+PASS F3.retry_fails_no_progress_when_io_broken | left=12 msg=retry failed: 12 records still Retryable (no progress)
+INFO F3 after_RetryNow=1 left=0 msg=
+PASS F3.single_retrynow_drains_whole_retryqueue | left=0
+PASS F3.shutdown_ok_after_drain
+INFO F3b durable=24 dup=24 retryable=0 shutdown=1
+PASS F3b.replay_after_retry_is_idempotent_no_stuck
+PASS restart_replay_all_duplicate | dup=20 acc=0
+PASS diskfail.flush_false_pending_kept | manifest publish failed (pending preserved): rename failed: Is a directory
+PASS diskfail.recover_flush_ok
+INFO corrupt_open=0 err=segment seg-00000001.dedup: segment crc mismatch
+PASS corrupt_index_fails_closed | segment seg-00000001.dedup: segment crc mismatch
+INFO trunc_open=0 err=segment seg-00000001.dedup: segment too small
+PASS truncated_index_fails_closed | segment seg-00000001.dedup: segment too small
+PASS failed_rename_no_overwrite_pending_kept | refusing to overwrite existing file /tmp/imp04a_neg_rename/seg-00000001.dedup
+PASS saturation.refuses_explicitly | acc=4 ref=6
+PASS saturation.after_flush_accepts
+INFO compact flushed=4 segs=2 disk=32 err=
+PASS interrupted_compaction_no_data_loss | disk=32 segs=2
+INFO F4 cap100 N=200 ok=0 err=rebuild refused: 200 records exceed RebuildMaxRecords=100 (O(N) memory; streaming rebuild is still OPEN)
+PASS F4.rebuild_cap_fails_closed_before_alloc | rebuild refused: 200 records exceed RebuildMaxRecords=100 (O(N) memory; streaming rebuild 
+INFO F5 sent=2000 retries=523 durable=2000 shutdown=1
+PASS F5.caller_retry_converges_all_durable | durable=2000 of 2000
+PASS F10.no_ssize_t_in_index_source | hits=0
+SUMMARY pass=24 fail=0

@@ -59,3 +59,19 @@ CUSTOM `--budget-kib`. Если обязательные материалы не
 Всё это относится к указанным сценариям. Итоговый процент интеграции по числу файлов,
 символов или тестов не вычислялся. Содержимое переносимого среза, размеры и SHA финального
 архива — в COVERAGE-REPORT.md, PERFORMANCE-REPORT.md, `PUBLICATION-REPORT.md` и манифестах.
+
+<!-- KB2:BEGIN -->
+<!-- KB2:BEGIN -->
+## TERRALAB-KNOWLEDGE-BASE-2 — CONVERGENCE INGESTION (IMP2)
+
+- Исходный архив `TERRALAB-CONVERGENCE-IMPLEMENTATION-2-FINAL.zip` проверен: SHA256 `f24420e0ca1cb3d1b27c4b34a6a93b760f5fa843bac589a49c9ad3f91f460397`, 52926288 байт, 414 внешних членов, 14 вложенных ZIP (CRC ok), 63 группы дубликатов; 2 UNVERIFIED outer-mismatch ZIP помечены UNKNOWN и изолированы. Оригинал не изменялся.
+- В техническое зеркало `research/terralab-convergence-implementation-2/` вошло 389 санитизированных файлов (1678652 байт): 12 экспериментов/ревью (REPORT/CONTRACTS/TESTS/LIMITATIONS/OWNER-DECISIONS/CODE), 13 SOURCE-CHANGES, 3 cumulative patch, логи, verify JSON, ARCHIVE-INVENTORY.json; приватные INPUT/CAMPAIGN/PROGRESS и дублирующие ZIP/bundle не публикуются.
+- Новая структурированная проекция: **180 фактов** (branches=3, candidates=16, claims=14, contracts=16, decisions=25, defects=36, frontier=14, measurements=31, tasks=12, tests=13), 58 рёбер, **7 конфликтов** (обе версии сохранены). SQLite/FTS5 обновлена инкрементально: активных источников 14670, documents 14670, symbols 14195, tasks 44, contracts 1473, defects 146, measurements 32; stale=0, schema 2, integrity FK ok.
+- Статусы: 9 кандидатов 01/02/04 — `STANDALONE_TESTED` с `PARTIAL` и `integration_present=false`; 3 ревью 03 — `PARTIAL`; промежуточные 01/02/03 `artifact_state=SUPERSEDED`; 16 candidate facts `RESEARCH_PROTOTYPE`; 10 rejected; 2 quarantine `UNKNOWN`. **0** `ENGINE_INTEGRATED`, **0** `UE_RUNTIME_VERIFIED`, **0** `GPU_VERIFIED`.
+- Технические итоги по агентам: A (persistence) — bounded compaction/worker/platform backend, P0 duplicate-only/retry исправлены в 04A, 1M worker только 28161 admitted (не полный 1M); B (physics) — commit ledger, two-phase reserve/finalize, Conflict/TSan/fail-closed fixed in 04B, durable adapter seam без wiring, legacy one-shot не durable; C (runtime) — bounded frontier, stale ResumeBits 32/5000→0/5000, DeferredEdges/CountLost/age исправлены/частично, rewalk +698/5000 повторов, SliceRouter retry заблокирован, production defaults OFF. UE/GPU/Chaos/Windows runtime/soak NOT_RUN; pinned base 0c4a83f4 не равен текущему 877a84ad.
+- SPF: read-only импорт пары thermal contracts (`thermal_enthalpy`, `thermal_bridge`) + evidence `SPF-THERMAL-BRIDGE-PARITY` + gate 23/23 PASS (isolated SPF corpus, не UE runtime).
+- Проверки: **39/39 unit-тестов** (7 новых IMP2), **19/19 E2E сценариев** на полной и переносимой БД, 3- и 5-агентные workflows, strict validation, portable БД 45088768 байт (сборка 10.5805 с, peak RSS 53379072 Б), инкрементальное обновление KB1→KB2 5.4844 с.
+- Артефакты: `INGESTION-REPORT.md`, `KNOWLEDGE-DELTA.json`, `SYSTEM-DEPENDENCIES.json`, `CONTRACT-DELTA.json`, `RESEARCH-COVERAGE.json`, `RESEARCH-FRONTIER.json`, `IMPLEMENTATION-CANDIDATES.json`, `CODEX-HANDOFF.md`, `REJECTED-APPROACHES.md`, `LIMITATIONS.md`, `TEST-REPORT.md`, `PERFORMANCE-REPORT.md`, обновлённые `KNOWLEDGE-CONFLICTS.md`, `MISSING-SOURCES.md`, `THREE-HAIKU-WORKFLOW.md`, `AGENT-QUICKSTART.txt/.md`. Только локальный коммит в `research/terralab-knowledge-base-2`; remote/cloud-lab не обновлялись.
+<!-- KB2:END -->
+<!-- KB2:END -->
+<!-- KB2:END -->

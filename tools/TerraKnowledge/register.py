@@ -41,3 +41,18 @@ def register(c,sid,p,text):
  if p=='knowledge/history.jsonl':
   for i,l in enumerate(text.splitlines(),1):
    r=json.loads(l);fact(c,sid,r['sha'],'commits',r['subject'],r,tags(r['subject']),str(i),i,proof='git',scope='historical')
+ if p=='knowledge/imp2-import.json':
+  v=json.loads(text)
+  for r in v['facts']:
+   line=max(1,int(r.get('line') or 1))
+   fact(c,sid,r['id'],r['kind'],r['title'],r['data'],r.get('systems',[]),r.get('section',r['id']),line,
+        int(r.get('last') or line),proof=r.get('proof','research'),trust=r.get('trust','reported'),
+        scope=r.get('scope','historical'),refs=refs(c,r.get('files',[])))
+  for a,rel,b,conf in v.get('edges',[]):
+   edge(c,sid,a,rel,b,conf)
+  for x in v.get('conflicts',[]):
+   l=c.execute('SELECT fid FROM facts WHERE id=? AND sid=?',(x['left'],sid)).fetchone()
+   r=c.execute('SELECT fid FROM facts WHERE id=? AND sid=?',(x['right'],sid)).fetchone()
+   if l and r:
+    c.execute('INSERT OR REPLACE INTO conflicts(id,subject,left_fid,right_fid,status) VALUES(?,?,?,?,?)',
+              (x['id'],x['subject'],l[0],r[0],x.get('status','open')))

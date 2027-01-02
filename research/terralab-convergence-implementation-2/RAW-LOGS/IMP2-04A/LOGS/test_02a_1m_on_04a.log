@@ -1,0 +1,44 @@
+PASS platform_backend_posix | posix
+PASS plat_open_write
+PASS plat_write
+PASS plat_sync
+PASS plat_size | size=4096
+PASS plat_read_at
+PASS plat_publish_no_replace_first_ok
+PASS plat_publish_no_replace_second_fails | link failed (no overwrite): No such file or directory
+PASS plat_no_replace_dest_intact
+PASS plat_replace_durable
+PASS plat_lock_first
+PASS plat_lock_second_fails_closed | lock already held: Resource temporarily unavailable
+PASS plat_lock_after_release
+PASS plat_list_dir | entries=2
+PASS w1.open
+PASS w1.start
+PASS w1.backpressure_refuses | queued=65 refused=135
+PASS w1.queue_bounded_records | max=64 cap=64
+PASS w1.queue_bounded_bytes | max_bytes=11968 cap=65536
+PASS w1.shutdown_drains
+PASS w1.durable_records | durable=65
+PASS w1.enqueue_latency_separate_from_flush | enq_ns_total=53552 max=37035 flush_ns_total=4642434 max=1596040
+PASS w1.reopen_after_shutdown
+PASS states_distinct | Pending,Committed,Durable,Retryable,Failed,
+PASS enqueue_results_named
+PASS w2.enqueued_tracked | enqueued=4
+PASS w2.durable_after_shutdown | durable=4
+PASS w3.flush_failure_propagated | flush_failures=1
+PASS w3.batch_preserved_retryable | retryable=1
+PASS w3.retry_after_recovery
+PASS w3.shutdown_clean
+PASS w3.reopen_ok
+PASS bench.all_durable_or_refused | queued=28161 refused=971839
+PASS bench.shutdown_ok
+PASS bench.records_durable | durable=28161 queued=28161
+PASS bench.queue_bounded | queue_max=8192 cap=8192
+PASS bench.rss_bounded | rss_delta_kib=7260
+MEASURE N=1000000 queued=28161 refused=971839 durable=28161 batches=56 enqueue_ms=563.65 drain_ms=314.74 enqueue_avg_us=4.941 enqueue_max_us=4057.3 flush_ns_total=331845172 rss_delta_kib=7260
+PASS rec.open_after_index_lost
+PASS rec.rebuild_from_journal
+PASS rec.replay_no_double_apply | accept=0 dup=100
+PASS orphan.fail_closed | orphan segments without manifest: recovery required (RebuildFromRecords or discard); refusing to treat unconfirmed events as durable
+PASS orphan.not_durable_receipt
+SUMMARY pass=42 fail=0

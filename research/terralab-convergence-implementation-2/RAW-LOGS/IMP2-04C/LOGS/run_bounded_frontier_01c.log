@@ -1,0 +1,43 @@
+PASS B1.root_accepted
+INFO B1 residents_max=16 stats_max_residents=16 backlog=0 deferred=0 steps=200 accepted=200 bypass=0 drained=200
+PASS B1.resident_bound_enforced_16
+PASS B1.backlog_never_past_bound
+PASS B1.all_200_targets_served_no_loss
+PASS B1.no_debt_no_deferred_after_drain
+PASS B1.each_vertex_served_once
+PASS B1.no_legacy_bypass_in_bounded_mode
+PASS B1.identity
+PASS B2.fill
+PASS B2.fill
+PASS B2.fill
+PASS B2.fill
+PASS B2.fill
+PASS B2.fill
+PASS B2.fill
+PASS B2.fill
+INFO B2 refused_full=1 RefusedBackpressure=1 backlog=8
+PASS B2.external_backpressure_explicit
+PASS B2.accepted_targets_intact
+PASS B2.retry_after_slot_freed
+PASS B2.no_lost_target
+INFO B3 drained=4 guard=4 m0=1 m1=1 m2=1 m3=1
+PASS B3.cycle_terminates
+PASS B3.bits_propagated_once
+PASS B3.repeats_counted_on_cycle
+INFO B4 residents_max=1 drained=5000 guard=5000 last_mask=1
+PASS B4.deep_chain_bounded_8
+PASS B4.deep_chain_all_served
+INFO B5 residents_max=32 refused=969 retried=969 drained=6000 guard=375 all_mask=1
+PASS B5.wide_fanout_bounded_32
+PASS B5.external_refusal_retry_no_loss
+PASS B6.missing_is_debt
+PASS B6.distinct_and_repeats_external_plus_duplicate_edge
+PASS B6.all_targets_seen
+PASS B7.default_bound_off
+PASS B7.default_unbounded
+INFO B8 order_len=125 same=1
+PASS B8.deterministic_replay_order
+INFO B9 oracle=97395 distinct=97395 drained=180475 residents_max=0 stats_max=64 missing=0 all_mask=1
+PASS B9.200k_bounded_64
+PASS B9.all_distinct_served_no_loss
+TOTAL pass=35 fail=0

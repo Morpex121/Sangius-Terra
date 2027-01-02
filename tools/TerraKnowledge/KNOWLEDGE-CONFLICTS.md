@@ -30,3 +30,24 @@
 - `OWNER-*` — решения владельца; `CONTRACT-*`/`RULE-*` — контракты/предложения; `DEF-*`/`risk:*` — дефекты и исторические находки; `RD*`/`local/*` — исследовательские материалы, не production.
 - `PASS_SCOPED`/`PASS_RUNTIME`/`PASS_EDITOR`/`PASS_SOURCE_ONLY`/`PASS_REFERENCE_ONLY` не взаимозаменяемы; `NOT_RUN`/`BLOCKED`/`UNKNOWN` сохраняются явно.
 - Семантическая несовместимость двух разных ID автоматическим детектором не ловится — только сравнение provenance и ручной разбор.
+
+<!-- KB2:BEGIN -->
+<!-- KB2:BEGIN -->
+## KB2 · конфликты IMP2 (сохранены обе версии)
+
+Автоматические `conflicts` теперь содержат 7 открытых пар (claims), provenance в `knowledge/imp2-import.json` и `research/terralab-convergence-implementation-2/`; ни один конфликт не перезаписан молча.
+
+| ID | Предмет | Версия A | Версия B | Объяснение/разрешение |
+|---|---|---|---|---|
+| `imp2-conflict:baseline-applicability` | Pinned 0c4a83f4 IMP2 evidence vs current 877a84ad runtime claims | IMP2 evidence is valid only for pinned 0c4a83f4; current 877a84ad local reports are USER_REPORTED and not a re-run of IMP2. | IMP2 evidence is valid only for pinned 0c4a83f4; current 877a84ad local reports are USER_REPORTED and not a re-run of IMP2. | Keep applicability separate; require fresh UE/runtime evidence on current mirror before any promotion. |
+| `imp2-conflict:conductivity-legacy-vs-canon` | LegacyDoubleMultiplier vs CanonLinearFromBaseline conductivity | Both formulas exist; canonical choice/migration is owner decision D-2; default remains Legacy. | Both formulas exist; canonical choice/migration is owner decision D-2; default remains Legacy. | Preserve both contracts and provenance; do not switch default silently; owner decides. |
+| `imp2-conflict:unverified-outer-sha` | Unverified outer envelope SHA mismatch vs recovered canonical envelope | Archive contains UNVERIFIED zip mismatches for 01A/02A plus recovered exact sender hashes in STATE.tsv; only verified exact envelopes are canonical. | Archive contains UNVERIFIED zip mismatches for 01A/02A plus recovered exact sender hashes in STATE.tsv; only verified exact envelopes are canonical. | Quarantine UNVERIFIED copies; canonical artifacts are exact recovered envelopes verified by SHA256SUMS. |
+| `imp2-conflict:step-invariance` | Claim that equal total request implies equal physical commit outcome vs measured step-size dependence | One-shot -1000 J refused, 100x -10 J commits 10 times; step-size invariance is not an invariant; policy open. | One-shot -1000 J refused, 100x -10 J commits 10 times; step-size invariance is not an invariant; policy open. | Document limitation; owner/C decide accumulation/debt; do not present as invariant. |
+| `imp2-conflict:old-c6-test` | Old C6 test encodes 266-scope aliasing (15/16 canon) vs new fail-closed semantics (16/16 with one-scope equivalent) | Old test retained as historical evidence; equivalent one-scope passes under new fail-closed contract. | Old test retained as historical evidence; equivalent one-scope passes under new fail-closed contract. | Keep both records; update or keep old test per owner REQ-7. |
+| `imp2-conflict:rewalk-vs-cursor` | Rewalk P0 fix (0/5000 lost bits, +698/5000 repeats) vs unimplemented per-edge bit cursor | Both trade-offs documented; production bound stays OFF pending owner decision. | Both trade-offs documented; production bound stays OFF pending owner decision. | Preserve both options; do not claim rewalk is free/production-ready. |
+| `imp2-conflict:one-shot-vs-two-phase` | Legacy one-shot receipt commits before effect vs new reserve->finalize two-phase API | Old one-shot path still reproduces P0-1 on replay; new API is opt-in and durable adapter wiring blocked on A. | Old one-shot path still reproduces P0-1 on replay; new API is opt-in and durable adapter wiring blocked on A. | Keep both APIs explicit; do not advertise durable idempotency for old callers. |
+
+Дополнительно: UNVERIFIED outer-mismatch ZIP (01A/02A) не является каноном рядом с exact recovered envelopes; 03B LIMITATIONS отсутствует; pinned 0c4a83f4 не повышает текущий 877a84ad.
+<!-- KB2:END -->
+<!-- KB2:END -->
+<!-- KB2:END -->

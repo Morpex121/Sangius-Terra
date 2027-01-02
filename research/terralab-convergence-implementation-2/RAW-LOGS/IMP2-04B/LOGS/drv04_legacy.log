@@ -1,0 +1,20 @@
+PASS P0_1_crash_after_reserve_replay_applies_once | s1=4 Ucrash=500 s2=0 A=500 B=700 applied=1000
+PASS P0_1_third_replay_duplicate_no_double_write | s3=2 A=500 applied=0
+PASS P0_1_crash_after_write_before_finalize_no_double_apply | s1=4 U1=500 s2=0 A=500 applied2=0
+PASS P0_1_abort_releases_key_and_replay_is_pending_not_duplicate | reserve=4 abort=1 again=4 target=500
+PASS P0_1_finalize_turns_pending_into_duplicate | finalize=1 after=2
+PASS P0_2_no_durable_adapter_fails_closed | wired=0 status=1
+PASS P0_2_durable_adapter_applied_duplicate_notapplied_pending_unknown_refused | applied=2 notApplied=4 unknown=1
+PASS P0_2_restart_without_durable_wiring_reapplies_documented_limitation | U1=500 U2=900 (in-memory ledger only; durable seam not wired: A owns it)
+PASS P1_2_same_key_different_payload_conflict_same_payload_duplicate | c1=0 c2=5 c3=2 conflicts=1
+PASS P1_2_untagged_path_no_ledger_entry_both_apply | entries=0 (untagged: documented, no guard)
+PASS P2_1_scope_table_full_fails_closed_no_aliasing | status=1 rev63=1 scopeFull=1
+PASS P2_1_entry_table_full_refused_revision_unchanged | revBefore=256 revAfter=256 entries=256
+PASS P2_3_roundtrip_not_tautology_and_analyze_fail_closed | pos=1 nan=0 validNaN=0
+PASS P2_3_migration_refuses_impossible_inputs_accepts_consistent | negBaseline=0 inconsistent=0 ok=1
+PASS P2_4_magical_legacy_nan_is_half_base_comment_corrected | magicalLegacy(NaN ox)=1 (comment now says 0.5*base, not propagates)
+PASS P1_1_step_size_changes_outcome_documented_not_an_invariant | oneshot=1 commits100x=10 finalU=0 (documented: depends on request magnitude; no invariant claimed)
+PASS REG_canon_nan_inf_overflow_refused | nan/inf/overflow rejected
+PASS REG_legacy_clamp_unchanged | legacyNew=0 lost=900
+PASS REG_magical_independent_electrical | magical=1.5 elecLegacy=0.5 elecCanon=0.95
+SUMMARY pass=19 fail=0

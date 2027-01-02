@@ -1,0 +1,26 @@
+r1=1 r2=1
+-- step g=1 res=2 miss=2
+  Expand V=1 bits=2 cursor_in=0 bResume=0 ResumeBits=0 ResumeCursor=0 res=1
+    enqueue J=3 bits=2
+    break at J=2 bits=2 (res=2)
+    RESUME-SET V=1 bits=2 cursor=1 (size=2)
+  Expand V=0 bits=1 cursor_in=0 bResume=0 ResumeBits=0 ResumeCursor=0 res=1
+    enqueue J=1 bits=1
+    break at J=2 bits=1 (res=2)
+    RESUME-SET V=0 bits=1 cursor=1 (size=2)
+  Expand V=3 bits=2 cursor_in=0 bResume=0 ResumeBits=0 ResumeCursor=0 res=1
+    enqueue J=0 bits=2
+  Expand V=1 bits=1 cursor_in=0 bResume=1 ResumeBits=2 ResumeCursor=1 res=1
+    enqueue J=3 bits=1
+    break at J=2 bits=1 (res=2)
+    STALE-RESUME V=1 newbits=1 cursor=1 but kept ResumeBits=2 ResumeCursor=1
+-- step g=2 res=2 miss=2
+  Expand V=0 bits=2 cursor_in=0 bResume=1 ResumeBits=1 ResumeCursor=1 res=1
+    enqueue J=1 bits=2
+    enqueue J=2 bits=2
+  Expand V=3 bits=1 cursor_in=0 bResume=0 ResumeBits=0 ResumeCursor=0 res=1
+    enqueue J=0 bits=1
+  Expand V=1 bits=2 cursor_in=1 bResume=1 ResumeBits=2 ResumeCursor=1 res=1
+    enqueue J=2 bits=2
+  Expand V=2 bits=2 cursor_in=0 bResume=0 ResumeBits=0 ResumeCursor=0 res=0
+final masks=3,3,2,3 drained=7

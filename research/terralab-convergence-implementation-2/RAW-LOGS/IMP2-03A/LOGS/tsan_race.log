@@ -1,0 +1,199 @@
+==================
+WARNING: ThreadSanitizer: data race (pid=38360)
+  Read of size 4 at 0x56218d164ee8 by thread T2:
+    #0 MaterialHeatDebitContract::FAtomicLedger::Find(MaterialHeatDebitContract::FTxnKey const&) const REVIEW/MaterialHeatDebitContract.h:280 (race_tsan+0x132b) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:328 (race_tsan+0x132b)
+    #2 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x132b)
+    #3 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x132b)
+    #4 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x132b)
+    #5 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x132b)
+    #6 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x132b)
+    #7 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x132b)
+    #8 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Previous write of size 4 at 0x56218d164ee8 by thread T1:
+    #0 MaterialHeatDebitContract::FAtomicLedger::Commit(MaterialHeatDebitContract::FTxnKey const&, float, float, float, float, bool, unsigned long&) REVIEW/MaterialHeatDebitContract.h:294 (race_tsan+0x158a) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:370 (race_tsan+0x158a)
+    #2 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x158a)
+    #3 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x158a)
+    #4 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x158a)
+    #5 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x158a)
+    #6 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x158a)
+    #7 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x158a)
+    #8 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'MaterialHeatDebitContract::AtomicLedger()::Ledger' of size 15920 at 0x56218d1610e0 (race_tsan+0x7ee8)
+
+  Thread T2 (tid=38363, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+  Thread T1 (tid=38362, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+SUMMARY: ThreadSanitizer: data race REVIEW/MaterialHeatDebitContract.h:280 in MaterialHeatDebitContract::FAtomicLedger::Find(MaterialHeatDebitContract::FTxnKey const&) const
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=38360)
+  Read of size 8 at 0x56218d1616e8 by thread T2:
+    #0 MaterialHeatDebitContract::FAtomicLedger::SameKey(MaterialHeatDebitContract::FTxnKey const&, MaterialHeatDebitContract::FTxnKey const&) REVIEW/MaterialHeatDebitContract.h:276 (race_tsan+0x12a2) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::FAtomicLedger::Find(MaterialHeatDebitContract::FTxnKey const&) const REVIEW/MaterialHeatDebitContract.h:282 (race_tsan+0x12a2)
+    #2 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:328 (race_tsan+0x12a2)
+    #3 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x12a2)
+    #4 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x12a2)
+    #5 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x12a2)
+    #6 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x12a2)
+    #7 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x12a2)
+    #8 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x12a2)
+    #9 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Previous write of size 8 at 0x56218d1616e8 by thread T1:
+    #0 MaterialHeatDebitContract::FAtomicLedger::Commit(MaterialHeatDebitContract::FTxnKey const&, float, float, float, float, bool, unsigned long&) REVIEW/MaterialHeatDebitContract.h:295 (race_tsan+0x15c8) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:370 (race_tsan+0x15c8)
+    #2 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x15c8)
+    #3 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x15c8)
+    #4 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x15c8)
+    #5 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x15c8)
+    #6 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x15c8)
+    #7 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x15c8)
+    #8 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'MaterialHeatDebitContract::AtomicLedger()::Ledger' of size 15920 at 0x56218d1610e0 (race_tsan+0x46e8)
+
+  Thread T2 (tid=38363, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+  Thread T1 (tid=38362, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+SUMMARY: ThreadSanitizer: data race REVIEW/MaterialHeatDebitContract.h:276 in MaterialHeatDebitContract::FAtomicLedger::SameKey(MaterialHeatDebitContract::FTxnKey const&, MaterialHeatDebitContract::FTxnKey const&)
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=38360)
+  Read of size 4 at 0x56218d1616e0 by thread T2:
+    #0 MaterialHeatDebitContract::FAtomicLedger::FindScope(unsigned long) REVIEW/MaterialHeatDebitContract.h:250 (race_tsan+0x13e7) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::FAtomicLedger::EnsureScope(unsigned long) REVIEW/MaterialHeatDebitContract.h:263 (race_tsan+0x13e7)
+    #2 MaterialHeatDebitContract::FAtomicLedger::Commit(MaterialHeatDebitContract::FTxnKey const&, float, float, float, float, bool, unsigned long&) REVIEW/MaterialHeatDebitContract.h:288 (race_tsan+0x13e7)
+    #3 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:370 (race_tsan+0x13e7)
+    #4 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x13e7)
+    #5 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x13e7)
+    #6 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x13e7)
+    #7 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x13e7)
+    #8 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x13e7)
+    #9 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x13e7)
+    #10 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Previous write of size 4 at 0x56218d1616e0 by thread T1:
+    #0 MaterialHeatDebitContract::FAtomicLedger::EnsureScope(unsigned long) REVIEW/MaterialHeatDebitContract.h:269 (race_tsan+0x1566) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::FAtomicLedger::Commit(MaterialHeatDebitContract::FTxnKey const&, float, float, float, float, bool, unsigned long&) REVIEW/MaterialHeatDebitContract.h:288 (race_tsan+0x1566)
+    #2 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:370 (race_tsan+0x1566)
+    #3 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x1566)
+    #4 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x1566)
+    #5 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x1566)
+    #6 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x1566)
+    #7 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x1566)
+    #8 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x1566)
+    #9 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'MaterialHeatDebitContract::AtomicLedger()::Ledger' of size 15920 at 0x56218d1610e0 (race_tsan+0x46e0)
+
+  Thread T2 (tid=38363, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+  Thread T1 (tid=38362, finished) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+SUMMARY: ThreadSanitizer: data race REVIEW/MaterialHeatDebitContract.h:250 in MaterialHeatDebitContract::FAtomicLedger::FindScope(unsigned long)
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=38360)
+  Read of size 8 at 0x56218d1610e0 by thread T2:
+    #0 MaterialHeatDebitContract::FAtomicLedger::FindScope(unsigned long) REVIEW/MaterialHeatDebitContract.h:252 (race_tsan+0x140b) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::FAtomicLedger::EnsureScope(unsigned long) REVIEW/MaterialHeatDebitContract.h:263 (race_tsan+0x140b)
+    #2 MaterialHeatDebitContract::FAtomicLedger::Commit(MaterialHeatDebitContract::FTxnKey const&, float, float, float, float, bool, unsigned long&) REVIEW/MaterialHeatDebitContract.h:288 (race_tsan+0x140b)
+    #3 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:370 (race_tsan+0x140b)
+    #4 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x140b)
+    #5 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x140b)
+    #6 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x140b)
+    #7 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x140b)
+    #8 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x140b)
+    #9 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x140b)
+    #10 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Previous write of size 8 at 0x56218d1610e0 by thread T1:
+    #0 MaterialHeatDebitContract::FAtomicLedger::EnsureScope(unsigned long) REVIEW/MaterialHeatDebitContract.h:266 (race_tsan+0x1517) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::FAtomicLedger::Commit(MaterialHeatDebitContract::FTxnKey const&, float, float, float, float, bool, unsigned long&) REVIEW/MaterialHeatDebitContract.h:288 (race_tsan+0x1517)
+    #2 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:370 (race_tsan+0x1517)
+    #3 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x1517)
+    #4 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x1517)
+    #5 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x1517)
+    #6 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x1517)
+    #7 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x1517)
+    #8 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x1517)
+    #9 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'MaterialHeatDebitContract::AtomicLedger()::Ledger' of size 15920 at 0x56218d1610e0 (race_tsan+0x40e0)
+
+  Thread T2 (tid=38363, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+  Thread T1 (tid=38362, finished) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+SUMMARY: ThreadSanitizer: data race REVIEW/MaterialHeatDebitContract.h:252 in MaterialHeatDebitContract::FAtomicLedger::FindScope(unsigned long)
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=38360)
+  Write of size 4 at 0x56218d164ee8 by thread T2:
+    #0 MaterialHeatDebitContract::FAtomicLedger::Commit(MaterialHeatDebitContract::FTxnKey const&, float, float, float, float, bool, unsigned long&) REVIEW/MaterialHeatDebitContract.h:294 (race_tsan+0x158a) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:370 (race_tsan+0x158a)
+    #2 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x158a)
+    #3 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x158a)
+    #4 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x158a)
+    #5 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x158a)
+    #6 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x158a)
+    #7 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x158a)
+    #8 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Previous write of size 4 at 0x56218d164ee8 by thread T1:
+    #0 MaterialHeatDebitContract::FAtomicLedger::Commit(MaterialHeatDebitContract::FTxnKey const&, float, float, float, float, bool, unsigned long&) REVIEW/MaterialHeatDebitContract.h:294 (race_tsan+0x158a) (BuildId: f8bbd18aa99a9c654d8e86db9337bce6e813dba7)
+    #1 MaterialHeatDebitContract::CommitAtomic(float, float, MaterialHeatDebitContract::EModel, MaterialHeatDebitContract::FRefusalRecord&, MaterialHeatDebitContract::FTxnKey const*, unsigned long, bool) REVIEW/MaterialHeatDebitContract.h:370 (race_tsan+0x158a)
+    #2 operator() PROBES/probe_race_tsan.cpp:16 (race_tsan+0x158a)
+    #3 __invoke_impl<void, main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:61 (race_tsan+0x158a)
+    #4 __invoke<main()::<lambda()> > /usr/include/c++/14/bits/invoke.h:96 (race_tsan+0x158a)
+    #5 _M_invoke<0> /usr/include/c++/14/bits/std_thread.h:301 (race_tsan+0x158a)
+    #6 operator() /usr/include/c++/14/bits/std_thread.h:308 (race_tsan+0x158a)
+    #7 _M_run /usr/include/c++/14/bits/std_thread.h:253 (race_tsan+0x158a)
+    #8 <null> <null> (libstdc++.so.6+0xe1223) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+
+  Location is global 'MaterialHeatDebitContract::AtomicLedger()::Ledger' of size 15920 at 0x56218d1610e0 (race_tsan+0x7ee8)
+
+  Thread T2 (tid=38363, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+  Thread T1 (tid=38362, finished) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x568a6) (BuildId: 99ef88596cb10a8ccf307fe1a9070f66a44b1624)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xe12f8) (BuildId: 133b71e0013695cc7832680a74edb51008c4fc4c)
+    #2 <null> <null> (libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+
+SUMMARY: ThreadSanitizer: data race REVIEW/MaterialHeatDebitContract.h:294 in MaterialHeatDebitContract::FAtomicLedger::Commit(MaterialHeatDebitContract::FTxnKey const&, float, float, float, float, bool, unsigned long&)
+==================
+done entries=256
+ThreadSanitizer: reported 5 warnings

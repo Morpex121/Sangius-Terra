@@ -1,0 +1,7 @@
+# SYNTAX-ONLY check of the _WIN32 branch on Linux using a hand-written windows.h shim.
+# NOT a Windows SDK, NOT a cross-compiler, NOT a runtime test. No Windows behavior is proven.
+$ g++ -std=c++20 -fsyntax-only -D_WIN32 -I/tmp/winshim -I. WorldSimNative/WorldSimDedupPlatform.cpp   -> rc=0
+$ g++ -std=c++20 -fsyntax-only -D_WIN32 -I/tmp/winshim -I. WorldSimNative/WorldSimDedupIndex.cpp      -> rc=0
+$ g++ -std=c++20 -fsyntax-only -D_WIN32 -pthread -I/tmp/winshim -I. WorldSimNative/WorldSimPersistWorker.cpp -> rc=0
+Cross-compiler (x86_64-w64-mingw32-g++): NOT AVAILABLE (apt install needs root; package not installed).
+Result: WINDOWS_CROSS_COMPILE=NOT_RUN, WINDOWS_SYNTAX_SHIM=PASS, WINDOWS_RUNTIME=NOT_RUN.

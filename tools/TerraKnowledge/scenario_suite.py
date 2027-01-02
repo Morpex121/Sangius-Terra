@@ -19,6 +19,10 @@ SCENARIOS=[
  ('S13-R3-activation',['--task','TASK-R3-ACTIVATION','--target','MICRO']),
  ('S14-SMS-support-loss',['--task','TASK-SMS-SUPPORT-LOSS','--target','CUSTOM','--budget-kib','64']),
  ('S15-world-first',['--task','TASK-WORLD-FIRST','--target','EXTENDED']),
+ ('S16-IMP2-04A-persistence',['--task','IMP2-04A','--target','SMALL']),
+ ('S17-IMP2-04B-physics',['--task','IMP2-04B','--target','STANDARD']),
+ ('S18-IMP2-04C-runtime',['--task','IMP2-04C','--target','MICRO']),
+ ('S19-IMP2-03A-review',['--task','IMP2-03A','--target','SMALL']),
 ]
 DEPTH={'MICRO':1,'SMALL':1,'STANDARD':2,'EXTENDED':2,'CUSTOM':2}
 def deps(c,systems,depth):

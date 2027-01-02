@@ -1,0 +1,31 @@
+task,workload,metric,value,unit,evidence_path,scope
+IMP2-01C,fanout200 bound16,max residents,16,count,RAW-LOGS/IMP2-01C/LOGS/run_bounded_01c.log,actual header standalone
+IMP2-01C,200k requests bound64,max residents,64,count,RAW-LOGS/IMP2-01C/LOGS/run_bounded_01c.log,actual header standalone
+IMP2-01C,200k requests bound64,distinct targets,97395,count,RAW-LOGS/IMP2-01C/LOGS/run_bounded_01c.log,actual header standalone
+IMP2-02C,fanout200 bound16,max queue payload,640,bytes,RAW-LOGS/IMP2-02C/LOGS/run_driver_02c.log,actual header excludes allocator overhead
+IMP2-02C,fanout200 bound16,max total reported payload,13956,bytes,RAW-LOGS/IMP2-02C/LOGS/run_driver_02c.log,actual header fixed arrays/edges/queue excludes allocator overhead
+IMP2-02C,3000 fanout bounded work,max per Drain,8,count,RAW-LOGS/IMP2-02C/LOGS/run_driver_02c.log,standalone header not native tick time
+IMP2-01A,1M disk dedup events,peak RSS delta,20016,KiB,RAW-LOGS/IMP2-01A/LOGS/run_1m.log,standalone reported peak delta
+IMP2-01A,1M disk dedup events,write time,36534,ms,RAW-LOGS/IMP2-01A/LOGS/run_1m.log,standalone total
+IMP2-01A,1M disk dedup events,disk bytes,476331914,bytes,RAW-LOGS/IMP2-01A/LOGS/run_1m.log,retained generations and write amplification
+IMP2-02A,120k worker submissions,admitted and durable,11465,count,RAW-LOGS/IMP2-02A/LOGS/test_02a_120k.log,internally verified outer mismatch; 108535 refused not accepted
+IMP2-02A,120k worker submissions,refused,108535,count,RAW-LOGS/IMP2-02A/LOGS/test_02a_120k.log,internally verified outer mismatch; retry not benchmarked
+IMP2-02A,120k worker submissions,peak RSS delta,4164,KiB,RAW-LOGS/IMP2-02A/LOGS/test_02a_120k.log,internally verified outer mismatch; bounded submission not full throughput
+IMP2-02A,120k worker submissions,enqueue average,1.912,us,RAW-LOGS/IMP2-02A/LOGS/test_02a_120k.log,not frame time or save latency
+IMP2-03B,5000 randomized graph cases bounded frontier,graph mismatches,32,count,RAW-LOGS/IMP2-03B/LOGS/p0_scale.log,actual header unchanged candidate
+IMP2-03B,5000 randomized graph cases bounded frontier,lost bit instances,74,count,RAW-LOGS/IMP2-03B/LOGS/p0_scale.log,actual header unchanged candidate
+IMP2-03B,5000 randomized graph cases proposed fixed copy,graph mismatches,0,count,RAW-LOGS/IMP2-03B/LOGS/p0_scale_fix2.log,copy only not owner branch yet
+IMP2-03C,200k rebuild records,peak RSS increase,48896,KiB,RAW-LOGS/IMP2-03C/LOGS/neg_03c.log,rebuild path O(N) separate from streaming compaction
+IMP2-04A,1M worker submissions,admitted and durable,28161,count,RAW-LOGS/IMP2-04A/LOGS/test_02a_1m_on_04a.log,not full persisted 1M; remainder refused
+IMP2-04A,1M worker submissions,refused,971839,count,RAW-LOGS/IMP2-04A/LOGS/test_02a_1m_on_04a.log,caller retry not included
+IMP2-04A,1M worker submissions,peak RSS delta,7260,KiB,RAW-LOGS/IMP2-04A/LOGS/test_02a_1m_on_04a.log,worker run only
+IMP2-04A,1M worker submissions,max queue,8192,count,RAW-LOGS/IMP2-04A/LOGS/test_02a_1m_on_04a.log,not engine frame budget
+IMP2-04A,2000 caller retry submissions,durable,2000,count,RAW-LOGS/IMP2-04A/LOGS/neg4_04a.log,standalone caller harness not WMS
+IMP2-04A,2000 caller retry submissions,retries,523,count,RAW-LOGS/IMP2-04A/LOGS/neg4_04a.log,standalone
+IMP2-04C,5000 randomized graph cases owner fix,graph mismatches,0,count,RAW-LOGS/IMP2-04C/LOGS/run_b_repro.log,actual owner header
+IMP2-04C,5000 randomized graph cases owner fix,lost bit instances,0,count,RAW-LOGS/IMP2-04C/LOGS/run_b_repro.log,actual owner header
+IMP2-04C,5000 randomized graph cases owner fix,drained count differs,893,count,RAW-LOGS/IMP2-04C/LOGS/run_b_repro.log,rewalk increases repeats; masks match
+IMP2-04C,200k fanout,missing,0,count,RAW-LOGS/IMP2-04C/LOGS/run_scale_200k.log,actual header standalone
+IMP2-04C,200k fanout,max resident,64,count,RAW-LOGS/IMP2-04C/LOGS/run_scale_200k.log,actual header standalone
+IMP2-04C,200k fanout,max deferred,199873,count,RAW-LOGS/IMP2-04C/LOGS/run_scale_200k.log,resumable work not resident queue
+IMP2-04C,200k fanout,max accepted per Drain,127,count,RAW-LOGS/IMP2-04C/LOGS/run_scale_200k.log,not native frame budget

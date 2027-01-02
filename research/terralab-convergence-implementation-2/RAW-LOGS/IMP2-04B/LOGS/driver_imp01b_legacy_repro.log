@@ -1,0 +1,26 @@
+MODEL conductivity=legacy heatdebit=legacy
+CANDIDATE_MACROS conductivity=0 heatdebit=0
+PASS T01_active_model | active=legacy
+PASS T02_legacy_ox1_is_zero | sigma=0
+PASS T03_canon_ox1_is_90 | sigma=90
+PASS T04_legacy_500step_sigma_47.5614 | sigma=47.5612 oracle=47.5614
+PASS T05_legacy_path_dependence | 1step=47.5 500step=47.5612
+PASS T06_canon_path_independent | 1step=95 500step=95 oracle500=95 ox=0.499997
+PASS T07_canon_fail_closed_nan | canon=0
+PASS T08_legacy_nan_propagates | legacy=nan
+PASS T09_legacy_bit_exact_sweep | 101 points, EC in [52.2,58]
+PASS T10_canon_matches_oracle_sweep | 101 points, EC0=100
+PASS T11_legacy_mutates_ec | ec=95
+PASS T12_canon_keeps_ec | ec=100
+PASS T13_legacy_debit_loses_100J | U=0 delta=-100 lost=100
+PASS T14_legacy_debit_loses_900J | U=0 delta=-100 lost=900
+PASS T15_canon_rejects_atomically | U=100 delta=0 rejected=1
+PASS T16_canon_keeps_legal_debit | U=40 delta=-60
+PASS T17_canon_keeps_positive_add | U=350
+PASS T18_canexchange_agrees_with_apply | 5 cases
+PASS T19_canon_rejects_nan | U=100 rejected=1
+PASS T20_mutant_double_multiplier_caught | mutant=0 canon=90
+PASS T21_mutant_silent_clamp_caught | applied=-100 lost=900
+PASS T22_legal_debits_no_loss | 101 points, Q in [-100,0]
+PASS T23_applied_delta_is_actual | delta=-60
+SUMMARY pass=23 fail=0 digest=4b15240f7f2cf2ee

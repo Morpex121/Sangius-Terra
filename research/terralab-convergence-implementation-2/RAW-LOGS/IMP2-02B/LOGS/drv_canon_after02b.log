@@ -1,0 +1,18 @@
+MODEL heatdebit=canon conduct=canon
+PASS A1_commit_accepts_valid_debit | new=1250 applied=250
+PASS A2_refused_leaves_state_unchanged_and_collects_once | new=100 applied=0 refusedEvents=1
+PASS A3_lazy_init_not_written_on_refusal | storedU=0 lazyBase=1.2651e+06 status=Refused
+PASS A4_overflow_and_nonfinite_refused_no_mutation | refused=3/3
+PASS A6_fielddelta_refusal_no_side_effects | U=100 status=Refused
+PASS B2_second_side_refusal_atomic_no_side_effects | UA=1.5e+06 UB=10 progressA=1 refusedDelta=1
+PASS B3_refusal_is_not_heat_release | appliedA=0 appliedB=0
+PASS C1_duplicate_txn_no_second_mutation | U=1250 dupApplied=0
+PASS C2_duplicate_pair_no_second_mutation | UA=110425 UB=110425 dupApplied=0
+PASS C3_stale_revision_refused_no_mutation | U=1000 staleEvents=1
+PASS C4_revision_advances_monotonically | rev=2 U1=22085 U2=43170
+PASS C5_refusal_retry_same_key_commits | new=150 rev=1
+PASS C6_bounded_ledger_fails_closed | committed=256 refused=10 entries=256
+PASS G1_generation_separates_restored_txn | rev=2
+PASS A5_fielddelta_commit_once_exact_units | U=47170 expected=47170
+PASS B1_pair_commit_both_sides_atomic | UA=110425 UB=215850 appliedA=105425 appliedB=210850
+SUMMARY pass=16 fail=0 model=canon

@@ -1,0 +1,116 @@
+{
+ "schema_version": 1.0,
+ "source_path": "project/External/SPF/Data/Knowledge/contracts.json",
+ "source_sha256": "584d737f1d72c23f3a410014c9902faffe95e9f889e11341a47921113cff817d",
+ "note": "Sanitized selected thermal contracts; read-only projection, not a second authority.",
+ "contracts": {
+  "thermal_enthalpy": {
+   "subsystem": "Thermodynamics / lumped material state",
+   "status": "CURRENT_CORE_CONTRACT",
+   "provenance": {
+    "source_repository": "<redacted-local-repo>",
+    "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+    "source_paths": [
+     "Game/Source/Game/Materials/MaterialProfile.h",
+     "Game/Source/Game/Materials/MaterialProfile.cpp",
+     "Game/Source/Game/Data/MaterialData.cpp"
+    ],
+    "spf_paths": [
+     "Core/include/spf/ThermalMaterial.h",
+     "Core/src/ThermalMaterial.cpp",
+     "Core/src/MaterialCsv.cpp"
+    ],
+    "local_modifications": [
+     "UE reflected struct/enum macros replaced by C++17 declarations",
+     "FMath helpers replaced with std::max/min",
+     "UE_LOG warning-once replaced by per-profile diagnostics strings",
+     "ApplyFieldDelta/FFieldState dependency omitted from the first vertical slice"
+    ],
+    "sanitized_copy_note": "Original contracts.json contains a local Windows repository path; this projection redacts it. Source path and SHA256 recorded within import metadata."
+   },
+   "statement": "Material internal energy is an extensible enthalpy state anchored at 0 K: h(T) = integral cp dT + latent plateaus. AddHeatEnergy(HeatJoules, MassKg) adds heat to InternalEnergy_J, clamps at zero, and derives Temperature_K/Phase/SolidFraction from h = InternalEnergy_J / MassKg. The migrated formulas are unchanged.",
+   "equations": {
+    "specific_heat": "cp(phase) = specific_heat_phase > 0 ? specific_heat_phase : fallback (liquid->solid, gas->liquid); solid uses specific_heat_solid or legacy HeatCapacity; bDecomposesInsteadOfMelting forces cp_solid for all phases.",
+    "anchors": "H_melt_start = cp_solid*T_melt; H_melt_end = H_melt_start + latent_fusion; H_boil_start = H_melt_end + cp_liquid*(T_boil-T_melt); H_boil_end = H_boil_start + latent_vaporization.",
+    "state_inverse": "Piecewise linear inversion of h(T) with explicit phase segments; no silent else->Gas fallback; SolidFraction = clamp((H_melt_end - h)/Lf, 0, 1) when Lf > 0.",
+    "heat_step": "InternalEnergy_J = max(0, InternalEnergy_J + HeatJoules); returns actual delta InternalEnergy_after - before."
+   },
+   "units": {
+    "temperature": "K",
+    "energy": "J",
+    "mass": "kg",
+    "specific_heat": "J/(kg*K)",
+    "latent_heat": "J/kg",
+    "density": "kg/m^3",
+    "conductivity": "W/(m*K)"
+   },
+   "applicability": [
+    "Lumped state with uniform temperature per body",
+    "Heat addition/removal only; no spatial conduction in SPF core",
+    "Catalog fields with missing values reported as DATA_MISSING; no invented parameters",
+    "Float arithmetic matching source implementation; not a precision claim beyond verified tolerances"
+   ],
+   "not_claimed": [
+    "No thermal conduction/contact heat transfer",
+    "No radiation/combustion/EM Joule heating in SPF core yet",
+    "No liquid/gas transport or pressure work",
+    "No UE runtime integration"
+   ],
+   "evidence_ids": [
+    "SPF-CORE-TESTS",
+    "SPF-CORE-SELFTEST",
+    "SPF-ORACLE-REPORT"
+   ]
+  },
+  "thermal_bridge": {
+   "subsystem": "Thermodynamics / Unreal runtime bridge and snapshot contract",
+   "status": "CURRENT_CORE_AND_UE_RUNTIME_VERIFIED",
+   "provenance": {
+    "spf_paths": [
+     "Core/include/spf/ThermalSnapshot.h",
+     "Core/src/ThermalSnapshot.cpp",
+     "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Public/SangiusThermalBridge.h",
+     "Unreal/Plugins/SangiusPhysics/Source/SangiusPhysicsRuntime/Private/SangiusThermalBridge.cpp",
+     "Tools/sync_spf_core_to_ue.py"
+    ],
+    "source_commit": "de595b56cc575e41d6549271fbfd3178204b9417",
+    "source_repository": "<redacted-local-repo>",
+    "sanitized_copy_note": "Original contracts.json contains a local Windows repository path; this projection redacts it. Source path and SHA256 recorded within import metadata."
+   },
+   "statement": "Single physical authority: canonical thermal formulas in ThermalMaterial.cpp are compiled once in standalone Core and as exact-byte staged copies inside UBT SangiusPhysicsRuntime with SHA-256 fail-on-drift manifest. UE native FSangiusThermalBridge wraps canonical InitializeThermalSession/ApplyThermalEnergy/RestoreThermalSession/ReplayThermalSnapshot. Signed energy input, applied heat, unapplied/rejected heat, residuals and clamp status are explicit; failures are atomic and do not publish partially changed state. SolidFraction is a fusion-progress fraction only; liquid/vapor mixture fractions are NOT_SUPPORTED (not fabricated).",
+   "units": {
+    "mass": "kg",
+    "temperature": "K",
+    "energy": "J",
+    "specific_heat": "J/(kg*K)",
+    "latent_heat": "J/kg",
+    "enthalpy": "J/kg"
+   },
+   "snapshot_contract": {
+    "schema_version": "1.0",
+    "checksum": "FNV-1a64 over canonical float32-bit string (diagnostic identity, not cryptographic/cross-platform bitwise proof)",
+    "restore": "Parse -> checksum verify -> solver/material revision verify -> canonical enthalpy inversion consistency -> exact state restore",
+    "replay": "Recompute from explicit inputs and compare checksum/state",
+    "continuation": "Atomic signed energy from restored state validated against independent Python oracle"
+   },
+   "applicability": [
+    "Lumped material thermal state only",
+    "UE verification is isolated SangiusPhysicsTest nullrhi commandlet automation; not packaged runtime, not Chaos/SPH/fields",
+    "Blueprint invocation not claimed; native C++ API only"
+   ],
+   "not_claimed": [
+    "Cross-platform bitwise equality",
+    "Cryptographic integrity",
+    "Chaos integration",
+    "Packaged runtime validation",
+    "Automatic physics actuator for SAR",
+    "UI/editor panel"
+   ],
+   "evidence_ids": [
+    "SPF-THERMAL-BRIDGE-PARITY",
+    "SPF-THERMAL-BRIDGE-UE",
+    "SPF-THERMAL-SNAPSHOT-1"
+   ]
+  }
+ }
+}

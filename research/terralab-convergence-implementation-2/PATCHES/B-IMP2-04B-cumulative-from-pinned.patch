@@ -1,0 +1,1425 @@
+diff --git a/project/Source/Game/Materials/MaterialConductivityContract.h b/project/Source/Game/Materials/MaterialConductivityContract.h
+new file mode 100644
+index 0000000..cddeae6
+--- /dev/null
++++ b/project/Source/Game/Materials/MaterialConductivityContract.h
+@@ -0,0 +1,248 @@
++#pragma once
++// TERRALAB-CONVERGENCE-IMPLEMENTATION-1 / IMP-01B (agent B: physics) — isolated candidate contract.
++//
++// TOPIC: oxidation -> electrical conductivity. Single source of truth for sigma(Ox).
++//
++// PROVEN REGRESSION (source anchors, Alpha05 HEAD 0c4a83f4f4d2c227c5c6eacb695287c810329f9a,
++// source affc69d9109ec48e981a814aef873252a2013695):
++//   project/Source/Game/Physics/MaterialReactions.cpp:23
++//       Material.ElectricalConductivity *= 1.f - Increment * ChemTuning::OxidationConductivityLoss;
++//   project/Source/Game/Materials/MaterialProfile.h:122
++//       float GetEffectiveConductivity() const
++//       { return FMath::Max(0.f, ElectricalConductivity * (1.f - FMath::Clamp(OxidationLevel, 0.f, 1.f))); }
++//
++// The stored ElectricalConductivity is ALREADY reduced by oxidation (line 23), and then
++// GetEffectiveConductivity() multiplies it by (1 - OxidationLevel) a SECOND time.
++// Consequences (arithmetic is reproduced in the standalone driver, both models):
++//   * at OxidationLevel == 1 the effective sigma is exactly 0, while the REF canon
++//     (project/External/SPF/Reference/Game/Source/Game/Materials/multiphysics.hpp:401-407,
++//      oxidized_conductivity: elec*(1 - 0.1*ox)) gives 0.9 * EC_baseline;
++//   * the stored EC is path dependent: the same final Ox reached in 1 step vs 500 steps gives
++//     different EC, therefore different sigma for an identical physical state.
++// The existing automation test Game.Physics.Chem.Oxidation only asserts Ox == k*dt and EC < EC0,
++// never the value of sigma -- that is why the double multiplier is not caught today.
++//
++// OPEN POLICY: which contract is canonical is an OWNER decision (D-2 / RISK M-04). Nothing here
++// activates a gameplay change: GActiveModel stays Legacy until the owner decides.
++//
++// NOTE ON ALTERNATIVES PRESERVED:
++//   LegacyDoubleMultiplier  = current production behaviour (EC mutated AND (1-Ox) applied again).
++//   CanonLinearFromBaseline = REF canon: EC is the baseline (not mutated), sigma = EC*(1-0.1*Ox),
++//                             path independent, fail-closed on non-finite input.
++//   Magical conductivity keeps its own 0.5*Ox coefficient (MaterialProfile.cpp:358); it is a
++//   separate contract and is NOT unified here.
++//
++// No UE headers are required, so the contract can be compiled and tested standalone.
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++
++namespace MaterialConductivityContract
++{
++    // Mirrors ChemTuning::OxidationConductivityLoss (Physics/ChemTuning.h:12).
++    // Kept as a literal so this header stays free of UE includes; the driver asserts equality
++    // against the real ChemTuning value when it is compiled with the mirror include path.
++    inline constexpr float OxidationConductivityLoss = 0.1f;
++
++    enum class EModel : uint8_t
++    {
++        LegacyDoubleMultiplier  = 0, // today
++        CanonLinearFromBaseline = 1  // candidate (REF canon)
++    };
++
++    // Candidate switch. Default 0 = production behaviour is byte-identical to Alpha05.
++    // Set to 1 only at compile time for the candidate build / tests (no gameplay activation).
++#ifndef TERRALAB_CONDUCTIVITY_CANDIDATE
++#define TERRALAB_CONDUCTIVITY_CANDIDATE 0
++#endif
++    inline constexpr EModel GActiveModel =
++        TERRALAB_CONDUCTIVITY_CANDIDATE ? EModel::CanonLinearFromBaseline : EModel::LegacyDoubleMultiplier;
++
++    inline constexpr bool bCandidateCompiledIn = (TERRALAB_CONDUCTIVITY_CANDIDATE != 0);
++
++    // FMath::Max(0.f, X) is ((0.f > X) ? 0.f : X); reproduced literally so the Legacy branch is
++    // bit-identical, including NaN propagation.
++    inline float MaxZero(float X) { return (0.f > X) ? 0.f : X; }
++
++    // FMath::Clamp(X, 0.f, 1.f) is Min(Max(X, 0), 1); reproduced literally.
++    inline float Clamp01(float X) { return (X < 0.f) ? 0.f : ((X > 1.f) ? 1.f : X); }
++
++    // Does this model mutate the stored ElectricalConductivity while oxidation advances?
++    inline bool bMutatesStoredConductivity(EModel Model)
++    {
++        return Model == EModel::LegacyDoubleMultiplier;
++    }
++    inline bool bMutatesStoredConductivity() { return bMutatesStoredConductivity(GActiveModel); }
++
++    // One oxidation step. Returns the stored EC to keep.
++    // Legacy: EC *= 1 - Increment*0.1   (exactly MaterialReactions.cpp:23)
++    // Canon : EC is the baseline and is NOT touched; sigma is derived from Ox only.
++    inline float StoredConductivityAfterIncrement(float StoredEC, float Increment, EModel Model)
++    {
++        if (!bMutatesStoredConductivity(Model))
++        {
++            return StoredEC;
++        }
++        return StoredEC * (1.f - Increment * OxidationConductivityLoss);
++    }
++    inline float StoredConductivityAfterIncrement(float StoredEC, float Increment)
++    {
++        return StoredConductivityAfterIncrement(StoredEC, Increment, GActiveModel);
++    }
++
++    // Effective sigma.
++    // Legacy: FMath::Max(0, EC * (1 - Clamp(Ox,0,1)))  == MaterialProfile.h:122 verbatim.
++    // Canon : fail-closed on non-finite input, else EC * (1 - 0.1*Clamp(Ox,0,1)) (REF canon).
++    inline float EffectiveSigma(float StoredEC, float OxidationLevel, EModel Model)
++    {
++        if (Model == EModel::LegacyDoubleMultiplier)
++        {
++            return MaxZero(StoredEC * (1.f - Clamp01(OxidationLevel)));
++        }
++        if (!(std::isfinite(StoredEC) && std::isfinite(OxidationLevel)))
++        {
++            return 0.f; // fail-closed: never report a maximal conductivity for a broken state
++        }
++        return MaxZero(StoredEC * (1.f - OxidationConductivityLoss * Clamp01(OxidationLevel)));
++    }
++    inline float EffectiveSigma(float StoredEC, float OxidationLevel)
++    {
++        return EffectiveSigma(StoredEC, OxidationLevel, GActiveModel);
++    }
++
++    // Independent oracle: path-independent reference sigma from a baseline EC and a final Ox.
++    // Written separately from EffectiveSigma on purpose (test oracle must not copy the code).
++    inline double OracleSigmaFromBaseline(double BaselineEC, double Ox01)
++    {
++        const double Clamped = (Ox01 < 0.0) ? 0.0 : ((Ox01 > 1.0) ? 1.0 : Ox01);
++        const double S = BaselineEC * (1.0 - 0.1 * Clamped);
++        return (S < 0.0) ? 0.0 : S;
++    }
++
++    // ---- IMP2-02B: R-05 migration analysis (NO automatic policy, NO save/default change) ----
++    // The legacy model mutates the stored ElectricalConductivity per oxidation increment, so the
++    // original baseline EC0 is NOT exactly recoverable from a stored state (path dependence).
++    // Switching a save from legacy to canon is therefore a discontinuity that only the owner may
++    // authorize (D-2). The helpers below only DESCRIBE it and offer an explicit, opt-in migration
++    // that requires the caller to supply the baseline; they never run automatically.
++    struct FMigrationAnalysis
++    {
++        float LegacySigma = 0.f;   // sigma a legacy reader computes from this stored state
++        float CanonSigma = 0.f;    // sigma a canon reader computes from this stored state
++        double DeltaAbs = 0.0;     // canon - legacy (conductivity units)
++        double DeltaRel = 0.0;     // (canon - legacy) / legacy, 0 when legacy == 0
++        bool bPathDependentLegacy = true; // stored EC depends on the oxidation step path
++        bool bBaselineRequired = true;    // canonicalisation needs the original baseline EC0
++        bool bValid = true;               // IMP2-04B: false when inputs are non-finite
++    };
++
++    inline FMigrationAnalysis AnalyzeMigration(float StoredEC, float OxidationLevel)
++    {
++        FMigrationAnalysis R;
++        // IMP2-04B (P2-3): fail-closed on non-finite input (never report NaN as an analysis).
++        if (!(std::isfinite(StoredEC) && std::isfinite(OxidationLevel)))
++        {
++            R.bValid = false;
++            return R;
++        }
++        R.LegacySigma = EffectiveSigma(StoredEC, OxidationLevel, EModel::LegacyDoubleMultiplier);
++        R.CanonSigma = EffectiveSigma(StoredEC, OxidationLevel, EModel::CanonLinearFromBaseline);
++        R.DeltaAbs = double(R.CanonSigma) - double(R.LegacySigma);
++        const double Den = double(R.LegacySigma);
++        R.DeltaRel = (Den != 0.0) ? (R.DeltaAbs / Den) : 0.0;
++        R.bValid = std::isfinite(R.LegacySigma) && std::isfinite(R.CanonSigma) && std::isfinite(R.DeltaRel);
++        return R;
++    }
++
++    // Explicit, opt-in migration legacy -> canon. Returns false and leaves OutEC untouched when
++    // the baseline is unknown or any input is non-finite: NO hidden jump / no guessed baseline.
++    // Idempotent: calling it twice on the result yields the same OutEC.
++    // Does not touch save schema, defaults or the active model (D-2 stays OPEN).
++    // IMP2-04B (P2-3): validates baseline >= 0 and stored <= baseline (the legacy model only
++    // shrinks the stored EC), so impossible inputs are refused and OutEC stays untouched.
++    inline bool TryMigrateLegacyToCanon(float StoredEC, float OxidationLevel,
++        float KnownBaselineEC, bool bBaselineKnown, float& OutEC)
++    {
++        if (!bBaselineKnown) return false;
++        if (!(std::isfinite(StoredEC) && std::isfinite(KnownBaselineEC) && std::isfinite(OxidationLevel)))
++            return false;
++        if (KnownBaselineEC < 0.f || StoredEC < 0.f) return false;
++        if (StoredEC > KnownBaselineEC * 1.0001f) return false; // inconsistent: stored cannot exceed baseline
++        OutEC = KnownBaselineEC; // canon keeps the baseline untouched; sigma derives from Ox only
++        return true;
++    }
++
++    // Roundtrip check inside the canon model: sigma derived from (baseline, Ox) is path independent
++    // and stable across re-reads. Returns true when two evaluations agree bit-for-bit.
++    // IMP2-04B (P2-3): real roundtrip: fail-closed on non-finite and negative baseline, and
++    // compares a derived path (sigma -> invert to baseline -> sigma) against the direct one,
++    // instead of comparing a pure call with itself.
++    inline bool CanonRoundTripStable(float BaselineEC, float OxidationLevel)
++    {
++        if (!(std::isfinite(BaselineEC) && std::isfinite(OxidationLevel))) return false;
++        if (BaselineEC < 0.f) return false;
++        const float S1 = EffectiveSigma(BaselineEC, OxidationLevel, EModel::CanonLinearFromBaseline);
++        const float Factor = 1.f - OxidationConductivityLoss * Clamp01(OxidationLevel);
++        if (Factor <= 0.f) return false;
++        const float BackBaseline = S1 / Factor; // recover the baseline from sigma
++        const float S2 = EffectiveSigma(BackBaseline, OxidationLevel, EModel::CanonLinearFromBaseline);
++        return std::fabs(S1 - S2) <= 1e-4f * (1.f + std::fabs(S1));
++    }
++}
++
++// ---- IMP2-02B: R-09 magical conductivity contract (SEPARATE from electrical, not unified) ----
++// Legacy default verbatim: MagicalConductivity * (1 - 0.5*FMath::Clamp(Ox,0,1))
++// (MaterialProfile.cpp:391). Units: game-scale dimensionless conductivity (0 = does not conduct).
++// Properties preserved: the 0.5*Ox coefficient, monotonic decrease over Ox in [0,1], range
++// [0.5*Base, Base] for Base >= 0 and Ox in [0,1]. Ordinary (electrical) conductivity keeps its
++// own coefficient (0.1) and its own model switch: the two contracts are independent and are NOT
++// coupled through this header.
++namespace MagicalConductivityContract
++{
++    inline constexpr float OxidationMagicalLoss = 0.5f;
++
++    enum class EModel : uint8_t
++    {
++        // IMP2-04B (P2-4): corrected comment. FMath::Clamp(NaN,0,1) returns 1, so legacy magical
++        // does NOT propagate NaN: it returns 0.5*base for a NaN oxidation level. (Electrical
++        // legacy does propagate NaN.) D-6 (NaN policy) stays OPEN.
++        LegacyHalvedAtFullOx = 0, // today: base*(1 - 0.5*Clamp(Ox,0,1)); NaN Ox -> 0.5*base
++        CanonFailClosed = 1       // candidate: fail-closed on non-finite, clamped base >= 0
++    };
++
++#ifndef TERRALAB_MAGICAL_CANDIDATE
++#define TERRALAB_MAGICAL_CANDIDATE 0
++#endif
++    inline constexpr EModel GActiveModel =
++        TERRALAB_MAGICAL_CANDIDATE ? EModel::CanonFailClosed : EModel::LegacyHalvedAtFullOx;
++    inline constexpr bool bCandidateCompiledIn = (TERRALAB_MAGICAL_CANDIDATE != 0);
++
++    // Exact FMath::Clamp(X, 0.f, 1.f) reproduction: (X < 0) ? 0 : ((X < 1) ? X : 1); NaN -> 1.
++    inline float ClampFMath(float X) { return (X < 0.f) ? 0.f : ((X < 1.f) ? X : 1.f); }
++    inline float MaxZero(float X) { return (0.f > X) ? 0.f : X; }
++
++    inline float EffectiveSigma(float BaseMagical, float OxidationLevel, EModel Model)
++    {
++        if (Model == EModel::LegacyHalvedAtFullOx)
++        {
++            return BaseMagical * (1.f - OxidationMagicalLoss * ClampFMath(OxidationLevel));
++        }
++        if (!(std::isfinite(BaseMagical) && std::isfinite(OxidationLevel)))
++        {
++            return 0.f; // fail-closed: broken state never reports maximal magical conductivity
++        }
++        return MaxZero(BaseMagical) * (1.f - OxidationMagicalLoss * ClampFMath(OxidationLevel));
++    }
++    inline float EffectiveSigma(float BaseMagical, float OxidationLevel)
++    {
++        return EffectiveSigma(BaseMagical, OxidationLevel, GActiveModel);
++    }
++
++    // Independent oracle (test): base * (1 - 0.5*Ox) with Ox clamped to [0,1].
++    inline double OracleMagicalSigma(double Base, double Ox01)
++    {
++        const double C = (Ox01 < 0.0) ? 0.0 : ((Ox01 > 1.0) ? 1.0 : Ox01);
++        return Base * (1.0 - 0.5 * C);
++    }
++}
+diff --git a/project/Source/Game/Materials/MaterialHeatDebitContract.h b/project/Source/Game/Materials/MaterialHeatDebitContract.h
+new file mode 100644
+index 0000000..fd3777c
+--- /dev/null
++++ b/project/Source/Game/Materials/MaterialHeatDebitContract.h
+@@ -0,0 +1,819 @@
++#pragma once
++// TERRALAB-CONVERGENCE-IMPLEMENTATION-1 / IMP-01B (agent B: physics) — isolated candidate contract.
++//
++// TOPIC: heat debit is silently clipped at zero energy, so a negative request larger than the
++// stored internal energy loses the difference with no record (energy sink without a source entry).
++//
++// PROVEN REGRESSION (source anchors, Alpha05 HEAD 0c4a83f4f4d2c227c5c6eacb695287c810329f9a):
++//   project/Source/Game/Materials/MaterialProfile.cpp:310
++//       InternalEnergy_J = FMath::Max(0.f, InternalEnergy_J + HeatJoules);
++//   ... and the function returns InternalEnergy_J - EnergyBefore (the *actual* delta).
++// 13B standalone evidence (GRAND-CONVERGENCE-13B S21a/S21b): AddHeatEnergy(-200) at U=100
++// returns -100 (100 J disappear), AddHeatEnergy(-1000) at U=100 returns -100 (900 J disappear).
++// Callers that guard with CanExchangeHeat(+-E) before debiting (ThermalPropagationSubsystem.cpp:599)
++// are safe; callers that do not (MaterialStateComponent.cpp:94 ApplyVolumetricHeatEnergy,
++// MaterialProfile.cpp:367 ApplyFieldDelta) are not.
++//
++// OPEN POLICY: whether a debit that would go below zero must be rejected atomically (no silent
++// clip) is an OWNER decision. Nothing here activates a gameplay change: GActiveModel stays Legacy.
++//
++// No UE headers are required, so the contract can be compiled and tested standalone.
++
++#include <cmath>
++#include <cstdint>
++#include <mutex>
++
++namespace MaterialHeatDebitContract
++{
++    enum class EModel : uint8_t
++    {
++        LegacyClampAtZero  = 0, // today: U = max(0, U+Q), the shortfall is lost silently
++        CanonRejectAtomic  = 1  // candidate: refuse the whole debit, state unchanged
++    };
++
++#ifndef TERRALAB_HEATDEBIT_CANDIDATE
++#define TERRALAB_HEATDEBIT_CANDIDATE 0
++#endif
++    inline constexpr EModel GActiveModel =
++        TERRALAB_HEATDEBIT_CANDIDATE ? EModel::CanonRejectAtomic : EModel::LegacyClampAtZero;
++    inline constexpr bool bCandidateCompiledIn = (TERRALAB_HEATDEBIT_CANDIDATE != 0);
++
++    inline float MaxZero(float X) { return (0.f > X) ? 0.f : X; }
++
++    struct FDebit
++    {
++        float NewEnergyJ;    // stored internal energy after the call
++        float AppliedDeltaJ; // what actually moved (== return value of AddHeatEnergy)
++        bool  bRejected;     // true only in the candidate model when the debit was refused
++    };
++
++    // Legacy: exact Alpha05 arithmetic.
++    inline FDebit Apply(float EnergyJ, float HeatJ, EModel Model)
++    {
++        const float Sum = EnergyJ + HeatJ;
++        if (Model == EModel::CanonRejectAtomic)
++        {
++            // Finite operands can still overflow to +-inf: canon is fail-closed on that too.
++            if (!(std::isfinite(EnergyJ) && std::isfinite(HeatJ)) || !std::isfinite(Sum))
++            {
++                return FDebit{EnergyJ, 0.f, true};
++            }
++            if (HeatJ < 0.f && Sum < 0.f)
++            {
++                return FDebit{EnergyJ, 0.f, true}; // refuse before mutation
++            }
++        }
++        const float NewEnergy = MaxZero(Sum);
++        return FDebit{NewEnergy, NewEnergy - EnergyJ, false};
++    }
++    inline FDebit Apply(float EnergyJ, float HeatJ) { return Apply(EnergyJ, HeatJ, GActiveModel); }
++
++    // Pre-flight guard (same predicate the callers already use through CanExchangeHeat).
++    inline bool CanExchange(float EnergyJ, float HeatJ, EModel Model)
++    {
++        if (Model == EModel::LegacyClampAtZero)
++        {
++            return true;
++        }
++        if (!(std::isfinite(EnergyJ) && std::isfinite(HeatJ)))
++        {
++            return false;
++        }
++        const float Sum = EnergyJ + HeatJ;
++        if (!std::isfinite(Sum))
++        {
++            return false; // finite operands may still overflow to +-inf
++        }
++        return !(HeatJ < 0.f && Sum < 0.f);
++    }
++    inline bool CanExchange(float EnergyJ, float HeatJ) { return CanExchange(EnergyJ, HeatJ, GActiveModel); }
++
++    // ---- IMP-02B: observability of the debit outcome (no behaviour change) -------------------
++    // Call-site audit (Alpha05 HEAD 0c4a83f4):
++    //   * UMaterialStateComponent::ExchangeHeatJ (MaterialStateComponent.cpp:107-118) pre-guards with
++    //     CanExchangeHeat(double) and keeps the unapplied part in JouleCarryJ -> no loss.
++    //   * ThermalPropagationSubsystem.cpp:599, EMNetworkSubsystem.cpp:787 pre-guard with CanExchangeHeat.
++    //   * FMaterialProfile::ApplyFieldDelta and MaterialReactions::ApplyContactReaction ignored the
++    //     return value, so a refused (candidate) or clipped (legacy) debit was invisible to the caller.
++    // The record below makes both outcomes countable without changing either model.
++    struct FRefusalRecord
++    {
++        uint64_t RefusedEvents = 0;     // candidate: a debit was refused before mutation
++        double   RefusedRequestJ = 0.0; // candidate: sum of refused negative request magnitudes
++        uint64_t LegacyClampEvents = 0; // legacy: the clamp fired (energy destroyed)
++        double   LegacyLostJ = 0.0;     // legacy: energy destroyed by the clamp
++        uint64_t LegacyNonFiniteEvents = 0; // legacy: NaN input or float overflow (no clamp, state non-finite)
++        // IMP2-02B (R-07): refusal is recorded, never released as heat and never carried as a
++        // debt here (debt ownership is C's). These are descriptive counters only.
++        uint64_t RefusedPairEvents = 0;        // canon: an atomic pair was refused
++        uint64_t RefusedSecondSideEvents = 0;  // canon: side B (second) was the failing side
++        double   RefusedRequestAJ = 0.0;       // canon: refused request magnitude of side A (J)
++        double   RefusedRequestBJ = 0.0;       // canon: refused request magnitude of side B (J)
++    };
++
++    inline FRefusalRecord& ProcessRecord()
++    {
++        static FRefusalRecord Rec;
++        return Rec;
++    }
++
++    // Exactly-once accounting for a refusal decided at a call-site guard.
++    // Mirrors the canonical branch of ApplyRecorded; callers must NOT call it
++    // when the guard passed (ApplyRecorded accounts for the debit itself).
++    inline void RecordRefusal(float HeatJ, EModel Model, FRefusalRecord& Rec)
++    {
++        if (Model != EModel::CanonRejectAtomic) return;
++        ++Rec.RefusedEvents;
++        if (HeatJ < 0.f) Rec.RefusedRequestJ += double(-HeatJ);
++    }
++    inline void RecordRefusal(float HeatJ)
++    {
++        RecordRefusal(HeatJ, GActiveModel, ProcessRecord());
++    }
++
++    // Pure Apply + accounting. The arithmetic is exactly Apply().
++    inline FDebit ApplyRecorded(float EnergyJ, float HeatJ, EModel Model, FRefusalRecord& Rec)
++    {
++        const FDebit D = Apply(EnergyJ, HeatJ, Model);
++        if (Model == EModel::CanonRejectAtomic)
++        {
++            if (D.bRejected)
++            {
++                RecordRefusal(HeatJ, Model, Rec);
++            }
++        }
++        else
++        {
++            const float FloatSum = EnergyJ + HeatJ; // same arithmetic as Apply
++            const double Sum = double(EnergyJ) + double(HeatJ);
++            if (std::isnan(Sum))
++            {
++                ++Rec.LegacyNonFiniteEvents;
++            }
++            else if (Sum < 0.0)
++            {
++                ++Rec.LegacyClampEvents;
++                Rec.LegacyLostJ += -Sum;
++            }
++            else if (!std::isfinite(FloatSum))
++            {
++                ++Rec.LegacyNonFiniteEvents; // finite +inf overflow: state becomes +inf, not a clamp
++            }
++        }
++        return D;
++    }
++    inline FDebit ApplyRecorded(float EnergyJ, float HeatJ)
++    {
++        return ApplyRecorded(EnergyJ, HeatJ, GActiveModel, ProcessRecord());
++    }
++
++    // Mirrors FMaterialProfile::AddHeatEnergy lazy initialisation: when the stored energy is not
++    // initialised (<= 0) but a temperature exists, the debit starts from mass*H(T).
++    inline float DebitBaseEnergy(float StoredEnergyJ, float LazyEnthalpyJ)
++    {
++        return (StoredEnergyJ <= 0.f) ? LazyEnthalpyJ : StoredEnergyJ;
++    }
++
++    // Independent oracle: the amount of energy that the Legacy clamp destroys.
++    // Written separately from Apply on purpose.
++    inline double OracleLostJoules(double EnergyJ, double HeatJ)
++    {
++        const double Sum = EnergyJ + HeatJ;
++        return (Sum < 0.0) ? (0.0 - Sum) : 0.0;
++    }
++
++    // ---- IMP2-01B: atomic physical commit ledger -------------------------------------------
++    // Ownership split (IMP2 contract):
++    //   B (this file) = physical commit validation/atomicity of the material debit.
++    //   A = durability journal / world receipt (authoritative on disk). This ledger is in-memory,
++    //       derived and bounded; it is NOT a journal and NOT durable storage, never a second
++    //       authority for durability.
++    //   C = admission / debt / retry.
++    // Units: energies in J (float); ScopeId/Sequence/Generation/Revision are dimensionless.
++    // Semantics: pending != durable; a refused transaction is NOT recorded as committed and may
++    // be retried; a duplicate of a COMMITTED transaction is idempotent (no second mutation);
++    // a stale revision is refused with no mutation and no heat release.
++    struct FTxnKey
++    {
++        uint64_t ScopeId = 0;    // stable scoped identity of the body / world stream
++        uint64_t Sequence = 0;   // monotonic per-scope transaction number
++        uint32_t Generation = 0; // restore/owner generation; 0 = default
++    };
++
++    enum class ECommitStatus : uint8_t
++    {
++        Committed = 0,
++        Refused = 1,
++        Duplicate = 2,
++        StaleRevision = 3,
++        // IMP2-04B (P0-1): reserved, effect NOT yet confirmed applied. A replay of a Pending key
++        // must RE-DRIVE the effect, never be swallowed as Duplicate.
++        Pending = 4,
++        // IMP2-04B (P1-2): same key, different payload. Never folded into Duplicate.
++        Conflict = 5
++    };
++
++    struct FCommitResult
++    {
++        ECommitStatus Status = ECommitStatus::Refused;
++        float NewEnergyJ = 0.f;
++        float AppliedDeltaJ = 0.f; // always 0 for Refused/Duplicate/Stale (refusal is not heat release)
++        uint64_t Revision = 0;     // scope revision after the call (unchanged unless Committed)
++    };
++
++    struct FAtomicLedger
++    {
++        static constexpr int32_t MaxScopes = 64;
++        static constexpr int32_t MaxEntries = 256;
++
++        struct FScope
++        {
++            uint64_t ScopeId = 0;
++            uint64_t Revision = 0;
++            uint64_t Committed = 0;
++        };
++        enum class EEntryState : uint8_t { Reserved = 0, Applied = 1, Aborted = 2 };
++        struct FEntry
++        {
++            FTxnKey Key{};
++            uint64_t Revision = 0;
++            float NewEnergyA = 0.f;
++            float NewEnergyB = 0.f;
++            float AppliedA = 0.f;
++            float AppliedB = 0.f;
++            bool bPair = false;
++            // IMP2-04B: receipt state. Applied only after the caller confirmed the write.
++            EEntryState State = EEntryState::Applied;
++            // IMP2-04B: requested payload, used to detect same-key/different-payload (Conflict).
++            float ReqHeatA = 0.f;
++            float ReqHeatB = 0.f;
++        };
++        FScope Scopes[MaxScopes]{};
++        int32_t ScopeCount = 0;
++        FEntry Entries[MaxEntries]{};
++        int32_t EntryCount = 0;
++        uint64_t StaleRevisionEvents = 0;
++        uint64_t DuplicateEvents = 0;
++        uint64_t LedgerFullEvents = 0;      // entry table exhausted (fail-closed)
++        uint64_t ScopeTableFullEvents = 0;   // scope table exhausted (fail-closed, no aliasing)
++        uint64_t ConflictEvents = 0;         // IMP2-04B: same key, different payload
++        uint64_t PendingEvents = 0;          // IMP2-04B: reservations awaiting FinalizeApplied
++
++        FScope* FindScope(uint64_t ScopeId)
++        {
++            for (int32_t I = 0; I < ScopeCount; ++I)
++            {
++                if (Scopes[I].ScopeId == ScopeId) return &Scopes[I];
++            }
++            return nullptr;
++        }
++        uint64_t CurrentRevision(uint64_t ScopeId)
++        {
++            const FScope* S = FindScope(ScopeId);
++            return S ? S->Revision : 0;
++        }
++        // IMP2-04B (P2-1): fail-closed on overflow. Never alias an existing scope.
++        FScope* EnsureScope(uint64_t ScopeId)
++        {
++            if (FScope* S = FindScope(ScopeId)) return S;
++            if (ScopeCount < MaxScopes)
++            {
++                Scopes[ScopeCount].ScopeId = ScopeId;
++                Scopes[ScopeCount].Revision = 0;
++                Scopes[ScopeCount].Committed = 0;
++                return &Scopes[ScopeCount++];
++            }
++            ++ScopeTableFullEvents;
++            return nullptr;
++        }
++        static bool SameKey(const FTxnKey& A, const FTxnKey& B)
++        {
++            return A.ScopeId == B.ScopeId && A.Sequence == B.Sequence && A.Generation == B.Generation;
++        }
++        const FEntry* Find(const FTxnKey& K) const
++        {
++            for (int32_t I = 0; I < EntryCount; ++I)
++            {
++                if (SameKey(Entries[I].Key, K)) return &Entries[I];
++            }
++            return nullptr;
++        }
++        FEntry* FindMutable(const FTxnKey& K)
++        {
++            for (int32_t I = EntryCount - 1; I >= 0; --I)
++                if (SameKey(Entries[I].Key, K)) return &Entries[I];
++            return nullptr;
++        }
++        // IMP2-04B (P2-1): revision/Committed advance ONLY when the entry was actually stored.
++        bool Commit(const FTxnKey& K, float NewEnergyA, float NewEnergyB, float AppliedA, float AppliedB, bool bPair, uint64_t& OutRevision,
++            float ReqHeatA = 0.f, float ReqHeatB = 0.f)
++        {
++            if (EntryCount >= MaxEntries)
++            {
++                ++LedgerFullEvents;
++                return false;
++            }
++            FScope* S = EnsureScope(K.ScopeId);
++            if (!S) return false; // scope table full: fail-closed, no revision bump
++            ++S->Revision;
++            ++S->Committed;
++            OutRevision = S->Revision;
++            FEntry& E = Entries[EntryCount++];
++            E.Key = K;
++            E.Revision = S->Revision;
++            E.NewEnergyA = NewEnergyA;
++            E.NewEnergyB = NewEnergyB;
++            E.AppliedA = AppliedA;
++            E.AppliedB = AppliedB;
++            E.bPair = bPair;
++            E.State = EEntryState::Applied;
++            E.ReqHeatA = ReqHeatA;
++            E.ReqHeatB = ReqHeatB;
++            return true;
++        }
++        // IMP2-04B (P0-1): two-phase reserve. The entry is stored as Reserved (effect NOT
++        // confirmed). Returns a pointer to the entry, or nullptr if the table is full.
++        FEntry* Reserve(const FTxnKey& K, float NewEnergyA, float NewEnergyB, float AppliedA,
++            float AppliedB, bool bPair, float ReqHeatA, float ReqHeatB, uint64_t& OutRevision)
++        {
++            // IMP2-04B: keys are unique in the table. A reservation whose entry was Aborted
++            // reuses its slot (the key was freed); never create a second entry for one key.
++            for (int32_t I = 0; I < EntryCount; ++I)
++            {
++                if (SameKey(Entries[I].Key, K))
++                {
++                    if (Entries[I].State != EEntryState::Aborted) return nullptr; // already reserved/applied
++                    FScope* S0 = EnsureScope(K.ScopeId);
++                    if (!S0) return nullptr;
++                    FEntry& E0 = Entries[I];
++                    E0 = FEntry{};
++                    E0.Key = K;
++                    E0.NewEnergyA = NewEnergyA; E0.NewEnergyB = NewEnergyB;
++                    E0.AppliedA = AppliedA; E0.AppliedB = AppliedB;
++                    E0.bPair = bPair;
++                    E0.State = EEntryState::Reserved;
++                    E0.ReqHeatA = ReqHeatA; E0.ReqHeatB = ReqHeatB;
++                    ++PendingEvents;
++                    E0.Revision = S0->Revision;
++                    OutRevision = S0->Revision;
++                    return &E0;
++                }
++            }
++            if (EntryCount >= MaxEntries) { ++LedgerFullEvents; return nullptr; }
++            FScope* S = EnsureScope(K.ScopeId);
++            if (!S) return nullptr;
++            FEntry& E = Entries[EntryCount++];
++            E = FEntry{};
++            E.Key = K;
++            E.NewEnergyA = NewEnergyA;
++            E.NewEnergyB = NewEnergyB;
++            E.AppliedA = AppliedA;
++            E.AppliedB = AppliedB;
++            E.bPair = bPair;
++            E.State = EEntryState::Reserved;
++            E.ReqHeatA = ReqHeatA;
++            E.ReqHeatB = ReqHeatB;
++            ++PendingEvents;
++            OutRevision = S->Revision; // revision is NOT bumped until applied
++            E.Revision = S->Revision;
++            return &E;
++        }
++        bool SetState(const FTxnKey& K, EEntryState NewState, uint64_t& OutRevision)
++        {
++            FEntry* E = FindMutable(K);
++            if (!E) return false;
++            if (E->State == NewState) { OutRevision = E->Revision; return true; } // idempotent
++            if (E->State != EEntryState::Reserved) return false;
++            if (NewState == EEntryState::Applied)
++            {
++                FScope* S = EnsureScope(K.ScopeId);
++                if (!S) return false;
++                ++S->Revision;
++                ++S->Committed;
++                E->Revision = S->Revision;
++            }
++            E->State = NewState;
++            OutRevision = E->Revision;
++            return true;
++        }
++    };
++
++    // IMP2-04B (P1-3): ledger/refusal record are process-global; guard them with one recursive
++    // mutex (recursive because CommitAtomic/CommitPairAtomic call RecordRefusal under the lock).
++    inline std::recursive_mutex& AtomicLedgerMutex() { static std::recursive_mutex M; return M; }
++
++    inline FAtomicLedger& AtomicLedger()
++    {
++        static FAtomicLedger Ledger;
++        return Ledger;
++    }
++    inline void ResetAtomicLedger()
++    {
++        std::lock_guard<std::recursive_mutex> Lock(AtomicLedgerMutex());
++        AtomicLedger() = FAtomicLedger{};
++    }
++
++    // IMP2-04B: reservation handle returned by ReserveAtomic/ReservePairAtomic.
++    struct FReservation
++    {
++        bool bValid = false;
++        bool bPair = false;
++        FTxnKey Key{};
++        float NewEnergyA = 0.f, NewEnergyB = 0.f;
++        float AppliedA = 0.f, AppliedB = 0.f;
++        float ReqHeatA = 0.f, ReqHeatB = 0.f;
++        uint64_t Revision = 0;
++    };
++
++    // True when the body already holds the target energy of this reservation: the caller then
++    // only finalizes; otherwise it writes once and finalizes. This makes the reserve->write->
++    // finalize window safe to replay (effect applied exactly once).
++    inline bool EffectMatchesEnergy(float StoredEnergyJ, const FReservation& R, bool bSecondSide = false)
++    {
++        const float Target = bSecondSide ? R.NewEnergyB : R.NewEnergyA;
++        return StoredEnergyJ == Target;
++    }
++
++    // Reserve single-body. Returns Pending (valid reservation, effect NOT yet confirmed),
++    // Duplicate (already Applied with same payload), Conflict (same key, different payload),
++    // StaleRevision, Refused. Never reports Committed before the caller writes the effect.
++    inline ECommitStatus ReserveAtomic(float BaseEnergyJ, float HeatJ, EModel Model,
++        FRefusalRecord& Rec, const FTxnKey& Key, FReservation& Out,
++        uint64_t ExpectedRevision = 0, bool bCheckRevision = false)
++    {
++        std::lock_guard<std::recursive_mutex> Lock(AtomicLedgerMutex());
++        FAtomicLedger& L = AtomicLedger();
++        Out = FReservation{};
++        if (FAtomicLedger::FEntry* Prev = L.FindMutable(Key))
++        {
++            if (Prev->ReqHeatA != HeatJ) { ++L.ConflictEvents; return ECommitStatus::Conflict; }
++            if (Prev->State == FAtomicLedger::EEntryState::Applied)
++            {
++                ++L.DuplicateEvents;
++                return ECommitStatus::Duplicate;
++            }
++            if (Prev->State == FAtomicLedger::EEntryState::Reserved)
++            {
++                Out.bValid = true; Out.Key = Key; Out.bPair = false;
++                Out.NewEnergyA = Prev->NewEnergyA; Out.AppliedA = Prev->AppliedA;
++                Out.ReqHeatA = Prev->ReqHeatA; Out.Revision = Prev->Revision;
++                return ECommitStatus::Pending;
++            }
++            // Aborted: a fresh reservation is allowed (key is not consumed by an abort).
++        }
++        if (bCheckRevision)
++        {
++            const uint64_t Cur = L.CurrentRevision(Key.ScopeId);
++            if (ExpectedRevision != Cur) { ++L.StaleRevisionEvents; return ECommitStatus::StaleRevision; }
++        }
++        const FDebit D = ApplyRecorded(BaseEnergyJ, HeatJ, Model, Rec);
++        if (D.bRejected) return ECommitStatus::Refused;
++        uint64_t Rev = 0;
++        if (!L.Reserve(Key, D.NewEnergyJ, 0.f, D.AppliedDeltaJ, 0.f, false, HeatJ, 0.f, Rev))
++            return ECommitStatus::Refused;
++        Out.bValid = true; Out.Key = Key; Out.bPair = false;
++        Out.NewEnergyA = D.NewEnergyJ; Out.AppliedA = D.AppliedDeltaJ;
++        Out.ReqHeatA = HeatJ; Out.Revision = Rev;
++        return ECommitStatus::Pending;
++    }
++
++    // Mark the reservation's effect as written. Idempotent. Returns false if the key is unknown
++    // or was aborted (never reports success for a receipt that does not exist).
++    inline bool FinalizeApplied(const FTxnKey& Key, uint64_t* OutRevision = nullptr)
++    {
++        std::lock_guard<std::recursive_mutex> Lock(AtomicLedgerMutex());
++        uint64_t Rev = 0;
++        const bool bOk = AtomicLedger().SetState(Key, FAtomicLedger::EEntryState::Applied, Rev);
++        if (OutRevision) *OutRevision = Rev;
++        return bOk;
++    }
++    // Abort a reservation whose effect was NOT written. The key is freed, no revision bump.
++    inline bool AbortReserved(const FTxnKey& Key)
++    {
++        std::lock_guard<std::recursive_mutex> Lock(AtomicLedgerMutex());
++        uint64_t Rev = 0;
++        return AtomicLedger().SetState(Key, FAtomicLedger::EEntryState::Aborted, Rev);
++    }
++
++    // Atomic single-body commit: validate everything first, then commit; on Refused/Duplicate/
++    // StaleRevision the caller must not write any state (NewEnergyJ == BaseEnergyJ, delta 0).
++    inline FCommitResult CommitAtomic(float BaseEnergyJ, float HeatJ, EModel Model,
++        FRefusalRecord& Rec, const FTxnKey* Key = nullptr,
++        uint64_t ExpectedRevision = 0, bool bCheckRevision = false)
++    {
++        std::lock_guard<std::recursive_mutex> Lock(AtomicLedgerMutex());
++        FAtomicLedger& L = AtomicLedger();
++        FCommitResult R;
++        R.NewEnergyJ = BaseEnergyJ;
++        R.AppliedDeltaJ = 0.f;
++        if (Key)
++        {
++            if (const FAtomicLedger::FEntry* Prev = L.Find(*Key))
++            {
++                // IMP2-04B (P1-2): same key + different payload is a Conflict, not a Duplicate.
++                if (Prev->ReqHeatA != HeatJ) { ++L.ConflictEvents; R.Status = ECommitStatus::Conflict; return R; }
++                if (Prev->State == FAtomicLedger::EEntryState::Aborted) { /* freed: fall through */ }
++                else if (Prev->State == FAtomicLedger::EEntryState::Reserved)
++                {
++                    // P0-1: receipt exists but effect was never confirmed. Re-drive the effect.
++                    R.Status = ECommitStatus::Pending;
++                    R.NewEnergyJ = Prev->NewEnergyA;
++                    R.Revision = Prev->Revision;
++                    return R;
++                }
++                else
++                {
++                    ++L.DuplicateEvents;
++                    R.Status = ECommitStatus::Duplicate;
++                    R.NewEnergyJ = Prev->NewEnergyA;
++                    R.Revision = Prev->Revision;
++                    return R;
++                }
++            }
++            if (bCheckRevision)
++            {
++                const uint64_t Cur = L.CurrentRevision(Key->ScopeId);
++                if (ExpectedRevision != Cur)
++                {
++                    ++L.StaleRevisionEvents;
++                    R.Status = ECommitStatus::StaleRevision;
++                    R.Revision = Cur;
++                    return R;
++                }
++            }
++            // Bounded ledger: fail-closed when the entry table is full, never lose idempotency.
++            if (L.EntryCount >= FAtomicLedger::MaxEntries)
++            {
++                ++L.LedgerFullEvents;
++                R.Status = ECommitStatus::Refused;
++                R.Revision = L.CurrentRevision(Key->ScopeId);
++                return R;
++            }
++        }
++        const FDebit D = ApplyRecorded(BaseEnergyJ, HeatJ, Model, Rec);
++        R.NewEnergyJ = D.NewEnergyJ;
++        R.AppliedDeltaJ = D.bRejected ? 0.f : D.AppliedDeltaJ;
++        R.Status = D.bRejected ? ECommitStatus::Refused : ECommitStatus::Committed;
++        if (Key)
++        {
++            if (D.bRejected)
++            {
++                R.NewEnergyJ = BaseEnergyJ; // refused before mutation: state unchanged
++                R.Revision = L.CurrentRevision(Key->ScopeId);
++            }
++            else
++            {
++                uint64_t Rev = 0;
++                // IMP2-04B (P2-1): honour the bool; a failed store must not report Committed.
++                if (!L.Commit(*Key, D.NewEnergyJ, 0.f, D.AppliedDeltaJ, 0.f, false, Rev, HeatJ, 0.f))
++                {
++                    R.Status = ECommitStatus::Refused;
++                    R.NewEnergyJ = BaseEnergyJ;
++                    R.AppliedDeltaJ = 0.f;
++                    R.Revision = L.CurrentRevision(Key->ScopeId);
++                    return R;
++                }
++                R.Revision = Rev;
++            }
++        }
++        return R;
++    }
++    inline FCommitResult CommitAtomic(float BaseEnergyJ, float HeatJ)
++    {
++        return CommitAtomic(BaseEnergyJ, HeatJ, GActiveModel, ProcessRecord(), nullptr, 0, false);
++    }
++
++    // Atomic two-body commit (contact reaction): ALL sides validated and committed together,
++    // or NONE. One refusal event is recorded once when either side cannot pay; one ledger
++    // entry per transaction. Refused/Duplicate/Stale return AppliedA=AppliedB=0 and the
++    // unchanged base energies (a refusal is never reported as heat release).
++    struct FPairCommit
++    {
++        ECommitStatus Status = ECommitStatus::Refused;
++        float NewEnergyA = 0.f;
++        float NewEnergyB = 0.f;
++        float AppliedA = 0.f;
++        float AppliedB = 0.f;
++        uint64_t Revision = 0;
++    };
++    // Defensive path only: ApplyRecorded already counted the refusal, so here we only make sure
++    // the request magnitude is visible without incrementing RefusedEvents a second time.
++    inline void RecordRefusal_NoDouble(FRefusalRecord& Rec, float HeatJ)
++    {
++        if (HeatJ < 0.f) Rec.RefusedRequestJ += double(-HeatJ);
++    }
++
++    inline FPairCommit CommitPairAtomic(float BaseA, float HeatA, float BaseB, float HeatB,
++        EModel Model, FRefusalRecord& Rec, const FTxnKey* Key = nullptr,
++        uint64_t ExpectedRevision = 0, bool bCheckRevision = false)
++    {
++        std::lock_guard<std::recursive_mutex> Lock(AtomicLedgerMutex());
++        FAtomicLedger& L = AtomicLedger();
++        FPairCommit R;
++        R.NewEnergyA = BaseA;
++        R.NewEnergyB = BaseB;
++        if (Key)
++        {
++            if (const FAtomicLedger::FEntry* Prev = L.Find(*Key))
++            {
++                // IMP2-04B (P1-2): same key + different payload -> Conflict, not Duplicate.
++                if (Prev->ReqHeatA != HeatA || Prev->ReqHeatB != HeatB)
++                {
++                    ++L.ConflictEvents;
++                    R.Status = ECommitStatus::Conflict;
++                    R.Revision = Prev->Revision;
++                    return R;
++                }
++                if (Prev->State == FAtomicLedger::EEntryState::Aborted) { /* freed: fall through */ }
++                else if (Prev->State == FAtomicLedger::EEntryState::Reserved)
++                {
++                    R.Status = ECommitStatus::Pending;
++                    R.NewEnergyA = Prev->NewEnergyA; R.NewEnergyB = Prev->NewEnergyB;
++                    R.Revision = Prev->Revision;
++                    return R;
++                }
++                else
++                {
++                    ++L.DuplicateEvents;
++                    R.Status = ECommitStatus::Duplicate;
++                    R.NewEnergyA = Prev->NewEnergyA;
++                    R.NewEnergyB = Prev->NewEnergyB;
++                    R.Revision = Prev->Revision;
++                    return R;
++                }
++            }
++            if (bCheckRevision)
++            {
++                const uint64_t Cur = L.CurrentRevision(Key->ScopeId);
++                if (ExpectedRevision != Cur)
++                {
++                    ++L.StaleRevisionEvents;
++                    R.Status = ECommitStatus::StaleRevision;
++                    R.Revision = Cur;
++                    return R;
++                }
++            }
++            if (L.EntryCount >= FAtomicLedger::MaxEntries)
++            {
++                ++L.LedgerFullEvents;
++                R.Status = ECommitStatus::Refused;
++                R.Revision = L.CurrentRevision(Key->ScopeId);
++                return R;
++            }
++        }
++        const bool CanA = CanExchange(BaseA, HeatA, Model);
++        const bool CanB = CanExchange(BaseB, HeatB, Model);
++        if (!CanA || !CanB)
++        {
++            // Ownership of refusal accounting stays here, exactly once (failing side request).
++            RecordRefusal(CanA ? HeatB : HeatA, Model, Rec);
++            // IMP2-02B (R-07): record WHICH side failed and the requested magnitudes as
++            // information only. Refused heat is NOT applied, NOT released and NOT carried.
++            ++Rec.RefusedPairEvents;
++            if (!CanA)
++            {
++                if (HeatA < 0.f) Rec.RefusedRequestAJ += double(-HeatA);
++            }
++            else
++            {
++                ++Rec.RefusedSecondSideEvents;
++                if (HeatB < 0.f) Rec.RefusedRequestBJ += double(-HeatB);
++            }
++            R.Status = ECommitStatus::Refused;
++            if (Key) R.Revision = L.CurrentRevision(Key->ScopeId);
++            return R;
++        }
++        // ApplyRecorded (not Apply): legacy clamp telemetry is accounted per side exactly as the
++        // pre-01B per-side AddHeatEnergy path did; in canon, CanExchange already passed so the
++        // defensive rejection below cannot double-count a refusal.
++        const FDebit DA = ApplyRecorded(BaseA, HeatA, Model, Rec);
++        const FDebit DB = ApplyRecorded(BaseB, HeatB, Model, Rec);
++        if (DA.bRejected || DB.bRejected)
++        {
++            // Defensive: Apply and CanExchange share the predicate; if they ever diverge, abort
++            // the pair with NO mutation. ApplyRecorded already counted the refusal exactly once.
++            ++Rec.RefusedPairEvents;
++            if (Model == EModel::CanonRejectAtomic && DA.bRejected) RecordRefusal_NoDouble(Rec, HeatA);
++            else if (Model == EModel::CanonRejectAtomic) RecordRefusal_NoDouble(Rec, HeatB);
++            R.Status = ECommitStatus::Refused;
++            if (Key) R.Revision = L.CurrentRevision(Key->ScopeId);
++            return R;
++        }
++        R.Status = ECommitStatus::Committed;
++        R.NewEnergyA = DA.NewEnergyJ;
++        R.NewEnergyB = DB.NewEnergyJ;
++        R.AppliedA = DA.AppliedDeltaJ;
++        R.AppliedB = DB.AppliedDeltaJ;
++        if (Key)
++        {
++            uint64_t Rev = 0;
++            if (!L.Commit(*Key, DA.NewEnergyJ, DB.NewEnergyJ, DA.AppliedDeltaJ, DB.AppliedDeltaJ, true, Rev, HeatA, HeatB))
++            {
++                R.Status = ECommitStatus::Refused;
++                R.NewEnergyA = BaseA; R.NewEnergyB = BaseB;
++                R.AppliedA = 0.f; R.AppliedB = 0.f;
++                R.Revision = L.CurrentRevision(Key->ScopeId);
++                return R;
++            }
++            R.Revision = Rev;
++        }
++        return R;
++    }
++
++    // ---- IMP2-04B (P0-1): two-phase PAIR commit ---------------------------------------------
++    // ReservePairAtomic validates and records a Pending reservation; the caller writes A and B
++    // and calls FinalizeApplied(Key). On replay of a Pending key it returns Pending with the
++    // same targets so the caller can re-drive the effect (EffectMatchesEnergy tells whether the
++    // body already holds it). Never reports Committed before the write.
++    inline ECommitStatus ReservePairAtomic(float BaseA, float HeatA, float BaseB, float HeatB,
++        EModel Model, FRefusalRecord& Rec, const FTxnKey& Key, FReservation& Out,
++        uint64_t ExpectedRevision = 0, bool bCheckRevision = false)
++    {
++        std::lock_guard<std::recursive_mutex> Lock(AtomicLedgerMutex());
++        FAtomicLedger& L = AtomicLedger();
++        Out = FReservation{};
++        if (FAtomicLedger::FEntry* Prev = L.FindMutable(Key))
++        {
++            if (Prev->ReqHeatA != HeatA || Prev->ReqHeatB != HeatB) { ++L.ConflictEvents; return ECommitStatus::Conflict; }
++            if (Prev->State == FAtomicLedger::EEntryState::Applied)
++            {
++                ++L.DuplicateEvents;
++                Out.bValid = true; Out.bPair = true; Out.Key = Key;
++                Out.NewEnergyA = Prev->NewEnergyA; Out.NewEnergyB = Prev->NewEnergyB;
++                Out.AppliedA = Prev->AppliedA; Out.AppliedB = Prev->AppliedB;
++                Out.ReqHeatA = Prev->ReqHeatA; Out.ReqHeatB = Prev->ReqHeatB; Out.Revision = Prev->Revision;
++                return ECommitStatus::Duplicate;
++            }
++            if (Prev->State == FAtomicLedger::EEntryState::Reserved)
++            {
++                Out.bValid = true; Out.bPair = true; Out.Key = Key;
++                Out.NewEnergyA = Prev->NewEnergyA; Out.NewEnergyB = Prev->NewEnergyB;
++                Out.AppliedA = Prev->AppliedA; Out.AppliedB = Prev->AppliedB;
++                Out.ReqHeatA = Prev->ReqHeatA; Out.ReqHeatB = Prev->ReqHeatB; Out.Revision = Prev->Revision;
++                return ECommitStatus::Pending;
++            }
++        }
++        if (bCheckRevision)
++        {
++            const uint64_t Cur = L.CurrentRevision(Key.ScopeId);
++            if (ExpectedRevision != Cur) { ++L.StaleRevisionEvents; return ECommitStatus::StaleRevision; }
++        }
++        const bool CanA = CanExchange(BaseA, HeatA, Model);
++        const bool CanB = CanExchange(BaseB, HeatB, Model);
++        if (!CanA || !CanB)
++        {
++            RecordRefusal(CanA ? HeatB : HeatA, Model, Rec);
++            ++Rec.RefusedPairEvents;
++            if (!CanA) { if (HeatA < 0.f) Rec.RefusedRequestAJ += double(-HeatA); }
++            else { ++Rec.RefusedSecondSideEvents; if (HeatB < 0.f) Rec.RefusedRequestBJ += double(-HeatB); }
++            return ECommitStatus::Refused;
++        }
++        const FDebit DA = ApplyRecorded(BaseA, HeatA, Model, Rec);
++        const FDebit DB = ApplyRecorded(BaseB, HeatB, Model, Rec);
++        if (DA.bRejected || DB.bRejected)
++        {
++            ++Rec.RefusedPairEvents;
++            if (Model == EModel::CanonRejectAtomic && DA.bRejected) RecordRefusal_NoDouble(Rec, HeatA);
++            else if (Model == EModel::CanonRejectAtomic) RecordRefusal_NoDouble(Rec, HeatB);
++            return ECommitStatus::Refused;
++        }
++        uint64_t Rev = 0;
++        if (!L.Reserve(Key, DA.NewEnergyJ, DB.NewEnergyJ, DA.AppliedDeltaJ, DB.AppliedDeltaJ, true, HeatA, HeatB, Rev))
++            return ECommitStatus::Refused;
++        Out.bValid = true; Out.bPair = true; Out.Key = Key;
++        Out.NewEnergyA = DA.NewEnergyJ; Out.NewEnergyB = DB.NewEnergyJ;
++        Out.AppliedA = DA.AppliedDeltaJ; Out.AppliedB = DB.AppliedDeltaJ;
++        Out.ReqHeatA = HeatA; Out.ReqHeatB = HeatB; Out.Revision = Rev;
++        return ECommitStatus::Pending;
++    }
++
++    // ---- IMP2-04B (P0-2): durability adapter seam (A owns the durable receipt) -------------
++    // The in-memory ledger above is process-local and is NOT durable. This seam let A answer
++    // whether a key was already durably applied before B commits it, and lets B never claim a
++    // cross-restart guarantee it does not have. Default: no adapter wired -> Unknown.
++    enum class EDurableState : uint8_t { Unknown = 0, NotApplied = 1, Applied = 2 };
++    struct IDurableReceiptAdapter
++    {
++        virtual ~IDurableReceiptAdapter() = default;
++        virtual EDurableState QueryApplied(const FTxnKey& Key) = 0;   // A's durable journal
++        virtual bool RecordApplied(const FTxnKey& Key, float NewEnergyA, float NewEnergyB) = 0;
++    };
++    inline IDurableReceiptAdapter*& DurableReceiptAdapter()
++    {
++        static IDurableReceiptAdapter* Ptr = nullptr;
++        return Ptr;
++    }
++    inline bool bDurableReceiptWired() { return DurableReceiptAdapter() != nullptr; }
++    // Fail-closed gate for cross-restart paths: returns false unless A confirms NotApplied or
++    // an Applied receipt exists (then Duplicate). Without a wired adapter it refuses.
++    inline ECommitStatus CheckDurableBeforeCommit(const FTxnKey& Key)
++    {
++        std::lock_guard<std::recursive_mutex> Lock(AtomicLedgerMutex());
++        IDurableReceiptAdapter* Ad = DurableReceiptAdapter();
++        if (!Ad) return ECommitStatus::Refused; // fail-closed: no durable authority wired
++        const EDurableState S = Ad->QueryApplied(Key);
++        if (S == EDurableState::Applied) { ++AtomicLedger().DuplicateEvents; return ECommitStatus::Duplicate; }
++        if (S == EDurableState::NotApplied) return ECommitStatus::Pending; // ok to proceed
++        return ECommitStatus::Refused; // Unknown -> refuse
++    }
++}
+diff --git a/project/Source/Game/Materials/MaterialProfile.cpp b/project/Source/Game/Materials/MaterialProfile.cpp
+index 8a3d611..6762fb7 100644
+--- a/project/Source/Game/Materials/MaterialProfile.cpp
++++ b/project/Source/Game/Materials/MaterialProfile.cpp
+@@ -1,4 +1,5 @@
+ #include "MaterialProfile.h"
++#include "Materials/MaterialHeatDebitContract.h"
+ #include <cmath>
+ #include "HAL/CriticalSection.h"
+ #include "Misc/ScopeLock.h"
+@@ -298,17 +299,47 @@ double FMaterialProfile::ContactEnergyJ(double MassKg,const FMaterialProfile& Ot
+     return Q;
+ }
+ 
++float FMaterialProfile::ApplyCommittedEnergy(float NewEnergyJ, float MassKg)
++{
++    const float SafeMass = FMath::Max(MassKg, SMALL_NUMBER);
++    InternalEnergy_J = NewEnergyJ;
++    const float HPerKg = InternalEnergy_J / SafeMass;
++    GetStateFromEnthalpy(HPerKg, Temperature_K, Phase);
++    // LOG-44: gradual solid fraction across the fusion plateau (partial phase).
++    const FMaterialEnthalpyAnchors A = MaterialBuildEnthalpyAnchors(*this);
++    const float Lf = A.HMeltEnd - A.HMeltStart;
++    if (Lf > SMALL_NUMBER)
++    {
++        SolidFraction = FMath::Clamp((A.HMeltEnd - HPerKg) / Lf, 0.f, 1.f);
++    }
++    else
++    {
++        SolidFraction = (Phase == EMaterialPhase::Solid) ? 1.f : 0.f;
++    }
++    return InternalEnergy_J;
++}
++
+ float FMaterialProfile::AddHeatEnergy(float HeatJoules, float MassKg)
+ {
+     const float SafeMass = FMath::Max(MassKg, SMALL_NUMBER);
+-    if (InternalEnergy_J <= 0.f && Temperature_K > 0.f)
++    // IMP2-01B: validate and commit atomically on the SAME base the commit uses.
++    // The legacy lazy initialisation (U<=0 && T>0) is evaluated as a base value, NOT written
++    // before the debit is accepted: a refused debit must leave the profile byte-identical.
++    const float BaseEnergy = (InternalEnergy_J <= 0.f && Temperature_K > 0.f)
++        ? SafeMass * EnthalpyJPerKgAtTemperature(Temperature_K)
++        : InternalEnergy_J;
++    const float EnergyBefore = BaseEnergy;
++    // IMP-01B/IMP2-01B: candidate macro off -> exact Alpha05 arithmetic max(0, U+Q), bit-identical.
++    // Candidate macro on -> a debit that would go below zero is refused atomically (state unchanged).
+     {
+-        // Legacy-состояние: энергия не инициализирована, температура — да.
+-        // Берём энтальпию из температуры, чтобы старые данные продолжали работать.
+-        InternalEnergy_J = SafeMass * EnthalpyJPerKgAtTemperature(Temperature_K);
++        const MaterialHeatDebitContract::FCommitResult Commit =
++            MaterialHeatDebitContract::CommitAtomic(BaseEnergy, HeatJoules);
++        if (Commit.Status != MaterialHeatDebitContract::ECommitStatus::Committed)
++        {
++            return 0.f;
++        }
++        InternalEnergy_J = Commit.NewEnergyJ;
+     }
+-    const float EnergyBefore = InternalEnergy_J;
+-    InternalEnergy_J = FMath::Max(0.f, InternalEnergy_J + HeatJoules);
+     const float HPerKg = InternalEnergy_J / SafeMass;
+     GetStateFromEnthalpy(HPerKg, Temperature_K, Phase);
+     // LOG-44: gradual solid fraction across the fusion plateau (partial phase).
+@@ -357,12 +388,52 @@ float FMaterialProfile::GetEffectiveStrength() const
+ 
+ float FMaterialProfile::GetMagicalConductivity() const
+ {
+-    return MagicalConductivity * (1.f - 0.5f * FMath::Clamp(OxidationLevel, 0.f, 1.f));
++    // IMP2-02B (R-09): single source of truth in the separate magical contract.
++    // Default model == legacy verbatim: MagicalConductivity * (1 - 0.5*FMath::Clamp(Ox,0,1)).
++    // Not unified with the electrical contract; D-2/D-6 remain OPEN.
++    return MaterialConductivityContract::MagicalConductivityContract::EffectiveSigma(
++        MagicalConductivity, OxidationLevel);
++}
++
++MaterialHeatDebitContract::ECommitStatus FMaterialProfile::ApplyFieldDeltaTxn(const FFieldState& Delta, float dt_s,
++    float mass_kg, const MaterialHeatDebitContract::FTxnKey& Key, uint64_t ExpectedRevision, bool bCheckRevision)
++{
++    const float dT = Delta.Temperature * dt_s;
++    const float dQ = FMath::Max(mass_kg, 0.f) * GetSpecificHeatForPhase(Phase) * dT;
++    const float SafeMass = FMath::Max(mass_kg, SMALL_NUMBER);
++    // IMP2-01B: one validate+commit transaction on the exact base AddHeatEnergy would use.
++    // Units: dQ in J (K/s * s * kg * J/kg/K); base energy in J.
++    const float LazyEnergy = (Temperature_K > 0.f)
++        ? SafeMass * EnthalpyJPerKgAtTemperature(Temperature_K)
++        : InternalEnergy_J;
++    const float BaseEnergy = MaterialHeatDebitContract::DebitBaseEnergy(InternalEnergy_J, LazyEnergy);
++    const MaterialHeatDebitContract::FCommitResult Commit =
++        MaterialHeatDebitContract::CommitAtomic(BaseEnergy, dQ,
++            MaterialHeatDebitContract::GActiveModel,
++            MaterialHeatDebitContract::ProcessRecord(), &Key, ExpectedRevision, bCheckRevision);
++    if (Commit.Status != MaterialHeatDebitContract::ECommitStatus::Committed)
++    {
++        return Commit.Status; // Refused/Duplicate/Stale: no state write, no heat release
++    }
++    ApplyCommittedEnergy(Commit.NewEnergyJ, mass_kg);
++    return Commit.Status;
+ }
+ 
+ void FMaterialProfile::ApplyFieldDelta(const FFieldState& Delta, float dt_s, float mass_kg)
+ {
++    // IMP2-01B: untagged call-site path = same atomic transaction with no duplicate/revision key.
+     const float dT = Delta.Temperature * dt_s;
+     const float dQ = FMath::Max(mass_kg, 0.f) * GetSpecificHeatForPhase(Phase) * dT;
+-    AddHeatEnergy(dQ, mass_kg);
++    const float SafeMass = FMath::Max(mass_kg, SMALL_NUMBER);
++    const float LazyEnergy = (Temperature_K > 0.f)
++        ? SafeMass * EnthalpyJPerKgAtTemperature(Temperature_K)
++        : InternalEnergy_J;
++    const float BaseEnergy = MaterialHeatDebitContract::DebitBaseEnergy(InternalEnergy_J, LazyEnergy);
++    const MaterialHeatDebitContract::FCommitResult Commit =
++        MaterialHeatDebitContract::CommitAtomic(BaseEnergy, dQ);
++    if (Commit.Status != MaterialHeatDebitContract::ECommitStatus::Committed)
++    {
++        return;
++    }
++    ApplyCommittedEnergy(Commit.NewEnergyJ, mass_kg);
+ }
+diff --git a/project/Source/Game/Materials/MaterialProfile.h b/project/Source/Game/Materials/MaterialProfile.h
+index 1f3d0d5..fbf8ae6 100644
+--- a/project/Source/Game/Materials/MaterialProfile.h
++++ b/project/Source/Game/Materials/MaterialProfile.h
+@@ -1,6 +1,8 @@
+ #pragma once
+ 
+ #include "CoreMinimal.h"
++#include "Materials/MaterialConductivityContract.h"
++#include "Materials/MaterialHeatDebitContract.h"
+ #include "Runes/FieldState.h"
+ #include "Materials/TerraWaterCatalog.h"
+ #include "MaterialProfile.generated.h"
+@@ -116,10 +118,20 @@ struct GAME_API FMaterialProfile
+     UPROPERTY(EditAnywhere, BlueprintReadWrite) float Brittleness = 0.f;
+ 
+     void ApplyFieldDelta(const FFieldState& Delta, float dt_s, float mass_kg);
++    // IMP2-01B: transactional overload (optional stable scope/sequence/generation key).
++    MaterialHeatDebitContract::ECommitStatus ApplyFieldDeltaTxn(const FFieldState& Delta, float dt_s, float mass_kg,
++        const MaterialHeatDebitContract::FTxnKey& Key, uint64_t ExpectedRevision = 0, bool bCheckRevision = false);
+     float GetMagicalConductivity() const;
+     float GetEffectiveBrittleness() const;
+     float GetEffectiveStrength() const;
+-    float GetEffectiveConductivity() const { return FMath::Max(0.f, ElectricalConductivity * (1.f - FMath::Clamp(OxidationLevel, 0.f, 1.f))); }
++    float GetEffectiveConductivity() const
++    {
++        // IMP-01B candidate: single source of truth for sigma(Ox) lives in the isolated contract.
++        // Default model == Alpha05 legacy (EC already mutated by oxidation, then multiplied by
++        // (1-Ox) again). Candidate model: sigma = EC_baseline * (1 - 0.1*Ox), path independent.
++        // OPEN POLICY (D-2): switching the model is an owner decision; nothing is activated here.
++        return MaterialConductivityContract::EffectiveSigma(ElectricalConductivity, OxidationLevel);
++    }
+ 
+     // D2 (I): SI-аксессоры термошока σ = E·α·ΔT. Профиль хранит E в ГПа,
+     // tensile в МПа (экспорт CSV F2a); напряжение и сравнение считаются в Па.
+@@ -140,6 +152,9 @@ struct GAME_API FMaterialProfile
+     // Добавляет HeatJoules к InternalEnergy_J (при legacy-состоянии энергия
+     // лениво инициализируется из Temperature_K) и перевыводит Temperature_K/Phase.
+     float AddHeatEnergy(float HeatJoules, float MassKg);
++    // IMP2-01B: write an already-validated committed energy (no second debit/accounting).
++    // Re-derives Temperature_K/Phase/SolidFraction exactly like the tail of AddHeatEnergy.
++    float ApplyCommittedEnergy(float NewEnergyJ, float MassKg);
+ 
+     // FIELD-RES-1: объёмный равномерный депозит (полный охват поля);
+     // семантика AddHeatEnergy не меняется.
+diff --git a/project/Source/Game/Physics/MaterialReactions.cpp b/project/Source/Game/Physics/MaterialReactions.cpp
+index f517664..cc1cb28 100644
+--- a/project/Source/Game/Physics/MaterialReactions.cpp
++++ b/project/Source/Game/Physics/MaterialReactions.cpp
+@@ -1,4 +1,6 @@
+ #include "MaterialReactions.h"
++#include "Materials/MaterialConductivityContract.h"
++#include "Materials/MaterialHeatDebitContract.h"
+ #include "ChemTuning.h"
+ 
+ namespace MaterialReactions
+@@ -20,33 +22,43 @@ namespace MaterialReactions
+         const float Increment = FMath::Min(Rate * DeltaSeconds, 1.f - Previous);
+         if (Increment <= 0.f) return;
+         Material.OxidationLevel = Previous + Increment;
+-        Material.ElectricalConductivity *= 1.f - Increment * ChemTuning::OxidationConductivityLoss;
++        // IMP-01B candidate: whether the stored EC is mutated at all depends on the active
++        // contract model (legacy: yes, exactly as before; canon: EC stays the baseline).
++        Material.ElectricalConductivity =
++            MaterialConductivityContract::StoredConductivityAfterIncrement(
++                Material.ElectricalConductivity, Increment);
+     }
+ 
+-    bool ApplyContactReaction(FMaterialProfile& A, FMaterialProfile& B, float Temperature, float Entropy,
+-        float MassKgA, float MassKgB, float DeltaSeconds, float AirA, float AirB)
++    static MaterialHeatDebitContract::ECommitStatus ApplyContactReactionImpl(
++        FMaterialProfile& A, FMaterialProfile& B, float Temperature, float Entropy,
++        float MassKgA, float MassKgB, float DeltaSeconds, float AirA, float AirB,
++        const MaterialHeatDebitContract::FTxnKey* Key, uint64_t ExpectedRevision, bool bCheckRevision,
++        bool& bOutApplied)
+     {
++        bOutApplied = false;
+         FMaterialReaction Reaction;
+-        if (!TryReact(A, B, Temperature, Entropy, Reaction)) return false;
+-        if (DeltaSeconds <= 0.f) return false;
++        if (!TryReact(A, B, Temperature, Entropy, Reaction)) return MaterialHeatDebitContract::ECommitStatus::Refused;
++        if (DeltaSeconds <= 0.f) return MaterialHeatDebitContract::ECommitStatus::Refused;
+ 
+         // LOG-17: термически активируемая (экзотермическая) реакция интегрируется
+         // по времени: progress += k(T)*dt на теле-топливе, bounded [0,1], не более
+         // ОДНОГО события за вызов. Атермические события (растрескивание,
+         // намагничивание) применяются сразу, как раньше.
++        FMaterialProfile* FiredFuel = nullptr;
+         if (Reaction.bIsExothermic)
+         {
+             FMaterialProfile& Fuel = A.bCharsWhenHeated ? A : B;
+             const float Air=A.bCharsWhenHeated ? AirA : AirB;
+-            if(!(Air>0.f && Air<=1.f)) return false;
++            if(!(Air>0.f && Air<=1.f)) return MaterialHeatDebitContract::ECommitStatus::Refused;
+             DeltaSeconds*=Air;
+             const float Ea = Fuel.ActivationEnergy_Jmol > 0.f
+                 ? Fuel.ActivationEnergy_Jmol : ChemTuning::PyrolysisActivationEnergy_Jmol;
+             const float Rate = ChemTuning::ArrheniusRate(ChemTuning::CombustionPreExponential_PerSecond, Ea, Temperature);
+             Fuel.ContactReactionProgress = FMath::Min(Fuel.ContactReactionProgress + Rate * DeltaSeconds, 1.f);
+             // Допуск на float-округление накопления (половинные шаги и т.п.).
+-            if (Fuel.ContactReactionProgress + 1e-5f < 1.f) return false;
+-            Fuel.ContactReactionProgress = 0.f;
++            if (Fuel.ContactReactionProgress + 1e-5f < 1.f) return MaterialHeatDebitContract::ECommitStatus::Refused;
++            // IMP-04B/IMP2-01B: do not consume the fired event until the pair commits.
++            FiredFuel = &Fuel;
+         }
+ 
+         // Реакционное тепло — ровно один раз на событие/потреблённую массу,
+@@ -55,13 +67,90 @@ namespace MaterialReactions
+         const float SafeMassA = FMath::Max(MassKgA, SMALL_NUMBER);
+         const float HA0 = A.EnthalpyJPerKgAtTemperature(A.Temperature_K);
+         const float HA1 = A.EnthalpyJPerKgAtTemperature(A.Temperature_K + Reaction.TemperatureDelta);
+-        A.AddHeatEnergy(SafeMassA * (HA1 - HA0), SafeMassA);
++        const float DeltaA = SafeMassA * (HA1 - HA0);
+ 
+         const float SafeMassB = FMath::Max(MassKgB, SMALL_NUMBER);
+         const float HB0 = B.EnthalpyJPerKgAtTemperature(B.Temperature_K);
+         const float HB1 = B.EnthalpyJPerKgAtTemperature(B.Temperature_K + Reaction.TemperatureDelta);
+-        B.AddHeatEnergy(SafeMassB * (HB1 - HB0), SafeMassB);
+-        return true;
++        const float DeltaB = SafeMassB * (HB1 - HB0);
++
++        // IMP2-01B: validate BOTH sides and commit the pair in ONE ledger transaction.
++        // Base = exactly what ApplyCommittedEnergy will write (same lazy-initialisation rule as
++        // AddHeatEnergy): no lazy fallback when T <= 0. A refusal of either side leaves BOTH
++        // profiles byte-identical, records one refusal event, and is never reported as heat.
++        const float BaseA = MaterialHeatDebitContract::DebitBaseEnergy(
++            A.InternalEnergy_J, (A.Temperature_K > 0.f) ? SafeMassA * HA0 : A.InternalEnergy_J);
++        const float BaseB = MaterialHeatDebitContract::DebitBaseEnergy(
++            B.InternalEnergy_J, (B.Temperature_K > 0.f) ? SafeMassB * HB0 : B.InternalEnergy_J);
++        // IMP2-04B (P0-1): two-phase commit. The receipt is only valid once the effect is written.
++        // 1) reserve (Pending) -> 2) write the body -> 3) FinalizeApplied. A replay of a Pending
++        // key re-drives the effect (EffectMatchesEnergy avoids a double write); an abort frees the key.
++        if (!Key)
++        {
++            // Untagged path (real production callers): no receipt, atomic as before.
++            const MaterialHeatDebitContract::FPairCommit Commit =
++                MaterialHeatDebitContract::CommitPairAtomic(BaseA, DeltaA, BaseB, DeltaB,
++                    MaterialHeatDebitContract::GActiveModel,
++                    MaterialHeatDebitContract::ProcessRecord(), nullptr);
++            if (Commit.Status != MaterialHeatDebitContract::ECommitStatus::Committed)
++            {
++                return Commit.Status;
++            }
++            if (FiredFuel) FiredFuel->ContactReactionProgress = 0.f;
++            A.ApplyCommittedEnergy(Commit.NewEnergyA, SafeMassA);
++            B.ApplyCommittedEnergy(Commit.NewEnergyB, SafeMassB);
++            bOutApplied = true;
++            return Commit.Status;
++        }
++        MaterialHeatDebitContract::FReservation Res;
++        const MaterialHeatDebitContract::ECommitStatus Reserved =
++            MaterialHeatDebitContract::ReservePairAtomic(BaseA, DeltaA, BaseB, DeltaB,
++                MaterialHeatDebitContract::GActiveModel,
++                MaterialHeatDebitContract::ProcessRecord(), *Key, Res, ExpectedRevision, bCheckRevision);
++        if (Reserved == MaterialHeatDebitContract::ECommitStatus::Duplicate)
++        {
++            return Reserved; // already applied with the same payload: no second write
++        }
++        if (Reserved == MaterialHeatDebitContract::ECommitStatus::Conflict ||
++            Reserved == MaterialHeatDebitContract::ECommitStatus::StaleRevision ||
++            Reserved == MaterialHeatDebitContract::ECommitStatus::Refused ||
++            Reserved != MaterialHeatDebitContract::ECommitStatus::Pending)
++        {
++            return Reserved; // refused/stale/conflict: no write, progress preserved
++        }
++        // Pending (fresh or re-driven after a crash before the write): write only what is missing.
++        if (FiredFuel) FiredFuel->ContactReactionProgress = 0.f;
++        if (!MaterialHeatDebitContract::EffectMatchesEnergy(A.InternalEnergy_J, Res, false))
++            A.ApplyCommittedEnergy(Res.NewEnergyA, SafeMassA);
++        if (!MaterialHeatDebitContract::EffectMatchesEnergy(B.InternalEnergy_J, Res, true))
++            B.ApplyCommittedEnergy(Res.NewEnergyB, SafeMassB);
++        if (!MaterialHeatDebitContract::FinalizeApplied(*Key))
++        {
++            return MaterialHeatDebitContract::ECommitStatus::Refused; // receipt not confirmed
++        }
++        bOutApplied = true;
++        return MaterialHeatDebitContract::ECommitStatus::Committed;
++    }
++
++    bool ApplyContactReaction(FMaterialProfile& A, FMaterialProfile& B, float Temperature, float Entropy,
++        float MassKgA, float MassKgB, float DeltaSeconds, float AirA, float AirB)
++    {
++        bool bApplied = false;
++        const MaterialHeatDebitContract::ECommitStatus Status = ApplyContactReactionImpl(
++            A, B, Temperature, Entropy, MassKgA, MassKgB, DeltaSeconds, AirA, AirB,
++            nullptr, 0, false, bApplied);
++        return Status == MaterialHeatDebitContract::ECommitStatus::Committed && bApplied;
++    }
++
++    MaterialHeatDebitContract::ECommitStatus ApplyContactReactionTxn(
++        FMaterialProfile& A, FMaterialProfile& B, float Temperature, float Entropy,
++        float MassKgA, float MassKgB, float DeltaSeconds,
++        const MaterialHeatDebitContract::FTxnKey& Key, uint64_t ExpectedRevision,
++        bool bCheckRevision, float AirA, float AirB)
++    {
++        bool bApplied = false;
++        return ApplyContactReactionImpl(A, B, Temperature, Entropy, MassKgA, MassKgB, DeltaSeconds,
++            AirA, AirB, &Key, ExpectedRevision, bCheckRevision, bApplied);
+     }
+ 
+     const TArray<FMaterialReaction>& GetTable()
+diff --git a/project/Source/Game/Physics/MaterialReactions.h b/project/Source/Game/Physics/MaterialReactions.h
+index b8b9a94..86a0ea0 100644
+--- a/project/Source/Game/Physics/MaterialReactions.h
++++ b/project/Source/Game/Physics/MaterialReactions.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include "Materials/MaterialProfile.h"
++#include "Materials/MaterialHeatDebitContract.h"
+ 
+ struct FMaterialReaction
+ {
+@@ -23,6 +24,12 @@ namespace MaterialReactions
+     // DeltaSeconds обязателен: reaction-path fixed-step (1/60 s) или тик контактов.
+     GAME_API bool ApplyContactReaction(FMaterialProfile& A, FMaterialProfile& B, float Temperature, float Entropy,
+         float MassKgA, float MassKgB, float DeltaSeconds, float AirA=1.f, float AirB=1.f);
++    // IMP2-01B: transactional overload (stable scope/sequence/generation key, optional revision guard).
++    GAME_API MaterialHeatDebitContract::ECommitStatus ApplyContactReactionTxn(
++        FMaterialProfile& A, FMaterialProfile& B, float Temperature, float Entropy,
++        float MassKgA, float MassKgB, float DeltaSeconds,
++        const MaterialHeatDebitContract::FTxnKey& Key, uint64_t ExpectedRevision = 0,
++        bool bCheckRevision = false, float AirA = 1.f, float AirB = 1.f);
+     GAME_API void ApplyOxidation(FMaterialProfile& Material, float Temperature, float Entropy, float DeltaSeconds);
+     GAME_API const TArray<FMaterialReaction>& GetTable();
+     GAME_API bool TryReact(const FMaterialProfile& A, const FMaterialProfile& B,
