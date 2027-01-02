@@ -1,177 +1,261 @@
 {
- "schema_version": 1,
+ "schema_version": 2,
  "baseline": "877a84ad77f8194a78be740f8e2af65b0dfa2d9d",
- "full": {
-  "bytes": 412192768,
-  "active_sources": 14670,
-  "origins": {
-   "local": 8200,
-   "mirror": 6470
+ "ce1_source_commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+ "kb3_id": "kb3:de26408d5163033d",
+ "kb2_coverage_preserved": {
+  "schema_version": 1,
+  "baseline": "877a84ad77f8194a78be740f8e2af65b0dfa2d9d",
+  "full": {
+   "bytes": 412192768,
+   "active_sources": 14670,
+   "origins": {
+    "local": 8200,
+    "mirror": 6470
+   },
+   "kinds": {
+    "branches": 179,
+    "builds": 1,
+    "candidates": 16,
+    "claims": 14,
+    "commits": 1761,
+    "contracts": 1473,
+    "decisions": 1536,
+    "defects": 146,
+    "documents": 14670,
+    "frontier": 14,
+    "measurements": 32,
+    "performance": 2,
+    "runes": 44,
+    "symbols": 14195,
+    "systems": 62,
+    "tasks": 44,
+    "tests": 1570
+   },
+   "conflicts": 7,
+   "stale": 0,
+   "integrity": "ok",
+   "foreign_key_violations": 0,
+   "import_fact_count": 180,
+   "has_imp2_import": true,
+   "has_mirror_inventory": true,
+   "has_spf_parity": true,
+   "schema": 2,
+   "fts": "fts5"
   },
-  "kinds": {
-   "branches": 179,
-   "builds": 1,
-   "candidates": 16,
-   "claims": 14,
-   "commits": 1761,
-   "contracts": 1473,
-   "decisions": 1536,
-   "defects": 146,
-   "documents": 14670,
-   "frontier": 14,
-   "measurements": 32,
-   "performance": 2,
-   "runes": 44,
-   "symbols": 14195,
-   "systems": 62,
-   "tasks": 44,
-   "tests": 1570
+  "portable": {
+   "bytes": 45088768,
+   "active_sources": 1167,
+   "origins": {
+    "mirror": 1167
+   },
+   "kinds": {
+    "branches": 115,
+    "builds": 1,
+    "candidates": 16,
+    "claims": 14,
+    "commits": 4,
+    "contracts": 199,
+    "decisions": 45,
+    "defects": 68,
+    "documents": 1167,
+    "frontier": 14,
+    "measurements": 32,
+    "performance": 2,
+    "runes": 44,
+    "symbols": 14195,
+    "systems": 62,
+    "tasks": 21,
+    "tests": 966
+   },
+   "conflicts": 7,
+   "stale": 0,
+   "integrity": "ok",
+   "foreign_key_violations": 0,
+   "import_fact_count": 180,
+   "has_imp2_import": true,
+   "has_mirror_inventory": true,
+   "has_spf_parity": true,
+   "schema": 2,
+   "fts": "fts5"
   },
-  "conflicts": 7,
-  "stale": 0,
-  "integrity": "ok",
-  "foreign_key_violations": 0,
-  "import_fact_count": 180,
-  "has_imp2_import": true,
-  "has_mirror_inventory": true,
-  "has_spf_parity": true,
-  "schema": 2,
-  "fts": "fts5"
+  "knowledge_parity": {
+   "imp2_facts_full": 180,
+   "imp2_facts_portable": 180,
+   "imp2_all_present": true,
+   "conflicts_full": 7,
+   "conflicts_portable": 7,
+   "conflicts_preserved": true,
+   "stale_zero": true,
+   "mirror_inventory_in_portable": true,
+   "spf_parity_in_portable": true
+  },
+  "count_gaps": [
+   {
+    "kind": "branches",
+    "full": 179,
+    "portable": 115,
+    "missing": 64
+   },
+   {
+    "kind": "commits",
+    "full": 1761,
+    "portable": 4,
+    "missing": 1757
+   },
+   {
+    "kind": "contracts",
+    "full": 1473,
+    "portable": 199,
+    "missing": 1274
+   },
+   {
+    "kind": "decisions",
+    "full": 1536,
+    "portable": 45,
+    "missing": 1491
+   },
+   {
+    "kind": "defects",
+    "full": 146,
+    "portable": 68,
+    "missing": 78
+   },
+   {
+    "kind": "documents",
+    "full": 14670,
+    "portable": 1167,
+    "missing": 13503
+   },
+   {
+    "kind": "tasks",
+    "full": 44,
+    "portable": 21,
+    "missing": 23
+   },
+   {
+    "kind": "tests",
+    "full": 1570,
+    "portable": 966,
+    "missing": 604
+   }
+  ],
+  "explicit_gaps": [
+   {
+    "gap": "local-origin sources",
+    "count": 8200,
+    "portable": 0,
+    "explanation": "Local research/raw logs and KB1 extra tree are not in Git/mirror and intentionally excluded by portable.py allowlist.",
+    "how_to_obtain": "Only on the owner machine from the original local extra tree: build_index.py --root <pinned mirror> --extra <local_extra> --db full.sqlite; otherwise use portable DB summaries and query.py over portable facts."
+   },
+   {
+    "gap": "mirror documents outside portable allowlist",
+    "count": 5303,
+    "portable": 0,
+    "explanation": "Full mirror includes project/External/SPF, research folders and full project source not all needed for typical Haiku contexts.",
+    "how_to_obtain": "Clone pinned GitHub cloud-lab commit and run python build_index.py --root <clone> --db mirror.sqlite (or portable.py for the curated allowlist)."
+   },
+   {
+    "gap": "KB1 local contracts/decisions/tests/tasks",
+    "count": 1274,
+    "explanation": "Portable retains the current curated Knowledge Base contract/owner/task set and all IMP2/SPF facts; historical local contracts/decisions remain in full DB.",
+    "how_to_obtain": "Use full DB locally if available; for published context rely on portable curated contracts+IMP2 facts and request a larger context via bootstrap/build_context."
+   },
+   {
+    "gap": "large full DB not in Git",
+    "count": 412192768,
+    "portable": 45088768,
+    "explanation": "412 MB full DB is intentionally not committed to Git; portable DB 45 MB is the distributable artifact and is rebuilt from pinned mirror + allowlist."
+   }
+  ],
+  "access_methods": [
+   "Portable archive TERRALAB-KNOWLEDGE-BASE-2-FINAL.zip contains portable knowledge.sqlite and tools; bootstrap_kb2.py verifies SHA256 offline.",
+   "For local full DB: git clone pinned mirror + local extra if available; run build_index.py --root <mirror> --extra <extra> --db full.sqlite; validate.py --strict.",
+   "Never load full DB into an LLM context: use query.py/bootstrap/build_context.py with MICRO/SMALL/STANDARD/EXTENDED/CUSTOM profiles."
+  ],
+  "measured": {
+   "full_db_bytes": 412192768,
+   "portable_db_bytes": 45088768,
+   "portable_sources": 1167,
+   "full_sources": 14670
+  }
  },
  "portable": {
-  "bytes": 45088768,
-  "active_sources": 1167,
+  "bytes": 54702080,
+  "active_sources": 1267,
   "origins": {
-   "mirror": 1167
+   "mirror": 1267
   },
   "kinds": {
    "branches": 115,
    "builds": 1,
-   "candidates": 16,
-   "claims": 14,
-   "commits": 4,
-   "contracts": 199,
-   "decisions": 45,
-   "defects": 68,
-   "documents": 1167,
-   "frontier": 14,
+   "candidates": 29,
+   "claims": 27,
+   "commits": 24,
+   "contracts": 216,
+   "decisions": 49,
+   "defects": 78,
+   "documents": 1267,
+   "experiments": 17,
+   "frontier": 55,
    "measurements": 32,
-   "performance": 2,
+   "performance": 18,
+   "results": 17,
    "runes": 44,
-   "symbols": 14195,
-   "systems": 62,
-   "tasks": 21,
-   "tests": 966
+   "symbols": 15339,
+   "systems": 79,
+   "tasks": 42,
+   "tests": 1251
   },
-  "conflicts": 7,
+  "conflicts": 10,
   "stale": 0,
   "integrity": "ok",
   "foreign_key_violations": 0,
-  "import_fact_count": 180,
-  "has_imp2_import": true,
-  "has_mirror_inventory": true,
-  "has_spf_parity": true,
   "schema": 2,
-  "fts": "fts5"
+  "fts": "fts5",
+  "kb_version": "3",
+  "has_ce1_import": true,
+  "has_kb3_curation": true,
+  "ce1_mirror_entries": 0
  },
  "knowledge_parity": {
-  "imp2_facts_full": 180,
-  "imp2_facts_portable": 180,
   "imp2_all_present": true,
-  "conflicts_full": 7,
-  "conflicts_portable": 7,
   "conflicts_preserved": true,
-  "stale_zero": true,
-  "mirror_inventory_in_portable": true,
-  "spf_parity_in_portable": true
+  "kb2_facts_preserved": 24,
+  "kb3_facts": 18700,
+  "kb3_new_fact_ids": 472,
+  "kb2_conflicts_preserved": 7,
+  "kb3_conflicts": 10,
+  "ce1_results": 17,
+  "ce1_editor_tests": 227,
+  "ce1_client_scenarios": 39,
+  "ce1_profiles": 15,
+  "ce1_source_snapshot_files": 32
  },
- "count_gaps": [
-  {
-   "kind": "branches",
-   "full": 179,
-   "portable": 115,
-   "missing": 64
-  },
-  {
-   "kind": "commits",
-   "full": 1761,
-   "portable": 4,
-   "missing": 1757
-  },
-  {
-   "kind": "contracts",
-   "full": 1473,
-   "portable": 199,
-   "missing": 1274
-  },
-  {
-   "kind": "decisions",
-   "full": 1536,
-   "portable": 45,
-   "missing": 1491
-  },
-  {
-   "kind": "defects",
-   "full": 146,
-   "portable": 68,
-   "missing": 78
-  },
-  {
-   "kind": "documents",
-   "full": 14670,
-   "portable": 1167,
-   "missing": 13503
-  },
-  {
-   "kind": "tasks",
-   "full": 44,
-   "portable": 21,
-   "missing": 23
-  },
-  {
-   "kind": "tests",
-   "full": 1570,
-   "portable": 966,
-   "missing": 604
-  }
- ],
  "explicit_gaps": [
   {
-   "gap": "local-origin sources",
-   "count": 8200,
+   "gap": "local-origin sources/raw logs/full local DB",
+   "explanation": "KB3 portable allowlist includes mirror files, CE1 mirror, CE1 source snapshot and curated/import facts only; full local DB, raw logs and private saves are excluded.",
+   "how_to_obtain": "Owner machine full DB from local extra tree or original archives; portable DB retains summaries/facts needed for agent work."
+  },
+  {
+   "gap": "UE/Windows/GPU runtime reruns",
+   "count": null,
    "portable": 0,
-   "explanation": "Local research/raw logs and KB1 extra tree are not in Git/mirror and intentionally excluded by portable.py allowlist.",
-   "how_to_obtain": "Only on the owner machine from the original local extra tree: build_index.py --root <pinned mirror> --extra <local_extra> --db full.sqlite; otherwise use portable DB summaries and query.py over portable facts."
+   "explanation": "KB3 session is artifact audit; independent reruns are NOT_RUN.",
+   "how_to_obtain": "Run on Windows UE target laptop via tools/ce1 scripts and record new evidence."
   },
   {
-   "gap": "mirror documents outside portable allowlist",
-   "count": 5303,
+   "gap": "GRAND-RESEARCH-2 results",
+   "count": null,
    "portable": 0,
-   "explanation": "Full mirror includes project/External/SPF, research folders and full project source not all needed for typical Haiku contexts.",
-   "how_to_obtain": "Clone pinned GitHub cloud-lab commit and run python build_index.py --root <clone> --db mirror.sqlite (or portable.py for the curated allowlist)."
-  },
-  {
-   "gap": "KB1 local contracts/decisions/tests/tasks",
-   "count": 1274,
-   "explanation": "Portable retains the current curated Knowledge Base contract/owner/task set and all IMP2/SPF facts; historical local contracts/decisions remain in full DB.",
-   "how_to_obtain": "Use full DB locally if available; for published context rely on portable curated contracts+IMP2 facts and request a larger context via bootstrap/build_context."
-  },
-  {
-   "gap": "large full DB not in Git",
-   "count": 412192768,
-   "portable": 45088768,
-   "explanation": "412 MB full DB is intentionally not committed to Git; portable DB 45 MB is the distributable artifact and is rebuilt from pinned mirror + allowlist."
+   "explanation": "Campaign still in progress; unconfirmed results not imported.",
+   "how_to_obtain": "Sequential Knowledge-Delta v1 import after campaign results are validated."
   }
  ],
  "access_methods": [
-  "Portable archive TERRALAB-KNOWLEDGE-BASE-2-FINAL.zip contains portable knowledge.sqlite and tools; bootstrap_kb2.py verifies SHA256 offline.",
-  "For local full DB: git clone pinned mirror + local extra if available; run build_index.py --root <mirror> --extra <extra> --db full.sqlite; validate.py --strict.",
-  "Never load full DB into an LLM context: use query.py/bootstrap/build_context.py with MICRO/SMALL/STANDARD/EXTENDED/CUSTOM profiles."
- ],
- "measured": {
-  "full_db_bytes": 412192768,
-  "portable_db_bytes": 45088768,
-  "portable_sources": 1167,
-  "full_sources": 14670
- }
+  "KB3 archive with portable knowledge.sqlite + bootstrap_kb3.py (SHA256 verified).",
+  "GitHub branch research/terralab-knowledge-base-3: sparse clone + bootstrap_kb3.py --github rebuilds portable DB from committed inputs.",
+  "Legacy bootstrap_kb2.py remains compatible with KB3 DB/archive (same schema v2/baseline meta 877a; kb_version=3)."
+ ]
 }

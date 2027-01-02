@@ -1,0 +1,4558 @@
+{
+ "schema_version": 1,
+ "import_format": "kb3-curation-v1",
+ "campaign": "TERRALAB-KNOWLEDGE-BASE-3",
+ "facts": [
+  {
+   "id": "kb3-frontier:imp2-frontier:wire-durable-adapter",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Wire B IDurableReceiptAdapter to A durable journal with exact receipt and reconciliation on load",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:wire-durable-adapter",
+    "title": "FRONTIER: Wire B IDurableReceiptAdapter to A durable journal with exact receipt and reconciliation on load",
+    "status": "BLOCKED",
+    "owner": "A+B",
+    "key": "REQ-1",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md"
+    ],
+    "category": "partially_explored",
+    "confidence": "high",
+    "evidence": [
+     "04B IDurableReceiptAdapter seam tests 19/19",
+     "03A P0-2 cross-restart repro"
+    ],
+    "prerequisites": [
+     "A journal FWsEventLog API",
+     "B adapter seam",
+     "Windows/UE save/restart tests"
+    ],
+    "dependencies": [
+     "REQ-1",
+     "RV-02",
+     "new-01",
+     "REQ-5"
+    ],
+    "acceptance_criteria": [
+     "Crash after reserve/write/restart replays once",
+     "No second authority",
+     "WMS save/restart/crash tests pass"
+    ],
+    "required_environment": "Windows/UE + Linux standalone tests",
+    "origin": "KB2/IMP2",
+    "prior_status": "BLOCKED",
+    "ce1_status": "BLOCKED",
+    "ce1_scope": "Frame receipts bind a saved generation. They cannot acknowledge individual heat effects across restarts.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P2",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Windows/UE/GPU/Chaos required for runtime",
+    "linux_sandbox_eligible": false,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:untagged-ftxnkey",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Adopt FTxnKey at untagged real call sites (RuneFieldSI.h:17, MaterialContactReactions.cpp:327, RunePhysicsWorldSubsystem.cpp:615)",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:untagged-ftxnkey",
+    "title": "FRONTIER: Adopt FTxnKey at untagged real call sites (RuneFieldSI.h:17, MaterialContactReactions.cpp:327, RunePhysicsWorldSubsystem.cpp:615)",
+    "status": "BLOCKED",
+    "owner": "A+B+C",
+    "key": "REQ-2",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md"
+    ],
+    "category": "unexplored",
+    "confidence": "medium",
+    "evidence": [
+     "03A P1-2 untagged path has no guard",
+     "RuneFieldSI.h:17, MaterialContactReactions.cpp:327, RunePhysicsWorldSubsystem.cpp:615"
+    ],
+    "prerequisites": [
+     "approved two-phase/commit API",
+     "call-site ownership",
+     "UE build"
+    ],
+    "dependencies": [
+     "new-02",
+     "RV-01",
+     "REQ-8"
+    ],
+    "acceptance_criteria": [
+     "All three call-sites pass stable FTxnKey",
+     "duplicate replay does not double-apply",
+     "legacy tests pass"
+    ],
+    "required_environment": "Windows/UE/Chaos tests",
+    "origin": "KB2/IMP2",
+    "prior_status": "BLOCKED",
+    "ce1_status": "BLOCKED",
+    "ce1_scope": "One-shot contact has no canonical durable operation ID. Owner key policy pending.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P2",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Windows/UE/GPU/Chaos required for runtime",
+    "linux_sandbox_eligible": false,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:streaming-rebuild",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Implement streaming rebuild or formally accept RebuildMaxRecords policy; run 1M with VmHWM/cgroup",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:streaming-rebuild",
+    "title": "FRONTIER: Implement streaming rebuild or formally accept RebuildMaxRecords policy; run 1M with VmHWM/cgroup",
+    "status": "PARTIAL",
+    "owner": "A",
+    "key": "F4",
+    "requires_windows": false,
+    "requires_ue": false,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": true,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "REQUIRED-FIXES.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
+    ],
+    "category": "partially_explored",
+    "confidence": "medium",
+    "evidence": [
+     "04A F4: RebuildMaxRecords opt-in fail-closed",
+     "200k +48896 KiB without cap"
+    ],
+    "prerequisites": [
+     "memory budget",
+     "disk merge benchmark",
+     "fault-injection equivalence tests"
+    ],
+    "dependencies": [
+     "F4",
+     "F11",
+     "CompactBufferBytes"
+    ],
+    "acceptance_criteria": [
+     "1M rebuild bounded by explicit budget",
+     "byte-identical/index-equivalent recovery",
+     "VmHWM/cgroup measured"
+    ],
+    "required_environment": "Linux sandbox for rebuild; Windows/UE runtime later",
+    "origin": "KB2/IMP2",
+    "prior_status": "OPEN",
+    "ce1_status": "PARTIAL",
+    "ce1_scope": "Open scans sorted disk segments in bounded blocks. RebuildFromRecords still accepts a vector.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P1",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+    "linux_sandbox_eligible": true,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:per-edge-cursor",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Implement per-edge bit cursor alternative to rewalk, or accept repeat enqueues by owner decision",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:per-edge-cursor",
+    "title": "FRONTIER: Implement per-edge bit cursor alternative to rewalk, or accept repeat enqueues by owner decision",
+    "status": "VERIFIED_IN_ENGINE",
+    "owner": "C",
+    "key": "04C-P0-shape",
+    "requires_windows": false,
+    "requires_ue": false,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": true,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md"
+    ],
+    "category": "partially_explored",
+    "confidence": "medium",
+    "evidence": [
+     "04C rewalk 0/5000 lost bits, +698/5000 repeat enqueues",
+     "03B stale ResumeBits repro"
+    ],
+    "prerequisites": [
+     "per-edge cursor state design",
+     "differential 5000-case oracle",
+     "memory measurement"
+    ],
+    "dependencies": [
+     "04C#1",
+     "P1-4",
+     "P2-2"
+    ],
+    "acceptance_criteria": [
+     "0/5000 lost bits",
+     "0 repeat services or documented bound",
+     "O(V+E) bounded state"
+    ],
+    "required_environment": "Linux sandbox; UE scheduler tests later",
+    "origin": "KB2/IMP2",
+    "prior_status": "OPEN",
+    "ce1_status": "VERIFIED_IN_ENGINE",
+    "ce1_scope": "Game.CE1.FairWake bounds outgoing edges per node service to 16 in test, 64 in SliceRouter.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P1",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+    "linux_sandbox_eligible": true,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:slicerouter-retry",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Add SliceRouter.cpp retry path before enabling bounded frontier in production",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:slicerouter-retry",
+    "title": "FRONTIER: Add SliceRouter.cpp retry path before enabling bounded frontier in production",
+    "status": "REQUIRES_ADAPTATION",
+    "owner": "C",
+    "key": "P2-2",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "EXPERIMENTS/IMP2-04C/REQUIRED-FIXES.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/REQUIRED-FIXES.md"
+    ],
+    "category": "blocked",
+    "confidence": "high",
+    "evidence": [
+     "SliceRouter.cpp:113 ignores Request",
+     "03B/04C BLOCKED"
+    ],
+    "prerequisites": [
+     "cross-owner change",
+     "bounded API retry contract",
+     "UE tests"
+    ],
+    "dependencies": [
+     "P2-2",
+     "bound enable"
+    ],
+    "acceptance_criteria": [
+     "No dropped Request under bound",
+     "retry/backpressure tested",
+     "current default OFF preserved"
+    ],
+    "required_environment": "Windows/UE (current mirror)",
+    "origin": "KB2/IMP2",
+    "prior_status": "BLOCKED",
+    "ce1_status": "REQUIRES_ADAPTATION",
+    "ce1_scope": "Fair mode admits every valid vertex with one link each. No bounded rejection API and no spill to disk.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P2",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Windows/UE/GPU/Chaos required for runtime",
+    "linux_sandbox_eligible": false,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/REQUIRED-FIXES.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:enqueue-cap-fairness",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Decide enqueue cap and add fairness/starvation test",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:enqueue-cap-fairness",
+    "title": "FRONTIER: Decide enqueue cap and add fairness/starvation test",
+    "status": "PARTIAL",
+    "owner": "C+owner",
+    "key": "P1-4",
+    "requires_windows": false,
+    "requires_ue": false,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": true,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md"
+    ],
+    "category": "partially_explored",
+    "confidence": "low",
+    "evidence": [
+     "03B P1-4: max_accepted 64/127; cap bounds services not enqueues"
+    ],
+    "prerequisites": [
+     "fairness/starvation test",
+     "choice of cap",
+     "cost model O(Budget×Bound)"
+    ],
+    "dependencies": [
+     "P1-4",
+     "bound enable"
+    ],
+    "acceptance_criteria": [
+     "starvation bound documented/tested",
+     "CPU per Drain bounded",
+     "no lost wake bits"
+    ],
+    "required_environment": "Linux sandbox",
+    "origin": "KB2/IMP2",
+    "prior_status": "OPEN",
+    "ce1_status": "PARTIAL",
+    "ce1_scope": "50000 vertices. Maximum pop wait reduced for one synthetic topology. Entire graph still completes synchronously.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P1",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+    "linux_sandbox_eligible": true,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:windows-build-runtime",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: MSVC/UE build, Windows runtime NTFS CreateHardLinkW/MoveFileExW/locks, cross-compile and shim replacement",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:windows-build-runtime",
+    "title": "FRONTIER: MSVC/UE build, Windows runtime NTFS CreateHardLinkW/MoveFileExW/locks, cross-compile and shim replacement",
+    "status": "VERIFIED_IN_ENGINE",
+    "owner": "A+owner",
+    "key": "F10/03C-P2-02",
+    "requires_windows": true,
+    "requires_ue": false,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "REQUIRED-FIXES.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
+    ],
+    "category": "unexplored",
+    "confidence": "high",
+    "evidence": [
+     "POSIX-only runtime + Windows syntax shim",
+     "CreateHardLinkW NTFS, LockFileEx, MoveFileExW not run"
+    ],
+    "prerequisites": [
+     "Win64 MSVC/UHT",
+     "NTFS volume",
+     "Windows SDK tests"
+    ],
+    "dependencies": [
+     "F10",
+     "02A#2",
+     "02A#3",
+     "F7"
+    ],
+    "acceptance_criteria": [
+     "Win64 build",
+     "publish-no-replace and lock fail-closed on real NTFS",
+     "crash/reopen tests pass"
+    ],
+    "required_environment": "Windows/UE",
+    "origin": "KB2/IMP2",
+    "prior_status": "BLOCKED",
+    "ce1_status": "VERIFIED_IN_ENGINE",
+    "ce1_scope": "Win64 filesystem seek, offset blocks and pointer-width handles. Game.CE1.Receipts.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P1",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Windows/UE/GPU/Chaos required for runtime",
+    "linux_sandbox_eligible": false,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:ue-uht-chaos-gpu",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: UE/UHT/Chaos/GPU/D3D12/soak verification of candidate call sites and real target hardware",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:ue-uht-chaos-gpu",
+    "title": "FRONTIER: UE/UHT/Chaos/GPU/D3D12/soak verification of candidate call sites and real target hardware",
+    "status": "PARTIAL",
+    "owner": "owner+Codex",
+    "key": "REQ-8/LIM-UE-GPU-CHAOS",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": true,
+    "requires_chaos": true,
+    "independent_linux_only": false,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "REQUIRED-FIXES.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
+    ],
+    "category": "unexplored",
+    "confidence": "high",
+    "evidence": [
+     "LIMITATIONS: UE/GPU/Chaos/Windows NOT_RUN"
+    ],
+    "prerequisites": [
+     "Win64/UE project",
+     "GPU/RTX3060",
+     "D3D12/Chaos harness"
+    ],
+    "dependencies": [
+     "REQ-8",
+     "all candidates"
+    ],
+    "acceptance_criteria": [
+     "UE automation/integration pass",
+     "manual/soak acceptance",
+     "no CPU-only substitute"
+    ],
+    "required_environment": "Windows/UE/GPU/Chaos",
+    "origin": "KB2/IMP2",
+    "prior_status": "BLOCKED",
+    "ce1_status": "PARTIAL",
+    "ce1_scope": "Editor automation and D3D12 cover specific scenarios. No general Chaos or FEM certification.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P1",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Windows/UE/GPU/Chaos required for runtime",
+    "linux_sandbox_eligible": false,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:scale-1m-10m",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: 1M full durable worker and 10M/soak with total memory accounting (allocator/deque/graph included)",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:scale-1m-10m",
+    "title": "FRONTIER: 1M full durable worker and 10M/soak with total memory accounting (allocator/deque/graph included)",
+    "status": "PARTIAL",
+    "owner": "A+C",
+    "key": "LIM-SCALE/LIM-MEMORY-BOUND",
+    "requires_windows": false,
+    "requires_ue": false,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": true,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "LIMITATIONS.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "category": "partially_explored",
+    "confidence": "high",
+    "evidence": [
+     "04A 1M submissions: queued=28161/durable=28161, refused=971839, queue cap8192; 10M not run"
+    ],
+    "prerequisites": [
+     "retry-loop driver",
+     "QueueFullCount/Bytes separated metrics",
+     "VmHWM/cgroup"
+    ],
+    "dependencies": [
+     "F5",
+     "F6",
+     "F11",
+     "F4"
+    ],
+    "acceptance_criteria": [
+     "N=1M accepted/durable with retry or explicit refusal budget",
+     "peak total memory measured",
+     "10M/soak plan"
+    ],
+    "required_environment": "Linux sandbox first; Windows/UE later",
+    "origin": "KB2/IMP2",
+    "prior_status": "OPEN",
+    "ce1_status": "PARTIAL",
+    "ce1_scope": "1M published and reopened. 10M and power loss not run.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P1",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+    "linux_sandbox_eligible": true,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:owner-physics-policy",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Resolve owner policy D-2, D-6, R-07, R-09, step invariance and refusal telemetry",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:owner-physics-policy",
+    "title": "FRONTIER: Resolve owner policy D-2, D-6, R-07, R-09, step invariance and refusal telemetry",
+    "status": "REQUIRES_OWNER_DECISION",
+    "owner": "owner+B",
+    "key": "REQ-3/REQ-4/D-2",
+    "requires_windows": false,
+    "requires_ue": false,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": true,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "OWNER-DECISIONS.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/OWNER-DECISIONS.md"
+    ],
+    "category": "blocked",
+    "confidence": "high",
+    "evidence": [
+     "OWNER-DECISIONS.json open entries"
+    ],
+    "prerequisites": [
+     "owner decision",
+     "save corpus"
+    ],
+    "dependencies": [
+     "D-2",
+     "D-6",
+     "R-07",
+     "R-09",
+     "REQ-3",
+     "REQ-4"
+    ],
+    "acceptance_criteria": [
+     "explicit owner decision recorded with migration/test plan"
+    ],
+    "required_environment": "no runtime; owner",
+    "origin": "KB2/IMP2",
+    "prior_status": "OPEN",
+    "ce1_status": "REQUIRES_OWNER_DECISION",
+    "ce1_scope": "Legacy defaults retained. No contract adopted.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P2",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+    "linux_sandbox_eligible": true,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/OWNER-DECISIONS.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:current-mirror-reconcile",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Reconcile IMP2 pinned 0c4a83f4 candidates with current 877a84ad mirror (WMS save paths, K5/ARS/SimLoad/SPH wakes)",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:current-mirror-reconcile",
+    "title": "FRONTIER: Reconcile IMP2 pinned 0c4a83f4 candidates with current 877a84ad mirror (WMS save paths, K5/ARS/SimLoad/SPH wakes)",
+    "status": "ALREADY_IMPLEMENTED",
+    "owner": "owner+Codex+KB",
+    "key": "LOCAL-KB-HANDOFF",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "LOCAL-KB-HANDOFF.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/LOCAL-KB-HANDOFF.md"
+    ],
+    "category": "blocked",
+    "confidence": "high",
+    "evidence": [
+     "pinned 0c4a83f4 vs current 877a84ad: TerraWakeCascade.h modified 30+/4-, SliceRouter/SPH/SimLoad changes"
+    ],
+    "prerequisites": [
+     "rebase candidate C onto current mirror",
+     "compare WMS/save paths",
+     "owner/Codex review"
+    ],
+    "dependencies": [
+     "C",
+     "A",
+     "B",
+     "REQ-8"
+    ],
+    "acceptance_criteria": [
+     "patches/patch conflicts resolved consciously",
+     "current-mirror regression tests pass",
+     "no production changes without gates"
+    ],
+    "required_environment": "Windows/UE + Linux analysis",
+    "origin": "KB2/IMP2",
+    "prior_status": "BLOCKED",
+    "ce1_status": "ALREADY_IMPLEMENTED",
+    "ce1_scope": "793 mirrored source blobs matched local 877a84ad. Every modified parent matched.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P1",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Windows/UE/GPU/Chaos required for runtime",
+    "linux_sandbox_eligible": false,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/LOCAL-KB-HANDOFF.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:spf-thermal-bridge",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Verify current local SPF thermal contract/evidence pair and integrate runtime bridge after owner approval",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:spf-thermal-bridge",
+    "title": "FRONTIER: Verify current local SPF thermal contract/evidence pair and integrate runtime bridge after owner approval",
+    "status": "PARTIAL",
+    "owner": "owner+Codex",
+    "key": "LOCAL-KB-HANDOFF/SPF-THERMAL-BRIDGE-1",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": true,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "LOCAL-KB-HANDOFF.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/LOCAL-KB-HANDOFF.md"
+    ],
+    "category": "partially_explored",
+    "confidence": "medium",
+    "evidence": [
+     "SPF-THERMAL-BRIDGE-PARITY 23/23 PASS (isolated)",
+     "selected contracts projection; UE bridge not run"
+    ],
+    "prerequisites": [
+     "current SPF repo check",
+     "UE isolated bridge test",
+     "owner approval"
+    ],
+    "dependencies": [
+     "HEAT",
+     "UCT",
+     "SPF"
+    ],
+    "acceptance_criteria": [
+     "parity in isolated core + explicit UE runtime evidence separately"
+    ],
+    "required_environment": "Linux core tests + Windows/UE for bridge",
+    "origin": "KB2/IMP2",
+    "prior_status": "BLOCKED",
+    "ce1_status": "PARTIAL",
+    "ce1_scope": "Verified test-only SPF catalog boundary. No new authoritative SPF state.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P1",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Windows/UE/GPU/Chaos required for runtime",
+    "linux_sandbox_eligible": false,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/LOCAL-KB-HANDOFF.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:linux-only-research",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Independent Linux-only research/probes on standalone contracts, bounded frontiers, migration edge cases (no Windows/UE/GPU)",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:linux-only-research",
+    "title": "FRONTIER: Independent Linux-only research/probes on standalone contracts, bounded frontiers, migration edge cases (no Windows/UE/GPU)",
+    "status": "BLOCKED",
+    "owner": "A/B/C Haiku",
+    "key": "available independently",
+    "requires_windows": false,
+    "requires_ue": false,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": true,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "OWNER-SUMMARY-RU.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/OWNER-SUMMARY-RU.md"
+    ],
+    "category": "unexplored",
+    "confidence": "high",
+    "evidence": [
+     "standalone candidates reproduce on Linux; no owner-assigned topics yet"
+    ],
+    "prerequisites": [
+     "portable KB2 + context profiles"
+    ],
+    "dependencies": [
+     "none for owner-selected Linux probes"
+    ],
+    "acceptance_criteria": [
+     "owner-defined task acceptance; evidence package"
+    ],
+    "required_environment": "Linux sandbox (3 independent agents)",
+    "origin": "KB2/IMP2",
+    "prior_status": "OPEN",
+    "ce1_status": "BLOCKED",
+    "ce1_scope": "No new Linux replication in this Windows campaign.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P2",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+    "linux_sandbox_eligible": true,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/OWNER-SUMMARY-RU.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:imp2-frontier:windows-only-gates",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Gates requiring Windows/UE/GPU/Chaos: MSVC/UHT, NTFS durability, WMS save/restart/crash, D3D12/RTX3060, soak",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "imp2-frontier:windows-only-gates",
+    "title": "FRONTIER: Gates requiring Windows/UE/GPU/Chaos: MSVC/UHT, NTFS durability, WMS save/restart/crash, D3D12/RTX3060, soak",
+    "status": "PARTIAL",
+    "owner": "Codex/owner",
+    "key": "Codex handoff",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": true,
+    "requires_chaos": true,
+    "independent_linux_only": false,
+    "activation_state": "OPEN_RESEARCH",
+    "source": "CODEX-HANDOFF.md",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-implementation-2/CODEX-HANDOFF.md"
+    ],
+    "category": "blocked",
+    "confidence": "high",
+    "evidence": [
+     "all UE/Windows/GPU gates NOT_RUN"
+    ],
+    "prerequisites": [
+     "Windows/UE/GPU environment",
+     "Codex phase"
+    ],
+    "dependencies": [
+     "REQ-8",
+     "F10",
+     "P2-2"
+    ],
+    "acceptance_criteria": [
+     "itemized Win64/UHT/Chaos/GPU/NTFS/soak logs"
+    ],
+    "required_environment": "Windows/UE/GPU/Chaos",
+    "origin": "KB2/IMP2",
+    "prior_status": "BLOCKED",
+    "ce1_status": "PARTIAL",
+    "ce1_scope": "Windows-specific probes and controlled exit. No media failure injection.",
+    "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+    "priority": "P1",
+    "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+    "environment": "Windows/UE/GPU/Chaos required for runtime",
+    "linux_sandbox_eligible": false,
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-implementation-2/CODEX-HANDOFF.md"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F01-save-peak-reduction",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Further reduce world-save peaks on the game thread while stating full-save cost separately",
+   "systems": [
+    "FRAME",
+    "KB3",
+    "PERSISTENCE",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F01-save-peak-reduction",
+    "title": "FRONTIER: Further reduce world-save peaks on the game thread while stating full-save cost separately",
+    "origin": "CE1/KB3",
+    "status": "PARTIAL",
+    "priority": "P0",
+    "relevance": "CE1 reduced async game-thread capture from 82.572 ms synchronous save to 13.504-16.456 ms (Full-WholeWorld 15.0243 ms), but full save window max is 35.357 ms and background worker/serialize/poll cost 0.4-2.0 ms / 49-206 ms. Further reduction targets object preparation and serialization on game thread.",
+    "dependencies": [
+     "new-01",
+     "RV-02",
+     "ce1-result:CE1-01",
+     "ce1-defect:CE1-L01"
+    ],
+    "success_criteria": "Same-scope baseline/candidate report separates capture, serialize, worker, poll, wall window; p95/p99/max not worsened; no power-loss guarantee until owner accepts; log SHA256 + build commit.",
+    "environment": "Windows Win64 UE 5.8.4 D3D12 (RTX3060 Laptop) for runtime; Linux sandbox for CSV analysis and schema/prototype only.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Offline analysis of TerraProfile CSVs + serialization format design/prototype; cannot measure UE game-thread cost.",
+    "prerequisites": [
+     "Same baseline 877a/0a782ca comparison",
+     "Windows volume lock test",
+     "owner save-latency wording OD-CE1-04"
+    ],
+    "evidence": [
+     "CE1 Full-WholeWorld capture 15.0243 ms, window max 35.357 ms, worker 0.705 ms, serialize 0.706 ms, poll 49.068 ms",
+     "CE1 baseline save_ms 82.572 ms; Full-WinAgain 13.5037 / Full-WinDebt 13.8167 / Full-WinDefault 16.456"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "partially_explored",
+    "confidence": "high",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F02-async-incremental-persistence",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Async snapshots and incremental persistence with crash-safe generation lifecycle",
+   "systems": [
+    "FRAME",
+    "KB3",
+    "PERSISTENCE",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F02-async-incremental-persistence",
+    "title": "FRONTIER: Async snapshots and incremental persistence with crash-safe generation lifecycle",
+    "origin": "CE1/KB3",
+    "status": "PARTIAL",
+    "priority": "P0",
+    "relevance": "CE1 proves one outstanding async generation, parent CRC, GVAS v2 reload and revision fallback, but still serializes full five-part generation and opens/streams receipt index per save; incremental persistence must preserve atomicity, rollback confirmation and no lost mutations.",
+    "dependencies": [
+     "ce1-result:CE1-01",
+     "ce1-result:CE1-02",
+     "ce1-result:CE1-13",
+     "ce1-defect:CE1-L01"
+    ],
+    "success_criteria": "Incremental delta/checkpoint format with explicit invariants; crash/fault injection at every publish boundary; revision fallback and thaw zero residual kg preserved; 1M/10M receipt history benchmark with bounded memory; no unsupported crash guarantees.",
+    "environment": "Windows Win64/NTFS runtime for publish/lock/crash; Linux sandbox for format/planner prototype and fault-injection model.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Design and standalone fault-injection of incremental snapshot planner; NTFS/UE runtime acceptance on Windows.",
+    "prerequisites": [],
+    "evidence": [
+     "CE1-01 revision/parent CRC/GVAS v2/one outstanding generation/single rollback block during write",
+     "CE1-13 five processes, slot fallback, revision restore, thaw residual 0 kg",
+     "CE1-02 receipt index sorted keys/CRC/manifest/bounded admissions"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "partially_explored",
+    "confidence": "high",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F03-individual-physical-effect-journal",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Durable individual physical effect journal (B->A) with operation IDs and reconciliation",
+   "systems": [
+    "FRAME",
+    "HEAT",
+    "KB3",
+    "MATTER",
+    "RUNES",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F03-individual-physical-effect-journal",
+    "title": "FRONTIER: Durable individual physical effect journal (B->A) with operation IDs and reconciliation",
+    "origin": "CE1/KB3",
+    "status": "BLOCKED",
+    "priority": "P1",
+    "relevance": "Derived frame receipts cannot acknowledge individual heat/field contacts across restarts; owner must approve operation IDs, saturation policy and journal/effect ordering.",
+    "dependencies": [
+     "new-01",
+     "RV-02",
+     "REQ-1",
+     "new-02"
+    ],
+    "success_criteria": "Exactly-once replay for tagged physical transactions across crash/restart; fail-closed undefined IDs; bounded journal with owner-approved saturation; reconciliation on load; untagged legacy path explicitly non-durable.",
+    "environment": "Windows/UE save/restart/crash required; Linux sandbox can test standalone journal/state machine.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Standalone two-phase journal state machine, fault injection, dedup proof; no UE/WMS runtime.",
+    "prerequisites": [
+     "Owner decision new-01",
+     "Owner decision RV-02",
+     "Owner decision new-02",
+     "OD-CE1-01"
+    ],
+    "evidence": [
+     "CE1 limitations: persistent individual physical transaction B->A blocked",
+     "IMP2 03A P0-2 cross-restart double apply; 04B Reserve/Finalize two-phase tagged path only"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "blocked",
+    "confidence": "medium",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F04-cascading-structural-failure",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Cascading failure of loaded structures (support graph, multi-support stands, delivered wake chains)",
+   "systems": [
+    "CHAOS",
+    "FRACTURE",
+    "K5",
+    "KB3",
+    "SMS",
+    "SUPPORT"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F04-cascading-structural-failure",
+    "title": "FRONTIER: Cascading failure of loaded structures (support graph, multi-support stands, delivered wake chains)",
+    "origin": "CE1/KB3",
+    "status": "PARTIAL",
+    "priority": "P1",
+    "relevance": "CE1 cut mass/energy balance and dedicated SupportInput stand pass, but cut profile had zero eligible support neighbors; cascading loaded assemblies and real neighbor delivery are unproven; no new FEM/PD.",
+    "dependencies": [
+     "ce1-result:CE1-11",
+     "ce1-result:CE1-15",
+     "ce1-defect:CE1-L03",
+     "ce1-defect:CE1-L09"
+    ],
+    "success_criteria": "Multi-support stand with recorded neighbor wake delivery and deterministic force/moment/impulse/energy ledger; loaded chain/assembly collapse reproducible; no general FEM claim; frame peak reported.",
+    "environment": "Windows/UE Chaos runtime + dedicated stand; Linux sandbox for graph/oracle prototypes.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": true,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Contact/support graph oracle and cascade event ordering prototype; UE Chaos acceptance required.",
+    "prerequisites": [],
+    "evidence": [
+     "CE1-11 kg residual -2.27e-13 kg, kinetic 7.8092->8.8092 J budget 1 J; CE1_SUPPORT targets=0",
+     "CE1-15 SupportInput two passes identical flight/impulse/loss (88.58894, 196.2 J rerun stand)"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "partially_explored",
+    "confidence": "high",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F05-post-cut-compute-peak",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Localize and bound post-cut compute load peaks (frame decomposition and budgeted cascade)",
+   "systems": [
+    "K5",
+    "KB3",
+    "PERFORMANCE",
+    "SIM",
+    "SLICE",
+    "SMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F05-post-cut-compute-peak",
+    "title": "FRONTIER: Localize and bound post-cut compute load peaks (frame decomposition and budgeted cascade)",
+    "origin": "CE1/KB3",
+    "status": "OPEN",
+    "priority": "P0",
+    "relevance": "Full-WholeWorld peak wall_ms 87.4307 occurs at scenario 3 frame 33 near cut aftermath while save capture at frame 120 is 15.0243 ms; FIFO bounds one node service not whole frame; graph still completes synchronously.",
+    "dependencies": [
+     "ce1-result:CE1-09",
+     "ce1-result:CE1-11",
+     "ce1-defect:CE1-L02"
+    ],
+    "success_criteria": "Per-frame cut phase breakdown (material balance, slice, wake graph, Chaos publish) on target hardware; peak reduced or explicitly budgeted; FIFO max wait reduced without unbounded total work; no frame-time guarantee beyond measured profile.",
+    "environment": "Windows UE D3D12 runtime profiling; Linux sandbox for trace parser/budget simulator.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Parse TerraProfile CSVs and model worst-case/amortized graph budgets; UE peak localization and runtime check required.",
+    "prerequisites": [],
+    "evidence": [
+     "CE1 Full-WholeWorld peak 87.4307 scenario3 frame33; Fixed30 33.7771 scenario1 frame164; Pair60 45.678 scenario3 frame295",
+     "CE1 fair wake 50k vertices: served 50017->106248 (resumes 6248), max wait 50015->16"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "unexplored",
+    "confidence": "medium",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F06-universal-material-palette",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Universal material palette for arbitrary catalog materials",
+   "systems": [
+    "CATALOG",
+    "KB3",
+    "MATTER",
+    "RUNES",
+    "SPF",
+    "VIS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F06-universal-material-palette",
+    "title": "FRONTIER: Universal material palette for arbitrary catalog materials",
+    "origin": "CE1/KB3",
+    "status": "BLOCKED",
+    "priority": "P2",
+    "relevance": "CE1 only verifies pinned catalog consumer/projection and concrete workshop samples; no unrestricted palette or independent source of truth.",
+    "dependencies": [
+     "D-2",
+     "ce1-result:CE1-07",
+     "ce1-defect:CE1-L05"
+    ],
+    "success_criteria": "Catalog-driven material assignment/placement for every catalog row without code edits; schema/validation and deterministic visual/physical mapping; performance/VRAM budget at scale; owner approves source of truth.",
+    "environment": "Windows/UE + catalog assets; Linux sandbox for catalog schema/validator/coverage matrix.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Catalog expansion/validation tests and mapping prototype without UE rendering; real assets/runtime on Windows.",
+    "prerequisites": [],
+    "evidence": [
+     "CE1-07 pinned catalog consumer only; no unrestricted palette/no independent source of truth",
+     "CE1-14 concrete samples/workshop batches only"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "blocked",
+    "confidence": "medium",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F07-material-library-integration",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Integrate existing material library/data rows with runtime palette and provenance",
+   "systems": [
+    "CATALOG",
+    "DATA",
+    "KB3",
+    "MATTER",
+    "SPF"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F07-material-library-integration",
+    "title": "FRONTIER: Integrate existing material library/data rows with runtime palette and provenance",
+    "origin": "CE1/KB3",
+    "status": "OPEN",
+    "priority": "P2",
+    "relevance": "Existing materials.csv/catalog feeds conductivity, enthalpy, phase and visual data, but import parity/source-of-truth/version migration and full library exposure are not unified.",
+    "dependencies": [
+     "kb3-frontier:F06-universal-material-palette",
+     "ce1-result:CE1-05",
+     "ce1-result:CE1-07"
+    ],
+    "success_criteria": "One validated import path from library to runtime catalog with row counts taken from data (no hardcoded counts), hashes, phase/enthalpy/conductivity contract parity, migration notes, performance budget.",
+    "environment": "Linux sandbox for CSV/JSON import validator and parity tests; Windows UE for runtime consumer.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": true,
+    "linux_sandbox_eligible": true,
+    "linux_scope": "Fully testable in Linux Python/C++ against library/catalog files and contract fixtures; no UE rendering needed for schema/parity.",
+    "prerequisites": [],
+    "evidence": [
+     "KB2 DATA-COUNT-FREE law and parity tests",
+     "CE1-05 legacy coefficients preserved; CE1-07 pinned catalog consumer"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "unexplored",
+    "confidence": "medium",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F08-adaptive-time-physical-consistency",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Physical consistency under adaptive/fixed timesteps and variable frame rates",
+   "systems": [
+    "ADAPTIVE_TIME",
+    "HEAT",
+    "KB3",
+    "MATTER",
+    "SPH",
+    "STEAMDRIVE"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F08-adaptive-time-physical-consistency",
+    "title": "FRONTIER: Physical consistency under adaptive/fixed timesteps and variable frame rates",
+    "origin": "CE1/KB3",
+    "status": "PARTIAL",
+    "priority": "P1",
+    "relevance": "CE1 paired drive matches 720 aligned samples at fixed 30/60 Hz with -TerraPairedDrive, but variable-rate frames, SPH debt difference 67.3831 ms and whole-world FPS invariance are unproven.",
+    "dependencies": [
+     "ce1-result:CE1-17",
+     "imp2-frontier:owner-physics-policy",
+     "ce1-result:CE1-10"
+    ],
+    "success_criteria": "Numerical contract for sub-stepping/energy/heat/phase under arbitrary dt; paired result generalised or bounded; mass/energy residual tolerance measured; no claim beyond tested intervals.",
+    "environment": "Linux sandbox for numerical prototypes/mutation tests; Windows UE runtime with fixed/variable fps and pause/step.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Standalone integrator/energy conservation tests over varying dt; UE runtime acceptance required for game behaviour.",
+    "prerequisites": [],
+    "evidence": [
+     "CE1-17 paired work max_delta 0.0 J on 720 aligned samples; baseline Fixed30/60 delta 29.007132 J",
+     "Pair30/60 water mass delta 0, backlog delta 67.3831 ms; CE1-10 FPS invariance unproven"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "partially_explored",
+    "confidence": "high",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F09-long-term-stability",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Long-term simulation stability soak and drift budgets (30+ minutes)",
+   "systems": [
+    "FRAME",
+    "KB3",
+    "PERFORMANCE",
+    "SIMLOAD",
+    "SPH",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F09-long-term-stability",
+    "title": "FRONTIER: Long-term simulation stability soak and drift budgets (30+ minutes)",
+    "origin": "CE1/KB3",
+    "status": "NOT_RUN",
+    "priority": "P1",
+    "relevance": "CE1 profiles are 720/1440 frames; owner deferred 30-minute soak; no long-term drift/stability claim for water, fields, persistence or memory.",
+    "dependencies": [
+     "ce1-result:CE1-10",
+     "ce1-result:CE1-13",
+     "ce1-defect:CE1-L06"
+    ],
+    "success_criteria": "Owner-approved soak protocol with duration, scenario, fixed seed, frame/memory/VRAM/ledger sampling; zero unexplained mass/energy drift; no crash/deadlock; explicit pass/fail thresholds.",
+    "environment": "Windows UE target hardware for real soak; Linux sandbox for standalone drift harness and log analysis.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Standalone long-run kinematic/thermal/ledger drift tester and telemetry analyzer; UE soak required.",
+    "prerequisites": [],
+    "evidence": [
+     "CE1 limitations: 30-minute owner soak NOT_RUN",
+     "CE1 water mass span 0 in 720/1440-frame profiles"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "blocked",
+    "confidence": "medium",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F10-physical-magical-field-interaction",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Consistent interaction of physical and magical fields, charge, Lorentz and heat across compositions",
+   "systems": [
+    "AM",
+    "CHARGE",
+    "FIELDS",
+    "HEAT",
+    "KB3",
+    "RUNES",
+    "THERMO"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F10-physical-magical-field-interaction",
+    "title": "FRONTIER: Consistent interaction of physical and magical fields, charge, Lorentz and heat across compositions",
+    "origin": "CE1/KB3",
+    "status": "PARTIAL",
+    "priority": "P1",
+    "relevance": "CE1 verifies specific pair gravity/EM current/Lorentz/field work and reactions/enthalpy scenarios; no joint proof for all rune compositions, contacts or boundaries; magical conductivity remains game-scale.",
+    "dependencies": [
+     "ce1-result:CE1-04",
+     "ce1-result:CE1-05",
+     "ce1-result:CE1-06",
+     "ce1-defect:CE1-L07"
+    ],
+    "success_criteria": "Causal ordering and conservation contract for cast->contact->reaction/combustion->target; matrix representatives cover each field and observed zero; joint energy/charge ledger closed; owner-approved magical semantics.",
+    "environment": "Linux sandbox for algebraic/ledger toy models and contract tests; Windows UE for rune/contact integration.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": false,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Offline conservation/order oracle for representative field matrices; UE integration not run.",
+    "prerequisites": [],
+    "evidence": [
+     "CE1-06 pair gravity, EM current, Lorentz, field work; no joint all-rune proof",
+     "CE1-04 reaction 1000+100 -> 750+350 J for 250 J transfer; CE1-05 phase/enthalpy tests"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "partially_explored",
+    "confidence": "high",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F11-scaling-interacting-objects",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: Scale simultaneously interacting objects (contacts, wake graphs, particles, receipts) on target laptop",
+   "systems": [
+    "K5",
+    "KB3",
+    "PERFORMANCE",
+    "SIM",
+    "SMS",
+    "SPH",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F11-scaling-interacting-objects",
+    "title": "FRONTIER: Scale simultaneously interacting objects (contacts, wake graphs, particles, receipts) on target laptop",
+    "origin": "CE1/KB3",
+    "status": "PARTIAL",
+    "priority": "P1",
+    "relevance": "CE1 covers 50k graph/200k requests, SPH debt/liquid profiles, 1M receipt index and 720/1440-frame profiles; no unified scaling law for N interacting bodies/particles/contacts, no 10M/random-key tests.",
+    "dependencies": [
+     "ce1-result:CE1-09",
+     "ce1-result:CE1-10",
+     "ce1-perf:index-1m",
+     "imp2-frontier:scale-1m-10m"
+    ],
+    "success_criteria": "Measured scaling curves and bounded admission/spill policy from 1k to target max; caps enforced without silent loss; CPU/RAM/VRAM budgets per N; owner accepts target scene sizes.",
+    "environment": "Linux sandbox for standalone data-structure scaling benchmarks; Windows UE/GPU for integrated scene scaling.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": true,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Standalone C++/Python scaling of index/graph/particle kernels against portable data; GPU/UE scaling needs target hardware.",
+    "prerequisites": [],
+    "evidence": [
+     "CE1 fair wake 50k/200k; 1M receipts 20.238s publish/2.376s reopen/18.08 MiB WS",
+     "CE1 water model mass 67858403.20587 kg; backlog/debt 47.77-760.93 ms across profiles"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "partially_explored",
+    "confidence": "high",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "kb3-frontier:kb3-frontier:F12-resource-budget-telemetry",
+   "kind": "frontier",
+   "title": "KB3 frontier: FRONTIER: CPU/RAM/GPU/VRAM budget telemetry for RTX 3060 Laptop 6GB / i5-10 / 32GB",
+   "systems": [
+    "ARS",
+    "KB3",
+    "PERFORMANCE",
+    "SIM",
+    "VIS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "id": "kb3-frontier:F12-resource-budget-telemetry",
+    "title": "FRONTIER: CPU/RAM/GPU/VRAM budget telemetry for RTX 3060 Laptop 6GB / i5-10 / 32GB",
+    "origin": "CE1/KB3",
+    "status": "PARTIAL",
+    "priority": "P0",
+    "relevance": "CE1 reports frame/GPU/RAM from 1280x720 offscreen profiles (RAM max 3455 MiB baseline; 1475-2076 MiB fixed/Win) but VRAM is NOT_MEASURED and CPU/RAM/GPU global budgets are not enforced.",
+    "dependencies": [
+     "ce1-result:CE1-10",
+     "ce1-perf:Full-WholeWorld",
+     "imp2-frontier:scale-1m-10m"
+    ],
+    "success_criteria": "Per-frame CPU/GPU/RAM/VRAM telemetry with sources and overhead; 6GB VRAM target measured on RTX3060 Laptop; budgets and alarm thresholds tested; no FPS guarantee from one run.",
+    "environment": "Windows UE/D3D12 + GPU telemetry; Linux sandbox for CSV/memory-model analysis.",
+    "requires_windows": true,
+    "requires_ue": true,
+    "requires_gpu": true,
+    "requires_chaos": false,
+    "independent_linux_only": false,
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Analyze existing CSV/telemetry schema and build memory accounting models; actual GPU/VRAM capture requires Windows.",
+    "prerequisites": [],
+    "evidence": [
+     "CE1 performance 15 profiles, Rtx3060 D3D12, RAM max 3455 MiB, GPU p50 4.7-9.5 ms",
+     "KB3 bottleneck map: VRAM NOT_MEASURED, soak NOT_RUN, frame peaks 35-90 ms"
+    ],
+    "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+    "line": 1,
+    "files": [
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "category": "partially_explored",
+    "confidence": "high",
+    "activation_state": "OPEN_RESEARCH",
+    "key": "KB3",
+    "kb3_updated": "2027-01-02"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "ce1-audit",
+   "trust": "reported",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F01",
+   "kind": "tasks",
+   "title": "KB3-F01 FRONTIER: Further reduce world-save peaks on the game thread while stating full-save cost separately",
+   "systems": [
+    "FRAME",
+    "KB3",
+    "PERSISTENCE",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "CE1 reduced async game-thread capture from 82.572 ms synchronous save to 13.504-16.456 ms (Full-WholeWorld 15.0243 ms), but full save window max is 35.357 ms and background worker/serialize/poll cost 0.4-2.0 ms / 49-206 ms. Further reduction targets object preparation and serialization on game thread.",
+    "acceptance": "Same-scope baseline/candidate report separates capture, serialize, worker, poll, wall window; p95/p99/max not worsened; no power-loss guarantee until owner accepts; log SHA256 + build commit.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "WMS",
+     "FRAME",
+     "PERSISTENCE"
+    ],
+    "defects": [],
+    "depends_on": [
+     "new-01",
+     "RV-02",
+     "ce1-result:CE1-01",
+     "ce1-defect:CE1-L01"
+    ],
+    "status": "proposed",
+    "priority": "P0",
+    "environment": "Windows Win64 UE 5.8.4 D3D12 (RTX3060 Laptop) for runtime; Linux sandbox for CSV analysis and schema/prototype only.",
+    "test": "kb3-frontier:kb3-frontier:F01-save-peak-reduction",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Offline analysis of TerraProfile CSVs + serialization format design/prototype; cannot measure UE game-thread cost.",
+    "frontier_id": "kb3-frontier:F01-save-peak-reduction"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F02",
+   "kind": "tasks",
+   "title": "KB3-F02 FRONTIER: Async snapshots and incremental persistence with crash-safe generation lifecycle",
+   "systems": [
+    "FRAME",
+    "KB3",
+    "PERSISTENCE",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "CE1 proves one outstanding async generation, parent CRC, GVAS v2 reload and revision fallback, but still serializes full five-part generation and opens/streams receipt index per save; incremental persistence must preserve atomicity, rollback confirmation and no lost mutations.",
+    "acceptance": "Incremental delta/checkpoint format with explicit invariants; crash/fault injection at every publish boundary; revision fallback and thaw zero residual kg preserved; 1M/10M receipt history benchmark with bounded memory; no unsupported crash guarantees.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "WMS",
+     "FRAME",
+     "PERSISTENCE"
+    ],
+    "defects": [],
+    "depends_on": [
+     "ce1-result:CE1-01",
+     "ce1-result:CE1-02",
+     "ce1-result:CE1-13",
+     "ce1-defect:CE1-L01"
+    ],
+    "status": "proposed",
+    "priority": "P0",
+    "environment": "Windows Win64/NTFS runtime for publish/lock/crash; Linux sandbox for format/planner prototype and fault-injection model.",
+    "test": "kb3-frontier:kb3-frontier:F02-async-incremental-persistence",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Design and standalone fault-injection of incremental snapshot planner; NTFS/UE runtime acceptance on Windows.",
+    "frontier_id": "kb3-frontier:F02-async-incremental-persistence"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F03",
+   "kind": "tasks",
+   "title": "KB3-F03 FRONTIER: Durable individual physical effect journal (B->A) with operation IDs and reconciliation",
+   "systems": [
+    "FRAME",
+    "HEAT",
+    "KB3",
+    "MATTER",
+    "RUNES",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Derived frame receipts cannot acknowledge individual heat/field contacts across restarts; owner must approve operation IDs, saturation policy and journal/effect ordering.",
+    "acceptance": "Exactly-once replay for tagged physical transactions across crash/restart; fail-closed undefined IDs; bounded journal with owner-approved saturation; reconciliation on load; untagged legacy path explicitly non-durable.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "WMS",
+     "FRAME",
+     "HEAT",
+     "MATTER",
+     "RUNES"
+    ],
+    "defects": [],
+    "depends_on": [
+     "new-01",
+     "RV-02",
+     "REQ-1",
+     "new-02"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Windows/UE save/restart/crash required; Linux sandbox can test standalone journal/state machine.",
+    "test": "kb3-frontier:kb3-frontier:F03-individual-physical-effect-journal",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Standalone two-phase journal state machine, fault injection, dedup proof; no UE/WMS runtime.",
+    "frontier_id": "kb3-frontier:F03-individual-physical-effect-journal"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F04",
+   "kind": "tasks",
+   "title": "KB3-F04 FRONTIER: Cascading failure of loaded structures (support graph, multi-support stands, delivered wake chains)",
+   "systems": [
+    "CHAOS",
+    "FRACTURE",
+    "K5",
+    "KB3",
+    "SMS",
+    "SUPPORT"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "CE1 cut mass/energy balance and dedicated SupportInput stand pass, but cut profile had zero eligible support neighbors; cascading loaded assemblies and real neighbor delivery are unproven; no new FEM/PD.",
+    "acceptance": "Multi-support stand with recorded neighbor wake delivery and deterministic force/moment/impulse/energy ledger; loaded chain/assembly collapse reproducible; no general FEM claim; frame peak reported.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "SMS",
+     "SUPPORT",
+     "K5",
+     "FRACTURE",
+     "CHAOS"
+    ],
+    "defects": [],
+    "depends_on": [
+     "ce1-result:CE1-11",
+     "ce1-result:CE1-15",
+     "ce1-defect:CE1-L03",
+     "ce1-defect:CE1-L09"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Windows/UE Chaos runtime + dedicated stand; Linux sandbox for graph/oracle prototypes.",
+    "test": "kb3-frontier:kb3-frontier:F04-cascading-structural-failure",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Contact/support graph oracle and cascade event ordering prototype; UE Chaos acceptance required.",
+    "frontier_id": "kb3-frontier:F04-cascading-structural-failure"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F05",
+   "kind": "tasks",
+   "title": "KB3-F05 FRONTIER: Localize and bound post-cut compute load peaks (frame decomposition and budgeted cascade)",
+   "systems": [
+    "K5",
+    "KB3",
+    "PERFORMANCE",
+    "SIM",
+    "SLICE",
+    "SMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Full-WholeWorld peak wall_ms 87.4307 occurs at scenario 3 frame 33 near cut aftermath while save capture at frame 120 is 15.0243 ms; FIFO bounds one node service not whole frame; graph still completes synchronously.",
+    "acceptance": "Per-frame cut phase breakdown (material balance, slice, wake graph, Chaos publish) on target hardware; peak reduced or explicitly budgeted; FIFO max wait reduced without unbounded total work; no frame-time guarantee beyond measured profile.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "SMS",
+     "SLICE",
+     "K5",
+     "SIM",
+     "PERFORMANCE"
+    ],
+    "defects": [],
+    "depends_on": [
+     "ce1-result:CE1-09",
+     "ce1-result:CE1-11",
+     "ce1-defect:CE1-L02"
+    ],
+    "status": "proposed",
+    "priority": "P0",
+    "environment": "Windows UE D3D12 runtime profiling; Linux sandbox for trace parser/budget simulator.",
+    "test": "kb3-frontier:kb3-frontier:F05-post-cut-compute-peak",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Parse TerraProfile CSVs and model worst-case/amortized graph budgets; UE peak localization and runtime check required.",
+    "frontier_id": "kb3-frontier:F05-post-cut-compute-peak"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F06",
+   "kind": "tasks",
+   "title": "KB3-F06 FRONTIER: Universal material palette for arbitrary catalog materials",
+   "systems": [
+    "CATALOG",
+    "KB3",
+    "MATTER",
+    "RUNES",
+    "SPF",
+    "VIS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "CE1 only verifies pinned catalog consumer/projection and concrete workshop samples; no unrestricted palette or independent source of truth.",
+    "acceptance": "Catalog-driven material assignment/placement for every catalog row without code edits; schema/validation and deterministic visual/physical mapping; performance/VRAM budget at scale; owner approves source of truth.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "CATALOG",
+     "SPF",
+     "MATTER",
+     "VIS",
+     "RUNES"
+    ],
+    "defects": [],
+    "depends_on": [
+     "D-2",
+     "ce1-result:CE1-07",
+     "ce1-defect:CE1-L05"
+    ],
+    "status": "proposed",
+    "priority": "P2",
+    "environment": "Windows/UE + catalog assets; Linux sandbox for catalog schema/validator/coverage matrix.",
+    "test": "kb3-frontier:kb3-frontier:F06-universal-material-palette",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Catalog expansion/validation tests and mapping prototype without UE rendering; real assets/runtime on Windows.",
+    "frontier_id": "kb3-frontier:F06-universal-material-palette"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F07",
+   "kind": "tasks",
+   "title": "KB3-F07 FRONTIER: Integrate existing material library/data rows with runtime palette and provenance",
+   "systems": [
+    "CATALOG",
+    "DATA",
+    "KB3",
+    "MATTER",
+    "SPF"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Existing materials.csv/catalog feeds conductivity, enthalpy, phase and visual data, but import parity/source-of-truth/version migration and full library exposure are not unified.",
+    "acceptance": "One validated import path from library to runtime catalog with row counts taken from data (no hardcoded counts), hashes, phase/enthalpy/conductivity contract parity, migration notes, performance budget.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "CATALOG",
+     "SPF",
+     "MATTER",
+     "DATA"
+    ],
+    "defects": [],
+    "depends_on": [
+     "kb3-frontier:F06-universal-material-palette",
+     "ce1-result:CE1-05",
+     "ce1-result:CE1-07"
+    ],
+    "status": "proposed",
+    "priority": "P2",
+    "environment": "Linux sandbox for CSV/JSON import validator and parity tests; Windows UE for runtime consumer.",
+    "test": "kb3-frontier:kb3-frontier:F07-material-library-integration",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": true,
+    "linux_scope": "Fully testable in Linux Python/C++ against library/catalog files and contract fixtures; no UE rendering needed for schema/parity.",
+    "frontier_id": "kb3-frontier:F07-material-library-integration"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F08",
+   "kind": "tasks",
+   "title": "KB3-F08 FRONTIER: Physical consistency under adaptive/fixed timesteps and variable frame rates",
+   "systems": [
+    "ADAPTIVE_TIME",
+    "HEAT",
+    "KB3",
+    "MATTER",
+    "SPH",
+    "STEAMDRIVE"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "CE1 paired drive matches 720 aligned samples at fixed 30/60 Hz with -TerraPairedDrive, but variable-rate frames, SPH debt difference 67.3831 ms and whole-world FPS invariance are unproven.",
+    "acceptance": "Numerical contract for sub-stepping/energy/heat/phase under arbitrary dt; paired result generalised or bounded; mass/energy residual tolerance measured; no claim beyond tested intervals.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "STEAMDRIVE",
+     "ADAPTIVE_TIME",
+     "HEAT",
+     "SPH",
+     "MATTER"
+    ],
+    "defects": [],
+    "depends_on": [
+     "ce1-result:CE1-17",
+     "imp2-frontier:owner-physics-policy",
+     "ce1-result:CE1-10"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Linux sandbox for numerical prototypes/mutation tests; Windows UE runtime with fixed/variable fps and pause/step.",
+    "test": "kb3-frontier:kb3-frontier:F08-adaptive-time-physical-consistency",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Standalone integrator/energy conservation tests over varying dt; UE runtime acceptance required for game behaviour.",
+    "frontier_id": "kb3-frontier:F08-adaptive-time-physical-consistency"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F09",
+   "kind": "tasks",
+   "title": "KB3-F09 FRONTIER: Long-term simulation stability soak and drift budgets (30+ minutes)",
+   "systems": [
+    "FRAME",
+    "KB3",
+    "PERFORMANCE",
+    "SIMLOAD",
+    "SPH",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "CE1 profiles are 720/1440 frames; owner deferred 30-minute soak; no long-term drift/stability claim for water, fields, persistence or memory.",
+    "acceptance": "Owner-approved soak protocol with duration, scenario, fixed seed, frame/memory/VRAM/ledger sampling; zero unexplained mass/energy drift; no crash/deadlock; explicit pass/fail thresholds.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "SPH",
+     "SIMLOAD",
+     "WMS",
+     "FRAME",
+     "PERFORMANCE"
+    ],
+    "defects": [],
+    "depends_on": [
+     "ce1-result:CE1-10",
+     "ce1-result:CE1-13",
+     "ce1-defect:CE1-L06"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Windows UE target hardware for real soak; Linux sandbox for standalone drift harness and log analysis.",
+    "test": "kb3-frontier:kb3-frontier:F09-long-term-stability",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Standalone long-run kinematic/thermal/ledger drift tester and telemetry analyzer; UE soak required.",
+    "frontier_id": "kb3-frontier:F09-long-term-stability"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F10",
+   "kind": "tasks",
+   "title": "KB3-F10 FRONTIER: Consistent interaction of physical and magical fields, charge, Lorentz and heat across compositions",
+   "systems": [
+    "AM",
+    "CHARGE",
+    "FIELDS",
+    "HEAT",
+    "KB3",
+    "RUNES",
+    "THERMO"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "CE1 verifies specific pair gravity/EM current/Lorentz/field work and reactions/enthalpy scenarios; no joint proof for all rune compositions, contacts or boundaries; magical conductivity remains game-scale.",
+    "acceptance": "Causal ordering and conservation contract for cast->contact->reaction/combustion->target; matrix representatives cover each field and observed zero; joint energy/charge ledger closed; owner-approved magical semantics.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "FIELDS",
+     "CHARGE",
+     "AM",
+     "RUNES",
+     "HEAT",
+     "THERMO"
+    ],
+    "defects": [],
+    "depends_on": [
+     "ce1-result:CE1-04",
+     "ce1-result:CE1-05",
+     "ce1-result:CE1-06",
+     "ce1-defect:CE1-L07"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Linux sandbox for algebraic/ledger toy models and contract tests; Windows UE for rune/contact integration.",
+    "test": "kb3-frontier:kb3-frontier:F10-physical-magical-field-interaction",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Offline conservation/order oracle for representative field matrices; UE integration not run.",
+    "frontier_id": "kb3-frontier:F10-physical-magical-field-interaction"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F11",
+   "kind": "tasks",
+   "title": "KB3-F11 FRONTIER: Scale simultaneously interacting objects (contacts, wake graphs, particles, receipts) on target laptop",
+   "systems": [
+    "K5",
+    "KB3",
+    "PERFORMANCE",
+    "SIM",
+    "SMS",
+    "SPH",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "CE1 covers 50k graph/200k requests, SPH debt/liquid profiles, 1M receipt index and 720/1440-frame profiles; no unified scaling law for N interacting bodies/particles/contacts, no 10M/random-key tests.",
+    "acceptance": "Measured scaling curves and bounded admission/spill policy from 1k to target max; caps enforced without silent loss; CPU/RAM/VRAM budgets per N; owner accepts target scene sizes.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "PERFORMANCE",
+     "SIM",
+     "SPH",
+     "K5",
+     "SMS",
+     "WMS"
+    ],
+    "defects": [],
+    "depends_on": [
+     "ce1-result:CE1-09",
+     "ce1-result:CE1-10",
+     "ce1-perf:index-1m",
+     "imp2-frontier:scale-1m-10m"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Linux sandbox for standalone data-structure scaling benchmarks; Windows UE/GPU for integrated scene scaling.",
+    "test": "kb3-frontier:kb3-frontier:F11-scaling-interacting-objects",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Standalone C++/Python scaling of index/graph/particle kernels against portable data; GPU/UE scaling needs target hardware.",
+    "frontier_id": "kb3-frontier:F11-scaling-interacting-objects"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-F12",
+   "kind": "tasks",
+   "title": "KB3-F12 FRONTIER: CPU/RAM/GPU/VRAM budget telemetry for RTX 3060 Laptop 6GB / i5-10 / 32GB",
+   "systems": [
+    "ARS",
+    "KB3",
+    "PERFORMANCE",
+    "SIM",
+    "VIS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "CE1 reports frame/GPU/RAM from 1280x720 offscreen profiles (RAM max 3455 MiB baseline; 1475-2076 MiB fixed/Win) but VRAM is NOT_MEASURED and CPU/RAM/GPU global budgets are not enforced.",
+    "acceptance": "Per-frame CPU/GPU/RAM/VRAM telemetry with sources and overhead; 6GB VRAM target measured on RTX3060 Laptop; budgets and alarm thresholds tested; no FPS guarantee from one run.",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "PERFORMANCE",
+     "SIM",
+     "VIS",
+     "ARS"
+    ],
+    "defects": [],
+    "depends_on": [
+     "ce1-result:CE1-10",
+     "ce1-perf:Full-WholeWorld",
+     "imp2-frontier:scale-1m-10m"
+    ],
+    "status": "proposed",
+    "priority": "P0",
+    "environment": "Windows UE/D3D12 + GPU telemetry; Linux sandbox for CSV/memory-model analysis.",
+    "test": "kb3-frontier:kb3-frontier:F12-resource-budget-telemetry",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": false,
+    "linux_scope": "Analyze existing CSV/telemetry schema and build memory accounting models; actual GPU/VRAM capture requires Windows.",
+    "frontier_id": "kb3-frontier:F12-resource-budget-telemetry"
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-L01",
+   "kind": "tasks",
+   "title": "KB3-L01 Save latency breakdown and incremental snapshot format prototype",
+   "systems": [
+    "FRAME",
+    "KB3",
+    "PERSISTENCE",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Save latency breakdown and incremental snapshot format prototype",
+    "acceptance": "Reparse CSVs and produce reproducible latency decomposition; Design standalone incremental snapshot planner with fault-injection model; State what cannot be accepted without Windows UE run",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "WMS",
+     "FRAME",
+     "PERSISTENCE",
+     "KB3"
+    ],
+    "defects": [],
+    "depends_on": [
+     "kb3-frontier:F01-save-peak-reduction",
+     "kb3-frontier:F02-async-incremental-persistence"
+    ],
+    "status": "proposed",
+    "priority": "P0",
+    "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+    "test": "kb3-linux:KB3-L01",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": true,
+    "requires_windows_for_acceptance": true
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-L02",
+   "kind": "tasks",
+   "title": "KB3-L02 Receipt index streaming rebuild, 10M/random-key crash model",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Receipt index streaming rebuild, 10M/random-key crash model",
+    "acceptance": "Bounded-memory streaming rebuild benchmark; Random-key and crash/truncation fault tests; Explicit divergence from NTFS/Windows measurement",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "KB3",
+     "RESEARCH",
+     "KB3"
+    ],
+    "defects": [],
+    "depends_on": [
+     "imp2-frontier:streaming-rebuild",
+     "imp2-frontier:scale-1m-10m"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+    "test": "kb3-linux:KB3-L02",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": true,
+    "requires_windows_for_acceptance": false
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-L03",
+   "kind": "tasks",
+   "title": "KB3-L03 Fair wake / per-edge cursor / contact graph differential oracle",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Fair wake / per-edge cursor / contact graph differential oracle",
+    "acceptance": "Differential oracle for graph traversal loss/repeat budget; Starvation/worst-case bounds measured; No UE/Chaos runtime claim",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "KB3",
+     "RESEARCH",
+     "KB3"
+    ],
+    "defects": [],
+    "depends_on": [
+     "imp2-frontier:per-edge-cursor",
+     "imp2-frontier:enqueue-cap-fairness",
+     "kb3-frontier:F05-post-cut-compute-peak"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+    "test": "kb3-linux:KB3-L03",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": true,
+    "requires_windows_for_acceptance": false
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-L04",
+   "kind": "tasks",
+   "title": "KB3-L04 Material library import validator and universal palette schema",
+   "systems": [
+    "CATALOG",
+    "KB3",
+    "MATTER",
+    "RUNES",
+    "SPF",
+    "VIS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Material library import validator and universal palette schema",
+    "acceptance": "Catalog-size-free validation tests; Row/contract parity report and migration diff; No rendering/placement claim",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "CATALOG",
+     "SPF",
+     "MATTER",
+     "VIS",
+     "RUNES",
+     "KB3"
+    ],
+    "defects": [],
+    "depends_on": [
+     "kb3-frontier:F06-universal-material-palette",
+     "kb3-frontier:F07-material-library-integration"
+    ],
+    "status": "proposed",
+    "priority": "P2",
+    "environment": "Linux sandbox, Python 3, no UE/GPU/Windows",
+    "test": "kb3-linux:KB3-L04",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": true,
+    "requires_windows_for_acceptance": false
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-L05",
+   "kind": "tasks",
+   "title": "KB3-L05 Adaptive-time numerical consistency and energy/heat ledger prototype",
+   "systems": [
+    "ADAPTIVE_TIME",
+    "HEAT",
+    "KB3",
+    "MATTER",
+    "SPH",
+    "STEAMDRIVE"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Adaptive-time numerical consistency and energy/heat ledger prototype",
+    "acceptance": "dt-sweep conservation residuals and counterexample search; Causal ordering oracle for cast/contact/reaction; UE integration NOT_RUN",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "STEAMDRIVE",
+     "ADAPTIVE_TIME",
+     "HEAT",
+     "SPH",
+     "MATTER",
+     "KB3"
+    ],
+    "defects": [],
+    "depends_on": [
+     "kb3-frontier:F08-adaptive-time-physical-consistency",
+     "kb3-frontier:F10-physical-magical-field-interaction"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+    "test": "kb3-linux:KB3-L05",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": true,
+    "requires_windows_for_acceptance": false
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-L06",
+   "kind": "tasks",
+   "title": "KB3-L06 Standalone long-run stability/drift analyser and soak replay model",
+   "systems": [
+    "FRAME",
+    "KB3",
+    "PERFORMANCE",
+    "SIMLOAD",
+    "SPH",
+    "WMS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Standalone long-run stability/drift analyser and soak replay model",
+    "acceptance": "Synthetic long-run drift/open-system test harness; Telemetry/CSV drift analysis report; Real UE soak NOT_RUN",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "SPH",
+     "SIMLOAD",
+     "WMS",
+     "FRAME",
+     "PERFORMANCE",
+     "KB3"
+    ],
+    "defects": [],
+    "depends_on": [
+     "kb3-frontier:F09-long-term-stability"
+    ],
+    "status": "proposed",
+    "priority": "P1",
+    "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+    "test": "kb3-linux:KB3-L06",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": true,
+    "requires_windows_for_acceptance": false
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-L07",
+   "kind": "tasks",
+   "title": "KB3-L07 Resource budget model and CSV/telemetry accounting (CPU/RAM/GPU/VRAM)",
+   "systems": [
+    "ARS",
+    "KB3",
+    "PERFORMANCE",
+    "SIM",
+    "VIS"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Resource budget model and CSV/telemetry accounting (CPU/RAM/GPU/VRAM)",
+    "acceptance": "Reproducible budget table from existing CSV/JSON; Memory accounting formulas with uncertainty bands; Real VRAM measurement NOT_RUN",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "PERFORMANCE",
+     "SIM",
+     "VIS",
+     "ARS",
+     "KB3"
+    ],
+    "defects": [],
+    "depends_on": [
+     "kb3-frontier:F12-resource-budget-telemetry"
+    ],
+    "status": "proposed",
+    "priority": "P0",
+    "environment": "Linux sandbox, Python 3, no UE/GPU/Windows",
+    "test": "kb3-linux:KB3-L07",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": true,
+    "requires_windows_for_acceptance": false
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  },
+  {
+   "id": "KB3-L08",
+   "kind": "tasks",
+   "title": "KB3-L08 Catalog/cross-domain evidence matrix for owner decisions",
+   "systems": [
+    "KB3",
+    "RESEARCH"
+   ],
+   "data": {
+    "campaign": "KB3",
+    "goal": "Catalog/cross-domain evidence matrix for owner decisions",
+    "acceptance": "Decision matrix maps each open owner item to evidence and missing test; No recommendation applied to production",
+    "required": [
+     "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+     "research/terralab-convergence-engine-1/evidence/results.json"
+    ],
+    "knowledge": [
+     "KB3",
+     "RESEARCH",
+     "KB3"
+    ],
+    "defects": [],
+    "depends_on": [
+     "imp2-frontier:owner-physics-policy",
+     "ce1-owner-question:OD-CE1-01"
+    ],
+    "status": "proposed",
+    "priority": "P2",
+    "environment": "Linux sandbox, Python 3, no UE/GPU/Windows",
+    "test": "kb3-linux:KB3-L08",
+    "return_files": [
+     "notes.md",
+     "items.json",
+     "metrics.csv",
+     "tests/",
+     "results/"
+    ],
+    "linux_sandbox_eligible": true,
+    "requires_windows_for_acceptance": false
+   },
+   "files": [
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "proof": "research",
+   "trust": "proposed",
+   "scope": "historical",
+   "section": "line:1",
+   "line": 1,
+   "last": 1
+  }
+ ],
+ "edges": [
+  [
+   "kb3-frontier:imp2-frontier:wire-durable-adapter",
+   "SUPERSEDES",
+   "imp2-frontier:wire-durable-adapter",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:untagged-ftxnkey",
+   "SUPERSEDES",
+   "imp2-frontier:untagged-ftxnkey",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:streaming-rebuild",
+   "SUPERSEDES",
+   "imp2-frontier:streaming-rebuild",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:per-edge-cursor",
+   "SUPERSEDES",
+   "imp2-frontier:per-edge-cursor",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:slicerouter-retry",
+   "SUPERSEDES",
+   "imp2-frontier:slicerouter-retry",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:enqueue-cap-fairness",
+   "SUPERSEDES",
+   "imp2-frontier:enqueue-cap-fairness",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:windows-build-runtime",
+   "SUPERSEDES",
+   "imp2-frontier:windows-build-runtime",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:ue-uht-chaos-gpu",
+   "SUPERSEDES",
+   "imp2-frontier:ue-uht-chaos-gpu",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:scale-1m-10m",
+   "SUPERSEDES",
+   "imp2-frontier:scale-1m-10m",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:owner-physics-policy",
+   "SUPERSEDES",
+   "imp2-frontier:owner-physics-policy",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:current-mirror-reconcile",
+   "SUPERSEDES",
+   "imp2-frontier:current-mirror-reconcile",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:spf-thermal-bridge",
+   "SUPERSEDES",
+   "imp2-frontier:spf-thermal-bridge",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:linux-only-research",
+   "SUPERSEDES",
+   "imp2-frontier:linux-only-research",
+   "declared"
+  ],
+  [
+   "kb3-frontier:imp2-frontier:windows-only-gates",
+   "SUPERSEDES",
+   "imp2-frontier:windows-only-gates",
+   "declared"
+  ],
+  [
+   "KB3-F01",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F01-save-peak-reduction",
+   "declared"
+  ],
+  [
+   "KB3-F02",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F02-async-incremental-persistence",
+   "declared"
+  ],
+  [
+   "KB3-F03",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F03-individual-physical-effect-journal",
+   "declared"
+  ],
+  [
+   "KB3-F04",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F04-cascading-structural-failure",
+   "declared"
+  ],
+  [
+   "KB3-F05",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F05-post-cut-compute-peak",
+   "declared"
+  ],
+  [
+   "KB3-F06",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F06-universal-material-palette",
+   "declared"
+  ],
+  [
+   "KB3-F07",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F07-material-library-integration",
+   "declared"
+  ],
+  [
+   "KB3-F08",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F08-adaptive-time-physical-consistency",
+   "declared"
+  ],
+  [
+   "KB3-F09",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F09-long-term-stability",
+   "declared"
+  ],
+  [
+   "KB3-F10",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F10-physical-magical-field-interaction",
+   "declared"
+  ],
+  [
+   "KB3-F11",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F11-scaling-interacting-objects",
+   "declared"
+  ],
+  [
+   "KB3-F12",
+   "DEPENDS_ON",
+   "kb3-frontier:kb3-frontier:F12-resource-budget-telemetry",
+   "declared"
+  ],
+  [
+   "KB3-L01",
+   "DEPENDS_ON",
+   "kb3-frontier:F01-save-peak-reduction",
+   "declared"
+  ],
+  [
+   "KB3-L01",
+   "DEPENDS_ON",
+   "kb3-frontier:F02-async-incremental-persistence",
+   "declared"
+  ],
+  [
+   "KB3-L02",
+   "DEPENDS_ON",
+   "imp2-frontier:streaming-rebuild",
+   "declared"
+  ],
+  [
+   "KB3-L02",
+   "DEPENDS_ON",
+   "imp2-frontier:scale-1m-10m",
+   "declared"
+  ],
+  [
+   "KB3-L03",
+   "DEPENDS_ON",
+   "imp2-frontier:per-edge-cursor",
+   "declared"
+  ],
+  [
+   "KB3-L03",
+   "DEPENDS_ON",
+   "imp2-frontier:enqueue-cap-fairness",
+   "declared"
+  ],
+  [
+   "KB3-L03",
+   "DEPENDS_ON",
+   "kb3-frontier:F05-post-cut-compute-peak",
+   "declared"
+  ],
+  [
+   "KB3-L04",
+   "DEPENDS_ON",
+   "kb3-frontier:F06-universal-material-palette",
+   "declared"
+  ],
+  [
+   "KB3-L04",
+   "DEPENDS_ON",
+   "kb3-frontier:F07-material-library-integration",
+   "declared"
+  ],
+  [
+   "KB3-L05",
+   "DEPENDS_ON",
+   "kb3-frontier:F08-adaptive-time-physical-consistency",
+   "declared"
+  ],
+  [
+   "KB3-L05",
+   "DEPENDS_ON",
+   "kb3-frontier:F10-physical-magical-field-interaction",
+   "declared"
+  ],
+  [
+   "KB3-L06",
+   "DEPENDS_ON",
+   "kb3-frontier:F09-long-term-stability",
+   "declared"
+  ],
+  [
+   "KB3-L07",
+   "DEPENDS_ON",
+   "kb3-frontier:F12-resource-budget-telemetry",
+   "declared"
+  ],
+  [
+   "KB3-L08",
+   "DEPENDS_ON",
+   "imp2-frontier:owner-physics-policy",
+   "declared"
+  ],
+  [
+   "KB3-L08",
+   "DEPENDS_ON",
+   "ce1-owner-question:OD-CE1-01",
+   "declared"
+  ]
+ ],
+ "conflicts": [],
+ "items": [
+  {
+   "id": "imp2-frontier:wire-durable-adapter",
+   "title": "FRONTIER: Wire B IDurableReceiptAdapter to A durable journal with exact receipt and reconciliation on load",
+   "status": "BLOCKED",
+   "owner": "A+B",
+   "key": "REQ-1",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md"
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "evidence": [
+    "04B IDurableReceiptAdapter seam tests 19/19",
+    "03A P0-2 cross-restart repro"
+   ],
+   "prerequisites": [
+    "A journal FWsEventLog API",
+    "B adapter seam",
+    "Windows/UE save/restart tests"
+   ],
+   "dependencies": [
+    "REQ-1",
+    "RV-02",
+    "new-01",
+    "REQ-5"
+   ],
+   "acceptance_criteria": [
+    "Crash after reserve/write/restart replays once",
+    "No second authority",
+    "WMS save/restart/crash tests pass"
+   ],
+   "required_environment": "Windows/UE + Linux standalone tests",
+   "origin": "KB2/IMP2",
+   "prior_status": "BLOCKED",
+   "ce1_status": "BLOCKED",
+   "ce1_scope": "Frame receipts bind a saved generation. They cannot acknowledge individual heat effects across restarts.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P2",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Windows/UE/GPU/Chaos required for runtime",
+   "linux_sandbox_eligible": false,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:untagged-ftxnkey",
+   "title": "FRONTIER: Adopt FTxnKey at untagged real call sites (RuneFieldSI.h:17, MaterialContactReactions.cpp:327, RunePhysicsWorldSubsystem.cpp:615)",
+   "status": "BLOCKED",
+   "owner": "A+B+C",
+   "key": "REQ-2",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md"
+   ],
+   "category": "unexplored",
+   "confidence": "medium",
+   "evidence": [
+    "03A P1-2 untagged path has no guard",
+    "RuneFieldSI.h:17, MaterialContactReactions.cpp:327, RunePhysicsWorldSubsystem.cpp:615"
+   ],
+   "prerequisites": [
+    "approved two-phase/commit API",
+    "call-site ownership",
+    "UE build"
+   ],
+   "dependencies": [
+    "new-02",
+    "RV-01",
+    "REQ-8"
+   ],
+   "acceptance_criteria": [
+    "All three call-sites pass stable FTxnKey",
+    "duplicate replay does not double-apply",
+    "legacy tests pass"
+   ],
+   "required_environment": "Windows/UE/Chaos tests",
+   "origin": "KB2/IMP2",
+   "prior_status": "BLOCKED",
+   "ce1_status": "BLOCKED",
+   "ce1_scope": "One-shot contact has no canonical durable operation ID. Owner key policy pending.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P2",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Windows/UE/GPU/Chaos required for runtime",
+   "linux_sandbox_eligible": false,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:streaming-rebuild",
+   "title": "FRONTIER: Implement streaming rebuild or formally accept RebuildMaxRecords policy; run 1M with VmHWM/cgroup",
+   "status": "PARTIAL",
+   "owner": "A",
+   "key": "F4",
+   "requires_windows": false,
+   "requires_ue": false,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": true,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "REQUIRED-FIXES.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
+   ],
+   "category": "partially_explored",
+   "confidence": "medium",
+   "evidence": [
+    "04A F4: RebuildMaxRecords opt-in fail-closed",
+    "200k +48896 KiB without cap"
+   ],
+   "prerequisites": [
+    "memory budget",
+    "disk merge benchmark",
+    "fault-injection equivalence tests"
+   ],
+   "dependencies": [
+    "F4",
+    "F11",
+    "CompactBufferBytes"
+   ],
+   "acceptance_criteria": [
+    "1M rebuild bounded by explicit budget",
+    "byte-identical/index-equivalent recovery",
+    "VmHWM/cgroup measured"
+   ],
+   "required_environment": "Linux sandbox for rebuild; Windows/UE runtime later",
+   "origin": "KB2/IMP2",
+   "prior_status": "OPEN",
+   "ce1_status": "PARTIAL",
+   "ce1_scope": "Open scans sorted disk segments in bounded blocks. RebuildFromRecords still accepts a vector.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P1",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+   "linux_sandbox_eligible": true,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:per-edge-cursor",
+   "title": "FRONTIER: Implement per-edge bit cursor alternative to rewalk, or accept repeat enqueues by owner decision",
+   "status": "VERIFIED_IN_ENGINE",
+   "owner": "C",
+   "key": "04C-P0-shape",
+   "requires_windows": false,
+   "requires_ue": false,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": true,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md"
+   ],
+   "category": "partially_explored",
+   "confidence": "medium",
+   "evidence": [
+    "04C rewalk 0/5000 lost bits, +698/5000 repeat enqueues",
+    "03B stale ResumeBits repro"
+   ],
+   "prerequisites": [
+    "per-edge cursor state design",
+    "differential 5000-case oracle",
+    "memory measurement"
+   ],
+   "dependencies": [
+    "04C#1",
+    "P1-4",
+    "P2-2"
+   ],
+   "acceptance_criteria": [
+    "0/5000 lost bits",
+    "0 repeat services or documented bound",
+    "O(V+E) bounded state"
+   ],
+   "required_environment": "Linux sandbox; UE scheduler tests later",
+   "origin": "KB2/IMP2",
+   "prior_status": "OPEN",
+   "ce1_status": "VERIFIED_IN_ENGINE",
+   "ce1_scope": "Game.CE1.FairWake bounds outgoing edges per node service to 16 in test, 64 in SliceRouter.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P1",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+   "linux_sandbox_eligible": true,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:slicerouter-retry",
+   "title": "FRONTIER: Add SliceRouter.cpp retry path before enabling bounded frontier in production",
+   "status": "REQUIRES_ADAPTATION",
+   "owner": "C",
+   "key": "P2-2",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "EXPERIMENTS/IMP2-04C/REQUIRED-FIXES.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/REQUIRED-FIXES.md"
+   ],
+   "category": "blocked",
+   "confidence": "high",
+   "evidence": [
+    "SliceRouter.cpp:113 ignores Request",
+    "03B/04C BLOCKED"
+   ],
+   "prerequisites": [
+    "cross-owner change",
+    "bounded API retry contract",
+    "UE tests"
+   ],
+   "dependencies": [
+    "P2-2",
+    "bound enable"
+   ],
+   "acceptance_criteria": [
+    "No dropped Request under bound",
+    "retry/backpressure tested",
+    "current default OFF preserved"
+   ],
+   "required_environment": "Windows/UE (current mirror)",
+   "origin": "KB2/IMP2",
+   "prior_status": "BLOCKED",
+   "ce1_status": "REQUIRES_ADAPTATION",
+   "ce1_scope": "Fair mode admits every valid vertex with one link each. No bounded rejection API and no spill to disk.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P2",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Windows/UE/GPU/Chaos required for runtime",
+   "linux_sandbox_eligible": false,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:enqueue-cap-fairness",
+   "title": "FRONTIER: Decide enqueue cap and add fairness/starvation test",
+   "status": "PARTIAL",
+   "owner": "C+owner",
+   "key": "P1-4",
+   "requires_windows": false,
+   "requires_ue": false,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": true,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md"
+   ],
+   "category": "partially_explored",
+   "confidence": "low",
+   "evidence": [
+    "03B P1-4: max_accepted 64/127; cap bounds services not enqueues"
+   ],
+   "prerequisites": [
+    "fairness/starvation test",
+    "choice of cap",
+    "cost model O(Budget×Bound)"
+   ],
+   "dependencies": [
+    "P1-4",
+    "bound enable"
+   ],
+   "acceptance_criteria": [
+    "starvation bound documented/tested",
+    "CPU per Drain bounded",
+    "no lost wake bits"
+   ],
+   "required_environment": "Linux sandbox",
+   "origin": "KB2/IMP2",
+   "prior_status": "OPEN",
+   "ce1_status": "PARTIAL",
+   "ce1_scope": "50000 vertices. Maximum pop wait reduced for one synthetic topology. Entire graph still completes synchronously.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P1",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+   "linux_sandbox_eligible": true,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:windows-build-runtime",
+   "title": "FRONTIER: MSVC/UE build, Windows runtime NTFS CreateHardLinkW/MoveFileExW/locks, cross-compile and shim replacement",
+   "status": "VERIFIED_IN_ENGINE",
+   "owner": "A+owner",
+   "key": "F10/03C-P2-02",
+   "requires_windows": true,
+   "requires_ue": false,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "REQUIRED-FIXES.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
+   ],
+   "category": "unexplored",
+   "confidence": "high",
+   "evidence": [
+    "POSIX-only runtime + Windows syntax shim",
+    "CreateHardLinkW NTFS, LockFileEx, MoveFileExW not run"
+   ],
+   "prerequisites": [
+    "Win64 MSVC/UHT",
+    "NTFS volume",
+    "Windows SDK tests"
+   ],
+   "dependencies": [
+    "F10",
+    "02A#2",
+    "02A#3",
+    "F7"
+   ],
+   "acceptance_criteria": [
+    "Win64 build",
+    "publish-no-replace and lock fail-closed on real NTFS",
+    "crash/reopen tests pass"
+   ],
+   "required_environment": "Windows/UE",
+   "origin": "KB2/IMP2",
+   "prior_status": "BLOCKED",
+   "ce1_status": "VERIFIED_IN_ENGINE",
+   "ce1_scope": "Win64 filesystem seek, offset blocks and pointer-width handles. Game.CE1.Receipts.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P1",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Windows/UE/GPU/Chaos required for runtime",
+   "linux_sandbox_eligible": false,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:ue-uht-chaos-gpu",
+   "title": "FRONTIER: UE/UHT/Chaos/GPU/D3D12/soak verification of candidate call sites and real target hardware",
+   "status": "PARTIAL",
+   "owner": "owner+Codex",
+   "key": "REQ-8/LIM-UE-GPU-CHAOS",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": true,
+   "requires_chaos": true,
+   "independent_linux_only": false,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "REQUIRED-FIXES.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
+   ],
+   "category": "unexplored",
+   "confidence": "high",
+   "evidence": [
+    "LIMITATIONS: UE/GPU/Chaos/Windows NOT_RUN"
+   ],
+   "prerequisites": [
+    "Win64/UE project",
+    "GPU/RTX3060",
+    "D3D12/Chaos harness"
+   ],
+   "dependencies": [
+    "REQ-8",
+    "all candidates"
+   ],
+   "acceptance_criteria": [
+    "UE automation/integration pass",
+    "manual/soak acceptance",
+    "no CPU-only substitute"
+   ],
+   "required_environment": "Windows/UE/GPU/Chaos",
+   "origin": "KB2/IMP2",
+   "prior_status": "BLOCKED",
+   "ce1_status": "PARTIAL",
+   "ce1_scope": "Editor automation and D3D12 cover specific scenarios. No general Chaos or FEM certification.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P1",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Windows/UE/GPU/Chaos required for runtime",
+   "linux_sandbox_eligible": false,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:scale-1m-10m",
+   "title": "FRONTIER: 1M full durable worker and 10M/soak with total memory accounting (allocator/deque/graph included)",
+   "status": "PARTIAL",
+   "owner": "A+C",
+   "key": "LIM-SCALE/LIM-MEMORY-BOUND",
+   "requires_windows": false,
+   "requires_ue": false,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": true,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "LIMITATIONS.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "evidence": [
+    "04A 1M submissions: queued=28161/durable=28161, refused=971839, queue cap8192; 10M not run"
+   ],
+   "prerequisites": [
+    "retry-loop driver",
+    "QueueFullCount/Bytes separated metrics",
+    "VmHWM/cgroup"
+   ],
+   "dependencies": [
+    "F5",
+    "F6",
+    "F11",
+    "F4"
+   ],
+   "acceptance_criteria": [
+    "N=1M accepted/durable with retry or explicit refusal budget",
+    "peak total memory measured",
+    "10M/soak plan"
+   ],
+   "required_environment": "Linux sandbox first; Windows/UE later",
+   "origin": "KB2/IMP2",
+   "prior_status": "OPEN",
+   "ce1_status": "PARTIAL",
+   "ce1_scope": "1M published and reopened. 10M and power loss not run.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P1",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+   "linux_sandbox_eligible": true,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:owner-physics-policy",
+   "title": "FRONTIER: Resolve owner policy D-2, D-6, R-07, R-09, step invariance and refusal telemetry",
+   "status": "REQUIRES_OWNER_DECISION",
+   "owner": "owner+B",
+   "key": "REQ-3/REQ-4/D-2",
+   "requires_windows": false,
+   "requires_ue": false,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": true,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "OWNER-DECISIONS.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/OWNER-DECISIONS.md"
+   ],
+   "category": "blocked",
+   "confidence": "high",
+   "evidence": [
+    "OWNER-DECISIONS.json open entries"
+   ],
+   "prerequisites": [
+    "owner decision",
+    "save corpus"
+   ],
+   "dependencies": [
+    "D-2",
+    "D-6",
+    "R-07",
+    "R-09",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "acceptance_criteria": [
+    "explicit owner decision recorded with migration/test plan"
+   ],
+   "required_environment": "no runtime; owner",
+   "origin": "KB2/IMP2",
+   "prior_status": "OPEN",
+   "ce1_status": "REQUIRES_OWNER_DECISION",
+   "ce1_scope": "Legacy defaults retained. No contract adopted.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P2",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+   "linux_sandbox_eligible": true,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:current-mirror-reconcile",
+   "title": "FRONTIER: Reconcile IMP2 pinned 0c4a83f4 candidates with current 877a84ad mirror (WMS save paths, K5/ARS/SimLoad/SPH wakes)",
+   "status": "ALREADY_IMPLEMENTED",
+   "owner": "owner+Codex+KB",
+   "key": "LOCAL-KB-HANDOFF",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "LOCAL-KB-HANDOFF.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/LOCAL-KB-HANDOFF.md"
+   ],
+   "category": "blocked",
+   "confidence": "high",
+   "evidence": [
+    "pinned 0c4a83f4 vs current 877a84ad: TerraWakeCascade.h modified 30+/4-, SliceRouter/SPH/SimLoad changes"
+   ],
+   "prerequisites": [
+    "rebase candidate C onto current mirror",
+    "compare WMS/save paths",
+    "owner/Codex review"
+   ],
+   "dependencies": [
+    "C",
+    "A",
+    "B",
+    "REQ-8"
+   ],
+   "acceptance_criteria": [
+    "patches/patch conflicts resolved consciously",
+    "current-mirror regression tests pass",
+    "no production changes without gates"
+   ],
+   "required_environment": "Windows/UE + Linux analysis",
+   "origin": "KB2/IMP2",
+   "prior_status": "BLOCKED",
+   "ce1_status": "ALREADY_IMPLEMENTED",
+   "ce1_scope": "793 mirrored source blobs matched local 877a84ad. Every modified parent matched.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P1",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Windows/UE/GPU/Chaos required for runtime",
+   "linux_sandbox_eligible": false,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:spf-thermal-bridge",
+   "title": "FRONTIER: Verify current local SPF thermal contract/evidence pair and integrate runtime bridge after owner approval",
+   "status": "PARTIAL",
+   "owner": "owner+Codex",
+   "key": "LOCAL-KB-HANDOFF/SPF-THERMAL-BRIDGE-1",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": true,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "LOCAL-KB-HANDOFF.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/LOCAL-KB-HANDOFF.md"
+   ],
+   "category": "partially_explored",
+   "confidence": "medium",
+   "evidence": [
+    "SPF-THERMAL-BRIDGE-PARITY 23/23 PASS (isolated)",
+    "selected contracts projection; UE bridge not run"
+   ],
+   "prerequisites": [
+    "current SPF repo check",
+    "UE isolated bridge test",
+    "owner approval"
+   ],
+   "dependencies": [
+    "HEAT",
+    "UCT",
+    "SPF"
+   ],
+   "acceptance_criteria": [
+    "parity in isolated core + explicit UE runtime evidence separately"
+   ],
+   "required_environment": "Linux core tests + Windows/UE for bridge",
+   "origin": "KB2/IMP2",
+   "prior_status": "BLOCKED",
+   "ce1_status": "PARTIAL",
+   "ce1_scope": "Verified test-only SPF catalog boundary. No new authoritative SPF state.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P1",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Windows/UE/GPU/Chaos required for runtime",
+   "linux_sandbox_eligible": false,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:linux-only-research",
+   "title": "FRONTIER: Independent Linux-only research/probes on standalone contracts, bounded frontiers, migration edge cases (no Windows/UE/GPU)",
+   "status": "BLOCKED",
+   "owner": "A/B/C Haiku",
+   "key": "available independently",
+   "requires_windows": false,
+   "requires_ue": false,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": true,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "OWNER-SUMMARY-RU.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/OWNER-SUMMARY-RU.md"
+   ],
+   "category": "unexplored",
+   "confidence": "high",
+   "evidence": [
+    "standalone candidates reproduce on Linux; no owner-assigned topics yet"
+   ],
+   "prerequisites": [
+    "portable KB2 + context profiles"
+   ],
+   "dependencies": [
+    "none for owner-selected Linux probes"
+   ],
+   "acceptance_criteria": [
+    "owner-defined task acceptance; evidence package"
+   ],
+   "required_environment": "Linux sandbox (3 independent agents)",
+   "origin": "KB2/IMP2",
+   "prior_status": "OPEN",
+   "ce1_status": "BLOCKED",
+   "ce1_scope": "No new Linux replication in this Windows campaign.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P2",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Linux sandbox + Python/C++20 (no UE/GPU)",
+   "linux_sandbox_eligible": true,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "imp2-frontier:windows-only-gates",
+   "title": "FRONTIER: Gates requiring Windows/UE/GPU/Chaos: MSVC/UHT, NTFS durability, WMS save/restart/crash, D3D12/RTX3060, soak",
+   "status": "PARTIAL",
+   "owner": "Codex/owner",
+   "key": "Codex handoff",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": true,
+   "requires_chaos": true,
+   "independent_linux_only": false,
+   "activation_state": "OPEN_RESEARCH",
+   "source": "CODEX-HANDOFF.md",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-implementation-2/CODEX-HANDOFF.md"
+   ],
+   "category": "blocked",
+   "confidence": "high",
+   "evidence": [
+    "all UE/Windows/GPU gates NOT_RUN"
+   ],
+   "prerequisites": [
+    "Windows/UE/GPU environment",
+    "Codex phase"
+   ],
+   "dependencies": [
+    "REQ-8",
+    "F10",
+    "P2-2"
+   ],
+   "acceptance_criteria": [
+    "itemized Win64/UHT/Chaos/GPU/NTFS/soak logs"
+   ],
+   "required_environment": "Windows/UE/GPU/Chaos",
+   "origin": "KB2/IMP2",
+   "prior_status": "BLOCKED",
+   "ce1_status": "PARTIAL",
+   "ce1_scope": "Windows-specific probes and controlled exit. No media failure injection.",
+   "relevance": "Preserved from KB2 frontier; see CE1 delta scope.",
+   "priority": "P1",
+   "success_criteria": "Reproducible artifact/probe with explicit scope and NOT_RUN markers; owner acceptance.",
+   "environment": "Windows/UE/GPU/Chaos required for runtime",
+   "linux_sandbox_eligible": false,
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F01-save-peak-reduction",
+   "title": "FRONTIER: Further reduce world-save peaks on the game thread while stating full-save cost separately",
+   "systems": [
+    "WMS",
+    "FRAME",
+    "PERSISTENCE"
+   ],
+   "origin": "CE1/KB3",
+   "status": "PARTIAL",
+   "priority": "P0",
+   "relevance": "CE1 reduced async game-thread capture from 82.572 ms synchronous save to 13.504-16.456 ms (Full-WholeWorld 15.0243 ms), but full save window max is 35.357 ms and background worker/serialize/poll cost 0.4-2.0 ms / 49-206 ms. Further reduction targets object preparation and serialization on game thread.",
+   "dependencies": [
+    "new-01",
+    "RV-02",
+    "ce1-result:CE1-01",
+    "ce1-defect:CE1-L01"
+   ],
+   "success_criteria": "Same-scope baseline/candidate report separates capture, serialize, worker, poll, wall window; p95/p99/max not worsened; no power-loss guarantee until owner accepts; log SHA256 + build commit.",
+   "environment": "Windows Win64 UE 5.8.4 D3D12 (RTX3060 Laptop) for runtime; Linux sandbox for CSV analysis and schema/prototype only.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Offline analysis of TerraProfile CSVs + serialization format design/prototype; cannot measure UE game-thread cost.",
+   "prerequisites": [
+    "Same baseline 877a/0a782ca comparison",
+    "Windows volume lock test",
+    "owner save-latency wording OD-CE1-04"
+   ],
+   "evidence": [
+    "CE1 Full-WholeWorld capture 15.0243 ms, window max 35.357 ms, worker 0.705 ms, serialize 0.706 ms, poll 49.068 ms",
+    "CE1 baseline save_ms 82.572 ms; Full-WinAgain 13.5037 / Full-WinDebt 13.8167 / Full-WinDefault 16.456"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F02-async-incremental-persistence",
+   "title": "FRONTIER: Async snapshots and incremental persistence with crash-safe generation lifecycle",
+   "systems": [
+    "WMS",
+    "FRAME",
+    "PERSISTENCE"
+   ],
+   "origin": "CE1/KB3",
+   "status": "PARTIAL",
+   "priority": "P0",
+   "relevance": "CE1 proves one outstanding async generation, parent CRC, GVAS v2 reload and revision fallback, but still serializes full five-part generation and opens/streams receipt index per save; incremental persistence must preserve atomicity, rollback confirmation and no lost mutations.",
+   "dependencies": [
+    "ce1-result:CE1-01",
+    "ce1-result:CE1-02",
+    "ce1-result:CE1-13",
+    "ce1-defect:CE1-L01"
+   ],
+   "success_criteria": "Incremental delta/checkpoint format with explicit invariants; crash/fault injection at every publish boundary; revision fallback and thaw zero residual kg preserved; 1M/10M receipt history benchmark with bounded memory; no unsupported crash guarantees.",
+   "environment": "Windows Win64/NTFS runtime for publish/lock/crash; Linux sandbox for format/planner prototype and fault-injection model.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Design and standalone fault-injection of incremental snapshot planner; NTFS/UE runtime acceptance on Windows.",
+   "prerequisites": [],
+   "evidence": [
+    "CE1-01 revision/parent CRC/GVAS v2/one outstanding generation/single rollback block during write",
+    "CE1-13 five processes, slot fallback, revision restore, thaw residual 0 kg",
+    "CE1-02 receipt index sorted keys/CRC/manifest/bounded admissions"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F03-individual-physical-effect-journal",
+   "title": "FRONTIER: Durable individual physical effect journal (B->A) with operation IDs and reconciliation",
+   "systems": [
+    "WMS",
+    "FRAME",
+    "HEAT",
+    "MATTER",
+    "RUNES"
+   ],
+   "origin": "CE1/KB3",
+   "status": "BLOCKED",
+   "priority": "P1",
+   "relevance": "Derived frame receipts cannot acknowledge individual heat/field contacts across restarts; owner must approve operation IDs, saturation policy and journal/effect ordering.",
+   "dependencies": [
+    "new-01",
+    "RV-02",
+    "REQ-1",
+    "new-02"
+   ],
+   "success_criteria": "Exactly-once replay for tagged physical transactions across crash/restart; fail-closed undefined IDs; bounded journal with owner-approved saturation; reconciliation on load; untagged legacy path explicitly non-durable.",
+   "environment": "Windows/UE save/restart/crash required; Linux sandbox can test standalone journal/state machine.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Standalone two-phase journal state machine, fault injection, dedup proof; no UE/WMS runtime.",
+   "prerequisites": [
+    "Owner decision new-01",
+    "Owner decision RV-02",
+    "Owner decision new-02",
+    "OD-CE1-01"
+   ],
+   "evidence": [
+    "CE1 limitations: persistent individual physical transaction B->A blocked",
+    "IMP2 03A P0-2 cross-restart double apply; 04B Reserve/Finalize two-phase tagged path only"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "blocked",
+   "confidence": "medium",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F04-cascading-structural-failure",
+   "title": "FRONTIER: Cascading failure of loaded structures (support graph, multi-support stands, delivered wake chains)",
+   "systems": [
+    "SMS",
+    "SUPPORT",
+    "K5",
+    "FRACTURE",
+    "CHAOS"
+   ],
+   "origin": "CE1/KB3",
+   "status": "PARTIAL",
+   "priority": "P1",
+   "relevance": "CE1 cut mass/energy balance and dedicated SupportInput stand pass, but cut profile had zero eligible support neighbors; cascading loaded assemblies and real neighbor delivery are unproven; no new FEM/PD.",
+   "dependencies": [
+    "ce1-result:CE1-11",
+    "ce1-result:CE1-15",
+    "ce1-defect:CE1-L03",
+    "ce1-defect:CE1-L09"
+   ],
+   "success_criteria": "Multi-support stand with recorded neighbor wake delivery and deterministic force/moment/impulse/energy ledger; loaded chain/assembly collapse reproducible; no general FEM claim; frame peak reported.",
+   "environment": "Windows/UE Chaos runtime + dedicated stand; Linux sandbox for graph/oracle prototypes.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": true,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Contact/support graph oracle and cascade event ordering prototype; UE Chaos acceptance required.",
+   "prerequisites": [],
+   "evidence": [
+    "CE1-11 kg residual -2.27e-13 kg, kinetic 7.8092->8.8092 J budget 1 J; CE1_SUPPORT targets=0",
+    "CE1-15 SupportInput two passes identical flight/impulse/loss (88.58894, 196.2 J rerun stand)"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F05-post-cut-compute-peak",
+   "title": "FRONTIER: Localize and bound post-cut compute load peaks (frame decomposition and budgeted cascade)",
+   "systems": [
+    "SMS",
+    "SLICE",
+    "K5",
+    "SIM",
+    "PERFORMANCE"
+   ],
+   "origin": "CE1/KB3",
+   "status": "OPEN",
+   "priority": "P0",
+   "relevance": "Full-WholeWorld peak wall_ms 87.4307 occurs at scenario 3 frame 33 near cut aftermath while save capture at frame 120 is 15.0243 ms; FIFO bounds one node service not whole frame; graph still completes synchronously.",
+   "dependencies": [
+    "ce1-result:CE1-09",
+    "ce1-result:CE1-11",
+    "ce1-defect:CE1-L02"
+   ],
+   "success_criteria": "Per-frame cut phase breakdown (material balance, slice, wake graph, Chaos publish) on target hardware; peak reduced or explicitly budgeted; FIFO max wait reduced without unbounded total work; no frame-time guarantee beyond measured profile.",
+   "environment": "Windows UE D3D12 runtime profiling; Linux sandbox for trace parser/budget simulator.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Parse TerraProfile CSVs and model worst-case/amortized graph budgets; UE peak localization and runtime check required.",
+   "prerequisites": [],
+   "evidence": [
+    "CE1 Full-WholeWorld peak 87.4307 scenario3 frame33; Fixed30 33.7771 scenario1 frame164; Pair60 45.678 scenario3 frame295",
+    "CE1 fair wake 50k vertices: served 50017->106248 (resumes 6248), max wait 50015->16"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "unexplored",
+   "confidence": "medium",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F06-universal-material-palette",
+   "title": "FRONTIER: Universal material palette for arbitrary catalog materials",
+   "systems": [
+    "CATALOG",
+    "SPF",
+    "MATTER",
+    "VIS",
+    "RUNES"
+   ],
+   "origin": "CE1/KB3",
+   "status": "BLOCKED",
+   "priority": "P2",
+   "relevance": "CE1 only verifies pinned catalog consumer/projection and concrete workshop samples; no unrestricted palette or independent source of truth.",
+   "dependencies": [
+    "D-2",
+    "ce1-result:CE1-07",
+    "ce1-defect:CE1-L05"
+   ],
+   "success_criteria": "Catalog-driven material assignment/placement for every catalog row without code edits; schema/validation and deterministic visual/physical mapping; performance/VRAM budget at scale; owner approves source of truth.",
+   "environment": "Windows/UE + catalog assets; Linux sandbox for catalog schema/validator/coverage matrix.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Catalog expansion/validation tests and mapping prototype without UE rendering; real assets/runtime on Windows.",
+   "prerequisites": [],
+   "evidence": [
+    "CE1-07 pinned catalog consumer only; no unrestricted palette/no independent source of truth",
+    "CE1-14 concrete samples/workshop batches only"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "blocked",
+   "confidence": "medium",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F07-material-library-integration",
+   "title": "FRONTIER: Integrate existing material library/data rows with runtime palette and provenance",
+   "systems": [
+    "CATALOG",
+    "SPF",
+    "MATTER",
+    "DATA"
+   ],
+   "origin": "CE1/KB3",
+   "status": "OPEN",
+   "priority": "P2",
+   "relevance": "Existing materials.csv/catalog feeds conductivity, enthalpy, phase and visual data, but import parity/source-of-truth/version migration and full library exposure are not unified.",
+   "dependencies": [
+    "kb3-frontier:F06-universal-material-palette",
+    "ce1-result:CE1-05",
+    "ce1-result:CE1-07"
+   ],
+   "success_criteria": "One validated import path from library to runtime catalog with row counts taken from data (no hardcoded counts), hashes, phase/enthalpy/conductivity contract parity, migration notes, performance budget.",
+   "environment": "Linux sandbox for CSV/JSON import validator and parity tests; Windows UE for runtime consumer.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": true,
+   "linux_sandbox_eligible": true,
+   "linux_scope": "Fully testable in Linux Python/C++ against library/catalog files and contract fixtures; no UE rendering needed for schema/parity.",
+   "prerequisites": [],
+   "evidence": [
+    "KB2 DATA-COUNT-FREE law and parity tests",
+    "CE1-05 legacy coefficients preserved; CE1-07 pinned catalog consumer"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "unexplored",
+   "confidence": "medium",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F08-adaptive-time-physical-consistency",
+   "title": "FRONTIER: Physical consistency under adaptive/fixed timesteps and variable frame rates",
+   "systems": [
+    "STEAMDRIVE",
+    "ADAPTIVE_TIME",
+    "HEAT",
+    "SPH",
+    "MATTER"
+   ],
+   "origin": "CE1/KB3",
+   "status": "PARTIAL",
+   "priority": "P1",
+   "relevance": "CE1 paired drive matches 720 aligned samples at fixed 30/60 Hz with -TerraPairedDrive, but variable-rate frames, SPH debt difference 67.3831 ms and whole-world FPS invariance are unproven.",
+   "dependencies": [
+    "ce1-result:CE1-17",
+    "imp2-frontier:owner-physics-policy",
+    "ce1-result:CE1-10"
+   ],
+   "success_criteria": "Numerical contract for sub-stepping/energy/heat/phase under arbitrary dt; paired result generalised or bounded; mass/energy residual tolerance measured; no claim beyond tested intervals.",
+   "environment": "Linux sandbox for numerical prototypes/mutation tests; Windows UE runtime with fixed/variable fps and pause/step.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Standalone integrator/energy conservation tests over varying dt; UE runtime acceptance required for game behaviour.",
+   "prerequisites": [],
+   "evidence": [
+    "CE1-17 paired work max_delta 0.0 J on 720 aligned samples; baseline Fixed30/60 delta 29.007132 J",
+    "Pair30/60 water mass delta 0, backlog delta 67.3831 ms; CE1-10 FPS invariance unproven"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F09-long-term-stability",
+   "title": "FRONTIER: Long-term simulation stability soak and drift budgets (30+ minutes)",
+   "systems": [
+    "SPH",
+    "SIMLOAD",
+    "WMS",
+    "FRAME",
+    "PERFORMANCE"
+   ],
+   "origin": "CE1/KB3",
+   "status": "NOT_RUN",
+   "priority": "P1",
+   "relevance": "CE1 profiles are 720/1440 frames; owner deferred 30-minute soak; no long-term drift/stability claim for water, fields, persistence or memory.",
+   "dependencies": [
+    "ce1-result:CE1-10",
+    "ce1-result:CE1-13",
+    "ce1-defect:CE1-L06"
+   ],
+   "success_criteria": "Owner-approved soak protocol with duration, scenario, fixed seed, frame/memory/VRAM/ledger sampling; zero unexplained mass/energy drift; no crash/deadlock; explicit pass/fail thresholds.",
+   "environment": "Windows UE target hardware for real soak; Linux sandbox for standalone drift harness and log analysis.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Standalone long-run kinematic/thermal/ledger drift tester and telemetry analyzer; UE soak required.",
+   "prerequisites": [],
+   "evidence": [
+    "CE1 limitations: 30-minute owner soak NOT_RUN",
+    "CE1 water mass span 0 in 720/1440-frame profiles"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "blocked",
+   "confidence": "medium",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F10-physical-magical-field-interaction",
+   "title": "FRONTIER: Consistent interaction of physical and magical fields, charge, Lorentz and heat across compositions",
+   "systems": [
+    "FIELDS",
+    "CHARGE",
+    "AM",
+    "RUNES",
+    "HEAT",
+    "THERMO"
+   ],
+   "origin": "CE1/KB3",
+   "status": "PARTIAL",
+   "priority": "P1",
+   "relevance": "CE1 verifies specific pair gravity/EM current/Lorentz/field work and reactions/enthalpy scenarios; no joint proof for all rune compositions, contacts or boundaries; magical conductivity remains game-scale.",
+   "dependencies": [
+    "ce1-result:CE1-04",
+    "ce1-result:CE1-05",
+    "ce1-result:CE1-06",
+    "ce1-defect:CE1-L07"
+   ],
+   "success_criteria": "Causal ordering and conservation contract for cast->contact->reaction/combustion->target; matrix representatives cover each field and observed zero; joint energy/charge ledger closed; owner-approved magical semantics.",
+   "environment": "Linux sandbox for algebraic/ledger toy models and contract tests; Windows UE for rune/contact integration.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": false,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Offline conservation/order oracle for representative field matrices; UE integration not run.",
+   "prerequisites": [],
+   "evidence": [
+    "CE1-06 pair gravity, EM current, Lorentz, field work; no joint all-rune proof",
+    "CE1-04 reaction 1000+100 -> 750+350 J for 250 J transfer; CE1-05 phase/enthalpy tests"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F11-scaling-interacting-objects",
+   "title": "FRONTIER: Scale simultaneously interacting objects (contacts, wake graphs, particles, receipts) on target laptop",
+   "systems": [
+    "PERFORMANCE",
+    "SIM",
+    "SPH",
+    "K5",
+    "SMS",
+    "WMS"
+   ],
+   "origin": "CE1/KB3",
+   "status": "PARTIAL",
+   "priority": "P1",
+   "relevance": "CE1 covers 50k graph/200k requests, SPH debt/liquid profiles, 1M receipt index and 720/1440-frame profiles; no unified scaling law for N interacting bodies/particles/contacts, no 10M/random-key tests.",
+   "dependencies": [
+    "ce1-result:CE1-09",
+    "ce1-result:CE1-10",
+    "ce1-perf:index-1m",
+    "imp2-frontier:scale-1m-10m"
+   ],
+   "success_criteria": "Measured scaling curves and bounded admission/spill policy from 1k to target max; caps enforced without silent loss; CPU/RAM/VRAM budgets per N; owner accepts target scene sizes.",
+   "environment": "Linux sandbox for standalone data-structure scaling benchmarks; Windows UE/GPU for integrated scene scaling.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": true,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Standalone C++/Python scaling of index/graph/particle kernels against portable data; GPU/UE scaling needs target hardware.",
+   "prerequisites": [],
+   "evidence": [
+    "CE1 fair wake 50k/200k; 1M receipts 20.238s publish/2.376s reopen/18.08 MiB WS",
+    "CE1 water model mass 67858403.20587 kg; backlog/debt 47.77-760.93 ms across profiles"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  },
+  {
+   "id": "kb3-frontier:F12-resource-budget-telemetry",
+   "title": "FRONTIER: CPU/RAM/GPU/VRAM budget telemetry for RTX 3060 Laptop 6GB / i5-10 / 32GB",
+   "systems": [
+    "PERFORMANCE",
+    "SIM",
+    "VIS",
+    "ARS"
+   ],
+   "origin": "CE1/KB3",
+   "status": "PARTIAL",
+   "priority": "P0",
+   "relevance": "CE1 reports frame/GPU/RAM from 1280x720 offscreen profiles (RAM max 3455 MiB baseline; 1475-2076 MiB fixed/Win) but VRAM is NOT_MEASURED and CPU/RAM/GPU global budgets are not enforced.",
+   "dependencies": [
+    "ce1-result:CE1-10",
+    "ce1-perf:Full-WholeWorld",
+    "imp2-frontier:scale-1m-10m"
+   ],
+   "success_criteria": "Per-frame CPU/GPU/RAM/VRAM telemetry with sources and overhead; 6GB VRAM target measured on RTX3060 Laptop; budgets and alarm thresholds tested; no FPS guarantee from one run.",
+   "environment": "Windows UE/D3D12 + GPU telemetry; Linux sandbox for CSV/memory-model analysis.",
+   "requires_windows": true,
+   "requires_ue": true,
+   "requires_gpu": true,
+   "requires_chaos": false,
+   "independent_linux_only": false,
+   "linux_sandbox_eligible": false,
+   "linux_scope": "Analyze existing CSV/telemetry schema and build memory accounting models; actual GPU/VRAM capture requires Windows.",
+   "prerequisites": [],
+   "evidence": [
+    "CE1 performance 15 profiles, Rtx3060 D3D12, RAM max 3455 MiB, GPU p50 4.7-9.5 ms",
+    "KB3 bottleneck map: VRAM NOT_MEASURED, soak NOT_RUN, frame peaks 35-90 ms"
+   ],
+   "source": "CE1 PERFORMANCE-REPORT/LIMITATIONS + KB2 frontier",
+   "line": 1,
+   "files": [
+    "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+    "research/terralab-convergence-engine-1/LIMITATIONS.md",
+    "research/terralab-convergence-engine-1/evidence/results.json"
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "activation_state": "OPEN_RESEARCH",
+   "key": "KB3",
+   "kb3_updated": "2027-01-02"
+  }
+ ],
+ "linux_tasks": [
+  {
+   "id": "KB3-L01",
+   "title": "Save latency breakdown and incremental snapshot format prototype",
+   "priority": "P0",
+   "depends_on": [
+    "kb3-frontier:F01-save-peak-reduction",
+    "kb3-frontier:F02-async-incremental-persistence"
+   ],
+   "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+   "success": [
+    "Reparse CSVs and produce reproducible latency decomposition",
+    "Design standalone incremental snapshot planner with fault-injection model",
+    "State what cannot be accepted without Windows UE run"
+   ],
+   "requires_windows_for_acceptance": true
+  },
+  {
+   "id": "KB3-L02",
+   "title": "Receipt index streaming rebuild, 10M/random-key crash model",
+   "priority": "P1",
+   "depends_on": [
+    "imp2-frontier:streaming-rebuild",
+    "imp2-frontier:scale-1m-10m"
+   ],
+   "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+   "success": [
+    "Bounded-memory streaming rebuild benchmark",
+    "Random-key and crash/truncation fault tests",
+    "Explicit divergence from NTFS/Windows measurement"
+   ],
+   "requires_windows_for_acceptance": false
+  },
+  {
+   "id": "KB3-L03",
+   "title": "Fair wake / per-edge cursor / contact graph differential oracle",
+   "priority": "P1",
+   "depends_on": [
+    "imp2-frontier:per-edge-cursor",
+    "imp2-frontier:enqueue-cap-fairness",
+    "kb3-frontier:F05-post-cut-compute-peak"
+   ],
+   "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+   "success": [
+    "Differential oracle for graph traversal loss/repeat budget",
+    "Starvation/worst-case bounds measured",
+    "No UE/Chaos runtime claim"
+   ],
+   "requires_windows_for_acceptance": false
+  },
+  {
+   "id": "KB3-L04",
+   "title": "Material library import validator and universal palette schema",
+   "priority": "P2",
+   "depends_on": [
+    "kb3-frontier:F06-universal-material-palette",
+    "kb3-frontier:F07-material-library-integration"
+   ],
+   "environment": "Linux sandbox, Python 3, no UE/GPU/Windows",
+   "success": [
+    "Catalog-size-free validation tests",
+    "Row/contract parity report and migration diff",
+    "No rendering/placement claim"
+   ],
+   "requires_windows_for_acceptance": false
+  },
+  {
+   "id": "KB3-L05",
+   "title": "Adaptive-time numerical consistency and energy/heat ledger prototype",
+   "priority": "P1",
+   "depends_on": [
+    "kb3-frontier:F08-adaptive-time-physical-consistency",
+    "kb3-frontier:F10-physical-magical-field-interaction"
+   ],
+   "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+   "success": [
+    "dt-sweep conservation residuals and counterexample search",
+    "Causal ordering oracle for cast/contact/reaction",
+    "UE integration NOT_RUN"
+   ],
+   "requires_windows_for_acceptance": false
+  },
+  {
+   "id": "KB3-L06",
+   "title": "Standalone long-run stability/drift analyser and soak replay model",
+   "priority": "P1",
+   "depends_on": [
+    "kb3-frontier:F09-long-term-stability"
+   ],
+   "environment": "Linux sandbox, Python 3/C++20, no UE/GPU/Windows",
+   "success": [
+    "Synthetic long-run drift/open-system test harness",
+    "Telemetry/CSV drift analysis report",
+    "Real UE soak NOT_RUN"
+   ],
+   "requires_windows_for_acceptance": false
+  },
+  {
+   "id": "KB3-L07",
+   "title": "Resource budget model and CSV/telemetry accounting (CPU/RAM/GPU/VRAM)",
+   "priority": "P0",
+   "depends_on": [
+    "kb3-frontier:F12-resource-budget-telemetry"
+   ],
+   "environment": "Linux sandbox, Python 3, no UE/GPU/Windows",
+   "success": [
+    "Reproducible budget table from existing CSV/JSON",
+    "Memory accounting formulas with uncertainty bands",
+    "Real VRAM measurement NOT_RUN"
+   ],
+   "requires_windows_for_acceptance": false
+  },
+  {
+   "id": "KB3-L08",
+   "title": "Catalog/cross-domain evidence matrix for owner decisions",
+   "priority": "P2",
+   "depends_on": [
+    "imp2-frontier:owner-physics-policy",
+    "ce1-owner-question:OD-CE1-01"
+   ],
+   "environment": "Linux sandbox, Python 3, no UE/GPU/Windows",
+   "success": [
+    "Decision matrix maps each open owner item to evidence and missing test",
+    "No recommendation applied to production"
+   ],
+   "requires_windows_for_acceptance": false
+  }
+ ],
+ "new_id_map": {
+  "kb3-frontier:F01-save-peak-reduction": "KB3-F01",
+  "kb3-frontier:F02-async-incremental-persistence": "KB3-F02",
+  "kb3-frontier:F03-individual-physical-effect-journal": "KB3-F03",
+  "kb3-frontier:F04-cascading-structural-failure": "KB3-F04",
+  "kb3-frontier:F05-post-cut-compute-peak": "KB3-F05",
+  "kb3-frontier:F06-universal-material-palette": "KB3-F06",
+  "kb3-frontier:F07-material-library-integration": "KB3-F07",
+  "kb3-frontier:F08-adaptive-time-physical-consistency": "KB3-F08",
+  "kb3-frontier:F09-long-term-stability": "KB3-F09",
+  "kb3-frontier:F10-physical-magical-field-interaction": "KB3-F10",
+  "kb3-frontier:F11-scaling-interacting-objects": "KB3-F11",
+  "kb3-frontier:F12-resource-budget-telemetry": "KB3-F12"
+ }
+}

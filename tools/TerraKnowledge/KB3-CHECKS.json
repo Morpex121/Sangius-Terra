@@ -1,0 +1,351 @@
+{
+ "schema_version": 1,
+ "generated_by": "tools/TerraKnowledge/kb3_audit.py",
+ "database": {
+  "path": "knowledge-kb3-final.sqlite",
+  "bytes": 54702080,
+  "sha256": "de26408d5163033d6b31fd40904f1e88855967ff1fe19c98fcac1c2fb8beaa81"
+ },
+ "summary": {
+  "PASS": 10,
+  "FAIL": 0,
+  "NOT_RUN": 7
+ },
+ "checks": [
+  {
+   "id": "sqlite_integrity_fk_schema",
+   "name": "SQLite integrity, FK, schema and strict validation",
+   "status": "PASS",
+   "detail": {
+    "integrity": "ok",
+    "foreign_key_violations": 0,
+    "schema": 2,
+    "baseline": "877a84ad77f8194a78be740f8e2af65b0dfa2d9d",
+    "search": "fts5",
+    "kb_version": "3",
+    "counts": {
+     "branches": 115,
+     "builds": 1,
+     "candidates": 29,
+     "claims": 27,
+     "commits": 24,
+     "contracts": 216,
+     "decisions": 49,
+     "defects": 78,
+     "documents": 1267,
+     "experiments": 17,
+     "frontier": 55,
+     "measurements": 32,
+     "performance": 18,
+     "results": 17,
+     "runes": 44,
+     "symbols": 15339,
+     "systems": 79,
+     "tasks": 42,
+     "tests": 1251
+    },
+    "edges": 62628,
+    "conflicts": 10,
+    "stale": 0
+   }
+  },
+  {
+   "id": "ce1_archive_evidence_provenance",
+   "name": "CE1 archive SHA/CRC/checksums, 17 result provenance, CSV recompute, DriveCompare",
+   "status": "PASS",
+   "detail": {
+    "archive": {
+     "name": "TERRALAB-CE1-KNOWLEDGE-DELTA.zip",
+     "sha256": "211be9867cf75e98229bd7b48432c1c83980ad379fba8a7520cdbe5a3a810f01",
+     "bytes": 560461,
+     "members": 54,
+     "crc_ok": true
+    },
+    "checksums": {
+     "sha256sums_checked": 53,
+     "sha256sums_bad": [],
+     "manifest_checked": 51,
+     "manifest_bad": []
+    },
+    "editor": {
+     "baseline": {
+      "passed": 79,
+      "total": 79,
+      "tests": 79,
+      "ok": true
+     },
+     "final": {
+      "passed": 227,
+      "total": 227,
+      "tests": 227,
+      "ok": true,
+      "new_vs_baseline": 148,
+      "revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+      "run": "20270102-224508"
+     },
+     "baseline_subset_final": true
+    },
+    "client": {
+     "attempts": 39,
+     "passed": 37,
+     "failed": 2,
+     "failed_attempts": [
+      {
+       "label": "Full-Win60",
+       "case": "report0",
+       "test": "Game.Central.WholeWorld",
+       "passed": false
+      },
+      {
+       "label": "Full-WinSupport",
+       "case": "report0",
+       "test": "Game.Central.SupportInput",
+       "passed": false
+      }
+     ]
+    },
+    "pair_compare": {
+     "baseline_fixed": 1,
+     "paired": 0
+    },
+    "source_checks_matched": 17,
+    "source_checks_total": 17,
+    "delta_items": 17,
+    "results": 17,
+    "profile_csv_recomputed": 15,
+    "recompute_mismatches": 0,
+    "findings": [
+     {
+      "id": "editor-227",
+      "severity": "info",
+      "statement": "final-editor.json contains 227/227 Success tests; baseline 79/79 is a subset."
+     },
+     {
+      "id": "client-37-of-39",
+      "severity": "caution",
+      "statement": "client.json records 39 Win64/editor runtime attempts: 37 passed and 2 failed initially (Full-Win60, Full-WinSupport); both fixtures were corrected and rerun successfully per TEST-REPORT.md."
+     },
+     {
+      "id": "save-latency-scope",
+      "severity": "caution",
+      "statement": "82.572 -> 15.024 ms compares synchronous baseline save_ms (including write) with async Full-WholeWorld game-thread capture only; background worker/serialize/poll and window max 35.357 ms are separate."
+     },
+     {
+      "id": "wms-1m-scope",
+      "severity": "caution",
+      "statement": "The 1,000,000-record result is a standalone Windows exact-dedup receipt index (publish 20.238 s, reopen 2.376 s, peak WS 18.08 MiB); it is not a million full game saves and not a durable physical transaction journal."
+     },
+     {
+      "id": "status-scope",
+      "severity": "caution",
+      "statement": "CE1 reports VERIFIED_IN_ENGINE for 16 results and STANDALONE_TESTED for CE1-02. This audit verified artifacts and hashes only; independent UE/Win64/GPU rerun is NOT_RUN."
+     },
+     {
+      "id": "post-cut-peak",
+      "severity": "open",
+      "statement": "Full-WholeWorld peak wall_ms 87.4307 occurs at scenario 3 frame 33, near the cut aftermath, while the save capture at frame 120 is 15.0243 ms; post-cut peak remains to localize."
+     },
+     {
+      "id": "support-neighbor-gap",
+      "severity": "open",
+      "statement": "CE1 cut profile reports CE1_SUPPORT targets=0 delivered=0; dedicated SupportInput stand and WakeCascade synthetic tests do not prove delivery to a concrete neighbor of the cut granite."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ce1_structured_import",
+   "name": "CE1 structured facts, tests, performance and no status promotion",
+   "status": "PASS",
+   "detail": {
+    "import_facts": 426,
+    "ce1_result_facts": 17,
+    "editor_tests": 227,
+    "client_scenarios": 39,
+    "profiles": 15,
+    "ce1_facts_promoted": 0,
+    "import_edges": 119,
+    "import_conflicts": 3
+   }
+  },
+  {
+   "id": "fts_search_index",
+   "name": "FTS5 search index integrity and CE1/KB3 query smoke",
+   "status": "PASS",
+   "detail": {
+    "fts_integrity": "ok",
+    "sample_hits": {
+     "PairedDrive": 12,
+     "asynchronous save": 0,
+     "CE1-15": 9,
+     "universal material palette": 2,
+     "KB3-L01": 1
+    },
+    "search_mode": "fts5"
+   }
+  },
+  {
+   "id": "migration_kb2_to_kb3",
+   "name": "KB2 -> KB3 migration preserves facts, tasks, conflicts, sources",
+   "status": "PASS",
+   "detail": {
+    "kb2_fact_ids": 16463,
+    "kb3_fact_ids": 18102,
+    "missing_kb2_facts": 0,
+    "kb2_tasks": 21,
+    "kb3_tasks": 42,
+    "kb2_conflicts": 7,
+    "kb3_conflicts": 10,
+    "kb2_conflicts_preserved": 7,
+    "kb3_new_conflict_ids": [
+     "ce1-conflict:editor-vs-client-pass-scope",
+     "ce1-conflict:save-latency-scope",
+     "ce1-conflict:wms-1m-scope"
+    ],
+    "kb2_active_sources": 1167,
+    "kb3_active_sources": 1267,
+    "kb2_sources_preserved": 1167
+   }
+  },
+  {
+   "id": "idempotent_import_rebuild",
+   "name": "Rebuild idempotence and old Knowledge-Delta v1 reimport duplicate detection",
+   "status": "PASS",
+   "detail": {
+    "rebuild": {
+     "unchanged": 1267,
+     "seconds": 4.261
+    },
+    "fact_count_unchanged": true,
+    "old_delta_first": {
+     "digest": "a34e1237fbee707e35a0c4b0eb88d058d22b778669c380e25b64dda153e66089",
+     "items": 17,
+     "conflicts": 0,
+     "stale": false
+    },
+    "old_delta_second_duplicate": true
+   }
+  },
+  {
+   "id": "sequential_three_agents",
+   "name": "Sequential import of three independent agent results with conflicts/duplicates",
+   "status": "PASS",
+   "detail": {
+    "packages": [
+     {
+      "agent": "haiku-A",
+      "result": {
+       "digest": "360012074efdf5663426d2dc2a7c58360d6f31d708338baa4c9c987e478ea1f3",
+       "items": 4,
+       "conflicts": 0,
+       "stale": false
+      }
+     },
+     {
+      "agent": "haiku-B",
+      "result": {
+       "digest": "22e1ed972c238a6e01e7d301b7c3c89d132c5c90b801d004c9b6a2e341de2bf7",
+       "items": 4,
+       "conflicts": 1,
+       "stale": false
+      }
+     },
+     {
+      "agent": "haiku-C",
+      "result": {
+       "digest": "cf683fa9c02cfc8fb7551cb012bb7fa2e16e095ed9275b15393da9842fc9378a",
+       "items": 4,
+       "conflicts": 2,
+       "stale": false
+      }
+     }
+    ],
+    "conflicts_added": 3,
+    "duplicate_recognized": true
+   }
+  },
+  {
+   "id": "context_generation",
+   "name": "Independent context generation (KB3-L01 and legacy IMP2-04A)",
+   "status": "PASS",
+   "detail": {
+    "kb3_l01": {
+     "bytes": 130152,
+     "parts": 1,
+     "sources": 3,
+     "records": 75
+    },
+    "legacy_imp2_04a": {
+     "bytes": 142363,
+     "parts": 2,
+     "sources": 5,
+     "records": 87
+    }
+   }
+  },
+  {
+   "id": "provenance_integrity",
+   "name": "Fact provenance and file reference SHA256 integrity",
+   "status": "PASS",
+   "detail": {
+    "references_checked": 1727,
+    "bad_references": 0,
+    "bad_provenance_facts": 0,
+    "ce1_rerun_marked_not_run": 17
+   }
+  },
+  {
+   "id": "production_code_unchanged",
+   "name": "No production/source mirror code changes in KB3 branch",
+   "status": "PASS",
+   "detail": {
+    "production_diff_vs_kb2": [],
+    "working_tree_production_changes": [],
+    "note": "KB3 worktree does not modify project/Source or Game/Source; master untouched."
+   }
+  },
+  {
+   "id": "kb3_archive_integrity",
+   "name": "KB3 archive CRC/SHA256SUMS/MANIFEST self-check",
+   "status": "NOT_RUN",
+   "detail": "run after release archive is built"
+  },
+  {
+   "id": "ue_editor_rerun",
+   "name": "Independent Unreal Editor 227/227 rerun on this machine",
+   "status": "NOT_RUN",
+   "detail": "No Unreal Engine build/editor execution in this KB3 session; CE1 evidence artifact audited only."
+  },
+  {
+   "id": "windows_client_rerun",
+   "name": "Independent Win64 D3D12 client scenario rerun",
+   "status": "NOT_RUN",
+   "detail": "Windows runtime/GPU scenario rerun not executed; CE1 client.json evidence audited only."
+  },
+  {
+   "id": "gpu_vram_hardware",
+   "name": "GPU/VRAM and target hardware measurement",
+   "status": "NOT_RUN",
+   "detail": "RTX 3060 Laptop 6GB VRAM and long-run hardware measurements not executed; CE1 GPU/RAM profiles reported only."
+  },
+  {
+   "id": "soak_30min",
+   "name": "30-minute stability soak",
+   "status": "NOT_RUN",
+   "detail": "Owner-run soak remains NOT_RUN per CE1 limitations."
+  },
+  {
+   "id": "index_1m_rerun",
+   "name": "Independent 1M receipt index compile/run rerun",
+   "status": "NOT_RUN",
+   "detail": "No MSVC/g++ toolchain in this Linux-style check session; CE1 INDEX-1M/READBACK evidence audited, not rerun."
+  },
+  {
+   "id": "grand_research_2",
+   "name": "TERRALAB-GRAND-RESEARCH-2 results import",
+   "status": "NOT_RUN",
+   "detail": "Campaign is still in progress; no unconfirmed results imported or treated as confirmed."
+  }
+ ],
+ "policy": "FAIL blocks publication; NOT_RUN is explicit and never counted as PASS."
+}

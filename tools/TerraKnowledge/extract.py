@@ -57,7 +57,7 @@ def process(c,sid,p,text,origin):
  proof='research' if p.startswith(('research/','local/')) else 'static'
  if p.startswith('local/raw/'):proof='raw-log'
  fact(c,sid,doc,'documents',p,{},ss,proof=proof,scope='historical' if origin=='local' else 'baseline')
- if (p.startswith('project/Source/') or p.startswith('research/terralab-convergence-implementation-2/SOURCE-CHANGES/')) and low.endswith(('.cpp','.h','.hpp','.inl')):symbols(c,sid,p,text,ss)
+ if (p.startswith('project/Source/') or p.startswith('research/terralab-convergence-implementation-2/SOURCE-CHANGES/') or p.startswith('research/terralab-convergence-engine-1/SOURCE-CHANGES/')) and low.endswith(('.cpp','.h','.hpp','.inl')):symbols(c,sid,p,text,ss)
  confirmed={'World/SimLoadGovernor.cpp':('FApp::GetIdleTime()','SIM','READS','FApp::GetIdleTime'),
  'World/TerraWorldFrame.cpp':('ZoneDisk::Replace(','FRAME','WRITES','ZoneDisk::Replace'),
  'World/TerraSystemLinks.cpp':('Water->SetSplashPressure(VisualPressure)','VIS','CONSUMES','visual pressure'),
@@ -78,7 +78,7 @@ def process(c,sid,p,text,origin):
  if p.endswith('git/branches.tsv'):
   for n,l in enumerate(text.splitlines(),1):
    rev,ref=l.split('\t',1);fact(c,sid,'ref:'+ref,'branches',ref,dict(commit=rev),tags(ref),ref,n,proof='git',scope='historical')
- if low.endswith(('.md','.txt','.rst')) and len(text)<500000 and not p.startswith('research/terralab-convergence-implementation-2/'):
+ if low.endswith(('.md','.txt','.rst')) and len(text)<500000 and not p.startswith(('research/terralab-convergence-implementation-2/','research/terralab-convergence-engine-1/')):
   for n,l in enumerate(text.splitlines(),1):
    l=l.strip()
    if not 20<=len(l)<=800:continue

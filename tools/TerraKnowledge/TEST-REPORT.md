@@ -1,50 +1,50 @@
-# TEST-REPORT — KB2 (IMP2 ingestion + final audit)
+# TEST-REPORT — KB3 фактические проверки
 
-Дата/ветка: локальная `research/terralab-knowledge-base-2`; production baseline `877a84ad…`; IMP2 pinned `0c4a83f4…`. Все команды запускались локально; exit codes и результаты ниже являются фактическими. Независимые реальные запуски Haiku/UE/GPU/Windows не выполнялись.
+## Summary
+- PASS: **10**, FAIL: **0**, NOT_RUN: **7**.
+- Политика: FAIL блокирует публикацию; NOT_RUN не считается PASS и не имитируется.
+- Машиночитаемый результат: `KB3-CHECKS.json`; аудит CE1: `AUDIT-REPORT.md`; миграция: `MIGRATION-REPORT.md`.
 
-## 1. Unit-тесты
-
-- `python -m unittest discover -s tests -v`: **46/46 OK** (rc=0). Это 32 теста KB1 + 7 IMP2 + 7 новых audit-регрессий (`tests/test_kb2_audit.py`).
-- `ACCEPTANCE.txt` обновлён полным выводом финального запуска.
-
-| Тест | Что проверяет | Результат |
+## Проверки (фактически выполнены)
+| ID | Статус | Проверка |
 |---|---|---|
-| test_01_schemas_and_templates | RESEARCH-TASK/RESULT schemas, шаблоны, отказ missing field и ложного UE promotion | PASS |
-| test_02_research_package_ingest_overlap_conflict_idempotent | package→SHA256SUMS→ingest, same-payload overlap, intentional conflict, duplicate re-import | PASS |
-| test_03_bootstrap_offline_db | офлайн bootstrap: integrity/FK/baseline/FTS/smoke/context | PASS |
-| test_04_bootstrap_rejects_bad_sha_and_unsafe_zip | SHA mismatch и path traversal отклоняются | PASS |
-| test_05_study_cycle_new_baseline_temp_only | baseline→research→package→import→audit→publication copy→new baseline только на temp БД; canonical copy byte-identical | PASS |
-| test_06_audit_artifacts_and_owner_decisions | 39 OWNER-DECISIONS, источники/SHA, frontier enrichment, candidates/1M, portable parity, security audit | PASS |
-| test_07_no_production_physics_diff | git diff `49f2cf21..HEAD` не содержит `project/Source/`; audit/bootstrap артефакты существуют | PASS |
+| `sqlite_integrity_fk_schema` | PASS | SQLite integrity, FK, schema and strict validation |
+| `ce1_archive_evidence_provenance` | PASS | CE1 archive SHA/CRC/checksums, 17 result provenance, CSV recompute, DriveCompare |
+| `ce1_structured_import` | PASS | CE1 structured facts, tests, performance and no status promotion |
+| `fts_search_index` | PASS | FTS5 search index integrity and CE1/KB3 query smoke |
+| `migration_kb2_to_kb3` | PASS | KB2 -> KB3 migration preserves facts, tasks, conflicts, sources |
+| `idempotent_import_rebuild` | PASS | Rebuild idempotence and old Knowledge-Delta v1 reimport duplicate detection |
+| `sequential_three_agents` | PASS | Sequential import of three independent agent results with conflicts/duplicates |
+| `context_generation` | PASS | Independent context generation (KB3-L01 and legacy IMP2-04A) |
+| `provenance_integrity` | PASS | Fact provenance and file reference SHA256 integrity |
+| `production_code_unchanged` | PASS | No production/source mirror code changes in KB3 branch |
+| `kb3_archive_integrity` | NOT_RUN | KB3 archive CRC/SHA256SUMS/MANIFEST self-check |
+| `ue_editor_rerun` | NOT_RUN | Independent Unreal Editor 227/227 rerun on this machine |
+| `windows_client_rerun` | NOT_RUN | Independent Win64 D3D12 client scenario rerun |
+| `gpu_vram_hardware` | NOT_RUN | GPU/VRAM and target hardware measurement |
+| `soak_30min` | NOT_RUN | 30-minute stability soak |
+| `index_1m_rerun` | NOT_RUN | Independent 1M receipt index compile/run rerun |
+| `grand_research_2` | NOT_RUN | TERRALAB-GRAND-RESEARCH-2 results import |
 
-## 2. E2E сценарии и агентные workflow
+## Дополнительные фактические прогоны
+- `python -m unittest discover -s tests -v`: **52/52 OK** (46 KB2/совместимых + 6 KB3, ~3.2 s, локально).
+- `scenario_suite.py` на KB3 portable DB: **19/19 PASS**, max_prep ~0.86 s, 7 linked-split сценариев, mandatory_missing=0.
+- `examples/three_haiku_cycle.py` на копии KB3 DB: 3 агента/3 пакета, конфликты на общий id обнаружены, повторный импорт duplicate, исходная DB не изменена.
+- `portable.py` собрал KB3 portable DB из KB3-ветки: integrity=ok, FK=0, FTS5, schema=2, `kb_version=3`, conflicts=10, stale=0.
+- `kb3_audit.py` выполнил пересчёт 15 CSV-профилей (расхождения только округление), `DriveCompare.py`: Fixed30/60 rc=1, Pair30/60 rc=0.
+- Старый Knowledge-Delta v1 (CE1 архив) импортирован на копию KB3 DB: 17 items, 0 conflicts, stale=false; повторный импорт -> `duplicate=true`.
+- Три последовательных агентских пакета: 3 packages, 3 конфликта на общий id с разными payload, повторный пакет -> duplicate.
+- Контексты KB3-L01 SMALL и legacy IMP2-04A SMALL: CRC/SHA256SUMS/MANIFEST/criteria PASS.
+- Секреты/персональные данные новых файлов: 0 секретов, 0 новых Windows-user путей; CE1 архив: 0 совпадений (`SECURITY-AUDIT.json`).
+- Production code mirror: `git diff a38a5179 -- project/Source Game/Source` пуст; рабочее дерево KB3 не меняет production.
 
-- `python scenario_suite.py --db knowledge.sqlite --out scenarios.json`: **19/19 PASS**, mandatory_missing=0, split_scenarios=6, max_prep=0,944 с, max_unpacked=826 444 Б, max_zip=274 946 Б.
-- `python scenario_suite.py --db <portable-final.sqlite>`: **19/19 PASS**, split_scenarios=5, max_prep=0,776 с, max_unpacked=818 691 Б, max_zip=229 892 Б.
-- `python examples/three_agents.py <portable>`: 3 агента, 3 пары конфликтов, repeat_imports=3 duplicate, source_unchanged=true (rc=0).
-- `python examples/five_agents.py <portable>`: 5 агентов, claims=10, conflict_pairs=10, repeat_imports=5 duplicate, source_unchanged=true (rc=0).
-- `python examples/three_haiku_cycle.py <portable>`: **симуляция** (real_haiku_runs=0, не реальные платные/модельные запуски): 3 независимых контекста (115 362 / 183 627 / 99 049 Б; 1/2/1 linked-частей), 3 пакета, 24 ingested item, 3 добавленных конфликта (намеренное расхождение + overlap без конфликта), 3 duplicate при повторном импорте, source DB unchanged, strict validate PASS (conflicts=10 в temp copy).
-- Полный цикл baseline → research → package → import → audit → publication snapshot → new baseline проверен на temp БД в `test_05`; каноническая/исходная копия не изменялась.
+## NOT_RUN (не имитируется)
+- Независимый UE Editor 227/227 rerun — нет UE-среды в этой сессии; проверены отчёт/JSON/хеши CE1.
+- Win64 D3D12 client scenario rerun — NOT_RUN; `client.json` содержит 37 PASS + 2 исходных FAIL с исправленными fixture/повторами.
+- GPU/VRAM измерение RTX 3060 Laptop 6GB — NOT_MEASURED.
+- 30-минутный soak — NOT_RUN (владелец).
+- 1M receipt index компиляция/прогон — NOT_RUN (нет MSVC/g++); проверены `INDEX-1M/FAULT/READBACK.txt`.
+- TERRALAB-GRAND-RESEARCH-2 — IN_PROGRESS, результаты не получены/не импортированы/не подтверждены.
 
-## 3. Валидация БД и snapshot
-
-- `python validate.py --db knowledge.sqlite --strict`: schema 2, FTS5, stale=0, conflicts=7, counts: documents=14670, symbols=14195, tasks=44, contracts=1473, defects=146, measurements=32, edges=57829, systems=62, owner=17, runes=44; integrity_check=ok, foreign_key_check пуст.
-- `python validate.py --db <portable-final.sqlite> --strict`: schema 2, FTS5, stale=0, conflicts=7, documents=1167, symbols=14195, tasks=21, contracts=199, defects=68, measurements=32, edges=57009; integrity/FK ok.
-- `python tools/validation/verify_snapshot.py`: после финальной генерации manifests — ожидается/подтверждается `PASS 6621 checksums, 6618 provenance rows, 120 records, 23 task fixtures` (финальный прогон — см. PUBLICATION-REPORT.md/коммит).
-- Чистый клон опубликованной ветки/cloud-lab: verify_snapshot, strict validation, bootstrap smoke и основные сценарии поиска выполняются после публикации; результаты — в корневом `PUBLICATION-REPORT.md`.
-
-## 4. Аудит импорта и карантина
-
-- Архив: SHA256/CRC verified; 414 внешних членов, 14 вложенных ZIP (14/14 CRC OK), 63 группы дубликатов; оригинал не изменялся.
-- 12/12 канонических envelopes == STATE.tsv; outer folder vs zip payload 0 отличий; 13/13 SOURCE-CHANGES совпали; 3/3 patch `git apply --check` rc=0 на `0c4a83f4`; 3/3 bundle verify/fetch/ancestor/source-blob PASS.
-- UNVERIFIED `IMP2-01A-SHA-MISMATCH.zip` и `IMP2-02A-SHA-MISMATCH.zip`: CRC valid, но outer SHA mismatch; классифицированы (01A — более ранний envelope; 02A — REPORT/SHA256SUMS delta при совпадающих источниках/логах) и оставлены QUARANTINED/UNKNOWN. `03B LIMITATIONS.md` отсутствует.
-- 180 facts / 58 edges / 7 conflicts; conflicts 7 open/0 resolved; классификация architectural=4, version-related=2, baseline-related=1; обе стороны сохранены. `stale=0`; status promotion=0.
-
-## 5. Безопасность
-
-- `python kb2_security_audit.py`: secret_candidates=0; personal regex matches=3514 классифицированы: historical_windows_user_path=3112 (existing baseline evidence; 0 новых), hex/numeric false positives=207+188, existing public open-source license/contact=7. Новые/изменённые файлы: 107 numeric/hex false positives, 0 новых Windows путей/email/секретов. `publishable_new_files_clean=true`. Исторические локальные пути в старой истории не переписывались; владелец уведомлён. См. `SECURITY-AUDIT.json`.
-- Production/physics: `git diff --name-only 49f2cf21..HEAD` содержит только research/tools/knowledge/docs/manifests; `project/Source/` — 0 файлов.
-
-## 6. Ограничения / NOT_RUN
-
-UE/UHT/Win64 build, Chaos, GPU/D3D12/RTX3060, Windows NTFS/runtime, packaged/manual/soak, 10M и полный 1M durable, SPF current runtime bridge — **NOT_RUN**; автоматические standalone/isolated проверки не являются доказательством UE/GPU/runtime. Реальные запуски Haiku не выполнялись (workflow проверен симуляцией на temp DB). 03B LIMITATIONS.md отсутствует в исходном архиве. Решения владельца остаются OPEN/BLOCKED (39 записей).
+## Границы
+Прохождение автоматизированных тестов CE1 не является доказательством полной работоспособности всех физических взаимодействий: проверены конкретные сценарии (см. `AUDIT-REPORT.md`, `RESEARCH-COVERAGE.json`, `LIMITATIONS.md`).

@@ -1,18 +1,23 @@
 {
- "schema_version": 1,
- "campaign": "TERRALAB-KNOWLEDGE-BASE-2",
- "generated_from": "IMP2 archive sources",
- "status_policy": "Все записи требуют решения владельца; applied_in_production=false; рекомендации не являются решениями.",
+ "schema_version": 2,
+ "campaign": "TERRALAB-KNOWLEDGE-BASE-3",
+ "generated_from": "KB2 39 decisions preserved + CE1 OWNER-DECISIONS-DELTA (changes=[], preserved=39) + 4 KB3/CE1 open questions",
+ "kb2_decisions": 39,
+ "ce1_changes": [],
+ "ce1_preserved": 39,
+ "new_ce1_questions": 4,
  "counts": {
-  "total": 39,
+  "total": 43,
   "by_status": {
-   "OPEN": 31,
+   "OPEN": 35,
    "OPEN_CONFIRMATION": 2,
    "BLOCKED": 4,
    "FIXED_CANDIDATE_OWNER_CONFIRM": 1,
    "POLICY_PROPOSED": 1
   }
  },
+ "status_policy": "Ни одно решение не применено в production автоматически; решения владельца остаются открытыми, рекомендации KB3 не являются решениями.",
+ "applied_in_production": 0,
  "decisions": [
   {
    "id": "D-2",
@@ -63,7 +68,10 @@
    "recommendation_if_evidence": "Evidence поддерживает сохранение default Legacy до решения new-04 и проверки на реальных сохранениях; Canon-путь оставить opt-in с fail-closed миграцией. Решение — владельца.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "D-6",
@@ -106,7 +114,10 @@
    "recommendation_if_evidence": "До появления корпуса реальных NaN/IsHidden случаев безопасно оставить legacy default и зафиксировать различие; единый fail-closed требует owner decision.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "R-07",
@@ -150,7 +161,10 @@
    "recommendation_if_evidence": "Evidence не показывает потерю инварианта при drop; рекомендация — сохранить drop до появления требований на carry/debt и отдельного ledger-дизайна.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "R-09",
@@ -193,7 +207,10 @@
    "recommendation_if_evidence": "Evidence (независимость 0.5*base vs electrical at Ox=0.5) поддерживает оставить R-09 отдельным до явного дизайнерского решения.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "new-01",
@@ -238,7 +255,10 @@
    "recommendation_if_evidence": "В IMP2 контракт уже предложен и код B следует ему; рекомендация — подтвердить разделение и реализовать REQ-1, не активируя production до Windows/UE проверки.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN_CONFIRMATION",
+   "ce1_preserved_status": "OPEN_CONFIRMATION",
+   "ce1_applied": false
   },
   {
    "id": "new-02",
@@ -285,7 +305,10 @@
    "recommendation_if_evidence": "Evidence (03A P1-2) показывает отсутствие guard; рекомендация — внедрить ключи после подтверждения API B и проверить UE/Windows; до этого явно запрещать durable claims для untagged.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "new-03",
@@ -329,7 +352,10 @@
    "recommendation_if_evidence": "До нагрузочных доказательств эквивалентности рекомендация — сохранить fail-closed и явно обрабатывать отказ вызывающим; новый механизм требует отдельного дизайна.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "new-04",
@@ -373,7 +399,10 @@
    "recommendation_if_evidence": "Рекомендация — не выполнять миграцию без baseline; хранить baseline в новой версии save только после решения D-2 и тестов реальных сохранений.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "RV-01",
@@ -419,7 +448,10 @@
    "recommendation_if_evidence": "Evidence 04B (Pending replay, abort, third replay, 19/19) поддерживает принять API shape после интеграционных тестов и проверки стоимости мьютекса.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN_CONFIRMATION",
+   "ce1_preserved_status": "OPEN_CONFIRMATION",
+   "ce1_applied": false
   },
   {
    "id": "RV-02",
@@ -466,7 +498,10 @@
    "recommendation_if_evidence": "Evidence: без адаптера система отказывает fail-closed. Рекомендация — реализовать адаптер до любого cross-restart claim и проверить crash/replay на Windows/UE.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "BLOCKED",
+   "ce1_preserved_status": "BLOCKED",
+   "ce1_applied": false
   },
   {
    "id": "RV-04",
@@ -504,7 +539,10 @@
    "recommendation_if_evidence": "Evidence TSan clean поддерживает текущий mutex; рекомендация — измерить на UE hot-path до включения; решение владельца.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "FIXED_CANDIDATE_OWNER_CONFIRM",
+   "ce1_preserved_status": "FIXED_CANDIDATE_OWNER_CONFIRM",
+   "ce1_applied": false
   },
   {
    "id": "REQ-3",
@@ -551,7 +589,10 @@
    "recommendation_if_evidence": "Evidence: двойной счётчик — telemetry-only P2. Рекомендация — один канонический счётчик с per-side полями; можно отложить до интеграции.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "REQ-4",
@@ -598,7 +639,10 @@
    "recommendation_if_evidence": "Evidence показывает отсутствие инварианта; рекомендация — не называть его инвариантом и решить вместе с C fairness/accumulation после моделирования.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "REQ-5",
@@ -645,7 +689,10 @@
    "recommendation_if_evidence": "Evidence P2-5 partial; рекомендация — реализовать реконсиляцию через журнал после REQ-1 и проверить crash/restore.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "REQ-6",
@@ -686,7 +733,10 @@
    "recommendation_if_evidence": "Evidence: one-shot воспроизводит P0-1 при replay. Рекомендация — сохранить с явным non-durable статусом до миграции call-sites; удаление только после тестов.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "REQ-7",
@@ -725,7 +775,10 @@
    "recommendation_if_evidence": "Evidence: одно-scope эквивалент PASS; рекомендация — хранить оба с явными именами или обновить C6 с записью в отчёте; решение владельца/owner B.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "REQ-8",
@@ -769,7 +822,10 @@
    "recommendation_if_evidence": "Evidence отсутствует; рекомендация — не повышать статусы и выполнить gates в порядке CODEX-HANDOFF до включения.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "BLOCKED",
+   "ce1_preserved_status": "BLOCKED",
+   "ce1_applied": false
   },
   {
    "id": "F4",
@@ -815,7 +871,10 @@
    "recommendation_if_evidence": "Evidence: 200k +48896 KiB, cap fail-closed работает. Рекомендация — временно задокументировать cap и собрать VmHWM/cgroup на реалистичном объёме до выбора streaming.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "F6",
@@ -859,7 +918,10 @@
    "recommendation_if_evidence": "Evidence: RSS delta 7260 KiB при 28161 durable, но payload-limited. Рекомендация — измерить peak RSS под полной очередью на целевом объёме; пока честно называть логическим лимитом.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "F7",
@@ -902,7 +964,10 @@
    "recommendation_if_evidence": "Evidence F7 OPEN; рекомендация — реализовать pid+seq/cleanup с тестами stale/активный temp до production.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "F8",
@@ -946,7 +1011,10 @@
    "recommendation_if_evidence": "Evidence 03C P1 auto-compact; рекомендация — явный статус degraded до включения auto-compact.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "F9",
@@ -990,7 +1058,10 @@
    "recommendation_if_evidence": "Evidence F9 PARTIAL; рекомендация — завершить синхронизацию и TSan до production telemetry.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "F10",
@@ -1040,7 +1111,10 @@
    "recommendation_if_evidence": "Evidence: только POSIX runtime + shim; рекомендация — начать с Win64 MSVC/UHT compile, затем NTFS hardlink/lock/replace тесты, потом выбрать политику по результатам.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "F11",
@@ -1090,7 +1164,10 @@
    "recommendation_if_evidence": "Классификация: отказы ожидаемы для bounded queue/backpressure (не дефект durability); эксперимент недостаточен для 1M durable. Рекомендация — новый тест с retry-loop и раздельным учётом QueueFullCount/Bytes, durable=N, VmHWM/cgroup, временем и soak/10M.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "02A#1",
@@ -1141,7 +1218,10 @@
    "recommendation_if_evidence": "Evidence: fail-closed тесты проходят; рекомендация — оставить explicit rebuild/operator flow до доказательств авто-восстановления.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "02A#4",
@@ -1185,7 +1265,10 @@
    "recommendation_if_evidence": "Evidence: 1M показал 97% отказов при bounded queue, F5 retry работает. Рекомендация — сохранить неблокирующий отказ + обязательный caller-retry и явно определить call-sites; не расширять очередь без memory-бюджета.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "02A#5",
@@ -1232,7 +1315,10 @@
    "recommendation_if_evidence": "Evidence: WMS wiring отсутствует (04A limitations). Рекомендация — не включать до Win64/UE тестов и отдельного плана WMS integration.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "BLOCKED",
+   "ce1_preserved_status": "BLOCKED",
+   "ce1_applied": false
   },
   {
    "id": "02A#6",
@@ -1280,7 +1366,10 @@
    "recommendation_if_evidence": "Evidence: superseded-поколения покрыты тестами; рекомендация — сохранить v1 с явными compatibility/GC тестами, 32 MiB оставить configurable до замеров.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "01A#2",
@@ -1319,7 +1408,10 @@
    "recommendation_if_evidence": "Evidence: 1M 15 passes/454 MiB, RSS bounded. Рекомендация — выбрать fan-in/порог по дисковому/временному бюджету после benchmark на целевом объёме.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "02C#1",
@@ -1367,7 +1459,10 @@
    "recommendation_if_evidence": "Evidence: default OFF, 04C fix 0/5000 lost but repeat overhead; рекомендация — не включать до SliceRouter retry и целевого fairness/UE теста.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "P2-2",
@@ -1410,7 +1505,10 @@
    "recommendation_if_evidence": "Evidence: 03B/04C BLOCKED; рекомендация — добавить retry + тест на отказ до любого bound enable.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "BLOCKED",
+   "ce1_preserved_status": "BLOCKED",
+   "ce1_applied": false
   },
   {
    "id": "P1-4",
@@ -1454,7 +1552,10 @@
    "recommendation_if_evidence": "Evidence: 64/127 accepted; рекомендация — сначала fairness/starvation тест и явная граница, затем решать cap enqueues.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "04C#1",
@@ -1501,7 +1602,10 @@
    "recommendation_if_evidence": "Evidence: rewalk устраняет потерю, но создаёт накладные расходы; рекомендация — выбрать по требованиям fairness/CPU после тестов; пока bound держать OFF.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "02C#3",
@@ -1539,7 +1643,10 @@
    "recommendation_if_evidence": "Evidence: call-site не найден; рекомендация — провести поиск/анализ в UE (Windows) или оставить MODEL_ONLY до появления требования.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "02C#4",
@@ -1578,7 +1685,10 @@
    "recommendation_if_evidence": "Evidence: только MODEL_ONLY; рекомендация — подтвердить соответствие намерению владельца и не заявлять runtime.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "02C#2",
@@ -1623,7 +1733,10 @@
    "recommendation_if_evidence": "Evidence: payload bound не total; рекомендация — измерить реальные V/Edges и memory на целевом мире, затем выбрать cap.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "02C#5",
@@ -1670,7 +1783,10 @@
    "recommendation_if_evidence": "Evidence: 1M showed queue refusal, F5 retry works separately; рекомендация — формализовать контракт до интеграции с WMS/journal.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "02C#6",
@@ -1716,7 +1832,10 @@
    "recommendation_if_evidence": "Evidence отсутствует; рекомендация — собрать распределение MaxResidents/DeferredEdges на целевом мире, затем выбрать порог.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
   },
   {
    "id": "statuses",
@@ -1761,7 +1880,110 @@
    "recommendation_if_evidence": "Evidence: все IMP2/SPF проверки standalone/isolated. Рекомендация — сохранить строгое разделение до реальных UE/GPU/Windows evidence; это не решение владельца об интеграции.",
    "owner_decision_required": true,
    "applied_in_production": false,
-   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent."
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "POLICY_PROPOSED",
+   "ce1_preserved_status": "POLICY_PROPOSED",
+   "ce1_applied": false
+  },
+  {
+   "id": "OD-CE1-01",
+   "aliases": [
+    "new-01 / RV-02"
+   ],
+   "status": "OPEN",
+   "title": "Physical transaction journal: approve operation IDs, saturation policy and journal/effect reconciliation before B->A dur",
+   "essence": "Physical transaction journal: approve operation IDs, saturation policy and journal/effect reconciliation before B->A durable adapter.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "sha256": "dfff5991b416fe53f5873a7d461dce73536086f53ca271494293790e3cb22c7b",
+     "line": 1
+    }
+   ],
+   "options": [],
+   "dependencies": [],
+   "consequences": "Requires owner decision; not applied in production.",
+   "reversibility": "owner decision",
+   "deferability": "owner decision",
+   "recommendation_if_evidence": "KB3 audit only; no recommendation adopted.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "source_campaign": "KB3/CE1"
+  },
+  {
+   "id": "OD-CE1-02",
+   "aliases": [
+    "D-2 / CE1-L05"
+   ],
+   "status": "OPEN",
+   "title": "Universal material palette scope: choose catalog-driven arbitrary placement vs sample/workshop-only progression and auth",
+   "essence": "Universal material palette scope: choose catalog-driven arbitrary placement vs sample/workshop-only progression and authoritative source of truth.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "sha256": "dfff5991b416fe53f5873a7d461dce73536086f53ca271494293790e3cb22c7b",
+     "line": 1
+    }
+   ],
+   "options": [],
+   "dependencies": [],
+   "consequences": "Requires owner decision; not applied in production.",
+   "reversibility": "owner decision",
+   "deferability": "owner decision",
+   "recommendation_if_evidence": "KB3 audit only; no recommendation adopted.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "source_campaign": "KB3/CE1"
+  },
+  {
+   "id": "OD-CE1-03",
+   "aliases": [
+    "CE1-L06"
+   ],
+   "status": "OPEN",
+   "title": "Owner-run 30-minute stability soak protocol and acceptance thresholds (frame-time, memory, water mass/energy ledgers).",
+   "essence": "Owner-run 30-minute stability soak protocol and acceptance thresholds (frame-time, memory, water mass/energy ledgers).",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "sha256": "dfff5991b416fe53f5873a7d461dce73536086f53ca271494293790e3cb22c7b",
+     "line": 1
+    }
+   ],
+   "options": [],
+   "dependencies": [],
+   "consequences": "Requires owner decision; not applied in production.",
+   "reversibility": "owner decision",
+   "deferability": "owner decision",
+   "recommendation_if_evidence": "KB3 audit only; no recommendation adopted.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "source_campaign": "KB3/CE1"
+  },
+  {
+   "id": "OD-CE1-04",
+   "aliases": [
+    "CE1 audit findings"
+   ],
+   "status": "OPEN",
+   "title": "Acceptable claim wording for CE1 save latency (game-thread capture vs full wall window) and WMS 1M (receipt index vs gam",
+   "essence": "Acceptable claim wording for CE1 save latency (game-thread capture vs full wall window) and WMS 1M (receipt index vs game saves).",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "sha256": "dfff5991b416fe53f5873a7d461dce73536086f53ca271494293790e3cb22c7b",
+     "line": 1
+    }
+   ],
+   "options": [],
+   "dependencies": [],
+   "consequences": "Requires owner decision; not applied in production.",
+   "reversibility": "owner decision",
+   "deferability": "owner decision",
+   "recommendation_if_evidence": "KB3 audit only; no recommendation adopted.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "source_campaign": "KB3/CE1"
   }
  ]
 }

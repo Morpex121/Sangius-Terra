@@ -1,27 +1,35 @@
 {
  "schema_version": 1,
  "template": true,
- "description": "Template RESEARCH-TASK for TerraLab/KB2. Validate with: python research_io.py validate-task RESEARCH-TASK.json. Owner assigns real task_id/scope; this template is not an assigned research topic.",
- "task_id": "TEMPLATE-TASK-001",
+ "description": "Template RESEARCH-TASK for TerraLab/KB3. Validate with: python research_io.py validate-task RESEARCH-TASK.json. Owner/Dot assigns real task_id/scope via KB3-L01..L08 or KB3-F01..F12.",
+ "task_id": "TEMPLATE-KB3-TASK-001",
  "agent_id": "worker-template",
  "baseline": "877a84ad77f8194a78be740f8e2af65b0dfa2d9d",
  "scope": {
-  "systems": ["IMP2"],
+  "systems": [
+   "KB3",
+   "RESEARCH"
+  ],
   "description": "Replace with one bounded research question; do not edit canonical SQLite.",
-  "packages": ["portable knowledge.sqlite", "KB2 context pack"]
+  "packages": [
+   "portable KB3 knowledge.sqlite",
+   "KB3 context pack"
+  ]
  },
  "prerequisites": [
-  "Portable KB2 verified by bootstrap_kb2.py (SHA256 + integrity/FK + smoke).",
+  "Portable KB3 verified by bootstrap_kb3.py (SHA256/CRC/integrity/FK/kb_version=3/smoke).",
   "Context package built with build_context.py profile MICRO/SMALL/STANDARD/EXTENDED/CUSTOM.",
-  "No access to secrets/private logs or production writes."
+  "Linux sandbox tasks KB3-L01..L08: no UE/GPU/Windows runtime claims; UE reruns NOT_RUN."
  ],
  "evidence": [
-  "research/terralab-convergence-implementation-2/ARCHIVE-INVENTORY.json",
-  "knowledge/imp2-import.json"
+  "research/terralab-convergence-engine-1/LIMITATIONS.md",
+  "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+  "research/terralab-convergence-engine-1/evidence/results.json",
+  "knowledge/ce1-import.json"
  ],
  "contracts": [
-  "Do not upgrade standalone PASS to UE/GPU/runtime PASS without matching evidence.",
-  "Refusal != loss; preserve both sides of open conflicts; record negative results."
+  "Do not upgrade reported/standalone PASS to UE/GPU/runtime PASS without matching evidence.",
+  "Refusal != loss; preserve both sides of open conflicts; record negative results; no production edits."
  ],
  "hypotheses": [
   "State falsifiable hypotheses and the negative control that could refute them."
@@ -35,11 +43,14 @@
   "required": "Linux sandbox Python 3 + SQLite (FTS5 if available)",
   "optional": "Windows/UE/GPU only if task explicitly requires; otherwise mark NOT_RUN",
   "network": "not required in offline mode",
-  "memory_guidance": "about 1.81 GiB RAM per sandbox; portable DB/query measured below 80 MiB"
+  "memory_guidance": "portable KB3 ~54 MiB; keep context profile within budget; no UE/GPU in Haiku sandbox"
  },
  "return_format": {
   "result_template": "RESEARCH-RESULT.json",
-  "schemas": ["schemas/research-task.schema.json", "schemas/research-result.schema.json"],
+  "schemas": [
+   "schemas/research-task.schema.json",
+   "schemas/research-result.schema.json"
+  ],
   "packaging": "python research_io.py package <result.json> --task <task.json> --out knowledge-delta.zip"
  },
  "status": "NOT_RUN"

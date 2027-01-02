@@ -50,3 +50,17 @@
 <!-- KB2:END -->
 <!-- KB2:END -->
 <!-- KB2:END -->
+
+
+<!-- KB3-CE1:BEGIN -->
+## KB3 / CE1 — конфликты области доказательств (3 новых, все open; всего в БД 10)
+
+| ID | Суть | Левая сторона | Правая сторона | Как читать |
+|---|---|---|---|---|
+| `ce1-conflict:editor-vs-client-pass-scope` | editor-vs-client-pass-scope | CE1 summary says 227/227 editor and 39 verified cases | client.json contains 37/39 initial passes; Full-Win60 and Full-WinSupport failed then passed on corrected reruns | Both facts true in different scopes: 227 GameEditor automation tests vs 39 runtime attempts with two documented fixture failures and passing reruns. |
+| `ce1-conflict:save-latency-scope` | save-latency-scope | Claim: world save latency reduced 82.57 -> 15.02 ms on game thread | 15.0243 ms is async capture only; full save window max 35.357 ms and background worker/serialize/poll 49-206 ms are separate; baseline includes write | Do not present 15.02 ms as total full-save duration or FPS guarantee; compare same scope/flags/version. |
+| `ce1-conflict:wms-1m-scope` | wms-1m-scope | Claim: WMS one million records and restore verified | CE1 evidence is a standalone exact-dedup receipt index (1M monotonic keys) with full readback; not 1M full game saves and not durable physical transaction journal | Keep WMS 1M claim scoped to derived receipt index; full game save scale and durable physical journal remain NOT_RUN/BLOCKED. |
+
+- 7 конфликтов KB2 сохранены без удаления и остаются open.
+- Отдельно: `ce1-result` использует `reported_status=VERIFIED_IN_ENGINE` (отчёт CE1), тогда как KB3 независимо подтвердил только артефакты/хеши/пересчёт CSV; `audit_status=ARTIFACT_AUDIT_CONFIRMED; independent rerun NOT_RUN` — это не конфликт, а разделение уровней доказательства.
+<!-- KB3-CE1:END -->

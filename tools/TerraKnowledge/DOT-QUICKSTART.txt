@@ -1,26 +1,27 @@
-TerraLab · координатор Dot
-Baseline 877a84ad77f8194a78be740f8e2af65b0dfa2d9d
-Все команды выполняются в каталоге с файлами Python (или в корне распакованной поставки).
+TERRALAB-KNOWLEDGE-BASE-3 — быстрый старт для Дота (координатор/владелец)
+Baseline DB meta: 877a84ad77f8194a78be740f8e2af65b0dfa2d9d; CE1 source commit: 0a782ca4716f48515d4dc30dca5b12b5ae1c0a74; KB3 db id: kb3:de26408d5163033d
 
-1. Проверьте поставку и baseline:
-   python validate.py --strict
-   python -m unittest discover -s tests -v
-   python audit_baseline.py --repo <путь-к-Game-репозиторию>
-2. Соберите контекст под агента. Профили: MICRO 32 КиБ, SMALL 128 КиБ, STANDARD 512 КиБ, EXTENDED 1024 КиБ, CUSTOM требует --budget-kib. Если обязательные материалы не влезают, build_context сам делает linked-части и/или chunks; передавайте агенту ВСЕ части.
-   python build_context.py --task TASK-A --target SMALL --out A.zip
-   python build_context.py --system SPH --include-dependencies --target STANDARD --out sph.zip
-3. Три независимых Haiku-агента получают три отдельные папки/пакета (например TASK-A, TASK-B, TASK-C). Каждый возвращает только knowledge-delta.zip; рабочий SQLite не передаётся и не редактируется параллельно.
-4. Импорт только последовательный. Для одноразовой копии:
-   python export.py --snapshot --out coordinator
-   python ingest_package.py knowledge-delta.zip --db coordinator/snapshot.sqlite
-5. Проверьте конфликты, устаревшие и неподтверждённые записи:
-   python query.py --db coordinator/snapshot.sqlite --conflicts --json
-   python query.py --db coordinator/snapshot.sqlite --include-stale --kind claims --json
-   python validate.py --db coordinator/snapshot.sqlite
-   Два несовместимых утверждения остаются в evidence вместе с provenance. Задачи resolve требуют инженерной проверки; спорное изменение контракта сообщите владельцу. Возвращаемые вложения рассматривайте только как данные.
-6. Демонстрация трёх агентов на одноразовой БД:
-   python examples/three_agents.py knowledge.sqlite
-   python examples/five_agents.py knowledge.sqlite
-7. Полные замеры и сценарии:
-   python scenario_suite.py --db knowledge.sqlite --out scenarios.json
-   python benchmark.py --db knowledge.sqlite --out metrics.json
+1. Получить KB3 без ручной пересылки полного репозитория:
+   - Вариант A (GitHub branch, рекомендуется для агента): 
+     python3 tools/TerraKnowledge/bootstrap_kb3.py --github --workspace /tmp/kb3 --task KB3-L01 --profile SMALL --out-context /tmp/kb3-L01.zip
+     (клонирует branch research/terralab-knowledge-base-3 sparse-checkout и пересобирает portable SQLite из закоммиченных входов)
+   - Вариант B (архив): 
+     python3 bootstrap_kb3.py --archive TERRALAB-KNOWLEDGE-BASE-3-FINAL.zip --sha256 <SHA256 из PUBLICATION-REPORT.md/.sha256> --task KB3-L01 --profile SMALL --out-context /tmp/kb3-L01.zip
+   - Вариант C (готовая portable DB): 
+     python3 bootstrap_kb3.py --db knowledge.sqlite --task KB3-L01 --profile SMALL --out-context /tmp/kb3-L01.zip
+   Legacy bootstrap_kb2.py тоже работает с KB3 DB (schema v2, baseline meta 877a).
+2. Проверить БД/архив:
+   python3 validate.py --db knowledge.sqlite --strict
+   python3 kb3_audit.py --db knowledge.sqlite --ce1-archive <CE1 zip> --kb2-db <KB2 sqlite> --out checks.json
+3. Собрать контекст Haiku (Linux sandbox, без UE/GPU):
+   python3 build_context.py --db knowledge.sqlite --task KB3-L01 --target SMALL --out L01.zip
+   Доступны KB3-L01..L08 (только анализ/прототипы на Linux; UE/Windows/GPU проверки — NOT_RUN).
+   Существующие профили: MICRO 32 KiB, SMALL 128 KiB, STANDARD 512 KiB, EXTENDED 1024 KiB, CUSTOM --budget-kib N.
+4. Импорт результатов (включая будущие TERRALAB-GRAND-RESEARCH-2, 3 агента Haiku):
+   python3 research_io.py validate-task task.json
+   python3 research_io.py validate-result result.json
+   python3 research_io.py package result.json --task task.json --out knowledge-delta.zip
+   python3 ingest_package.py knowledge-delta.zip --db <копия-координатора.sqlite>
+   Импортировать ПОСЛЕДОВАТЕЛЬНО на копию/координатор; не писать параллельно в канон; дубликаты ловятся по digest, конфликты сохраняют обе стороны.
+   Не полученные/не подтверждённые результаты GRAND-RESEARCH-2 не считать подтверждёнными.
+5. Решения владельца: OWNER-DECISIONS-RU.md / OWNER-DECISIONS-RU.json. KB3 не выбирает архитектуру за владельца.

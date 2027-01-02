@@ -1,0 +1,50 @@
+{
+ "schema_version": 1,
+ "task_id": "KB3-L08",
+ "agent_id": "haiku-worker",
+ "baseline": "877a84ad77f8194a78be740f8e2af65b0dfa2d9d",
+ "scope": {
+  "systems": [
+   "KB3",
+   "SPH",
+   "WMS"
+  ],
+  "description": "Catalog/cross-domain evidence matrix for owner decisions"
+ },
+ "prerequisites": [
+  "bootstrap_kb3.py verified portable KB3",
+  "context zip SHA256SUMS verified",
+  "Linux sandbox only; no UE/GPU claims"
+ ],
+ "evidence": [
+  "research/terralab-convergence-engine-1/LIMITATIONS.md",
+  "research/terralab-convergence-engine-1/PERFORMANCE-REPORT.md",
+  "research/terralab-convergence-engine-1/evidence/results.json"
+ ],
+ "contracts": [
+  "Do not edit canonical SQLite",
+  "Standalone PASS is not UE/GPU/runtime PASS",
+  "Preserve negative results and conflicts"
+ ],
+ "hypotheses": [
+  "State falsifiable hypothesis and negative control; refuse unsupported generalization."
+ ],
+ "acceptance_criteria": [
+  "Decision matrix maps each open owner item to evidence and missing test",
+  "No recommendation applied to production"
+ ],
+ "environment": {
+  "required": "Linux sandbox, Python 3, no UE/GPU/Windows",
+  "optional": "Windows/UE/GPU only if explicitly assigned; otherwise NOT_RUN"
+ },
+ "priority": "P2",
+ "depends_on": [
+  "imp2-frontier:owner-physics-policy",
+  "ce1-owner-question:OD-CE1-01"
+ ],
+ "return_format": {
+  "result_template": "RESEARCH-RESULT.json",
+  "packaging": "python3 research_io.py package result.json --task task.json --out knowledge-delta.zip"
+ },
+ "status": "NOT_RUN"
+}

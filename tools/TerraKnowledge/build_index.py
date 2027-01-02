@@ -2,7 +2,7 @@
 from register import *
 import argparse,time,collections
 EXT=set('md txt tsv csv json jsonl cpp h hpp inl py patch sql yaml yml rst html log ini toml diff ps1 sh cs usf ush'.split())
-SPECIAL=['manifests/INTEGRATION-STATUS.json','manifests/SYSTEMS.json','manifests/CONTROL.json','knowledge/curated.json','knowledge/imp2-import.json']
+SPECIAL=['manifests/INTEGRATION-STATUS.json','manifests/SYSTEMS.json','manifests/CONTROL.json','knowledge/curated.json','knowledge/imp2-import.json','knowledge/ce1-import.json','knowledge/kb3-curation.json']
 def paths(root,prefix,stats,skip):
  for top,dirs,files in os.walk(root,onerror=lambda e: (_ for _ in ()).throw(e)):
   dirs[:]=sorted(d for d in dirs if not d.startswith('.') and d not in ('__pycache__','TerraKnowledge','node_modules','Binaries','Intermediate','DerivedDataCache','Saved') and not (Path(top)/d).is_symlink())
@@ -49,6 +49,14 @@ def run(root,db=DB,extra=None,revision=None):
   for p,(sid,_,_) in active.items():
    retire(c,sid);stats['removed']+=1
    c.execute("INSERT INTO changes(path,prior,action,stamp) VALUES(?,?,'remove',?)",(p,sid,now()))
+  has_kb3=(root/'knowledge/ce1-import.json').is_file() or (root/'knowledge/kb3-curation.json').is_file()
+  setmeta(c,'kb_version','3' if has_kb3 else '2')
+  if (root/'knowledge/ce1-import.json').is_file():
+   try:
+    ce1=json.loads((root/'knowledge/ce1-import.json').read_text(encoding='utf-8'))
+    for k in ('source_commit','mirror_commit','production_baseline','kb2_commit'):
+     if ce1.get(k):setmeta(c,'ce1_'+k,ce1[k])
+   except (ValueError,OSError):pass
   setmeta(c,'excluded',dump(skip))
   stats['seconds']=round(time.monotonic()-start,3)
  return dict(stats)

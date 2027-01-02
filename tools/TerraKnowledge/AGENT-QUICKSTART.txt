@@ -1,41 +1,37 @@
-TerraLab · инженерный вход (Haiku / worker)
-Baseline 877a84ad77f8194a78be740f8e2af65b0dfa2d9d
+TerraLab KB3 — quickstart для Haiku / агента (Linux sandbox)
+Baseline meta: 877a84ad77f8194a78be740f8e2af65b0dfa2d9d; CE1 source: 0a782ca4716f48515d4dc30dca5b12b5ae1c0a74; portable DB schema v2 FTS5; KB3 facts: 18700; conflicts: 10 (open).
 
-0. Среда: Python 3 + SQLite (FTS5 при наличии), Linux/Windows, без UE/GPU/платных API. Рабочий SQLite не редактируйте вручную: изменения возвращайте только пакетом knowledge-delta.zip.
-1. Получите один контекст от координатора. В готовой поставке это packages/A.zip…E.zip, либо пакет, собранный командой:
-   python build_context.py --task TASK-A --target SMALL --out package.zip
-   Профили: MICRO 32 КиБ, SMALL 128 КиБ, STANDARD 512 КиБ, EXTENDED 1024 КиБ, CUSTOM --budget-kib N. Псевдонимы: haiku/haiku-standard → STANDARD, haiku-micro → MICRO, deepseek-integration → EXTENDED.
-   Если build_context вернул linked-пакет (несколько частей .part2.zip…), распакуйте ВСЕ части в одну папку; полный criteria.json лежит в части 1, остальные части содержат указатель. Большие обязательные источники могут быть нарезаны на chunks/; склеивайте по offset из MANIFEST.json и сверяйте sha256. Обязательные записи не усекаются.
-2. Начните со START.txt, сверьте MANIFEST.json и SHA256SUMS, прочтите OWNER-* и contracts в knowledge.jsonl/edges.jsonl и только нужные файлы. categories.json содержит relevant_sources и компактный excluded (counts + items). Учитывайте профиль и причины исключений.
-3. Проверьте критерии из задачи/дефекта. Отделяйте реализацию, интеграцию, доказательство, свежесть и активацию. Не выдавайте автономную модель за запуск UE; CPU PASS ≠ GPU PASS; source-only PASS ≠ runtime PASS; historical ≠ current. Сохраняйте отрицательные контроли и неизвестные значения.
-4. Запишите наблюдения в notes.md, замените пример в items.json. Один стабильный ID на предмет спора; для разных результатов — разные ID. В item обязательны kind, systems, data, provenance (относительный source path + section). Источник в results/ приложите и укажите его sha256 в provenance.
-5. При необходимости приложите tests/, results/, metrics.csv и changes.patch (патч только как данные, не исполняйте чужой код). Запустите:
-   python return_delta.py worker-A
-   Верните ТОЛЬКО knowledge-delta.zip. Не запускайте ingest и не пишите в SQLite: это делает координатор последовательно.
-6. Три Haiku-агента работают независимо (A/B/C или свои задачи), каждый в своей папке и со своим ID worker-A/B/C. Их дельта-пакеты импортируются по одному. Совпавшие ID создают пары conflicts и задачи resolve; противоречия не перезаписываются молча.
-7. Без готовой задачи изучите систему в поставке:
-   python query.py --system WMS --contracts --json
-   python query.py --db knowledge.sqlite --system SPH --dependencies --json
-   python validate.py --strict
-
-<!-- KB2:BEGIN -->
-<!-- KB2:BEGIN -->
-KB2 / IMP2: доступны задачи IMP2-01A..IMP2-04C (12) и контекстные пакеты по профилям MICRO/SMALL/STANDARD/EXTENDED/CUSTOM.
-- Соберите пакет: python build_context.py --task IMP2-04A --target SMALL --out A.zip (аналогично B/C).
-- В пакете: обязательные REPORT/CONTRACTS/TESTS/LIMITATIONS/OWNER-SUMMARY + KB1 контракты; research.jsonl — candidates/frontier/defects/decisions; forbidden.jsonl — rejected; criteria.json.
-- Статусы: STANDALONE_TESTED/PARTIAL/RESEARCH_PROTOTYPE, integration_present=false; UE/GPU/Chaos/Windows runtime NOT_RUN; pinned 0c4a83f4 != current 877a84ad. Не выдавайте standalone PASS за UE PASS.
-- Смотрите OWNER-SUMMARY-RU.md, RESEARCH-FRONTIER.json, IMPLEMENTATION-CANDIDATES.json, TEST-REPORT.md, LIMITATIONS.md; конфликты — query.py --conflicts.
-- Возврат: notes.md + items.json (+ tests/results/changes.patch), python return_delta.py worker-X, только knowledge-delta.zip; SQLite не редактируйте.
-<!-- KB2:END -->
-<!-- KB2:END -->
-<!-- KB2:END -->
-
-<!-- KB2-AUDIT:BEGIN -->
-<!-- KB2-AUDIT:BEGIN -->
-KB2 FINAL AUDIT:
-- Bootstrap: python3 bootstrap_kb2.py --db knowledge.sqlite --task IMP2-04A --profile SMALL --out-context A.zip (офлайн, проверяет integrity/FK/baseline/FTS5/smoke/SHA256 контекста); см. BOOTSTRAP.md.
-- Формат результата: RESEARCH-TASK.json + RESEARCH-RESULT.json; валидация: python3 research_io.py validate-result RESEARCH-RESULT.json; упаковка: python3 research_io.py package result.json --task task.json --out knowledge-delta.zip.
-- Не редактируйте SQLite; координатор импортирует пакеты последовательно. Конфликты сохраняются, статусы не повышаются без реальных UE/GPU/Windows доказательств.
-- Решения владельца: OWNER-DECISIONS-RU.md/.json (39 записей OPEN/BLOCKED); фронтир: RESEARCH-FRONTIER.json; покрытие portable: PORTABLE-COVERAGE.json; аудит: AUDIT-REPORT.md, SECURITY-AUDIT.json.
-<!-- KB2-AUDIT:END -->
-<!-- KB2-AUDIT:END -->
+0. Требуется Python 3 + SQLite (FTS5 желателен); UE/GPU/Windows НЕ требуются для чтения KB3 и Linux-задач.
+1. Получить базу из GitHub напрямую (без ручной пересылки полного репо):
+   python3 tools/TerraKnowledge/bootstrap_kb3.py --github --workspace /tmp/kb3 --task KB3-L01 --profile SMALL --out-context /tmp/L01.zip
+   или из архива: python3 bootstrap_kb3.py --archive TERRALAB-KNOWLEDGE-BASE-3-FINAL.zip --sha256 <EXPECTED_SHA> --task KB3-L01 --profile SMALL --out-context /tmp/L01.zip
+   (bootstrap проверяет SHA256/CRC/integrity/FK/schema/FTS5/baseline/kb_version=3, делает read-only search smoke и собирает context.)
+2. Распаковать context zip (START.txt, MANIFEST.json, SHA256SUMS, criteria.json, knowledge.jsonl, research.jsonl, forbidden.jsonl, sources/):
+   проверить SHA256SUMS; читать критерии/контракты/ограничения/конфликты; не считать PASS тестов доказательством всех физических взаимодействий.
+3. Доступные Linux-задачи (no UE/GPU; см. RESEARCH-FRONTIER.json):
+   KB3-L01 save latency breakdown/incremental snapshot prototype (P0)
+   KB3-L02 receipt index streaming rebuild/10M/random-key/crash model (P1)
+   KB3-L03 fair wake/per-edge cursor/contact graph oracle (P1)
+   KB3-L04 material library import validator/universal palette schema (P2)
+   KB3-L05 adaptive-time energy/heat ledger prototype (P1)
+   KB3-L06 standalone long-run drift analyser/soak replay model (P1)
+   KB3-L07 resource budget/telemetry accounting CPU/RAM/GPU/VRAM (P0)
+   KB3-L08 owner-decision evidence matrix (P2)
+   Задачи KB3-F01..F12 — frontier-области; часть требует Windows/UE/GPU для приёмки (явно указано в полях requires_*).
+4. Работа:
+   - писать только в свою рабочую папку/вывод; НЕ редактировать каноническую SQLite;
+   - findings -> notes.md + items.json (id, kind, systems, data, provenance path+sha256+section) + tests/ + results/ + metrics.csv; изменения кода только как patch (никогда не применять автоматически).
+   - статусы: standalone PASS != UE/GPU/runtime PASS; GPU/VRAM/UE/Windows/30-min soak = NOT_RUN, если реально не выполнялись.
+   - не ослаблять assert/критерии; negative results и conflicts сохранять.
+5. Возврат результата:
+   python3 research_io.py validate-result result.json
+   python3 research_io.py package result.json --task task.json --out knowledge-delta.zip
+   Координатор (Dot) импортирует последовательно: ingest_package.py knowledge-delta.zip --db <coordinator.sqlite>
+   Research-TASK/RESULT шаблоны: RESEARCH-TASK.json / RESEARCH-RESULT.json; schemas/ в архиве.
+6. Полезные запросы:
+   python3 query.py --db knowledge.sqlite --task KB3-L01 --json
+   python3 query.py --db knowledge.sqlite --system K5 --contracts --json
+   python3 query.py --db knowledge.sqlite --conflicts --json
+   python3 query.py --db knowledge.sqlite --kind frontier --limit 30 --json
+   python3 build_context.py --db knowledge.sqlite --task KB3-L01 --target SMALL --out L01.zip
+7. KB3 совместим с KB2 инструментами: research_io.py, ingest_package.py, profiles.json, Knowledge-Delta v1, JSON schemas, SQLite/FTS. Старые TASK/IMP2 ID сохранены.

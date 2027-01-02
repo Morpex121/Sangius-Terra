@@ -1,25 +1,24 @@
-# LIMITATIONS —KB2 (IMP2 ingestion)
+# Ограничения KB3
 
-Границы доказательств для pinned `0c4a83f4` и текущего зеркала `877a84ad`. Standalone PASS не является UE/GPU/runtime доказательством.
+## Наследованные ограничения KB2
+KB2-ограничения сохранены в `history/kb2/LIMITATIONS.md`: IMP2-кандидаты остаются исследовательскими прототипами (без production-integration); UE/GPU/Chaos/Windows-гейты IMP2 не заявлялись; локальная полная 412-МБ БД и сырые приватные логи в переносимую поставку не входят; 7 конфликтов KB2 сохранены open.
 
-- **imp2-defect:LIM-BASELINE** (HISTORICAL_BOUNDARY): Do not import IMP2 PASS into 877a84ad/cloud runtime claims; reconcile contracts with current mirror before integration.  
-  Источник: `research/terralab-convergence-implementation-2/LOCAL-KB-HANDOFF.md`:2
-- **imp2-defect:LIM-MEMORY-BOUND** (PARTIAL): FMemoryReport excludes allocator/deque overhead; O(V) fixed arrays/graph/age remain; true whole-memory bound not proven.  
-  Источник: `research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/LIMITATIONS.md`:13
-- **imp2-defect:LIM-NO-WIRING** (OPEN_BLOCKED): Production defaults unchanged; candidate components not connected to game runtime; owner/integration gates required.  
-  Источник: `research/terralab-convergence-implementation-2/LIMITATIONS.md`:53
-- **imp2-defect:LIM-SCALE** (PARTIAL): 04A 1M submissions queued 28161 refused 971839 durable 28161 peak VmHWM 11016 KiB; C 1M not run; 10M not run.  
-  Источник: `research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04A/LIMITATIONS.md`:9
-- **imp2-defect:LIM-UE-GPU-CHAOS** (OPEN_NOT_RUN): All evidence is standalone g++ 14.2.0 on Linux; UE automation/manual/soak/GPU NOT_RUN. Autonomous PASS != UE PASS.  
-  Источник: `research/terralab-convergence-implementation-2/LIMITATIONS.md`:3
-- **imp2-defect:LIM-WINDOWS** (OPEN_BLOCKED): Win32 backend syntax shim only; CreateHardLinkW/MoveFileExW/LockFileEx runtime and MSVC/UE build not verified; directory fsync no-op documented.  
-  Источник: `research/terralab-convergence-implementation-2/LIMITATIONS.md`:3
+## Границы CE1 (подтверждены аудитом KB3)
+- **Долговременный журнал индивидуальных физических воздействий B→A — BLOCKED**: производные frame receipts не являются источником истины для тепла; нужны одобренные владельцем operation IDs, политика насыщения и сверка журнала с эффектом (`ce1-defect:CE1-L01`, `ce1-owner-question:OD-CE1-01`).
+- **Пик после разреза не локализован**: Full-WholeWorld peak wall_ms 87.4307 мс на scenario 3 frame 33; окно сохранения — 35.357 мс; нужна пер-фазная декомпозиция (`CE1-L02`).
+- **Доставка опорному соседу при разрезе не доказана**: CE1_SUPPORT vertices=1 targets=0 delivered=0; отдельный стенд SupportInput и граф 50k не доказывают цепочку пробуждения конкретного гранита (`CE1-L03`).
+- **Масштаб 1M квитанций ограничен**: монотонные ключи, 10M/random keys/media power loss/hardware fault/полные сохранения/rebuild из произвольного журнала — NOT_RUN (`CE1-L04`).
+- **Универсальная палитра материалов не реализована**: только pinned catalog consumer/projection и конкретные образцы/партии (`CE1-L05`, `OD-CE1-02`).
+- **30-минутная стабильность — NOT_RUN**: профили 720/1440 кадров; владелец проводит soak отдельно (`CE1-L06`, `OD-CE1-03`).
+- **Нет общего доказательства мультифизики/независимости от FPS**: проверены конкретные pair/contact/phase/field сценарии; произвольные композиции рун/материалов/границ и все частоты не доказаны (`CE1-L07`).
+- **Legacy one-shot/тестовые ключи**: tagged reserve/finalize только в тестах; обычная контактная реакция использует legacy-политику (`CE1-L08`).
+- **Нет новых FEM/PD и произвольной сборки конструкций**: только dedicated stand и сохранённая удалённая прогрессия firebreak (`CE1-L09`).
 
-## Явно не проверялось / отсутствует
-
-- UE Editor/UHT/Win64 build, Chaos, GPU/D3D12/RTX3060, Windows runtime NTFS/locks, packaged/manual/soak — NOT_RUN.
-- 03B: `LIMITATIONS.md` отсутствует в исходном архиве; ограничения перечислены в REPORT.md.
-- 1M worker: 28161 admitted/durable, 971839 refused (не полный 1M); C 1M не гонялся; 10M не гонялся.
-- Полный SPF corpus/runtime не импортировался: только выбранная пара thermal contracts/evidence и parity gate.
-- UNVERIFIED ZIP с несовпадающим outer SHA сохранены в карантине; канон — только exact recovered envelopes.
-- Owner decisions D-2, D-6, R-07, R-09, F4, P1-4, P2-2, REQ-3/4/7 и др. остаются OPEN/BLOCKED.
+## Ограничения аудита KB3
+- Независимый повторный запуск UE Editor 227/227, Win64 D3D12 клиентских сценариев, GPU/VRAM и 1M C++ сборки в этой сессии — **NOT_RUN** (нет UE/GPU/MSVC/g++ среды). Проверены артефакты, SHA256/CRC, JSON/CSV-пересчёт, DriveCompare, исходные хеши и структура БД.
+- CE1 client.json содержит 39 попыток: 37 PASS и 2 FAIL (Full-Win60, Full-WinSupport); оба описаны как исправленные fixture и перепройдены, но исходные попытки сохранены в покрытии.
+- `82.57 → 15.02 мс` — разные области замера (синхронное сохранение baseline против async game-thread capture CE1); полное окно и фоновые стадии учитываются отдельно.
+- 1M WMS — standalone индекс производных квитанций, не 1M игровых сохранений и не журнал физических транзакций.
+- `TERRALAB-GRAND-RESEARCH-2` ещё выполняется; его результаты не получены и не считаются подтверждёнными/импортированными.
+- VRAM на RTX 3060 Laptop 6 ГБ не измерялся; RAM/GPU приведены по CE1-профилям 1280×720 offscreen, не как гарантия FPS.
+- Переносимая БД KB3 содержит только mirror-источники и KB3-факты; полная локальная БД/сырые логи/приватные сохранения исключены.

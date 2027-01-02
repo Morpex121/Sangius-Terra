@@ -1,36 +1,39 @@
 {
  "schema_version": 1,
  "template": true,
- "description": "Template RESEARCH-RESULT for TerraLab/KB2. Not a real agent result; validate with: python research_io.py validate-result RESEARCH-RESULT.json. Package with research_io.py package; coordinator ingests only sequentially.",
- "task_id": "TEMPLATE-TASK-001",
+ "description": "Template RESEARCH-RESULT for TerraLab/KB3. Not a real result; validate/package with research_io.py; coordinator ingests sequentially.",
+ "task_id": "TEMPLATE-KB3-TASK-001",
  "agent_id": "worker-template",
  "baseline": "877a84ad77f8194a78be740f8e2af65b0dfa2d9d",
  "status": "NOT_RUN",
  "scope": {
-  "systems": ["IMP2"],
-  "description": "Replace with the completed/partial research scope; keep baseline separate from KB1/KB2 pin."
+  "systems": [
+   "KB3",
+   "RESEARCH"
+  ],
+  "description": "Replace with completed/partial scope; keep KB3 baseline separate from production claims."
  },
  "prerequisites": [
-  "bootstrap_kb2.py verified portable DB/archive SHA256; context package unpacked with SHA256SUMS checked."
+  "bootstrap_kb3.py verified portable DB/archive; context SHA256SUMS checked."
  ],
  "evidence": [
-  "Portable DB verified: no secrets, no production writes; raw logs/results attached under results/ when created."
+  "Portable DB verified; no secrets, no production writes; raw results attached under results/ when created."
  ],
  "contracts": [
-  "Standalone PASS is not UE/GPU/engine PASS.",
+  "Standalone/Linux PASS is not UE/Windows/GPU/Chaos PASS.",
   "Record both sides of conflicts; do not silently overwrite canonical facts."
  ],
  "hypotheses": [
   "List hypotheses actually tested and whether they were supported/refuted."
  ],
  "acceptance_criteria": [
-  "Explicit status and acceptance result; limitations, negative results, conflicts and candidate implementations listed."
+  "Explicit status and acceptance; limitations, negative results, conflicts and candidate implementations listed."
  ],
  "results": [],
  "reproduce_commands": [],
  "measurements": [],
  "limitations": [
-  "Template only; not a real agent run. No UE/GPU/Windows/Chaos runtime was claimed."
+  "Template only; not a real agent run. No UE/Windows/GPU/Chaos runtime claimed; GRAND-RESEARCH-2 results unconfirmed."
  ],
  "negative_results": [],
  "conflicts": [],

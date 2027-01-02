@@ -1,0 +1,1989 @@
+{
+ "schema_version": 2,
+ "campaign": "TERRALAB-KNOWLEDGE-BASE-3",
+ "generated_from": "KB2 39 decisions preserved + CE1 OWNER-DECISIONS-DELTA (changes=[], preserved=39) + 4 KB3/CE1 open questions",
+ "kb2_decisions": 39,
+ "ce1_changes": [],
+ "ce1_preserved": 39,
+ "new_ce1_questions": 4,
+ "counts": {
+  "total": 43,
+  "by_status": {
+   "OPEN": 35,
+   "OPEN_CONFIRMATION": 2,
+   "BLOCKED": 4,
+   "FIXED_CANDIDATE_OWNER_CONFIRM": 1,
+   "POLICY_PROPOSED": 1
+  }
+ },
+ "status_policy": "Ни одно решение не применено в production автоматически; решения владельца остаются открытыми, рекомендации KB3 не являются решениями.",
+ "applied_in_production": 0,
+ "decisions": [
+  {
+   "id": "D-2",
+   "aliases": [
+    "R-05"
+   ],
+   "status": "OPEN",
+   "title": "Каноническая модель проводимости и политика миграции",
+   "essence": "Выбрать LegacyDoubleMultiplier (EC*(1-Ox)) или CanonLinearFromBaseline (EC*(1-0.1*Ox)) и политику миграции существующих сохранений; текущий default остаётся Legacy.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/OWNER-DECISIONS.md",
+     "sha256": "f2ac99d37ea81463e1acdfba31d5c456b2b02e89c727b1bc38d0356f79dc4d7d",
+     "line": 29
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": 5
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить Legacy default и отложить переключение",
+     "pros": "Нулевой риск изменения существующих сохранений; текущие 0/36 diffs и legacy тесты проходят.",
+     "cons": "Каноническая модель не выбрана; миграция остаётся opt-in/анализом."
+    },
+    {
+     "option": "CanonLinearFromBaseline с явной миграцией по сохранённому baseline EC",
+     "pros": "Устраняет разрыв/скачок при наличии baseline; есть CanonRoundTripStable и fail-closed анализ.",
+     "cons": "Нужно хранить/получать original baseline (открытый new-04); меняется поведение существующих сохранений; требуется owner-approved save corpus."
+    },
+    {
+     "option": "Другая явная политика (например, отдельная версия контракта)",
+     "pros": "Можно разделить legacy/canonical по версии.",
+     "cons": "Нет доказательств/реализации в IMP2; потребует нового дизайна и тестов."
+    }
+   ],
+   "dependencies": [
+    "new-04 (baseline EC source)",
+    "save format / migration fixtures",
+    "R-05 measurements (stored 55.1, legacy 27.55, canon 52.345)",
+    "REQ-8 UE/Windows gates"
+   ],
+   "consequences": "Влияет на физику материалов, сохранения и сравнение с legacy; при неверной миграции возможен скачок проводимости.",
+   "reversibility": "Средняя: код переключается опцией/макросом, но сохранения с новой моделью обратно неоднозначны.",
+   "deferability": "Да: default Legacy и миграция не активированы; можно отложить до сбора save corpus.",
+   "recommendation_if_evidence": "Evidence поддерживает сохранение default Legacy до решения new-04 и проверки на реальных сохранениях; Canon-путь оставить opt-in с fail-closed миграцией. Решение — владельца.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "D-6",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Политика NaN/скрытого состояния",
+   "essence": "Определить поведение для IsHidden/NaN pre-existing state; legacy magical/electrical ведут себя по-разному, canon fail-closed только в candidate.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/OWNER-DECISIONS.md",
+     "sha256": "f2ac99d37ea81463e1acdfba31d5c456b2b02e89c727b1bc38d0356f79dc4d7d",
+     "line": 30
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": 6
+    }
+   ],
+   "options": [
+    {
+     "option": "Сохранить текущее legacy поведение и не менять контракт",
+     "pros": "Совместимость сохранений и тестов; D-6 не блокирует текущий default.",
+     "cons": "Разное поведение magical/electrical NaN остаётся; комментарий/поведение требуют явной документации."
+    },
+    {
+     "option": "Ввести единый fail-closed контракт для не-finite/IsHidden",
+     "pros": "Предсказуемость и защита от NaN-загрязнения.",
+     "cons": "Меняет legacy-семантику и может сломать сохранения/тесты; нужны данные о реальных случаях."
+    }
+   ],
+   "dependencies": [
+    "D-2/conductivity policy",
+    "save/legacy compatibility corpus",
+    "RV-10 comment fix (already candidate)"
+   ],
+   "consequences": "Меняет обработку краевых состояний материалов и телеметрии; не влияет на D-2 автоматически.",
+   "reversibility": "Средняя: поведение можно gate-нуть по модели/версии, но legacy save semantics чувствительны.",
+   "deferability": "Да: текущий default не меняется; можно ждать аудита реальных сохранений.",
+   "recommendation_if_evidence": "До появления корпуса реальных NaN/IsHidden случаев безопасно оставить legacy default и зафиксировать различие; единый fail-closed требует owner decision.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "R-07",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Куда девается тепло отказанной реакции",
+   "essence": "При отказе пары состояние не меняется, AppliedA=AppliedB=0, отказанное тепло не release/carry/debt; выбрать drop/carry/debt.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/OWNER-DECISIONS.md",
+     "sha256": "f2ac99d37ea81463e1acdfba31d5c456b2b02e89c727b1bc38d0356f79dc4d7d",
+     "line": 31
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": 7
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить drop (refusal does not release/carry)",
+     "pros": "Соответствует текущему 04B и fail-closed физике; нет скрытого изменения энергии.",
+     "cons": "Поведение отказа может быть неочевидно для геймплея/энергобаланса; нужна явная документация."
+    },
+    {
+     "option": "Carry/debt с последующим применением",
+     "pros": "Сохраняет запрос пользователя/энергию.",
+     "cons": "Меняет ledger/поля и требует новых инвариантов, схемы, cross-owner интеграции; реализации нет."
+    }
+   ],
+   "dependencies": [
+    "physical invariant ledger",
+    "B MaterialHeatDebitContract",
+    "C admission/step policy REQ-4",
+    "save/telemetry format"
+   ],
+   "consequences": "Влияет на энергетический баланс и поведение refusal; несовместимо с текущими тестами без миграции.",
+   "reversibility": "Низкая для carry/debt (новые поля/семантика), высокая для сохранения drop.",
+   "deferability": "Да: drop уже текущее поведение и кандидат не активирован; можно отложить.",
+   "recommendation_if_evidence": "Evidence не показывает потерю инварианта при drop; рекомендация — сохранить drop до появления требований на carry/debt и отдельного ledger-дизайна.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "R-09",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Отдельный контракт магической проводимости",
+   "essence": "Оставить отдельный коэффициент 0.5*Ox (MagicalConductivityContract) или унифицировать с электрической проводимостью.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/OWNER-DECISIONS.md",
+     "sha256": "f2ac99d37ea81463e1acdfba31d5c456b2b02e89c727b1bc38d0356f79dc4d7d",
+     "line": 32
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": 8
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить отдельный контракт",
+     "pros": "Не смешивает магическую и электрическую семантику; 18/18 и legacy тесты; есть отдельный namespace.",
+     "cons": "Две модели проводимости нужно документировать/согласовывать."
+    },
+    {
+     "option": "Унифицировать",
+     "pros": "Единая формула/меньше сущностей.",
+     "cons": "Меняет игровую физику/баланс; нет доказательств желаемого поведения; сломает legacy oracle."
+    }
+   ],
+   "dependencies": [
+    "D-2 conductivity model",
+    "rune/field gameplay semantics",
+    "save compatibility"
+   ],
+   "consequences": "Меняет магическую физику/баланс; не следует менять без дизайнерского решения.",
+   "reversibility": "Низкая: унификация меняет сохранения/баланс; оставить отдельно обратимо.",
+   "deferability": "Да: отдельный контракт уже отделён и не активирован.",
+   "recommendation_if_evidence": "Evidence (независимость 0.5*base vs electrical at Ox=0.5) поддерживает оставить R-09 отдельным до явного дизайнерского решения.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "new-01",
+   "aliases": [
+    "ownership split"
+   ],
+   "status": "OPEN_CONFIRMATION",
+   "title": "Владение физическим commit ledger и durability journal",
+   "essence": "Подтвердить границу: B владеет physical validate/commit atomicity, A — durability/receipt; FAtomicLedger производный и не второй authority.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-01B/OWNER-DECISIONS.md",
+     "sha256": "98b9fe57f6a45d20e1289eece1192b4b4a04fe377da6074b573205a43907ecce",
+     "line": 9
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": null
+    }
+   ],
+   "options": [
+    {
+     "option": "Подтвердить разделение B ledger / A journal",
+     "pros": "Нет второго authority; seam IDurableReceiptAdapter явно разделяет зоны.",
+     "cons": "Требует wiring MEANING/REQ-1 и согласования API."
+    },
+    {
+     "option": "Объединить в одном компоненте",
+     "pros": "Меньше seam-ов.",
+     "cons": "Нарушает владение A/B и создаёт второй authority; нет реализации."
+    }
+   ],
+   "dependencies": [
+    "REQ-1 durable adapter",
+    "WMS/FWsEventLog integration",
+    "cross-owner A/B/C"
+   ],
+   "consequences": "Определяет архитектуру durability и границы ответственности.",
+   "reversibility": "Средняя: контракт можно зафиксировать, не меняя legacy default сразу.",
+   "deferability": "Да, но блокирует durable end-to-end интеграцию.",
+   "recommendation_if_evidence": "В IMP2 контракт уже предложен и код B следует ему; рекомендация — подтвердить разделение и реализовать REQ-1, не активируя production до Windows/UE проверки.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN_CONFIRMATION",
+   "ce1_preserved_status": "OPEN_CONFIRMATION",
+   "ce1_applied": false
+  },
+  {
+   "id": "new-02",
+   "aliases": [
+    "RV-03",
+    "REQ-2"
+   ],
+   "status": "OPEN",
+   "title": "Внедрение FTxnKey в реальные untagged call-sites",
+   "essence": "Включить ключи запросов в RuneFieldSI.h:17, MaterialContactReactions.cpp:327, RunePhysicsWorldSubsystem.cpp:615; текущие untagged вызовы не имеют duplicate/revision guard.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-03A/OWNER-DECISIONS.md",
+     "sha256": "a71879697d4bd18115fb3d73834722200d36a10afdc525a1483ef579fed08129",
+     "line": 8
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+     "sha256": "f73e628d250b7406a07890004acd88e1bb86393c12bef1a9236e378963ea8e39",
+     "line": 26
+    }
+   ],
+   "options": [
+    {
+     "option": "Внедрить FTxnKey во все три call-site с тестами",
+     "pros": "Закрывает дубли/повторные эффекты на реальных вызовах; согласуется с B API.",
+     "cons": "Cross-owner изменения вне зоны B; нужны UE/Windows сборка и регрессии производительности."
+    },
+    {
+     "option": "Оставить untagged, но явно задокументировать ограничение",
+     "pros": "Минимальный риск изменений сейчас.",
+     "cons": "Дубли/повторные эффекты остаются возможны; нельзя заявлять durable idempotency для этих вызовов."
+    }
+   ],
+   "dependencies": [
+    "B two-phase API",
+    "A durable journal",
+    "P1-2/Conflict behavior",
+    "UE/Windows tests REQ-8"
+   ],
+   "consequences": "Влияет на корректность физических транзакций и производительность hot-path.",
+   "reversibility": "Средняя: call-site изменения можно откатить, но формат ключей/поведение сохранить сложно.",
+   "deferability": "Да: текущие untagged default не меняются; блокирует durable claims.",
+   "recommendation_if_evidence": "Evidence (03A P1-2) показывает отсутствие guard; рекомендация — внедрить ключи после подтверждения API B и проверить UE/Windows; до этого явно запрещать durable claims для untagged.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "new-03",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Политика насыщения ledger",
+   "essence": "Ledger сейчас fail-closed при заполнении таблицы; решить, нужны ли compaction/eviction/увеличение cap.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-01B/OWNER-DECISIONS.md",
+     "sha256": "98b9fe57f6a45d20e1289eece1192b4b4a04fe377da6074b573205a43907ecce",
+     "line": 11
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": 19
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить fail-closed",
+     "pros": "Нет скрытой потери/перезаписи; тесты saturation проходят (256 committed/refused).",
+     "cons": "Длительная симуляция >cap может получать отказы; нужен caller policy."
+    },
+    {
+     "option": "Добавить eviction/compaction",
+     "pros": "Больше устойчивость к длинным сессиям.",
+     "cons": "Риск потерять receipt/нарушить exactly-once; нет реализации/доказательств эквивалентности."
+    }
+   ],
+   "dependencies": [
+    "FAtomicLedger capacity 256",
+    "A journal (authoritative)",
+    "new-02 FTxnKey",
+    "backpressure policy 02A#4"
+   ],
+   "consequences": "Влияет на обработку длинных сессий и доверие к dedup.",
+   "reversibility": "Низкая: eviction семантически опасен; fail-closed легко сохранить.",
+   "deferability": "Да: fail-closed безопасен по умолчанию.",
+   "recommendation_if_evidence": "До нагрузочных доказательств эквивалентности рекомендация — сохранить fail-closed и явно обрабатывать отказ вызывающим; новый механизм требует отдельного дизайна.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "new-04",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Источник baseline EC для миграции legacy→canon",
+   "essence": "Где хранится/откуда берётся исходный EC для миграции; без известного baseline миграция отказывает (no hidden jump).",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02B/OWNER-DECISIONS.md",
+     "sha256": "46924fb059361a0921b51bec65020bceb384f7e45a7e5b59683a47db20098826",
+     "line": 12
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": 19
+    }
+   ],
+   "options": [
+    {
+     "option": "Хранить baseline EC в save-записи/версии",
+     "pros": "Позволяет точную воспроизводимую миграцию.",
+     "cons": "Требует изменения save schema и миграции существующих файлов."
+    },
+    {
+     "option": "Не мигрировать без явного baseline (fail-closed)",
+     "pros": "Не создаёт скрытого скачка; текущий код уже так делает.",
+     "cons": "Старые сохранения без baseline не мигрируют автоматически."
+    }
+   ],
+   "dependencies": [
+    "D-2",
+    "save format/versioning",
+    "MaterialConductivityContract",
+    "migration fixtures"
+   ],
+   "consequences": "Блокирует D-2 каноническую миграцию; влияет на старые сохранения.",
+   "reversibility": "Средняя: выбор формата сохранения трудно откатить после релиза.",
+   "deferability": "Да: default Legacy не требует миграции.",
+   "recommendation_if_evidence": "Рекомендация — не выполнять миграцию без baseline; хранить baseline в новой версии save только после решения D-2 и тестов реальных сохранений.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "RV-01",
+   "aliases": [
+    "P0-1"
+   ],
+   "status": "OPEN_CONFIRMATION",
+   "title": "Подтверждение формы two-phase API B",
+   "essence": "B исправил receipt-before-effect через ReserveAtomic/ReservePairAtomic→Pending→FinalizeApplied/AbortReserved; владельцу подтвердить API shape.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": 9
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+     "sha256": "f73e628d250b7406a07890004acd88e1bb86393c12bef1a9236e378963ea8e39",
+     "line": 4
+    }
+   ],
+   "options": [
+    {
+     "option": "Принять two-phase API",
+     "pros": "Устраняет P0-1 для tagged path; 19/19 тестов, crash-сценарии покрыты; legacy one-shot остаётся явным.",
+     "cons": "Увеличивает API surface и требует caller discipline Finalize/Abort; UE/Windows ещё не проверены."
+    },
+    {
+     "option": "Искать альтернативу (effect-before-receipt)",
+     "pros": "Меньше шагов.",
+     "cons": "Риск двойного эффекта/реконсиляции; IMP2 evidence показывает, что текущий seam решает ordering."
+    }
+   ],
+   "dependencies": [
+    "REQ-1 durable adapter",
+    "new-02 FTxnKey call-sites",
+    "legacy one-shot compatibility",
+    "REQ-8"
+   ],
+   "consequences": "Определяет API физических транзакций и durable ordering.",
+   "reversibility": "Средняя: новое API additive, старый путь сохранён, но caller-код меняется.",
+   "deferability": "Да: default Legacy и untagged путь не затронуты; tagged integration может ждать.",
+   "recommendation_if_evidence": "Evidence 04B (Pending replay, abort, third replay, 19/19) поддерживает принять API shape после интеграционных тестов и проверки стоимости мьютекса.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN_CONFIRMATION",
+   "ce1_preserved_status": "OPEN_CONFIRMATION",
+   "ce1_applied": false
+  },
+  {
+   "id": "RV-02",
+   "aliases": [
+    "P0-2",
+    "REQ-1"
+   ],
+   "status": "BLOCKED",
+   "title": "Cross-restart durable adapter B→A",
+   "essence": "Провязать IDurableReceiptAdapter к durable journal A с точным receipt/reconciliation on load; без адаптера CheckDurableBeforeCommit fail-closed.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+     "sha256": "f73e628d250b7406a07890004acd88e1bb86393c12bef1a9236e378963ea8e39",
+     "line": 25
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-03A/OWNER-DECISIONS.md",
+     "sha256": "a71879697d4bd18115fb3d73834722200d36a10afdc525a1483ef579fed08129",
+     "line": 7
+    }
+   ],
+   "options": [
+    {
+     "option": "Реализовать адаптер к A journal",
+     "pros": "Закрывает cross-restart idempotency и P0-2; не создаёт второй journal.",
+     "cons": "Cross-owner интеграция; нужны Windows/UE тесты save/restart/crash."
+    },
+    {
+     "option": "Явно ограничить ledger in-process only",
+     "pros": "Простая честная граница.",
+     "cons": "Нельзя заявлять cross-restart idempotency; P0-2 остаётся ограничением."
+    }
+   ],
+   "dependencies": [
+    "A FWsEventLog/journal",
+    "B CheckDurableBeforeCommit seam",
+    "WMS save/restart semantics",
+    "REQ-5 stale body reconciliation"
+   ],
+   "consequences": "Ключевой блокер durable физических транзакций.",
+   "reversibility": "Средняя: адаптер additive; после включения миграция receipts требует тестов.",
+   "deferability": "Да: fail-closed уже безопасен; можно отложить, но production claim блокируется.",
+   "recommendation_if_evidence": "Evidence: без адаптера система отказывает fail-closed. Рекомендация — реализовать адаптер до любого cross-restart claim и проверить crash/replay на Windows/UE.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "BLOCKED",
+   "ce1_preserved_status": "BLOCKED",
+   "ce1_applied": false
+  },
+  {
+   "id": "RV-04",
+   "aliases": [],
+   "status": "FIXED_CANDIDATE_OWNER_CONFIRM",
+   "title": "Стоимость и приемлемость recursive mutex B",
+   "essence": "B добавил recursive mutex (TSan 0 warnings); владельцу подтвердить стоимость блокировки на game thread.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": 12
+    }
+   ],
+   "options": [
+    {
+     "option": "Принять mutex",
+     "pros": "TSan 0 warnings; простая корректность.",
+     "cons": "Возможная стоимость на hot-path / single-thread контракт не выбран."
+    },
+    {
+     "option": "Single-thread contract или atomic",
+     "pros": "Меньше lock contention.",
+     "cons": "Требует другого дизайна и доказательств thread-safety."
+    }
+   ],
+   "dependencies": [
+    "REQ-8 performance/UE tests",
+    "new-02 call-sites",
+    "04B ledger API"
+   ],
+   "consequences": "Влияет на производительность физических контактов.",
+   "reversibility": "Высокая: замена примитива локальна, но контракт меняется.",
+   "deferability": "Да: код уже в кандидате и не активирован.",
+   "recommendation_if_evidence": "Evidence TSan clean поддерживает текущий mutex; рекомендация — измерить на UE hot-path до включения; решение владельца.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "FIXED_CANDIDATE_OWNER_CONFIRM",
+   "ce1_preserved_status": "FIXED_CANDIDATE_OWNER_CONFIRM",
+   "ce1_applied": false
+  },
+  {
+   "id": "REQ-3",
+   "aliases": [
+    "P2-2",
+    "RV-08"
+   ],
+   "status": "OPEN",
+   "title": "Канонические счётчики телеметрии отказов",
+   "essence": "Выбрать RefusedEvents vs RefusedPairEvents и per-side поля; сейчас двойные счётчики и RefusedRequestJ дублирует RefusedRequestAJ.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+     "sha256": "f73e628d250b7406a07890004acd88e1bb86393c12bef1a9236e378963ea8e39",
+     "line": 27
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-03A/OWNER-DECISIONS.md",
+     "sha256": "a71879697d4bd18115fb3d73834722200d36a10afdc525a1483ef579fed08129",
+     "line": 13
+    }
+   ],
+   "options": [
+    {
+     "option": "Один канонический RefusedEvents + per-side breakdown",
+     "pros": "Устраняет двойной учёт; проще телеметрия.",
+     "cons": "Меняет имена полей/дашборды; нужны тесты."
+    },
+    {
+     "option": "Оставить оба, но явно определить семантику и не суммировать",
+     "pros": "Совместимость имён.",
+     "cons": "Риск ошибок интерпретации и дублирования."
+    }
+   ],
+   "dependencies": [
+    "telemetry schema",
+    "04B contract",
+    "UE profiling",
+    "P0/P1 refusal tests"
+   ],
+   "consequences": "Влияет на наблюдаемость и диагностику, не на физику.",
+   "reversibility": "Высокая: поля телеметрии легко переименовать/агрегировать.",
+   "deferability": "Да: не блокирует функциональность.",
+   "recommendation_if_evidence": "Evidence: двойной счётчик — telemetry-only P2. Рекомендация — один канонический счётчик с per-side полями; можно отложить до интеграции.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "REQ-4",
+   "aliases": [
+    "P1-1",
+    "RV-05"
+   ],
+   "status": "OPEN",
+   "title": "Политика step-invariance / накопления отказа",
+   "essence": "Равный суммарный запрос может дать разный исход при разбиении: -1000 J Refused, 100×-10 J commits 10 раз, U=0. Решить: принять ограничение или ввести accumulation/debt.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+     "sha256": "f73e628d250b7406a07890004acd88e1bb86393c12bef1a9236e378963ea8e39",
+     "line": 28
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-03A/OWNER-DECISIONS.md",
+     "sha256": "a71879697d4bd18115fb3d73834722200d36a10afdc525a1483ef579fed08129",
+     "line": 10
+    }
+   ],
+   "options": [
+    {
+     "option": "Принять как документированное ограничение",
+     "pros": "Не меняет физику/API; тесты честно переименованы; low risk.",
+     "cons": "Поведение зависит от размера шага; может быть неожиданно для геймплея."
+    },
+    {
+     "option": "Ввести accumulation/debt для split requests",
+     "pros": "Больше consistency между шагами.",
+     "cons": "Меняет физическую семантику/ledger и справедливость C; нет реализации/доказательств."
+    }
+   ],
+   "dependencies": [
+    "C admission/step scheduler",
+    "B CanExchange/CommitPairAtomic",
+    "R-07 refusal ownership",
+    "REQ-8"
+   ],
+   "consequences": "Влияет на физические исходы и fairness; нельзя менять скрыто.",
+   "reversibility": "Средняя: policy можно gate-нуть, но прошлые результаты/сохранения зависят.",
+   "deferability": "Да: текущее поведение документировано и не активировано как invariant.",
+   "recommendation_if_evidence": "Evidence показывает отсутствие инварианта; рекомендация — не называть его инвариантом и решить вместе с C fairness/accumulation после моделирования.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "REQ-5",
+   "aliases": [
+    "RV-06",
+    "P2-5"
+   ],
+   "status": "OPEN",
+   "title": "Реконсиляция stale body после Duplicate/restore",
+   "essence": "После Duplicate/восстановления сохранения тело может быть stale при ledger=applied; нужна durable reconciliation (A).",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+     "sha256": "f73e628d250b7406a07890004acd88e1bb86393c12bef1a9236e378963ea8e39",
+     "line": 29
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/OWNER-DECISIONS.md",
+     "sha256": "483cee2f1dfde231569caeeb5e27a33a7b903582ee1f59b1ecf8a5268fdc9bdd",
+     "line": 14
+    }
+   ],
+   "options": [
+    {
+     "option": "Реконсиляция через durable journal/replay",
+     "pros": "Сохраняет exactly-once при restore; согласуется с A authority.",
+     "cons": "Требует A/B интеграции и тестов save/crash."
+    },
+    {
+     "option": "Явно документировать ограничение",
+     "pros": "Просто и честно.",
+     "cons": "Восстановленные тела могут расходиться с ledger."
+    }
+   ],
+   "dependencies": [
+    "REQ-1 durable adapter",
+    "WMS save/restore",
+    "REQ-5 replay test",
+    "REQ-8"
+   ],
+   "consequences": "Влияет на корректность после restore.",
+   "reversibility": "Средняя: reconciliation логика additive, но требует тестов.",
+   "deferability": "Да: не блокирует standalone; блокирует production restore claim.",
+   "recommendation_if_evidence": "Evidence P2-5 partial; рекомендация — реализовать реконсиляцию через журнал после REQ-1 и проверить crash/restore.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "REQ-6",
+   "aliases": [
+    "one-shot"
+   ],
+   "status": "OPEN",
+   "title": "Судьба legacy one-shot API (durability claim)",
+   "essence": "CommitPairAtomic/CommitAtomic one-shot API коммитит receipt сразу и остаётся non-durable; решить: документировать/удалить дублирующий путь при включении cap.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+     "sha256": "f73e628d250b7406a07890004acd88e1bb86393c12bef1a9236e378963ea8e39",
+     "line": 30
+    }
+   ],
+   "options": [
+    {
+     "option": "Документировать как untagged/non-durable и запретить durable claims",
+     "pros": "Совместимость существующих вызовов; честная граница.",
+     "cons": "Старые вызовы остаются без защиты."
+    },
+    {
+     "option": "Удалить/заменить на two-phase во всех вызовах",
+     "pros": "Единый durable путь.",
+     "cons": "Ломает legacy callers и тесты; нужно мигрировать все call-sites."
+    }
+   ],
+   "dependencies": [
+    "new-02 call-sites",
+    "REQ-1 adapter",
+    "C admission/cap",
+    "save compatibility"
+   ],
+   "consequences": "Определяет, можно ли включать cap/bound без двойного пути.",
+   "reversibility": "Средняя: удаление API ломает совместимость; документирование обратимо.",
+   "deferability": "Да: legacy default сейчас не требует изменений.",
+   "recommendation_if_evidence": "Evidence: one-shot воспроизводит P0-1 при replay. Рекомендация — сохранить с явным non-durable статусом до миграции call-sites; удаление только после тестов.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "REQ-7",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Старый C6 тест scope-aliasing",
+   "essence": "driver_imp201b C6_bounded_ledger_fails_closed ожидает 266 различных scope (15/16) и конфликтует с fail-closed scope semantics 04B; решить: обновить или хранить оба.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+     "sha256": "f73e628d250b7406a07890004acd88e1bb86393c12bef1a9236e378963ea8e39",
+     "line": 31
+    }
+   ],
+   "options": [
+    {
+     "option": "Обновить C6 на один scope",
+     "pros": "Тест соответствует fail-closed семантике; 16/16.",
+     "cons": "Теряется исторический сигнал старого поведения."
+    },
+    {
+     "option": "Хранить оба теста явно (legacy alias vs fail-closed)",
+     "pros": "История и новое поведение разделены; прозрачно.",
+     "cons": "Нужно поддерживать два имени/ожидания."
+    }
+   ],
+   "dependencies": [
+    "04B scope fail-closed",
+    "legacy tests",
+    "evidence archive",
+    "REQ-8"
+   ],
+   "consequences": "Влияет на CI-сигнал, не на production.",
+   "reversibility": "Высокая: тест-файл легко вернуть/переименовать.",
+   "deferability": "Да: не блокирует standalone.",
+   "recommendation_if_evidence": "Evidence: одно-scope эквивалент PASS; рекомендация — хранить оба с явными именами или обновить C6 с записью в отчёте; решение владельца/owner B.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "REQ-8",
+   "aliases": [],
+   "status": "BLOCKED",
+   "title": "UE/UHT/Chaos/GPU/Windows проверка call-sites",
+   "essence": "Реальные UE/UHT/Win64 сборка, Chaos, GPU/D3D12/RTX3060, NTFS/runtime, packaged/manual/soak не выполнялись; без них нельзя подтверждать engine/runtime интеграцию.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md",
+     "sha256": "f73e628d250b7406a07890004acd88e1bb86393c12bef1a9236e378963ea8e39",
+     "line": 32
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/LIMITATIONS.md",
+     "sha256": "353ffc419145ece49352ffe3c8f7a4ee36e2914f9ed461b1b10e4aadbc82d5f2",
+     "line": 3
+    }
+   ],
+   "options": [
+    {
+     "option": "Выполнить полный Win64/UE/GPU/Chaos/soak gate перед merge",
+     "pros": "Единственный путь к ENGINE_INTEGRATED/UE_RUNTIME_VERIFIED/GPU_VERIFIED.",
+     "cons": "Требует Windows/UE/GPU и времени; много блокеров."
+    },
+    {
+     "option": "Ограничиться standalone и оставить статусы PARTIAL/NOT_RUN",
+     "pros": "Честно и доступно в Linux sandbox.",
+     "cons": "Нельзя включать в игру/заявлять production готовность."
+    }
+   ],
+   "dependencies": [
+    "Windows/UE GPU environment",
+    "all A/B/C candidates",
+    "WMS save/restart tests",
+    "source baseline reconciliation"
+   ],
+   "consequences": "Блокирует любую production активацию; статусы должны остаться NOT_RUN до evidence.",
+   "reversibility": "Высокая: можно выполнять поэтапно и откатывать неподтверждённые изменения.",
+   "deferability": "Да, но production заблокирован.",
+   "recommendation_if_evidence": "Evidence отсутствует; рекомендация — не повышать статусы и выполнить gates в порядке CODEX-HANDOFF до включения.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "BLOCKED",
+   "ce1_preserved_status": "BLOCKED",
+   "ce1_applied": false
+  },
+  {
+   "id": "F4",
+   "aliases": [
+    "03C-F4"
+   ],
+   "status": "OPEN",
+   "title": "Streaming rebuild или политика RebuildMaxRecords",
+   "essence": "RebuildFromRecords остаётся O(N): 200k → +48896 KiB; добавлен opt-in RebuildMaxRecords fail-closed до аллокации. Решить: streaming rebuild или принять cap-политику.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md",
+     "sha256": "23b840b559da18f1ac07db2c640204e1d05ce6adf300ca7835a364be3e03da88",
+     "line": 9
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04A/OWNER-DECISIONS.md",
+     "sha256": "cfcaf281eaee389b17d45950725397a56a5e2e75e75686c3b738c2c46b216dcf",
+     "line": 8
+    }
+   ],
+   "options": [
+    {
+     "option": "Streaming rebuild (внешний merge с бюджетом CompactBufferBytes)",
+     "pros": "Ограниченная память для больших журналов; устраняет O(N) пик.",
+     "cons": "Сложнее код/диск/время; нет реализации/тестов; нужно доказать эквивалентность."
+    },
+    {
+     "option": "Принять RebuildMaxRecords как явную политику (0 = без лимита)",
+     "pros": "Fail-closed до аллокации; уже реализовано и проверено cap100/N=200.",
+     "cons": "При cap отказ восстановления; при 0 остаётся O(N) риск памяти/1M."
+    }
+   ],
+   "dependencies": [
+    "F11 1M/scale measurement",
+    "CompactBufferBytes policy",
+    "disk/RAM budget",
+    "Windows/UE tests"
+   ],
+   "consequences": "Влияет на восстановление после потери индекса и memory safety.",
+   "reversibility": "Средняя: cap опционален; streaming потребует нового кода/тестов.",
+   "deferability": "Да: default 0 сохраняет старое поведение; production policy не утверждена.",
+   "recommendation_if_evidence": "Evidence: 200k +48896 KiB, cap fail-closed работает. Рекомендация — временно задокументировать cap и собрать VmHWM/cgroup на реалистичном объёме до выбора streaming.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "F6",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Логический учёт bytes vs RSS-лимит",
+   "essence": "Очередь ограничена по логическим bytes (Key+Digest+EventId+sizeof), но это не RSS-лимит; решить, достаточно ли документации или нужен enforcement RSS.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md",
+     "sha256": "23b840b559da18f1ac07db2c640204e1d05ce6adf300ca7835a364be3e03da88",
+     "line": 14
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02A/CONTRACTS.md",
+     "sha256": "443be8f7ab1d99b2fa81240a4ec58d5e9f2849f8ebffe4979ee8e23aba6aa122",
+     "line": null
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить логический учёт и явно документировать",
+     "pros": "Детерминированный и дешёвый лимит; тесты queue_bounded_bytes проходят.",
+     "cons": "Реальный RSS/allocator overhead может превышать оценку."
+    },
+    {
+     "option": "Ввести измеряемый RSS/allocator лимит",
+     "pros": "Более точная защита памяти.",
+     "cons": "Платформозависимо, сложно и дорого на hot-path; нет реализации."
+    }
+   ],
+   "dependencies": [
+    "02A worker config",
+    "F11 memory measurements",
+    "Windows/UE allocator",
+    "target 1.81 GiB"
+   ],
+   "consequences": "Влияет на реальное потребление памяти и backpressure.",
+   "reversibility": "Высокая: документация/проверка легко обратимы.",
+   "deferability": "Да: текущий лимит уже работает; можно отложить детализацию.",
+   "recommendation_if_evidence": "Evidence: RSS delta 7260 KiB при 28161 durable, но payload-limited. Рекомендация — измерить peak RSS под полной очередью на целевом объёме; пока честно называть логическим лимитом.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "F7",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Уникальные temp-имена и очистка stale temp",
+   "essence": "Сейчас temp-файл содержит только pid; stale temp после crash не очищается в Open().",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md",
+     "sha256": "23b840b559da18f1ac07db2c640204e1d05ce6adf300ca7835a364be3e03da88",
+     "line": 12
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-03C/REPORT.md",
+     "sha256": "cdcc20129c4a93ba5b98ca44b4b83974520428cad7961ac416a683afe8eeb804",
+     "line": 70
+    }
+   ],
+   "options": [
+    {
+     "option": "Использовать pid+seq и чистить stale temp в Open()",
+     "pros": "Устраняет коллизии/мусор после crash; low risk.",
+     "cons": "Нужно аккуратно не удалить активный temp другого процесса/lock."
+    },
+    {
+     "option": "Оставить как есть",
+     "pros": "Ничего не менять.",
+     "cons": "Риск коллизии/накопления temp; production hygiene issue."
+    }
+   ],
+   "dependencies": [
+    "platform locking 02A#3",
+    "crash recovery tests",
+    "Windows file semantics"
+   ],
+   "consequences": "Влияет на crash-recovery и диск; не меняет семантику durable записей.",
+   "reversibility": "Высокая: локальная правка с тестами.",
+   "deferability": "Да: не блокирует standalone, но нужно до production.",
+   "recommendation_if_evidence": "Evidence F7 OPEN; рекомендация — реализовать pid+seq/cleanup с тестами stale/активный temp до production.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "F8",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Статус committed/compaction degraded при auto-compact fail",
+   "essence": "Flush возвращает false после уже committed батча, если auto-compact не удался; батч возвращается в RetryQueue как retryable, что может привести к повторной обработке.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md",
+     "sha256": "23b840b559da18f1ac07db2c640204e1d05ce6adf300ca7835a364be3e03da88",
+     "line": 13
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-03C/REPORT.md",
+     "sha256": "cdcc20129c4a93ba5b98ca44b4b83974520428cad7961ac416a683afe8eeb804",
+     "line": 75
+    }
+   ],
+   "options": [
+    {
+     "option": "Ввести отдельный статус «committed, compaction degraded» и не возвращать в retry",
+     "pros": "Не смешивает committed с ошибкой I/O; предотвращает лишние повторы.",
+     "cons": "Меняет API/состояния и тесты; нужны новые статусы."
+    },
+    {
+     "option": "Оставить как есть",
+     "pros": "Совместимость.",
+     "cons": "Риск повторной обработки/ложного retryable; F8 OPEN."
+    }
+   ],
+   "dependencies": [
+    "04A worker state machine",
+    "F1 duplicate-only semantics",
+    "F4/F9",
+    "Windows/UE tests"
+   ],
+   "consequences": "Влияет на повторную обработку после сбоя компактификации.",
+   "reversibility": "Средняя: enum/статус additive, но callers должны обработать.",
+   "deferability": "Да: auto-compact сейчас default false; открыто для решения.",
+   "recommendation_if_evidence": "Evidence 03C P1 auto-compact; рекомендация — явный статус degraded до включения auto-compact.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "F9",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Полная синхронизация Stats и TSan",
+   "essence": "Stats() отдаёт копию под mutex, но часть worker-счётчиков пишется вне mutex; TSan для этого пути не перезапускался.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md",
+     "sha256": "23b840b559da18f1ac07db2c640204e1d05ce6adf300ca7835a364be3e03da88",
+     "line": 11
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04A/REPORT.md",
+     "sha256": "4b89b305d5d910aff5281aa976d02bfc49804dbf61fc382e0b50e191cfe2d658",
+     "line": 23
+    }
+   ],
+   "options": [
+    {
+     "option": "Синхронизировать все счётчики (atomic/mutex snapshot) и прогнать TSan",
+     "pros": "Устраняет data race/рассинхрон телеметрии.",
+     "cons": "Может добавить overhead; надо выбрать atomic vs snapshot."
+    },
+    {
+     "option": "Оставить copy-under-mutex с известным ограничением",
+     "pros": "Нет изменений.",
+     "cons": "Data race остаётся; нельзя заявлять thread-safe stats."
+    }
+   ],
+   "dependencies": [
+    "worker threads",
+    "TSan environment",
+    "UE profiling",
+    "REQ-8"
+   ],
+   "consequences": "Влияет на телеметрию/потокобезопасность, не на durable логику напрямую.",
+   "reversibility": "Высокая: локальные изменения счётчиков.",
+   "deferability": "Да: телеметрия некритична для базовой функциональности.",
+   "recommendation_if_evidence": "Evidence F9 PARTIAL; рекомендация — завершить синхронизацию и TSan до production telemetry.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "F10",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Windows MSVC/UE build, NTFS и lock policy",
+   "essence": "POSIX backend покрыт standalone, Windows — только syntax shim; CreateHardLinkW требует NTFS, MoveFileExW/LockFileEx и directory durability не проверены; лимит/политика lock открыта.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md",
+     "sha256": "23b840b559da18f1ac07db2c640204e1d05ce6adf300ca7835a364be3e03da88",
+     "line": 15
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02A/OWNER-DECISIONS.md",
+     "sha256": "a1e036ff4719facac8580d3f694a4b6bf0d1b39df4f994a067dd3ce746b1b80f",
+     "line": 6
+    }
+   ],
+   "options": [
+    {
+     "option": "Требовать NTFS и hardlink no-overwrite",
+     "pros": "Строгая атомарная публикация без перезаписи; соответствует POSIX link.",
+     "cons": "Не работает на FAT/ReFS; нужно документировать/проверять том."
+    },
+    {
+     "option": "Альтернативный no-overwrite путь MoveFileExW без REPLACE + проверка",
+     "pros": "Шире поддержка файловых систем.",
+     "cons": "Гонки/атомарность нужно доказывать; нет реализации/тестов."
+    },
+    {
+     "option": "Advisory lock vs жёсткий эксклюзивный lock в Open()",
+     "pros": "Advisory проще/менее ломает.",
+     "cons": "Второй процесс может повредить индекс; hard lock безопаснее, но требует политики."
+    }
+   ],
+   "dependencies": [
+    "F10/03C-F10",
+    "02A#2 Windows publish",
+    "02A#3 locks",
+    "Windows/UE environment",
+    "F6/F7"
+   ],
+   "consequences": "Полностью блокирует Windows production/UE интеграцию до реальной сборки/тестов.",
+   "reversibility": "Средняя: путь публикации/локи можно менять, но формат/поведение надо тестировать.",
+   "deferability": "Да, но Windows/UE кандидаты остаются NOT_RUN.",
+   "recommendation_if_evidence": "Evidence: только POSIX runtime + shim; рекомендация — начать с Win64 MSVC/UHT compile, затем NTFS hardlink/lock/replace тесты, потом выбрать политику по результатам.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "F11",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Дизайн 1M/10M эксперимента worker",
+   "essence": "04A 1M прогон: 1 000 000 попыток Enqueue → queued/durable 28 161, refused 971 839 (97.18%), queue cap 8192, enqueue 563.65 ms, drain 314.74 ms, rss +7260 KiB; это 1M submission attempts, не 1M durable.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04A/REPORT.md",
+     "sha256": "4b89b305d5d910aff5281aa976d02bfc49804dbf61fc382e0b50e191cfe2d658",
+     "line": 25
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/RAW-LOGS/IMP2-04A/LOGS/test_02a_1m_on_04a.log",
+     "sha256": "296e6204add15a8d8ca7c05fc1cc699dce932171aca82caee0cdcbf5fcb1bfa7",
+     "line": 38
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04A/CODE/test_imp2_02a.cpp",
+     "sha256": "50fa54f166d5050efeb7c0435fe316fd639907e65a73645a60dc36c1b09a7e1b",
+     "line": 204
+    }
+   ],
+   "options": [
+    {
+     "option": "Провести retry-loop эксперимент: повторять QueueFull тем же key до N accepted/durable",
+     "pros": "Проверяет реальную пропускную способность/backpressure и caller contract F5; отделяет очередь от durability.",
+     "cons": "Дольше/дороже; нужны критерии времени/памяти и логирование QueueFullCount/QueueFullBytes."
+    },
+    {
+     "option": "Оставить как предельный throughput/backpressure тест",
+     "pros": "Уже есть; показывает bounded queue и отказ.",
+     "cons": "Не доказывает 1M durable; 28161 admitted нельзя выдавать за 1M."
+    }
+   ],
+   "dependencies": [
+    "F5 caller-retry contract",
+    "F6 bytes/RSS accounting",
+    "queue cap 8192/Batch512",
+    "F4 rebuild O(N)",
+    "1M/10M scale environment"
+   ],
+   "consequences": "Выводы о производительности/памяти нельзя делать из refused=97% без интерпретации; future experiment нужен для production-scale gate.",
+   "reversibility": "Высокая: тест-харнесс можно менять без изменения production API.",
+   "deferability": "Да: текущие результаты сохранены как честный частичный эксперимент.",
+   "recommendation_if_evidence": "Классификация: отказы ожидаемы для bounded queue/backpressure (не дефект durability); эксперимент недостаточен для 1M durable. Рекомендация — новый тест с retry-loop и раздельным учётом QueueFullCount/Bytes, durable=N, VmHWM/cgroup, временем и soak/10M.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "02A#1",
+   "aliases": [
+    "01A#1",
+    "orphan"
+   ],
+   "status": "OPEN",
+   "title": "Политика orphan-сегментов",
+   "essence": "Open() fail-closed при orphan-сегментах без манифеста; auto-adopt не включён. Варианты: требовать RebuildFromRecords, авто-rebuild при журнале или удалять orphan.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02A/OWNER-DECISIONS.md",
+     "sha256": "a1e036ff4719facac8580d3f694a4b6bf0d1b39df4f994a067dd3ce746b1b80f",
+     "line": 3
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-01A/OWNER-DECISIONS.md",
+     "sha256": "1849dfc5cd073d88c626476507eb5dbf8d57278aef6a029fc071250ad69950e2",
+     "line": 5
+    }
+   ],
+   "options": [
+    {
+     "option": "Явный RebuildFromRecords(journal) (текущий)",
+     "pros": "Fail-closed, нет скрытого восстановления; journal authority.",
+     "cons": "Требует ручного/операторского действия."
+    },
+    {
+     "option": "Авто-rebuild при наличии журнала",
+     "pros": "Удобнее после crash.",
+     "cons": "Сложнее доказать эквивалентность/отсутствие second authority."
+    },
+    {
+     "option": "Удалять orphan",
+     "pros": "Нет мусора.",
+     "cons": "Потеря не подтверждённых записей; риск для durability."
+    }
+   ],
+   "dependencies": [
+    "A journal/FWsEventLog",
+    "WMS recovery flow",
+    "Windows/UE tests"
+   ],
+   "consequences": "Влияет на восстановление после crash и сохранность данных.",
+   "reversibility": "Средняя: политику можно изменить, но уже принятые orphan-файлы требуют миграции.",
+   "deferability": "Да: fail-closed безопасен по умолчанию.",
+   "recommendation_if_evidence": "Evidence: fail-closed тесты проходят; рекомендация — оставить explicit rebuild/operator flow до доказательств авто-восстановления.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "02A#4",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Backpressure-политика потребителя",
+   "essence": "При QueueFullCount/Bytes выбирать: блокировать hot-path, возвращать отказ (сейчас), или расширять очередь; влияет на C admission/debt.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02A/OWNER-DECISIONS.md",
+     "sha256": "a1e036ff4719facac8580d3f694a4b6bf0d1b39df4f994a067dd3ce746b1b80f",
+     "line": 10
+    }
+   ],
+   "options": [
+    {
+     "option": "Неблокирующий отказ + caller retry (сейчас)",
+     "pros": "Нет frame hitch/блокировки; F5 тест 2000/2000 с retry; 1M показывает bounded queue.",
+     "cons": "Нужна дисциплина вызова; untagged callers могут терять/не повторять."
+    },
+    {
+     "option": "Блокировать hot-path",
+     "pros": "Не теряет запросы.",
+     "cons": "Риск frame hitch/дедлока; противоречит цели сохранения отзывчивости."
+    },
+    {
+     "option": "Расширять очередь",
+     "pros": "Меньше отказов.",
+     "cons": "Растёт память/RSS; нет bound; противоречит bounded design."
+    }
+   ],
+   "dependencies": [
+    "C admission/debt",
+    "F6 bytes accounting",
+    "F11 retry experiment",
+    "game-thread latency target"
+   ],
+   "consequences": "Влияет на latency/память и потерю событий; ключевая интеграционная политика.",
+   "reversibility": "Средняя: политика вызова меняет поведение, но API отказ уже есть.",
+   "deferability": "Да: текущий отказ не активирует production; можно решать после замеров.",
+   "recommendation_if_evidence": "Evidence: 1M показал 97% отказов при bounded queue, F5 retry работает. Рекомендация — сохранить неблокирующий отказ + обязательный caller-retry и явно определить call-sites; не расширять очередь без memory-бюджета.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "02A#5",
+   "aliases": [
+    "01A#5",
+    "wiring"
+   ],
+   "status": "BLOCKED",
+   "title": "Wiring FPersistWorker/RebuildFromRecords в WMS/FWsEventLog",
+   "essence": "Worker/RebuildFromRecords не включены в production FWsEventLog/WMS; нужен Windows build и решение точки вызова.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02A/OWNER-DECISIONS.md",
+     "sha256": "a1e036ff4719facac8580d3f694a4b6bf0d1b39df4f994a067dd3ce746b1b80f",
+     "line": 12
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04A/REQUIRED-FIXES.md",
+     "sha256": "c0ca2ad97439bd742b1d81e91f6f2ce454e5c86eb7c93c0dfdcec84147f07dbb",
+     "line": 11
+    }
+   ],
+   "options": [
+    {
+     "option": "Поэтапно встроить worker/rebuild в WMS save path после Windows/UE gate",
+     "pros": "Единственный путь к реальной durability; тесты save/restart/crash можно писать.",
+     "cons": "Требует Windows/UE, интеграции A/B/C, миграции/совместимости."
+    },
+    {
+     "option": "Оставить standalone кандидатом",
+     "pros": "Нет риска production.",
+     "cons": "Не решает реальную WMS durability; статус остаётся RESEARCH_PROTOTYPE/PARTIAL."
+    }
+   ],
+   "dependencies": [
+    "REQ-8 Windows/UE build",
+    "WMS save/restart/crash",
+    "REQ-1 durable adapter",
+    "current mirror 877a84ad WMS reconciliation"
+   ],
+   "consequences": "Блокирует интеграцию durability; не менять production без owner/Codex.",
+   "reversibility": "Средняя: можно внедрять за флагом/wiring, откат сложнее после изменения save path.",
+   "deferability": "Да: standalone не влияет на игру.",
+   "recommendation_if_evidence": "Evidence: WMS wiring отсутствует (04A limitations). Рекомендация — не включать до Win64/UE тестов и отдельного плана WMS integration.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "BLOCKED",
+   "ce1_preserved_status": "BLOCKED",
+   "ce1_applied": false
+  },
+  {
+   "id": "02A#6",
+   "aliases": [
+    "01A#3",
+    "01A#4",
+    "01A#6"
+   ],
+   "status": "OPEN",
+   "title": "Superseded generations, CompactBufferBytes и формат манифеста v1",
+   "essence": "Старые сегменты остаются до ack следующего Open(); цель CompactBufferBytes=32 MiB не утверждена; строки superseded добавлены в манифест v1 — нужна ли новая версия/совместимость.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-01A/OWNER-DECISIONS.md",
+     "sha256": "1849dfc5cd073d88c626476507eb5dbf8d57278aef6a029fc071250ad69950e2",
+     "line": 10
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02A/OWNER-DECISIONS.md",
+     "sha256": "a1e036ff4719facac8580d3f694a4b6bf0d1b39df4f994a067dd3ce746b1b80f",
+     "line": 14
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить текущее поведение v1 и подтвердить политику",
+     "pros": "Совместимость с существующим форматом; crash-safe old/new generations.",
+     "cons": "Нужны внешние GC/инструменты, учитывающие superseded; дисковая цена."
+    },
+    {
+     "option": "Новая версия манифеста/формата",
+     "pros": "Явная семантика/возможность изменить GC.",
+     "cons": "Требует миграции/совместимости; нет реализации."
+    }
+   ],
+   "dependencies": [
+    "disk amplification 01A#2",
+    "F4/F7/F8",
+    "WMS recovery",
+    "Windows/UE tests"
+   ],
+   "consequences": "Влияет на совместимость индекса и дисковое пространство.",
+   "reversibility": "Средняя: формат манифеста менять рискованно; поведение GC можно настраивать.",
+   "deferability": "Да: текущий v1 работает, production default не активирован.",
+   "recommendation_if_evidence": "Evidence: superseded-поколения покрыты тестами; рекомендация — сохранить v1 с явными compatibility/GC тестами, 32 MiB оставить configurable до замеров.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "01A#2",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Дисковая амплификация компактификации и fan-in",
+   "essence": "На 1M: 15 passes и 454 MiB диска; нужно решить: принять цену или ввести каскадный merge/fan-in 16–32/отложенную компактификацию.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-01A/OWNER-DECISIONS.md",
+     "sha256": "1849dfc5cd073d88c626476507eb5dbf8d57278aef6a029fc071250ad69950e2",
+     "line": 8
+    }
+   ],
+   "options": [
+    {
+     "option": "Принять текущую цену",
+     "pros": "Код проверен, O(N/64) RAM; проще.",
+     "cons": "454 MiB на 1M и 15 проходов могут быть дороги на целевом диске/IO."
+    },
+    {
+     "option": "Каскадный merge/fan-in 16–32 или отложенная компактификация",
+     "pros": "Меньше проходов/диска.",
+     "cons": "Меняет RAM/диск/латентность; нужны новые benchmark/тесты эквивалентности."
+    }
+   ],
+   "dependencies": [
+    "CompactBufferBytes 32 MiB",
+    "F4 rebuild O(N)",
+    "F7 temp",
+    "F11 scale"
+   ],
+   "consequences": "Влияет на производительность/диск, не на логическую корректность.",
+   "reversibility": "Средняя: параметры можно настроить, но алгоритм меняет тесты/бенчмарки.",
+   "deferability": "Да: текущее поведение работает и не активировано в production.",
+   "recommendation_if_evidence": "Evidence: 1M 15 passes/454 MiB, RSS bounded. Рекомендация — выбрать fan-in/порог по дисковому/временному бюджету после benchmark на целевом объёме.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "02C#1",
+   "aliases": [
+    "01C#1",
+    "04C#2",
+    "bound-enable"
+   ],
+   "status": "OPEN",
+   "title": "Включение ResidentBound/ServiceBudgetCap и величина N",
+   "essence": "SetResidentBound(N)/SetServiceBudgetCap по умолчанию OFF; для включения нужен retry-путь у потребителя (SliceRouter.cpp:113 игнорирует возврат Request) и выбранное N.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02C/OWNER-DECISIONS.md",
+     "sha256": "f97b8c0154b23e517c02eb1550b0af1cf43692630e3c400809f7a9b540f629de",
+     "line": 3
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/REQUIRED-FIXES.md",
+     "sha256": "0db101fbe62c89c55c8d2b1c458a7e51eb9ff40437e45628abb848aa51afaf2d",
+     "line": 11
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить default OFF",
+     "pros": "Нет риска потери wake-запросов; все текущие тесты/поведение сохранены.",
+     "cons": "Bound memory не достигнут в production."
+    },
+    {
+     "option": "Включить после SliceRouter retry и регрессий",
+     "pros": "Ограничение resident frontier; 0/5000 lost после 04C fix.",
+     "cons": "Rewalk +698/5000 repeats; нужен retry-путь и решение N; риск fairness/CPU."
+    }
+   ],
+   "dependencies": [
+    "P2-2 SliceRouter retry",
+    "04C P0-1 rewalk vs cursor",
+    "P1-4 enqueue cap",
+    "REQ-8 UE tests"
+   ],
+   "consequences": "Влияет на память, CPU, fairness и потерю wake events.",
+   "reversibility": "Средняя: флаг OFF/ON, но после включения меняется поведение/производительность.",
+   "deferability": "Да: default OFF безопасен; решение можно отложить.",
+   "recommendation_if_evidence": "Evidence: default OFF, 04C fix 0/5000 lost but repeat overhead; рекомендация — не включать до SliceRouter retry и целевого fairness/UE теста.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "P2-2",
+   "aliases": [],
+   "status": "BLOCKED",
+   "title": "SliceRouter retry путь для bounded frontier",
+   "essence": "SliceRouter.cpp:113 игнорирует Request; при включённом bound запрос может потеряться. Нужен retry-цикл до включения bound (cross-owner C).",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/REQUIRED-FIXES.md",
+     "sha256": "0db101fbe62c89c55c8d2b1c458a7e51eb9ff40437e45628abb848aa51afaf2d",
+     "line": 11
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-03B/OWNER-DECISIONS.md",
+     "sha256": "3ab9d4043192b694acbf85dff038ce75daab8ca6924910134ddec8806c95081f",
+     "line": 11
+    }
+   ],
+   "options": [
+    {
+     "option": "Добавить retry-путь в SliceRouter",
+     "pros": "Устраняет P0-риск при включении bound; сохраняет wake requests.",
+     "cons": "Cross-owner изменение; нужны UE/Windows тесты и интеграция."
+    },
+    {
+     "option": "Оставить bound OFF",
+     "pros": "Безопасно сейчас.",
+     "cons": "Функциональность bound не доступна production."
+    }
+   ],
+   "dependencies": [
+    "current mirror TerraWakeCascade.h/SliceRouter.cpp changes",
+    "04C candidate",
+    "REQ-8 UE tests"
+   ],
+   "consequences": "Блокер production bound/frontier интеграции.",
+   "reversibility": "Средняя: retry-код локальный, но меняет управление wake.",
+   "deferability": "Да: default OFF.",
+   "recommendation_if_evidence": "Evidence: 03B/04C BLOCKED; рекомендация — добавить retry + тест на отказ до любого bound enable.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "BLOCKED",
+   "ce1_preserved_status": "BLOCKED",
+   "ce1_applied": false
+  },
+  {
+   "id": "P1-4",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Cap на enqueues и fairness/starvation",
+   "essence": "SetServiceBudgetCap ограничивает services, не enqueues; на bound64 max_accepted_per_drain=64, на 200k=127; cap enqueues не введён, меняет fairness/budget.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-03B/OWNER-DECISIONS.md",
+     "sha256": "3ab9d4043192b694acbf85dff038ce75daab8ca6924910134ddec8806c95081f",
+     "line": 9
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/REQUIRED-FIXES.md",
+     "sha256": "0db101fbe62c89c55c8d2b1c458a7e51eb9ff40437e45628abb848aa51afaf2d",
+     "line": 9
+    }
+   ],
+   "options": [
+    {
+     "option": "Ввести cap enqueues на Drain",
+     "pros": "Реальный O(1) по работе и предсказуемая стоимость drain.",
+     "cons": "Может изменить fairness/starvation; нужен отдельный тест и пересмотр debt."
+    },
+    {
+     "option": "Документировать реальную границу O(Budget×Bound)",
+     "pros": "Не меняет текущую fairness.",
+     "cons": "CPU на Drain растёт с Bound; нужна валидация на целевом масштабе."
+    }
+   ],
+   "dependencies": [
+    "C bound enable",
+    "04C rewalk",
+    "fairness/starvation test",
+    "REQ-4 debt"
+   ],
+   "consequences": "Влияет на fairness и CPU-стоимость bounded режима.",
+   "reversibility": "Средняя: cap можно добавить позже, меняет результаты timing.",
+   "deferability": "Да: default OFF и текущая граница документируема.",
+   "recommendation_if_evidence": "Evidence: 64/127 accepted; рекомендация — сначала fairness/starvation тест и явная граница, затем решать cap enqueues.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "04C#1",
+   "aliases": [
+    "P0-1-shape",
+    "rewalk-vs-cursor"
+   ],
+   "status": "OPEN",
+   "title": "Stale ResumeBits fix: rewalk или per-edge bit cursor",
+   "essence": "04C исправил stale bits на copy/rewalk: 0/5000 lost, но +698/5000 repeat enqueues; альтернатива per-edge bit cursor не реализована.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md",
+     "sha256": "03ad0ca986c9704df4e8656a241550986a16049185152c0c91a3b9fd150c22c0",
+     "line": 3
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/LIMITATIONS.md",
+     "sha256": "5d03f8405ab464b134a653a5b415ed1d9462df053bae3d06bf7964c8dc3f5b0c",
+     "line": 5
+    }
+   ],
+   "options": [
+    {
+     "option": "Принять rewalk",
+     "pros": "Простая правка; 0/5000 lost, 0/5000 CountLost false positives; уже в 04C.",
+     "cons": "Повторные enqueue/services (698/5000), цена CPU; формулировка served-once изменена."
+    },
+    {
+     "option": "Реализовать per-edge bit cursor",
+     "pros": "Потенциально 0 повторных обходов/строгий учёт per-edge.",
+     "cons": "Сложнее, новый код без тестов/бенчмарков; риск новых ошибок."
+    }
+   ],
+   "dependencies": [
+    "P1-4 enqueue cap/fairness",
+    "P2-2 SliceRouter retry",
+    "bound enable",
+    "memory/CPU budget"
+   ],
+   "consequences": "Влияет на CPU/fairness и корректность wake bits при включённом bound.",
+   "reversibility": "Средняя: реализацию можно заменить, но состояние/формат курсора надо мигрировать/тестировать.",
+   "deferability": "Да: bound default OFF, текущий rewalk не активен в production.",
+   "recommendation_if_evidence": "Evidence: rewalk устраняет потерю, но создаёт накладные расходы; рекомендация — выбрать по требованиям fairness/CPU после тестов; пока bound держать OFF.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "02C#3",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "Remote-continuity интеграция в движок",
+   "essence": "В IMP2 C реальный движковый call-site для политики remote-continuity не найден; нужно ли интегрировать C12 в движок (A/B/owner).",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02C/OWNER-DECISIONS.md",
+     "sha256": "f97b8c0154b23e517c02eb1550b0af1cf43692630e3c400809f7a9b540f629de",
+     "line": 6
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить MODEL_ONLY",
+     "pros": "Нет риска изменений движка; модель изучена.",
+     "cons": "Remote progression не влияет на runtime."
+    },
+    {
+     "option": "Найти call-site и интегрировать после UE/Windows тестов",
+     "pros": "Проверка политики на реальном мире.",
+     "cons": "Требует анализа движка, Windows/UE, новых тестов."
+    }
+   ],
+   "dependencies": [
+    "WGS remote simulation",
+    "ARS/governor",
+    "REQ-8 UE environment"
+   ],
+   "consequences": "Влияет на remote simulation/runtime, не на standalone parity.",
+   "reversibility": "Средняя: интеграция меняет runtime, откат через флаг возможен.",
+   "deferability": "Да: отдельное исследование/интеграция.",
+   "recommendation_if_evidence": "Evidence: call-site не найден; рекомендация — провести поиск/анализ в UE (Windows) или оставить MODEL_ONLY до появления требования.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "02C#4",
+   "aliases": [],
+   "status": "OPEN",
+   "title": "ARS/governor MODEL_ONLY правила",
+   "essence": "C не владеет ARS/governor; подтвердить, что MODEL_ONLY правила (ARS sort/defer, governor ladder/VfxCapScale) соответствуют намерению.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02C/OWNER-DECISIONS.md",
+     "sha256": "f97b8c0154b23e517c02eb1550b0af1cf43692630e3c400809f7a9b540f629de",
+     "line": 7
+    }
+   ],
+   "options": [
+    {
+     "option": "Подтвердить модели как эталон для будущей интеграции",
+     "pros": "Сохраняет владение A/B/owner; нет скрытых изменений.",
+     "cons": "Требует сверки с реальным ARS/governor кодом."
+    },
+    {
+     "option": "Пересмотреть/интегрировать",
+     "pros": "Приближает к production.",
+     "cons": "Вне зоны C и без UE evidence; риск конфликта."
+    }
+   ],
+   "dependencies": [
+    "ARS owner",
+    "governor/SimLoad",
+    "vis/VFX cap",
+    "REQ-8"
+   ],
+   "consequences": "Определяет будущую интеграцию remote/ARS/visual, не текущую физику.",
+   "reversibility": "Высокая: модели легко изменить, runtime интеграция сложнее.",
+   "deferability": "Да: пока MODEL_ONLY.",
+   "recommendation_if_evidence": "Evidence: только MODEL_ONLY; рекомендация — подтвердить соответствие намерению владельца и не заявлять runtime.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "02C#2",
+   "aliases": [
+    "01C#3"
+   ],
+   "status": "OPEN",
+   "title": "Лимит размера графа V/Edges",
+   "essence": "Сейчас O(V) fixed arrays Resize, отдельного лимита на V/Edges нет; нужен ли лимит и какой.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02C/OWNER-DECISIONS.md",
+     "sha256": "f97b8c0154b23e517c02eb1550b0af1cf43692630e3c400809f7a9b540f629de",
+     "line": 5
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-01C/OWNER-DECISIONS.md",
+     "sha256": "8be79e21926d45a264434d1548e16b3fc8b774bcf6f63d767bb2457a17557cfa",
+     "line": 6
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить без жёсткого лимита с O(V) массивами",
+     "pros": "Гибкость; тесты 200k/5000 проходят.",
+     "cons": "Память растёт O(V), нет fail-closed cap на аномальный граф."
+    },
+    {
+     "option": "Ввести лимит/проверку V/Edges",
+     "pros": "Защита памяти/fail-closed.",
+     "cons": "Нужно выбрать N и обработать отказ; может ограничить легитимные миры."
+    }
+   ],
+   "dependencies": [
+    "FMemoryReport payload bytes",
+    "bound/frontier",
+    "memory budget 1.81 GiB"
+   ],
+   "consequences": "Влияет на память/устойчивость к большим графам.",
+   "reversibility": "Высокая: проверку/лимит легко добавить/настроить.",
+   "deferability": "Да: текущие миры работают; production bound OFF.",
+   "recommendation_if_evidence": "Evidence: payload bound не total; рекомендация — измерить реальные V/Edges и memory на целевом мире, затем выбрать cap.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "02C#5",
+   "aliases": [
+    "01C#4",
+    "journal-overflow"
+   ],
+   "status": "OPEN",
+   "title": "Durable overflow контракт с A",
+   "essence": "Второй journal/durable overflow не создавался; нужен ли контракт между C bounded admission и A durable journal (refused → caller retry → journal).",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02C/OWNER-DECISIONS.md",
+     "sha256": "f97b8c0154b23e517c02eb1550b0af1cf43692630e3c400809f7a9b540f629de",
+     "line": 9
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md",
+     "sha256": "03ad0ca986c9704df4e8656a241550986a16049185152c0c91a3b9fd150c22c0",
+     "line": 11
+    }
+   ],
+   "options": [
+    {
+     "option": "Определить контракт refused→caller retry→journal",
+     "pros": "Согласует backpressure с durability; закрывает путь потерь.",
+     "cons": "Cross-owner работа и тесты; нужен дизайн очереди/дедлайна."
+    },
+    {
+     "option": "Не создавать, оставить раздельные контуры",
+     "pros": "Просто.",
+     "cons": "Возможна потеря/неопределённость между admission и journal; нельзя заявлять end-to-end durability."
+    }
+   ],
+   "dependencies": [
+    "A journal",
+    "C admission",
+    "F5 caller retry",
+    "02A#4 backpressure"
+   ],
+   "consequences": "Блокирует end-to-end durability под нагрузкой.",
+   "reversibility": "Средняя: дизайн нового контракта, но без ломки формата.",
+   "deferability": "Да: standalone кандидаты не активированы.",
+   "recommendation_if_evidence": "Evidence: 1M showed queue refusal, F5 retry works separately; рекомендация — формализовать контракт до интеграции с WMS/journal.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "02C#6",
+   "aliases": [
+    "01C#5"
+   ],
+   "status": "OPEN",
+   "title": "Порог насыщения/телеметрии счётчиков",
+   "essence": "MaxResidents/DeferredEdges и счётчики C: evidence насыщения отсутствует; решить, оставить как есть или задать порог/алерт.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02C/OWNER-DECISIONS.md",
+     "sha256": "f97b8c0154b23e517c02eb1550b0af1cf43692630e3c400809f7a9b540f629de",
+     "line": 10
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-01C/OWNER-DECISIONS.md",
+     "sha256": "8be79e21926d45a264434d1548e16b3fc8b774bcf6f63d767bb2457a17557cfa",
+     "line": 8
+    }
+   ],
+   "options": [
+    {
+     "option": "Оставить телеметрию без порога",
+     "pros": "Нет ложных алертов; данные собираются.",
+     "cons": "Проблемы насыщения можно не заметить в runtime."
+    },
+    {
+     "option": "Задать порог/алерт после замеров",
+     "pros": "Раннее обнаружение деградации.",
+     "cons": "Нужны evidence/настройка порога и интеграция мониторинга."
+    }
+   ],
+   "dependencies": [
+    "telemetry schema",
+    "P1-4 bounds",
+    "F9 Stats sync",
+    "UE profiling"
+   ],
+   "consequences": "Влияет на наблюдаемость, не на логику.",
+   "reversibility": "Высокая: порог/алерт настраивается.",
+   "deferability": "Да: не блокирует.",
+   "recommendation_if_evidence": "Evidence отсутствует; рекомендация — собрать распределение MaxResidents/DeferredEdges на целевом мире, затем выбрать порог.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "OPEN",
+   "ce1_preserved_status": "OPEN",
+   "ce1_applied": false
+  },
+  {
+   "id": "statuses",
+   "aliases": [
+    "publication-policy"
+   ],
+   "status": "POLICY_PROPOSED",
+   "title": "Повышение статусов кандидатов в KB",
+   "essence": "Зафиксировать, что автономные standalone PASS не повышают статусы до ENGINE_INTEGRATED/UE_RUNTIME_VERIFIED/GPU_VERIFIED; повышение возможно только после реальных UE/Windows/GPU/Chaos проверок и owner acceptance.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-implementation-2/LIMITATIONS.md",
+     "sha256": "353ffc419145ece49352ffe3c8f7a4ee36e2914f9ed461b1b10e4aadbc82d5f2",
+     "line": 3
+    },
+    {
+     "path": "research/terralab-convergence-implementation-2/OWNER-SUMMARY-RU.md",
+     "sha256": "a169c55fea1260fd61498b30ae371911968ee5baf776e0cc1b062269865c0b94",
+     "line": 24
+    }
+   ],
+   "options": [
+    {
+     "option": "Принять строгое разделение (текущее поведение KB2)",
+     "pros": "Нет ложных заявлений; статусы честные; совместимо с KB1.",
+     "cons": "Кандидаты остаются PARTIAL/STANDALONE_TESTED до ручных/UE проверок."
+    },
+    {
+     "option": "Иное правило",
+     "pros": "Может ускорить интеграцию.",
+     "cons": "Нет доказательств; риск ложного повышения; требуется отдельная миграция статусов."
+    }
+   ],
+   "dependencies": [
+    "REQ-8",
+    "owner acceptance",
+    "KB2 status mapping"
+   ],
+   "consequences": "Влияет на доверие/интеграцию и отображение статусов.",
+   "reversibility": "Высокая: политика документооборота обратима.",
+   "deferability": "Да: текущее разделение уже действует.",
+   "recommendation_if_evidence": "Evidence: все IMP2/SPF проверки standalone/isolated. Рекомендация — сохранить строгое разделение до реальных UE/GPU/Windows evidence; это не решение владельца об интеграции.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "provenance_policy": "Primary source, line and SHA256 are recorded; meaning is not invented when a source is absent.",
+   "kb2_status": "POLICY_PROPOSED",
+   "ce1_preserved_status": "POLICY_PROPOSED",
+   "ce1_applied": false
+  },
+  {
+   "id": "OD-CE1-01",
+   "aliases": [
+    "new-01 / RV-02"
+   ],
+   "status": "OPEN",
+   "title": "Physical transaction journal: approve operation IDs, saturation policy and journal/effect reconciliation before B->A dur",
+   "essence": "Physical transaction journal: approve operation IDs, saturation policy and journal/effect reconciliation before B->A durable adapter.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "sha256": "dfff5991b416fe53f5873a7d461dce73536086f53ca271494293790e3cb22c7b",
+     "line": 1
+    }
+   ],
+   "options": [],
+   "dependencies": [],
+   "consequences": "Requires owner decision; not applied in production.",
+   "reversibility": "owner decision",
+   "deferability": "owner decision",
+   "recommendation_if_evidence": "KB3 audit only; no recommendation adopted.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "source_campaign": "KB3/CE1"
+  },
+  {
+   "id": "OD-CE1-02",
+   "aliases": [
+    "D-2 / CE1-L05"
+   ],
+   "status": "OPEN",
+   "title": "Universal material palette scope: choose catalog-driven arbitrary placement vs sample/workshop-only progression and auth",
+   "essence": "Universal material palette scope: choose catalog-driven arbitrary placement vs sample/workshop-only progression and authoritative source of truth.",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "sha256": "dfff5991b416fe53f5873a7d461dce73536086f53ca271494293790e3cb22c7b",
+     "line": 1
+    }
+   ],
+   "options": [],
+   "dependencies": [],
+   "consequences": "Requires owner decision; not applied in production.",
+   "reversibility": "owner decision",
+   "deferability": "owner decision",
+   "recommendation_if_evidence": "KB3 audit only; no recommendation adopted.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "source_campaign": "KB3/CE1"
+  },
+  {
+   "id": "OD-CE1-03",
+   "aliases": [
+    "CE1-L06"
+   ],
+   "status": "OPEN",
+   "title": "Owner-run 30-minute stability soak protocol and acceptance thresholds (frame-time, memory, water mass/energy ledgers).",
+   "essence": "Owner-run 30-minute stability soak protocol and acceptance thresholds (frame-time, memory, water mass/energy ledgers).",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "sha256": "dfff5991b416fe53f5873a7d461dce73536086f53ca271494293790e3cb22c7b",
+     "line": 1
+    }
+   ],
+   "options": [],
+   "dependencies": [],
+   "consequences": "Requires owner decision; not applied in production.",
+   "reversibility": "owner decision",
+   "deferability": "owner decision",
+   "recommendation_if_evidence": "KB3 audit only; no recommendation adopted.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "source_campaign": "KB3/CE1"
+  },
+  {
+   "id": "OD-CE1-04",
+   "aliases": [
+    "CE1 audit findings"
+   ],
+   "status": "OPEN",
+   "title": "Acceptable claim wording for CE1 save latency (game-thread capture vs full wall window) and WMS 1M (receipt index vs gam",
+   "essence": "Acceptable claim wording for CE1 save latency (game-thread capture vs full wall window) and WMS 1M (receipt index vs game saves).",
+   "primary_sources": [
+    {
+     "path": "research/terralab-convergence-engine-1/LIMITATIONS.md",
+     "sha256": "dfff5991b416fe53f5873a7d461dce73536086f53ca271494293790e3cb22c7b",
+     "line": 1
+    }
+   ],
+   "options": [],
+   "dependencies": [],
+   "consequences": "Requires owner decision; not applied in production.",
+   "reversibility": "owner decision",
+   "deferability": "owner decision",
+   "recommendation_if_evidence": "KB3 audit only; no recommendation adopted.",
+   "owner_decision_required": true,
+   "applied_in_production": false,
+   "source_campaign": "KB3/CE1"
+  }
+ ]
+}

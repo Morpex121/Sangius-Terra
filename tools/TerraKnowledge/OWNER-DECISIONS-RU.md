@@ -527,3 +527,17 @@ Aliases: publication-policy
 - **Можно отложить:** Да: текущее разделение уже действует.
 - **Рекомендация (не решение):** Evidence: все IMP2/SPF проверки standalone/isolated. Рекомендация — сохранить строгое разделение до реальных UE/GPU/Windows evidence; это не решение владельца об интеграции.
 
+
+
+---
+
+## KB3 / CE1 — решения владельца (дополнение)
+
+- Сохранены все 39 решений KB2 без изменения статусов (CE1 OWNER-DECISIONS-DELTA: changes=[], preserved=39, applied=false).
+- Новые вопросы KB3/CE1 (не являются решениями, ничего не применено):
+  - **OD-CE1-01**: Physical transaction journal: approve operation IDs, saturation policy and journal/effect reconciliation before B->A durable adapter.
+  - **OD-CE1-02**: Universal material palette scope: choose catalog-driven arbitrary placement vs sample/workshop-only progression and authoritative source of truth.
+  - **OD-CE1-03**: Owner-run 30-minute stability soak protocol and acceptance thresholds (frame-time, memory, water mass/energy ledgers).
+  - **OD-CE1-04**: Acceptable claim wording for CE1 save latency (game-thread capture vs full wall window) and WMS 1M (receipt index vs game saves).
+- Полный машиночитаемый файл: `OWNER-DECISIONS-RU.json` (совместимый алиас `OWNER-DECISIONS.json`).
+- Итого записей: 43; статусы: BLOCKED=4, FIXED_CANDIDATE_OWNER_CONFIRM=1, OPEN=35, OPEN_CONFIRMATION=2, POLICY_PROPOSED=1.

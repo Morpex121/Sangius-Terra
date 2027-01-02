@@ -1,0 +1,677 @@
+{
+ "schema_version": 1,
+ "campaign": "TERRALAB-KNOWLEDGE-BASE-3",
+ "target_hardware": {
+  "gpu": "NVIDIA RTX 3060 Laptop 6 GB",
+  "cpu": "Intel Core i5-10200H (10th gen)",
+  "ram_gib": 32,
+  "os": "Windows 11 x64",
+  "engine": "UE 5.8.4",
+  "renderer": "D3D12",
+  "capture": "1280x720 offscreen profiles"
+ },
+ "principle": "Maximize complexity of modeled world with minimum necessary modeling mechanisms; this is a design principle, not proof that universal algorithms are superior. Specialized cases that are objectively more effective are recorded separately.",
+ "measured_vs_assumed": {
+  "measured": [
+   "15 runtime profiles with CSV",
+   "editor 227/227 report",
+   "source hashes 17/17",
+   "17 CE1 results",
+   "RAM_MiB max 3455 (baseline), 1475-2076 fixed/Win",
+   "GPU_ms p50 4.70-9.51",
+   "save capture 13.504-16.456 ms async / 82.572 ms baseline",
+   "1M receipt index standalone metrics"
+  ],
+  "assumed_or_reported": [
+   "RAM/VRAM budget of target laptop beyond measured profiles",
+   "GPU p50 profile cost on other scenes"
+  ],
+  "not_measured": [
+   "VRAM usage",
+   "30-min soak",
+   "10M receipt scale",
+   "random-key distribution",
+   "power-loss/hardware fault",
+   "variable-rate FPS invariance",
+   "arbitrary multiphysics composition",
+   "independent UE/Win64 rerun"
+  ]
+ },
+ "bottlenecks_index": [
+  {
+   "id": "B01-save-capture",
+   "subsystem": "WMS/FRAME/PERSISTENCE",
+   "severity": "P0",
+   "status": "MEASURED_ARTIFACT",
+   "measured": {
+    "baseline_sync_save_ms": 82.572,
+    "full_wholeworld_capture_ms": 15.0243,
+    "full_win_range": [
+     13.5037,
+     16.456
+    ],
+    "full_wholeworld_window_max": 35.357,
+    "worker_ms": 0.705,
+    "serialize_resume_ms": 0.706,
+    "poll_ms": 49.068,
+    "fixed30_capture_ms": 24.2483,
+    "fixed60_capture_ms": 24.2842
+   },
+   "remaining_limit": "Full-save window 35.357 ms and background poll 49-206 ms; object preparation/serialization remain on game thread; no power-loss guarantee; rollback blocked during write."
+  },
+  {
+   "id": "B02-post-cut-frame-peak",
+   "subsystem": "SMS/SLICE/K5/SIM",
+   "severity": "P0",
+   "status": "MEASURED_ARTIFACT",
+   "measured": {
+    "full_wholeworld_peak": {
+     "value": 87.4307,
+     "scenario": "3",
+     "frame": "33"
+    },
+    "fixed30_peak": {
+     "value": 33.7771,
+     "scenario": "1",
+     "frame": "164"
+    },
+    "fixed60_peak": {
+     "value": 33.2691,
+     "scenario": "2",
+     "frame": "207"
+    },
+    "pair60_peak": {
+     "value": 45.678,
+     "scenario": "3",
+     "frame": "295"
+    },
+    "baseline_peak": {
+     "value": 89.888,
+     "scenario": "3",
+     "frame": "121"
+    },
+    "full_win_async_peak": {
+     "value": 62.0597,
+     "scenario": "2",
+     "frame": "153"
+    },
+    "fixed30_p95": 16.4789,
+    "fixed60_p95": 15.4934
+   },
+   "remaining_limit": "FIFO does not bound whole frame; O(V+E) graph completes synchronously before cut ends; no per-phase timing split; cut granite had zero eligible neighbors."
+  },
+  {
+   "id": "B03-fair-wake-graph",
+   "subsystem": "K5/CASCADE/SIM",
+   "severity": "P1",
+   "status": "MEASURED_ARTIFACT",
+   "measured": {
+    "vertices": 50000,
+    "requests": 200000,
+    "served_fifo0": 50017,
+    "served_fifo1": 106248,
+    "resumes_fifo1": 6248,
+    "max_wait_fifo0": 50015,
+    "max_wait_fifo1": 16,
+    "cut_support_vertices": 1,
+    "cut_support_targets": 0,
+    "delivered": 0,
+    "edges": 0
+   },
+   "remaining_limit": "Total work increased 50017->106248 services (resumes 6248): latency vs total-work trade-off; no bounded rejection/spill API; real cut had no eligible neighbor; no whole-frame bound."
+  },
+  {
+   "id": "B04-sph-liquid-scheduling",
+   "subsystem": "SPH/SIMLOAD/SIM",
+   "severity": "P0",
+   "status": "MEASURED_ARTIFACT",
+   "measured": {
+    "backlog_max_s": {
+     "baseline": 0.7609348702,
+     "early": 1.8218113491,
+     "baseline_debt": 0.0844756721,
+     "fixed30": 0.0477721774,
+     "full_win": 0.0477721774
+    },
+    "pair_backlog_delta_ms": 67.3831345,
+    "pair_water_mass_delta_kg": 0.0,
+    "water_mass_kg": 67858403.20587158,
+    "profiles_frames": [
+     720,
+     1440
+    ]
+   },
+   "remaining_limit": "30-min stability/soak NOT_RUN; debt 67.3831 ms differs between Pair30/Pair60; FPS invariance across all scenarios unproven."
+  },
+  {
+   "id": "B05-persistence-receipt-index",
+   "subsystem": "WMS/FRAME/INDEX/PERSISTENCE",
+   "severity": "P1",
+   "status": "MEASURED_ARTIFACT",
+   "measured": {
+    "rows": 1000000,
+    "write_ms": 20237.6,
+    "reopen_ms": 2376.14,
+    "disk_rows": 1000000,
+    "peak_queue": 32768,
+    "peak_queue_bytes": 4456448,
+    "retryable_busy": 1270,
+    "batches": 62,
+    "merges": 1,
+    "maintenance_errors": 0,
+    "peak_working_set_bytes": 18960384,
+    "active_segments": 30,
+    "record_bytes_estimate": "52 data bytes + 8 offset bytes per record"
+   },
+   "remaining_limit": "10M, random keys, power loss, hardware fault, rebuild from arbitrary journal NOT_RUN; opening index on every save may scale poorly; derived receipt only, not physical transaction authority."
+  },
+  {
+   "id": "B06-snapshot-format-io",
+   "subsystem": "WMS/FRAME/SNAPSHOT",
+   "severity": "P1",
+   "status": "MEASURED_ARTIFACT",
+   "measured": {
+    "generation_bytes_events": [
+     276691,
+     276747,
+     276803,
+     276819,
+     276820,
+     276850,
+     276900,
+     276947
+    ],
+    "one_outstanding_generation": true,
+    "revision_fallback_processes": 5,
+    "thaw_residual_kg": 0,
+    "capture_ms_range": [
+     13.504,
+     16.456
+    ]
+   },
+   "remaining_limit": "No guarantee for power loss during volume failure; full generation remains ~276.7 KB in test scene and full snapshot write; incremental persistence absent."
+  },
+  {
+   "id": "B07-ram-budget",
+   "subsystem": "PERFORMANCE/GLOBAL",
+   "severity": "P0",
+   "status": "MEASURED_ARTIFACT",
+   "measured": {
+    "ram_mib": {
+     "baseline": 3454.879,
+     "early": 3429.684,
+     "fixed30": 1474.676,
+     "full_wholeworld": 3390.129,
+     "full_win_async": 2053.047,
+     "full_win_default": 2076.059
+    },
+    "profile_rows": {
+     "baseline": "720 @ 30 fps",
+     "early": "720 @ 30 fps",
+     "fixed30": "720",
+     "full": "720/1440"
+    },
+    "target_ram_gib": 32
+   },
+   "remaining_limit": "No unified CPU/RAM/GPU/VRAM budget enforcement; editor vs client memory varies by flags; VRAM NOT_MEASURED."
+  },
+  {
+   "id": "B08-gpu-vram-budget",
+   "subsystem": "VIS/RENDER/PERFORMANCE",
+   "severity": "P0",
+   "status": "PARTIAL_NOT_VRAM",
+   "measured": {
+    "gpu_p50_ms_min": 4.6788,
+    "gpu_p50_ms_max": 9.5065,
+    "gpu_max_ms": [
+     20.7267
+    ],
+    "gpu_p50_by_run": {
+     "Fixed30": 4.7301,
+     "Fixed60": 4.6989,
+     "Full-WholeWorld": 9.0607,
+     "Full-WinAgain": 8.9505,
+     "Full-WinAsync": 9.1404,
+     "Full-WinDebt": 9.5065,
+     "Full-WinDefault": 9.0413,
+     "LivePair": 6.3592,
+     "Pair30": 4.6788,
+     "Pair60": 4.7063,
+     "Real60": 6.3665,
+     "baseline": 9.0477,
+     "baseline-debt": 9.2242,
+     "early": 9.3662,
+     "timed": 9.414
+    },
+    "vram": "NOT_MEASURED"
+   },
+   "remaining_limit": "VRAM not measured; no GPU compute physics path proven; GPU p50 is per profile not sustained long-run."
+  },
+  {
+   "id": "B09-structural-cascade-gap",
+   "subsystem": "SMS/SUPPORT/CHAOS/FRACTURE",
+   "severity": "P1",
+   "status": "PARTIAL",
+   "measured": {
+    "cut_kg": 2275.62252,
+    "cut_residual_kg": [
+     -2.27373675e-13,
+     2.27373675e-13
+    ],
+    "cut_energy_before_J": 7.80919564,
+    "cut_energy_after_J": 8.80919564,
+    "budget_J": 1.0,
+    "cut_support_targets": 0,
+    "support_stand_impulse": 88.58894,
+    "support_stand_loss_J": 196.2,
+    "cut_dust_kg": 19.85303
+   },
+   "remaining_limit": "Zero eligible support neighbors in cut profile; arbitrary assembly/chain collapse unproven; no new FEM/PD; post-cut frame peak remains."
+  },
+  {
+   "id": "B10-material-physics-composition",
+   "subsystem": "MATTER/HEAT/FIELDS/CATALOG/RUNES",
+   "severity": "P1",
+   "status": "PARTIAL",
+   "measured": {
+    "ce1_results": 17,
+    "ce1_contracts": 17,
+    "editor_automation_reported": 227,
+    "reaction_transfer_example_J": 250,
+    "reaction_final_energies_J": [
+     750,
+     350
+    ],
+    "tests_cover_specific_scenarios_only": true,
+    "palette": "NOT_IMPLEMENTED"
+   },
+   "remaining_limit": "No joint proof for all runes/contacts/boundaries; legacy coefficients/policy owner-gated; no unrestricted palette or independent material source of truth; test coverage != all physics interactions working."
+  }
+ ],
+ "domains": [
+  {
+   "id": "astrophysics_scientific_computing",
+   "title": "Astrophysics and scientific computing",
+   "bottleneck_ids": [
+    "B01",
+    "B04",
+    "B05",
+    "B06",
+    "B07"
+   ],
+   "problem_questions": [
+    "How to separate checkpoint/snapshot capture from IO without losing atomic publication?",
+    "How to bound memory/queue/backpressure for long-running simulations?",
+    "How to monitor drift in conserved quantities?"
+   ],
+   "methods_to_search": [
+    "asynchronous checkpointing and double buffering",
+    "HDF5/parallel IO chunking concepts",
+    "streaming/segmented append+compaction indexes",
+    "conservation-law drift monitors/ledgers",
+    "adaptive time-step controllers with error estimators"
+   ],
+   "fit_hypothesis": "Not all scientific checkpoint techniques map to single-threaded UE game frame; prioritize bounded game-thread capture, immutable publication and measurable drift budgets.",
+   "linux_sandbox_eligible": true,
+   "success_metrics": [
+    "game-thread capture time",
+    "full-save wall/poll overhead",
+    "rebuild memory",
+    "mass/energy residual"
+   ],
+   "validation_environment": "Linux prototype/benchmark; Windows UE D3D12 acceptance"
+  },
+  {
+   "id": "applied_mathematics",
+   "title": "Applied mathematics",
+   "bottleneck_ids": [
+    "B02",
+    "B04",
+    "B09",
+    "B10"
+   ],
+   "problem_questions": [
+    "Which invariants/energy ledgers are exact vs discretization-approximate?",
+    "Can adaptive time/partitioning preserve paired results or bound deviation?",
+    "What graph/cascade models give useful complexity bounds?"
+   ],
+   "methods_to_search": [
+    "conservative finite-volume/operator splitting",
+    "symplectic/invariant-preserving integrators",
+    "adaptive RK/embedded error control",
+    "amortized/worst-case graph bounds",
+    "interval arithmetic/conditioning for conservation checks"
+   ],
+   "fit_hypothesis": "Exact invariants (mass, ledger balance) should remain exact; numerical energy conservation has method-dependent tolerances and must be scoped per scenario.",
+   "linux_sandbox_eligible": true,
+   "success_metrics": [
+    "residual bounds",
+    "counterexample rate",
+    "cost per step",
+    "stability across dt sweep"
+   ],
+   "validation_environment": "Linux symbolic/numeric tests; UE scenario validation"
+  },
+  {
+   "id": "hydrodynamics_meteorology",
+   "title": "Hydrodynamics and meteorology",
+   "bottleneck_ids": [
+    "B04",
+    "B02",
+    "B07"
+   ],
+   "problem_questions": [
+    "How should SPH liquid debt/budget be scheduled at fixed and variable frame rates?",
+    "How to detect long-run water/energy drift and particle budget saturation?",
+    "What CFL/neighbor-list caching and temporal adaptivity gives bounded frame cost?"
+   ],
+   "methods_to_search": [
+    "SPH/WCSPH/PCISPH variants",
+    "CFL substepping",
+    "neighbor lists/Verlet lists",
+    "semi-Lagrangian/particle-mesh hybrids",
+    "time-step debt/budget schedulers",
+    "spectral/energy diagnostics"
+   ],
+   "fit_hypothesis": "Specialized SPH substep debt scheduler may beat generic variable timestep for frame-time bounds; SPH lattice kernel and budgets must stay consistent with mass ledger.",
+   "linux_sandbox_eligible": true,
+   "success_metrics": [
+    "debt/backlog p99",
+    "mass/energy residual",
+    "neighbor completeness",
+    "particle count scaling",
+    "30-min drift"
+   ],
+   "validation_environment": "Linux standalone SPH kernels; Windows UE target GPU/CPU"
+  },
+  {
+   "id": "fracture_mechanics_materials_science",
+   "title": "Fracture mechanics and materials science",
+   "bottleneck_ids": [
+    "B09",
+    "B10",
+    "B02"
+   ],
+   "problem_questions": [
+    "What graph/contact model proves cascading support loss under loaded assemblies?",
+    "Which fracture criteria/energy budgets prevent non-physical cut/wake peaks?",
+    "How to separate specialized stands from general Chaos/FEM claims?"
+   ],
+   "methods_to_search": [
+    "graph connectivity/bridge and dominator algorithms for support loss",
+    "event-driven contact resolution",
+    "cohesive zone / phase-field / peridynamics surveys",
+    "energy-release-rate vs stress criteria",
+    "material heterogeneity/lattice models",
+    "cheap graph surrogates for collapse"
+   ],
+   "fit_hypothesis": "For small-scale on-frame support loss, sparse contact/support graph with conservative dispatch may be cheaper than FEM/PD; arbitrary assembly proof requires dedicated multi-support tests.",
+   "linux_sandbox_eligible": true,
+   "success_metrics": [
+    "neighbor delivery proof",
+    "force/moment/impulse ledger",
+    "cut mass/energy residual",
+    "frame peak",
+    "reproducible collapse"
+   ],
+   "validation_environment": "Linux graph/prototype oracles; Windows UE Chaos stands"
+  },
+  {
+   "id": "thermodynamics_computational_chemistry",
+   "title": "Thermodynamics and computational chemistry",
+   "bottleneck_ids": [
+    "B10",
+    "B04",
+    "B09"
+   ],
+   "problem_questions": [
+    "How to keep enthalpy/phase/conduction/magical contracts consistent under composition?",
+    "When is pairwise energy transfer/refusal valid vs needing accumulation/debt?",
+    "How to test multi-material library parity without hardcoded counts?"
+   ],
+   "methods_to_search": [
+    "conservative enthalpy/energy exchange schemes",
+    "phase-change plateau/latent heat accounting",
+    "detailed-balance/irreversible thermodynamics checks",
+    "online stoichiometry/reaction validation",
+    "sensitivity/uncertainty of conductivity/oxidation models",
+    "catalog/ontology validation"
+   ],
+   "fit_hypothesis": "CE1 pair tests are strong for implemented energy paths but do not bound composition; an algebraic ledger/oracle across a representative matrix (each field + computed zero) is needed before claims.",
+   "linux_sandbox_eligible": true,
+   "success_metrics": [
+    "closed-pair residual",
+    "phase/plateau reversibility",
+    "catalog parity",
+    "counterexample matrix coverage"
+   ],
+   "validation_environment": "Linux ledger/oracle tests; Windows UE material/rune scenarios"
+  },
+  {
+   "id": "graph_theory_information_theory",
+   "title": "Graph theory and information theory",
+   "bottleneck_ids": [
+    "B03",
+    "B09",
+    "B05",
+    "B02"
+   ],
+   "problem_questions": [
+    "How to bound wake traversal latency vs total work on large contact graphs?",
+    "How to deduplicate receipts/snapshots with bounded memory and crash safety?",
+    "How to compress event/graph data without losing provenance?"
+   ],
+   "methods_to_search": [
+    "BFS/DFS amortization and per-edge cursor data structures",
+    "fair queueing/network scheduling",
+    "graph sparsification/dynamic connectivity",
+    "perfect/exact dedup hashing vs collision risk",
+    "compression/entropy coding for telemetry",
+    "error-detecting CRC/merkle/checkpoint manifests"
+   ],
+   "fit_hypothesis": "One FIFO slot per vertex shifts latency to total work (measured 50017->106248); bounded admission/spill or graph-locality preprocessing may improve both under target graph topologies.",
+   "linux_sandbox_eligible": true,
+   "success_metrics": [
+    "max wait",
+    "total service work/repeats",
+    "lost deliveries",
+    "memory bound",
+    "dedup collision/conflict correctness"
+   ],
+   "validation_environment": "Linux graph/oracle benchmarks; UE connectivity integration"
+  },
+  {
+   "id": "high_performance_computing",
+   "title": "High-performance computing",
+   "bottleneck_ids": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B07"
+   ],
+   "problem_questions": [
+    "Where is the true critical path per frame?",
+    "Which work can be moved off game thread while preserving determinism?",
+    "How to budget CPU/RAM and scheduler fairness across subsystems?"
+   ],
+   "methods_to_search": [
+    "critical-path/profiling and tracing",
+    "lock-free/MPSC queues and backpressure",
+    "work-stealing and cooperative scheduling",
+    "SIMD/SIMT batch kernels",
+    "memory arenas/custom allocators",
+    "streaming IO and asynchronous persistence",
+    "deterministic parallel reductions"
+   ],
+   "fit_hypothesis": "CE1 already moved world write off-thread; next gains likely from snapshot serialization/object preparation and post-cut decomposition, measured by per-phase wall time rather than average FPS.",
+   "linux_sandbox_eligible": true,
+   "success_metrics": [
+    "p95/p99/max frame",
+    "capture/serialize/worker/poll breakdown",
+    "throughput",
+    "peak RSS",
+    "no lost work"
+   ],
+   "validation_environment": "Linux microbenchmarks; Windows UE target hardware profiling"
+  },
+  {
+   "id": "low_level_cpp_optimization",
+   "title": "Low-level C++ optimization",
+   "bottleneck_ids": [
+    "B01",
+    "B05",
+    "B06",
+    "B08",
+    "B04"
+   ],
+   "problem_questions": [
+    "Can snapshot serialization avoid copies/allocations?",
+    "Can receipt index batching/IO reduce 20.2 s/2.4 s costs and memory?",
+    "Can hot loops use contiguous storage/SIMD without UB?"
+   ],
+   "methods_to_search": [
+    "arena/pmr allocators, SoA vs AoS",
+    "zero-copy serialization/flat buffers",
+    "batch syscalls, memory-mapped IO, io_uring overlapped equivalents on Windows",
+    "branchless/SIMD SoA kernels",
+    "cache-aware graph storage/CSR",
+    "compiler PGO/LTO and microbenchmark methodology"
+   ],
+   "fit_hypothesis": "Serialization and snapshot copy likely dominate 15 ms capture; specialized flat-buffer/arena paths could help, but must preserve GVAS v2 format and determinism.",
+   "linux_sandbox_eligible": true,
+   "success_metrics": [
+    "ns/op",
+    "bytes copied/allocated",
+    "p99 latency",
+    "RSS",
+    "binary compatibility"
+   ],
+   "validation_environment": "Linux microbench/standalone C++; Windows MSVC UE build"
+  },
+  {
+   "id": "simd_gpu_hlsl_d3d12",
+   "title": "SIMD, GPU, HLSL and D3D12",
+   "bottleneck_ids": [
+    "B08",
+    "B04",
+    "B03",
+    "B02"
+   ],
+   "problem_questions": [
+    "Which kernels are truly GPU-worthy given 6 GB VRAM and D3D12 readback costs?",
+    "How to measure VRAM and avoid GPU stalls/readbacks?",
+    "Can compute shaders accelerate SPH/contact/support graph without changing semantics?"
+   ],
+   "methods_to_search": [
+    "compute shaders/D3D12 resources and indirect dispatch",
+    "wave intrinsics/SIMD CPU fallbacks",
+    "GPU sorting/prefix scan/spatial hashing",
+    "zero-copy structured buffers and budgeted readback",
+    "persistent threads/work graphs",
+    "GPU timestamp queries and VRAM telemetry"
+   ],
+   "fit_hypothesis": "GPU p50 4.7-9.5 ms at 1280x720 leaves limited 60 Hz budget; SPH/contact compute needs CPU fallback and deterministic timing. VRAM unmeasured must be instrumented before claiming 6 GB fit.",
+   "linux_sandbox_eligible": false,
+   "success_metrics": [
+    "GPU ms p95",
+    "VRAM peak",
+    "CPU-GPU sync stalls",
+    "determinism/parity with CPU",
+    "frame budget"
+   ],
+   "validation_environment": "Windows RTX 3060 Laptop D3D12 required"
+  },
+  {
+   "id": "embedded_systems_demoscene_early_game_engines",
+   "title": "Embedded systems, demoscene and early game engines",
+   "bottleneck_ids": [
+    "B02",
+    "B03",
+    "B04",
+    "B07",
+    "B08"
+   ],
+   "problem_questions": [
+    "How to guarantee bounded per-frame work with small RAM?",
+    "Which specialized compact data structures/schedulers beat generic ones?",
+    "How to design deterministic replay/checkpoints under strict memory budgets?"
+   ],
+   "methods_to_search": [
+    "fixed-size pools/ring buffers, no allocation in frame",
+    "fixed-point/fast approximations with error bounds",
+    "cooperative job budgets/work slicing",
+    "compact entity/component bitmasks and SoA",
+    "software raster/audio-style deterministic sequencing",
+    "procedural/streaming content with tiny working sets"
+   ],
+   "fit_hypothesis": "Specialized fixed-capacity schedulers/indexes are often objectively better under hard frame/memory budgets; record these cases rather than assuming universal algorithms win.",
+   "linux_sandbox_eligible": true,
+   "success_metrics": [
+    "worst-case frame work",
+    "RAM bytes/entity",
+    "determinism",
+    "no heap in hot path",
+    "quality per byte/cycle"
+   ],
+   "validation_environment": "Linux standalone prototypes/microbench; Windows UE integration"
+  }
+ ],
+ "specialized_cases": [
+  {
+   "case": "Paired fixed-timestep drive",
+   "specialized_solution": "-TerraPairedDrive halves input interval to <=20 ms, max 32 substeps, physical power boundary; fixed 30/60 paired validation",
+   "general_alternative": "generic event-driven variable step or single long frame split",
+   "evidence": "Pair30/60 work max_delta 0.0 J on 720 aligned samples; baseline Fixed30/60 delta 29.007132 J",
+   "conclusion": "Specialized paired discretization objectively better for the tested fixed-rate profile; does not prove general variable-rate equivalence."
+  },
+  {
+   "case": "Exact dedup receipt index",
+   "specialized_solution": "sorted disk segments + CRC + durable manifest + bounded admission queue/merge",
+   "general_alternative": "generic SQLite/event log/snapshot per save",
+   "evidence": "1M records published 20.238 s, reopened 2.376 s, full readback PASS, peak WS 18.08 MiB",
+   "conclusion": "Specialized index better for derived frame receipts at 1M monotonic test; not authoritative physical journal, 10M/random keys untested."
+  },
+  {
+   "case": "Support-loss dedicated stand",
+   "specialized_solution": "dedicated SupportInput stand measuring force/moment/impulse/loss",
+   "general_alternative": "generic Chaos collapse scenario",
+   "evidence": "two passes identical impulse 88.58894 / loss 196.2 J; CE1 cut profile had 0 eligible neighbors",
+   "conclusion": "Specialized stand isolates invariants; it does not replace arbitrary assembly validation."
+  },
+  {
+   "case": "Catalog-source consumer",
+   "specialized_solution": "pinned catalog projection consumer test + row-count-free data-driven checks",
+   "general_alternative": "unrestricted universal palette from hardcoded counts",
+   "evidence": "CE1-07 pinned catalog consumer; KB2 DATA-COUNT-FREE law; palette remains unimplemented",
+   "conclusion": "Specialized tested consumer is safer now; universal palette requires separate owner scope."
+  }
+ ],
+ "research_import_contract": {
+  "campaign": "TERRALAB-GRAND-RESEARCH-2",
+  "status": "IN_PROGRESS_UNCONFIRMED",
+  "imported": false,
+  "required_format": "RESEARCH-RESULT.json schema_version=1 + RESEARCH-TASK.json; package with research_io.py package to Knowledge-Delta v1; validate before ingest.",
+  "sequential_import": [
+   "research_io.py validate-task TASK.json",
+   "research_io.py validate-result RESULT.json",
+   "research_io.py package RESULT.json --task TASK.json --out delta.zip",
+   "ingest_package.py delta.zip --db <coordinator.sqlite>"
+  ],
+  "rules": [
+   "Do not treat unpublished/in-progress campaign output as confirmed",
+   "Do not promote status without explicit UE/GPU/analytical evidence",
+   "Preserve both sides of conflicts",
+   "Record provenance path+sha256+section",
+   "Reimport must be idempotent/duplicate-detected",
+   "Sequential import of parallel agent results is allowed; concurrent writes to canonical DB are not"
+  ],
+  "intended_agents": [
+   "Dot (coordinator/owner-facing synthesis)",
+   "Haiku A/B/C (Linux sandbox research workers)"
+  ],
+  "access": "GitHub branch research/terralab-knowledge-base-3 via sparse clone + bootstrap_kb3.py --github, or verified KB3 archive URL/db; no manual full repo transfer required."
+ },
+ "evidence_policy": "Methods are leads for research, not proven solutions. Any adoption requires measured acceptance in the stated environment."
+}
