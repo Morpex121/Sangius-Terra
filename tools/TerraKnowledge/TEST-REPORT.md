@@ -42,7 +42,7 @@
 
 ## 5. Безопасность
 
-- `python kb2_security_audit.py`: secret_candidates=0; personal regex matches=3514 классифицированы: historical_windows_user_path=3112 (existing baseline evidence; 0 новых), hex/numeric false positives=207+188, existing public open-source license/contact=7. Новые/изменённые файлы: 103 numeric/hex false positives, 0 новых Windows путей/email/секретов. `publishable_new_files_clean=true`. Исторические локальные пути в старой истории не переписывались; владелец уведомлён. См. `SECURITY-AUDIT.json`.
+- `python kb2_security_audit.py`: secret_candidates=0; personal regex matches=3514 классифицированы: historical_windows_user_path=3112 (existing baseline evidence; 0 новых), hex/numeric false positives=207+188, existing public open-source license/contact=7. Новые/изменённые файлы: 107 numeric/hex false positives, 0 новых Windows путей/email/секретов. `publishable_new_files_clean=true`. Исторические локальные пути в старой истории не переписывались; владелец уведомлён. См. `SECURITY-AUDIT.json`.
 - Production/physics: `git diff --name-only 49f2cf21..HEAD` содержит только research/tools/knowledge/docs/manifests; `project/Source/` — 0 файлов.
 
 ## 6. Ограничения / NOT_RUN
