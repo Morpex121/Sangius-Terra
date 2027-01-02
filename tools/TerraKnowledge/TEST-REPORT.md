@@ -9,7 +9,7 @@
 - `python examples/three_agents.py <db>`: 3 независимых агента, 3 пары конфликтов, repeat_imports=3 duplicate, source_unchanged=true.
 - `python examples/five_agents.py <db>`: 5 агентов, claims=10, conflict_pairs=10, repeat_imports=5 duplicate, source_unchanged=true.
 - `python tools/TerraKnowledge/imp2_import.py --archive <original.zip>`: SHA256/CRC verified, 414 entries, 14 nested, 63 duplicate groups, 2 UNVERIFIED quarantined, 389 staged mirror files, 180 facts, 58 edges, 7 conflicts.
-- `verify_snapshot.py` и чистый клон: см. финальный HANDOFF/коммит; run выполняется после локального коммита.
+- `verify_snapshot.py`: PASS 6621 checksums, 6618 provenance rows, 120 records, 23 task fixtures. Чистый клон коммита 2f604247: verify_snapshot PASS, 39/39 тестов OK, build_index 6470 документов, portable 1167 источников, 19/19 сценариев, three_agents OK.
 
 ## Покрытие требований этапа G новыми тестами
 

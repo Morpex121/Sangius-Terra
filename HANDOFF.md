@@ -4,6 +4,10 @@
 `49f2cf217118db3808c2a4668f2cf3bf25ce6277` (KB1/cloud-lab). **Публикации в remote/cloud-lab
 не было** — только локальный коммит; production/physics не изменялись.
 
+## Коммит
+Локальный коммит содержимого: `2f604247426c204f105f796bc37213e1e3916d25`
+(ветка `research/terralab-knowledge-base-2`); remote/cloud-lab не обновлялись.
+
 ## Исходник и зеркало
 - Архив: `TERRALAB-CONVERGENCE-IMPLEMENTATION-2-FINAL.zip` (не изменялся), SHA256
   `f24420e0ca1cb3d1b27c4b34a6a93b760f5fa843bac589a49c9ad3f91f460397`, 52 926 288 байт,
