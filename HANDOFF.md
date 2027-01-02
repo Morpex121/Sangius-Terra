@@ -58,8 +58,12 @@ Production-physics код не изменялся (`project/Source` diff = 0).
 
 ## Публикация и финальный архив
 
-Статус: **ещё не опубликовано на момент записи этого checkpoint**; финальный коммит,
-push ветки, fast-forward `cloud-lab`, clean-clone проверка, `TERRALAB-KNOWLEDGE-BASE-2-FINAL.zip`
-(+ `.sha256`) и обновление `PUBLICATION-REPORT.md` выполняются следующим шагом. Не заявлять
-публикацию до `git ls-remote` и чистого клона. Полная 412-МБ БД в Git не входит.
-Не запускать новые масштабные исследования; решения владельца остаются OPEN.
+Статус публикации: **опубликовано без force**. Ветка `research/terralab-knowledge-base-2` и
+`cloud-lab` указывают на `1896d899b5cf8b6837ad49a8de902b2ecd6a092d` (подтверждено
+`git ls-remote`); KB1 осталась на `49f2cf217118db3808c2a4668f2cf3bf25ce6277`. Финальный архив:
+`C:\Users\Hasee\Desktop\projekt\TERRALAB-KNOWLEDGE-BASE-2-FINAL.zip` (17 954 897 Б,
+SHA256 `47e020e3f68114a96d509b4e915ad9e8dd17b179093a2ea7656e85d5cd1e4095`, 93 члена).
+Чистый клон опубликованного cloud-lab: verify_snapshot PASS 6639 checksums/6636 provenance/
+120 records/23 tasks; 46/46 tests; 19/19 scenarios; bootstrap archive mode OK. Следующий
+metadata-коммит добавляет корневой PUBLICATION-REPORT/PROGRESS/HANDOFF и манифесты;
+полная 412-МБ БД в Git не входит. Решения владельца остаются OPEN; новые исследования не запускались.
