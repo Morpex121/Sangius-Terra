@@ -84,7 +84,8 @@ struct FSupportEvent
         if(!Contacts) return;
         const auto Epoch=uint64(GFrameCounter);
         CapturedAt=FPlatformTime::Seconds();
-        TerraActivity::FCascade Graph(64,Epoch);
+        const bool Fair=FParse::Param(FCommandLine::Get(),TEXT("TerraFairWake"));
+        TerraActivity::FCascade Graph(64,Epoch,Fair);
         TMap<AActor*,int32> Slots;
         TArray<AActor*> Actors;
         auto Slot=[&](AActor* A)
@@ -135,6 +136,8 @@ struct FSupportEvent
             Body->WakeAllRigidBodies();
             ++Delivered;
         }
+        UE_LOG(LogTemp,Display,TEXT("CE1_SUPPORT vertices=%llu targets=%d delivered=%d edges=%llu resumes=%llu wait=%llu"),
+            WakeStats.Unique,Receivers.Num(),Delivered,WakeStats.FairEdges,WakeStats.Resumes,WakeStats.MaxWaitPops);
         // Unique includes the source. Delivered counts live recipients after commit.
         UE_LOG(LogTemp,Verbose,TEXT("K5_SUPPORT requests=%llu vertices=%llu duplicate_masks=%llu served=%llu hot_peak=%llu reserve_peak=%llu reserve_push=%llu max_wait_pops=%llu targets=%d delivered=%d stale=%d capture_to_publish_us=%.1f"),
             WakeStats.Requests,WakeStats.Unique,WakeStats.DuplicateMasks,WakeStats.Served,

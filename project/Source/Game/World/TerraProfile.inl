@@ -61,6 +61,12 @@ if(Stage==0)
                 Work.LimitJ=1.;
                 if(!SliceRouter::TrySlice(Rock,Rock->GetActorLocation(),FVector::UpVector,11.f,&Ledger,&Parts,&Work)
                    || Work.bRejected || Parts.Num()<2) {AddError(TEXT("profile slice failed"));return true;}
+                const double Residual=Ledger.MSrcKg-Ledger.MPiecesKg-Ledger.MChipsKg-Ledger.MDustKg;
+                UE_LOG(LogTemp,Display,TEXT("CE1_SLICE kg=%.9g residual=%.9g dust=%.9g energy_before=%.9g after=%.9g budget=%.9g"),
+                    Ledger.MSrcKg,Residual,Ledger.MDustKg,Ledger.KineticBeforeJ,Ledger.KineticAfterJ,Work.LimitJ);
+                if(!(Ledger.MSrcKg>0 && FMath::Abs(Residual)<1.e-6*Ledger.MSrcKg &&
+                     Ledger.KineticAfterJ<=(Ledger.KineticBeforeJ+Work.LimitJ)*(1.+1.e-9)))
+                { AddError(TEXT("profile slice mass or work budget"));return true; }
             }
             if(N==120)
             {
