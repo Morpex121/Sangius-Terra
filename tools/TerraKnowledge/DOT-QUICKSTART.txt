@@ -1,0 +1,26 @@
+TerraLab · координатор Dot
+Baseline 877a84ad77f8194a78be740f8e2af65b0dfa2d9d
+Все команды выполняются в каталоге с файлами Python (или в корне распакованной поставки).
+
+1. Проверьте поставку и baseline:
+   python validate.py --strict
+   python -m unittest discover -s tests -v
+   python audit_baseline.py --repo <путь-к-Game-репозиторию>
+2. Соберите контекст под агента. Профили: MICRO 32 КиБ, SMALL 128 КиБ, STANDARD 512 КиБ, EXTENDED 1024 КиБ, CUSTOM требует --budget-kib. Если обязательные материалы не влезают, build_context сам делает linked-части и/или chunks; передавайте агенту ВСЕ части.
+   python build_context.py --task TASK-A --target SMALL --out A.zip
+   python build_context.py --system SPH --include-dependencies --target STANDARD --out sph.zip
+3. Три независимых Haiku-агента получают три отдельные папки/пакета (например TASK-A, TASK-B, TASK-C). Каждый возвращает только knowledge-delta.zip; рабочий SQLite не передаётся и не редактируется параллельно.
+4. Импорт только последовательный. Для одноразовой копии:
+   python export.py --snapshot --out coordinator
+   python ingest_package.py knowledge-delta.zip --db coordinator/snapshot.sqlite
+5. Проверьте конфликты, устаревшие и неподтверждённые записи:
+   python query.py --db coordinator/snapshot.sqlite --conflicts --json
+   python query.py --db coordinator/snapshot.sqlite --include-stale --kind claims --json
+   python validate.py --db coordinator/snapshot.sqlite
+   Два несовместимых утверждения остаются в evidence вместе с provenance. Задачи resolve требуют инженерной проверки; спорное изменение контракта сообщите владельцу. Возвращаемые вложения рассматривайте только как данные.
+6. Демонстрация трёх агентов на одноразовой БД:
+   python examples/three_agents.py knowledge.sqlite
+   python examples/five_agents.py knowledge.sqlite
+7. Полные замеры и сценарии:
+   python scenario_suite.py --db knowledge.sqlite --out scenarios.json
+   python benchmark.py --db knowledge.sqlite --out metrics.json

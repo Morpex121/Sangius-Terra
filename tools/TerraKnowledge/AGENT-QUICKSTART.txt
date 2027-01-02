@@ -1,0 +1,19 @@
+TerraLab · инженерный вход (Haiku / worker)
+Baseline 877a84ad77f8194a78be740f8e2af65b0dfa2d9d
+
+0. Среда: Python 3 + SQLite (FTS5 при наличии), Linux/Windows, без UE/GPU/платных API. Рабочий SQLite не редактируйте вручную: изменения возвращайте только пакетом knowledge-delta.zip.
+1. Получите один контекст от координатора. В готовой поставке это packages/A.zip…E.zip, либо пакет, собранный командой:
+   python build_context.py --task TASK-A --target SMALL --out package.zip
+   Профили: MICRO 32 КиБ, SMALL 128 КиБ, STANDARD 512 КиБ, EXTENDED 1024 КиБ, CUSTOM --budget-kib N. Псевдонимы: haiku/haiku-standard → STANDARD, haiku-micro → MICRO, deepseek-integration → EXTENDED.
+   Если build_context вернул linked-пакет (несколько частей .part2.zip…), распакуйте ВСЕ части в одну папку; полный criteria.json лежит в части 1, остальные части содержат указатель. Большие обязательные источники могут быть нарезаны на chunks/; склеивайте по offset из MANIFEST.json и сверяйте sha256. Обязательные записи не усекаются.
+2. Начните со START.txt, сверьте MANIFEST.json и SHA256SUMS, прочтите OWNER-* и contracts в knowledge.jsonl/edges.jsonl и только нужные файлы. categories.json содержит relevant_sources и компактный excluded (counts + items). Учитывайте профиль и причины исключений.
+3. Проверьте критерии из задачи/дефекта. Отделяйте реализацию, интеграцию, доказательство, свежесть и активацию. Не выдавайте автономную модель за запуск UE; CPU PASS ≠ GPU PASS; source-only PASS ≠ runtime PASS; historical ≠ current. Сохраняйте отрицательные контроли и неизвестные значения.
+4. Запишите наблюдения в notes.md, замените пример в items.json. Один стабильный ID на предмет спора; для разных результатов — разные ID. В item обязательны kind, systems, data, provenance (относительный source path + section). Источник в results/ приложите и укажите его sha256 в provenance.
+5. При необходимости приложите tests/, results/, metrics.csv и changes.patch (патч только как данные, не исполняйте чужой код). Запустите:
+   python return_delta.py worker-A
+   Верните ТОЛЬКО knowledge-delta.zip. Не запускайте ingest и не пишите в SQLite: это делает координатор последовательно.
+6. Три Haiku-агента работают независимо (A/B/C или свои задачи), каждый в своей папке и со своим ID worker-A/B/C. Их дельта-пакеты импортируются по одному. Совпавшие ID создают пары conflicts и задачи resolve; противоречия не перезаписываются молча.
+7. Без готовой задачи изучите систему в поставке:
+   python query.py --system WMS --contracts --json
+   python query.py --db knowledge.sqlite --system SPH --dependencies --json
+   python validate.py --strict

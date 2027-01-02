@@ -1,0 +1,23 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"TerraLab knowledge-delta v1",
+ "type":"object","required":["schema","baseline","agent","items"],
+ "properties":{
+  "schema":{"const":1},
+  "baseline":{"type":"string","pattern":"^[a-f0-9]{40}$"},
+  "agent":{"type":"string","pattern":"^[a-zA-Z0-9._-]{1,60}$"},
+  "items":{"type":"array","maxItems":2000,"items":{
+    "type":"object","required":["id","kind","systems","data","provenance"],
+    "properties":{
+     "id":{"type":"string","minLength":1,"maxLength":180},
+     "kind":{"enum":["claims","statuses","tests","performance","defects","decisions","tasks","contracts","systems","patches","experiments","results","proposals"]},
+     "title":{"type":"string"},
+     "systems":{"type":"array","items":{"type":"string","maxLength":80}},
+     "data":{"type":"object"},
+     "provenance":{"type":"object","required":["path","sha256","section"],"properties":{
+       "path":{"type":"string","minLength":1},"sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"section":{"type":"string","minLength":1}
+     }}
+    }
+  }}
+ }
+}
