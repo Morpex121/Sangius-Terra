@@ -29,3 +29,13 @@ KB2 / IMP2: доступны задачи IMP2-01A..IMP2-04C (12) и конте�
 <!-- KB2:END -->
 <!-- KB2:END -->
 <!-- KB2:END -->
+
+<!-- KB2-AUDIT:BEGIN -->
+<!-- KB2-AUDIT:BEGIN -->
+KB2 FINAL AUDIT:
+- Bootstrap: python3 bootstrap_kb2.py --db knowledge.sqlite --task IMP2-04A --profile SMALL --out-context A.zip (офлайн, проверяет integrity/FK/baseline/FTS5/smoke/SHA256 контекста); см. BOOTSTRAP.md.
+- Формат результата: RESEARCH-TASK.json + RESEARCH-RESULT.json; валидация: python3 research_io.py validate-result RESEARCH-RESULT.json; упаковка: python3 research_io.py package result.json --task task.json --out knowledge-delta.zip.
+- Не редактируйте SQLite; координатор импортирует пакеты последовательно. Конфликты сохраняются, статусы не повышаются без реальных UE/GPU/Windows доказательств.
+- Решения владельца: OWNER-DECISIONS-RU.md/.json (39 записей OPEN/BLOCKED); фронтир: RESEARCH-FRONTIER.json; покрытие portable: PORTABLE-COVERAGE.json; аудит: AUDIT-REPORT.md, SECURITY-AUDIT.json.
+<!-- KB2-AUDIT:END -->
+<!-- KB2-AUDIT:END -->

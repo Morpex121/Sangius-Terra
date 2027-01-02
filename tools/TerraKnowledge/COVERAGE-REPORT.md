@@ -90,3 +90,13 @@ OFF, runes packaged runtime и др. Эти пробелы не заполняю
 - Статусы и ограничения: см. INGESTION-REPORT.md, LIMITATIONS.md, KNOWLEDGE-CONFLICTS.md; ни один кандидат не помечен ENGINE_INTEGRATED/UE_RUNTIME_VERIFIED/GPU_VERIFIED.
 <!-- KB2:END -->
 <!-- KB2:END -->
+
+<!-- KB2-AUDIT:BEGIN -->
+<!-- KB2-AUDIT:BEGIN -->
+## KB2 · охват после финального аудита
+
+- Канонические пакеты: 12/12 exact STATE SHA; 13/13 source changes; 3/3 patch apply check; 3/3 bundle/source blobs. Quarantine сохранён для 2 UNVERIFIED zip; 03B LIMITATIONS отсутствует.
+- Полная БД: 14 670 active sources (8200 local + 6470 mirror), 14 670 documents, 14 195 symbols, 44 tasks, 1 473 contracts, 146 defects, 32 measurements, 57 829 edges, 7 conflicts, stale 0. Portable: 1167 mirror sources, 1 167 documents, 14 195 symbols, 21 tasks, 199 contracts, 68 defects, 32 measurements, 57 009 edges, 7 conflicts; IMP2/SPF parity 180 facts/7 conflicts/SPF gate.
+- 39 owner decisions (источники/SHA/варианты/последствия) и 14 frontier items с evidence/prerequisites/acceptance/confidence/environment обновлены; rejected=10 сохранены; ограничения и NOT_RUN не скрыты. Детали пробелов portable — `PORTABLE-COVERAGE.json`.
+<!-- KB2-AUDIT:END -->
+<!-- KB2-AUDIT:END -->

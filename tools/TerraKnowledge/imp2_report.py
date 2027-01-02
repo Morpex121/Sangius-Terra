@@ -1,5 +1,5 @@
 """Generate machine-readable and human-readable KB2 (IMP2 ingestion) artifacts from the DB."""
-import argparse, collections, csv, hashlib, json, sqlite3, sys
+import argparse, collections, csv, hashlib, json, sqlite3, sys, tempfile
 from pathlib import Path
 from kb import HOME, ROOT, connect, dump, read, sha
 
@@ -29,7 +29,7 @@ def replace_block(path, begin, end, block):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--db', type=Path, default=HOME / 'knowledge.sqlite')
-    ap.add_argument('--metrics-dir', type=Path, default=Path(r'C:\Users\Hasee\AppData\Local\Temp\opencode'))
+    ap.add_argument('--metrics-dir', type=Path, default=Path(tempfile.gettempdir()) / 'opencode')
     ap.add_argument('--out', type=Path, default=HOME)
     o = ap.parse_args()
     out = o.out

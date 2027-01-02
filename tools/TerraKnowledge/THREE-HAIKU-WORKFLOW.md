@@ -79,3 +79,15 @@
 <!-- KB2:END -->
 <!-- KB2:END -->
 <!-- KB2:END -->
+
+<!-- KB2-AUDIT:BEGIN -->
+<!-- KB2-AUDIT:BEGIN -->
+## KB2 · финальный цикл исследований трёх Haiku (без назначения тем)
+
+- Bootstrap: `python3 bootstrap_kb2.py --db knowledge.sqlite --task IMP2-04A --profile SMALL --out-context A.zip` (офлайн) или `--archive TERRALAB-KNOWLEDGE-BASE-2-FINAL.zip --sha256 <hex> ...`; проверяет SHA256/CRC/пути, integrity/FK/baseline/FTS5, smoke-поиск и SHA256SUMS контекста. См. `BOOTSTRAP.md`.
+- Формат задачи/результата: `RESEARCH-TASK.json`, `RESEARCH-RESULT.json`, JSON Schema в `schemas/research-*.schema.json`, валидатор/упаковщик `research_io.py` (`validate-task`, `validate-result`, `package` → `knowledge-delta.zip` v1 для `ingest_package.py`). Поля: task_id, agent_id, baseline, scope, prerequisites, evidence, contracts, hypotheses, acceptance_criteria, results, reproduce_commands, measurements, limitations, negative_results, conflicts, implementation_candidates, hashes, status.
+- Три независимых агента: каждый получает свой task/context отдельно, не пишет в SQLite и не импортирует чужие пакеты; координатор импортирует `knowledge-delta.zip` последовательно. Симуляция проверена `examples/three_haiku_cycle.py` (3 контекста/3 пакета/24 item/3 конфликта/duplicate повтор/исходная БД неизменна; real_haiku_runs=0).
+- Открытые решения владельца: `OWNER-DECISIONS-RU.md/.json` (39 записей, статусы OPEN/BLOCKED и др.) — агент не принимает их сам. Параллельная карта Linux-only vs Windows/UE/GPU — в `RESEARCH-FRONTIER.json.parallel_map_for_three_haiku`; владелец выбирает темы; новые масштабные исследования не запускались.
+- Статусы не повышаются без evidence: standalone PASS ≠ UE/GPU/runtime; SPF parity 23/23 — isolated corpus; pinned 0c4a83f4 ≠ current 877a84ad.
+<!-- KB2-AUDIT:END -->
+<!-- KB2-AUDIT:END -->

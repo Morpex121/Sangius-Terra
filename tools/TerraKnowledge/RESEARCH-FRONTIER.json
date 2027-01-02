@@ -1,5 +1,5 @@
 {
- "schema_version": 1,
+ "schema_version": 2,
  "pinned_source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
  "current_kb_baseline": "877a84ad77f8194a78be740f8e2af65b0dfa2d9d",
  "items": [
@@ -19,7 +19,30 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md"
-   ]
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "evidence": [
+    "04B IDurableReceiptAdapter seam tests 19/19",
+    "03A P0-2 cross-restart repro"
+   ],
+   "prerequisites": [
+    "A journal FWsEventLog API",
+    "B adapter seam",
+    "Windows/UE save/restart tests"
+   ],
+   "dependencies": [
+    "REQ-1",
+    "RV-02",
+    "new-01",
+    "REQ-5"
+   ],
+   "acceptance_criteria": [
+    "Crash after reserve/write/restart replays once",
+    "No second authority",
+    "WMS save/restart/crash tests pass"
+   ],
+   "required_environment": "Windows/UE + Linux standalone tests"
   },
   {
    "id": "imp2-frontier:untagged-ftxnkey",
@@ -37,7 +60,29 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REQUIRED-FIXES.md"
-   ]
+   ],
+   "category": "unexplored",
+   "confidence": "medium",
+   "evidence": [
+    "03A P1-2 untagged path has no guard",
+    "RuneFieldSI.h:17, MaterialContactReactions.cpp:327, RunePhysicsWorldSubsystem.cpp:615"
+   ],
+   "prerequisites": [
+    "approved two-phase/commit API",
+    "call-site ownership",
+    "UE build"
+   ],
+   "dependencies": [
+    "new-02",
+    "RV-01",
+    "REQ-8"
+   ],
+   "acceptance_criteria": [
+    "All three call-sites pass stable FTxnKey",
+    "duplicate replay does not double-apply",
+    "legacy tests pass"
+   ],
+   "required_environment": "Windows/UE/Chaos tests"
   },
   {
    "id": "imp2-frontier:streaming-rebuild",
@@ -55,7 +100,29 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
-   ]
+   ],
+   "category": "partially_explored",
+   "confidence": "medium",
+   "evidence": [
+    "04A F4: RebuildMaxRecords opt-in fail-closed",
+    "200k +48896 KiB without cap"
+   ],
+   "prerequisites": [
+    "memory budget",
+    "disk merge benchmark",
+    "fault-injection equivalence tests"
+   ],
+   "dependencies": [
+    "F4",
+    "F11",
+    "CompactBufferBytes"
+   ],
+   "acceptance_criteria": [
+    "1M rebuild bounded by explicit budget",
+    "byte-identical/index-equivalent recovery",
+    "VmHWM/cgroup measured"
+   ],
+   "required_environment": "Linux sandbox for rebuild; Windows/UE runtime later"
   },
   {
    "id": "imp2-frontier:per-edge-cursor",
@@ -73,7 +140,29 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md"
-   ]
+   ],
+   "category": "partially_explored",
+   "confidence": "medium",
+   "evidence": [
+    "04C rewalk 0/5000 lost bits, +698/5000 repeat enqueues",
+    "03B stale ResumeBits repro"
+   ],
+   "prerequisites": [
+    "per-edge cursor state design",
+    "differential 5000-case oracle",
+    "memory measurement"
+   ],
+   "dependencies": [
+    "04C#1",
+    "P1-4",
+    "P2-2"
+   ],
+   "acceptance_criteria": [
+    "0/5000 lost bits",
+    "0 repeat services or documented bound",
+    "O(V+E) bounded state"
+   ],
+   "required_environment": "Linux sandbox; UE scheduler tests later"
   },
   {
    "id": "imp2-frontier:slicerouter-retry",
@@ -91,7 +180,28 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/REQUIRED-FIXES.md"
-   ]
+   ],
+   "category": "blocked",
+   "confidence": "high",
+   "evidence": [
+    "SliceRouter.cpp:113 ignores Request",
+    "03B/04C BLOCKED"
+   ],
+   "prerequisites": [
+    "cross-owner change",
+    "bounded API retry contract",
+    "UE tests"
+   ],
+   "dependencies": [
+    "P2-2",
+    "bound enable"
+   ],
+   "acceptance_criteria": [
+    "No dropped Request under bound",
+    "retry/backpressure tested",
+    "current default OFF preserved"
+   ],
+   "required_environment": "Windows/UE (current mirror)"
   },
   {
    "id": "imp2-frontier:enqueue-cap-fairness",
@@ -109,7 +219,27 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/OWNER-DECISIONS.md"
-   ]
+   ],
+   "category": "partially_explored",
+   "confidence": "low",
+   "evidence": [
+    "03B P1-4: max_accepted 64/127; cap bounds services not enqueues"
+   ],
+   "prerequisites": [
+    "fairness/starvation test",
+    "choice of cap",
+    "cost model O(Budget×Bound)"
+   ],
+   "dependencies": [
+    "P1-4",
+    "bound enable"
+   ],
+   "acceptance_criteria": [
+    "starvation bound documented/tested",
+    "CPU per Drain bounded",
+    "no lost wake bits"
+   ],
+   "required_environment": "Linux sandbox"
   },
   {
    "id": "imp2-frontier:windows-build-runtime",
@@ -127,7 +257,30 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
-   ]
+   ],
+   "category": "unexplored",
+   "confidence": "high",
+   "evidence": [
+    "POSIX-only runtime + Windows syntax shim",
+    "CreateHardLinkW NTFS, LockFileEx, MoveFileExW not run"
+   ],
+   "prerequisites": [
+    "Win64 MSVC/UHT",
+    "NTFS volume",
+    "Windows SDK tests"
+   ],
+   "dependencies": [
+    "F10",
+    "02A#2",
+    "02A#3",
+    "F7"
+   ],
+   "acceptance_criteria": [
+    "Win64 build",
+    "publish-no-replace and lock fail-closed on real NTFS",
+    "crash/reopen tests pass"
+   ],
+   "required_environment": "Windows/UE"
   },
   {
    "id": "imp2-frontier:ue-uht-chaos-gpu",
@@ -145,7 +298,27 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/REQUIRED-FIXES.md"
-   ]
+   ],
+   "category": "unexplored",
+   "confidence": "high",
+   "evidence": [
+    "LIMITATIONS: UE/GPU/Chaos/Windows NOT_RUN"
+   ],
+   "prerequisites": [
+    "Win64/UE project",
+    "GPU/RTX3060",
+    "D3D12/Chaos harness"
+   ],
+   "dependencies": [
+    "REQ-8",
+    "all candidates"
+   ],
+   "acceptance_criteria": [
+    "UE automation/integration pass",
+    "manual/soak acceptance",
+    "no CPU-only substitute"
+   ],
+   "required_environment": "Windows/UE/GPU/Chaos"
   },
   {
    "id": "imp2-frontier:scale-1m-10m",
@@ -163,7 +336,29 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
-   ]
+   ],
+   "category": "partially_explored",
+   "confidence": "high",
+   "evidence": [
+    "04A 1M submissions: queued=28161/durable=28161, refused=971839, queue cap8192; 10M not run"
+   ],
+   "prerequisites": [
+    "retry-loop driver",
+    "QueueFullCount/Bytes separated metrics",
+    "VmHWM/cgroup"
+   ],
+   "dependencies": [
+    "F5",
+    "F6",
+    "F11",
+    "F4"
+   ],
+   "acceptance_criteria": [
+    "N=1M accepted/durable with retry or explicit refusal budget",
+    "peak total memory measured",
+    "10M/soak plan"
+   ],
+   "required_environment": "Linux sandbox first; Windows/UE later"
   },
   {
    "id": "imp2-frontier:owner-physics-policy",
@@ -181,7 +376,28 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/OWNER-DECISIONS.md"
-   ]
+   ],
+   "category": "blocked",
+   "confidence": "high",
+   "evidence": [
+    "OWNER-DECISIONS.json open entries"
+   ],
+   "prerequisites": [
+    "owner decision",
+    "save corpus"
+   ],
+   "dependencies": [
+    "D-2",
+    "D-6",
+    "R-07",
+    "R-09",
+    "REQ-3",
+    "REQ-4"
+   ],
+   "acceptance_criteria": [
+    "explicit owner decision recorded with migration/test plan"
+   ],
+   "required_environment": "no runtime; owner"
   },
   {
    "id": "imp2-frontier:current-mirror-reconcile",
@@ -199,7 +415,29 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/LOCAL-KB-HANDOFF.md"
-   ]
+   ],
+   "category": "blocked",
+   "confidence": "high",
+   "evidence": [
+    "pinned 0c4a83f4 vs current 877a84ad: TerraWakeCascade.h modified 30+/4-, SliceRouter/SPH/SimLoad changes"
+   ],
+   "prerequisites": [
+    "rebase candidate C onto current mirror",
+    "compare WMS/save paths",
+    "owner/Codex review"
+   ],
+   "dependencies": [
+    "C",
+    "A",
+    "B",
+    "REQ-8"
+   ],
+   "acceptance_criteria": [
+    "patches/patch conflicts resolved consciously",
+    "current-mirror regression tests pass",
+    "no production changes without gates"
+   ],
+   "required_environment": "Windows/UE + Linux analysis"
   },
   {
    "id": "imp2-frontier:spf-thermal-bridge",
@@ -217,7 +455,27 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/LOCAL-KB-HANDOFF.md"
-   ]
+   ],
+   "category": "partially_explored",
+   "confidence": "medium",
+   "evidence": [
+    "SPF-THERMAL-BRIDGE-PARITY 23/23 PASS (isolated)",
+    "selected contracts projection; UE bridge not run"
+   ],
+   "prerequisites": [
+    "current SPF repo check",
+    "UE isolated bridge test",
+    "owner approval"
+   ],
+   "dependencies": [
+    "HEAT",
+    "UCT",
+    "SPF"
+   ],
+   "acceptance_criteria": [
+    "parity in isolated core + explicit UE runtime evidence separately"
+   ],
+   "required_environment": "Linux core tests + Windows/UE for bridge"
   },
   {
    "id": "imp2-frontier:linux-only-research",
@@ -235,7 +493,22 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/OWNER-SUMMARY-RU.md"
-   ]
+   ],
+   "category": "unexplored",
+   "confidence": "high",
+   "evidence": [
+    "standalone candidates reproduce on Linux; no owner-assigned topics yet"
+   ],
+   "prerequisites": [
+    "portable KB2 + context profiles"
+   ],
+   "dependencies": [
+    "none for owner-selected Linux probes"
+   ],
+   "acceptance_criteria": [
+    "owner-defined task acceptance; evidence package"
+   ],
+   "required_environment": "Linux sandbox (3 independent agents)"
   },
   {
    "id": "imp2-frontier:windows-only-gates",
@@ -253,7 +526,25 @@
    "line": 1,
    "files": [
     "research/terralab-convergence-implementation-2/CODEX-HANDOFF.md"
-   ]
+   ],
+   "category": "blocked",
+   "confidence": "high",
+   "evidence": [
+    "all UE/Windows/GPU gates NOT_RUN"
+   ],
+   "prerequisites": [
+    "Windows/UE/GPU environment",
+    "Codex phase"
+   ],
+   "dependencies": [
+    "REQ-8",
+    "F10",
+    "P2-2"
+   ],
+   "acceptance_criteria": [
+    "itemized Win64/UHT/Chaos/GPU/NTFS/soak logs"
+   ],
+   "required_environment": "Windows/UE/GPU/Chaos"
   }
  ],
  "counts": {
@@ -371,5 +662,426 @@
    "detail": "Fail-closed + explicit RebuildFromRecords; automatic recover/adopt policy not enabled."
   }
  ],
- "note": "Owner has not imposed specific research directions; frontier lists technical gaps and dependencies from the archive only."
+ "note": "Owner has not imposed specific research directions; frontier lists technical gaps and dependencies from the archive only.",
+ "owner_assigns_topics": true,
+ "new_large_research_started": false,
+ "parallel_map_for_three_haiku": [
+  {
+   "slot": "Linux-only candidate track 1",
+   "examples": [
+    "F4 rebuild design/benchmark",
+    "per-edge cursor differential test",
+    "02C#6 telemetry distribution"
+   ],
+   "requires": [
+    "Linux sandbox",
+    "portable KB2"
+   ],
+   "note": "Owner chooses actual topic; no topic assigned here."
+  },
+  {
+   "slot": "Linux-only candidate track 2",
+   "examples": [
+    "F5/F11 retry-loop experiment",
+    "P1-4 fairness/starvation test",
+    "02C#5 admission/journal contract probe"
+   ],
+   "requires": [
+    "Linux sandbox",
+    "portable KB2"
+   ],
+   "note": "Independent from track 1 files if owner separates; coordinate shared contracts."
+  },
+  {
+   "slot": "Linux/analysis candidate track 3",
+   "examples": [
+    "owner-decision evidence matrix",
+    "SPF thermal parity audit",
+    "baseline conflict/rebase analysis"
+   ],
+   "requires": [
+    "Linux sandbox",
+    "portable KB2"
+   ],
+   "note": "No Windows/UE/GPU simulation claimed."
+  },
+  {
+   "blocked_windows_ue_gpu": [
+    "Win64 MSVC/UHT",
+    "NTFS lock/publish",
+    "WMS save/restart/crash",
+    "UE/Chaos/D3D12/RTX3060",
+    "SliceRouter retry in UE"
+   ],
+   "note": "Requires Windows/UE/GPU; cannot be run in Linux Haiku sandbox."
+  }
+ ],
+ "categories": {
+  "confirmed": [
+   "SPF-THERMAL-BRIDGE-PARITY 23/23 isolated"
+  ],
+  "partially_explored": 6,
+  "unexplored": 4,
+  "blocked": 4,
+  "rejected": [
+   {
+    "id": "imp2-rejected:legacy-oneshot-durable",
+    "kind": "decisions",
+    "title": "REJECTED: Treat legacy one-shot CommitPairAtomic as durable/crash-safe",
+    "systems": [
+     "UCT",
+     "AM",
+     "HEAT",
+     "RUNES",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Treat legacy one-shot CommitPairAtomic as durable/crash-safe",
+     "rejection_reason": "Only reserve->finalize path is two-phase; legacy path still can skip effect on replay; do not claim durable idempotency.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/LIMITATIONS.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:5",
+    "line": 5,
+    "last": 5,
+    "mirror_source": "EXPERIMENTS/IMP2-04B/LIMITATIONS.md"
+   },
+   {
+    "id": "imp2-rejected:scope-aliasing",
+    "kind": "decisions",
+    "title": "REJECTED: Alias scope overflow to last scope",
+    "systems": [
+     "UCT",
+     "AM",
+     "HEAT",
+     "RUNES",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Alias scope overflow to last scope",
+     "rejection_reason": "Rejected fail-closed semantics in 04B; EnsureScope returns nullptr no revision bump.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REPORT.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:3",
+    "line": 3,
+    "last": 3,
+    "mirror_source": "EXPERIMENTS/IMP2-04B/REPORT.md"
+   },
+   {
+    "id": "imp2-rejected:auto-migrate-without-baseline",
+    "kind": "decisions",
+    "title": "REJECTED: Auto-migrate stored conductivity without original baseline",
+    "systems": [
+     "UCT",
+     "AM",
+     "HEAT",
+     "RUNES",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Auto-migrate stored conductivity without original baseline",
+     "rejection_reason": "Migration requires original baseline; impossible inputs refused; default model unchanged; owner decision D-2 open.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02B/CONTRACTS.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:10",
+    "line": 10,
+    "last": 10,
+    "mirror_source": "EXPERIMENTS/IMP2-02B/CONTRACTS.md"
+   },
+   {
+    "id": "imp2-rejected:merge-magical-electrical",
+    "kind": "decisions",
+    "title": "REJECTED: Merge magical conductivity into electrical conductivity contract",
+    "systems": [
+     "UCT",
+     "AM",
+     "HEAT",
+     "RUNES",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Merge magical conductivity into electrical conductivity contract",
+     "rejection_reason": "R-09 keeps magical contract separate; arithmetic independent.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02B/CONTRACTS.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:33",
+    "line": 33,
+    "last": 33,
+    "mirror_source": "EXPERIMENTS/IMP2-02B/CONTRACTS.md"
+   },
+   {
+    "id": "imp2-rejected:release-refused-heat",
+    "kind": "decisions",
+    "title": "REJECTED: Release or carry refused reaction heat",
+    "systems": [
+     "UCT",
+     "AM",
+     "HEAT",
+     "RUNES",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Release or carry refused reaction heat",
+     "rejection_reason": "Refused pair leaves state unchanged and does not release/carry heat; ownership open R-07.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-02B/CONTRACTS.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:22",
+    "line": 22,
+    "last": 22,
+    "mirror_source": "EXPERIMENTS/IMP2-02B/CONTRACTS.md"
+   },
+   {
+    "id": "imp2-rejected:claim-true-ram-bound",
+    "kind": "decisions",
+    "title": "REJECTED: Claim true memory bound from payload counters only",
+    "systems": [
+     "SIM",
+     "K5",
+     "ARS",
+     "SPH",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Claim true memory bound from payload counters only",
+     "rejection_reason": "FMemoryReport excludes allocator/deque/graph overhead; whole-memory bound/1M full durable not proven.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/LIMITATIONS.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:13",
+    "line": 13,
+    "last": 13,
+    "mirror_source": "EXPERIMENTS/IMP2-04C/LIMITATIONS.md"
+   },
+   {
+    "id": "imp2-rejected:claim-1m-durable",
+    "kind": "decisions",
+    "title": "REJECTED: Claim 1M durable worker run from submission test",
+    "systems": [
+     "WMS",
+     "FRAME",
+     "SIM",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Claim 1M durable worker run from submission test",
+     "rejection_reason": "1M submissions: 28161 admitted/durable, 971839 refused; not full 1M persisted.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04A/REPORT.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:25",
+    "line": 25,
+    "last": 25,
+    "mirror_source": "EXPERIMENTS/IMP2-04A/REPORT.md"
+   },
+   {
+    "id": "imp2-rejected:claim-rewalk-free",
+    "kind": "decisions",
+    "title": "REJECTED: Claim rewalk fix has zero cost or is production-ready",
+    "systems": [
+     "SIM",
+     "K5",
+     "ARS",
+     "SPH",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Claim rewalk fix has zero cost or is production-ready",
+     "rejection_reason": "Rewalk gives 0/5000 lost bits but +698/5000 repeat enqueues; bound remains default OFF and owner open.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04C/LIMITATIONS.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:5",
+    "line": 5,
+    "last": 5,
+    "mirror_source": "EXPERIMENTS/IMP2-04C/LIMITATIONS.md"
+   },
+   {
+    "id": "imp2-rejected:claim-step-invariance",
+    "kind": "decisions",
+    "title": "REJECTED: Claim step-size invariance for physical commit requests",
+    "systems": [
+     "UCT",
+     "AM",
+     "HEAT",
+     "RUNES",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Claim step-size invariance for physical commit requests",
+     "rejection_reason": "Outcome depends on request magnitude; documented limitation/policy open.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/EXPERIMENTS/IMP2-04B/REPORT.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:20",
+    "line": 20,
+    "last": 20,
+    "mirror_source": "EXPERIMENTS/IMP2-04B/REPORT.md"
+   },
+   {
+    "id": "imp2-rejected:claim-standalone-is-ue",
+    "kind": "decisions",
+    "title": "REJECTED: Promote standalone autonomous PASS to UE/GPU/runtime PASS",
+    "systems": [
+     "WMS",
+     "FRAME",
+     "SIM",
+     "IMP2",
+     "GLOBAL"
+    ],
+    "data": {
+     "campaign": "IMP2",
+     "state": "rejected",
+     "proposed_approach": "Promote standalone autonomous PASS to UE/GPU/runtime PASS",
+     "rejection_reason": "UE/GPU/Chaos/Windows runtime NOT_RUN; standalone PASS is not UE integration evidence.",
+     "status": "REJECTED",
+     "owner_decision_required": false,
+     "source_baseline": "0c4a83f4f4d2c227c5c6eacb695287c810329f9a",
+     "implementation_present": false,
+     "integration_present": false,
+     "activation_state": "FORBIDDEN_IN_PRODUCTION"
+    },
+    "files": [
+     "research/terralab-convergence-implementation-2/OWNER-SUMMARY-RU.md",
+     "research/terralab-convergence-implementation-2/LIMITATIONS.md"
+    ],
+    "proof": "research",
+    "trust": "reported",
+    "scope": "historical",
+    "section": "line:24",
+    "line": 24,
+    "last": 24,
+    "mirror_source": "OWNER-SUMMARY-RU.md"
+   }
+  ]
+ }
 }

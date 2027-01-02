@@ -1,5 +1,5 @@
 {
- "schema_version": 1,
+ "schema_version": 2,
  "archive": {
   "name": "TERRALAB-CONVERGENCE-IMPLEMENTATION-2-FINAL.zip",
   "sha256": "f24420e0ca1cb3d1b27c4b34a6a93b760f5fa843bac589a49c9ad3f91f460397",
@@ -629,5 +629,65 @@
   "10M and full 1M durable not demonstrated",
   "owner decisions open (D-2, D-6, R-07, R-09, F4, P1-4, P2-2, ...)",
   "selected SPF thermal pair imported, full SPF corpus/runtime not imported"
- ]
+ ],
+ "audit": {
+  "archive_sha256": "f24420e0ca1cb3d1b27c4b34a6a93b760f5fa843bac589a49c9ad3f91f460397",
+  "archive_bytes": 52926288,
+  "external_members": 414,
+  "nested_zips": 14,
+  "nested_crc_ok": 14,
+  "duplicate_groups": 63,
+  "canonical_zip_vs_state": "12/12 outer nested envelopes match STATE.tsv SHA256 and folder payloads match zip members (0 differences)",
+  "source_changed_files_hash_check": "13/13 SOURCE-CHANGES files match CHANGESET-MANIFEST.csv source_copy_sha256",
+  "patch_apply_check": "3/3 cumulative patches `git apply --check` rc=0 on pinned 0c4a83f4 base",
+  "bundle_verify": "3/3 git bundle verify + fetch + pinned ancestor rc=0; source blobs match SOURCE-CHANGES (6/6 A, 6/6 B, 1/1 C)",
+  "missing_primary": "03B LIMITATIONS.md absent in source archive (scope in REPORT.md)",
+  "quarantine": [
+   {
+    "file": "EXPERIMENTS/UNVERIFIED/IMP2-01A-SHA-MISMATCH.zip",
+    "sha256": "e0ea9ab970769be7bea2821bd4954228a68398fd820e8e423b3d0e147a4b4c82",
+    "bytes": 78299,
+    "classification": "older/intermediate envelope, not mere repack",
+    "evidence": "15 members same; 5 differ: BASELINE.json points to earlier commit b781bfa instead of 74515e3; REPORT/CHECKPOINT earlier; commit.patch differs; SHA256SUMS differs; only lock vs bundle+RECOVERED-NOTE. CRC valid internally; outer SHA mismatch; stays QUARANTINED/UNKNOWN."
+   },
+   {
+    "file": "EXPERIMENTS/UNVERIFIED/IMP2-02A-SHA-MISMATCH.zip",
+    "sha256": "391cc348cef5d20e01770d74b5321fa0e3fbdf899f36e518d45a64aa6202024c",
+    "bytes": 16612195,
+    "classification": "repack/documentation metric delta, not source corruption",
+    "evidence": "25 members same; only REPORT.md one metrics row (enqueue avg/RSS) and SHA256SUMS differ; RECOVERED-NOTE added in canonical; outside hash mismatch; stays QUARANTINED/UNKNOWN."
+   }
+  ]
+ },
+ "categories": {
+  "confirmed": [
+   "12 canonical envelopes exact SHA256/CRC; 13 source paths exact hashes; 3 patches apply --check; 3 bundles verify/fetch/ancestry; 180 structured facts; 7 conflicts preserved"
+  ],
+  "partially_explored": [
+   "01/02/03 intermediate candidate evidence; 03 reviews findings; SPF thermal selected pair/parity gate"
+  ],
+  "unexplored": [
+   "UE/Windows/GPU/Chaos/soak/10M/full 1M durable",
+   "runtime integration call-sites and WMS",
+   "owner policy decisions"
+  ],
+  "rejected": [
+   "imp2-rejected:legacy-oneshot-durable",
+   "imp2-rejected:scope-aliasing",
+   "imp2-rejected:auto-migrate-without-baseline",
+   "imp2-rejected:merge-magical-electrical",
+   "imp2-rejected:release-refused-heat",
+   "imp2-rejected:claim-true-ram-bound",
+   "imp2-rejected:claim-1m-durable",
+   "imp2-rejected:claim-rewalk-free",
+   "imp2-rejected:claim-step-invariance",
+   "imp2-rejected:claim-standalone-is-ue"
+  ],
+  "gaps": [
+   "03B LIMITATIONS.md absent",
+   "UNVERIFIED outer-mismatch zips quarantined",
+   "local-origin KB1 sources not in Git/portable",
+   "full SPF corpus not imported"
+  ]
+ }
 }

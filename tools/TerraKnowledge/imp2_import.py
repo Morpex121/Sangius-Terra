@@ -555,16 +555,26 @@ def build_facts(root, inv, copied):
          'Keep both APIs explicit; do not advertise durable idempotency for old callers.',
          'task:IMP2-04B'),
     ]
+    conflict_class = {
+        'baseline-applicability': 'baseline-related',
+        'conductivity-legacy-vs-canon': 'architectural',
+        'unverified-outer-sha': 'version-related',
+        'step-invariance': 'architectural',
+        'old-c6-test': 'version-related',
+        'rewalk-vs-cursor': 'architectural',
+        'one-shot-vs-two-phase': 'architectural',
+    }
     for slug, subject, left_txt, resolution, _anchor in conflict_specs:
         lid, rid = 'imp2-conflict-claim:' + slug + ':a', 'imp2-conflict-claim:' + slug + ':b'
         for fid, side, text in [(lid, 'version_a', left_txt.split(' vs ')[0]), (rid, 'version_b', left_txt.split(' vs ')[-1])]:
             d = dict(campaign='IMP2', conflict=slug, side=side, statement=text, full_subject=subject,
+                     classification=conflict_class.get(slug, 'evidence-insufficient'),
                      resolution=resolution, source_baseline=PINNED, status='CONFLICT_PRESERVED',
                      implementation_present=False, integration_present=False, activation_state='NOT_ACTIVATED')
             facts.append(fact(fid, 'claims', 'CONFLICT ' + slug + ' — ' + side, ['IMP2'] + SYSTEMS['A'], d,
                               ['OWNER-SUMMARY-RU.md', 'LIMITATIONS.md'], root, 'OWNER-SUMMARY-RU.md', None))
         conflicts.append(dict(id='imp2-conflict:' + slug, subject=subject, left=lid, right=rid, status='open',
-                              resolution=resolution))
+                              classification=conflict_class.get(slug, 'evidence-insufficient'), resolution=resolution))
     # quarantine facts for UNVERIFIED outer mismatches
     for zrel, actual in [('EXPERIMENTS/UNVERIFIED/IMP2-01A-SHA-MISMATCH.zip', 'outer_sha_mismatch_preserved'),
                          ('EXPERIMENTS/UNVERIFIED/IMP2-02A-SHA-MISMATCH.zip', 'outer_sha_mismatch_preserved')]:

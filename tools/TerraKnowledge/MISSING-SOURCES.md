@@ -50,3 +50,14 @@
 <!-- KB2:END -->
 <!-- KB2:END -->
 <!-- KB2:END -->
+
+<!-- KB2-AUDIT:BEGIN -->
+<!-- KB2-AUDIT:BEGIN -->
+## KB2 · дополнение аудита
+
+- UNVERIFIED outer-mismatch ZIP (01A/02A) сохранены только в исходном архиве/инвентаре; канон — exact-State envelopes; снятия карантина без доказательств нет.
+- 03B LIMITATIONS.md отсутствует в исходном архиве; ограничения только в REPORT.md.
+- Полная 412-МБ БД и local-origin источники (8200) не входят в Git/portable; portable содержит 1167 mirror-источников, все 180 IMP2 facts/7 conflicts/SPF parity; см. PORTABLE-COVERAGE.json.
+- Реальные UE/UHT/Win64, Chaos, GPU/D3D12/RTX3060, NTFS/runtime, packaged/manual/soak, 10M, полный 1M durable, SPF current runtime bridge и реальные запуски Haiku отсутствуют (NOT_RUN); 39 owner decisions остаются OPEN/BLOCKED.
+<!-- KB2-AUDIT:END -->
+<!-- KB2-AUDIT:END -->

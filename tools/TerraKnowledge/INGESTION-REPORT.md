@@ -35,8 +35,19 @@
 ## Инструменты и воспроизводимость
 - `tools/TerraKnowledge/imp2_import.py` — read-only проверка ZIP/CRC/SHA, рекурсивный инвентарь, санитизация зеркала, генерация `knowledge/imp2-import.json`; повторный запуск над тем же архивом даёт те же данные.
 - `extract.py`/`register.py` — индексация зеркала, FTS5, символы SOURCE-CHANGES, импорт структурированных фактов/связей/конфликтов.
-- `portable.py` — allowlist расширен зеркалом IMP2, `knowledge/imp2-import.json`, SPF thermal-bridge-parity; переносимая БД содержит 1167 источников, 45 088 768 байт (измерено).
+- `portable.py` — allowlist расширен зеркалом IMP2, `knowledge/imp2-import.json`, SPF thermal-bridge-parity; переносимая БД содержит 1167 источников, 45 088 768 байт (измерено; итоговая portable 45 088 768 Б).
 - `build_context.py` — IMP2/SPF записи доступны как обязательные файлы IMP2-задач и как optional research records с учётом профиля; текущие обязательные контракты KB1 не изменены; лимиты профиля не усекают обязательные файлы.
-- `tests/test_imp2.py` — 7 новых приёмочных тестов (всего 39/39); `scenario_suite.py` — 19/19 сценариев (добавлены IMP2-04A/B/C и 03A).
+- `tests/test_imp2.py` — 7 новых приёмочных тестов (всего 46/46); `scenario_suite.py` — 19/19 сценариев (добавлены IMP2-04A/B/C и 03A).
 
 Машиночитаемые отчёты: `KNOWLEDGE-DELTA.json`, `SYSTEM-DEPENDENCIES.json`, `CONTRACT-DELTA.json`, `RESEARCH-COVERAGE.json`, `RESEARCH-FRONTIER.json`, `IMPLEMENTATION-CANDIDATES.json`.
+
+<!-- KB2-AUDIT:BEGIN -->
+<!-- KB2-AUDIT:BEGIN -->
+## Финальный аудит KB2
+
+- Проверены/зафиксированы: 12 canonical envelopes, 13 source changes, 3 patches, 3 bundles, 2 quarantine UNVERIFIED, 03B missing LIMITATIONS; 180 facts/58 edges/7 conflicts (open=7, resolved=0; классификация architectural=4, version-related=2, baseline-related=1).
+- `OWNER-DECISIONS-RU.md/.json` — 39 записей (31 OPEN, 2 OPEN_CONFIRMATION, 4 BLOCKED, 1 FIXED_CANDIDATE_OWNER_CONFIRM, 1 POLICY_PROPOSED); ничего не применено. `RESEARCH-FRONTIER.json` v2 — 14 пунктов с evidence/prerequisites/acceptance/confidence/environment и картой 3 независимых Linux-направлений (владелец назначает темы).
+- `IMPLEMENTATION-CANDIDATES.json` v2: baseline comparison (0c4a83f4 vs 877a84ad; 13 source files changed), transfer conflict map A/B/C, platform differences, integration order, NOT_RUN, 1M analysis (expected bounded backpressure; NOT full 1M durable). `CODEX-HANDOFF.md` обновлён.
+- Portable parity/пробелы — `PORTABLE-COVERAGE.json`; bootstrap/форматы — `BOOTSTRAP.md`, `RESEARCH-TASK.json`, `RESEARCH-RESULT.json`, `research_io.py`, `bootstrap_kb2.py`; тесты 46/46; безопасность — `SECURITY-AUDIT.json` (0 secrets, 0 новых Windows путей/email). Полный отчёт — `AUDIT-REPORT.md`.
+<!-- KB2-AUDIT:END -->
+<!-- KB2-AUDIT:END -->

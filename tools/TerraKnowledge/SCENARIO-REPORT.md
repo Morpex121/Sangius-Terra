@@ -93,3 +93,14 @@ Windows-машине; песочница Haiku не замерялась. См. 
 Для IMP2-задач проверены linked split/chunks, наличие обязательных файлов REPORT/CONTRACTS/TESTS/LIMITATIONS/OWNER-SUMMARY, категории, provenance и отсутствие усечения обязательных записей. Трёх-/пятиагентные workflows выполнены на KB2 БД.
 <!-- KB2:END -->
 <!-- KB2:END -->
+
+<!-- KB2-AUDIT:BEGIN -->
+<!-- KB2-AUDIT:BEGIN -->
+## KB2 · финальный аудит: сценарии и три агента
+
+- 19/19 сценариев на полной БД (split 6, max_prep 0,944 с) и 19/19 на portable (split 5, max_prep 0,776 с); mandatory_missing=0.
+- `examples/three_haiku_cycle.py` (симуляция, не реальные Haiku): 3 независимых контекста IMP2-04A/B/C, 3 пакета Knowledge-Delta v1, 24 item, 3 добавленных конфликта (намеренное расхождение), 3 duplicate при повторном импорте, source DB byte-identical, strict validate PASS на temp copy.
+- `three_agents.py`: 3 агента/3 конфликта/3 duplicate; `five_agents.py`: 5/10/5 duplicate; source unchanged.
+- Bootstrap offline: SHA256/integrity/FK/baseline/FTS5/smoke/context проверены на portable DB; 5 hits, SMALL контекст 115 362 Б, SHA256SUMS проверен.
+<!-- KB2-AUDIT:END -->
+<!-- KB2-AUDIT:END -->

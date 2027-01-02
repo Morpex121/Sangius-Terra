@@ -1,0 +1,29 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "TerraLab research result v1",
+ "type": "object",
+ "required": ["schema_version", "task_id", "agent_id", "baseline", "scope", "prerequisites", "evidence", "contracts", "hypotheses", "acceptance_criteria", "results", "reproduce_commands", "measurements", "limitations", "negative_results", "conflicts", "implementation_candidates", "hashes", "status"],
+ "properties": {
+  "schema_version": {"const": 1},
+  "task_id": {"type": "string", "pattern": "^[a-zA-Z0-9._:-]{1,120}$"},
+  "agent_id": {"type": "string", "pattern": "^[a-zA-Z0-9._:-]{1,120}$"},
+  "baseline": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+  "scope": {"type": ["string", "object"]},
+  "prerequisites": {"type": "array"},
+  "evidence": {"type": "array"},
+  "contracts": {"type": "array"},
+  "hypotheses": {"type": "array"},
+  "acceptance_criteria": {"type": "array", "minItems": 1},
+  "results": {"type": "array"},
+  "reproduce_commands": {"type": "array", "items": {"type": ["string", "object"]}},
+  "measurements": {"type": "array", "items": {"type": ["object", "number", "string"]}},
+  "limitations": {"type": "array", "items": {"type": ["string", "object"]}},
+  "negative_results": {"type": "array", "items": {"type": ["string", "object"]}},
+  "conflicts": {"type": "array", "items": {"type": ["string", "object"]}},
+  "implementation_candidates": {"type": "array", "items": {"type": ["string", "object"]}},
+  "hashes": {"type": "object"},
+  "environment": {"type": ["object", "string"]},
+  "template": {"type": "boolean"},
+  "status": {"enum": ["NOT_RUN", "IN_PROGRESS", "DESIGN_ONLY", "RESEARCH_PROTOTYPE", "STANDALONE_TESTED", "PARTIAL", "BLOCKED", "UE_RUNTIME_VERIFIED", "GPU_VERIFIED", "SUPERSEDED", "REJECTED", "UNKNOWN"]}
+ }
+}

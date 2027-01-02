@@ -292,5 +292,93 @@
  ],
  "applicability": "IMP2 evidence is pinned to 0c4a83f4 and historical in the 877a84ad mirror; no automatic promotion to ENGINE_INTEGRATED/UE_RUNTIME_VERIFIED/GPU_VERIFIED.",
  "provenance_policy": "Every structured fact references a sanitized mirror file or existing mirror source; original archive SHA is recorded once, per-file source SHA256 in ARCHIVE-INVENTORY.json.",
- "migration": "Existing schema v2/FTS5 retained; no incompatible statuses; new kinds candidates/frontier/measurements/claims are additive and queryable."
+ "migration": "Existing schema v2/FTS5 retained; no incompatible statuses; new kinds candidates/frontier/measurements/claims are additive and queryable.",
+ "conflict_classification": [
+  {
+   "id": "imp2-conflict:baseline-applicability",
+   "classification": "baseline-related",
+   "explanation": "Pinned 0c4a83f4 evidence is not current 877a84ad runtime evidence.",
+   "status": "open",
+   "sides_preserved": true
+  },
+  {
+   "id": "imp2-conflict:conductivity-legacy-vs-canon",
+   "classification": "architectural",
+   "explanation": "Model/migration policy D-2 remains open; default Legacy unchanged.",
+   "status": "open",
+   "sides_preserved": true
+  },
+  {
+   "id": "imp2-conflict:unverified-outer-sha",
+   "classification": "version-related",
+   "explanation": "UNVERIFIED zips differ in packaging/docs; quarantine remains until exact envelope proof.",
+   "status": "open",
+   "sides_preserved": true
+  },
+  {
+   "id": "imp2-conflict:step-invariance",
+   "classification": "architectural",
+   "explanation": "Measured step-size dependence conflicts with claimed invariant; policy REQ-4 open.",
+   "status": "open",
+   "sides_preserved": true
+  },
+  {
+   "id": "imp2-conflict:old-c6-test",
+   "classification": "version-related",
+   "explanation": "Old C6 test encodes pre-04B scope-aliasing semantics; keep both/update by REQ-7.",
+   "status": "open",
+   "sides_preserved": true
+  },
+  {
+   "id": "imp2-conflict:rewalk-vs-cursor",
+   "classification": "architectural",
+   "explanation": "Rewalk vs per-edge cursor trade-off; owner decision 04C#1 open.",
+   "status": "open",
+   "sides_preserved": true
+  },
+  {
+   "id": "imp2-conflict:one-shot-vs-two-phase",
+   "classification": "architectural",
+   "explanation": "Legacy one-shot remains non-durable; reserve/finalize path is opt-in tagged API.",
+   "status": "open",
+   "sides_preserved": true
+  }
+ ],
+ "conflicts_open": 7,
+ "conflicts_resolved": 0,
+ "audit": {
+  "quarantine_files": 2,
+  "canonical_packages": 12,
+  "patches_apply_check": 3,
+  "bundles_verified": 3,
+  "source_files_verified": 13,
+  "one_million_analysis": "EXPECTED_BOUNDED_BACKPRESSURE; 28161 admitted/durable, 971839 refused; NOT full 1M durable",
+  "status_promotions": 0,
+  "personal_data_review": "all 3499+ matches classified: historical Windows owner paths (existing baseline evidence), public open-source license/contact emails, phone-regex false positives in numeric/hash data; no secrets; no new personal path in KB2 after fix",
+  "production_physics_changed": false,
+  "owner_decisions": 39,
+  "security": {
+   "secret_candidates": 0,
+   "personal_matches": 3514,
+   "historical_windows_paths": 3112,
+   "hex_or_numeric_false_positive": 207,
+   "decimal_fraction_false_positive": 188,
+   "public_open_source_existing": 7,
+   "new_private_paths": 0,
+   "new_email": 0
+  },
+  "conflicts_open": 7,
+  "conflicts_resolved": 0,
+  "unit_tests": 46,
+  "e2e_scenarios": 19,
+  "three_haiku_cycle_simulation": {
+   "real_haiku_runs": 0,
+   "agents": 3,
+   "packages": 3,
+   "ingested_items": 24,
+   "conflicts_added": 3,
+   "repeat_imports_duplicate": 3,
+   "source_unchanged": true
+  }
+ }
 }

@@ -1,0 +1,22 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "TerraLab research task v1",
+ "type": "object",
+ "required": ["schema_version", "task_id", "agent_id", "baseline", "scope", "prerequisites", "evidence", "contracts", "hypotheses", "acceptance_criteria", "status"],
+ "properties": {
+  "schema_version": {"const": 1},
+  "task_id": {"type": "string", "pattern": "^[a-zA-Z0-9._:-]{1,120}$"},
+  "agent_id": {"type": "string", "pattern": "^[a-zA-Z0-9._:-]{1,120}$"},
+  "baseline": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+  "scope": {"type": ["string", "object"]},
+  "prerequisites": {"type": "array", "items": {"type": ["string", "object"]}},
+  "evidence": {"type": "array", "items": {"type": ["string", "object"]}},
+  "contracts": {"type": "array", "items": {"type": ["string", "object"]}},
+  "hypotheses": {"type": "array", "items": {"type": ["string", "object"]}},
+  "acceptance_criteria": {"type": "array", "minItems": 1, "items": {"type": ["string", "object"]}},
+  "environment": {"type": ["object", "string"]},
+  "return_format": {"type": ["object", "string"]},
+  "template": {"type": "boolean"},
+  "status": {"enum": ["NOT_RUN", "DESIGN_ONLY", "RESEARCH_PROTOTYPE", "BLOCKED", "UNKNOWN"]}
+ }
+}

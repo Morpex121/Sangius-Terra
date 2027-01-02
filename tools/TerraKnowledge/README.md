@@ -89,3 +89,22 @@ python -m unittest discover -s tests -v
 IMP2: 12 задач/ревью (01–04 A/B/C), 389 файлов санитизированного зеркала, 180 структурированных фактов (tasks/tests/contracts/defects/decisions/candidates/frontier/claims/measurements), 7 сохранённых конфликтов; 39 unit-тестов и 19 E2E сценариев. Статусы: RESEARCH_PROTOTYPE/STANDALONE_TESTED/PARTIAL/SUPERSEDED/REJECTED/UNKNOWN; 0 ENGINE_INTEGRATED/UE_RUNTIME_VERIFIED/GPU_VERIFIED. См. `INGESTION-REPORT.md`, `OWNER-SUMMARY-RU.md`, `CODEX-HANDOFF.md`, `RESEARCH-FRONTIER.json`, `IMPLEMENTATION-CANDIDATES.json`, `LIMITATIONS.md`.
 <!-- KB2:END -->
 <!-- KB2:END -->
+
+<!-- KB2-AUDIT:BEGIN -->
+<!-- KB2-AUDIT:BEGIN -->
+## KB2 final audit and research bootstrap
+
+```sh
+python kb2_audit.py --full-db knowledge.sqlite --portable-db <portable.sqlite>
+python kb2_security_audit.py
+python bootstrap_kb2.py --db <portable.sqlite> --task IMP2-04A --profile SMALL --out-context A.zip
+python research_io.py validate-result RESEARCH-RESULT.json
+python research_io.py package result.json --task task.json --out knowledge-delta.zip
+python examples/three_haiku_cycle.py <portable.sqlite>
+python -m unittest discover -s tests -v
+python release_kb2.py --db <fresh-portable.sqlite> --out ../TERRALAB-KNOWLEDGE-BASE-2-FINAL
+```
+
+Итоги аудита: 12 canonical packages verified; 2 UNVERIFIED quarantine; 180 facts/58 edges/7 open conflicts; 39 owner decisions (`OWNER-DECISIONS-RU.md/.json`); 46 unit-тестов; 19 E2E; bootstrap/форматы RESEARCH-TASK/RESULT; 1M analysis — expected backpressure, не полный 1M durable. См. `AUDIT-REPORT.md`, `OWNER-DECISIONS-RU.md`, `PORTABLE-COVERAGE.json`, `SECURITY-AUDIT.json`, `BOOTSTRAP.md`.
+<!-- KB2-AUDIT:END -->
+<!-- KB2-AUDIT:END -->

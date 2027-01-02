@@ -38,3 +38,22 @@
 Планируется fast-forward/merge ветки в `cloud-lab` без изменения production-кода и
 физики, с сохранением прежних файлов cloud-lab; фактические SHA и результат push
 фиксируются во внешнем `PUBLICATION-REPORT.md` после выполнения.
+
+<!-- KB2:BEGIN -->
+<!-- KB2:BEGIN -->
+## KB2 (IMP2) — аудит и публикация
+
+- Ветка: `research/terralab-knowledge-base-2`; предыдущий опубликованный baseline KB1/cloud-lab:
+  `49f2cf217118db3808c2a4668f2cf3bf25ce6277`; коммит содержимого KB2:
+  `2f604247426c204f105f796bc37213e1e3916d25`; production mirror baseline `877a84ad77f8194a78be740f8e2af65b0dfa2d9d`.
+- Аудит: 12/12 canonical envelopes, 13/13 source changes, 3/3 patch apply, 3/3 bundle verify/fetch/blobs,
+  2 UNVERIFIED quarantine, 03B LIMITATIONS missing; 180 facts/58 edges/7 open conflicts; 39 owner decisions;
+  46 unit tests; 19 E2E full/portable; bootstrap/3-agent simulation; production/physics diff = 0.
+- Финальный коммит аудита, fast-forward `cloud-lab`, подтверждённые `git ls-remote` refs, чистый клон,
+  размер и SHA256 `TERRALAB-KNOWLEDGE-BASE-2-FINAL.zip` фиксируются во внешнем корневом
+  `PUBLICATION-REPORT.md` и sidecar `.sha256` (чтобы не было самоссылочного хеша внутри архива).
+- Полная 412-МБ БД в Git не входит; portable `knowledge.sqlite` (~45 МБ) входит в архив и проверяется
+  `bootstrap_kb2.py` (SHA256/CRC/integrity/FK/baseline/FTS5/smoke/context). Реальные UE/GPU/Windows/Chaos/
+  soak/10M/полный 1M durable не проверялись (NOT_RUN); Haiku workflow проверен симуляцией, не реальными запусками.
+<!-- KB2:END -->
+<!-- KB2:END -->
