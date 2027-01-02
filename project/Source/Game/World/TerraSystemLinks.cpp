@@ -262,12 +262,12 @@ namespace TerraLinks
             Rows,Expected,S.Generation,S.Transaction,Digest,Why);
     }
 
-    static bool Ledger(const FTerraWorldFrame& Frame,const TArray<FZoneBodyRecord>& Rows,const UTerraSystemsSave& S,FString& Out)
+    static bool Ledger(const FTerraWorldFrame& Frame,const TArray<FZoneBodyRecord>& Rows,const UTerraSystemsSave& S,
+        FString& Out,TUniqueFunction<bool(FString&)>* Deferred=nullptr)
     {
-        CrossSystemRemediation2::FStateStore Store;
         const int64 Generation=S.Generation;
         if(S.MaterialLedgerVersion<0 || S.MaterialLedgerVersion>3) return false;
-        TMap<FName,const FTerraCutReceipt*> Lots;
+        TMap<FName,FTerraCutReceipt> Lots;
         TMap<FName,double> CastVolumes;
         for(const auto& Op:S.Blends)
         {
@@ -282,9 +282,8 @@ namespace TerraLinks
             for(const auto& C:S.Cuts)
             {
                 if(Lots.Contains(C.Stock)) return false;
-                if(C.DustKg>0.) Lots.Add(C.Stock,&C);
+                if(C.DustKg>0.) Lots.Add(C.Stock,C);
             }
-        Store.Epoch=Generation;
         TArray<const FZoneBodyRecord*> Bodies;
         if(S.MaterialLedgerVersion<3 && !S.WoodFines.IsEmpty()) return false;
         Bodies.Reserve(Rows.Num()+S.Samples.Num()+S.LogPieces.Num()+S.WoodFines.Num()+2);
@@ -329,9 +328,18 @@ namespace TerraLinks
                 Bodies.Add(&Timber);
             }
         }
-        for(const auto* Record:Bodies)
+        // Detach every input after all catalog and UObject checks, including
+        // forest and yard reconstructed from this exact pending generation.
+        TArray<FZoneBodyRecord> Frozen;
+        Frozen.Reserve(Bodies.Num());
+        for(const auto* Record:Bodies) Frozen.Add(*Record);
+        auto Build=[Frozen=MoveTemp(Frozen),Lots=MoveTemp(Lots),CastVolumes=MoveTemp(CastVolumes),
+                    Version=S.MaterialLedgerVersion,Generation](FString& Result) mutable
         {
-            const auto& R=*Record;
+        CrossSystemRemediation2::FStateStore Store;
+        Store.Epoch=Generation;
+        for(const auto& R:Frozen)
+        {
             if(R.Role==EZoneBodyRole::Tombstone || R.MassKg==0.) continue;
             CrossSystemRemediation2::FObject Item;
             Item.Id=TCHAR_TO_UTF8(*R.BodyId.ToString());
@@ -341,7 +349,7 @@ namespace TerraLinks
             Item.EnthalpyJ=R.InternalEnergyJ;
             const FVector P=R.LinearVelocityCmS*(R.MassKg*.01);
             Item.MomentumKgMps={P.X,P.Y,P.Z};
-            if(S.MaterialLedgerVersion>=2)
+            if(Version>=2)
             {
                 if(!FMath::IsFinite(R.State.JouleCarryJ)) return false;
                 Item.EnthalpyJ+=R.State.JouleCarryJ;
@@ -352,13 +360,14 @@ namespace TerraLinks
                 if(R.Fields.IsEmpty() && (R.Role!=EZoneBodyRole::Dust || R.ParentId==TEXT("Log") || R.ParentId==TEXT("Forest")))
                     Item.VolumeM3=R.HomogeneousVolumeM3;
             }
-            if(S.MaterialLedgerVersion>=1)
+            if(Version>=1)
             {
                 if(R.Role==EZoneBodyRole::Dust)
                 {
-                    const FTerraCutReceipt* Lot=nullptr;
-                    if(Lots.RemoveAndCopyValue(R.ParentId,Lot))
+                    FTerraCutReceipt Found;
+                    if(Lots.RemoveAndCopyValue(R.ParentId,Found))
                     {
+                        const auto* Lot=&Found;
                         if(Lot->DustKg!=R.MassKg || Lot->Material!=R.MaterialId ||
                             R.BodyId!=FName(*(R.ParentId.ToString()+TEXT(".c1.dust")))) return false;
                         const double* CastVolume=CastVolumes.Find(R.ParentId);
@@ -374,7 +383,11 @@ namespace TerraLinks
         }
         std::string Data;
         if(!Lots.IsEmpty() || !Store.Serialize(Data)) return false;
-        Out=UTF8_TO_TCHAR(Data.c_str());
+        Result=UTF8_TO_TCHAR(Data.c_str());
+        return true;
+        };
+        if(!Deferred) return Build(Out);
+        *Deferred=MoveTemp(Build);
         return true;
     }
 }
@@ -481,7 +494,7 @@ bool FTerraSystemLinks::Bind(UWorld* W)
     return true;
 }
 
-bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
+bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save,bool Queue)
 {
     auto* F=FTerraWorldFrame::Get(W);
     if(!F || !F->Links || !F->Writing()) return false;
@@ -550,9 +563,10 @@ bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
     Save.ContactAgeS=F->ContactAgeS;
     Save.MaterialLedgerVersion=3;
     const double LedgerAt=FPlatformTime::Seconds();
-    if(!TerraLinks::Ledger(*F,Rows,Save,Save.MaterialLedger)) return false;
+    TUniqueFunction<bool(FString&)> BuildLedger;
+    if(!TerraLinks::Ledger(*F,Rows,Save,Save.MaterialLedger,Queue?&BuildLedger:nullptr)) return false;
     const double SerializeAt=FPlatformTime::Seconds();
-    const bool Complete=F->Put(FTerraWorldFrame::Systems,&Save);
+    const bool Complete=Queue ? F->QueueLedger(Save,MoveTemp(BuildLedger)) : F->Put(FTerraWorldFrame::Systems,&Save);
     UE_LOG(LogTemp,Display,TEXT("CE1_SEAL setup=%.3f WMS=%.3f ledger=%.3f serialize=%.3f"),
         (Projections-StartSeal)*1000.,(LedgerAt-Projections)*1000.,(SerializeAt-LedgerAt)*1000.,
         (FPlatformTime::Seconds()-SerializeAt)*1000.);

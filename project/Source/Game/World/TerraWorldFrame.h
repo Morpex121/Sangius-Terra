@@ -34,6 +34,7 @@ struct FTerraWorldFrame
     // Exactly one immutable v2 generation may be in flight per world.
     // Admission does not acknowledge durability. Only PollCommit publishes Live.
     enum class ECommit : uint8 { Idle, Pending, Published, Failed };
+    bool QueueLedger(class UTerraSystemsSave& Save,TUniqueFunction<bool(FString&)>&& Build);
     bool QueueCommit();
     ECommit PollCommit(bool bWait=false);
     bool Saving() const { return SaveJob.IsValid(); }

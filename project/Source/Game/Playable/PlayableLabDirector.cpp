@@ -973,8 +973,8 @@ bool APlayableLabDirector::SaveJournal(bool bBackground)
             auto* Systems=NewObject<UTerraSystemsSave>(this);
             if(!Ok) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed zone/forest/yard/journal")); }
             else if(!(Ok=Measured(TEXT("scene"),FrameScene(*Systems,false)))) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed scene")); }
-            else if(!(Ok=Measured(TEXT("seal"),FTerraSystemLinks::Seal(GetWorld(),*Systems)))) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed systems")); }
-            else Ok=bBackground ? Frame->QueueCommit() : Frame->Commit();
+            else if(!(Ok=Measured(TEXT("seal"),FTerraSystemLinks::Seal(GetWorld(),*Systems,bBackground)))) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed systems")); }
+            else Ok=bBackground ? Frame->Saving() : Frame->Commit();
             if (!Ok) Frame->Cancel();
             UE_LOG(LogTemp,Display,TEXT("CE1_CAPTURE async=%d accepted=%d game_ms=%.3f"),bBackground,Ok,
                 (FPlatformTime::Seconds()-CaptureStarted)*1000.);

@@ -1,4 +1,6 @@
 #include "World/TerraWorldFrame.h"
+#include "World/TerraSystemsSave.h"
+#include "UObject/StrongObjectPtr.h"
 #include "WorldSimNative/WorldSimNativeEvents.h"
 #include "WorldSimNative/WorldSimDedupIndex.h"
 #include "World/ZoneStateSubsystem.h"
@@ -22,6 +24,10 @@
 
 struct FTerraCommitJob
 {
+    // Access the pinned save only from the game thread. The worker receives
+    // detached value records and publishes a string through its completion fence.
+    TStrongObjectPtr<UTerraSystemsSave> Sealed;
+    TSharedPtr<FString,ESPMode::ThreadSafe> Ledger;
     TFuture<bool> Done;
     TSharedPtr<FTerraWorldFrame,ESPMode::ThreadSafe> Snapshot;
     int64 Expected=0;
@@ -104,6 +110,7 @@ bool FTerraWorldFrame::Begin()
 }
 void FTerraWorldFrame::Cancel()
 {
+    if(Saving()) return;
     for(auto& Bytes:Pending) Bytes.Reset();
     bWriting=false;
 }
@@ -127,6 +134,30 @@ USaveGame* FTerraWorldFrame::Read(EPart Part) const
 {
     return bValid && Serial && Part>Zone && Part<Count ? UGameplayStatics::LoadGameFromMemory(Live[Part]) : nullptr;
 }
+bool FTerraWorldFrame::QueueLedger(UTerraSystemsSave& Save,TUniqueFunction<bool(FString&)>&& Build)
+{
+    check(IsInGameThread());
+    if(!Build || !bWriting || Saving() || Save.Generation!=Serial+1 || !Pending[Systems].IsEmpty()) return false;
+    for(int32 I=0;I<Systems;++I) if(Pending[I].IsEmpty()) return false;
+    SaveJob=MakeShared<FTerraCommitJob>();
+    auto& Job=*SaveJob;
+    Job.Expected=Serial;
+    Job.Parent=Fingerprint;
+    Job.Submitted=FPlatformTime::Seconds();
+    Job.Sealed.Reset(&Save);
+    Job.Ledger=MakeShared<FString,ESPMode::ThreadSafe>();
+    const auto Result=Job.Ledger;
+    bWriting=false;
+    Job.Done=Async(EAsyncExecution::ThreadPool,[Build=MoveTemp(Build),Result]() mutable
+    {
+        const double Start=FPlatformTime::Seconds();
+        const bool Ok=Build(*Result);
+        UE_LOG(LogTemp,Display,TEXT("CE1_LEDGER worker_ms=%.3f ok=%d"),(FPlatformTime::Seconds()-Start)*1000.,Ok);
+        return Ok;
+    });
+    return true;
+}
+
 bool FTerraWorldFrame::QueueCommit()
 {
     check(IsInGameThread());
@@ -163,6 +194,26 @@ FTerraWorldFrame::ECommit FTerraWorldFrame::PollCommit(bool bWait)
     if(!bWait && !SaveJob->Done.IsReady()) return ECommit::Pending;
     auto Job=MoveTemp(SaveJob);
     const bool Written=Job->Done.Get();
+    if(Job->Ledger)
+    {
+        const double Restart=FPlatformTime::Seconds();
+        auto& Save=*Job->Sealed.Get();
+        if(!Written || Job->Expected!=Serial || Job->Parent!=Fingerprint || Save.Generation!=Serial+1)
+        {
+            Cancel();
+            return ECommit::Failed;
+        }
+        Save.MaterialLedger=MoveTemp(*Job->Ledger);
+        bWriting=true;
+        if(!Put(Systems,&Save) || !QueueCommit())
+        {
+            Cancel();
+            return ECommit::Failed;
+        }
+        SaveJob->Submitted=Job->Submitted;
+        UE_LOG(LogTemp,Display,TEXT("CE1_SERIALIZE resume_ms=%.3f"),(FPlatformTime::Seconds()-Restart)*1000.);
+        return bWait?PollCommit(true):ECommit::Pending;
+    }
     auto& Copy=*Job->Snapshot;
     const bool Current=Job->Expected==Serial && Job->Parent==Fingerprint && Copy.Base==Base;
     const bool Published=Written && Current && Copy.Serial==Serial+1;

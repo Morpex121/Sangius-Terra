@@ -74,8 +74,17 @@ bool MaterialVolumeM3(const FZoneBodyRecord& R,double& VolumeM3)
     {
         const auto& Part=Shape.Parts[I];
         SliceField::FMassProps Props;
-        if(!(Part.FillFraction>0. && Part.FillFraction<=1.) ||
-           !SliceField::ComputeMassProps(Part.Poly,Shape.Fields[I],Props)) return false;
+        if(!(Part.FillFraction>0. && Part.FillFraction<=1.)) return false;
+        // Same uniform branch and units as ComputeMassProps. A volume query
+        // never consumes inertia, so avoid sampling its lattice for each part.
+        const auto& Field=Shape.Fields[I];
+        if(Field.Entries.Num()==1)
+        {
+            Props.VolumeCm3=SliceGeometry::Volume(Part.Poly);
+            if(!(Props.VolumeCm3>0.)) return false;
+            Props.MassKg=Field.Entries[0].Rho*Props.VolumeCm3*1.e-6;
+        }
+        else if(!SliceField::ComputeMassProps(Part.Poly,Field,Props)) return false;
         Kg+=Part.FillFraction*Props.MassKg;
         M3+=Part.FillFraction*Props.VolumeCm3*1.e-6;
     }

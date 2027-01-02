@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "task_id": "TERRALAB-CONVERGENCE-ENGINE-INTEGRATION-1",
+  "agent_id": "codex-ce1",
+  "baseline": "877a84ad77f8194a78be740f8e2af65b0dfa2d9d",
+  "scope": {
+    "systems": [
+      "ARS",
+      "Chaos",
+      "Enthalpy",
+      "Fields",
+      "K5",
+      "Lab",
+      "Matter",
+      "SMS",
+      "SPF",
+      "SPH",
+      "SimLoad",
+      "SteamDrive",
+      "Thermal",
+      "Vegetation",
+      "WGS",
+      "WMS",
+      "adaptive time",
+      "buoyancy",
+      "cascade",
+      "catalog",
+      "charge",
+      "chemistry",
+      "conductivity",
+      "controls",
+      "index",
+      "lease",
+      "persistence",
+      "slice",
+      "snapshot",
+      "support",
+      "workshop"
+    ],
+    "description": "Integrate compatible IMP2 candidates in L_TerraLab while preserving authority and defaults."
+  },
+  "prerequisites": [
+    "Read KB2 a38a5179b2fc75226c0cd6144789e0c3948873dc",
+    "Compare production to 0c4a83f4",
+    "Win64 UE 5.8.4 with pinned dependencies"
+  ],
+  "evidence": [
+    "UE editor report and raw log hashes in evidence/editor.json",
+    "D3D12 RTX 3060 client reports in evidence/client.json",
+    "Windows standalone in INDEX-1M.txt and INDEX-FAULT.txt"
+  ],
+  "hypotheses": [
+    "Disk write alone explains save stall (refuted)",
+    "Admission can remain bounded and a full million receipts can be published with retry",
+    "FIFO with a resumable cursor improves maximal service wait in the selected graph"
+  ],
+  "contracts": [
+    "Preserve full world generations and confirmation only after publication",
+    "No automatic policy changes",
+    "Physical authority independent of visual state"
+  ],
+  "acceptance_criteria": [
+    "Rebuild and retest baseline plus new checks",
+    "Prove save and reload in a real disposable world",
+    "Record any unverified scopes and authority conflicts"
+  ],
+  "status": "NOT_RUN",
+  "phase": "original assignment before execution"
+}

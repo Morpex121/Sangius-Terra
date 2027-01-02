@@ -794,5 +794,99 @@
       "confidence": "declared"
     }
   ],
-  "note": "No new production system records were added; systems count remains 62. All candidate integration flags are false."
+  "note": "No new production system records were added; systems count remains 62. All candidate integration flags are false.",
+  "ce1_revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+  "ce1_edges": [
+    {
+      "source": "PlayableLabDirector",
+      "target": "TerraWorldFrame",
+      "type": "PRODUCES",
+      "scope": "F5 v2 generation",
+      "proof": "static call path"
+    },
+    {
+      "source": "TerraWorldFrame",
+      "target": "TerraSystemLinks",
+      "type": "DEPENDS_ON",
+      "scope": "complete frame before commit",
+      "proof": "static call path"
+    },
+    {
+      "source": "TerraSystemLinks",
+      "target": "WMS",
+      "type": "VALIDATES",
+      "scope": "resource, copper and mineral projections",
+      "proof": "static call path"
+    },
+    {
+      "source": "TerraSystemLinks",
+      "target": "ZoneBodyRestore",
+      "type": "READS",
+      "scope": "detached geometry and mass properties",
+      "proof": "static call path"
+    },
+    {
+      "source": "TerraWorldFrame",
+      "target": "FWsEventLog",
+      "type": "PRODUCES",
+      "scope": "optional frame_saved event",
+      "proof": "static call path"
+    },
+    {
+      "source": "FWsEventLog",
+      "target": "ExactDedupIndex",
+      "type": "WRITES",
+      "scope": "derived revision receipt only",
+      "proof": "static call path"
+    },
+    {
+      "source": "MaterialReactions",
+      "target": "TerraHeatPair",
+      "type": "CALLS",
+      "scope": "two staged profiles",
+      "proof": "static call path"
+    },
+    {
+      "source": "TerraHeatPair",
+      "target": "MaterialProfile",
+      "type": "WRITES",
+      "scope": "enthalpy, phase and solid fraction",
+      "proof": "static call path"
+    },
+    {
+      "source": "SimLoad",
+      "target": "SPH",
+      "type": "PRODUCES",
+      "scope": "liquid step budget",
+      "proof": "static call path"
+    },
+    {
+      "source": "SliceRouter",
+      "target": "WakeCascade",
+      "type": "CALLS",
+      "scope": "support recipients before source retirement",
+      "proof": "static call path"
+    },
+    {
+      "source": "SliceRouter",
+      "target": "Chaos",
+      "type": "WRITES",
+      "scope": "wake eligible bodies after cut commit",
+      "proof": "static call path"
+    },
+    {
+      "source": "PlayableLabDirector",
+      "target": "ARS",
+      "type": "WRITES",
+      "scope": "cell collection override",
+      "proof": "static call path"
+    },
+    {
+      "source": "PlayableLabDirector",
+      "target": "SimLoad",
+      "type": "READS",
+      "scope": "HUD load level and p95",
+      "proof": "static call path"
+    }
+  ]
 }

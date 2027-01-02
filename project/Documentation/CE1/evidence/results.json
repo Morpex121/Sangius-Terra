@@ -1,0 +1,398 @@
+[
+  {
+    "id": "CE1-01",
+    "stage": 1,
+    "systems": "WMS / snapshot",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/World/TerraWorldFrame.cpp",
+    "sha256": "ebc22a4d606f20102f575f746b1ac8df52acb4e3e2865ff09a5ecbb6e1ab53a0",
+    "evidence": "ue-runtime",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "revision, parent CRC, GVAS v2, one outstanding generation",
+    "claim": "F5 capture, background ledger, async write and reload",
+    "tests": [
+      "Game.CE1.Frame",
+      "Game.Central.CE1Controls"
+    ],
+    "measurements": "evidence/client.json",
+    "limitations": "No guarantee for power loss during volume failure",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [
+      "new-01",
+      "RV-02"
+    ],
+    "evidence_revision": "d3365641f6367f422f3fec48f428a227b3bda5ed"
+  },
+  {
+    "id": "CE1-02",
+    "stage": 1,
+    "systems": "WMS / index",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/WorldSimNative/WorldSimDedupIndex.cpp",
+    "sha256": "216d84d3eaa0eebf2edd23ab49bddfec3a4021eba08fc148d202d2e8b896c299",
+    "evidence": "standalone-production",
+    "status": "STANDALONE_TESTED",
+    "contracts": "sorted keys and CRC, durable manifest, bounded admissions",
+    "claim": "1M loaded and reopened, interrupted process, duplicate, conflict",
+    "tests": [
+      "Game.CE1.Receipts"
+    ],
+    "measurements": "INDEX-1M.txt",
+    "limitations": "Derived receipts only. Full rebuild requires input vector",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [
+      "new-01",
+      "RV-02"
+    ],
+    "evidence_revision": "f011897d055119016be7db56edce5df28be54ed5"
+  },
+  {
+    "id": "CE1-03",
+    "stage": 1,
+    "systems": "WMS / lease",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/WMS/WmsCopperRuntime.cpp",
+    "sha256": "03b1a723fc0556a2c67c36b12e68f0fffb570c2b3ff36a78e4f27713f3637e0c",
+    "evidence": "ue-automation",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "epoch, migration, lease exclusivity",
+    "claim": "Existing migration and external writer regression",
+    "tests": [
+      "WMS.01C.RaceExternalWriterAndAsync",
+      "WMS.Persistence.EpochMigrationForeignZoneAndOldFormat"
+    ],
+    "measurements": "evidence/final-editor.json",
+    "limitations": "No migration to new physical canonical model",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [
+      "new-01"
+    ],
+    "evidence_revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74"
+  },
+  {
+    "id": "CE1-04",
+    "stage": 2,
+    "systems": "Matter / chemistry",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/Physics/MaterialReactions.cpp",
+    "sha256": "36cb4bcf04314b6e917258608c1c7526e573fcc3dde10566b2977a7f9475ff32",
+    "evidence": "ue-automation",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "kg, J, K, reaction source, no split publication",
+    "claim": "Actual combustion and oxide contacts, strict refusal experiment",
+    "tests": [
+      "Game.CE1.Matter",
+      "Game.Materials.ReactionData.ContactHeatAddsEnergyOnce",
+      "Game.Physics.Chem.ContactCombustion"
+    ],
+    "measurements": "evidence/final-editor.json",
+    "limitations": "Tagged reserve/finalize in test only",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [
+      "R-07",
+      "new-02",
+      "new-03"
+    ],
+    "evidence_revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74"
+  },
+  {
+    "id": "CE1-05",
+    "stage": 2,
+    "systems": "Enthalpy / conductivity",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/Materials/MaterialProfile.cpp",
+    "sha256": "8cc197a30ed1e81f9cb38c66f266bfd2d3bcd38282b2bc6344dc36e1757e342b",
+    "evidence": "ue-automation",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "phase plateaus, reversible heat, separate conductivities",
+    "claim": "Preserve legacy coefficients, validate electrical and magical paths",
+    "tests": [
+      "Game.Materials.Enthalpy.ExchangeConservesEnergy",
+      "Game.Materials.MagicalConductivity",
+      "Game.Materials.Enthalpy.FreezingCondensationReversible"
+    ],
+    "measurements": "evidence/final-editor.json",
+    "limitations": "No policy change for legacy records",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [
+      "D-2",
+      "D-6",
+      "R-09"
+    ],
+    "evidence_revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74"
+  },
+  {
+    "id": "CE1-06",
+    "stage": 2,
+    "systems": "Fields / charge",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
+    "sha256": "0bdc14736bdc55d80bacd94239a7bce1b2760387766d07ad993dddcd60351a70",
+    "evidence": "ue-automation",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "SI charge and work, separate game-scale magical response",
+    "claim": "Pair gravity, EM current, Lorentz and field work",
+    "tests": [
+      "Game.AM.Numerics.GravityFieldAndPair",
+      "Game.Physics.EM.LorentzForce",
+      "Game.Physics.EM.NodeConservation",
+      "Game.CrossSystem.Native.FieldWork"
+    ],
+    "measurements": "evidence/final-editor.json",
+    "limitations": "No joint proof for all runes, contacts and boundaries",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [
+      "D-6",
+      "R-09"
+    ],
+    "evidence_revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74"
+  },
+  {
+    "id": "CE1-07",
+    "stage": 2,
+    "systems": "SPF / catalog",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/Central/CentralCopperProjectionTests.cpp",
+    "sha256": "2242b36128cf2c6cb25419d0e60b03de050d6ca44c1eb7332eef882d458951de",
+    "evidence": "ue-automation",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "pinned catalog consumer",
+    "claim": "Real pinned test DLL and Game catalog",
+    "tests": [
+      "Game.Central.CopperProjection"
+    ],
+    "measurements": "evidence/final-editor.json",
+    "limitations": "No unrestricted palette, no independent source of truth",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [
+      "D-2"
+    ],
+    "evidence_revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74"
+  },
+  {
+    "id": "CE1-08",
+    "stage": 3,
+    "systems": "ARS / WGS",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/World/TerraVisualResidency.cpp",
+    "sha256": "6f75cb14170bf084b04c151b7f3e9c4176d0dfde09706a053c0e1337235b97cf",
+    "evidence": "ue-automation",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "visual residency independent of existence",
+    "claim": "Live index switch, teleport, mutations and materials",
+    "tests": [
+      "Game.ARS.Spatial.LiveCollectionSwitch",
+      "Game.ARS.Spatial.BoundedLocalQueryAndTeleport",
+      "Game.WGS.Harness.Materials"
+    ],
+    "measurements": "evidence/final-editor.json",
+    "limitations": "No global long-distance equivalence proof",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [],
+    "evidence_revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74"
+  },
+  {
+    "id": "CE1-09",
+    "stage": 3,
+    "systems": "K5 / cascade",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/World/TerraWakeCascade.h",
+    "sha256": "a72f5cffb125312d4b8d16a4e575ec52f3ff6a921bf0fa8307ef241c2f8d6458",
+    "evidence": "ue-automation",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "mask deduplication, epoch, one FIFO slot per vertex",
+    "claim": "50k graph, 200k repeated requests",
+    "tests": [
+      "Game.CE1.FairWake",
+      "Game.SimLoad.WakeCoverageK5"
+    ],
+    "measurements": "evidence/final-editor.json",
+    "limitations": "O(V+E), synchronous commit barrier",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [],
+    "evidence_revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74"
+  },
+  {
+    "id": "CE1-10",
+    "stage": 3,
+    "systems": "SPH / SimLoad",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
+    "sha256": "0bdc14736bdc55d80bacd94239a7bce1b2760387766d07ad993dddcd60351a70",
+    "evidence": "ue-runtime",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "liquid debt in seconds, opt-in budget",
+    "claim": "Liquid steps, observer isolation, debt override",
+    "tests": [
+      "Game.Water.TerraFieldDebt",
+      "Game.Water.TerraSphObserverIsolation",
+      "Game.Central.WholeWorld"
+    ],
+    "measurements": "evidence/client.json",
+    "limitations": "FPS invariance across all scenarios unproven",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [],
+    "evidence_revision": "d3365641f6367f422f3fec48f428a227b3bda5ed"
+  },
+  {
+    "id": "CE1-11",
+    "stage": 4,
+    "systems": "SMS / Chaos / slice",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/Runes/SliceRouter.cpp",
+    "sha256": "ee4dacf8da4bdb632e3c166ff42528ce28a6c21db678d613c958ec56e3261594",
+    "evidence": "ue-runtime",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "kg residual <1e-6 relative, kinetic delta within budget",
+    "claim": "Cut and account for pieces, chips, dust",
+    "tests": [
+      "Game.Central.WholeWorld",
+      "Game.Terrain.Support.WakeWithSupport"
+    ],
+    "measurements": "evidence/client.json",
+    "limitations": "Profile had zero eligible support neighbors. No new FEM/PD",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [],
+    "evidence_revision": "d3365641f6367f422f3fec48f428a227b3bda5ed"
+  },
+  {
+    "id": "CE1-12",
+    "stage": 5,
+    "systems": "Lab / controls",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+    "sha256": "367902190d528856548648f64bbbf203c2f03af9667d91847b2bf77155635b1e",
+    "evidence": "ue-runtime",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "standalone pause and one engine frame, explicit rollback confirmation",
+    "claim": "Real input, telemetry, frame reload",
+    "tests": [
+      "Game.Central.CE1Controls"
+    ],
+    "measurements": "evidence/client.json",
+    "limitations": "One frame may execute a variable number of solver substeps",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [],
+    "evidence_revision": "d3365641f6367f422f3fec48f428a227b3bda5ed"
+  },
+  {
+    "id": "CE1-13",
+    "stage": 1,
+    "systems": "WMS / WGS / SPH / chemistry",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/World/TerraWorldFrameTests.cpp",
+    "sha256": "057552d302a33a7dea2cba24ea5d57d7177e8944f2fa0f4656212c4618955b08",
+    "evidence": "ue-runtime",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "generation CRC, material and climate continuity",
+    "claim": "Five Win64 processes, revision 1 fallback, second revision restored, thaw with zero residual kg",
+    "tests": [
+      "Game.Central.WholeWorld"
+    ],
+    "measurements": "evidence/client.json",
+    "limitations": "Synchronous recovery harness. Real asynchronous map reload tested separately.",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [
+      "new-01"
+    ],
+    "evidence_revision": "d3365641f6367f422f3fec48f428a227b3bda5ed"
+  },
+  {
+    "id": "CE1-14",
+    "stage": 4,
+    "systems": "Thermal / buoyancy / workshop",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/World/TerraWorldFrameTests.cpp",
+    "sha256": "057552d302a33a7dea2cba24ea5d57d7177e8944f2fa0f4656212c4618955b08",
+    "evidence": "ue-runtime",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "kg, K, C, J, impulse and material balance",
+    "claim": "Live water and floating solid, stored charge and screened material, heating and oxidation",
+    "tests": [
+      "Game.Central.WholeWorld"
+    ],
+    "measurements": "evidence/client.json",
+    "limitations": "Scenario observations. No general closure proof.",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [],
+    "evidence_revision": "d3365641f6367f422f3fec48f428a227b3bda5ed"
+  },
+  {
+    "id": "CE1-15",
+    "stage": 4,
+    "systems": "SMS / support",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/Central/SupportLossInputTests.cpp",
+    "sha256": "dc2ad9eb133f5ddac6ff9a67d5ca7de7cf0dea8149251893c34b9559cb98fec0",
+    "evidence": "ue-runtime",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "force, moment, impact and teardown",
+    "claim": "Two passes with identical flight, impulse and loss",
+    "tests": [
+      "Game.Central.SupportInput"
+    ],
+    "measurements": "evidence/client.json",
+    "limitations": "Dedicated stand. No arbitrary assembly proof.",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [],
+    "evidence_revision": "d3365641f6367f422f3fec48f428a227b3bda5ed"
+  },
+  {
+    "id": "CE1-16",
+    "stage": 4,
+    "systems": "Vegetation / persistence",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+    "sha256": "080ed79dc36795c02004bdce47686d87207441cb26a0d3f85510fd0187e1505b",
+    "evidence": "ue-runtime",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "same seed continuity and causal divergence",
+    "claim": "Cut, uncut and legacy probes, eight runs",
+    "tests": [
+      "Game.Central.Firebreak"
+    ],
+    "measurements": "evidence/client.json",
+    "limitations": "Local stand and stored remote progression only.",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [],
+    "evidence_revision": "d3365641f6367f422f3fec48f428a227b3bda5ed"
+  },
+  {
+    "id": "CE1-17",
+    "stage": 3,
+    "systems": "SteamDrive / adaptive time",
+    "commit": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74",
+    "source": "Game/Source/Game/World/TerraLabRoute.cpp",
+    "sha256": "f61ebe07f57d1f2fc42c447a5c8147be23b6e91babe4d101dfd1e8d67bc9746b",
+    "evidence": "ue-runtime",
+    "status": "VERIFIED_IN_ENGINE",
+    "contracts": "Power interval exactly consumed, refuse over 640 ms, atomic stage",
+    "claim": "Opt-in paired drive matches 720 aligned work and heat samples at fixed 30 and 60 Hz",
+    "tests": [
+      "Game.CE1.PairedDrive",
+      "Game.Central.WholeWorld"
+    ],
+    "measurements": "evidence/verification.json",
+    "limitations": "Applies to paired intervals of this profile only. No variable-rate guarantee.",
+    "dependencies": "SYSTEM-DEPENDENCIES.json",
+    "conflicts": "KB2 unresolved conflicts retained",
+    "owner_decisions": [],
+    "evidence_revision": "0a782ca4716f48515d4dc30dca5b12b5ae1c0a74"
+  }
+]

@@ -3,6 +3,13 @@
 #include "World/ZoneSaveGame.h"
 #include "Materials/TerraHeatPair.h"
 #include "World/TerraWakeCascade.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
+#include "InputKeyEventArgs.h"
+#include "HAL/IConsoleManager.h"
+#include "Playable/PlayableLabDirector.h"
 #include "WorldSimNative/WorldSimPersistWorker.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
@@ -143,6 +150,91 @@ bool FTerraCECascade::RunTest(const FString&)
         Graph.Resize(3);
         if(Graph.Backlog() || Graph.Mask(0) || Graph.Stats().Requests) return false;
     }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraCEControls,"Game.Central.CE1Controls",
+    EAutomationTestFlags::ClientContext|EAutomationTestFlags::EngineFilter)
+bool FTerraCEControls::RunTest(const FString&)
+{
+    if(!FPaths::ProjectSavedDir().Contains(TEXT("WorldProbe-")) ||
+       !FParse::Param(FCommandLine::Get(),TEXT("TerraAsyncSave"))) return false;
+    struct FInputRun
+    {
+        double Start=FPlatformTime::Seconds();
+        double Frozen=0.;
+        uint64 LastFrame=0;
+        int Step=0;
+        TWeakObjectPtr<UWorld> Original;
+    };
+    auto Run=MakeShared<FInputRun>();
+    ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this,Run]()
+    {
+        if(FPlatformTime::Seconds()-Run->Start>120.)
+        { AddError(FString::Printf(TEXT("lab input timeout step %d"),Run->Step));return true; }
+        if(GFrameCounter<Run->LastFrame+3) return false;
+        auto* View=GEngine->GameViewport.Get();
+        auto* W=View?View->GetWorld():nullptr;
+        if(!W || !W->HasBegunPlay()) return false;
+        auto* F=FTerraWorldFrame::Get(W);
+        auto* PC=W->GetFirstPlayerController();
+        if(!F || !F->CanSimulate() || !PC || !PC->GetPawn()) return false;
+        TActorIterator<APlayableLabDirector> Lab(W);
+        if(!Lab) return false;
+        auto Key=[&](FKey K)
+        {
+            for(auto E:{IE_Pressed,IE_Released})
+                PC->InputKey(FInputKeyEventArgs(View->Viewport,FInputDeviceId::CreateFromInternalId(0),K,E,
+                    E==IE_Pressed?1.f:0.f,false,FPlatformTime::Cycles64()));
+        };
+        auto Mode=[](const TCHAR* Name)
+        {
+            auto* C=IConsoleManager::Get().FindConsoleVariable(Name);
+            return C?C->GetInt():-2;
+        };
+        switch(Run->Step)
+        {
+        case 0:
+            if(!TestTrue(TEXT("fresh slot"),F->Revision()==0)) return true;
+            Run->Original=W;
+            Key(EKeys::PageUp); break;
+        case 1:
+            TestTrue(TEXT("diagnostics panel"),Lab->GetTelemetryText().Contains(TEXT("SimLoad")));
+            Key(EKeys::NumPadOne);break;
+        case 2:
+            TestEqual(TEXT("ARS switched"),Mode(TEXT("Terra.ARS.CellCollect")),0);
+            Key(EKeys::NumPadTwo);break;
+        case 3:
+            TestEqual(TEXT("debt switched"),Mode(TEXT("Terra.Water.DebtBudget")),0);
+            Key(EKeys::Pause);break;
+        case 4:
+            if(!TestTrue(TEXT("paused"),UGameplayStatics::IsGamePaused(W))) return true;
+            Run->Frozen=W->GetTimeSeconds();break;
+        case 5:
+            TestTrue(TEXT("no world advance"),Run->Frozen==W->GetTimeSeconds());
+            Key(EKeys::PageDown);break;
+        case 6:
+            TestTrue(TEXT("step and pause"),W->GetTimeSeconds()>Run->Frozen && UGameplayStatics::IsGamePaused(W));
+            Key(EKeys::Pause);break;
+        case 7:
+            if(!TestFalse(TEXT("running"),UGameplayStatics::IsGamePaused(W))) return true;
+            Key(EKeys::F5);break;
+        case 8:
+            if(F->Saving()) return false;
+            if(!TestTrue(TEXT("published"),F->Revision()==1)) return true;
+            Key(EKeys::Insert);break;
+        case 9:
+            if(!TestTrue(TEXT("confirm required"),Run->Original.Get()==W)) return true;
+            Key(EKeys::Insert);break;
+        default:
+            if(Run->Original.Get()==W) return false;
+            TestTrue(TEXT("new map restores generation"),F->Revision()==1 && F->bReadyForSave);
+            return true;
+        }
+        Run->LastFrame=GFrameCounter;
+        ++Run->Step;
+        return false;
+    }));
     return true;
 }
 #endif

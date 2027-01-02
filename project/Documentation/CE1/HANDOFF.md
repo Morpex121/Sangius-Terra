@@ -1,12 +1,15 @@
-# TerraLab CE1 · 877a84ad
+# CE1 · продолжение работы
 
-KB2 a38a5179b2fc75226c0cd6144789e0c3948873dc. IMP2 pinned 0c4a83f4f4d2c227c5c6eacb695287c810329f9a.
+Текущий исходный код движка 0a782ca4716f48515d4dc30dca5b12b5ae1c0a74. Сборка d3365641f6367f422f3fec48f428a227b3bda5ed. База 877a84ad77f8194a78be740f8e2af65b0dfa2d9d. KB2 a38a5179b2fc75226c0cd6144789e0c3948873dc.
 
-- 0 · PASS · UE 5.8.4 GameEditor baseline 79/79 run-20270102-164728. 13 IMP2 files audited.
-- 1 · PARTIAL · Sealed v2 snapshot, one async slot, disk confirmation, optional derived WMS receipts. MSVC 1M reopened, merge and process exit passed. UE retest required on final revision.
-- 2 · PARTIAL · IMP2 thermal debit, staged two-body enthalpy and separate conductivity paths. Preserve existing models. Tagged ledger tested separately, no durable physical replay claim.
-- 3 · PARTIAL · Fair FIFO with fixed graph slots, sliced fan-out and repeated-channel accounting. Runtime override for optional debt policy. First persistence build 81 of 81 editor tests.
-- 4 · PARTIAL · SliceRouter drives fair support wake at committed cut. Added live cut mass residual and kinetic budget checks. No unvalidated FEM or PD replacement.
-- 5 · PARTIAL · Lab hotkeys for pause, step, load, HUD and ARS or water budget. D3D12 early profile confirmed async receipt, capture still 81.179 ms. Added stage timings.
+- 0 · PASS · Установлены обе исходные ревизии и версия UE. Исходная сборка и 79 проверок прошли.
+- 1 · PARTIAL · F5 v2, фоновый баланс и запись, подтверждение публикации и восстановление карты в D3D12 проверены. Отдельно проверены все 1M квитанций на диске. Остался журнал физических операций.
+- 2 · PARTIAL · Парная реакция и энтальпия проверены в UE. Прежние модели проводимости сохранены. Ключи операций и миграция канона требуют решения владельца.
+- 3 · PARTIAL · Регрессии K5, ARS, SimLoad, SPH и FIFO пройдены. Ограничение работы на вершину сохраняет общий синхронный барьер.
+- 4 · PARTIAL · Проверены баланс разреза и ограничение кинетической энергии. Для проверки реальной доставки соседям требуется сцена с несколькими опорами.
+- 5 · PARTIAL · Управление проверено в D3D12 с F5, повторным открытием, паузой, шагом и переключателями. Доступны образцы и мастерская. Универсальная палитра не реализована.
+- 6 · PASS · GameEditor 227/227. Win64 D3D12, 720 aligned drive samples, input, recovery, support and firebreak. Two original fixture failures documented with passing reruns. Owner soak NOT_RUN.
 
-Далее — Win64 verification and save profiling
+Проверить реальную цепочку опор при разрезе и локализовать пик кадра. Затем продолжить ветки из RESEARCH-FRONTIER-DELTA.json. Долговременное подтверждение физических воздействий зависит от решения владельца.
+
+В техническом зеркале каталог project/Source соответствует Game/Source. Отчёт CE1 лежит в project/Documentation/CE1. Старые корневые индексы cloud-lab относятся к KB2. Для импорта используйте архив CE1 с delta.json. Независимые доказательства и пределы применения собраны в evidence/results.json. Хеши коммитов публикации вынесены во внешний отчёт во избежание самоссылки.

@@ -15,6 +15,9 @@
 #include "Materials/MaterialInterface.h"
 #include "Misc/App.h"
 #include <cmath>
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Misc/AutomationTest.h"
+#endif
 
 namespace TerraRoute
 {
@@ -57,7 +60,53 @@ namespace TerraRoute
         Drive=Next;
         return true;
     }
+
+    // Preserve the supplied interval and each power transition. Two 60 Hz
+    // calls and a 30 Hz call must see identical 5 ms steps AND tails.
+    // Halving is exact in binary. Never publish a successful prefix.
+    static bool AdvancePairedDrive(FTerraDriveState& Drive,double Dt,bool Powered)
+    {
+        if(!(Dt>0. && Dt<=.64)) return false;
+        int32 Parts=1;
+        while(Dt>.020) { Dt*=.5; Parts*=2; } // at most 32 parts
+        if(Parts==1) return AdvanceDrive(Drive,Dt,Powered);
+        auto Next=Drive;
+        for(int32 I=0;I<Parts;++I)
+            if(!AdvanceDrive(Next,Dt,Powered)) return false;
+        Drive=Next;
+        return true;
+    }
 }
+
+#if WITH_DEV_AUTOMATION_TESTS
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraPairedDriveTest,"Game.CE1.PairedDrive",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraPairedDriveTest::RunTest(const FString&)
+{
+    FTerraDriveState A,B;
+    const double Dt=double(1.f/30.f);
+    for(int32 N=0;N<360;++N)
+    {
+        const bool On=N<150;
+        if(!TerraRoute::AdvancePairedDrive(A,Dt,On) ||
+           !TerraRoute::AdvancePairedDrive(B,Dt*.5,On) ||
+           !TerraRoute::AdvancePairedDrive(B,Dt*.5,On) ||
+           !TerraDrive::Valid(A) || !TerraDrive::Valid(B) ||
+           A.Elapsed!=B.Elapsed || A.Heat!=B.Heat || A.Work!=B.Work ||
+           A.X!=B.X || A.Speed!=B.Speed || A.Vapor!=B.Vapor ||
+           A.Kelvin!=B.Kelvin || A.RadiatedJ!=B.RadiatedJ ||
+           A.Stop!=B.Stop || A.Energy!=B.Energy)
+        {
+            AddError(FString::Printf(TEXT("drive mismatch at interval %d"),N));
+            return false;
+        }
+    }
+    TestTrue(TEXT("powered then cooling"),FMath::Abs(A.Heat-10000.)<.001 && A.Work>0. && A.RadiatedJ>0.);
+    TestTrue(TEXT("reject before splitting"),!TerraRoute::AdvancePairedDrive(A,.65,true)
+        && A.Heat==B.Heat && A.Work==B.Work && A.Elapsed==B.Elapsed);
+    return true;
+}
+#endif
 
 bool FTerraSystemLinks::SwitchLabHeat(const FVector& Hit,bool Enabled)
 {
@@ -82,7 +131,9 @@ void FTerraSystemLinks::AdvanceLabHeat(UWorld* W,double Dt)
     if(!W || W->GetNetMode()==NM_Client || !(Dt>0.) || !FMath::IsFinite(Dt)) return;
     if(LabDrive.Enabled && !bDriveFault)
     {
-        bDriveFault=!TerraRoute::AdvanceDrive(LabDrive,Dt,bLabHeating);
+        static const bool Paired=FParse::Param(FCommandLine::Get(),TEXT("TerraPairedDrive"));
+        bDriveFault=!(Paired ? TerraRoute::AdvancePairedDrive(LabDrive,Dt,bLabHeating)
+                            : TerraRoute::AdvanceDrive(LabDrive,Dt,bLabHeating));
         if(bDriveFault)
         {
             bLabHeating=false;

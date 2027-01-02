@@ -12,9 +12,17 @@ if(Stage==0)
         FString Csv=TEXT("scenario,frame,wall_ms,GT_ms,RT_ms,GPU_ms,RAM_MiB,live,rest,substeps,calls_wake,inspected,hits,csr,vector_batches,ars_calls,ars_us,ars_collected,ars_visible,load,p95_ms,drive_J,work_J,save_ms,backlog_s,water_kg,density_us,forces_us,resolve_us,sleep_us,wake_us,maintenance_us\n");
         double Time=0.;
         int32 Frame=-45;
+        int32 Scale=1;
     };
     auto Run=MakeShared<FSeries>();
-    Run->Csv.Reserve(240000);
+    // Hold physical stimulus time fixed when comparing 30 and 60 Hz.
+    // Use -UseFixedTimeStep -fps=<Hz> for the equal-duration oracle.
+    int32 ProfileHz=30;
+    FParse::Value(FCommandLine::Get(),TEXT("TerraProfileHz="),ProfileHz);
+    if(ProfileHz!=30 && ProfileHz!=60) return false;
+    Run->Scale=ProfileHz/30;
+    Run->Frame=-45*Run->Scale;
+    Run->Csv.Reserve(240000*Run->Scale);
     ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand(
         [this,Run,World=TWeakObjectPtr<UWorld>(W),Water=TWeakObjectPtr<AStTerrainLakeVolume>(Lake),
          Stone=TWeakObjectPtr<AActor>(Granite),Lab=TWeakObjectPtr<APlayableLabDirector>(*Director)]()
@@ -27,7 +35,8 @@ if(Stage==0)
         auto& L=*Frame->Links;
         auto& Core=Flow->SphCore();
         auto* Gov=Scene->GetSubsystem<USimLoadGovernorSubsystem>();
-        constexpr int32 Span=180;
+        const int32 Scale=Run->Scale;
+        const int32 Span=180*Scale;
         const int32 Index=Run->Frame++;
         const double Now=FPlatformTime::Seconds();
         const double WallMs=(Now-Run->Time)*1000.;
@@ -35,7 +44,7 @@ if(Stage==0)
         if(Index<0) return false;
         const int32 Phase=Index/Span, N=Index%Span;
         double SaveMs=0.;
-        if(Phase==1 && N%30==0)
+        if(Phase==1 && N%(30*Scale)==0)
         {
             const auto Center=Core.GetVolume().Bounds.GetCenter();
             const FVector Hit(Center.X,Center.Y,Core.GetVolume().SurfaceZCm);
@@ -44,11 +53,11 @@ if(Stage==0)
             Flow->WakeOnFieldDeposit(Scene,Hit,2.f*Core.Params.WakeFieldEnergyJ);
         }
         if(Phase==2 && !N) { L.LabDrive.Enabled=true; L.bLabHeating=true; }
-        if(Phase==2 && N==150) L.bLabHeating=false;
+        if(Phase==2 && N==150*Scale) L.bLabHeating=false;
         if(Phase==3)
         {
-            Scene->GetFirstPlayerController()->SetControlRotation(FRotator(-15.,2.*N,0.));
-            if(N==30)
+            Scene->GetFirstPlayerController()->SetControlRotation(FRotator(-15.,2.*N/Scale,0.));
+            if(N==30*Scale)
             {
                 auto* Rock=Stone.Get();
                 auto* Body=Rock?Cast<UPrimitiveComponent>(Rock->GetRootComponent()):nullptr;
@@ -68,7 +77,7 @@ if(Stage==0)
                      Ledger.KineticAfterJ<=(Ledger.KineticBeforeJ+Work.LimitJ)*(1.+1.e-9)))
                 { AddError(TEXT("profile slice mass or work budget"));return true; }
             }
-            if(N==120)
+            if(N==120*Scale)
             {
                 const double Start=FPlatformTime::Seconds();
                 const bool AsyncSave=FParse::Param(FCommandLine::Get(),TEXT("TerraAsyncSave"));

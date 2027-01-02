@@ -23,7 +23,7 @@ class FTerraSystemLinks
 public:
     static bool Bind(UWorld* W);
     static bool Validate(struct FTerraWorldFrame& Frame,const TArray<FZoneBodyRecord>& Rows);
-    static bool Seal(UWorld* W,UTerraSystemsSave& Save);
+    static bool Seal(UWorld* W,UTerraSystemsSave& Save,bool Queue=false);
     static bool ValidateCutFamilies(const TArray<FZoneBodyRecord>& Rows,const TArray<FTerraCutReceipt>& Cuts);
     void Tick(UWorld* W,double Dt,bool Assembled,bool Remote);
     bool AdvanceWorkshop(double Dt,bool Assembled,bool Remote,bool BatchLocal=false);
