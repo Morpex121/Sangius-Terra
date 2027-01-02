@@ -4,5 +4,6 @@ KB2 a38a5179b2fc75226c0cd6144789e0c3948873dc. IMP2 pinned 0c4a83f4f4d2c227c5c6ea
 
 - 0 · PASS · UE 5.8.4 GameEditor baseline 79/79 run-20270102-164728. 13 IMP2 files audited.
 - 1 · PARTIAL · Sealed v2 snapshot, one async slot, disk confirmation, optional derived WMS receipts. MSVC 1M reopened, merge and process exit passed. UE retest required on final revision.
+- 2 · PARTIAL · IMP2 thermal debit, staged two-body enthalpy and separate conductivity paths. Preserve existing models. Tagged ledger tested separately, no durable physical replay claim.
 
-Далее — Matter and contacts
+Далее — Adaptive wake and time

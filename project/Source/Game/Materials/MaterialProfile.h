@@ -119,7 +119,7 @@ struct GAME_API FMaterialProfile
     float GetMagicalConductivity() const;
     float GetEffectiveBrittleness() const;
     float GetEffectiveStrength() const;
-    float GetEffectiveConductivity() const { return FMath::Max(0.f, ElectricalConductivity * (1.f - FMath::Clamp(OxidationLevel, 0.f, 1.f))); }
+    float GetEffectiveConductivity() const;
 
     // D2 (I): SI-аксессоры термошока σ = E·α·ΔT. Профиль хранит E в ГПа,
     // tensile в МПа (экспорт CSV F2a); напряжение и сравнение считаются в Па.

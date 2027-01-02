@@ -1,5 +1,8 @@
 #include "MaterialReactions.h"
 #include "ChemTuning.h"
+#include "Materials/MaterialConductivityContract.h"
+#include "Materials/TerraHeatPair.h"
+static_assert(ChemTuning::OxidationConductivityLoss==MaterialConductivityContract::OxidationConductivityLoss);
 
 namespace MaterialReactions
 {
@@ -20,7 +23,8 @@ namespace MaterialReactions
         const float Increment = FMath::Min(Rate * DeltaSeconds, 1.f - Previous);
         if (Increment <= 0.f) return;
         Material.OxidationLevel = Previous + Increment;
-        Material.ElectricalConductivity *= 1.f - Increment * ChemTuning::OxidationConductivityLoss;
+        Material.ElectricalConductivity=MaterialConductivityContract::StoredConductivityAfterIncrement(
+            Material.ElectricalConductivity,Increment);
     }
 
     bool ApplyContactReaction(FMaterialProfile& A, FMaterialProfile& B, float Temperature, float Entropy,
@@ -34,6 +38,7 @@ namespace MaterialReactions
         // по времени: progress += k(T)*dt на теле-топливе, bounded [0,1], не более
         // ОДНОГО события за вызов. Атермические события (растрескивание,
         // намагничивание) применяются сразу, как раньше.
+        FMaterialProfile* Fired=nullptr;
         if (Reaction.bIsExothermic)
         {
             FMaterialProfile& Fuel = A.bCharsWhenHeated ? A : B;
@@ -43,10 +48,10 @@ namespace MaterialReactions
             const float Ea = Fuel.ActivationEnergy_Jmol > 0.f
                 ? Fuel.ActivationEnergy_Jmol : ChemTuning::PyrolysisActivationEnergy_Jmol;
             const float Rate = ChemTuning::ArrheniusRate(ChemTuning::CombustionPreExponential_PerSecond, Ea, Temperature);
-            Fuel.ContactReactionProgress = FMath::Min(Fuel.ContactReactionProgress + Rate * DeltaSeconds, 1.f);
+            const float Progress=FMath::Min(Fuel.ContactReactionProgress+Rate*DeltaSeconds,1.f);
             // Допуск на float-округление накопления (половинные шаги и т.п.).
-            if (Fuel.ContactReactionProgress + 1e-5f < 1.f) return false;
-            Fuel.ContactReactionProgress = 0.f;
+            if (Progress+1e-5f<1.f) { Fuel.ContactReactionProgress=Progress; return false; }
+            Fired=&Fuel;
         }
 
         // Реакционное тепло — ровно один раз на событие/потреблённую массу,
@@ -55,12 +60,13 @@ namespace MaterialReactions
         const float SafeMassA = FMath::Max(MassKgA, SMALL_NUMBER);
         const float HA0 = A.EnthalpyJPerKgAtTemperature(A.Temperature_K);
         const float HA1 = A.EnthalpyJPerKgAtTemperature(A.Temperature_K + Reaction.TemperatureDelta);
-        A.AddHeatEnergy(SafeMassA * (HA1 - HA0), SafeMassA);
+        const float HeatA=SafeMassA*(HA1-HA0);
 
         const float SafeMassB = FMath::Max(MassKgB, SMALL_NUMBER);
         const float HB0 = B.EnthalpyJPerKgAtTemperature(B.Temperature_K);
         const float HB1 = B.EnthalpyJPerKgAtTemperature(B.Temperature_K + Reaction.TemperatureDelta);
-        B.AddHeatEnergy(SafeMassB * (HB1 - HB0), SafeMassB);
+        if(!TerraHeatPair::Apply(A,SafeMassA,HeatA,B,SafeMassB,SafeMassB*(HB1-HB0))) return false;
+        if(Fired) Fired->ContactReactionProgress=0.f;
         return true;
     }
 

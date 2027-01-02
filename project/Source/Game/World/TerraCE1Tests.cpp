@@ -1,6 +1,7 @@
 #include "World/TerraWorldFrame.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "World/ZoneSaveGame.h"
+#include "Materials/TerraHeatPair.h"
 #include "WorldSimNative/WorldSimPersistWorker.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/AutomationTest.h"
@@ -72,5 +73,39 @@ bool FTerraCEReceipts::RunTest(const FString&)
     FExactDedupIndex Reload(TCHAR_TO_UTF8(*Dir));
     return Reload.Open(Error) && Reload.CheckAndRecord("a","same",8,"again").Outcome==EDedupOutcome::DuplicateSamePayload &&
         Reload.CheckAndRecord("a","other",9,"again").Outcome==EDedupOutcome::Conflict;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraCEMatter,"Game.CE1.Matter",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraCEMatter::RunTest(const FString&)
+{
+    using namespace MaterialHeatDebitContract;
+    FMaterialProfile A,B;
+    A.InternalEnergy_J=1000.f;
+    B.InternalEnergy_J=100.f;
+    const auto Strict=EModel::CanonRejectAtomic;
+    TestFalse(TEXT("second debit invalid"),TerraHeatPair::Apply(A,1,200,B,1,-200,Strict));
+    TestTrue(TEXT("no partial heat"),A.InternalEnergy_J==1000 && B.InternalEnergy_J==100);
+    FRefusalRecord Rec{};
+    FReservation R;
+    const FTxnKey Key{0xCE100FULL,1,1};
+    ResetAtomicLedger();
+    ON_SCOPE_EXIT { ResetAtomicLedger(); };
+    auto Prepare=[&](float Q,uint64 Revision)
+    {
+        return ReservePairAtomic(A.InternalEnergy_J,-Q,B.InternalEnergy_J,Q,Strict,Rec,Key,R,Revision,true);
+    };
+    if(Prepare(250,4)!=ECommitStatus::StaleRevision || Prepare(250,0)!=ECommitStatus::Pending ||
+       !AbortReserved(Key) || Prepare(250,0)!=ECommitStatus::Pending) return false;
+    if(!TerraHeatPair::Apply(A,1,-250,B,1,250,Strict) ||
+        !EffectMatchesEnergy(A.InternalEnergy_J,R,false) || !EffectMatchesEnergy(B.InternalEnergy_J,R,true) ||
+        !FinalizeApplied(Key)) return false;
+    TestTrue(TEXT("same receipt"),Prepare(250,0)==ECommitStatus::Duplicate);
+    TestTrue(TEXT("other amount"),Prepare(125,0)==ECommitStatus::Conflict);
+    TestTrue(TEXT("closed pair joules"),A.InternalEnergy_J==750 && B.InternalEnergy_J==350);
+    A.OxidationLevel=.5f;
+    A.MagicalConductivity=8.f;
+    A.ElectricalConductivity=8.f;
+    TestTrue(TEXT("separate default conductivities"),A.GetMagicalConductivity()==6.f && A.GetEffectiveConductivity()==4.f);
+    return true;
 }
 #endif

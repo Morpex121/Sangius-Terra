@@ -1,4 +1,6 @@
 #include "MaterialProfile.h"
+#include "Materials/MaterialHeatDebitContract.h"
+#include "Materials/MaterialConductivityContract.h"
 #include <cmath>
 #include "HAL/CriticalSection.h"
 #include "Misc/ScopeLock.h"
@@ -301,14 +303,16 @@ double FMaterialProfile::ContactEnergyJ(double MassKg,const FMaterialProfile& Ot
 float FMaterialProfile::AddHeatEnergy(float HeatJoules, float MassKg)
 {
     const float SafeMass = FMath::Max(MassKg, SMALL_NUMBER);
-    if (InternalEnergy_J <= 0.f && Temperature_K > 0.f)
+    float EnergyBefore=InternalEnergy_J;
+    if (EnergyBefore <= 0.f && Temperature_K > 0.f)
     {
         // Legacy-состояние: энергия не инициализирована, температура — да.
         // Берём энтальпию из температуры, чтобы старые данные продолжали работать.
-        InternalEnergy_J = SafeMass * EnthalpyJPerKgAtTemperature(Temperature_K);
+        EnergyBefore = SafeMass * EnthalpyJPerKgAtTemperature(Temperature_K);
     }
-    const float EnergyBefore = InternalEnergy_J;
-    InternalEnergy_J = FMath::Max(0.f, InternalEnergy_J + HeatJoules);
+    const auto Debit=MaterialHeatDebitContract::Apply(EnergyBefore,HeatJoules);
+    if(Debit.bRejected) return 0.f;
+    InternalEnergy_J=Debit.NewEnergyJ;
     const float HPerKg = InternalEnergy_J / SafeMass;
     GetStateFromEnthalpy(HPerKg, Temperature_K, Phase);
     // LOG-44: gradual solid fraction across the fusion plateau (partial phase).
@@ -355,9 +359,14 @@ float FMaterialProfile::GetEffectiveStrength() const
     return YoungModulus_GPa * (1.f - TemperatureRatio * 0.5f);
 }
 
+float FMaterialProfile::GetEffectiveConductivity() const
+{
+    return MaterialConductivityContract::EffectiveSigma(ElectricalConductivity,OxidationLevel);
+}
+
 float FMaterialProfile::GetMagicalConductivity() const
 {
-    return MagicalConductivity * (1.f - 0.5f * FMath::Clamp(OxidationLevel, 0.f, 1.f));
+    return MagicalConductivityContract::EffectiveSigma(MagicalConductivity,OxidationLevel);
 }
 
 void FMaterialProfile::ApplyFieldDelta(const FFieldState& Delta, float dt_s, float mass_kg)
