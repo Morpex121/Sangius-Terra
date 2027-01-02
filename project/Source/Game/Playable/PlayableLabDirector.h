@@ -127,6 +127,16 @@ protected:
         AActor* HitActor, FString Reason, FVector HitPosition);
 
 private:
+    bool bCE1Metrics=false,bCE1Step=false;
+    uint64 CE1StepFrame=0;
+    double CE1ConfirmUntil=0.;
+    int64 CE1RestoreRevision=0;
+    void ToggleLabPause();
+    void StepLabFrame();
+    void ToggleLabMetrics();
+    void CycleLabIndex();
+    void CycleLabDebt();
+    void ReloadLabWorld();
     void OnSavePressed();
     void OnLoadPressed();
     void OnResetSamplePressed();

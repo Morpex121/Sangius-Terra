@@ -52,6 +52,9 @@
 #include "UI/ChainBuilderWidget.h"
 #include "World/ZoneStateSubsystem.h"
 #include "World/TerraSystemLinks.h"
+#include "World/SimLoadGovernor.h"
+#include "Runes/RuneShallowWaterSubsystem.h"
+#include "HAL/IConsoleManager.h"
 #include "World/TerraSystemsSave.h"
 #include "Levels/ZoneBodyPersistence.h"
 #include "Levels/ZoneBodyRestore.h"
@@ -956,12 +959,21 @@ bool APlayableLabDirector::SaveJournal(bool bBackground)
         }
         if (Terrain && Frame->bReadyForSave && Zones->IsSnapshotApplied(Id) && Frame->Begin())
         {
-            Ok=Frame->Put(FTerraWorldFrame::Journal,Save) && Terrain->SaveForest() &&
-                SaveYard() && Zones->SaveZone(Id);
+            double Mark=CaptureStarted;
+            auto Measured=[&](const TCHAR* Label,bool Done)
+            {
+                const double Now=FPlatformTime::Seconds();
+                UE_LOG(LogTemp,Display,TEXT("CE1_STAGE %s %.3f"),Label,(Now-Mark)*1000.);
+                Mark=Now;
+                return Done;
+            };
+            Ok=Measured(TEXT("journal"),Frame->Put(FTerraWorldFrame::Journal,Save)) &&
+                Measured(TEXT("forest"),Terrain->SaveForest()) && Measured(TEXT("yard"),SaveYard()) &&
+                Measured(TEXT("zone"),Zones->SaveZone(Id));
             auto* Systems=NewObject<UTerraSystemsSave>(this);
             if(!Ok) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed zone/forest/yard/journal")); }
-            else if(!(Ok=FrameScene(*Systems,false))) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed scene")); }
-            else if(!(Ok=FTerraSystemLinks::Seal(GetWorld(),*Systems))) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed systems")); }
+            else if(!(Ok=Measured(TEXT("scene"),FrameScene(*Systems,false)))) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed scene")); }
+            else if(!(Ok=Measured(TEXT("seal"),FTerraSystemLinks::Seal(GetWorld(),*Systems)))) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed systems")); }
             else Ok=bBackground ? Frame->QueueCommit() : Frame->Commit();
             if (!Ok) Frame->Cancel();
             UE_LOG(LogTemp,Display,TEXT("CE1_CAPTURE async=%d accepted=%d game_ms=%.3f"),bBackground,Ok,
@@ -1020,6 +1032,73 @@ bool APlayableLabDirector::SaveJournal(bool bBackground)
     }
     RefreshPanels();
     return bSaved;
+}
+
+void APlayableLabDirector::ToggleLabPause()
+{
+    if(GetNetMode()!=NM_Standalone) return;
+    bCE1Step=false;
+    UGameplayStatics::SetGamePaused(GetWorld(),!UGameplayStatics::IsGamePaused(GetWorld()));
+    RefreshPanels();
+}
+
+void APlayableLabDirector::StepLabFrame()
+{
+    if(GetNetMode()!=NM_Standalone || !UGameplayStatics::IsGamePaused(GetWorld())) return;
+    if(UGameplayStatics::SetGamePaused(GetWorld(),false))
+    {
+        bCE1Step=true;
+        CE1StepFrame=GFrameCounter;
+    }
+}
+
+void APlayableLabDirector::ToggleLabMetrics()
+{
+    bCE1Metrics=!bCE1Metrics;
+    RefreshPanels();
+}
+
+void APlayableLabDirector::CycleLabIndex()
+{
+    if(auto* C=IConsoleManager::Get().FindConsoleVariable(TEXT("Terra.ARS.CellCollect")))
+        C->Set(C->GetInt()>=2 ? -1 : C->GetInt()+1,ECVF_SetByConsole);
+    bCE1Metrics=true;
+    RefreshPanels();
+}
+
+void APlayableLabDirector::CycleLabDebt()
+{
+    if(auto* C=IConsoleManager::Get().FindConsoleVariable(TEXT("Terra.Water.DebtBudget")))
+        C->Set(C->GetInt()>=1 ? -1 : C->GetInt()+1,ECVF_SetByConsole);
+    bCE1Metrics=true;
+    RefreshPanels();
+}
+
+void APlayableLabDirector::ReloadLabWorld()
+{
+    auto* Frame=FTerraWorldFrame::Get(GetWorld());
+    if(!Frame || !Frame->CanSimulate() || Frame->Saving() || Frame->Revision()<1 || GetNetMode()!=NM_Standalone)
+    {
+        SetFeedback(TEXT("Нужен готовый снимок мира. Дождитесь завершения записи F5."),PlayableWarn);
+        return;
+    }
+    const double Now=FPlatformTime::Seconds();
+    if(Now>CE1ConfirmUntil || CE1RestoreRevision!=Frame->Revision())
+    {
+        CE1ConfirmUntil=Now+4.;
+        CE1RestoreRevision=Frame->Revision();
+        SetFeedback(FString::Printf(TEXT("Вернуть мир к версии %lld? Потеряются несохранённые изменения. Повторите Insert за 4 с."),CE1RestoreRevision),PlayableWarn);
+        RefreshPanels();
+        return;
+    }
+    FTerraWorldFrame Disk;
+    CE1ConfirmUntil=0.;
+    if(!Disk.Open(FPaths::ProjectSavedDir()/TEXT("SaveGames/TerraLab_World_v2")) || Disk.Revision()!=CE1RestoreRevision)
+    {
+        SetFeedback(TEXT("Снимок изменился или повреждён. Возврат отменён."),PlayableWarn);
+        return;
+    }
+    UGameplayStatics::OpenLevel(GetWorld(),FName(TEXT("/Game/SangiusTerra/L_TerraLab")));
 }
 
 void APlayableLabDirector::OnSavePressed()
@@ -1740,6 +1819,22 @@ FString APlayableLabDirector::BuildObjectivesText() const
 
 FString APlayableLabDirector::BuildTelemetryText() const
 {
+    auto* F=bCE1Metrics?FTerraWorldFrame::Get(GetWorld()):nullptr;
+    if(F && F->Links)
+    {
+        auto* Gov=GetWorld()->GetSubsystem<USimLoadGovernorSubsystem>();
+        auto* Water=URuneShallowWaterSubsystem::Get(GetWorld());
+        auto Mode=[](const TCHAR* Name)
+        {
+            auto* C=IConsoleManager::Get().FindConsoleVariable(Name);
+            return C?C->GetInt():-1;
+        };
+        return FString::Printf(TEXT("МИР %lld  %s  %s\n%s\nSimLoad %d  p95 %.1f ms  SPH долг %.1f ms\nПривод %.1f J  работа %.1f J\nARS %d  бюджет %d  (-1 запуск)\nNum1 / Num2 режимы  PgUp панель\nPause пауза  PgDn кадр  Insert возврат"),
+            F->Revision(),F->Saving()?TEXT("запись"):TEXT(""),UGameplayStatics::IsGamePaused(GetWorld())?TEXT("пауза"):TEXT(""),
+            *F->Links->RegionText(),Gov?Gov->GetLevel():-1,Gov?Gov->GetP95Ms():0.f,
+            Water?Water->SphCore().LiquidBacklogS()*1000. : 0.,F->Links->LabDrive.Heat,F->Links->LabDrive.Work,
+            Mode(TEXT("Terra.ARS.CellCollect")),Mode(TEXT("Terra.Water.DebtBudget")));
+    }
     FString Out = TEXT("СОСТОЯНИЕ ОБРАЗЦОВ  •  F6 читает только журнал\n");
     const auto PhaseNameOf = [](const UMaterialStateComponent* State)
     {
@@ -2111,6 +2206,12 @@ void APlayableLabDirector::EnsurePawnBindings()
     IC->BindKey(EKeys::G, IE_Pressed, this, &APlayableLabDirector::ToggleWoodGrip);
     if(FTerraWorldFrame::Get(GetWorld()))
     {
+        IC->BindKey(EKeys::Pause,IE_Pressed,this,&APlayableLabDirector::ToggleLabPause).bExecuteWhenPaused=true;
+        IC->BindKey(EKeys::PageDown,IE_Pressed,this,&APlayableLabDirector::StepLabFrame).bExecuteWhenPaused=true;
+        IC->BindKey(EKeys::PageUp,IE_Pressed,this,&APlayableLabDirector::ToggleLabMetrics).bExecuteWhenPaused=true;
+        IC->BindKey(EKeys::NumPadOne,IE_Pressed,this,&APlayableLabDirector::CycleLabIndex);
+        IC->BindKey(EKeys::NumPadTwo,IE_Pressed,this,&APlayableLabDirector::CycleLabDebt);
+        IC->BindKey(EKeys::Insert,IE_Pressed,this,&APlayableLabDirector::ReloadLabWorld);
         IC->BindKey(EKeys::J, IE_Pressed, this, &APlayableLabDirector::InspectCraft);
         IC->BindKey(EKeys::M, IE_Pressed, this, &APlayableLabDirector::InspectRegion);
         IC->BindKey(EKeys::Period, IE_Pressed, this, &APlayableLabDirector::BlendWorkshopLots);
@@ -2188,6 +2289,12 @@ void APlayableLabDirector::AdvanceWorldBatch(float DeltaSeconds)
 void APlayableLabDirector::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if(bCE1Step && GFrameCounter>CE1StepFrame && DeltaSeconds>0.f)
+    {
+        bCE1Step=false;
+        UGameplayStatics::SetGamePaused(GetWorld(),true);
+        RefreshPanels();
+    }
     if(auto* Frame=FTerraWorldFrame::Get(GetWorld()))
     {
         auto* Zones=GetWorld()->GetSubsystem<UZoneStateSubsystem>();

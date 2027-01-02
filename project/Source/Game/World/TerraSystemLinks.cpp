@@ -488,6 +488,7 @@ bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
     auto* Z=W->GetSubsystem<UZoneStateSubsystem>();
     TArray<FZoneBodyRecord> Rows;
     if(!Z || !Z->TryGetBodyRecords(Z->ResolveZoneId(),Rows)) return false;
+    const double StartSeal=FPlatformTime::Seconds();
     Save.WgsResourceVersion=1;
     if(!FMath::IsFinite(F->Links->LabHeatJ) || F->Links->LabHeatJ<0.) return false;
     if(!TerraDrive::Valid(F->Links->LabDrive)) return false;
@@ -528,6 +529,7 @@ bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
     Save.PackedSeconds=F->Links->PackedSeconds;
     if(!TerraLinks::Production(Save,Save.ProductionHead)) return false;
     FString Error;
+    const double Projections=FPlatformTime::Seconds();
     if(!UWmsCopperRuntimeSubsystem::ProjectFrame(Rows,Save.Generation,Save.Transaction,Save.WmsCopper,Error))
     {
         UE_LOG(LogTemp,Warning,TEXT("WORLD_WMS projection rejected %s"),*Error);
@@ -547,7 +549,14 @@ bool FTerraSystemLinks::Seal(UWorld* W,UTerraSystemsSave& Save)
     Save.PhysicsRemainderS=F->PhysicsRemainderS;
     Save.ContactAgeS=F->ContactAgeS;
     Save.MaterialLedgerVersion=3;
-    return TerraLinks::Ledger(*F,Rows,Save,Save.MaterialLedger) && F->Put(FTerraWorldFrame::Systems,&Save);
+    const double LedgerAt=FPlatformTime::Seconds();
+    if(!TerraLinks::Ledger(*F,Rows,Save,Save.MaterialLedger)) return false;
+    const double SerializeAt=FPlatformTime::Seconds();
+    const bool Complete=F->Put(FTerraWorldFrame::Systems,&Save);
+    UE_LOG(LogTemp,Display,TEXT("CE1_SEAL setup=%.3f WMS=%.3f ledger=%.3f serialize=%.3f"),
+        (Projections-StartSeal)*1000.,(LedgerAt-Projections)*1000.,(SerializeAt-LedgerAt)*1000.,
+        (FPlatformTime::Seconds()-SerializeAt)*1000.);
+    return Complete;
 }
 
 bool FTerraSystemLinks::Validate(FTerraWorldFrame& Frame,const TArray<FZoneBodyRecord>& Rows)
