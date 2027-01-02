@@ -7,6 +7,127 @@
 #include "ProceduralMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
+#include "HAL/IConsoleManager.h"
+
+namespace TerraVisualCollection
+{
+    static TAutoConsoleVariable<int32> Mode(TEXT("Terra.ARS.CellCollect"),-1,
+        TEXT("-1: startup flags, 0: full registry, 1: incremental cells, 2: rebuild cells each query"));
+
+    static int32 ResolveMode()
+    {
+        static const int32 Startup=FParse::Param(FCommandLine::Get(),TEXT("TerraArsBatch"))?2:
+            FParse::Param(FCommandLine::Get(),TEXT("TerraArsCellCollect"))?1:0;
+        const int32 Value=Mode.GetValueOnGameThread();
+        return Value<0 ? Startup : Value==1 || Value==2 ? Value : 0;
+    }
+
+    // Only the broad phase varies. All choices share the residency policy,
+    // dwell clocks, visibility restoration and authoritative actor state.
+    static bool Collect(UWorld* W,const FVector& Eye,int32 Strategy,uint64& VisualEpoch,
+        TerraActivity::FCellIndex& VisualCells,TArray<TWeakObjectPtr<AActor>>& VisualSlots,
+        TSet<TWeakObjectPtr<AActor>>& Picked)
+    {
+        Picked.Reset();
+        if(!Strategy || !W || W->bIsTearingDown)
+        {
+            if(VisualEpoch || VisualSlots.Num())
+            {
+                VisualCells.Reset(16000.);
+                VisualSlots.Reset();
+                VisualEpoch=0;
+            }
+            return false;
+        }
+        const auto Epoch=SliceRouter::VisualMembershipEpoch();
+        if(Strategy==2 || VisualEpoch!=Epoch)
+        {
+            SliceRouter::CollectVisualBodies(W,VisualSlots);
+            VisualEpoch=Epoch;
+            VisualCells.Reset(16000.);
+        }
+        double MaxRadius=0.;
+        for(int32 I=0;I<VisualSlots.Num();++I)
+        {
+            auto* A=VisualSlots[I].Get();
+            auto* Root=A && A->GetWorld()==W ? Cast<UPrimitiveComponent>(A->GetRootComponent()):nullptr;
+            if(!Root || A->IsHidden()) { VisualCells.Remove(I);continue; }
+            const auto& P=Root->Bounds.Origin;
+            const double R=Root->Bounds.SphereRadius;
+            if(!(R>=0. && FMath::IsFinite(R)) || !VisualCells.Upsert(I,P.X,P.Y,P.Z))
+                return false;
+            MaxRadius=FMath::Max(MaxRadius,R);
+        }
+        const ArsSpatial::FCaps Limits;
+        const double Reach=double(Limits.FarCm)*Limits.HysteresisRatio+MaxRadius;
+        return VisualCells.Query(Eye.X,Eye.Y,Eye.Z,Reach,[&](int32 I)
+        {
+            Picked.Add(VisualSlots[I]);
+        });
+    }
+}
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "Creature/CreatureFightTestFixtures.h"
+#include "Runes/CompoundGeometry.h"
+#include "Components/SphereComponent.h"
+#include "Misc/AutomationTest.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraVisualSwitchTest,"Game.ARS.Spatial.LiveCollectionSwitch",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraVisualSwitchTest::RunTest(const FString&)
+{
+    CreatureFightFixture::FWorld Fixture(TEXT("VisualSwitch"));
+    UWorld* W=Fixture.Get();
+    if(!W) return false;
+    auto Spawn=[&](double X)->AActor*
+    {
+        auto* Actor=W->SpawnActor<AActor>();
+        if(!Actor) return nullptr;
+        auto* Root=NewObject<USphereComponent>(Actor);
+        Root->InitSphereRadius(10.f);
+        Root->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+        Actor->SetRootComponent(Root);
+        Root->RegisterComponent();
+        Actor->SetActorLocation(FVector(X,0.,0.));
+        CompoundGeometry::FCompound Shape;
+        Shape.Parts.AddDefaulted();
+        SliceRouter::RegisterCompound(Actor,Shape);
+        return Actor;
+    };
+    AActor* Moving=Spawn(100.);
+    if(!Moving) return false;
+    for(int32 I=1;I<=12;++I) if(!Spawn(100000.*I)) return false;
+    uint64 Epoch=0;
+    TerraActivity::FCellIndex Cells;
+    TArray<TWeakObjectPtr<AActor>> Slots;
+    TSet<TWeakObjectPtr<AActor>> Picked;
+    auto Collect=[&](int32 Strategy)
+    {
+        return TerraVisualCollection::Collect(W,FVector::ZeroVector,Strategy,Epoch,Cells,Slots,Picked);
+    };
+    TArray<TWeakObjectPtr<AActor>> Dense;
+    SliceRouter::CollectVisualBodies(W,Dense);
+    if(!TestTrue(TEXT("start dense, enter cells"),!Collect(0) && Dense.Num()==13 &&
+        Collect(1) && Picked.Num()==1 && Picked.Contains(Moving))) return false;
+    Moving->SetActorLocation(FVector(-120000.,0.,0.));
+    if(!TestTrue(TEXT("evict old slot after crossing cells"),Collect(1) && Picked.IsEmpty())) return false;
+    Moving->SetActorLocation(FVector(100.,0.,0.));
+    Moving->SetActorHiddenInGame(true);
+    if(!TestTrue(TEXT("hidden actor excluded"),Collect(1) && Picked.IsEmpty())) return false;
+    Moving->SetActorHiddenInGame(false);
+    if(!TestTrue(TEXT("return after unhide"),Collect(1) && Picked.Contains(Moving))) return false;
+    const auto OldEpoch=Epoch;
+    Moving->Destroy();
+    if(!TestTrue(TEXT("dead actor removed before new registration"),Collect(1) && Picked.IsEmpty())) return false;
+    auto* NewBody=Spawn(80.);
+    if(!TestTrue(TEXT("generation rebuild and batch agree"),NewBody && Collect(1) && Epoch!=OldEpoch &&
+        Picked.Num()==1 && Picked.Contains(NewBody) && Collect(2) && Picked.Num()==1 && Picked.Contains(NewBody))) return false;
+    SliceRouter::CollectVisualBodies(W,Dense);
+    return TestTrue(TEXT("back to dense without stale slots"),!Collect(0) && !Epoch && Slots.IsEmpty() &&
+        Picked.IsEmpty() && Dense.Num()==13 && Dense.Contains(NewBody) && NewBody->GetActorLocation()==FVector(80.,0.,0.));
+}
+#endif
 
 // A shared rolling 125 ms window at actual dispatch time. Adjacent water
 // hits merged into an existing emitter do not spend a second slot. Keep
@@ -149,52 +270,22 @@ bool FTerraSystemLinks::SelectVisuals(UWorld* W,double Elapsed,int32 Load)
     }
     // W1: opt-in. Revalidate moving bounds at the usual projection cadence,
     // never on the physics tick. Membership changes invalidate slot identities.
-    static const bool Batch=FParse::Param(FCommandLine::Get(),TEXT("TerraArsBatch"));
-    static const bool Indexed=FParse::Param(FCommandLine::Get(),TEXT("TerraArsCellCollect"));
-    bool Local=Batch || Indexed;
+    TSet<TWeakObjectPtr<AActor>> Picked;
+    const bool Local=TerraVisualCollection::Collect(W,Eye,TerraVisualCollection::ResolveMode(),
+        VisualEpoch,VisualCells,VisualSlots,Picked);
+    // Preserve dwell and hysteresis on egress, including teleports.
     if(Local)
     {
-        const auto Epoch=SliceRouter::VisualMembershipEpoch();
-        if(Batch || VisualEpoch!=Epoch)
+        for(const auto& Pair:SpatialActors)
         {
-            SliceRouter::CollectVisualBodies(W,VisualSlots);
-            VisualEpoch=Epoch;
-            VisualCells.Reset(16000.);
+            auto* A=Pair.Value.Get();
+            const auto* E=Residency.FindEntity(Pair.Key);
+            if(A && A->GetWorld()==W && E && (E->CurrentTier!=ETier::None || E->PendingTier!=ETier::None) &&
+                SliceRouter::VisualRevision(A)) Picked.Add(Pair.Value);
         }
-        double MaxRadius=0.;
-        for(int32 I=0;I<VisualSlots.Num();++I)
-        {
-            auto* A=VisualSlots[I].Get();
-            auto* Root=A && A->GetWorld()==W ? Cast<UPrimitiveComponent>(A->GetRootComponent()):nullptr;
-            if(!Root || A->IsHidden()) { VisualCells.Remove(I);continue; }
-            const auto& P=Root->Bounds.Origin;
-            const double R=Root->Bounds.SphereRadius;
-            if(!(R>=0. && FMath::IsFinite(R)) || !VisualCells.Upsert(I,P.X,P.Y,P.Z))
-            { Local=false;break; }
-            MaxRadius=FMath::Max(MaxRadius,R);
-        }
-        ProjectionCandidates.Reset();
-        TSet<TWeakObjectPtr<AActor>> Picked;
-        const FCaps Limits;
-        const double Reach=double(Limits.FarCm)*Limits.HysteresisRatio+MaxRadius;
-        if(Local) Local=VisualCells.Query(Eye.X,Eye.Y,Eye.Z,Reach,[&](int32 I)
-        {
-            Picked.Add(VisualSlots[I]);
-        });
-        // Preserve dwell and hysteresis on egress, including teleports.
-        if(Local)
-        {
-            for(const auto& Pair:SpatialActors)
-            {
-                auto* A=Pair.Value.Get();
-                const auto* E=Residency.FindEntity(Pair.Key);
-                if(A && E && (E->CurrentTier!=ETier::None || E->PendingTier!=ETier::None) &&
-                    SliceRouter::VisualRevision(A)) Picked.Add(Pair.Value);
-            }
-            ProjectionCandidates=Picked.Array();
-        }
+        ProjectionCandidates=Picked.Array();
     }
-    if(!Local) SliceRouter::CollectVisualBodies(W,ProjectionCandidates);
+    else SliceRouter::CollectVisualBodies(W,ProjectionCandidates);
     ProfileCollected=ProjectionCandidates.Num();
     const auto* VisualZones=W->GetSubsystem<UZoneStateSubsystem>();
     const FName VisualZone=VisualZones?VisualZones->ResolveZoneId():NAME_None;

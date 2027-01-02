@@ -73,6 +73,65 @@ bool FTerraGripMaterialTest::RunTest(const FString&)
 }
 
 #include "World/TerraWakeCascade.h"
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraWakeCoverageTest,"Game.SimLoad.WakeCoverageK5",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraWakeCoverageTest::RunTest(const FString&)
+{
+    constexpr int32 N=200000;
+    constexpr uint64 Epoch=42;
+    TerraActivity::FCascade Graph(1024,Epoch);
+    Graph.Resize(N);
+    TBitArray<> Required(false,N);
+    uint64 Seed=12345;
+    int32 First=INDEX_NONE;
+    for(int32 I=0;I<N;++I)
+    {
+        Seed=Seed*6364136223846793005ULL+1442695040888963407ULL;
+        const int32 Id=int32((Seed>>33)%N);
+        if(!I) First=Id;
+        Required[Id]=true;
+        if(!Graph.Request(Id,TerraActivity::Mechanical,Epoch)) return false;
+    }
+    const auto& Stats=Graph.Stats();
+    if(!TestTrue(TEXT("one pending wake per target, reserve bounded by frontier"),
+        Graph.Backlog()==126491 && Stats.Requests==N && Stats.Unique==126491 &&
+        Stats.PeakReady==1024 && Stats.PeakReserve==125467 && Stats.DuplicateMasks==73509)) return false;
+    while(Graph.Backlog()) Graph.Drain(127);
+    auto Missing=[&](int32 Drop)
+    {
+        int32 Lost=0;
+        for(int32 I=0;I<N;++I)
+            if(Required[I] && (I==Drop || !(Graph.Mask(I)&TerraActivity::Mechanical))) ++Lost;
+        return Lost;
+    };
+    const int32 Lost=Missing(INDEX_NONE), Negative=Missing(First);
+    AddInfo(FString::Printf(TEXT("K5 seed=12345 requests=%llu unique=%llu repeats=%llu reserve=%llu wait_pops=%llu missing=%d negative=%d"),
+        Stats.Requests,Stats.Unique,Stats.DuplicateMasks,Stats.PeakReserve,Stats.MaxWaitPops,Lost,Negative));
+    if(!TestTrue(TEXT("exact coverage and one controlled miss"),
+        !Lost && Negative==1 && Stats.Served==Stats.Unique && Stats.MaxWaitPops==126490)) return false;
+    Graph.Request(First,TerraActivity::Thermal,Epoch);
+    Graph.Request(First,TerraActivity::Mechanical,Epoch);
+    Graph.Drain(1);
+    TestTrue(TEXT("new channel still runs on a previously served vertex"),
+        Stats.Unique==126491 && Stats.Served==126492 && Graph.Mask(First)==3);
+
+    WaterSph::FCore Water;
+    if(!Water.AddLatticeGrain(FVector::ZeroVector,FVector(5.,0.,0.),2.f,WaterSph::ETier::LocalActive)) return false;
+    const auto& Work=Water.Work();
+    const auto Before=Water.Ledger().Num();
+    Water.NotifyBoundaryChange(FVector::ZeroVector);
+    Water.NotifyBoundaryChange(FVector::ZeroVector);
+    TestTrue(TEXT("two receipts, one recipient and one identical write saved"),
+        Water.Ledger().Num()==Before+2 && Water.Ledger().Last().Count==1 &&
+        Work.WakeRequests==2 && Work.Hits==2 && Work.UniqueHits==1 &&
+        Work.RepeatHits==1 && Work.RedundantWrites==1 && !Work.UnclassifiedHits);
+    Water.StepSleep(Water.Params.FixedDtS);
+    Water.NotifyBoundaryChange(FVector::ZeroVector);
+    return TestTrue(TEXT("sleep boundary admits the same recipient again"),
+        Work.UniqueHits==2 && Work.Hits==3 && Work.RedundantWrites==1 &&
+        Water.GetParticles()[0].CooldownFrames==Water.Params.SleepCooldownFrames);
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraActivityTest,"Game.Central.ActivityContinuity",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
 bool FTerraActivityTest::RunTest(const FString&)
@@ -115,6 +174,8 @@ bool FTerraActivityTest::RunTest(const FString&)
         Direct.Work().Scanned,Indexed.Work().Scanned,Indexed.Work().Hits,Indexed.IndexedWakes()));
     return TestTrue(TEXT("same material work with fewer distance checks"),
         Indexed.IndexedWakes()==64 && Indexed.Work().Hits==Direct.Work().Hits &&
+        Indexed.Work().UniqueHits==Direct.Work().UniqueHits && Indexed.Work().RepeatHits==Direct.Work().RepeatHits &&
+        Indexed.Work().Hits==Indexed.Work().UniqueHits+Indexed.Work().RepeatHits &&
         Indexed.Work().Hits>0 && Indexed.Work().Scanned<Direct.Work().Scanned);
 }
 

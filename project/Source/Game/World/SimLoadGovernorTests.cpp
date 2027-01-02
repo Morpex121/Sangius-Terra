@@ -91,6 +91,27 @@ namespace SimLoadGov
 }
 
 // 1. Frames inside the budget: level stays 0, caps stay original, no transitions.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimLoadGovWaitTest, "Game.SimLoad.GovIntentionalWait",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FSimLoadGovWaitTest::RunTest(const FString&)
+{
+    CreatureFightFixture::FWorld World(TEXT("SimLoadGovWait"));
+    UWorld* W = World.Get();
+    if (!TestTrue(TEXT("world begun play"), SimLoadGov::BeginPlay(W))) return false;
+    auto* Gov = SimLoadGov::Gov(W);
+    if (!TestNotNull(TEXT("governor"), Gov)) return false;
+    for (int32 I=0; I<360; ++I) Gov->FeedTimedFrameMs(33.55f,25.55f,.25f);
+    TestTrue(TEXT("30 fps cap keeps full quality and counts overshoot"),
+        Gov->GetLevel()==0 && FMath::IsNearlyEqual(Gov->GetP95Ms(),8.25f,.01f));
+    for (int32 I=0; I<400; ++I) Gov->FeedTimedFrameMs(55.f,15.f,5.f);
+    TestTrue(TEXT("real pressure still escalates"), Gov->GetLevel()>0 && Gov->GetP95Ms()==45.f);
+    const int32 Peak = Gov->GetLevel();
+    for (int32 I=0; I<360; ++I) Gov->FeedTimedFrameMs(33.55f,25.55f,.25f);
+    TestTrue(TEXT("calm hold uses wall seconds"), Gov->GetLevel()<Peak);
+    for (int32 I=0; I<80; ++I) Gov->FeedTimedFrameMs(48.f,50.f,1.f);
+    return TestEqual(TEXT("stale idle cannot hide a hitch"), Gov->GetP95Ms(),48.f);
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSimLoadGovNoEffectUnderBudgetTest,
     "Game.SimLoad.GovNoEffectUnderBudget",
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

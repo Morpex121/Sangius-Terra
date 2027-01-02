@@ -3,6 +3,52 @@
 #include "Misc/AutomationTest.h"
 #include "Serialization/MemoryWriter.h"
 #include "Serialization/MemoryReader.h"
+#include "World/TerraSphObservation.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraSphIsolationTest,"Game.Water.TerraSphObserverIsolation",
+    EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FTerraSphIsolationTest::RunTest(const FString&)
+{
+    using namespace TerraSphObservation;
+    for(const int32 Count:{31,32,64,128,129})
+    {
+        WaterSph::FVolume Basin;
+        Basin.Bounds=FBox(FVector(-500.),FVector(500.));
+        Basin.MassKg=100.;
+        WaterSph::FCore Live;
+        Live.SetVolume(Basin);
+        Live.SetBoundary(Basin.Bounds);
+        for(int32 I=0;I<Count;++I)
+            if(!Live.AddLatticeGrain(FVector(1.5*(I%8),1.5*(I/8),10.),FVector(I%3,0.,0.),
+                2.f,WaterSph::ETier::LocalActive)) return false;
+        Live.ComputeDensityPressure();
+        Live.NotifyBoundaryChange(FVector(0,0,10));
+        int32 Callbacks=0;
+        Live.Probe.Observe=[&Callbacks](float,const TArray<WaterSph::FParticle>&,const TArray<FVector>&){ ++Callbacks; };
+        auto Snapshot=[&](TArray<uint8>& Bytes)
+        {
+            double Kg=0.;
+            FMemoryWriter Writer(Bytes,true);
+            return Live.SerializeLiquid(Writer,Kg) && !Writer.IsError();
+        };
+        TArray<uint8> Before;
+        if(!TestTrue(TEXT("archive live patch"),Snapshot(Before))) return false;
+        const auto Hash=Live.HashState();
+        const int32 Receipts=Live.Ledger().Num();
+        const auto Hits=Live.Work().Hits;
+        const bool InRange=Count>=32 && Count<=128;
+        for(int32 Case=0;Case<3;++Case)
+        {
+            const auto Result=Compare(Live,Case==2?1:0,Case==1);
+            const auto Expected=!InRange || Case==2 ? EResult::Skipped : Case==1 ? EResult::Mismatch : EResult::Match;
+            TArray<uint8> After;
+            if(!TestTrue(FString::Printf(TEXT("SPHOBS count=%d case=%d status=%d"),Count,Case,int32(Result)),
+                Result==Expected && Snapshot(After) && Before==After && Hash==Live.HashState() &&
+                Receipts==Live.Ledger().Num() && Hits==Live.Work().Hits && Callbacks==0)) return false;
+        }
+    }
+    return true;
+}
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTerraLiquidFrameRoundTrip,"Game.Water.TerraLiquidFrame",
     EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)

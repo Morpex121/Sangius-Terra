@@ -52,6 +52,7 @@ bool WaterSph::FCore::SerializeLiquid(FArchive& Ar,double& TotalKg)
         !FMath::IsFinite(Volume.MassKg+Volume.TemperatureK+ActiveRadiusCm+SleepLossJ+SleepLossP+SleepLossL+BedLossJ)) return false;
     if(Ar.IsLoading())
     {
+        WakeRecipients.Reset();
         Volume.bFrozen=Tag==0x53504832 || Tag==0x53504834 || Tag==0x53504836 || Tag==0x53504838;
         Particles.SetNum(Volume.bFrozen ? 0 : Count);
         FrozenCells.SetNum(Volume.bFrozen ? Count : 0);

@@ -1,4 +1,5 @@
 #include "World/TerraSystemLinks.h"
+#include "World/TerraSphObservation.h"
 #include "AM/Convergence/SteamDrive.h"
 #include "World/TerraSteam.h"
 #include "Terrain/StTerrainForestSave.h"
@@ -633,6 +634,8 @@ void FTerraSystemLinks::Release()
     VisualCells.Reset(16000.);
     VisualSlots.Reset();
     SpatialActors.Reset();
+    ProjectionCandidates.Reset();
+    ResidencyEvents.Reset();
     Wanted.Reset();
 }
 
@@ -1200,21 +1203,6 @@ void FTerraSystemLinks::Sample(UWorld* W)
             Complete=false;
         }
     }
-#if WITH_DEV_AUTOMATION_TESTS
-    if(Water && Load==0 && N>0 && N<=128 && FParse::Param(FCommandLine::Get(),TEXT("TerraObserveSPH")))
-    {
-        // Copies only. No particle, pressure, velocity or ledger writes to the live core.
-        auto A=Water->SphCore();
-        auto B=A;
-        A.Probe.bFinalRdCsr=true;
-        A.ConfigureVectorDistances(true);
-        B.Probe.Brute=true;
-        A.ComputeDensityPressure(); B.ComputeDensityPressure();
-        const bool Same=A.HashState()==B.HashState();
-        A.StepForces(.0001f); B.StepForces(.0001f);
-        Sph=Same && A.HashState()==B.HashState()?TEXT("match"):TEXT("mismatch");
-    }
-#endif
     ArsContracts::FSarSample S;
     S.SampleId=FString::Printf(TEXT("world-%lld"),Sequence);
     S.Epoch=Binding; S.TimestampS=Seconds;
@@ -1235,6 +1223,17 @@ void FTerraSystemLinks::Sample(UWorld* W)
             double(Load),Seconds,Decision,Reason)==ArsContracts::ESarProposalResult::AcceptedShadowOnly)
             LastShadowLoad=Load;
     }
+#if WITH_DEV_AUTOMATION_TESTS
+    // Take the SAR sample before running optional diagnostic work.
+    if(Water && FParse::Param(FCommandLine::Get(),TEXT("TerraObserveSPH")))
+    {
+        const auto Result=TerraSphObservation::Compare(Water->SphCore(),Load,
+            FParse::Param(FCommandLine::Get(),TEXT("TerraObserveSPHFault")));
+        if(Result==TerraSphObservation::EResult::Match) Sph+=TEXT(" | SPHOBS match");
+        else if(Result==TerraSphObservation::EResult::Mismatch) Sph+=TEXT(" | SPHOBS mismatch");
+        else Sph+=TEXT(" | SPHOBS skipped");
+    }
+#endif
     Status=FString::Printf(TEXT("WGS %s  |  ARS %d  |  SIM %d  |  SAR %lld (L%d V%d)  |  tiles %d%s @%.0fm  |  SPH %d %s  |  grip %.2g J • recoil %.2g J • launch %.2g J"),
         UTF8_TO_TCHAR(WmsDry::PlayPlan().Recipe),Meshes.Num(),Load,Shadow.GetStats().SamplesAccepted,LastShadowLoad,VisualPressure,Tiles.Num(),
         Complete?TEXT(""):TEXT("+"),Width,N,*Sph,GripWorkJ,GripCarrierWorkJ,LaunchWorkJ);

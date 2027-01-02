@@ -822,7 +822,8 @@ bool FCore::RefreshWakeCells()
 
 void FCore::WakeNear(const FVector& Pos, float RadiusCm, const FName& Reason)
 {
-    ++WokenCount;
+    if(WokenCount<MAX_int32) ++WokenCount;
+    ++WorkTotals.WakeRequests;
     const double Start=FPlatformTime::Seconds();
     FLedgerEntry E;
     E.Event = Reason;
@@ -833,9 +834,29 @@ void FCore::WakeNear(const FVector& Pos, float RadiusCm, const FName& Reason)
         auto& P=Particles[I];
         if (FVector::Dist(P.Pos, Pos) <= FMath::Max(RadiusCm, P.RadiusCm))
         {
+            ++E.Count; // Preserve per-event receipts even for a repeated target.
+            bool bRepeat=false;
+            if(WakeRecipients.Num()<HardParticleLimit)
+                WakeRecipients.Add(P.Id,&bRepeat);
+            else if(WakeRecipients.Contains(P.Id)) bRepeat=true;
+            else
+            {
+                // Topology churn can exceed the tracking budget before sleep.
+                // Always execute the wake and keep the accounting explicit.
+                ++WorkTotals.UnclassifiedHits;
+                P.CooldownFrames=Params.SleepCooldownFrames;
+                P.LowEnergyFrames=0;
+                return;
+            }
+            if(bRepeat) ++WorkTotals.RepeatHits;
+            else ++WorkTotals.UniqueHits;
+            if(bRepeat && P.CooldownFrames==Params.SleepCooldownFrames && P.LowEnergyFrames==0)
+            {
+                ++WorkTotals.RedundantWrites;
+                return;
+            }
             P.CooldownFrames = Params.SleepCooldownFrames;
             P.LowEnergyFrames = 0;
-            ++E.Count;
         }
     };
     if(bUseWakeIndex && !bExternalPositions && Particles.Num()>=32 && FMath::IsFinite(RadiusCm) &&
@@ -895,6 +916,7 @@ void FCore::NotifyMicroOscillation(float AmplitudeCm, const FVector&)
 
 void FCore::StepSleep(float DtS)
 {
+    if(WakeRecipients.Num()) WakeRecipients.Reset();
     ++WorkTotals.Sleeps;
     // One residual allowance per simultaneous cell, never per wake cycle.
     PeakSleepCells=FMath::Max(PeakSleepCells,FMath::Min(Particles.Num(),HardParticleLimit));

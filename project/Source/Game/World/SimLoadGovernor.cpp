@@ -13,6 +13,7 @@
 #include "GameFramework/Actor.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/App.h"
 
 void USimLoadGovernorSubsystem::Tick(float DeltaTime)
 {
@@ -31,7 +32,11 @@ void USimLoadGovernorSubsystem::Tick(float DeltaTime)
 	if (PrevSec < 0.0) { return; }
 	const double RealDeltaSec = NowSec - PrevSec;
 	if (RealDeltaSec <= 0.0) { return; }
-	FeedFrameMs(static_cast<float>(RealDeltaSec * 1000.0));
+	// Fixed/benchmark frames can carry idle timings from a previous mode.
+	const bool bPaced = !FApp::UseFixedTimeStep() && !FApp::IsBenchmarking();
+	FeedTimedFrameMs(static_cast<float>(RealDeltaSec * 1000.0),
+		bPaced ? static_cast<float>(FApp::GetIdleTime() * 1000.0) : 0.f,
+		bPaced ? static_cast<float>(FApp::GetIdleTimeOvershoot() * 1000.0) : 0.f);
 }
 
 TStatId USimLoadGovernorSubsystem::GetStatId() const
@@ -64,9 +69,19 @@ void USimLoadGovernorSubsystem::PushSample(float FrameMs)
 
 void USimLoadGovernorSubsystem::FeedFrameMs(float FrameMs)
 {
-	if (!(FrameMs >= 0.f) || !FMath::IsFinite(FrameMs) || !FMath::IsFinite(ElapsedSec+FrameMs*.001f)) { return; }
-	ElapsedSec += FrameMs * 0.001f;
-	PushSample(FrameMs);
+	FeedTimedFrameMs(FrameMs, 0.f, 0.f);
+}
+
+void USimLoadGovernorSubsystem::FeedTimedFrameMs(float WallMs, float IdleMs, float OvershootMs)
+{
+	if (!(WallMs >= 0.f) || !FMath::IsFinite(WallMs) || !FMath::IsFinite(ElapsedSec+WallMs*.001f)) { return; }
+	// Engine idle includes scheduler overshoot. Keep that cost and all stalls.
+	// An inconsistent timing tuple gets no discount.
+	LastWallMs = WallMs;
+	LastPacingMs = OvershootMs >= 0.f && OvershootMs <= IdleMs && IdleMs < WallMs
+		? IdleMs - OvershootMs : 0.f;
+	ElapsedSec += WallMs * 0.001f;
+	PushSample(WallMs - LastPacingMs);
 
 	if ((ElapsedSec - LastCensusSec) >= CensusPeriodSeconds)
 	{
@@ -361,6 +376,7 @@ FString USimLoadGovernorSubsystem::GetStatsString() const
 	int32 CapGlobal = 0;
 	int64 Refusals = 0;
 	WaterSph::FCoarsenStats Last;
+	WaterSph::FWaterWork Wake;
 	if (URuneShallowWaterSubsystem* Water = URuneShallowWaterSubsystem::Get(GetWorld()))
 	{
 		const WaterSph::FCore& Core = Water->SphCore();
@@ -368,6 +384,7 @@ FString USimLoadGovernorSubsystem::GetStatsString() const
 		CapLocal = Core.Params.ActiveCapLocal;
 		CapGlobal = Core.Params.ActiveCapGlobal;
 		Last = Core.LastCoarsen();
+		Wake = Core.Work();
 		Refusals = Core.AdmissionRefusals();
 		Vfx = Water->GetActiveFluidParticleCount();
 		VfxCap = Water->GetVfxCap();
@@ -375,14 +392,16 @@ FString USimLoadGovernorSubsystem::GetStatsString() const
 	const int32 Target = FMath::Min(CapLocal, CapGlobal);
 	const bool bCurrent = !Last.bStale && Last.After == Grains && Last.Target == Target;
 	return FString::Printf(
-		TEXT("level=%d p95=%.2f bodies=%d grains=%d vfx=%d/%d census=%d census_trunc=%d window_ms=%.0f caps=%d/%d vfxScale=%.2f transitions=%d forced=%d hard=%d target=%d overTarget=%d unresolved=%d pending=%d indexUnavailable=%d admissionRefusals=%lld lastMerges=%d lastRejected=%d lastExhausted=%d searchStale=%d coveredRows=%d coveredVisits=%lld"),
+		TEXT("level=%d p95=%.2f bodies=%d grains=%d vfx=%d/%d census=%d census_trunc=%d window_ms=%.0f caps=%d/%d vfxScale=%.2f transitions=%d forced=%d hard=%d target=%d overTarget=%d unresolved=%d pending=%d indexUnavailable=%d admissionRefusals=%lld lastMerges=%d lastRejected=%d lastExhausted=%d searchStale=%d coveredRows=%d coveredVisits=%lld wall_ms=%.2f pacing_ms=%.2f active_ms=%.2f wake_requests=%lld hits=%lld unique_hits=%lld repeat_hits=%lld unclassified_hits=%lld writes_saved=%lld"),
 		Level, LastP95Ms, GetActiveBodyCount(), Grains, Vfx, VfxCap,
 		CensusBodies, CensusTruncations, LastWindowMs,
 		CapLocal, CapGlobal, VfxCapScale, TransitionCount, bForced ? 1 : 0,
 		WaterSph::FCore::HardParticleLimit, Target, Grains > Target, bCurrent && Last.Unresolved(),
 		bCurrent && Last.bExhausted, bCurrent && Last.bIndexUnavailable, Refusals,
 		Last.Merges, Last.Rejected, Last.bExhausted, !bCurrent && Grains>Target,
-		bCurrent ? Last.CoveredRows : 0, bCurrent ? Last.CoveredVisits : 0ll);
+		bCurrent ? Last.CoveredRows : 0, bCurrent ? Last.CoveredVisits : 0ll,
+		LastWallMs, LastPacingMs, LastWallMs-LastPacingMs,
+		Wake.WakeRequests, Wake.Hits, Wake.UniqueHits, Wake.RepeatHits, Wake.UnclassifiedHits, Wake.RedundantWrites);
 }
 
 namespace SimLoad

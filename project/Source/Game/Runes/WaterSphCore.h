@@ -153,6 +153,8 @@ struct FCoarsenStats
 struct FWaterWork
 {
     int64 Scanned=0,Hits=0;
+    // Unique per sleep interval. Hits = unique + repeats + unclassified.
+    int64 WakeRequests=0, UniqueHits=0, RepeatHits=0, UnclassifiedHits=0, RedundantWrites=0;
     double IndexSec=0.;
     int64 Steps=0, Substeps=0, Wakes=0, Enforces=0, Singles=0, Sleeps=0;
     double StepSec=0, DensitySec=0, ForceSec=0, BoundarySec=0, SleepSec=0;
@@ -352,6 +354,8 @@ private:
     int64 Refusals = 0;
     void CoarsenTo(int32 Target);
     FWaterWork WorkTotals;
+    // Diagnostic only. Stable ids survive slot swaps. Never persisted.
+    TSet<uint64> WakeRecipients;
     FCoarsenStats CoarsenStats;
     // Snapshot only when a request leaves a budget deficit. A retained
     // mutable array reference can bypass every mutator, including setters.

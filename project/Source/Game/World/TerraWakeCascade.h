@@ -11,20 +11,33 @@ namespace TerraActivity
 
     // Game-thread barrier. Capacity bounds the hot queue, not the number
     // of requests that can be accepted. Each bit crosses each vertex once.
+    struct FCascadeStats
+    {
+        uint64_t Requests=0, Unique=0, DuplicateMasks=0, Served=0;
+        uint64_t ReserveEnqueues=0, PeakReady=0, PeakReserve=0, MaxWaitPops=0;
+    };
     class FCascade
     {
         std::vector<std::vector<int32_t>> Edges;
         std::vector<uint8_t> Pending,Seen;
         std::vector<int32_t> Ready,Overflow;
+        std::vector<uint64_t> EnqueuedAt;
+        FCascadeStats Totals;
         size_t Capacity;
         uint64_t Epoch;
     public:
         explicit FCascade(size_t Cap,uint64_t Generation):Capacity(std::max(size_t(1),Cap)),Epoch(Generation){}
         void Resize(size_t N)
         {
+            // A resized graph starts a new event. Never replay a stale slot.
+            Ready.clear();
+            Overflow.clear();
+            Totals={};
+            Edges.clear();
             Edges.resize(N);
-            Pending.resize(N);
-            Seen.resize(N);
+            Pending.assign(N,0);
+            Seen.assign(N,0);
+            EnqueuedAt.resize(N);
         }
         bool Connect(int32_t From,int32_t To)
         {
@@ -36,8 +49,18 @@ namespace TerraActivity
         {
             if(Generation!=Epoch || size_t(Id)>=Pending.size() || !Mask) return false;
             const auto Added=uint8_t(Mask & ~(Seen[Id]|Pending[Id]));
-            if(!Added) return true;
-            if(!Pending[Id]) (Ready.size()<Capacity ? Ready:Overflow).push_back(Id);
+            ++Totals.Requests;
+            if(!Added) { ++Totals.DuplicateMasks; return true; }
+            if(!Pending[Id])
+            {
+                if(!Seen[Id]) ++Totals.Unique;
+                // At most one outstanding slot per vertex across both queues.
+                EnqueuedAt[Id]=Totals.Served;
+                if(Ready.size()<Capacity) Ready.push_back(Id);
+                else { Overflow.push_back(Id); ++Totals.ReserveEnqueues; }
+                Totals.PeakReady=std::max<uint64_t>(Totals.PeakReady,Ready.size());
+                Totals.PeakReserve=std::max<uint64_t>(Totals.PeakReserve,Overflow.size());
+            }
             Pending[Id]|=Added;
             return true;
         }
@@ -54,6 +77,8 @@ namespace TerraActivity
                 }
                 const auto I=Ready.back();
                 Ready.pop_back();
+                Totals.MaxWaitPops=std::max(Totals.MaxWaitPops,Totals.Served-EnqueuedAt[I]);
+                ++Totals.Served;
                 const auto Bits=Pending[I];
                 Pending[I]=0;
                 Seen[I]|=Bits;
@@ -61,6 +86,7 @@ namespace TerraActivity
                 --Budget;
             }
         }
+        const FCascadeStats& Stats() const { return Totals; }
         uint8_t Mask(int32_t Id) const { return size_t(Id)<Seen.size()?Seen[Id]:0; }
     };
 }

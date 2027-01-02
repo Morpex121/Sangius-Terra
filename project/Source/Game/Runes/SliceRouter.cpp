@@ -74,6 +74,8 @@ static void RetireSource(AActor* Target)
 struct FSupportEvent
 {
     TArray<TWeakObjectPtr<AActor>> Receivers;
+    TerraActivity::FCascadeStats WakeStats;
+    double CapturedAt=0.;
     explicit FSupportEvent(AActor* Source)
     {
         static const bool Enabled=FParse::Param(FCommandLine::Get(),TEXT("TerraSupportWake"));
@@ -81,6 +83,7 @@ struct FSupportEvent
         auto* Contacts=Source->GetWorld()->GetSubsystem<UThermalPropagationSubsystem>();
         if(!Contacts) return;
         const auto Epoch=uint64(GFrameCounter);
+        CapturedAt=FPlatformTime::Seconds();
         TerraActivity::FCascade Graph(64,Epoch);
         TMap<AActor*,int32> Slots;
         TArray<AActor*> Actors;
@@ -114,11 +117,14 @@ struct FSupportEvent
         // All requests share one event and one mask. Drain all batches at
         // this synchronous commit boundary, before save or another tick.
         while(Graph.Backlog()) Graph.Drain(64);
+        WakeStats=Graph.Stats();
         for(int32 I=1;I<Actors.Num();++I)
             if(Graph.Mask(I)&TerraActivity::Mechanical) Receivers.Add(Actors[I]);
     }
     void Publish() const
     {
+        if(!WakeStats.Requests) return;
+        int32 Delivered=0;
         for(const auto& Weak:Receivers)
         {
             auto* A=Weak.Get();
@@ -127,7 +133,13 @@ struct FSupportEvent
             if(!Body || !Body->IsSimulatingPhysics()) continue;
             if(auto* Clock=A->FindComponentByClass<URunePhysicsComponent>()) Clock->MarkInteracted();
             Body->WakeAllRigidBodies();
+            ++Delivered;
         }
+        // Unique includes the source. Delivered counts live recipients after commit.
+        UE_LOG(LogTemp,Verbose,TEXT("K5_SUPPORT requests=%llu vertices=%llu duplicate_masks=%llu served=%llu hot_peak=%llu reserve_peak=%llu reserve_push=%llu max_wait_pops=%llu targets=%d delivered=%d stale=%d capture_to_publish_us=%.1f"),
+            WakeStats.Requests,WakeStats.Unique,WakeStats.DuplicateMasks,WakeStats.Served,
+            WakeStats.PeakReady,WakeStats.PeakReserve,WakeStats.ReserveEnqueues,WakeStats.MaxWaitPops,
+            Receivers.Num(),Delivered,Receivers.Num()-Delivered,(FPlatformTime::Seconds()-CapturedAt)*1.e6);
     }
 };
 

@@ -60,9 +60,10 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual TStatId GetStatId() const override;
 
-	// One frame sample in model time. Tick feeds the real wall-clock delta;
-	// tests feed virtual frames.
+	// Wall time drives census, window age and hysteresis. Only intentional
+	// engine pacing is discounted from cost. Virtual frames assume zero wait.
 	void FeedFrameMs(float FrameMs);
+	void FeedTimedFrameMs(float WallMs, float IdleMs, float OvershootMs);
 
 	// Console/debug override: 0..MaxLevel pins the level, -1 releases to automatic.
 	void SetForcedLevel(int32 InLevel);
@@ -108,6 +109,8 @@ private:
 	int32 Level = 0;
 	int32 TransitionCount = 0;
 	float LastP95Ms = 0.f;
+	float LastWallMs = 0.f;
+	float LastPacingMs = 0.f;
 	float LastWindowMs = 0.f;
 	float ElapsedSec = 0.f;
 	float LastTransitionSec = 0.f;

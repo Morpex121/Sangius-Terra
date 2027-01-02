@@ -1,0 +1,3968 @@
+{
+ "production_commit": "affc69d9109ec48e981a814aef873252a2013695",
+ "counts": {
+  "runtime": {
+   "ACTIVE_VERIFIED": 55,
+   "OBSERVER_ONLY": 4,
+   "BLOCKED": 1,
+   "CONNECTED_UNVERIFIED": 1
+  },
+  "branch": {
+   "OBSERVER_ONLY": 5,
+   "CPU_PROTOTYPE": 5,
+   "NOT_CONNECTED": 3,
+   "CONNECTED_UNVERIFIED": 20,
+   "SUPERSEDED": 17,
+   "DESIGN_ONLY": 8,
+   "BLOCKED": 1
+  }
+ },
+ "scope": "runtime = scoped capabilities. Branches overlap and are counted separately. Null = no independent artifact confirmed. Paths relative to production unless prefixed with project/ or research/. A test proves only its named scenario.",
+ "systems": {
+  "FRAME": {
+   "id": "FRAME",
+   "kind": "runtime",
+   "purpose": "Общий мир, секции и резервная ревизия",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraWorldFrame.cpp",
+   "production_path": "Game/Source/Game/World/TerraWorldFrame.cpp",
+   "connection": "Commit",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "ZONE"
+   ],
+   "math_contract": {
+    "atlas": "O",
+    "equation_or_rule": "Координата тайла k=floor(xсм/(100w)), w=2/4/8 м. Наблюдаемые массы суммируются. Остаток округления заряда ограничен бюджетом 10⁻⁹ Кл на тайл.",
+    "limits": "CPU O(N) для сводки до ограничения. Дальние ячейки не возвращают средние в решатель. Полная выгрузка нескольких живых семейств и физика GPU не доказаны. Динамический уровень графики не меняет законы сохранения."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 4",
+   "last_check": "PASS",
+   "blockers": [
+    "Ревизия, откат, статус слотов. Будущие версии схем требуют миграции."
+   ],
+   "next_step": "Ревизия, откат, статус слотов. Будущие версии схем требуют миграции.",
+   "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "ZONE": {
+   "id": "ZONE",
+   "kind": "runtime",
+   "purpose": "Реестр тел и срок жизни",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/ZoneStateSubsystem.cpp",
+   "production_path": "Game/Source/Game/World/ZoneStateSubsystem.cpp",
+   "connection": "RestoreZone",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "CAT"
+   ],
+   "math_contract": {
+    "atlas": "O",
+    "equation_or_rule": "Координата тайла k=floor(xсм/(100w)), w=2/4/8 м. Наблюдаемые массы суммируются. Остаток округления заряда ограничен бюджетом 10⁻⁹ Кл на тайл.",
+    "limits": "CPU O(N) для сводки до ограничения. Дальние ячейки не возвращают средние в решатель. Полная выгрузка нескольких живых семейств и физика GPU не доказаны. Динамический уровень графики не меняет законы сохранения."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.World.ZoneBodyStateRoundTrip",
+   "last_check": "PASS",
+   "blockers": [
+    "Смена зон и снимки отдельных тел. Требуется отдельный тест многодневной игры."
+   ],
+   "next_step": "Смена зон и снимки отдельных тел. Требуется отдельный тест многодневной игры.",
+   "minimum_criterion": "Отклонить цикл, лишний грамм, общий ID ребёнка и повтор операции. Инверсия строк допустима.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "CAT": {
+   "id": "CAT",
+   "kind": "runtime",
+   "purpose": "Каталог свойств и состав",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Levels/MaterialLabFixture.cpp",
+   "production_path": "Game/Source/Game/Levels/MaterialLabFixture.cpp",
+   "connection": "FindDataById",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [],
+   "math_contract": {
+    "atlas": "H",
+    "equation_or_rule": "m=ρV. Объём сухого компонента Vᵢ=mᵢ/ρᵢ. E[Па]=10⁹E[ГПа], прочность[Па]=10⁶σ[МПа].",
+    "limits": "Однократный обход CSV O(N). Классификация сети по имени уже каталога. Ноль может быть осмысленным. Сопоставление всех готовых ассетов с CSV не выполнено."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "last_check": "PASS",
+   "blockers": [
+    "Пройден путь конкретных материалов. Полного прогона всего каталога в UE нет."
+   ],
+   "next_step": "Пройден путь конкретных материалов. Полного прогона всего каталога в UE нет.",
+   "minimum_criterion": "Добавление строки без изменения кода, нечисло, отрицательное значение и дубликат ID. Не подставлять выдуманные свойства.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "AM": {
+   "id": "AM",
+   "kind": "runtime",
+   "purpose": "Масса и удельная энтальпия",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Materials/MaterialStateComponent.cpp",
+   "production_path": "Game/Source/Game/Materials/MaterialStateComponent.cpp",
+   "connection": "ApplyVolumetricHeatEnergy",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "CAT"
+   ],
+   "math_contract": {
+    "atlas": "E",
+    "equation_or_rule": "h=U/m в Дж/кг, между переходами Δh=cₚΔT, на плато Δh=LΔf. Излучение σSB(T₁⁴−T₂⁴)Aэфф ε₁ε₂Δt. σтерм=EαΔT для разности узлов.",
+    "limits": "CPU по парам и видимости. Условное масштабирование контакта требует проверки размерности длины. Нет доказанного превращения всего трения в тепло и замкнутой конвекции. Конденсация по снижению h не гарантирует возврат пара между объёмами."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Охвачены перенос и численные операции на выбранных входах."
+   ],
+   "next_step": "Охвачены перенос и численные операции на выбранных входах.",
+   "minimum_criterion": "Добавление строки без изменения кода, нечисло, отрицательное значение и дубликат ID. Не подставлять выдуманные свойства.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "SPF": {
+   "id": "SPF",
+   "kind": "runtime",
+   "purpose": "Перенос выбранных правил AM, баланс частей",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
+   "production_path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
+   "connection": "CommitCut",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "AM"
+   ],
+   "math_contract": {
+    "atlas": "H",
+    "equation_or_rule": "m=ρV. Объём сухого компонента Vᵢ=mᵢ/ρᵢ. E[Па]=10⁹E[ГПа], прочность[Па]=10⁶σ[МПа].",
+    "limits": "Однократный обход CSV O(N). Классификация сети по имени уже каталога. Ноль может быть осмысленным. Сопоставление всех готовых ассетов с CSV не выполнено."
+   },
+   "cpu_prototype": "research/MatterInteraction/SPF-AM-UNIFIED-MATTER-CORE-1/tools/analytic_oracle.py",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "last_check": "PASS",
+   "blockers": [
+    "Для других планов и начальных условий необходимы самостоятельные прогоны."
+   ],
+   "next_step": "Для других планов и начальных условий необходимы самостоятельные прогоны.",
+   "minimum_criterion": "Отклонить цикл, лишний грамм, общий ID ребёнка и повтор операции. Инверсия строк допустима.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "WGS": {
+   "id": "WGS",
+   "kind": "runtime",
+   "purpose": "План ресурсов и материализация",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "Bind",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "CAT",
+    "ZONE"
+   ],
+   "math_contract": {
+    "atlas": "O",
+    "equation_or_rule": "Координата тайла k=floor(xсм/(100w)), w=2/4/8 м. Наблюдаемые массы суммируются. Остаток округления заряда ограничен бюджетом 10⁻⁹ Кл на тайл.",
+    "limits": "CPU O(N) для сводки до ограничения. Дальние ячейки не возвращают средние в решатель. Полная выгрузка нескольких живых семейств и физика GPU не доказаны. Динамический уровень графики не меняет законы сохранения."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "last_check": "PASS",
+   "blockers": [
+    "Один seed. Не проверены переходы между произвольными биомами."
+   ],
+   "next_step": "Один seed. Не проверены переходы между произвольными биомами.",
+   "minimum_criterion": "Отклонить цикл, лишний грамм, общий ID ребёнка и повтор операции. Инверсия строк допустима.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "WMS": {
+   "id": "WMS",
+   "kind": "runtime",
+   "purpose": "Проекции TT3–TT5 и каталога",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/WMS/WmsCopperRuntime.cpp",
+   "production_path": "Game/Source/Game/WMS/WmsCopperRuntime.cpp",
+   "connection": "ProjectCatalogFrame",
+   "mode": "projection, not global custody",
+   "dependencies": [
+    "WGS",
+    "ZONE"
+   ],
+   "math_contract": {
+    "atlas": "O",
+    "equation_or_rule": "Координата тайла k=floor(xсм/(100w)), w=2/4/8 м. Наблюдаемые массы суммируются. Остаток округления заряда ограничен бюджетом 10⁻⁹ Кл на тайл.",
+    "limits": "CPU O(N) для сводки до ограничения. Дальние ячейки не возвращают средние в решатель. Полная выгрузка нескольких живых семейств и физика GPU не доказаны. Динамический уровень графики не меняет законы сохранения."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "WMS.Persistence.HundredRevisionsReadAfterEach",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверки на отдельных слотах. Миграция всех исторических сохранений не проверена."
+   ],
+   "next_step": "Проверки на отдельных слотах. Миграция всех исторических сохранений не проверена.",
+   "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "ARS": {
+   "id": "ARS",
+   "kind": "runtime",
+   "purpose": "Видимость и выбор ближайших представлений",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraVisualResidency.cpp",
+   "production_path": "Game/Source/Game/World/TerraVisualResidency.cpp",
+   "connection": "FTerraSystemLinks",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "WGS",
+    "SIM"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.ARS.Spatial.BoundedLocalQueryAndTeleport",
+   "last_check": "PASS",
+   "blockers": [
+    "Индексный сбор по умолчанию выключен. Требуется смена режима в движущейся сцене с выгрузкой."
+   ],
+   "next_step": "Индексный сбор по умолчанию выключен. Требуется смена режима в движущейся сцене с выгрузкой.",
+   "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "SAR": {
+   "id": "SAR",
+   "kind": "runtime",
+   "purpose": "Оценка нагрузки для governor",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "AcceptedShadowOnly",
+   "mode": "observation / no independent physics writer",
+   "dependencies": [
+    "SIM"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "OBSERVER_ONLY",
+   "evidence_level": "Game.ARS.Contracts.SarShadowTelemetryBounded",
+   "last_check": "PASS",
+   "blockers": [
+    "Телеметрия и рекомендации. Ограничение касается визуальных эффектов, самостоятельного управления физикой нет."
+   ],
+   "next_step": "Телеметрия и рекомендации. Ограничение касается визуальных эффектов, самостоятельного управления физикой нет.",
+   "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
+   "environment": "UE_REQUIRED",
+   "code": "OBSERVER",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "SIM": {
+   "id": "SIM",
+   "kind": "runtime",
+   "purpose": "SIM-LOAD, сон и лимиты",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/SimLoadGovernor.cpp",
+   "production_path": "Game/Source/Game/World/SimLoadGovernor.cpp",
+   "connection": "USimLoadGovernorSubsystem",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "ZONE"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.SimLoad.GovCapsMassConserved",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены лимиты воды и осколков. Нет полного долгого прогона для всех связанных групп."
+   ],
+   "next_step": "Проверены лимиты воды и осколков. Нет полного долгого прогона для всех связанных групп.",
+   "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "LOD": {
+   "id": "LOD",
+   "kind": "runtime",
+   "purpose": "Ближний, средний и дальний шаг",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
+   "production_path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
+   "connection": "TickFarStep",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "SIM",
+    "TIME"
+   ],
+   "math_contract": {
+    "atlas": "K",
+    "equation_or_rule": "Δtпары=Δt·min(clamp(r₁,0,2),clamp(r₂,0,2)). Множитель применяется один раз. Для объекта CustomTimeDilation имеет отдельное поле.",
+    "limits": "CPU O(1) на пару. Пауза процесса не останавливает таймер электричества. Время гравитационного поля не метрика ОТО. WMS 1.1 отклоняет нетипичный темп."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.ARS.StaticBackend.StaticLODSelection",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверен выбор детализации. Сто переходов с полной сверкой долга по владельцам остаются открыты."
+   ],
+   "next_step": "Проверен выбор детализации. Сто переходов с полной сверкой долга по владельцам остаются открыты.",
+   "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "TIME": {
+   "id": "TIME",
+   "kind": "runtime",
+   "purpose": "Фиксированный шаг и локальные часы",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
+   "production_path": "Game/Source/Game/Runes/RunePhysicsWorldSubsystem.cpp",
+   "connection": "FrameGate",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "ZONE"
+   ],
+   "math_contract": {
+    "atlas": "K",
+    "equation_or_rule": "Δtпары=Δt·min(clamp(r₁,0,2),clamp(r₂,0,2)). Множитель применяется один раз. Для объекта CustomTimeDilation имеет отдельное поле.",
+    "limits": "CPU O(1) на пару. Пауза процесса не останавливает таймер электричества. Время гравитационного поля не метрика ОТО. WMS 1.1 отклоняет нетипичный темп."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Runes.Physics.StepTime.ExactPartition",
+   "last_check": "PASS",
+   "blockers": [
+    "Долг и точное разбиение времени. Регион за год не проверен."
+   ],
+   "next_step": "Долг и точное разбиение времени. Регион за год не проверен.",
+   "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "ADAPT": {
+   "id": "ADAPT",
+   "kind": "runtime",
+   "purpose": "Разделение интервала и остатка",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "StageBoundary",
+   "mode": "observer",
+   "dependencies": [
+    "TIME"
+   ],
+   "math_contract": {
+    "atlas": "K",
+    "equation_or_rule": "Δtпары=Δt·min(clamp(r₁,0,2),clamp(r₂,0,2)). Множитель применяется один раз. Для объекта CustomTimeDilation имеет отдельное поле.",
+    "limits": "CPU O(1) на пару. Пауза процесса не останавливает таймер электричества. Время гравитационного поля не метрика ОТО. WMS 1.1 отклоняет нетипичный темп."
+   },
+   "cpu_prototype": "research/AdaptiveTime/ADAPTIVE-TIME-CROSS-SYSTEM-RD-1/tools/adaptive_bench.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены 15+2 мс, отказ на 650 мс и три прохода при 30 Гц. Нужен отдельный перебор разбиений одного интервала."
+   ],
+   "next_step": "Проверены 15+2 мс, отказ на 650 мс и три прохода при 30 Гц. Нужен отдельный перебор разбиений одного интервала.",
+   "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "CROSS": {
+   "id": "CROSS",
+   "kind": "runtime",
+   "purpose": "Обмен работой и источниками",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraCasting.cpp",
+   "production_path": "Game/Source/Game/World/TerraCasting.cpp",
+   "connection": "MoldCycle",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "AM",
+    "TIME"
+   ],
+   "math_contract": {
+    "atlas": "M",
+    "equation_or_rule": "mвх=Σmчастей+Σmстружки+mпыли. Q=m·h(Tзал)-U. t=V/0,0005+2Q/100000, V м³, Q Дж.",
+    "limits": "CPU по партиям и составу. Нет моделирования течения металла, усадки, произвольных композитных линий или гарантии сохранения углового импульса при резе."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Magic.CastPipeline",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверен конвейер вызова и отказ на границе диспетчера."
+   ],
+   "next_step": "Проверен конвейер вызова и отказ на границе диспетчера.",
+   "minimum_criterion": "Сжатие и закрытый объём дают ноль поправки. Сравнить дрейф на замкнутом цикле.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "SPARSE": {
+   "id": "SPARSE",
+   "kind": "runtime",
+   "purpose": "Ячейки массы, энтальпии и заряда",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "Sample",
+   "mode": "observation / no independent physics writer",
+   "dependencies": [
+    "AM",
+    "ARS"
+   ],
+   "math_contract": {
+    "atlas": "K",
+    "equation_or_rule": "Δtпары=Δt·min(clamp(r₁,0,2),clamp(r₂,0,2)). Множитель применяется один раз. Для объекта CustomTimeDilation имеет отдельное поле.",
+    "limits": "CPU O(1) на пару. Пауза процесса не останавливает таймер электричества. Время гравитационного поля не метрика ОТО. WMS 1.1 отклоняет нетипичный темп."
+   },
+   "cpu_prototype": "research/SparseFields/SPARSE-FIELD-FINAL-RD-1/tools/adaptive1d.hpp",
+   "production_implementation": true,
+   "status": "OBSERVER_ONLY",
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Вычисляется только сводка. Не подтверждён баланс потоков между ячейками при смене детализации."
+   ],
+   "next_step": "Вычисляется только сводка. Не подтверждён баланс потоков между ячейками при смене детализации.",
+   "minimum_criterion": "Проверить все октанты, границу, переполнение ключа и сохранение массы при цикле укрупнения.",
+   "environment": "UE_REQUIRED",
+   "code": "OBSERVER",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "PREC": {
+   "id": "PREC",
+   "kind": "runtime",
+   "purpose": "Адаптивная точность заряда ячейки",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "AdaptiveScalarAdd",
+   "mode": "observer",
+   "dependencies": [
+    "SPARSE"
+   ],
+   "math_contract": {
+    "atlas": "O",
+    "equation_or_rule": "Координата тайла k=floor(xсм/(100w)), w=2/4/8 м. Наблюдаемые массы суммируются. Остаток округления заряда ограничен бюджетом 10⁻⁹ Кл на тайл.",
+    "limits": "CPU O(N) для сводки до ограничения. Дальние ячейки не возвращают средние в решатель. Полная выгрузка нескольких живых семейств и физика GPU не доказаны. Динамический уровень графики не меняет законы сохранения."
+   },
+   "cpu_prototype": "research/Optimization/AM-ADAPTIVE-NUMERICAL-PRECISION-RD-1/tools/cpp_prec.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 4",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверена доля времени 25 из 100 мс. Другие уровни точности требуют сравнения."
+   ],
+   "next_step": "Проверена доля времени 25 из 100 мс. Другие уровни точности требуют сравнения.",
+   "minimum_criterion": "Проверить все октанты, границу, переполнение ключа и сохранение массы при цикле укрупнения.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "NUM": {
+   "id": "NUM",
+   "kind": "runtime",
+   "purpose": "Численное ядро гравитации и звука",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/AM/AMNumericalCore.cpp",
+   "production_path": "Game/Source/Game/AM/AMNumericalCore.cpp",
+   "connection": "CentralFieldAccelF64",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "AM"
+   ],
+   "math_contract": {
+    "atlas": "B",
+    "equation_or_rule": "Для тела a=max(μ/max(r²,0,25),a_min) вдоль центра, r в м. У воды внутри 0,5 м знаменатель 0,25, вне ядра μ/r². Приливное различие ≈2μR/r³ для радиуса R.",
+    "limits": "CPU зависит от кандидатов и числа полей. Нет доказанной самогравитации или реакции всех масс на источник. Фон и минимальное ускорение тел нарушают единую пару сил. −μm/r только эталон вне ядра. Газ и капсула отдельно не доказаны."
+   },
+   "cpu_prototype": "research/_source/terralab__am-numerical-core-native-1/Game/AM/AMNumericalCore.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.AM.Numerics.GravityFieldAndPair",
+   "last_check": "PASS",
+   "blockers": [
+    "Отдельные проверки вычислительных путей, без допуска всей физики."
+   ],
+   "next_step": "Отдельные проверки вычислительных путей, без допуска всей физики.",
+   "minimum_criterion": "Сжатие и закрытый объём дают ноль поправки. Сравнить дрейф на замкнутом цикле.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "RIGID": {
+   "id": "RIGID",
+   "kind": "runtime",
+   "purpose": "Механика Chaos, разрез и скорость частей",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Levels/SliceMotion.cpp",
+   "production_path": "Game/Source/Game/Levels/SliceMotion.cpp",
+   "connection": "BalanceMotion",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "AM",
+    "ZONE"
+   ],
+   "math_contract": {
+    "atlas": "A",
+    "equation_or_rule": "m*=1/(1/m₁+1/m₂+Σ(r×n)·I⁻¹(r×n)). J=−m*vₙ при сближении без отскока. n единичная нормаль, r плечо в м, I тензор кг·м². Δv=J/m.",
+    "limits": "CPU O(1) на контакт сверх Chaos. Трение и упругость всех пар не идентифицированы. Для бокового толчка исключены пол и кости. Реакция персонажа ограничена движком. Общая пластичность не показана."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Повторные удары под нагрузкой не проверены."
+   ],
+   "next_step": "Повторные удары под нагрузкой не проверены.",
+   "minimum_criterion": "Точно на границе, дефицит и второй рез. Исключить повторное списание исходной работы.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "FRACTURE": {
+   "id": "FRACTURE",
+   "kind": "runtime",
+   "purpose": "Разрушение, пыль, наследование",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
+   "production_path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
+   "connection": "Заряд, тепло, движение, пыль, осколки",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "RIGID"
+   ],
+   "math_contract": {
+    "atlas": "A",
+    "equation_or_rule": "m*=1/(1/m₁+1/m₂+Σ(r×n)·I⁻¹(r×n)). J=−m*vₙ при сближении без отскока. n единичная нормаль, r плечо в м, I тензор кг·м². Δv=J/m.",
+    "limits": "CPU O(1) на контакт сверх Chaos. Трение и упругость всех пар не идентифицированы. Для бокового толчка исключены пол и кости. Реакция персонажа ограничена движком. Общая пластичность не показана."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены резка, осколки и восстановление. Не подтверждены все типы материалов."
+   ],
+   "next_step": "Проверены резка, осколки и восстановление. Не подтверждены все типы материалов.",
+   "minimum_criterion": "Заряд, тепло, движение, пыль, осколки",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "SMS": {
+   "id": "SMS",
+   "kind": "runtime",
+   "purpose": "Устойчивость опор и напряжения",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
+   "production_path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
+   "connection": "UpdateYardJoints",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "RIGID",
+    "HEAT"
+   ],
+   "math_contract": {
+    "atlas": "J",
+    "equation_or_rule": "R₁=Wb/L, R₂=Wa/L, L=a+b. τ=1,5V/(BH), B ширина, H высота. U=max(σизг,σтерм,τ)/прочность.",
+    "limits": "CPU, локальный расчёт. Полная 3D пластичность, усталость, эволюция трещин и перидинамический шаг не доказаны. Не суммировать FEM и геометрию как две деформации."
+   },
+   "cpu_prototype": "research/_source/terralab__structural-matter-native-1/Game/SMS/SmsConnectivity.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены жёсткость и напряжение сечения. Разрыв связи, пластичность и общий метод конечных элементов не подтверждены."
+   ],
+   "next_step": "Проверены жёсткость и напряжение сечения. Разрыв связи, пластичность и общий метод конечных элементов не подтверждены.",
+   "minimum_criterion": "Разные оси, нагрев и охлаждение, отказ при нулевом W. Не распространять формулу на кручение.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "GRAV": {
+   "id": "GRAV",
+   "kind": "runtime",
+   "purpose": "Гравитационный источник",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/GravityWellActor.cpp",
+   "production_path": "Game/Source/Game/Runes/GravityWellActor.cpp",
+   "connection": "CaptureWell",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "TIME",
+    "NUM"
+   ],
+   "math_contract": {
+    "atlas": "B",
+    "equation_or_rule": "Для тела a=max(μ/max(r²,0,25),a_min) вдоль центра, r в м. У воды внутри 0,5 м знаменатель 0,25, вне ядра μ/r². Приливное различие ≈2μR/r³ для радиуса R.",
+    "limits": "CPU зависит от кандидатов и числа полей. Нет доказанной самогравитации или реакции всех масс на источник. Фон и минимальное ускорение тел нарушают единую пару сил. −μm/r только эталон вне ядра. Газ и капсула отдельно не доказаны."
+   },
+   "cpu_prototype": "research/MatterInteraction/SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1/src/cpp/SPACETIME_FIELDS_CORE.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Масса и выход из колодца. Нет охвата всех сочетаний полей."
+   ],
+   "next_step": "Масса и выход из колодца. Нет охвата всех сочетаний полей.",
+   "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "SPH": {
+   "id": "SPH",
+   "kind": "runtime",
+   "purpose": "Динамическая вода при TerraLiveWater",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+   "production_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+   "connection": "Step",
+   "mode": "-TerraLiveWater / REST FAIL",
+   "dependencies": [
+    "TIME",
+    "AM"
+   ],
+   "math_contract": {
+    "atlas": "F",
+    "equation_or_rule": "ρᵢ=ΣmⱼWᵢⱼ, p=B[(ρ/ρ₀)^γ−1]. v′=v+aΔt, x′=x+v′Δt. Δt≤min(0,4h/(c+vmax),0,125h²/ν), ν=η/ρ₀. h опора в м, c скорость звука. В формуле выше указан live. Фиксированный Step вместо c+vmax использует max(c,vmax).",
+    "limits": "CPU O(N+пар), до O(N²). Локально 512, глобально 4096. Вязкостная поправка пары эмпирическая. Полный переход к гидростатике, поверхностное натяжение и равновесие у стенки не подтверждены. Частицы нужны для встречной реакции."
+   },
+   "cpu_prototype": "research/Water/AM-SPH-PHYSICAL-CANDIDATE-1/candidate/sph_candidate.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Water.TerraLiquidFrame",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверен небольшой активный участок. Предельный размер области не определён."
+   ],
+   "next_step": "Проверен небольшой активный участок. Предельный размер области не определён.",
+   "minimum_criterion": "Сначала предъявить исходную трассу и объяснить расхождение с 40, если оно есть. Затем проверить 4.096 кг по журналу, импульс дна и возмущённую воду. Не повышать порог сна, не списывать остаток принудительно.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "SPHOBS": {
+   "id": "SPHOBS",
+   "kind": "runtime",
+   "purpose": "Сравнение копий при TerraObserveSPH",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "ComputeDensityPressure",
+   "mode": "observation / no independent physics writer",
+   "dependencies": [
+    "SPH"
+   ],
+   "math_contract": {
+    "atlas": "F",
+    "equation_or_rule": "ρᵢ=ΣmⱼWᵢⱼ, p=B[(ρ/ρ₀)^γ−1]. v′=v+aΔt, x′=x+v′Δt. Δt≤min(0,4h/(c+vmax),0,125h²/ν), ν=η/ρ₀. h опора в м, c скорость звука. В формуле выше указан live. Фиксированный Step вместо c+vmax использует max(c,vmax).",
+    "limits": "CPU O(N+пар), до O(N²). Локально 512, глобально 4096. Вязкостная поправка пары эмпирическая. Полный переход к гидростатике, поверхностное натяжение и равновесие у стенки не подтверждены. Частицы нужны для встречной реакции."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "OBSERVER_ONLY",
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Сравниваются две копии. Для 32–128 частиц нужны принудительный отказ и контроль отсутствия записи в игровой мир."
+   ],
+   "next_step": "Сравниваются две копии. Для 32–128 частиц нужны принудительный отказ и контроль отсутствия записи в игровой мир.",
+   "minimum_criterion": "Сравнить с полным перебором после заморозки, миграции и удаления в диапазоне 32–4096. Указать пиковую память.",
+   "environment": "UE_REQUIRED",
+   "code": "OBSERVER",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "CSR": {
+   "id": "CSR",
+   "kind": "runtime",
+   "purpose": "Повторное использование соседей",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/WaterSphNeighbors.h",
+   "production_path": "Game/Source/Game/Runes/WaterSphNeighbors.h",
+   "connection": "WaterSph",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "SPH"
+   ],
+   "math_contract": {
+    "atlas": "F",
+    "equation_or_rule": "ρᵢ=ΣmⱼWᵢⱼ, p=B[(ρ/ρ₀)^γ−1]. v′=v+aΔt, x′=x+v′Δt. Δt≤min(0,4h/(c+vmax),0,125h²/ν), ν=η/ρ₀. h опора в м, c скорость звука. В формуле выше указан live. Фиксированный Step вместо c+vmax использует max(c,vmax).",
+    "limits": "CPU O(N+пар), до O(N²). Локально 512, глобально 4096. Вязкостная поправка пары эмпирическая. Полный переход к гидростатике, поверхностное натяжение и равновесие у стенки не подтверждены. Частицы нужны для встречной реакции."
+   },
+   "cpu_prototype": "research/Optimization/SIMULATION-OPTIMIZATION-RD-2/tools/sph_csr.hpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 5",
+   "last_check": "PASS",
+   "blockers": [
+    "Повторное использование строк при оттаивании подтверждено. Нужны длительные смены соседства."
+   ],
+   "next_step": "Повторное использование строк при оттаивании подтверждено. Нужны длительные смены соседства.",
+   "minimum_criterion": "Сравнить с полным перебором после заморозки, миграции и удаления в диапазоне 32–4096. Указать пиковую память.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "SIMD": {
+   "id": "SIMD",
+   "kind": "runtime",
+   "purpose": "Пакетный корень расстояний FP64",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+   "production_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+   "connection": "VectorSqrt",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "SPH"
+   ],
+   "math_contract": {
+    "atlas": "F",
+    "equation_or_rule": "ρᵢ=ΣmⱼWᵢⱼ, p=B[(ρ/ρ₀)^γ−1]. v′=v+aΔt, x′=x+v′Δt. Δt≤min(0,4h/(c+vmax),0,125h²/ν), ν=η/ρ₀. h опора в м, c скорость звука. В формуле выше указан live. Фиксированный Step вместо c+vmax использует max(c,vmax).",
+    "limits": "CPU O(N+пар), до O(N²). Локально 512, глобально 4096. Вязкостная поправка пары эмпирическая. Полный переход к гидростатике, поверхностное натяжение и равновесие у стенки не подтверждены. Частицы нужны для встречной реакции."
+   },
+   "cpu_prototype": "research/Optimization/AM-VECTORIZED-PHYSICS-KERNELS-RD-2/tools/e2e_bench.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 5",
+   "last_check": "PASS",
+   "blockers": [
+    "Подтверждена сверка со скалярным давлением. Принудительный отказ векторного пути не проверен."
+   ],
+   "next_step": "Подтверждена сверка со скалярным давлением. Принудительный отказ векторного пути не проверен.",
+   "minimum_criterion": "Сравнить с полным перебором после заморозки, миграции и удаления в диапазоне 32–4096. Указать пиковую память.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "ICE": {
+   "id": "ICE",
+   "kind": "runtime",
+   "purpose": "Переход лёд–вода и возврат массы",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Terrain/StTerrainLakeVolume.cpp",
+   "production_path": "Game/Source/Game/Terrain/StTerrainLakeVolume.cpp",
+   "connection": "PrepareWaterStep",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "AM",
+    "TIME"
+   ],
+   "math_contract": {
+    "atlas": "E",
+    "equation_or_rule": "h=U/m в Дж/кг, между переходами Δh=cₚΔT, на плато Δh=LΔf. Излучение σSB(T₁⁴−T₂⁴)Aэфф ε₁ε₂Δt. σтерм=EαΔT для разности узлов.",
+    "limits": "CPU по парам и видимости. Условное масштабирование контакта требует проверки размерности длины. Нет доказанного превращения всего трения в тепло и замкнутой конвекции. Конденсация по снижению h не гарантирует возврат пара между объёмами."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "client/Water",
+   "last_check": "PASS",
+   "blockers": [
+    "Один образец прошёл заморозку и оттаивание. Нет долгого цикла с замкнутым тепловым балансом."
+   ],
+   "next_step": "Один образец прошёл заморозку и оттаивание. Нет долгого цикла с замкнутым тепловым балансом.",
+   "minimum_criterion": "Смена фазы на границе сохранения, нулевая вместимость, перестановка повторов. Сумма кг неизменна.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "FLOAT": {
+   "id": "FLOAT",
+   "kind": "runtime",
+   "purpose": "Выталкивающая сила и сопротивление",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/RuneBuoyancyComponent.cpp",
+   "production_path": "Game/Source/Game/Runes/RuneBuoyancyComponent.cpp",
+   "connection": "Buoyancy",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "ICE",
+    "RIGID"
+   ],
+   "math_contract": {
+    "atlas": "F",
+    "equation_or_rule": "ρᵢ=ΣmⱼWᵢⱼ, p=B[(ρ/ρ₀)^γ−1]. v′=v+aΔt, x′=x+v′Δt. Δt≤min(0,4h/(c+vmax),0,125h²/ν), ν=η/ρ₀. h опора в м, c скорость звука. В формуле выше указан live. Фиксированный Step вместо c+vmax использует max(c,vmax).",
+    "limits": "CPU O(N+пар), до O(N²). Локально 512, глобально 4096. Вязкостная поправка пары эмпирическая. Полный переход к гидростатике, поверхностное натяжение и равновесие у стенки не подтверждены. Частицы нужны для встречной реакции."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 5",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверен обмен импульсом с телом. Требуется повтор на движущейся береговой линии."
+   ],
+   "next_step": "Проверен обмен импульсом с телом. Требуется повтор на движущейся береговой линии.",
+   "minimum_criterion": "Сухое и полное погружение, монотонность на 101 точке, ошибка работы на замкнутом ходе.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "GAS": {
+   "id": "GAS",
+   "kind": "runtime",
+   "purpose": "Плитки пара и давление",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "AdvanceVaporFields",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "HEAT",
+    "TIME"
+   ],
+   "math_contract": {
+    "atlas": "G",
+    "equation_or_rule": "n=mпар/0,01801528 моль. p=nRT/V, V=8 м³. Перенос по разности парциальных давлений с проводимостью в моль/(Па·с).",
+    "limits": "CPU по рёбрам и подшагам. Давление сжимаемого газа не даёт решения импульса, адвекции дыма, конвекции или работы расширения. Сохранение числа молей проверяется внутри прогноза."
+   },
+   "cpu_prototype": "research/_source/terralab__matter-interaction-native-1/Game/Materials/Matter/MatterActiveCoarseCore.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.CrossSystem.Native.Uct.ExchangeAndChargeGuards",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверено давление пара на валидном и некорректном входе."
+   ],
+   "next_step": "Проверено давление пара на валидном и некорректном входе.",
+   "minimum_criterion": "Закрытая система сохраняет моли и Дж. Разный порядок обхода, нулевой источник и отключение при недопустимом шаге.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "HUMID": {
+   "id": "HUMID",
+   "kind": "runtime",
+   "purpose": "Влажность влияет на проводимость",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "production_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "connection": "LocalHumidity",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "GAS",
+    "EM"
+   ],
+   "math_contract": {
+    "atlas": "G",
+    "equation_or_rule": "n=mпар/0,01801528 моль. p=nRT/V, V=8 м³. Перенос по разности парциальных давлений с проводимостью в моль/(Па·с).",
+    "limits": "CPU по рёбрам и подшагам. Давление сжимаемого газа не даёт решения импульса, адвекции дыма, конвекции или работы расширения. Сохранение числа молей проверяется внутри прогноза."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 4",
+   "last_check": "PASS",
+   "blockers": [
+    "Изменение проводимости от местной влажности подтверждено. Глобальная погода не проверялась."
+   ],
+   "next_step": "Изменение проводимости от местной влажности подтверждено. Глобальная погода не проверялась.",
+   "minimum_criterion": "Сопоставить с непрерывным расчётом за 10 периодов, два перезапуска и нулевой ток.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "HEAT": {
+   "id": "HEAT",
+   "kind": "runtime",
+   "purpose": "Контактное тепло и фазовый переход",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Materials/ThermalPropagationSubsystem.cpp",
+   "production_path": "Game/Source/Game/Materials/ThermalPropagationSubsystem.cpp",
+   "connection": "Модель энтальпии Fehu, медь и базальт",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "AM",
+    "TIME"
+   ],
+   "math_contract": {
+    "atlas": "E",
+    "equation_or_rule": "h=U/m в Дж/кг, между переходами Δh=cₚΔT, на плато Δh=LΔf. Излучение σSB(T₁⁴−T₂⁴)Aэфф ε₁ε₂Δt. σтерм=EαΔT для разности узлов.",
+    "limits": "CPU по парам и видимости. Условное масштабирование контакта требует проверки размерности длины. Нет доказанного превращения всего трения в тепло и замкнутой конвекции. Конденсация по снижению h не гарантирует возврат пара между объёмами."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены переходы и контактный обмен. Нет полного замкнутого баланса леса."
+   ],
+   "next_step": "Проверены переходы и контактный обмен. Нет полного замкнутого баланса леса.",
+   "minimum_criterion": "Модель энтальпии Fehu, медь и базальт",
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "CHEM": {
+   "id": "CHEM",
+   "kind": "runtime",
+   "purpose": "Реакции материалов",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Materials/MaterialContactReactions.cpp",
+   "production_path": "Game/Source/Game/Materials/MaterialContactReactions.cpp",
+   "connection": "MaterialContactReactions",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "HEAT"
+   ],
+   "math_contract": {
+    "atlas": "I",
+    "equation_or_rule": "Δmэкв=m·min(Δt,tост)/tбюдж, Q=Δmэкв·ExothermicEnergy. Окисление меняет долю o и через неё проводимость.",
+    "limits": "CPU по найденным парам. Не подтверждены транспорт кислорода, дым и общий баланс реагентов с GasCore. Возможны разные темпы реакции и электросети."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Physics.Chem.Oxidation",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверено окисление на воздухе. Нет проверки лимитирующего реагента и замкнутого баланса кислорода, продуктов и тепла."
+   ],
+   "next_step": "Проверено окисление на воздухе. Нет проверки лимитирующего реагента и замкнутого баланса кислорода, продуктов и тепла.",
+   "minimum_criterion": "Добавление строки без изменения кода, нечисло, отрицательное значение и дубликат ID. Не подставлять выдуманные свойства.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "FIRE": {
+   "id": "FIRE",
+   "kind": "runtime",
+   "purpose": "Горение и перенос ветром",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "production_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "connection": "FTerraFirebreak::Tick / Advance / Store",
+   "mode": "-TerraWorldSave -TerraFirebreak",
+   "dependencies": [
+    "CHEM",
+    "GAS"
+   ],
+   "math_contract": {
+    "atlas": "I",
+    "equation_or_rule": "Δmэкв=m·min(Δt,tост)/tбюдж, Q=Δmэкв·ExothermicEnergy. Окисление меняет долю o и через неё проводимость.",
+    "limits": "CPU по найденным парам. Не подтверждены транспорт кислорода, дым и общий баланс реагентов с GasCore. Возможны разные темпы реакции и электросети."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "client/cut-3",
+   "last_check": "PASS",
+   "blockers": [
+    "Топливо и соседство влияют на результат. Нет замкнутого баланса кислорода, переноса искр ветром и выдачи древесины за эту рубку."
+   ],
+   "next_step": "Топливо и соседство влияют на результат. Нет замкнутого баланса кислорода, переноса искр ветром и выдачи древесины за эту рубку.",
+   "minimum_criterion": "При насыщении расширенная модель не испаряет воду. Закрытый сосуд сохраняет массу и энергию при обратной конденсации.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "EM": {
+   "id": "EM",
+   "kind": "runtime",
+   "purpose": "Сеть зарядов и джоулев нагрев",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "production_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "connection": "Перенос заряда узла при разрезе",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "AM",
+    "TIME"
+   ],
+   "math_contract": {
+    "atlas": "C",
+    "equation_or_rule": "σ=σ₀(1−clamp(o,0,1)) fф (0,1+0,9u), o окисление, u влажность 0…1. G=2σ₁σ₂ A/((σ₁+σ₂)L), сименсы. I=GΔV, Qтепл=GΔV²Δt.",
+    "limits": "CPU O(k(V+E)) после поиска пар. Не доказаны распределённое E, полная ёмкостная модель, обратимый баланс источника и непрерывный R(T). Неизвестные имена могут стать Stone. Молния по порогу не заменяет пробой среды."
+   },
+   "cpu_prototype": "research/MatterInteraction/ELECTROMAGNETIC-MATTER-INTERACTION-RD-1/scripts/em_core.py",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Испытаны электроды и прерывание тока. Сложные схемы требуют отдельного маршрута."
+   ],
+   "next_step": "Испытаны электроды и прерывание тока. Сложные схемы требуют отдельного маршрута.",
+   "minimum_criterion": "Перенос заряда узла при разрезе",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "B": {
+   "id": "B",
+   "kind": "runtime",
+   "purpose": "Магнитное поле и сила Лоренца",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "production_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "connection": "SampleMagneticTesla",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "EM"
+   ],
+   "math_contract": {
+    "atlas": "D",
+    "equation_or_rule": "В коде F=q(v×B), v=V_UE/100, J_UE=100FΔt. B объявлено в Тл. Для физической размерности q должен быть в Кл, но равенство с зарядом сети не доказано.",
+    "limits": "CPU O(1) на цель. НЕ реализован в найденной цепи расчёт H, индукции, петель тока, доменов, электромагнита или сил между проводами. Полный Maxwell solver UNKNOWN вне просмотренной области. Явный импульс может вносить энергию второго порядка."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 4",
+   "last_check": "PASS",
+   "blockers": [
+    "Измерено изменение поля с током. Общая двусторонняя обратная связь не доказана."
+   ],
+   "next_step": "Измерено изменение поля с током. Общая двусторонняя обратная связь не доказана.",
+   "minimum_criterion": "Нулевое поле, противоположный заряд, J·v = 0. Не назначать источнику фиктивное противодействие.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "PLAYER": {
+   "id": "PLAYER",
+   "kind": "runtime",
+   "purpose": "Перемещение и перенос груза",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Characters/TerraCharacterMovement.cpp",
+   "production_path": "Game/Source/Game/Characters/TerraCharacterMovement.cpp",
+   "connection": "CharacterOwner",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "RIGID"
+   ],
+   "math_contract": {
+    "atlas": "L",
+    "equation_or_rule": "M=m₀+mг, a′=a₀m₀/M, vпрыжка′=v₀m₀/M. Смещение центра масс = d·mг/M. Оценка поворота использует плечо²/I.",
+    "limits": "CPU O(1) без построения меша. Нет доказанного полного скелета, баланса ног, сквозной электротравмы, теплообмена кожи или универсальной реакции персонажа на каждое поле."
+   },
+   "cpu_prototype": "research/_source/terralab__character-physics-native-1/Game/CharacterPhysics/CharacterPhysicsAI.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "client/Keys",
+   "last_check": "PASS",
+   "blockers": [
+    "Пройдены прыжки, оба рывка и толчок. Баланс импульса с грузом при торможении и прыжке ещё не замерен."
+   ],
+   "next_step": "Пройдены прыжки, оба рывка и толчок. Баланс импульса с грузом при торможении и прыжке ещё не замерен.",
+   "minimum_criterion": "Две генерации, инверсия знака, нулевая масса, смена владельца. Отделить сетевой заряд от рунного.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "F11": {
+   "id": "F11",
+   "kind": "runtime",
+   "purpose": "Предложение контактного импульса",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+   "production_path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+   "connection": "ObserveCargoContact",
+   "mode": "observation / no independent physics writer",
+   "dependencies": [
+    "PLAYER"
+   ],
+   "math_contract": {
+    "atlas": "L",
+    "equation_or_rule": "M=m₀+mг, a′=a₀m₀/M, vпрыжка′=v₀m₀/M. Смещение центра масс = d·mг/M. Оценка поворота использует плечо²/I.",
+    "limits": "CPU O(1) без построения меша. Нет доказанного полного скелета, баланса ног, сквозной электротравмы, теплообмена кожи или универсальной реакции персонажа на каждое поле."
+   },
+   "cpu_prototype": "research/MatterInteraction/MATTER-SEPARATION-AND-BIOMECHANICS-RD-1/src/matter_rd/contact.py",
+   "production_implementation": true,
+   "status": "OBSERVER_ONLY",
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Оценка контакта остаётся наблюдением. Сравнить импульсы персонажа и груза при включении и отключении."
+   ],
+   "next_step": "Оценка контакта остаётся наблюдением. Сравнить импульсы персонажа и груза при включении и отключении.",
+   "minimum_criterion": "Разные оси, нагрев и охлаждение, отказ при нулевом W. Не распространять формулу на кручение.",
+   "environment": "UE_REQUIRED",
+   "code": "OBSERVER",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "F06": {
+   "id": "F06",
+   "kind": "runtime",
+   "purpose": "Биомеханика мягкого вещества",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/CharacterPhysics/MatterSeparationSoftMaterial.cpp",
+   "production_path": "Game/Source/Game/CharacterPhysics/MatterSeparationSoftMaterial.cpp",
+   "connection": null,
+   "mode": "disabled",
+   "dependencies": [
+    "RIGID"
+   ],
+   "math_contract": {
+    "atlas": "L",
+    "equation_or_rule": "M=m₀+mг, a′=a₀m₀/M, vпрыжка′=v₀m₀/M. Смещение центра масс = d·mг/M. Оценка поворота использует плечо²/I.",
+    "limits": "CPU O(1) без построения меша. Нет доказанного полного скелета, баланса ног, сквозной электротравмы, теплообмена кожи или универсальной реакции персонажа на каждое поле."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "BLOCKED",
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Исполнитель выключен до выполнения всех четырёх критериев допуска разрушения мягкого материала."
+   ],
+   "next_step": "Исполнитель выключен до выполнения всех четырёх критериев допуска разрушения мягкого материала.",
+   "minimum_criterion": "Сравнить зависимость от сетки, скорости и знака деформации. Описать все недостающие данные допуска. Не включать F06.",
+   "environment": "UE_REQUIRED",
+   "code": "OFF",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "GRIP": {
+   "id": "GRIP",
+   "kind": "runtime",
+   "purpose": "Захват и оплаченная работа",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Playable/PlayableWoodGrip.cpp",
+   "production_path": "Game/Source/Game/Playable/PlayableWoodGrip.cpp",
+   "connection": "Grip",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "PLAYER"
+   ],
+   "math_contract": {
+    "atlas": "L",
+    "equation_or_rule": "M=m₀+mг, a′=a₀m₀/M, vпрыжка′=v₀m₀/M. Смещение центра масс = d·mг/M. Оценка поворота использует плечо²/I.",
+    "limits": "CPU O(1) без построения меша. Нет доказанного полного скелета, баланса ног, сквозной электротравмы, теплообмена кожи или универсальной реакции персонажа на каждое поле."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.GripMaterial",
+   "last_check": "PASS",
+   "blockers": [
+    "Подъём, отпускание и повторный захват после загрузки требуют отдельного замера работы и сверки владельца."
+   ],
+   "next_step": "Подъём, отпускание и повторный захват после загрузки требуют отдельного замера работы и сверки владельца.",
+   "minimum_criterion": "Точно на границе, дефицит и второй рез. Исключить повторное списание исходной работы.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "RUNES": {
+   "id": "RUNES",
+   "kind": "runtime",
+   "purpose": "Применение рун и полей",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/RuneCasterComponent.cpp",
+   "production_path": "Game/Source/Game/Runes/RuneCasterComponent.cpp",
+   "connection": "Fehu через ApplyCast на теле TerraLab",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "TIME",
+    "AM"
+   ],
+   "math_contract": {
+    "atlas": "N",
+    "equation_or_rule": "Для аддитивного канала Δx=k·Magnitude. Температурная дельта пакета масштабируется (1−Resistance)·MagicWeight/EffectiveHeatCapacity. Это игровая шкала, не джоули.",
+    "limits": "CPU O(n) для соседних окон. Коэффициенты конкретных uasset не извлечены. Наличие канала у руны не доказывает его применение ко всем целям. Среда и резонанс ограничивают действие."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "last_check": "PASS",
+   "blockers": [
+    "Сверка данных и ограничений. Ручное применение всех 44 рун не проводилось."
+   ],
+   "next_step": "Сверка данных и ограничений. Ручное применение всех 44 рун не проводилось.",
+   "minimum_criterion": "Fehu через ApplyCast на теле TerraLab",
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "FOREST": {
+   "id": "FOREST",
+   "kind": "runtime",
+   "purpose": "Деревья TT0–TT2 и лес",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "production_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "connection": "FTerraFirebreak::Tick / Advance / Store",
+   "mode": "-TerraWorldSave -TerraFirebreak",
+   "dependencies": [
+    "WGS",
+    "FRAME"
+   ],
+   "math_contract": {
+    "atlas": "O",
+    "equation_or_rule": "Координата тайла k=floor(xсм/(100w)), w=2/4/8 м. Наблюдаемые массы суммируются. Остаток округления заряда ограничен бюджетом 10⁻⁹ Кл на тайл.",
+    "limits": "CPU O(N) для сводки до ограничения. Дальние ячейки не возвращают средние в решатель. Полная выгрузка нескольких живых семейств и физика GPU не доказаны. Динамический уровень графики не меняет законы сохранения."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "client/kept-3",
+   "last_check": "PASS",
+   "blockers": [
+    "Нужна проверка на подлинном архивном слоте и в большом лесу. Проверена загрузка новой записи, сделанной с выключенной просекой."
+   ],
+   "next_step": "Нужна проверка на подлинном архивном слоте и в большом лесу. Проверена загрузка новой записи, сделанной с выключенной просекой.",
+   "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "WIRED",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "YARD": {
+   "id": "YARD",
+   "kind": "runtime",
+   "purpose": "Настил, крепления и восстановление древесины",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
+   "production_path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
+   "connection": "LoadYard",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "FRAME",
+    "SMS"
+   ],
+   "math_contract": {
+    "atlas": "J",
+    "equation_or_rule": "R₁=Wb/L, R₂=Wa/L, L=a+b. τ=1,5V/(BH), B ширина, H высота. U=max(σизг,σтерм,τ)/прочность.",
+    "limits": "CPU, локальный расчёт. Полная 3D пластичность, усталость, эволюция трещин и перидинамический шаг не доказаны. Не суммировать FEM и геометрию как две деформации."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "last_check": "PASS",
+   "blockers": [
+    "Остаются усталость соединения и отказ после перезапуска."
+   ],
+   "next_step": "Остаются усталость соединения и отказ после перезапуска.",
+   "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "CRAFT": {
+   "id": "CRAFT",
+   "kind": "runtime",
+   "purpose": "Граф сборки и переработки",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraCraftGraph.cpp",
+   "production_path": "Game/Source/Game/World/TerraCraftGraph.cpp",
+   "connection": "Craft",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "AM",
+    "SMS"
+   ],
+   "math_contract": {
+    "atlas": "M",
+    "equation_or_rule": "mвх=Σmчастей+Σmстружки+mпыли. Q=m·h(Tзал)-U. t=V/0,0005+2Q/100000, V м³, Q Дж.",
+    "limits": "CPU по партиям и составу. Нет моделирования течения металла, усадки, произвольных композитных линий или гарантии сохранения углового импульса при резе."
+   },
+   "cpu_prototype": "research/WorldSimulation/PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1/scripts/craftexp/adaptive.py",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.World.TerraCraftGraph",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены сохранение чека и возобновление отливки. Нужны другие рецепты и прерывание повторной сборки."
+   ],
+   "next_step": "Проверены сохранение чека и возобновление отливки. Нужны другие рецепты и прерывание повторной сборки.",
+   "minimum_criterion": "Точно на границе, дефицит и второй рез. Исключить повторное списание исходной работы.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "WORK": {
+   "id": "WORK",
+   "kind": "runtime",
+   "purpose": "Производство, фасовка и плавка",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraWorkshop.cpp",
+   "production_path": "Game/Source/Game/World/TerraWorkshop.cpp",
+   "connection": "AdvanceWorkshop",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "CRAFT",
+    "CROSS"
+   ],
+   "math_contract": {
+    "atlas": "M",
+    "equation_or_rule": "mвх=Σmчастей+Σmстружки+mпыли. Q=m·h(Tзал)-U. t=V/0,0005+2Q/100000, V м³, Q Дж.",
+    "limits": "CPU по партиям и составу. Нет моделирования течения металла, усадки, произвольных композитных линий или гарантии сохранения углового импульса при резе."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены очередь, ручной режим и однократное завершение. Длительная работа вне активной зоны остаётся открытой."
+   ],
+   "next_step": "Проверены очередь, ручной режим и однократное завершение. Длительная работа вне активной зоны остаётся открытой.",
+   "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "HAUL": {
+   "id": "HAUL",
+   "kind": "runtime",
+   "purpose": "Логистика сырья и доставка",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraCargo.cpp",
+   "production_path": "Game/Source/Game/World/TerraCargo.cpp",
+   "connection": "SyncCarrier",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "WORK",
+    "PLAYER"
+   ],
+   "math_contract": {
+    "atlas": "M",
+    "equation_or_rule": "mвх=Σmчастей+Σmстружки+mпыли. Q=m·h(Tзал)-U. t=V/0,0005+2Q/100000, V м³, Q Дж.",
+    "limits": "CPU по партиям и составу. Нет моделирования течения металла, усадки, произвольных композитных линий или гарантии сохранения углового импульса при резе."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "last_check": "PASS",
+   "blockers": [
+    "Не проверена конкуренция нескольких перевозчиков за один маршрут."
+   ],
+   "next_step": "Не проверена конкуренция нескольких перевозчиков за один маршрут.",
+   "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "REGION": {
+   "id": "REGION",
+   "kind": "runtime",
+   "purpose": "Регионы и удалённый ход",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraRegions.cpp",
+   "production_path": "Game/Source/Game/World/TerraRegions.cpp",
+   "connection": "TransferLotOnce -> MovePacked -> SubmitRegionMove / ResolveRegionMoves -> LastCargoEvent",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "TIME",
+    "WGS"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "last_check": "PASS",
+   "blockers": [
+    "Повтор и пропуск номера отклоняются. Очередь принимает одну группу за раз. Конкуренция нескольких регионов за одну партию не проверена."
+   ],
+   "next_step": "Повтор и пропуск номера отклоняются. Очередь принимает одну группу за раз. Конкуренция нескольких регионов за одну партию не проверена.",
+   "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "WIRED",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "AGENT": {
+   "id": "AGENT",
+   "kind": "runtime",
+   "purpose": "Агент и распределение смены",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraWorkshop.cpp",
+   "production_path": "Game/Source/Game/World/TerraWorkshop.cpp",
+   "connection": "AdvanceWorkshop",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "REGION"
+   ],
+   "math_contract": null,
+   "cpu_prototype": "research/_source/terralab__world-simulation-native-1/Game/WorldSimNative/WorldSimNativeAdapters.cpp",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверена передача состояния рабочего между ближней и дальней зоной. Нет сравнения нескольких агентов за 365 суток."
+   ],
+   "next_step": "Проверена передача состояния рабочего между ближней и дальней зоной. Нет сравнения нескольких агентов за 365 суток.",
+   "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "ECON": {
+   "id": "ECON",
+   "kind": "runtime",
+   "purpose": "Запасы, потребление и производство",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraRegions.cpp",
+   "production_path": "Game/Source/Game/World/TerraRegions.cpp",
+   "connection": "FTerraSystemLinks",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "REGION",
+    "AGENT"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "last_check": "PASS",
+   "blockers": [
+    "Нет долгосрочного расчёта дефицита, избытка и неудовлетворённого спроса."
+   ],
+   "next_step": "Нет долгосрочного расчёта дефицита, избытка и неудовлетворённого спроса.",
+   "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "VIS": {
+   "id": "VIS",
+   "kind": "runtime",
+   "purpose": "Niagara для пыли и брызг",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "SetSplashPressure",
+   "mode": "visual only",
+   "dependencies": [
+    "ARS",
+    "SAR"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "last_check": "PASS",
+   "blockers": [
+    "Давление на GPU задавалось искусственно. Проверен лимит показа частиц. Измерений физического решателя на GPU нет."
+   ],
+   "next_step": "Давление на GPU задавалось искусственно. Проверен лимит показа частиц. Измерений физического решателя на GPU нет.",
+   "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
+   "environment": "GPU_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "PASS",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "LAB": {
+   "id": "LAB",
+   "kind": "runtime",
+   "purpose": "Директор и журнал",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "production_path": "Game/Source/Game/Terrain/TerraFirebreak.cpp",
+   "connection": "FTerraFirebreak::Tick / Advance / Store",
+   "mode": "-TerraWorldSave -TerraFirebreak",
+   "dependencies": [
+    "FRAME"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "client/Grove",
+   "last_check": "PASS",
+   "blockers": [
+    "Участок из пяти заданных деревьев. Не пройдена ручная приёмка игровых подсказок."
+   ],
+   "next_step": "Участок из пяти заданных деревьев. Не пройдена ручная приёмка игровых подсказок.",
+   "minimum_criterion": "Нагреватель и паровой привод станции",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "WIRED",
+   "UE": "PASS",
+   "GPU": "PASS",
+   "CPU": "NOT_RUN"
+  },
+  "FIELD": {
+   "id": "FIELD",
+   "kind": "runtime",
+   "purpose": "Поле и расчёт работы",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/FieldResolution.cpp",
+   "production_path": "Game/Source/Game/Runes/FieldResolution.cpp",
+   "connection": "Field",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "TIME"
+   ],
+   "math_contract": {
+    "atlas": "N",
+    "equation_or_rule": "Для аддитивного канала Δx=k·Magnitude. Температурная дельта пакета масштабируется (1−Resistance)·MagicWeight/EffectiveHeatCapacity. Это игровая шкала, не джоули.",
+    "limits": "CPU O(n) для соседних окон. Коэффициенты конкретных uasset не извлечены. Наличие канала у руны не доказывает его применение ко всем целям. Среда и резонанс ограничивают действие."
+   },
+   "cpu_prototype": "research/MatterInteraction/TERRALAB-FIELD-MATTER-COUPLING-RD-2/analyzer/rune_model.py",
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Levels.FieldResolution.FieldLedgerExact",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверено разбиение поля. Полный двусторонний баланс нескольких шагов открыт."
+   ],
+   "next_step": "Проверено разбиение поля. Полный двусторонний баланс нескольких шагов открыт.",
+   "minimum_criterion": "Сжатие и закрытый объём дают ноль поправки. Сравнить дрейф на замкнутом цикле.",
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "ALLOY": {
+   "id": "ALLOY",
+   "kind": "runtime",
+   "purpose": "Смешение фракций",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/World/TerraBlend.cpp",
+   "production_path": "Game/Source/Game/World/TerraBlend.cpp",
+   "connection": "FTerraSystemLinks",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "WORK"
+   ],
+   "math_contract": {
+    "atlas": "H",
+    "equation_or_rule": "m=ρV. Объём сухого компонента Vᵢ=mᵢ/ρᵢ. E[Па]=10⁹E[ГПа], прочность[Па]=10⁶σ[МПа].",
+    "limits": "Однократный обход CSV O(N). Классификация сети по имени уже каталога. Ноль может быть осмысленным. Сопоставление всех готовых ассетов с CSV не выполнено."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 3",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены сортировка по плотности, восстановление и отливка меди. Для TerraBlend не закрыта матрица перестановок с балансом зарядов и энергии компонентов."
+   ],
+   "next_step": "Проверены сортировка по плотности, восстановление и отливка меди. Для TerraBlend не закрыта матрица перестановок с балансом зарядов и энергии компонентов.",
+   "minimum_criterion": "Две генерации, инверсия знака, нулевая масса, смена владельца. Отделить сетевой заряд от рунного.",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "CAST": {
+   "id": "CAST",
+   "kind": "runtime",
+   "purpose": "Запросы применения заклинаний",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Casting/CastDispatcher.cpp",
+   "production_path": "Game/Source/Game/Casting/CastDispatcher.cpp",
+   "connection": "Fehu через ResolvePackage и проверка повтора",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "RUNES"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Casting.SnapshotIdempotency",
+   "last_check": "PASS",
+   "blockers": [
+    "Повтор, снимок и границы диспетчера. Все сочетания не испытывались."
+   ],
+   "next_step": "Повтор, снимок и границы диспетчера. Все сочетания не испытывались.",
+   "minimum_criterion": "Fehu через ResolvePackage и проверка повтора",
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "CREATURE": {
+   "id": "CREATURE",
+   "kind": "runtime",
+   "purpose": "Поведение существ и экология",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Creature/EcologicalEffectSubsystem.cpp",
+   "production_path": "Game/Source/Game/Creature/EcologicalEffectSubsystem.cpp",
+   "connection": "Событие ключевого вида меняет тип почвы",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "REGION"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Восстановление состояния не подтверждает полный цикл поведения существа."
+   ],
+   "next_step": "Восстановление состояния не подтверждает полный цикл поведения существа.",
+   "minimum_criterion": "Событие ключевого вида меняет тип почвы",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "NPC": {
+   "id": "NPC",
+   "kind": "runtime",
+   "purpose": "Базовый NPC",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/NPC/BasicNPC.cpp",
+   "production_path": "Game/Source/Game/NPC/BasicNPC.cpp",
+   "connection": "Проверка дистанции и текста рабочего",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "AGENT"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 1",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверена дистанция доступности реплики. Нет полного диалога в живой встрече."
+   ],
+   "next_step": "Проверена дистанция доступности реплики. Нет полного диалога в живой встрече.",
+   "minimum_criterion": "Проверка дистанции и текста рабочего",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "COMBAT": {
+   "id": "COMBAT",
+   "kind": "runtime",
+   "purpose": "Бой и эффекты состояния",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Combat/StatusEffectComponent.cpp",
+   "production_path": "Game/Source/Game/Combat/StatusEffectComponent.cpp",
+   "connection": "Здоровье и длительность эффекта у игрока",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "PLAYER"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены здоровье и длительность проклятия. Нет полноценного боя с противником."
+   ],
+   "next_step": "Проверены здоровье и длительность проклятия. Нет полноценного боя с противником.",
+   "minimum_criterion": "Здоровье и длительность эффекта у игрока",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "STORY": {
+   "id": "STORY",
+   "kind": "runtime",
+   "purpose": "Сценарные взаимодействия",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Narrative/AuthoredInteractions.cpp",
+   "production_path": "Game/Source/Game/Narrative/AuthoredInteractions.cpp",
+   "connection": "Авторская реплика в пределах 2 м",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "LAB"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нет отдельного прохождения авторского взаимодействия с повторной подпиской после загрузки."
+   ],
+   "next_step": "Нет отдельного прохождения авторского взаимодействия с повторной подпиской после загрузки.",
+   "minimum_criterion": "Авторская реплика в пределах 2 м",
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "NOT_RUN",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "STELLAR": {
+   "id": "STELLAR",
+   "kind": "runtime",
+   "purpose": "Звёздная физика",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Physics/StellarPhysics.cpp",
+   "production_path": "Game/Source/Game/Physics/StellarPhysics.cpp",
+   "connection": "Счётчик Gebo в состоянии тела",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "GRAV"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Восстановлен счётчик Gebo. Не проверены все сочетания рун и временных эффектов."
+   ],
+   "next_step": "Восстановлен счётчик Gebo. Не проверены все сочетания рун и временных эффектов.",
+   "minimum_criterion": "Счётчик Gebo в состоянии тела",
+   "environment": "UE_REQUIRED",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "ROOM": {
+   "id": "ROOM",
+   "kind": "runtime",
+   "purpose": "Транзакции комнаты рун",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Runes/RuneRoomAtomicTransaction.cpp",
+   "production_path": "Game/Source/Game/Runes/RuneRoomAtomicTransaction.cpp",
+   "connection": "Транзакция нагрева и остывания формы",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "RUNES"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Runes.Room.AtomicTransaction.Commit",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены фиксация и откат при отказе. Нет полной игровой приёмки."
+   ],
+   "next_step": "Проверены фиксация и откат при отказе. Нет полной игровой приёмки.",
+   "minimum_criterion": "Транзакция нагрева и остывания формы",
+   "environment": "UE_REQUIRED",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation."
+  },
+  "terralab/adaptive-time-cross-system-rd-1": {
+   "id": "terralab/adaptive-time-cross-system-rd-1",
+   "kind": "branch",
+   "purpose": "Split.StageBoundary разделяет время наблюдателя и остаток. Универсального адаптивного шага для всех решателей нет.",
+   "source_branch": "terralab/adaptive-time-cross-system-rd-1",
+   "source_commit": "1ea59078e705505bae039c16026f05a441c04bf0",
+   "implementation_path": [
+    "Game/docs/R&D/ADAPTIVE-TIME-CROSS-SYSTEM-RD-1"
+   ],
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "StageBoundary",
+   "mode": "partial / observer",
+   "dependencies": [
+    "ADAPT"
+   ],
+   "math_contract": "research/AdaptiveTime/ADAPTIVE-TIME-CROSS-SYSTEM-RD-1/PHYSICAL-CONTRACTS.md",
+   "cpu_prototype": "research/AdaptiveTime/ADAPTIVE-TIME-CROSS-SYSTEM-RD-1/tools/adaptive_bench.cpp",
+   "production_implementation": true,
+   "status": "OBSERVER_ONLY",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see ADAPT",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Не переносить на все решатели"
+   ],
+   "next_step": "CL-016 · Долг времени при переходе в FAR",
+   "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/AdaptiveTime/ADAPTIVE-TIME-CROSS-SYSTEM-RD-1"
+   ]
+  },
+  "terralab/am-adaptive-numerical-precision-rd-1": {
+   "id": "terralab/am-adaptive-numerical-precision-rd-1",
+   "kind": "branch",
+   "purpose": "AdaptiveScalar из AM применяется к сводке заряда пространственной ячейки с бюджетом 1 нКл. Точность ЭМ-сети и записей мира не менялась.",
+   "source_branch": "terralab/am-adaptive-numerical-precision-rd-1",
+   "source_commit": "7b79c63d6910e258d64598011240ee47d4dba76c",
+   "implementation_path": [
+    "Game/docs/R&D/AM-ADAPTIVE-NUMERICAL-PRECISION-RD-1"
+   ],
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "AdaptiveScalarAdd",
+   "mode": "partial / observer",
+   "dependencies": [
+    "PREC"
+   ],
+   "math_contract": "research/Optimization/AM-ADAPTIVE-NUMERICAL-PRECISION-RD-1/CONTRACT-CANDIDATE.md",
+   "cpu_prototype": "research/Optimization/AM-ADAPTIVE-NUMERICAL-PRECISION-RD-1/tools/cpp_prec.cpp",
+   "production_implementation": true,
+   "status": "OBSERVER_ONLY",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see PREC",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Только сводка"
+   ],
+   "next_step": "CL-008 · Разреженные ячейки на границе LOD",
+   "minimum_criterion": "Проверить все октанты, границу, переполнение ключа и сохранение массы при цикле укрупнения.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/Optimization/AM-ADAPTIVE-NUMERICAL-PRECISION-RD-1"
+   ]
+  },
+  "terralab/am-arithmetic-throughput-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "OUT_OF_GAME",
+   "dependencies": [
+    "NUM"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Сравнения скорости арифметики не управляют выбором алгоритма."
+   ],
+   "next_step": "Следовать NUM",
+   "minimum_criterion": "Не активировать без явного вызова и отдельной проверки",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/am-arithmetic-throughput-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/am-arithmetic-throughput-rd-1",
+   "source_commit": "c00b302de2224acecd61588c2a16800b48f67149",
+   "purpose": "Сравнения скорости арифметики не управляют выбором алгоритма.",
+   "status": "CPU_PROTOTYPE",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/R&D/AM-ARITHMETIC-THROUGHPUT-RD-1"
+   ],
+   "research_paths": [
+    "research/Optimization/AM-ARITHMETIC-THROUGHPUT-RD-1"
+   ],
+   "cpu_prototype": "research/Optimization/AM-ARITHMETIC-THROUGHPUT-RD-1/tools/arithmetic_bench.cpp",
+   "math_contract": "research/Optimization/AM-ARITHMETIC-THROUGHPUT-RD-1/SPEC.json"
+  },
+  "terralab/am-d3d12-physics-compute-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "OUT_OF_GAME",
+   "dependencies": [
+    "SIMD"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Прототип GPU и локальные HLSL сохранены отдельно. Запуск с D3D12 сам по себе включает графику, физику на GPU не подтверждает."
+   ],
+   "next_step": "Следовать SIMD",
+   "minimum_criterion": "Не активировать без явного вызова и отдельной проверки",
+   "environment": "GPU_REQUIRED",
+   "id": "terralab/am-d3d12-physics-compute-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/am-d3d12-physics-compute-rd-1",
+   "source_commit": "3b131aeead7f92a303972f5b9f42eee791da15ad",
+   "purpose": "Прототип GPU и локальные HLSL сохранены отдельно. Запуск с D3D12 сам по себе включает графику, физику на GPU не подтверждает.",
+   "status": "NOT_CONNECTED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/R&D/AM-D3D12-PHYSICS-COMPUTE-RD-1"
+   ],
+   "research_paths": [
+    "research/Optimization/AM-D3D12-PHYSICS-COMPUTE-RD-1"
+   ],
+   "cpu_prototype": null,
+   "math_contract": "research/Optimization/AM-D3D12-PHYSICS-COMPUTE-RD-1/SPEC.json"
+  },
+  "terralab/am-numerical-core-native-1": {
+   "id": "terralab/am-numerical-core-native-1",
+   "kind": "branch",
+   "purpose": "Массы, скорость звука, CentralFieldAccelF64 для воды вне ядра источника и TidalDifferentialAccelF64 для напряжения. Вся система на новый интегратор не переводилась.",
+   "source_branch": "terralab/am-numerical-core-native-1",
+   "source_commit": "72763a869ccb2e389324a36182cabd0811cfb9cf",
+   "implementation_path": [
+    "Game/docs/AM-NUMERICAL-CORE-NATIVE-1"
+   ],
+   "production_path": "Game/Source/Game/AM/AMNumericalCore.cpp",
+   "connection": "CentralFieldAccelF64",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "NUM"
+   ],
+   "math_contract": {
+    "atlas": "B",
+    "equation_or_rule": "Для тела a=max(μ/max(r²,0,25),a_min) вдоль центра, r в м. У воды внутри 0,5 м знаменатель 0,25, вне ядра μ/r². Приливное различие ≈2μR/r³ для радиуса R.",
+    "limits": "CPU зависит от кандидатов и числа полей. Нет доказанной самогравитации или реакции всех масс на источник. Фон и минимальное ускорение тел нарушают единую пару сил. −μm/r только эталон вне ядра. Газ и капсула отдельно не доказаны."
+   },
+   "cpu_prototype": "research/_source/terralab__am-numerical-core-native-1/Game/AM/AMNumericalCore.cpp",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see NUM",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Не все интеграторы переведены"
+   ],
+   "next_step": "CL-004 · Работа давления на свободной границе",
+   "minimum_criterion": "Сжатие и закрытый объём дают ноль поправки. Сравнить дрейф на замкнутом цикле.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/Optimization/AM-NUMERICAL-CORE-NATIVE-1",
+    "research/_source/terralab__am-numerical-core-native-1"
+   ]
+  },
+  "terralab/am-sph-physical-candidate-1": {
+   "id": "terralab/am-sph-physical-candidate-1",
+   "kind": "branch",
+   "purpose": "В WaterSphWorld используется FCandidateCore::SoundSpeed. Полный шаг кандидата не заменил действующий SPH.",
+   "source_branch": "terralab/am-sph-physical-candidate-1",
+   "source_commit": "de40b0c4aa66c237bbd8961d499fc17f162c620d",
+   "implementation_path": [
+    "Game/docs/AM-SPH-PHYSICAL-CANDIDATE-1"
+   ],
+   "production_path": "Game/Source/Game/AM/AMSphHydroCandidate.cpp",
+   "connection": "SoundSpeed",
+   "mode": "sound speed only",
+   "dependencies": [
+    "SPH"
+   ],
+   "math_contract": "research/Water/AM-SPH-PHYSICAL-CANDIDATE-1/MATH-SPEC.md",
+   "cpu_prototype": "research/Water/AM-SPH-PHYSICAL-CANDIDATE-1/candidate/sph_candidate.cpp",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see SPH",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Остаток REST после 600 кадров"
+   ],
+   "next_step": "CL-001 · Остаток REST после 600 шагов",
+   "minimum_criterion": "Сначала предъявить исходную трассу и объяснить расхождение с 40, если оно есть. Затем проверить 4.096 кг по журналу, импульс дна и возмущённую воду. Не повышать порог сна, не списывать остаток принудительно.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/Water/AM-SPH-PHYSICAL-CANDIDATE-1"
+   ]
+  },
+  "terralab/am-vectorized-physics-kernels-rd-2": {
+   "id": "terralab/am-vectorized-physics-kernels-rd-2",
+   "kind": "branch",
+   "purpose": "В расчёт плотности активной воды перенесён OP_SQRT FP64 для четырёх расстояний через VectorSqrt UE. Остальные операции пакета не подключены.",
+   "source_branch": "terralab/am-vectorized-physics-kernels-rd-2",
+   "source_commit": "e8ef84948ed616fb569ac187ff0039738356c942",
+   "implementation_path": [
+    "Game/docs/R&D/AM-VECTORIZED-PHYSICS-KERNELS-RD-2"
+   ],
+   "production_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+   "connection": "VectorSqrt",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "SIMD"
+   ],
+   "math_contract": "research/Optimization/AM-VECTORIZED-PHYSICS-KERNELS-RD-2/SPEC-CHANGES.md",
+   "cpu_prototype": "research/Optimization/AM-VECTORIZED-PHYSICS-KERNELS-RD-2/tools/e2e_bench.cpp",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see SIMD",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нет подтверждения на полной нагрузке"
+   ],
+   "next_step": "CL-014 · Инвалидация CSR при смене фазы",
+   "minimum_criterion": "Сравнить с полным перебором после заморозки, миграции и удаления в диапазоне 32–4096. Указать пиковую память.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/Optimization/AM-VECTORIZED-PHYSICS-KERNELS-RD-2"
+   ]
+  },
+  "terralab/ars-01-native": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "ARS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Контракты и стенд. Текущую визуализацию см. ARS-02."
+   ],
+   "next_step": "Следовать ARS",
+   "minimum_criterion": "Использовать преемника ARS",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/ars-01-native",
+   "kind": "branch",
+   "source_branch": "terralab/ars-01-native",
+   "source_commit": "b4a310523c372507e0b9da545ebf70b6881b49a0",
+   "purpose": "Контракты и стенд. Текущую визуализацию см. ARS-02.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/Source/Game/ARS/ArsNativeBenchmark.h",
+    "Game/Source/Game/ARS/ArsNativeBenchmarkHarness.cpp",
+    "Game/Source/Game/ARS/ArsNativeFixtureCore.h",
+    "Game/Source/Game/ARS/ArsNativeHarnessTests.cpp"
+   ],
+   "research_paths": [],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/ars-01-verify": {
+   "connection": null,
+   "production_path": null,
+   "mode": "SERVICE",
+   "dependencies": [
+    "ARS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Проверка ARS, игрового обработчика не добавляет."
+   ],
+   "next_step": "Следовать ARS",
+   "minimum_criterion": "Использовать только как историческое свидетельство",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/ars-01-verify",
+   "kind": "branch",
+   "source_branch": "terralab/ars-01-verify",
+   "source_commit": "89d42917d11c5a1a430ec9115a0ad5b2e9027cdf",
+   "purpose": "Проверка ARS, игрового обработчика не добавляет.",
+   "status": "DESIGN_ONLY",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/ars/ARS-01-VERIFY/ARS-01-VERIFY-REPORT.md",
+    "Game/docs/ars/ARS-01-VERIFY/ARTIFACTS-SCOPE.md",
+    "Game/docs/ars/ARS-01-VERIFY/CHANGELOG.md",
+    "Game/docs/ars/ARS-01-VERIFY/HARNESS-AUDIT.md"
+   ],
+   "research_paths": [],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/ars-02-geometry-instancing-lod": {
+   "id": "terralab/ars-02-geometry-instancing-lod",
+   "kind": "branch",
+   "purpose": "Project создаёт ограниченные представления минералов и частей через mutable backend. Многосекционные меши добавлены после прогона. ArsSpatialPolicy управляет дополнительными мешами TT3–TT5 по дистанции, дальние тела используют исходное отображение. Общего LOD всего мира нет.",
+   "source_branch": "terralab/ars-02-geometry-instancing-lod",
+   "source_commit": "f7a0f5334cdf2386c60c95ef5162bf5f51074d6f",
+   "implementation_path": [
+    "Game/Source/Game/World/TerraVisualResidency.cpp"
+   ],
+   "production_path": "Game/Source/Game/World/TerraVisualResidency.cpp",
+   "connection": "FTerraSystemLinks",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "ARS"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see ARS",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Защищённые объекты при перегрузке"
+   ],
+   "next_step": "CL-015 · Активация SAR без потери защищённых тел",
+   "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
+   "environment": "UE_REQUIRED",
+   "research_paths": []
+  },
+  "terralab/ars-foundation-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "ARS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Основание контрактов ARS. Собственного игрового цикла нет."
+   ],
+   "next_step": "Следовать ARS",
+   "minimum_criterion": "Использовать преемника ARS",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/ars-foundation-1",
+   "kind": "branch",
+   "source_branch": "terralab/ars-foundation-1",
+   "source_commit": "2f6ccceace997fecb9ed2b31d3299443ca014e69",
+   "purpose": "Основание контрактов ARS. Собственного игрового цикла нет.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/ars/ARS-ARCHITECTURE.md",
+    "Game/docs/ars/ARS-ART-HANDOFF.md",
+    "Game/docs/ars/ARS-BENCHMARK.md",
+    "Game/docs/ars/ARS-PREFLIGHT.md"
+   ],
+   "research_paths": [],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/blender-rd-2": {
+   "connection": null,
+   "production_path": null,
+   "mode": "OUT_OF_GAME",
+   "dependencies": [
+    "VIS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Вариант подготовки визуала. В рабочем маршруте выбран вариант visual-quality."
+   ],
+   "next_step": "Следовать VIS",
+   "minimum_criterion": "Не активировать без явного вызова и отдельной проверки",
+   "environment": "REFERENCE",
+   "id": "terralab/blender-rd-2",
+   "kind": "branch",
+   "source_branch": "terralab/blender-rd-2",
+   "source_commit": "e461ea12cd273d4dc6a868864afe74bc61057b43",
+   "purpose": "Вариант подготовки визуала. В рабочем маршруте выбран вариант visual-quality.",
+   "status": "NOT_CONNECTED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/TERRALAB-BLENDER-RD-2"
+   ],
+   "research_paths": [
+    "research/Other/TERRALAB-BLENDER-RD-2"
+   ],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/central-wms-multibody-preflight-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "SERVICE",
+   "dependencies": [
+    "WMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Анализ перехода WMS к множеству тел. Переход на универсальный провайдер не завершён."
+   ],
+   "next_step": "Следовать WMS",
+   "minimum_criterion": "Использовать только как историческое свидетельство",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/central-wms-multibody-preflight-1",
+   "kind": "branch",
+   "source_branch": "terralab/central-wms-multibody-preflight-1",
+   "source_commit": "b2f8c86889e02de101a673810c7593bc092ac0cb",
+   "purpose": "Анализ перехода WMS к множеству тел. Переход на универсальный провайдер не завершён.",
+   "status": "DESIGN_ONLY",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/Source/Game/ARS/ArsContracts.cpp",
+    "Game/Source/Game/ARS/ArsContracts.h",
+    "Game/Source/Game/ARS/ArsContractsTests.cpp",
+    "Game/Source/Game/ARS/ArsIntegrationHarness.cpp"
+   ],
+   "research_paths": [],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/character-physics-native-1": {
+   "id": "terralab/character-physics-native-1",
+   "kind": "branch",
+   "purpose": "Учет работы при захвате и вращении, импульсов рывка и прыжка. Масса груза добавлена позже. Захват передаёт ответный линейный импульс персонажу через CharacterMovement. Вращение игрока и баланс тела не закрыты.",
+   "source_branch": "terralab/character-physics-native-1",
+   "source_commit": "5d6dea12112d840958645c4a3f20b6a023241b51",
+   "implementation_path": [
+    "Game/docs/CHARACTER-PHYSICS-NATIVE-1"
+   ],
+   "production_path": "Game/Source/Game/Characters/TerraCharacterMovement.cpp",
+   "connection": "CharacterOwner",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "PLAYER"
+   ],
+   "math_contract": {
+    "atlas": "L",
+    "equation_or_rule": "M=m₀+mг, a′=a₀m₀/M, vпрыжка′=v₀m₀/M. Смещение центра масс = d·mг/M. Оценка поворота использует плечо²/I.",
+    "limits": "CPU O(1) без построения меша. Нет доказанного полного скелета, баланса ног, сквозной электротравмы, теплообмена кожи или универсальной реакции персонажа на каждое поле."
+   },
+   "cpu_prototype": "research/_source/terralab__character-physics-native-1/Game/CharacterPhysics/CharacterPhysicsAI.cpp",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see PLAYER",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нет полного аудита реакции груза"
+   ],
+   "next_step": "CL-007 · Заряд мелкой фракции",
+   "minimum_criterion": "Две генерации, инверсия знака, нулевая масса, смена владельца. Отделить сетевой заряд от рунного.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/WorldSimulation/CHARACTER-PHYSICS-NATIVE-1",
+    "research/_source/terralab__character-physics-native-1"
+   ]
+  },
+  "terralab/character-physics-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "PLAYER"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Прототип персонажа. В игру перенесены отдельные функции Native."
+   ],
+   "next_step": "Следовать PLAYER",
+   "minimum_criterion": "Использовать преемника PLAYER",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/character-physics-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/character-physics-rd-1",
+   "source_commit": "03fc96a02edade606e3ccca1b7a0670df1194962",
+   "purpose": "Прототип персонажа. В игру перенесены отдельные функции Native.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/CHARACTER-PHYSICS-RD-1"
+   ],
+   "research_paths": [
+    "research/WorldSimulation/CHARACTER-PHYSICS-RD-1"
+   ],
+   "cpu_prototype": "research/WorldSimulation/CHARACTER-PHYSICS-RD-1/tools/cp_model.py",
+   "math_contract": "research/WorldSimulation/CHARACTER-PHYSICS-RD-1/SPEC.json"
+  },
+  "terralab/cross-system-coupling-native-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "CROSS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Первая редакция обмена. Не считать ещё одним каналом передачи энергии."
+   ],
+   "next_step": "Следовать CROSS",
+   "minimum_criterion": "Использовать преемника CROSS",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/cross-system-coupling-native-1",
+   "kind": "branch",
+   "source_branch": "terralab/cross-system-coupling-native-1",
+   "source_commit": "ca49a8b7b7cafe372bc7dc6d412b109415dceff6",
+   "purpose": "Первая редакция обмена. Не считать ещё одним каналом передачи энергии.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-1"
+   ],
+   "research_paths": [
+    "research/WorldSimulation/CROSS-SYSTEM-COUPLING-NATIVE-1"
+   ],
+   "cpu_prototype": "research/WorldSimulation/CROSS-SYSTEM-COUPLING-NATIVE-1/tests/harness/core.py",
+   "math_contract": "research/WorldSimulation/CROSS-SYSTEM-COUPLING-NATIVE-1/FIELD_CLOCK_CONTRACT.md"
+  },
+  "terralab/cross-system-coupling-native-2": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "CROSS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Промежуточная редакция договорённостей обмена. Отдельной симуляции нет."
+   ],
+   "next_step": "Следовать CROSS",
+   "minimum_criterion": "Использовать преемника CROSS",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/cross-system-coupling-native-2",
+   "kind": "branch",
+   "source_branch": "terralab/cross-system-coupling-native-2",
+   "source_commit": "7ad3a5fe5e89b9d212842d00f323a383c7770c35",
+   "purpose": "Промежуточная редакция договорённостей обмена. Отдельной симуляции нет.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-2"
+   ],
+   "research_paths": [
+    "research/WorldSimulation/CROSS-SYSTEM-COUPLING-NATIVE-2"
+   ],
+   "cpu_prototype": "research/WorldSimulation/CROSS-SYSTEM-COUPLING-NATIVE-2/tests/harness/core.py",
+   "math_contract": "research/WorldSimulation/CROSS-SYSTEM-COUPLING-NATIVE-2/FIELD_CLOCK_CONTRACT.md"
+  },
+  "terralab/cross-system-coupling-native-3": {
+   "id": "terralab/cross-system-coupling-native-3",
+   "kind": "branch",
+   "purpose": "FClockScheduler и FEnergyLedger отслеживают время и потоки воды. Полной транзакции между всеми решателями нет.",
+   "source_branch": "terralab/cross-system-coupling-native-3",
+   "source_commit": "936af04d38f6b6d16365742e57046db44d6715df",
+   "implementation_path": [
+    "Game/docs/CROSS-SYSTEM-COUPLING-NATIVE-3"
+   ],
+   "production_path": "Game/Source/Game/World/TerraCasting.cpp",
+   "connection": "MoldCycle",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "CROSS"
+   ],
+   "math_contract": {
+    "atlas": "M",
+    "equation_or_rule": "mвх=Σmчастей+Σmстружки+mпыли. Q=m·h(Tзал)-U. t=V/0,0005+2Q/100000, V м³, Q Дж.",
+    "limits": "CPU по партиям и составу. Нет моделирования течения металла, усадки, произвольных композитных линий или гарантии сохранения углового импульса при резе."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see CROSS",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Не все каналы имеют взаимные записи"
+   ],
+   "next_step": "CL-004 · Работа давления на свободной границе",
+   "minimum_criterion": "Сжатие и закрытый объём дают ноль поправки. Сравнить дрейф на замкнутом цикле.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/WorldSimulation/CROSS-SYSTEM-COUPLING-NATIVE-3"
+   ]
+  },
+  "terralab/electromagnetic-matter-interaction-rd-1": {
+   "id": "terralab/electromagnetic-matter-interaction-rd-1",
+   "kind": "branch",
+   "purpose": "Игровая ЭМ-сеть передаёт заряд и нагревает тела. Заряд сохраняется при резе. Полный решатель ветки и баланс внешних источников не подтверждены.",
+   "source_branch": "terralab/electromagnetic-matter-interaction-rd-1",
+   "source_commit": "3e2d2f22dbdbec86256a8d70f9005b134cebf7ca",
+   "implementation_path": [
+    "Game/docs/ELECTROMAGNETIC-MATTER-INTERACTION-RD-1"
+   ],
+   "production_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "connection": "RestoreNodeCharge",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "EM"
+   ],
+   "math_contract": "research/MatterInteraction/ELECTROMAGNETIC-MATTER-INTERACTION-RD-1/EM_CONTRACT.md",
+   "cpu_prototype": "research/MatterInteraction/ELECTROMAGNETIC-MATTER-INTERACTION-RD-1/scripts/em_core.py",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see EM",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нет сравнения всех переходов с непрерывным расчётом"
+   ],
+   "next_step": "CL-018 · Восстановление нагрева EM",
+   "minimum_criterion": "Сопоставить с непрерывным расчётом за 10 периодов, два перезапуска и нулевой ток.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/MatterInteraction/ELECTROMAGNETIC-MATTER-INTERACTION-RD-1"
+   ]
+  },
+  "terralab/field-matter-coupling-rd-2": {
+   "id": "terralab/field-matter-coupling-rd-2",
+   "kind": "branch",
+   "purpose": "Отдельные воздействия полей на тела и воду реализованы игровым кодом. Универсального обратного обмена нет.",
+   "source_branch": "terralab/field-matter-coupling-rd-2",
+   "source_commit": "0d35d8039d01b7827ea79bfa296550372795e687",
+   "implementation_path": [
+    "Game/docs/TERRALAB-FIELD-MATTER-COUPLING-RD-2"
+   ],
+   "production_path": "Game/Source/Game/Runes/FieldResolution.cpp",
+   "connection": "Field",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "FIELD"
+   ],
+   "math_contract": "research/MatterInteraction/TERRALAB-FIELD-MATTER-COUPLING-RD-2/analyzer/SPEC.md",
+   "cpu_prototype": "research/MatterInteraction/TERRALAB-FIELD-MATTER-COUPLING-RD-2/analyzer/rune_model.py",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see FIELD",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нет общего обмена всеми парами"
+   ],
+   "next_step": "CL-004 · Работа давления на свободной границе",
+   "minimum_criterion": "Сжатие и закрытый объём дают ноль поправки. Сравнить дрейф на замкнутом цикле.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/MatterInteraction/TERRALAB-FIELD-MATTER-COUPLING-RD-2"
+   ]
+  },
+  "terralab/gameplay-references-rd-3": {
+   "connection": null,
+   "production_path": null,
+   "mode": "SERVICE",
+   "dependencies": [],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Референсы механик. Не модуль исполнения."
+   ],
+   "next_step": "Справочный материал, не внедрять как решатель",
+   "minimum_criterion": "Использовать только как историческое свидетельство",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/gameplay-references-rd-3",
+   "kind": "branch",
+   "source_branch": "terralab/gameplay-references-rd-3",
+   "source_commit": "54178668dc0ea4879eccceb466c83f4ea173a277",
+   "purpose": "Референсы механик. Не модуль исполнения.",
+   "status": "DESIGN_ONLY",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/TERRALAB-GAMEPLAY-REFERENCES-RD-3"
+   ],
+   "research_paths": [
+    "research/MatterInteraction/TERRALAB-GAMEPLAY-REFERENCES-RD-3"
+   ],
+   "cpu_prototype": "research/MatterInteraction/TERRALAB-GAMEPLAY-REFERENCES-RD-3/reference_models/combat_model.py",
+   "math_contract": "research/MatterInteraction/TERRALAB-GAMEPLAY-REFERENCES-RD-3/reference_models/SPEC.md"
+  },
+  "terralab/master-independent-audit-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "SERVICE",
+   "dependencies": [],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Исторический аудит. Не является подтверждением текущей сборки."
+   ],
+   "next_step": "Справочный материал, не внедрять как решатель",
+   "minimum_criterion": "Использовать только как историческое свидетельство",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/master-independent-audit-1",
+   "kind": "branch",
+   "source_branch": "terralab/master-independent-audit-1",
+   "source_commit": "66c54f00d8e12eae023ea9c7719d8ec8fca9283d",
+   "purpose": "Исторический аудит. Не является подтверждением текущей сборки.",
+   "status": "DESIGN_ONLY",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/MASTER-INDEPENDENT-AUDIT-1"
+   ],
+   "research_paths": [
+    "research/Other/MASTER-INDEPENDENT-AUDIT-1"
+   ],
+   "cpu_prototype": "research/Other/MASTER-INDEPENDENT-AUDIT-1/scripts/build_artifacts.py",
+   "math_contract": null
+  },
+  "terralab/master-remediation-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "SERVICE",
+   "dependencies": [],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Первая серия исправлений и контрольных материалов. Отдельной игровой системы нет."
+   ],
+   "next_step": "Справочный материал, не внедрять как решатель",
+   "minimum_criterion": "Использовать только как историческое свидетельство",
+   "environment": "REFERENCE",
+   "id": "terralab/master-remediation-1",
+   "kind": "branch",
+   "source_branch": "terralab/master-remediation-1",
+   "source_commit": "7016de187604435bdc189cac953cd2180f09c3b6",
+   "purpose": "Первая серия исправлений и контрольных материалов. Отдельной игровой системы нет.",
+   "status": "DESIGN_ONLY",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/MASTER-REMEDIATION-1"
+   ],
+   "research_paths": [
+    "research/Other/MASTER-REMEDIATION-1"
+   ],
+   "cpu_prototype": null,
+   "math_contract": "research/Other/MASTER-REMEDIATION-1/SPEC.json"
+  },
+  "terralab/master-remediation-2": {
+   "connection": null,
+   "production_path": null,
+   "mode": "SERVICE",
+   "dependencies": [],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Повторный аудит. Исторический агрегат имел 27 отказов критериев. Свежего полного повторения нет."
+   ],
+   "next_step": "Справочный материал, не внедрять как решатель",
+   "minimum_criterion": "Использовать только как историческое свидетельство",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/master-remediation-2",
+   "kind": "branch",
+   "source_branch": "terralab/master-remediation-2",
+   "source_commit": "d8fb0caee21ce0e4376b4d4388280c0be99415b5",
+   "purpose": "Повторный аудит. Исторический агрегат имел 27 отказов критериев. Свежего полного повторения нет.",
+   "status": "DESIGN_ONLY",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/MASTER-REMEDIATION-2"
+   ],
+   "research_paths": [
+    "research/Other/MASTER-REMEDIATION-2"
+   ],
+   "cpu_prototype": "research/Other/MASTER-REMEDIATION-2/src/python/aggregator.py",
+   "math_contract": "research/Other/MASTER-REMEDIATION-2/SPEC.json"
+  },
+  "terralab/matter-interaction-native-1": {
+   "id": "terralab/matter-interaction-native-1",
+   "kind": "branch",
+   "purpose": "MatterThermalCore и ActiveCoarse используются. GasCore переносит пар в локальном прогнозе на секунду по 125 ячейкам. Постоянного переноса массы газа в мире нет. Вклад источников распространения огня суммируется до изменения каждой цели, очередь источников циклическая. Полный ReactionCore и общий порядок всех реакций остаются открыты.",
+   "source_branch": "terralab/matter-interaction-native-1",
+   "source_commit": "e781300f8fdd00273754effaecbd5ed22f3efcef",
+   "implementation_path": [
+    "Game/docs/MATTER-INTERACTION-NATIVE-1"
+   ],
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "AdvanceVaporFields",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "GAS"
+   ],
+   "math_contract": {
+    "atlas": "G",
+    "equation_or_rule": "n=mпар/0,01801528 моль. p=nRT/V, V=8 м³. Перенос по разности парциальных давлений с проводимостью в моль/(Па·с).",
+    "limits": "CPU по рёбрам и подшагам. Давление сжимаемого газа не даёт решения импульса, адвекции дыма, конвекции или работы расширения. Сохранение числа молей проверяется внутри прогноза."
+   },
+   "cpu_prototype": "research/_source/terralab__matter-interaction-native-1/Game/Materials/Matter/MatterActiveCoarseCore.cpp",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see GAS",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нет межисточникового переноса"
+   ],
+   "next_step": "CL-011 · Пар между источниками",
+   "minimum_criterion": "Закрытая система сохраняет моли и Дж. Разный порядок обхода, нулевой источник и отключение при недопустимом шаге.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/MatterInteraction/MATTER-INTERACTION-NATIVE-1",
+    "research/_source/terralab__matter-interaction-native-1"
+   ]
+  },
+  "terralab/matter-interaction-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "HEAT"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Исследования фаз и реакций. Игровое горение реализовано отдельно от демонстрационного газового реактора."
+   ],
+   "next_step": "Следовать HEAT",
+   "minimum_criterion": "Использовать преемника HEAT",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/matter-interaction-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/matter-interaction-rd-1",
+   "source_commit": "becf3ed7768305ee001b4a19493574fd937ed30e",
+   "purpose": "Исследования фаз и реакций. Игровое горение реализовано отдельно от демонстрационного газового реактора.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/MATTER-INTERACTION-RD-1"
+   ],
+   "research_paths": [
+    "research/MatterInteraction/MATTER-INTERACTION-RD-1"
+   ],
+   "cpu_prototype": "research/MatterInteraction/MATTER-INTERACTION-RD-1/src/matter_rd/active.py",
+   "math_contract": "research/MatterInteraction/MATTER-INTERACTION-RD-1/SPEC.json"
+  },
+  "terralab/matter-separation-and-biomechanics-rd-1": {
+   "id": "terralab/matter-separation-and-biomechanics-rd-1",
+   "kind": "branch",
+   "purpose": "F11 оценивает нормальный импульс персонажа по массе с грузом, инерции поворота груза относительно общего центра масс и скорости точки контакта. Дубли одного компонента за кадр отсекаются, Chaos сохраняет управление. Сухая сортировка на верстаке восстанавливает две исходные партии с непересекающимися плотностями. F02 ограничивает тягу упругого захвата на G, оценка растяжения выводится по M. Суставы не моделируются. F06 не прошёл четыре критерия исходной ветки.",
+   "source_branch": "terralab/matter-separation-and-biomechanics-rd-1",
+   "source_commit": "f6082f32c19552b3a48a5218226bf84466d843ee",
+   "implementation_path": [
+    "Game/docs/MATTER-SEPARATION-AND-BIOMECHANICS-RD-1"
+   ],
+   "production_path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+   "connection": "ObserveCargoContact",
+   "mode": "partial / observer",
+   "dependencies": [
+    "F11"
+   ],
+   "math_contract": "research/MatterInteraction/MATTER-SEPARATION-AND-BIOMECHANICS-RD-1/FUNCTIONAL_GRAPH_CONTRACT.md",
+   "cpu_prototype": "research/MatterInteraction/MATTER-SEPARATION-AND-BIOMECHANICS-RD-1/src/matter_rd/contact.py",
+   "production_implementation": true,
+   "status": "OBSERVER_ONLY",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see F11",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Измерение без второго импульса"
+   ],
+   "next_step": "CL-010 · Горячая опора SMS",
+   "minimum_criterion": "Разные оси, нагрев и охлаждение, отказ при нулевом W. Не распространять формулу на кручение.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/MatterInteraction/MATTER-SEPARATION-AND-BIOMECHANICS-RD-1"
+   ]
+  },
+  "terralab/physical-crafting-and-manufacturing-rd-1": {
+   "id": "terralab/physical-crafting-and-manufacturing-rd-1",
+   "kind": "branch",
+   "purpose": "Рез, сборка опор и фасовка. После прогона перенесены правила графа, ручной сбор и обработка. Подключены сортировка по плотности и полное сухое смешивание двух партий с учётом состава, теплоёмкости, склада, груза и журнала WorldSim. Добавлено литьё цельной партии металла с внешним нагревом и охлаждением, временем, ограничениями материала, резервированием и возвращением к работе после загрузки. Усадка, течение расплава, пластическое формование, смешивание жидкостей и произвольная линия остаются открыты.",
+   "source_branch": "terralab/physical-crafting-and-manufacturing-rd-1",
+   "source_commit": "84bee5b0e666a9d4793b08fbceccc934ec4dc1cc",
+   "implementation_path": [
+    "Game/docs/PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1"
+   ],
+   "production_path": "Game/Source/Game/World/TerraCraftGraph.cpp",
+   "connection": "Craft",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "CRAFT"
+   ],
+   "math_contract": "research/WorldSimulation/PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1/JOINING_CONTRACT.md",
+   "cpu_prototype": "research/WorldSimulation/PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1/scripts/craftexp/adaptive.py",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see CRAFT",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Ограниченные операции"
+   ],
+   "next_step": "CL-012 · Стоимость новой поверхности",
+   "minimum_criterion": "Точно на границе, дефицит и второй рез. Исключить повторное списание исходной работы.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/WorldSimulation/PHYSICAL-CRAFTING-AND-MANUFACTURING-RD-1"
+   ]
+  },
+  "terralab/playable-experience-1": {
+   "id": "terralab/playable-experience-1",
+   "kind": "branch",
+   "purpose": "Вход через L_TerraLab, директор, управление и HUD. Новая сборка Win64 этим не подтверждается.",
+   "source_branch": "terralab/playable-experience-1",
+   "source_commit": "69e0c0db90f8b479e194ecb817c573f57bc002a4",
+   "implementation_path": [
+    "Game/Source/Game/Playable/PlayableLabDirector.cpp"
+   ],
+   "production_path": "Game/Source/Game/Playable/PlayableLabDirector.cpp",
+   "connection": "AdvanceWorldBatch",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "LAB"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see LAB",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нет проверки автономного релиза"
+   ],
+   "next_step": "CL-006 · Миграция World-v2 и проекций WMS",
+   "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
+   "environment": "UE_REQUIRED",
+   "research_paths": []
+  },
+  "terralab/rune-emergence-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "OUT_OF_GAME",
+   "dependencies": [
+    "RUNES"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Игровые руны действуют через RuneCaster и физику. Применение исследовательской модели возникновения свойств не установлено."
+   ],
+   "next_step": "Следовать RUNES",
+   "minimum_criterion": "Не активировать без явного вызова и отдельной проверки",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/rune-emergence-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/rune-emergence-rd-1",
+   "source_commit": "2c3a6fe7e667dfa88deefd43e71a166599a671a8",
+   "purpose": "Игровые руны действуют через RuneCaster и физику. Применение исследовательской модели возникновения свойств не установлено.",
+   "status": "CPU_PROTOTYPE",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/TERRALAB-RUNE-EMERGENCE-RD-1"
+   ],
+   "research_paths": [
+    "research/MatterInteraction/TERRALAB-RUNE-EMERGENCE-RD-1"
+   ],
+   "cpu_prototype": "research/MatterInteraction/TERRALAB-RUNE-EMERGENCE-RD-1/analyzer/rune_emergence.py",
+   "math_contract": null
+  },
+  "terralab/simulation-optimization-rd-2": {
+   "id": "terralab/simulation-optimization-rd-2",
+   "kind": "branch",
+   "purpose": "В Play-World-Water плотность передаёт строки соседей в расчёт сил для 32–4096 частиц. В обычном режиме осталось сравнение копий при низкой нагрузке. Ускорение не измерено.",
+   "source_branch": "terralab/simulation-optimization-rd-2",
+   "source_commit": "ab4f349738e8f9140b0bb7cf353fc5dbf896eed7",
+   "implementation_path": [
+    "Game/docs/R&D/SIMULATION-OPTIMIZATION-RD-2"
+   ],
+   "production_path": "Game/Source/Game/Runes/WaterSphNeighbors.h",
+   "connection": "WaterSph",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "CSR"
+   ],
+   "math_contract": "research/Optimization/SIMULATION-OPTIMIZATION-RD-2/PHYSICAL-CONTRACTS.md",
+   "cpu_prototype": "research/Optimization/SIMULATION-OPTIMIZATION-RD-2/tools/sph_csr.hpp",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see CSR",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нужна смена фазы"
+   ],
+   "next_step": "CL-014 · Инвалидация CSR при смене фазы",
+   "minimum_criterion": "Сравнить с полным перебором после заморозки, миграции и удаления в диапазоне 32–4096. Указать пиковую память.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/Optimization/SIMULATION-OPTIMIZATION-RD-2"
+   ]
+  },
+  "terralab/sms-rd1-rd2-remediation-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "SERVICE",
+   "dependencies": [
+    "SMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Исправления исследовательских критериев. Полноценная механика конструкций ими не подтверждена."
+   ],
+   "next_step": "Следовать SMS",
+   "minimum_criterion": "Использовать только как историческое свидетельство",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/sms-rd1-rd2-remediation-1",
+   "kind": "branch",
+   "source_branch": "terralab/sms-rd1-rd2-remediation-1",
+   "source_commit": "0313e4ebf0d18251c3908dcce2105a9e6d46e231",
+   "purpose": "Исправления исследовательских критериев. Полноценная механика конструкций ими не подтверждена.",
+   "status": "DESIGN_ONLY",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/SMS-RD1-RD2-REMEDIATION-1"
+   ],
+   "research_paths": [
+    "research/StructuralMatter/SMS-RD1-RD2-REMEDIATION-1"
+   ],
+   "cpu_prototype": "research/StructuralMatter/SMS-RD1-RD2-REMEDIATION-1/src/structural_rd/adaptive.py",
+   "math_contract": "research/StructuralMatter/SMS-RD1-RD2-REMEDIATION-1/SPEC.md"
+  },
+  "terralab/spacetime-and-gravitational-fields-rd-1": {
+   "id": "terralab/spacetime-and-gravitational-fields-rd-1",
+   "kind": "branch",
+   "purpose": "Активны гравитационные источники, сохраняется их состояние. Локальный ход реакций расширен после прогона. Общих локальных часов всех систем нет.",
+   "source_branch": "terralab/spacetime-and-gravitational-fields-rd-1",
+   "source_commit": "70bbb4dee3bbc1c141781c2b3cb42a19bcac05f3",
+   "implementation_path": [
+    "Game/docs/SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1"
+   ],
+   "production_path": "Game/Source/Game/Runes/GravityWellActor.cpp",
+   "connection": "CaptureWell",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "GRAV"
+   ],
+   "math_contract": "research/MatterInteraction/SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1/CLOCK_DOMAIN_CONTRACT.md",
+   "cpu_prototype": "research/MatterInteraction/SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1/src/cpp/SPACETIME_FIELDS_CORE.cpp",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see GRAV",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Проверено восстановление источника, не все траектории"
+   ],
+   "next_step": "CL-016 · Долг времени при переходе в FAR",
+   "minimum_criterion": "Дробление кадра и восстановление долга дают то же суммарное время после исчерпания очереди. Без списания отставания.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/MatterInteraction/SPACETIME-AND-GRAVITATIONAL-FIELDS-RD-1"
+   ]
+  },
+  "terralab/sparse-field-final-rd-1": {
+   "id": "terralab/sparse-field-final-rd-1",
+   "kind": "branch",
+   "purpose": "Сводки массы, энтальпии и заряда по ячейкам 2/4/8 м. Нет общего переноса между уровнями детализации. Прототип чтения sparse snapshot отдельно заблокирован.",
+   "source_branch": "terralab/sparse-field-final-rd-1",
+   "source_commit": "808e8af985f345633106c4a446929f8abd6893c7",
+   "implementation_path": [
+    "Game/docs/R&D/SPARSE-FIELD-FINAL-RD-1"
+   ],
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "Sample",
+   "mode": "partial / observer",
+   "dependencies": [
+    "SPARSE"
+   ],
+   "math_contract": "research/SparseFields/SPARSE-FIELD-FINAL-RD-1/PHYSICAL-CONTRACTS.md",
+   "cpu_prototype": "research/SparseFields/SPARSE-FIELD-FINAL-RD-1/tools/adaptive1d.hpp",
+   "production_implementation": true,
+   "status": "OBSERVER_ONLY",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see SPARSE",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нет консервативного переноса по уровням"
+   ],
+   "next_step": "CL-008 · Разреженные ячейки на границе LOD",
+   "minimum_criterion": "Проверить все октанты, границу, переполнение ключа и сохранение массы при цикле укрупнения.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/SparseFields/SPARSE-FIELD-FINAL-RD-1"
+   ]
+  },
+  "terralab/spf-am-unified-matter-core-1": {
+   "id": "terralab/spf-am-unified-matter-core-1",
+   "kind": "branch",
+   "purpose": "Вычисление фазы по удельной энтальпии и проверка баланса продуктов реза. Единой модели всех материалов нет.",
+   "source_branch": "terralab/spf-am-unified-matter-core-1",
+   "source_commit": "b9582e2bd83840fd21ba852cd843882cf9cf3415",
+   "implementation_path": [
+    "Game/docs/R&D/SPF-AM-UNIFIED-MATTER-CORE-1"
+   ],
+   "production_path": "Game/Source/Game/Levels/ZoneBodyPersistence.cpp",
+   "connection": "CommitCut",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "SPF"
+   ],
+   "math_contract": "research/MatterInteraction/SPF-AM-UNIFIED-MATTER-CORE-1/SPEC.json",
+   "cpu_prototype": "research/MatterInteraction/SPF-AM-UNIFIED-MATTER-CORE-1/tools/analytic_oracle.py",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see SPF",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Внешний SPF Core не работает как общий решатель"
+   ],
+   "next_step": "CL-005 · Единственный владелец массы",
+   "minimum_criterion": "Отклонить цикл, лишний грамм, общий ID ребёнка и повтор операции. Инверсия строк допустима.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/MatterInteraction/SPF-AM-UNIFIED-MATTER-CORE-1"
+   ]
+  },
+  "terralab/sph-adaptive-world-water-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "OUT_OF_GAME",
+   "dependencies": [
+    "SPH"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Полный адаптивный переход между крупным и мелким представлением воды не включён."
+   ],
+   "next_step": "Следовать SPH",
+   "minimum_criterion": "Не активировать без явного вызова и отдельной проверки",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/sph-adaptive-world-water-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/sph-adaptive-world-water-rd-1",
+   "source_commit": "1d30178d4d621edb0cf54ff137e4eed317d905ba",
+   "purpose": "Полный адаптивный переход между крупным и мелким представлением воды не включён.",
+   "status": "CPU_PROTOTYPE",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/SPH-ADAPTIVE-WORLD-WATER-RD-1"
+   ],
+   "research_paths": [
+    "research/Water/SPH-ADAPTIVE-WORLD-WATER-RD-1"
+   ],
+   "cpu_prototype": "research/Water/SPH-ADAPTIVE-WORLD-WATER-RD-1/tools/awlib/adaptive.py",
+   "math_contract": "research/Water/SPH-ADAPTIVE-WORLD-WATER-RD-1/ADAPTIVE-WATER-CONTRACT-CANDIDATE.md"
+  },
+  "terralab/sph-hydrodynamic-correction-rd-2": {
+   "connection": null,
+   "production_path": null,
+   "mode": "OUT_OF_GAME",
+   "dependencies": [
+    "SPH"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Замена рабочего гидродинамического шага не подтверждена. Стабильность покоя остаётся открытой."
+   ],
+   "next_step": "Следовать SPH",
+   "minimum_criterion": "Не активировать без явного вызова и отдельной проверки",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/sph-hydrodynamic-correction-rd-2",
+   "kind": "branch",
+   "source_branch": "terralab/sph-hydrodynamic-correction-rd-2",
+   "source_commit": "53e45606766531b1e862b4b80dff0cb69520b602",
+   "purpose": "Замена рабочего гидродинамического шага не подтверждена. Стабильность покоя остаётся открытой.",
+   "status": "CPU_PROTOTYPE",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/SPH-HYDRODYNAMIC-CORRECTION-RD-2"
+   ],
+   "research_paths": [
+    "research/Water/SPH-HYDRODYNAMIC-CORRECTION-RD-2"
+   ],
+   "cpu_prototype": "research/Water/SPH-HYDRODYNAMIC-CORRECTION-RD-2/tools/aw2/config.py",
+   "math_contract": "research/Water/SPH-HYDRODYNAMIC-CORRECTION-RD-2/SPEC-CHANGES.md"
+  },
+  "terralab/structural-matter-native-1": {
+   "id": "terralab/structural-matter-native-1",
+   "kind": "branch",
+   "purpose": "SmsConnectivity проверяет опоры. Реакции Chaos, вес сырья и формы участвуют в проверке прочности. SmsFEM и SmsSparse дают оценку прогиба и растяжения столешницы в сводке M. Полное разрушение FEM и решётка остаются открыты.",
+   "source_branch": "terralab/structural-matter-native-1",
+   "source_commit": "6f23e8ea053966f849fe56a5455922e5de360998",
+   "implementation_path": [
+    "Game/docs/STRUCTURAL-MATTER-NATIVE-1"
+   ],
+   "production_path": "Game/Source/Game/Playable/PlayableYardJoint.cpp",
+   "connection": "UpdateYardJoints",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "SMS"
+   ],
+   "math_contract": {
+    "atlas": "J",
+    "equation_or_rule": "R₁=Wb/L, R₂=Wa/L, L=a+b. τ=1,5V/(BH), B ширина, H высота. U=max(σизг,σтерм,τ)/прочность.",
+    "limits": "CPU, локальный расчёт. Полная 3D пластичность, усталость, эволюция трещин и перидинамический шаг не доказаны. Не суммировать FEM и геометрию как две деформации."
+   },
+   "cpu_prototype": "research/_source/terralab__structural-matter-native-1/Game/SMS/SmsConnectivity.cpp",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see SMS",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Общая пластичность и FEM не допущены"
+   ],
+   "next_step": "CL-010 · Горячая опора SMS",
+   "minimum_criterion": "Разные оси, нагрев и охлаждение, отказ при нулевом W. Не распространять формулу на кручение.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/StructuralMatter/STRUCTURAL-MATTER-NATIVE-1",
+    "research/_source/terralab__structural-matter-native-1"
+   ]
+  },
+  "terralab/structural-matter-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "SMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Исследование конструкций. Действующий участок см. структурный Native."
+   ],
+   "next_step": "Следовать SMS",
+   "minimum_criterion": "Использовать преемника SMS",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/structural-matter-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/structural-matter-rd-1",
+   "source_commit": "f9d4885e6f6010cd467822e34b68e040c920bd8d",
+   "purpose": "Исследование конструкций. Действующий участок см. структурный Native.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/STRUCTURAL-MATTER-RD-1"
+   ],
+   "research_paths": [
+    "research/StructuralMatter/STRUCTURAL-MATTER-RD-1"
+   ],
+   "cpu_prototype": "research/StructuralMatter/STRUCTURAL-MATTER-RD-1/src/structural_rd/adaptive.py",
+   "math_contract": "research/StructuralMatter/STRUCTURAL-MATTER-RD-1/SPEC.md"
+  },
+  "terralab/structural-matter-rd-2": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "SMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Следующая редакция механики. Независимого трёхмерного решателя в игре нет."
+   ],
+   "next_step": "Следовать SMS",
+   "minimum_criterion": "Использовать преемника SMS",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/structural-matter-rd-2",
+   "kind": "branch",
+   "source_branch": "terralab/structural-matter-rd-2",
+   "source_commit": "cd4ef79000e6faf0c218873d0d374866a318cf06",
+   "purpose": "Следующая редакция механики. Независимого трёхмерного решателя в игре нет.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/STRUCTURAL-MATTER-RD-2"
+   ],
+   "research_paths": [
+    "research/StructuralMatter/STRUCTURAL-MATTER-RD-2"
+   ],
+   "cpu_prototype": "research/StructuralMatter/STRUCTURAL-MATTER-RD-2/src/structural_rd/adaptive.py",
+   "math_contract": "research/StructuralMatter/STRUCTURAL-MATTER-RD-2/CONTRACT-DELTA.md"
+  },
+  "terralab/structural-matter-rd-3": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "SMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Продолжение исследования. Полная механика сплошных сред в игру не допущена."
+   ],
+   "next_step": "Следовать SMS",
+   "minimum_criterion": "Использовать преемника SMS",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/structural-matter-rd-3",
+   "kind": "branch",
+   "source_branch": "terralab/structural-matter-rd-3",
+   "source_commit": "51b708d01fa02fc25f1c6ddbb5b1da6b23342b49",
+   "purpose": "Продолжение исследования. Полная механика сплошных сред в игру не допущена.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/STRUCTURAL-MATTER-RD-3"
+   ],
+   "research_paths": [
+    "research/StructuralMatter/STRUCTURAL-MATTER-RD-3"
+   ],
+   "cpu_prototype": "research/StructuralMatter/STRUCTURAL-MATTER-RD-3/src/structural_rd/adaptive.py",
+   "math_contract": "research/StructuralMatter/STRUCTURAL-MATTER-RD-3/CONTRACT-DELTA.md"
+  },
+  "terralab/structural-reference-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "SERVICE",
+   "dependencies": [
+    "SMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Эталонные задачи для конструкций, не игровой решатель."
+   ],
+   "next_step": "Следовать SMS",
+   "minimum_criterion": "Использовать только как историческое свидетельство",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/structural-reference-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/structural-reference-rd-1",
+   "source_commit": "61db3d35afb327d8b1f58fd684670a540488e424",
+   "purpose": "Эталонные задачи для конструкций, не игровой решатель.",
+   "status": "DESIGN_ONLY",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/STRUCTURAL-REFERENCE-RD-1"
+   ],
+   "research_paths": [
+    "research/StructuralMatter/STRUCTURAL-REFERENCE-RD-1"
+   ],
+   "cpu_prototype": "research/StructuralMatter/STRUCTURAL-REFERENCE-RD-1/src/structural_ref/fem.py",
+   "math_contract": "research/StructuralMatter/STRUCTURAL-REFERENCE-RD-1/SPEC.json"
+  },
+  "terralab/visual-material-trial-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "OUT_OF_GAME",
+   "dependencies": [
+    "VIS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Альтернативный вариант материалов. Не подтверждён как выбранная версия."
+   ],
+   "next_step": "Следовать VIS",
+   "minimum_criterion": "Не активировать без явного вызова и отдельной проверки",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/visual-material-trial-1",
+   "kind": "branch",
+   "source_branch": "terralab/visual-material-trial-1",
+   "source_commit": "d566ab270f572a63f4d8abeec65cbb52c6c6c0ac",
+   "purpose": "Альтернативный вариант материалов. Не подтверждён как выбранная версия.",
+   "status": "NOT_CONNECTED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/TERRALAB-VISUAL-MATERIAL-TRIAL-1"
+   ],
+   "research_paths": [
+    "research/Other/TERRALAB-VISUAL-MATERIAL-TRIAL-1"
+   ],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/visual-quality-rd-3": {
+   "id": "terralab/visual-quality-rd-3",
+   "kind": "branch",
+   "purpose": "TreeCanopyOverlay объединяет шесть частей кроны. Общая замена визуала мира не выполнена.",
+   "source_branch": "terralab/visual-quality-rd-3",
+   "source_commit": "2b099ffb5a68152527c505586ec9d08e5da9c2fc",
+   "implementation_path": [
+    "Game/docs/TERRALAB-VISUAL-QUALITY-RD-3"
+   ],
+   "production_path": "Game/Source/Game/Levels/TreeCanopyOverlay.cpp",
+   "connection": "TreeCanopyOverlay",
+   "mode": "canopy only",
+   "dependencies": [
+    "VIS"
+   ],
+   "math_contract": null,
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see VIS",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Отрисовка и стоимость GPU не измерены"
+   ],
+   "next_step": "CL-015 · Активация SAR без потери защищённых тел",
+   "minimum_criterion": "Проверить устаревшие метрики, гистерезис, превышение лимита защищёнными. Сравнить дрожание со штатным управлением.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/Other/TERRALAB-VISUAL-QUALITY-RD-3",
+    "research/_source/terralab__visual-quality-rd-3"
+   ]
+  },
+  "terralab/visual-tree-1b": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "VIS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Вариант кроны. В игре используется одна выбранная редакция."
+   ],
+   "next_step": "Следовать VIS",
+   "minimum_criterion": "Использовать преемника VIS",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/visual-tree-1b",
+   "kind": "branch",
+   "source_branch": "terralab/visual-tree-1b",
+   "source_commit": "d33a5cdd2616983c53b84743cd36419177b04f8f",
+   "purpose": "Вариант кроны. В игре используется одна выбранная редакция.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/TERRALAB-VISUAL-TREE-1B"
+   ],
+   "research_paths": [
+    "research/Other/TERRALAB-VISUAL-TREE-1B"
+   ],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/water-adaptive-interface-and-stability-rd-3": {
+   "connection": null,
+   "production_path": null,
+   "mode": "OUT_OF_GAME",
+   "dependencies": [
+    "SPH"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Устойчивый интерфейс разрешений не введён. Новая модель придонного трения проверку ещё не прошла."
+   ],
+   "next_step": "Следовать SPH",
+   "minimum_criterion": "Не активировать без явного вызова и отдельной проверки",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/water-adaptive-interface-and-stability-rd-3",
+   "kind": "branch",
+   "source_branch": "terralab/water-adaptive-interface-and-stability-rd-3",
+   "source_commit": "b51c5ea7ffdfee5ab50e67fe00222ff0438707aa",
+   "purpose": "Устойчивый интерфейс разрешений не введён. Новая модель придонного трения проверку ещё не прошла.",
+   "status": "CPU_PROTOTYPE",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3"
+   ],
+   "research_paths": [
+    "research/Water/WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3"
+   ],
+   "cpu_prototype": "research/Water/WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3/src/cpp/WaterDfsphR3.cpp",
+   "math_contract": "research/Water/WATER-ADAPTIVE-INTERFACE-AND-STABILITY-RD-3/ADAPTIVE_INTERFACE_CONTRACT.md"
+  },
+  "terralab/water-system-comprehensive-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "SPH"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Базовые исследования. Контакт озера и локальный лёд обслуживает игровой код."
+   ],
+   "next_step": "Следовать SPH",
+   "minimum_criterion": "Использовать преемника SPH",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/water-system-comprehensive-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/water-system-comprehensive-rd-1",
+   "source_commit": "40eb6a52593228ed957c2ec7ef0a656255a2a9ab",
+   "purpose": "Базовые исследования. Контакт озера и локальный лёд обслуживает игровой код.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/WATER-SYSTEM-COMPREHENSIVE-RD-1"
+   ],
+   "research_paths": [
+    "research/Water/WATER-SYSTEM-COMPREHENSIVE-RD-1"
+   ],
+   "cpu_prototype": "research/Water/WATER-SYSTEM-COMPREHENSIVE-RD-1/scripts/sph_lab.py",
+   "math_contract": "research/Water/WATER-SYSTEM-COMPREHENSIVE-RD-1/ADAPTIVE_WATER_CONTRACT.md"
+  },
+  "terralab/water-system-comprehensive-rd-2": {
+   "id": "terralab/water-system-comprehensive-rd-2",
+   "kind": "branch",
+   "purpose": "Активный шаг воды доступен через Play-World-Water. В основной игре остаются контакт, тепло и лёд. Полный пакет исследований не перенесён.",
+   "source_branch": "terralab/water-system-comprehensive-rd-2",
+   "source_commit": "021b09293a4fc14e98d69517fb16bba51f3cb20c",
+   "implementation_path": [
+    "Game/docs/WATER-SYSTEM-COMPREHENSIVE-RD-2"
+   ],
+   "production_path": "Game/Source/Game/Runes/WaterSphCore.cpp",
+   "connection": "Step",
+   "mode": "partial / -TerraLiveWater / REST FAIL",
+   "dependencies": [
+    "SPH"
+   ],
+   "math_contract": "research/Water/WATER-SYSTEM-COMPREHENSIVE-RD-2/SPEC.json",
+   "cpu_prototype": "research/Water/WATER-SYSTEM-COMPREHENSIVE-RD-2/scripts/wcsph_cm_mirror.py",
+   "production_implementation": true,
+   "status": "BLOCKED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see SPH",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Остаток REST после 600 кадров"
+   ],
+   "next_step": "CL-001 · Остаток REST после 600 шагов",
+   "minimum_criterion": "Сначала предъявить исходную трассу и объяснить расхождение с 40, если оно есть. Затем проверить 4.096 кг по журналу, импульс дна и возмущённую воду. Не повышать порог сна, не списывать остаток принудительно.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/Water/WATER-SYSTEM-COMPREHENSIVE-RD-2"
+   ]
+  },
+  "terralab/wgs-genesis-foundation-1": {
+   "id": "terralab/wgs-genesis-foundation-1",
+   "kind": "branch",
+   "purpose": "WmsDry::PlayPlan задаёт объекты resource_object в Metal и Mixed. Их положение и размер читаются из плана, физические параметры берутся из каталога, ID выводится из ключа объекта. TT5 сохраняет старый ID. Процедурная генерация всех регионов независимо от порядка отсутствует.",
+   "source_branch": "terralab/wgs-genesis-foundation-1",
+   "source_commit": "4da50c0d1ef1611cf7d5e9463a0f1f04c8acaafa",
+   "implementation_path": [
+    "Game/docs/WGS-GENESIS-FOUNDATION-1"
+   ],
+   "production_path": "Game/Source/Game/World/TerraSystemLinks.cpp",
+   "connection": "Bind",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "WGS"
+   ],
+   "math_contract": "research/WorldSimulation/WGS-GENESIS-FOUNDATION-1/CONTRACT.md",
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see WGS",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Ограниченные профили Metal и Mixed"
+   ],
+   "next_step": "CL-005 · Единственный владелец массы",
+   "minimum_criterion": "Отклонить цикл, лишний грамм, общий ID ребёнка и повтор операции. Инверсия строк допустима.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/WorldSimulation/WGS-GENESIS-FOUNDATION-1",
+    "research/_source/terralab__wgs-genesis-foundation-1"
+   ]
+  },
+  "terralab/wms-01a": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "WMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Первая редакция хранения. Не отдельная работающая база."
+   ],
+   "next_step": "Следовать WMS",
+   "minimum_criterion": "Использовать преемника WMS",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/wms-01a",
+   "kind": "branch",
+   "source_branch": "terralab/wms-01a",
+   "source_commit": "d23d46cedbfb285c0c606de98439778e91279a49",
+   "purpose": "Первая редакция хранения. Не отдельная работающая база.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "docs/WMS/WMS-00/PROVENANCE.md",
+    "docs/WMS/WMS-00/WMS-00-AUDIT.md",
+    "docs/WMS/WMS-00/WMS-AUTHORITY-AND-INVARIANTS-DRAFT.md",
+    "docs/WMS/WMS-00/WMS-OWNER-IDEAS.md"
+   ],
+   "research_paths": [],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/wms-01b": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "WMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Следующий формат WMS. Текущий мост описан в 01c-r2."
+   ],
+   "next_step": "Следовать WMS",
+   "minimum_criterion": "Использовать преемника WMS",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/wms-01b",
+   "kind": "branch",
+   "source_branch": "terralab/wms-01b",
+   "source_commit": "86cd310ded8c7b5e214a9dc72325e8c5e4d85ba8",
+   "purpose": "Следующий формат WMS. Текущий мост описан в 01c-r2.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "docs/WMS/WMS-00/PROVENANCE.md",
+    "docs/WMS/WMS-00/WMS-00-AUDIT.md",
+    "docs/WMS/WMS-00/WMS-AUTHORITY-AND-INVARIANTS-DRAFT.md",
+    "docs/WMS/WMS-00/WMS-OWNER-IDEAS.md"
+   ],
+   "research_paths": [],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/wms-01b-r1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "WMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Промежуточная редакция 01b. Самостоятельный игровой путь не найден."
+   ],
+   "next_step": "Следовать WMS",
+   "minimum_criterion": "Использовать преемника WMS",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/wms-01b-r1",
+   "kind": "branch",
+   "source_branch": "terralab/wms-01b-r1",
+   "source_commit": "2ec099f37b09a89c4e4bd9dda5e1afc199da36b1",
+   "purpose": "Промежуточная редакция 01b. Самостоятельный игровой путь не найден.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "docs/WMS/WMS-00/PROVENANCE.md",
+    "docs/WMS/WMS-00/WMS-00-AUDIT.md",
+    "docs/WMS/WMS-00/WMS-AUTHORITY-AND-INVARIANTS-DRAFT.md",
+    "docs/WMS/WMS-00/WMS-OWNER-IDEAS.md"
+   ],
+   "research_paths": [],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/wms-01b-r2": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "WMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Повторная редакция 01b. Состояние мира записывает World-v2."
+   ],
+   "next_step": "Следовать WMS",
+   "minimum_criterion": "Использовать преемника WMS",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/wms-01b-r2",
+   "kind": "branch",
+   "source_branch": "terralab/wms-01b-r2",
+   "source_commit": "1156002c12d32d623cf579f2951460c0fe966c3e",
+   "purpose": "Повторная редакция 01b. Состояние мира записывает World-v2.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "docs/WMS/WMS-00/PROVENANCE.md",
+    "docs/WMS/WMS-00/WMS-00-AUDIT.md",
+    "docs/WMS/WMS-00/WMS-AUTHORITY-AND-INVARIANTS-DRAFT.md",
+    "docs/WMS/WMS-00/WMS-OWNER-IDEAS.md"
+   ],
+   "research_paths": [],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/wms-01c": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "WMS"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Исходная редакция 01c. Отдельное хранилище ограничено медью."
+   ],
+   "next_step": "Следовать WMS",
+   "minimum_criterion": "Использовать преемника WMS",
+   "environment": "UE_REQUIRED",
+   "id": "terralab/wms-01c",
+   "kind": "branch",
+   "source_branch": "terralab/wms-01c",
+   "source_commit": "bba7aab4b0ab80fea8b523134f4c545e87045f76",
+   "purpose": "Исходная редакция 01c. Отдельное хранилище ограничено медью.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "docs/WMS/WMS-00/PROVENANCE.md",
+    "docs/WMS/WMS-00/WMS-00-AUDIT.md",
+    "docs/WMS/WMS-00/WMS-AUTHORITY-AND-INVARIANTS-DRAFT.md",
+    "docs/WMS/WMS-00/WMS-OWNER-IDEAS.md"
+   ],
+   "research_paths": [],
+   "cpu_prototype": null,
+   "math_contract": null
+  },
+  "terralab/wms-01c-r2": {
+   "id": "terralab/wms-01c-r2",
+   "kind": "branch",
+   "purpose": "ProjectFrame сверяет медь TT5. ProjectStoneFrame строит и проверяет отдельные документы для TT3 и TT4 в одной ревизии. Дополнительные ресурсы проходят через общий ProjectCatalogFrame с ID из плана. Геометрия остаётся в зоне. Общий снимок может освобождать и восстанавливать геометрию нескольких материалов. Самостоятельный провайдер WMS ограничен медью.",
+   "source_branch": "terralab/wms-01c-r2",
+   "source_commit": "d46865db81fd4430a82ced03110fbd3233087123",
+   "implementation_path": [
+    "Game/Source/Game/WMS/WmsCopperRuntime.cpp"
+   ],
+   "production_path": "Game/Source/Game/WMS/WmsCopperRuntime.cpp",
+   "connection": "ProjectCatalogFrame",
+   "mode": "partial / projection, not global custody",
+   "dependencies": [
+    "WMS"
+   ],
+   "math_contract": {
+    "atlas": "O",
+    "equation_or_rule": "Координата тайла k=floor(xсм/(100w)), w=2/4/8 м. Наблюдаемые массы суммируются. Остаток округления заряда ограничен бюджетом 10⁻⁹ Кл на тайл.",
+    "limits": "CPU O(N) для сводки до ограничения. Дальние ячейки не возвращают средние в решатель. Полная выгрузка нескольких живых семейств и физика GPU не доказаны. Динамический уровень графики не меняет законы сохранения."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see WMS",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Нет общего вытеснения всех тел"
+   ],
+   "next_step": "CL-006 · Миграция World-v2 и проекций WMS",
+   "minimum_criterion": "Воспроизвести повреждение последней записи, TT3–TT5, ошибку ID, первый запуск. Исключить тихий откат при неизвестной схеме.",
+   "environment": "UE_REQUIRED",
+   "research_paths": []
+  },
+  "terralab/world-simulation-native-1": {
+   "id": "terralab/world-simulation-native-1",
+   "kind": "branch",
+   "purpose": "Журнал событий, потребности и смена рабочего, производство, посещения регионов, влажность и биом по высоте игрового ландшафта. Влажность влияет на масштаб травы и камыша, высота дополнительно ограничивает траву. После прогона подключены доставка и работа с формой. Мир сохраняет календарь WD0 и остаток до следующего тика. Нет общего населения, навигации и торговли между поселениями.",
+   "source_branch": "terralab/world-simulation-native-1",
+   "source_commit": "acce73593d514351014e3eaf91b3cd29ee588485",
+   "implementation_path": [
+    "Game/docs/WORLD-SIMULATION-NATIVE-1"
+   ],
+   "production_path": "Game/Source/Game/World/TerraWorkshop.cpp",
+   "connection": "AdvanceWorkshop",
+   "mode": "partial / TerraWorldSave / scoped",
+   "dependencies": [
+    "AGENT"
+   ],
+   "math_contract": null,
+   "cpu_prototype": "research/_source/terralab__world-simulation-native-1/Game/WorldSimNative/WorldSimNativeAdapters.cpp",
+   "production_implementation": true,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW · partial adoption, see AGENT",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Ограниченный агентный сценарий"
+   ],
+   "next_step": "CL-022 · Удалённая смена и доставка",
+   "minimum_criterion": "Пауза на еду, прибытие на границе смены и смена региона в пути. Не удваивать партию после восстановления.",
+   "environment": "UE_REQUIRED",
+   "research_paths": [
+    "research/WorldSimulation/WORLD-SIMULATION-NATIVE-1",
+    "research/_source/terralab__world-simulation-native-1"
+   ]
+  },
+  "terralab/world-simulation-rd-1": {
+   "connection": null,
+   "production_path": null,
+   "mode": "PREDECESSOR",
+   "dependencies": [
+    "REGION"
+   ],
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Исследования общества и экономики. В текущем мире перенесена ограниченная модель Native."
+   ],
+   "next_step": "Следовать REGION",
+   "minimum_criterion": "Использовать преемника REGION",
+   "environment": "CPU_PORTABLE",
+   "id": "terralab/world-simulation-rd-1",
+   "kind": "branch",
+   "source_branch": "terralab/world-simulation-rd-1",
+   "source_commit": "f774594c4af94e92050666e9b82e26cc1da8a6f7",
+   "purpose": "Исследования общества и экономики. В текущем мире перенесена ограниченная модель Native.",
+   "status": "SUPERSEDED",
+   "production_implementation": false,
+   "implementation_path": [
+    "Game/docs/WORLD-SIMULATION-RD-1"
+   ],
+   "research_paths": [
+    "research/WorldSimulation/WORLD-SIMULATION-RD-1"
+   ],
+   "cpu_prototype": "research/WorldSimulation/WORLD-SIMULATION-RD-1/prototype/worldsim/agents.py",
+   "math_contract": "research/WorldSimulation/WORLD-SIMULATION-RD-1/SPEC.json"
+  },
+  "UCT": {
+   "id": "UCT",
+   "kind": "runtime",
+   "purpose": "Проверка двух независимых резервуаров заряда",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/AM/Convergence/ConservativeTransfer.cpp",
+   "production_path": "Game/Source/Game/AM/Convergence/ConservativeTransfer.cpp",
+   "connection": "Проверка двух независимых резервуаров заряда",
+   "mode": "TerraWorldSave / scoped",
+   "dependencies": [
+    "ZONE",
+    "FRACTURE"
+   ],
+   "math_contract": {
+    "equation_or_rule": "Каждый заряд проверяется отдельно с относительным допуском двух epsilon float."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.CrossSystem.Native.Uct.MergeDeterminismSplitAndPolicies",
+   "last_check": "PASS",
+   "blockers": [
+    "Проверены контракты ядра. Запрещённые варианты обмена остаются выключены."
+   ],
+   "next_step": "Проверены контракты ядра. Запрещённые варианты обмена остаются выключены.",
+   "minimum_criterion": "Проверка двух независимых резервуаров заряда",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PRESENT",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "PASS"
+  },
+  "DRIVE": {
+   "id": "DRIVE",
+   "kind": "runtime",
+   "purpose": "Замкнутый цилиндр станции",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/AM/Convergence/SteamDrive.h",
+   "production_path": "Game/Source/Game/AM/Convergence/SteamDrive.h",
+   "connection": "Замкнутый цилиндр станции",
+   "mode": "TerraSteamDrive",
+   "dependencies": [
+    "LAB",
+    "FRAME",
+    "EM"
+   ],
+   "math_contract": {
+    "equation_or_rule": "Δ(U+K) = Q − Wатм − Eупор. Рабочее тело 20 г."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 2",
+   "last_check": "PASS",
+   "blockers": [
+    "Привод совершил работу и корректно остановился при превышении интервала. Длительный энергетический баланс не проверен."
+   ],
+   "next_step": "Привод совершил работу и корректно остановился при превышении интервала. Длительный энергетический баланс не проверен.",
+   "minimum_criterion": "Замкнутый цилиндр станции",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "JOULE": {
+   "id": "JOULE",
+   "kind": "runtime",
+   "purpose": "Тепло ребра сети",
+   "source_branch": "codex/terralab-deepseek-05",
+   "source_commit": "affc69d9109ec48e981a814aef873252a2013695",
+   "implementation_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "production_path": "Game/Source/Game/Physics/EMNetworkSubsystem.cpp",
+   "connection": "JouleHeat",
+   "mode": "TerraWorldSave",
+   "dependencies": [
+    "EM",
+    "HEAT"
+   ],
+   "math_contract": {
+    "equation_or_rule": "Q=G∫V²dt. На каждом конце половина."
+   },
+   "cpu_prototype": null,
+   "production_implementation": true,
+   "status": "ACTIVE_VERIFIED",
+   "evidence_level": "Game.Central.WholeWorld / stage 4",
+   "last_check": "PASS",
+   "blockers": [
+    "Пройден нагрев до окисления и изменение проводимости. Длительная работа связанного генератора открыта."
+   ],
+   "next_step": "Пройден нагрев до окисления и изменение проводимости. Длительная работа связанного генератора открыта.",
+   "minimum_criterion": "Q=G∫V²dt. На каждом конце половина.",
+   "environment": "UE_REQUIRED",
+   "scope": "Operation only. See code, evidence_level and next_step. Observer status does not authorize actuation.",
+   "code": "PARTIAL",
+   "UE": "PASS",
+   "GPU": "NOT_RUN",
+   "CPU": "NOT_RUN"
+  },
+  "terralab/architecture-convergence-rd-1": {
+   "id": "terralab/architecture-convergence-rd-1",
+   "kind": "branch",
+   "purpose": "Opus · консервативный перенос, термоцикл и EM",
+   "source_branch": "terralab/architecture-convergence-rd-1",
+   "source_commit": "1a13a6e515325abc29729c7071c2236c7b9e011e",
+   "implementation_path": null,
+   "production_path": null,
+   "connection": "Перенесены отдельные ядра и проверки",
+   "mode": "research",
+   "dependencies": [
+    "UCT"
+   ],
+   "math_contract": {},
+   "cpu_prototype": null,
+   "production_implementation": false,
+   "status": "CONNECTED_UNVERIFIED",
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Ветка целиком не выполняется в игре"
+   ],
+   "next_step": "CC-03",
+   "minimum_criterion": "Сверять на текущем SHA",
+   "environment": "reference",
+   "scope": "research"
+  },
+  "terralab/cross-system-validation-rd-1": {
+   "id": "terralab/cross-system-validation-rd-1",
+   "kind": "branch",
+   "purpose": "Qwen · независимая проверка",
+   "source_branch": "terralab/cross-system-validation-rd-1",
+   "source_commit": "40b21ac0fad6216854e2d5ae95d6eb19e34b19f9",
+   "implementation_path": null,
+   "production_path": null,
+   "connection": "Независимый аудит",
+   "mode": "research",
+   "dependencies": [
+    "FRACTURE"
+   ],
+   "math_contract": {},
+   "cpu_prototype": null,
+   "production_implementation": false,
+   "status": "OBSERVER_ONLY",
+   "evidence_level": "STATIC_REVIEW",
+   "last_check": "NOT_RUN",
+   "blockers": [
+    "Ветка целиком не выполняется в игре"
+   ],
+   "next_step": "CC-03",
+   "minimum_criterion": "Сверять на текущем SHA",
+   "environment": "reference",
+   "scope": "research"
+  }
+ },
+ "snapshot_note": "Current code coverage in INTEGRATION-STATUS.csv. ACTIVE_VERIFIED covers exactly one operation. Research branch entries retain historical provenance."
+}
