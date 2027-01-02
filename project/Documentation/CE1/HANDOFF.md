@@ -9,6 +9,7 @@
 - 4 · PARTIAL · Проверены баланс разреза и ограничение кинетической энергии. Для проверки реальной доставки соседям требуется сцена с несколькими опорами.
 - 5 · PARTIAL · Управление проверено в D3D12 с F5, повторным открытием, паузой, шагом и переключателями. Доступны образцы и мастерская. Универсальная палитра не реализована.
 - 6 · PASS · GameEditor 227/227. Win64 D3D12, 720 aligned drive samples, input, recovery, support and firebreak. Two original fixture failures documented with passing reruns. Owner soak NOT_RUN.
+- 7 · PASS · 17 evidence records. Validated task, result and delta. Fresh KB2 copy, zero conflicts, duplicate recognised and SQLite checks passed. Canonical KB2 unchanged.
 
 Проверить реальную цепочку опор при разрезе и локализовать пик кадра. Затем продолжить ветки из RESEARCH-FRONTIER-DELTA.json. Долговременное подтверждение физических воздействий зависит от решения владельца.
 
