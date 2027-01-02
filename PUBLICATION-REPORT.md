@@ -1,12 +1,46 @@
-# Knowledge Base 1 · подготовка к публикации
+# Knowledge Base 1 · итоговая публикация
 
-- Git-источник 877a84ad77f8194a78be740f8e2af65b0dfa2d9d.
-- Предыдущий cloud-lab 0c4a83f4f4d2c227c5c6eacb695287c810329f9a.
-- Технический экспорт 10a56e59b20289b600895a5f52b068c5c80cd3c8.
-- Ветка research/terralab-knowledge-base-1. Точный SHA вершины доступен через git rev-parse HEAD.
-- Кандидат подготовлен локально. Факт публикации требует внешней проверки удалённой ссылки. Master не менялся.
-- Переносимый архив TERRALAB-KNOWLEDGE-BASE-1.zip содержит 53 файла, 15 142 172 байта, SHA256 c7127a1441105066678066c45b157d5245dc264907dc7e81a951ef1af6d66c19.
-- В Git входят инструменты, входы, очищенный технический индекс, результаты и относительные пути. Базы, полный JSONL, сырые локальные журналы и личные каталоги не отслеживаются. Исходная история cloud-lab сохранена. Старые отчёты могут содержать прежние пути, поэтому для внешней передачи предпочтителен очищенный архив.
+- Baseline: `877a84ad77f8194a78be740f8e2af65b0dfa2d9d`.
+- Ветка: `research/terralab-knowledge-base-1`, ответвлена от `cloud-lab`
+  `0c4a83f4f4d2c227c5c6eacb695287c810329f9a`; предыдущая вершина ветки
+  `10a56e59b20289b600895a5f52b068c5c80cd3c8`. Исходная история `cloud-lab` сохранена.
+- Коммит содержимого KB 1: `9c652f5c6323e00ef66dd1c9b4d9863826eeb3a9` (инструменты,
+  входы, 32 теста, отчёты, сценарии, дайджест Codex-брифов, манифесты и SHA256SUMS).
+- Финальный архив: `TERRALAB-KNOWLEDGE-BASE-1-FINAL.zip`, 15 180 820 байт, 60 членов
+  (58 файлов по внутреннему MANIFEST + MANIFEST.json + SHA256SUMS), CRC проверен,
+  SHA256 `53bf00290c70b73bbe8743e3149904c511fb8c49aeb2c6c58ad07c71b550845a`.
+  Распакованный каталог: `TERRALAB-KNOWLEDGE-BASE-1-FINAL/`.
+- Содержимое архива: переносимая БД `knowledge.sqlite` (775 активных mirror-источников,
+  38 395 904 байта, schema 2, FTS5, `integrity_check=ok`, внешние ключи без нарушений),
+  `exports/`, `packages/A..E.zip`, инструменты, тесты, схемы, примеры, README/quickstart,
+  `OWNER-SUMMARY-RU.md`, `COVERAGE-REPORT.md`, `PERFORMANCE-REPORT.md`,
+  `SCENARIO-REPORT.md`, `KNOWLEDGE-CONFLICTS.md`, `MISSING-SOURCES.md`,
+  `THREE-HAIKU-WORKFLOW.md`, `PUBLICATION-REPORT.md`.
+- Чистый клон коммита `9c652f5c...` проверен: `verify_snapshot.py` — PASS (6213
+  checksum, 6210 provenance rows, 120 records, 23 task fixtures); `build_index.py` —
+  6077 файлов за 10,987 с; `validate.py --strict` — schema 2, FTS5, stale=0, conflicts=0;
+  `unittest` — 32/32 OK; `portable.py` — 775 источников; `scenario_suite.py` — 15/15,
+  mandatory_missing=0; `examples/three_agents.py` — 3 агента, 3 пары конфликтов,
+  повторный импорт duplicate, исходная БД не изменена.
+- Секреты/персональные данные: `scan_secrets.py` — 0 secret candidates; 3479
+  personal-data candidates — ожидаемые WIN_USER_PATH/PHONE_RU/EMAIL-совпадения в
+  исторических evidence (masked output, требуют ручного просмотра владельцем).
+  Сырые логи, промпты Codex и приватные каталоги в поставку не входят.
+- Ограничения: песочница Haiku (Linux, ~1.81 GiB RAM, 30 мин, 3 сессии), UE и GPU в этой
+  сессии не запускались; их PASS не заявляется. Замеры KB — единичные на локальной
+  Windows-машине, см. PERFORMANCE-REPORT.md. Пробелы источников — MISSING-SOURCES.md
+  (20 пунктов), смысловые противоречия — KNOWLEDGE-CONFLICTS.md (19 строк).
+- Публикация: ветка `research/terralab-knowledge-base-1` и fast-forward интеграция
+  `cloud-lab` выполняются из этого дерева без изменения production/physics кода;
+  фактические удалённые SHA проверяются `git ls-remote` после push.
+
+## Интеграция в cloud-lab
+
+KB 1 добавляется в `cloud-lab` fast-forward-обновлением на вершину ветки
+`research/terralab-knowledge-base-1`: сохраняются все прежние коммиты и файлы cloud-lab,
+новые инструменты и данные лежат в `tools/TerraKnowledge/`, `knowledge/` и отчётных
+файлах; master не меняется. Проверка состава cloud-lab после push — `git ls-remote`
+и чистый клон с `tools/validation/verify_snapshot.py`.
 
 # TerraLab · 877a84ad
 
