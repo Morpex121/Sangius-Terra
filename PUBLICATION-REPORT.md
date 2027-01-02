@@ -30,9 +30,13 @@
   сессии не запускались; их PASS не заявляется. Замеры KB — единичные на локальной
   Windows-машине, см. PERFORMANCE-REPORT.md. Пробелы источников — MISSING-SOURCES.md
   (20 пунктов), смысловые противоречия — KNOWLEDGE-CONFLICTS.md (19 строк).
-- Публикация: ветка `research/terralab-knowledge-base-1` и fast-forward интеграция
-  `cloud-lab` выполняются из этого дерева без изменения production/physics кода;
-  фактические удалённые SHA проверяются `git ls-remote` после push.
+- Публикация подтверждена: `git push` ветки `research/terralab-knowledge-base-1`
+  и fast-forward `cloud-lab` выполнен без force и без изменения production/physics
+  кода. `git ls-remote origin` подтвердил обе удалённые ссылки на коммите
+  `4100b6f6ab933dd1b495a5d2ce0aa990b48fa711` (содержимое KB 1 — `9c652f5c...`).
+  Следующий metadata-коммит добавляет только этот отчёт, обновлённые манифесты,
+  provenance, SHA256SUMS и secret-scan; его SHA фиксируется в `git ls-remote` и в
+  подтверждении сессии. master не менялся.
 
 ## Интеграция в cloud-lab
 
