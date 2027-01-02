@@ -1,4 +1,6 @@
 #include "World/TerraWorldFrame.h"
+#include "WorldSimNative/WorldSimNativeEvents.h"
+#include "WorldSimNative/WorldSimDedupIndex.h"
 #include "World/ZoneStateSubsystem.h"
 #include "WMS/WmsCopperRuntime.h"
 #include "Engine/World.h"
@@ -15,6 +17,18 @@
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 #include "HAL/FileManager.h"
+#include "Async/Async.h"
+#include "HAL/PlatformTime.h"
+
+struct FTerraCommitJob
+{
+    TFuture<bool> Done;
+    TSharedPtr<FTerraWorldFrame,ESPMode::ThreadSafe> Snapshot;
+    int64 Expected=0;
+    uint32 Parent=0;
+    double Submitted=0.;
+    int64 Bytes=0;
+};
 
 namespace ZoneDisk { bool Replace(const FString&, const TArray<uint8>&); }
 namespace TerraFrameIO
@@ -83,6 +97,7 @@ bool FTerraWorldFrame::Open(const FString& InBase)
 
 bool FTerraWorldFrame::Begin()
 {
+    if(Saving()) { ++Backpressure; return false; }
     if(!bValid || bWriting || bAdvancing || Serial>=MAX_int64-1) return false;
     bWriting=true;
     return true;
@@ -112,6 +127,76 @@ USaveGame* FTerraWorldFrame::Read(EPart Part) const
 {
     return bValid && Serial && Part>Zone && Part<Count ? UGameplayStatics::LoadGameFromMemory(Live[Part]) : nullptr;
 }
+bool FTerraWorldFrame::QueueCommit()
+{
+    check(IsInGameThread());
+    if(!bWriting || Saving()) return false;
+    int64 Bytes=0;
+    for(const auto& P:Pending)
+    {
+        if(P.Num()<4 || P.Num()>TerraFrameIO::MaxPart || FMemory::Memcmp(P.GetData(),"GVAS",4)!=0) return false;
+        Bytes+=P.Num();
+    }
+    SaveJob=MakeShared<FTerraCommitJob>();
+    auto& Job=*SaveJob;
+    Job.Expected=Serial;
+    Job.Parent=Fingerprint;
+    Job.Submitted=FPlatformTime::Seconds();
+    Job.Bytes=Bytes;
+    Job.Snapshot=MakeShared<FTerraWorldFrame,ESPMode::ThreadSafe>();
+    const auto Copy=Job.Snapshot;
+    Copy->Base=Base;
+    Copy->Serial=Serial;
+    Copy->Fingerprint=Fingerprint;
+    Copy->bValid=Copy->bWriting=true;
+    for(int32 I=0;I<Count;++I) Copy->Pending[I]=MoveTemp(Pending[I]);
+    bWriting=false;
+    // The disk worker owns bytes and a path only. No UWorld, UObject or delegates.
+    Job.Done=Async(EAsyncExecution::ThreadPool,[Copy](){return Copy->Commit();});
+    return true;
+}
+
+FTerraWorldFrame::ECommit FTerraWorldFrame::PollCommit(bool bWait)
+{
+    check(IsInGameThread());
+    if(!SaveJob) return ECommit::Idle;
+    if(!bWait && !SaveJob->Done.IsReady()) return ECommit::Pending;
+    auto Job=MoveTemp(SaveJob);
+    const bool Written=Job->Done.Get();
+    auto& Copy=*Job->Snapshot;
+    const bool Current=Job->Expected==Serial && Job->Parent==Fingerprint && Copy.Base==Base;
+    const bool Published=Written && Current && Copy.Serial==Serial+1;
+    if(Published)
+    {
+        for(int32 I=0;I<Count;++I) Live[I]=MoveTemp(Copy.Live[I]);
+        Serial=Copy.Serial;
+        Fingerprint=Copy.Fingerprint;
+    }
+    UE_LOG(LogTemp,Display,TEXT("CE1_SAVE published=%d revision=%lld bytes=%lld poll_ms=%.3f queue_peak=1 refused=%lld"),
+        Published,Serial,Job->Bytes,(FPlatformTime::Seconds()-Job->Submitted)*1000.,Backpressure);
+    return Published ? ECommit::Published : ECommit::Failed;
+}
+
+// A rebuildable receipt is secondary to the CRC-protected world frame.
+// It cannot turn a committed revision into a retry of the physical operation.
+static bool RecordFrameReceipt(const FString& Base,int64 N,uint32 H)
+{
+    using namespace WorldSimNative;
+    auto Payload=FWsJson::MakeObject();
+    Payload.Set("revision",FWsJson::MakeInt(N));
+    Payload.Set("crc",FWsJson::MakeUInt(H));
+    const auto Key="frame/"+std::to_string(N);
+    FWsEventLog Events("world",N);
+    FWsAppendResult Out;
+    if(!Events.Append(WsMakeEvent("frame_saved",Payload,0.,Key),Out)) return false;
+    FExactDedupIndex Store(TCHAR_TO_UTF8(*FPaths::ConvertRelativePathToFull(Base+TEXT(".receipts"))));
+    std::string Error;
+    if(!Store.Open(Error)) return false;
+    auto R=Store.CheckAndRecord(Key,WsEventDigest("frame_saved",Payload),N,Out.EventId);
+    return R.Outcome==EDedupOutcome::DuplicateSamePayload ||
+        (R.Outcome==EDedupOutcome::Accepted && Store.Flush(Error));
+}
+
 bool FTerraWorldFrame::Commit()
 {
     if(!bWriting) return false;
@@ -136,6 +221,11 @@ bool FTerraWorldFrame::Commit()
     W<<H;
     if(W.IsError() || !ZoneDisk::Replace(TerraFrameIO::Path(Base,N),Data)) return false;
     Serial=N; Fingerprint=H;
+    if(FParse::Param(FCommandLine::Get(),TEXT("TerraReceiptIndex")))
+    {
+        const bool Indexed=RecordFrameReceipt(Base,N,H);
+        UE_LOG(LogTemp,Display,TEXT("CE1_RECEIPT revision=%lld indexed=%d"),N,Indexed);
+    }
     for(int32 I=0;I<Count;++I) Live[I]=MoveTemp(Pending[I]);
     Cancel();
     UE_LOG(LogTemp,Display,TEXT("WORLD_COMMIT revision=%lld bytes=%d"),Serial,Data.Num());

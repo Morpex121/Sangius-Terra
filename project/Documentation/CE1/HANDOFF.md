@@ -3,5 +3,6 @@
 KB2 a38a5179b2fc75226c0cd6144789e0c3948873dc. IMP2 pinned 0c4a83f4f4d2c227c5c6eacb695287c810329f9a.
 
 - 0 · PASS · UE 5.8.4 GameEditor baseline 79/79 run-20270102-164728. 13 IMP2 files audited.
+- 1 · PARTIAL · Sealed v2 snapshot, one async slot, disk confirmation, optional derived WMS receipts. MSVC 1M reopened, merge and process exit passed. UE retest required on final revision.
 
-Далее — World frame async save and WMS durable receipt testing
+Далее — Matter and contacts

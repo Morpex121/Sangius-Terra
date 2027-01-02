@@ -75,6 +75,7 @@ public:
     /** Script/MCP seam for the F5 / F6 actions (same code path as the keys). */
     UFUNCTION(BlueprintCallable, Category="TerraLab|Playable")
     bool SaveJournalForPlayer();
+    bool RequestWorldSnapshot();
 
     UFUNCTION(BlueprintCallable, Category="TerraLab|Playable")
     bool LoadJournalForPlayer();
@@ -189,7 +190,7 @@ private:
 
     void InstallHud();
     void LoadJournal();
-    bool SaveJournal();
+    bool SaveJournal(bool bBackground=false);
     bool FrameScene(class UTerraSystemsSave& S,bool Loading);
     bool bFrameAttempted=false;
     bool LoadJournalFromSlot();

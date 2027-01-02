@@ -31,6 +31,13 @@ struct FTerraWorldFrame
     bool Put(EPart Part, USaveGame* Object);
     bool PutZone(const TArray<uint8>& Bytes);
     bool Commit();
+    // Exactly one immutable v2 generation may be in flight per world.
+    // Admission does not acknowledge durability. Only PollCommit publishes Live.
+    enum class ECommit : uint8 { Idle, Pending, Published, Failed };
+    bool QueueCommit();
+    ECommit PollCommit(bool bWait=false);
+    bool Saving() const { return SaveJob.IsValid(); }
+    int64 RefusedSaves() const { return Backpressure; }
     USaveGame* Read(EPart Part) const;
     USaveGame* ReadPending(EPart Part) const;
     const TArray<uint8>& ZoneBytes() const { return Live[Zone]; }
@@ -46,4 +53,6 @@ private:
     bool bValid=false, bWriting=false;
     TArray<uint8> Live[Count], Pending[Count];
     uint32 Fingerprint=0;
+    int64 Backpressure=0;
+    TSharedPtr<struct FTerraCommitJob> SaveJob;
 };

@@ -11,6 +11,8 @@ void UZoneStateSubsystem::Deinitialize()
     // across reload). Nothing is auto-forgotten here or anywhere else —
     // Forgetfulness is player-action-only (CANON_CLARIFICATION 2026-11-19).
     FWorldDelegates::OnWorldBeginTearDown.RemoveAll(this);
+    // Finish the one accepted snapshot before releasing a world or reopening its slot.
+    if(WorldFrame.Saving()) WorldFrame.PollCommit(true);
     if (WorldFrame.Links) WorldFrame.Links->Release();
     ZoneChanges.Empty();
     Super::Deinitialize();

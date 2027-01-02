@@ -917,8 +917,14 @@ bool APlayableLabDirector::LoadJournalForPlayer()
     return LoadJournalFromSlot();
 }
 
-bool APlayableLabDirector::SaveJournal()
+bool APlayableLabDirector::RequestWorldSnapshot()
 {
+    return SaveJournal(true);
+}
+
+bool APlayableLabDirector::SaveJournal(bool bBackground)
+{
+    const double CaptureStarted=FPlatformTime::Seconds();
     UPlayableLabJournalSave* Save = NewObject<UPlayableLabJournalSave>(this);
     if (!Save)
     {
@@ -943,6 +949,11 @@ bool APlayableLabDirector::SaveJournal()
         const FName Id=Zones->ResolveZoneId();
         TActorIterator<AStTerrainWorld> Terrain(GetWorld());
         bool Ok=false;
+        if(Frame->Saving())
+        {
+            SetFeedback(TEXT("Предыдущая запись мира ещё не завершена."),PlayableWarn);
+            return false;
+        }
         if (Terrain && Frame->bReadyForSave && Zones->IsSnapshotApplied(Id) && Frame->Begin())
         {
             Ok=Frame->Put(FTerraWorldFrame::Journal,Save) && Terrain->SaveForest() &&
@@ -951,10 +962,16 @@ bool APlayableLabDirector::SaveJournal()
             if(!Ok) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed zone/forest/yard/journal")); }
             else if(!(Ok=FrameScene(*Systems,false))) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed scene")); }
             else if(!(Ok=FTerraSystemLinks::Seal(GetWorld(),*Systems))) { UE_LOG(LogTemp,Warning,TEXT("WORLD_SAVE failed systems")); }
-            else Ok=Frame->Commit();
+            else Ok=bBackground ? Frame->QueueCommit() : Frame->Commit();
             if (!Ok) Frame->Cancel();
+            UE_LOG(LogTemp,Display,TEXT("CE1_CAPTURE async=%d accepted=%d game_ms=%.3f"),bBackground,Ok,
+                (FPlatformTime::Seconds()-CaptureStarted)*1000.);
         }
-        if (Ok)
+        if (Ok && bBackground)
+        {
+            SetFeedback(TEXT("Идёт запись снимка мира…"),PlayableGood);
+        }
+        else if (Ok)
         {
             Zones->WorldFrameCommitted(Id);
             CompleteObjective(9);
@@ -1007,11 +1024,16 @@ bool APlayableLabDirector::SaveJournal()
 
 void APlayableLabDirector::OnSavePressed()
 {
-    SaveJournal();
+    SaveJournal(FParse::Param(FCommandLine::Get(),TEXT("TerraAsyncSave")));
 }
 
 bool APlayableLabDirector::LoadJournalFromSlot()
 {
+    if(const auto* Frame=FTerraWorldFrame::Get(GetWorld()); Frame && Frame->Saving())
+    {
+        SetFeedback(TEXT("Дождитесь завершения записи мира."),PlayableWarn);
+        return false;
+    }
     UPlayableLabJournalSave* Save = Cast<UPlayableLabJournalSave>(
         TerraReadGuide(GetWorld()));
     if (!Save)
@@ -2169,6 +2191,23 @@ void APlayableLabDirector::Tick(float DeltaSeconds)
     if(auto* Frame=FTerraWorldFrame::Get(GetWorld()))
     {
         auto* Zones=GetWorld()->GetSubsystem<UZoneStateSubsystem>();
+        if(Frame->Saving())
+        {
+            const auto Result=Frame->PollCommit();
+            // The scene may have advanced. Do not mark new edits clean or discard
+            // live geometry using the older snapshot's revision.
+            if(Result==FTerraWorldFrame::ECommit::Published)
+            {
+                CompleteObjective(9);
+                SetFeedback(FString::Printf(TEXT("Снимок мира сохранён. Версия %lld."),Frame->Revision()),PlayableGood);
+                RefreshPanels();
+            }
+            else if(Result==FTerraWorldFrame::ECommit::Failed)
+            {
+                SetFeedback(TEXT("Ошибка записи. Сохранена предыдущая версия."),PlayableWarn);
+                RefreshPanels();
+            }
+        }
         if(Frame->Links && Zones->IsSnapshotApplied(Zones->ResolveZoneId()))
         {
             if(!bFrameAttempted)

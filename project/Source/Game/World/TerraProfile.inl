@@ -65,7 +65,8 @@ if(Stage==0)
             if(N==120)
             {
                 const double Start=FPlatformTime::Seconds();
-                if(!Lab->SaveJournalForPlayer()) {AddError(TEXT("profile save failed"));return true;}
+                const bool AsyncSave=FParse::Param(FCommandLine::Get(),TEXT("TerraAsyncSave"));
+                if(!(AsyncSave?Lab->RequestWorldSnapshot():Lab->SaveJournalForPlayer())) {AddError(TEXT("profile save failed"));return true;}
                 SaveMs=(FPlatformTime::Seconds()-Start)*1000.;
             }
         }
